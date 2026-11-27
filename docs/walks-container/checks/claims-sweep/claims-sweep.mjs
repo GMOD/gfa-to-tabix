@@ -176,9 +176,11 @@ const readWebsite = async (w, lit, context, expand) => {
     ...expanding(expand),
   })
   const fold = foldThreads(loadGraph(tables, `${w.refName}:${w.start}-${w.end}`), 1000)
-  return fold.graph.nodes.length > FOLDED_NODE_LIMIT
-    ? { tables, refusal: `the window folds to ${fold.graph.nodes.length} nodes, over ${FOLDED_NODE_LIMIT}` }
-    : { tables, fold, claims: await print.website(fold.graph, { refName: w.refName, start: w.start, end: w.end }, lit) }
+  return !fold.folded
+    ? { tables, refusal: fold.reason, unprinted: true }
+    : fold.graph.nodes.length > FOLDED_NODE_LIMIT
+      ? { tables, refusal: `the window folds to ${fold.graph.nodes.length} nodes, over ${FOLDED_NODE_LIMIT}` }
+      : { tables, fold, claims: await print.website(fold.graph, { refName: w.refName, start: w.start, end: w.end }, lit) }
 }
 
 const extentOf = claims =>
@@ -285,8 +287,8 @@ for (let i = 0; i < Number(countArg); i++) {
       t.read++
       if (a.refusal) {
         t.refused++
-        listStrings(route, id, [{ text: a.refusal, surface: 'refusal', part: 'refusal' }])
-        put({ kind: 'refused', route, id, reason: a.refusal })
+        listStrings(route, id, a.unprinted ? [] : [{ text: a.refusal, surface: 'refusal', part: 'refusal' }])
+        put({ kind: 'refused', route, id, reason: a.refusal, printed: !a.unprinted })
       } else {
         const claims = planted(a.claims)
         t.claims += claims.length
@@ -309,8 +311,9 @@ for (let i = 0; i < Number(countArg); i++) {
         put({ kind: 'read', route, id, claims: claims.length, ms: Date.now() - started, rss: Math.round(process.memoryUsage().rss / 1e6) })
       }
     } catch (e) {
-      t.errors++
-      put({ kind: 'error', route, id, error: errorText(e).slice(0, 300) })
+      const tooLarge = e instanceof gt.RegionTooLargeError
+      t[tooLarge ? 'refused' : 'errors']++
+      put({ kind: tooLarge ? 'refused' : 'error', route, id, reason: errorText(e).slice(0, 300), printed: false })
     }
   }
 }
