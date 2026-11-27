@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@gmod/gfa-tabix": "10.1.0",
+    "@jbrowse/bandage-core": "15.0.0",
+    "@jbrowse/graph-fold": "1.3.0"
+  }
+}
