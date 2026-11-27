@@ -1,8 +1,8 @@
 # Every string the three fold routes print, as a template (template.mjs), with the inventory row it is an
 # instance of (sessions-20261127/claims-plan/inventory.jsonl) and whether its words say it is about the
-# drawn window ("here", "drawn", "the window"). A template not listed is a failure. Built from a
-# 160-window collection sweep and the pggb chrY sweep; the key headings "Node thickness" and "Link
-# thickness" are left out, since no inventory row lists them.
+# drawn window ("here", "drawn", "the window"). A template not listed is a failure. Built from a 160-window
+# collection sweep, the pggb chrY sweep and seven inventory-covered templates the 480-window sweep found; the
+# key headings "Node thickness" and "Link thickness" are left out, since no inventory row lists them.
 # template	inventory row	names the drawn window
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -18,6 +18,7 @@ Edge: {n}+ → {bp}	bc-hover-edge	no
 Edge: {n}+ → {node}+	bc-hover-edge	no
 Edge: {n}+ → {n}+	bc-hover-edge	no
 Edge: {n}- → {bp}	bc-hover-edge	no
+Edge: {n}- → {node}+	bc-hover-edge	no
 GRCh38 {range} (rank {n})	host-hover-folded	no
 a lane is the haplotypes that take one drawn route	bc-thread-lane-key	yes
 and {n} more threads	host-hover-folded	no
@@ -27,7 +28,9 @@ depth {n}	host-hover-node,bc-width-keys	no
 in place of GRCh38 {range}	bc-replaced-stretch,bc-open-span	no
 inserted after {ref}:{n}	bc-replaced-stretch,bc-open-span	no
 insertion about {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
+insertion about {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
 insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
+insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
 insertion {bp}, {n} of {n}	gf-insertion	no
 insertion {bp}, {n} of {n}, continues past the window	gf-open	yes
 inversion {bp}, {n} of {n}	gf-inversion	no
@@ -36,6 +39,8 @@ link	bc-skip-keys	no
 not drawn: sequence shorter than {bp} that a haplotype adds to {ref} or skips of it before rejoining it	bc-threadfold-key	yes
 off {ref}	bc-ramp	no
 other haplotypes	bc-faded	no
+other haplotypes, or no walk	bc-faded	no
+reference walked out of order {bp}, {n} of {n}	gf-out-of-order	no
 reference walked twice {bp}, {n} of {n}	gf-repeat	no
 reference walked twice, once reversed {bp}, {n} of {n}	gf-repeat	no
 reference walked {n} times {bp}, {n} of {n}	gf-repeat	no
@@ -58,6 +63,7 @@ walked against {ref}'s direction by {n} haplotype: {hap}	bc-hover-against	no
 walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {bp}	host-hover-node,bc-length-labels	no
 {bp} · {p}%	bc-shares	no
+{hap}	bc-thread-label	no
 {node}	host-hover-node	no
 {n}	host-hover-node	no
 {n} haplotype: {walk}	bc-thread-line	no
@@ -87,5 +93,6 @@ walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {p}%	bc-shares	no
 {range}	bc-hover-skip	no
 {range} ({bp})	bc-walk-range	no
+{sample}	bc-thread-label	no
 {walk}	bc-thread-label	no
 {walk}, one of its {n} pieces here	bc-thread-label	yes
