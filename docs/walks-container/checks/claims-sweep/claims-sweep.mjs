@@ -196,7 +196,9 @@ const byElement = claims => {
   return els
 }
 // each claim of the narrow read held to the other read: the element it is
-// printed on found by its place on the reference, then its part compared
+// printed on found by its place on the reference (a reference node the read's
+// edge cut short by the node of the other read that overlaps it most), then
+// its part compared
 const OPEN = ', continues past the window'
 const site = text => (text.endsWith(OPEN) ? text.slice(0, -OPEN.length) : text)
 const compare = (narrow, other) => {
@@ -212,7 +214,7 @@ const compare = (narrow, other) => {
   return narrow.map(c => (c.scope === 'window' ? windowed(c) : sited(c)))
   function sited(c) {
     const exact = els.get(c.el)
-    const near = exact || !c.span
+    const near = exact || !c.span || c.kind !== 'ref'
       ? undefined
       : candidates
           .filter(([, e]) => e.kind === c.kind && overlap(e.span, c.span) >= 0)

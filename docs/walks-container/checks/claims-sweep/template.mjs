@@ -8,9 +8,9 @@ export function templater(samples) {
   const sampleWord = samples.length > 0 ? new RegExp(`\\b(?:${samples.map(escape).join('|')})\\b`, 'g') : undefined
   return text => {
     const named = text
-      .replace(/[A-Za-z0-9_.-]+#\d+#[A-Za-z0-9_.:-]+?(?=$|[\s,;)'\]]|'s)/g, '{walk}')
+      .replace(/[A-Za-z0-9_.#-]+:[\d,]+-[\d,]+/g, '{range}')
+      .replace(/[A-Za-z0-9_.-]+#\d+#[A-Za-z0-9_.-]+/g, '{walk}')
       .replace(/\b[A-Za-z0-9_.-]+#\d+\b/g, '{hap}')
-      .replace(/(?:\{walk\}|\b[A-Za-z0-9_.-]+):[\d,]+-[\d,]+/g, '{range}')
       .replace(/\b\d+~\d+\b/g, '{node}')
       .replace(/\boff:\d+:\d+/g, '{node}')
       .replace(/\b(?:GRCh38|CHM13|hg38|T2T-CHM13) (?:chr[\w]+)/g, '{ref}')

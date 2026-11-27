@@ -46,13 +46,16 @@ for (const row of rows.filter(r => r.kind === 'examples')) {
   const key = `${route}|${read}|${claimOf(`${read}|${family}`)}`
   examples.set(key, [...(examples.get(key) ?? []), ...row.rows].slice(0, 4))
 }
-const expectation = f =>
-  expected.find(e => e.routes.includes(f.route) && e.reads.includes(f.read) && e.claim === f.claim && (e.where === 'any' || f.inside === 0))
+const expectation = (f, inside) =>
+  expected.find(e => e.routes.includes(f.route) && e.reads.includes(f.read) && e.claim === f.claim && (e.where === 'any' || !inside))
 const surprises = []
 for (const [key, f] of failures) {
-  const e = expectation(f)
-  if (e) e.red += f.edge + f.inside
-  else surprises.push(key)
+  const atEdge = expectation(f, false)
+  const within = expectation(f, true)
+  if (atEdge) atEdge.red += f.edge
+  if (within) within.red += f.inside
+  const unexpected = { edge: atEdge ? 0 : f.edge, inside: within ? 0 : f.inside }
+  if (unexpected.edge + unexpected.inside > 0) surprises.push({ key, ...unexpected })
 }
 const show = (key, f) => ({ key, edge: f.edge, inside: f.inside, of: checked.get(key), templates: [...f.templates].slice(0, 4), examples: examples.get(key) ?? [] })
 const unlisted = new Map()
@@ -72,7 +75,7 @@ const report = {
   byKind: windows.reduce((t, w) => ({ ...t, [w.windowKind]: (t[w.windowKind] ?? 0) + 1 }), {}),
   routes,
   expectedRed: expected.map(e => ({ routes: e.routes.join(','), reads: e.reads.join(','), claim: e.claim, where: e.where, red: e.red })),
-  failures: [...failures].map(([key, f]) => ({ ...show(key, f), expected: !!expectation(f) })),
+  failures: [...failures].map(([key, f]) => show(key, f)),
   surprises,
   windowScoped: [...windowDiffs].map(([key, f]) => ({ key, differs: f.edge + f.inside, of: checked.get(key), templates: [...f.templates].slice(0, 3) })),
   unlisted: [...unlisted].map(([template, u]) => ({ template, ...u })),

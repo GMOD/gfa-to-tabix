@@ -159,10 +159,10 @@ export async function printers(stack) {
     const out = []
     const { els, links } = elementsOf(graph)
     const shares = labels.labelledNodeShares(graph, true)
-    const { lengths } = labels.sharedNodeLengths(labels.labelledNodeLengths(graph, true), shares.texts, graph.nodes)
+    const { lengths, shareOnly } = labels.sharedNodeLengths(labels.labelledNodeLengths(graph, true), shares.texts, graph.nodes)
     for (const node of graph.nodes) {
       const at = els.get(node.id)
-      const bp = lengths.get(node.id)
+      const bp = shareOnly.has(node.id) ? undefined : lengths.get(node.id)
       claim(out, 'label-node', at, 'site', 'length', bp === undefined ? undefined : node.lengthSpan ? labels.formatBpSpan(node.lengthSpan.least, node.lengthSpan.most) : labels.formatBp(bp))
       claim(out, 'label-node', at, 'site', 'share', shares.texts.get(node.id))
       claim(out, 'label-node', at, 'site', 'placeholder', node.placeholder ? hover.placeholderHoverText(node) : undefined)

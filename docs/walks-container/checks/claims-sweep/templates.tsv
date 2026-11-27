@@ -1,0 +1,91 @@
+# Every string the three fold routes print, as a template (template.mjs), with the inventory row it is an
+# instance of (sessions-20261127/claims-plan/inventory.jsonl) and whether its words say it is about the
+# drawn window ("here", "drawn", "the window"). A template not listed is a failure. Built from a
+# 160-window collection sweep and the pggb chrY sweep; the key headings "Node thickness" and "Link
+# thickness" are left out, since no inventory row lists them.
+# template	inventory row	names the drawn window
+%: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
+Edge: {bp} → {bp}	bc-hover-edge	no
+Edge: {bp} → {node}+	bc-hover-edge	no
+Edge: {bp} → {n}+	bc-hover-edge	no
+Edge: {node}+ → {bp}	bc-hover-edge	no
+Edge: {node}+ → {node}+	bc-hover-edge	no
+Edge: {node}+ → {node}-	bc-hover-edge	no
+Edge: {node}+ → {n}+	bc-hover-edge	no
+Edge: {node}- → {bp}	bc-hover-edge	no
+Edge: {node}- → {node}+	bc-hover-edge	no
+Edge: {n}+ → {bp}	bc-hover-edge	no
+Edge: {n}+ → {node}+	bc-hover-edge	no
+Edge: {n}+ → {n}+	bc-hover-edge	no
+Edge: {n}- → {bp}	bc-hover-edge	no
+GRCh38 {range} (rank {n})	host-hover-folded	no
+a lane is the haplotypes that take one drawn route	bc-thread-lane-key	yes
+and {n} more threads	host-hover-folded	no
+deletion {bp}, {n} of {n}	gf-deletion	no
+deletion {bp}, {n} of {n}, continues past the window	gf-open-deletion	yes
+depth {n}	host-hover-node,bc-width-keys	no
+in place of GRCh38 {range}	bc-replaced-stretch,bc-open-span	no
+inserted after {ref}:{n}	bc-replaced-stretch,bc-open-span	no
+insertion about {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
+insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
+insertion {bp}, {n} of {n}	gf-insertion	no
+insertion {bp}, {n} of {n}, continues past the window	gf-open	yes
+inversion {bp}, {n} of {n}	gf-inversion	no
+inversion {bp}, {n} of {n}, continues past the window	gf-inversion-open	yes
+link	bc-skip-keys	no
+not drawn: sequence shorter than {bp} that a haplotype adds to {ref} or skips of it before rejoining it	bc-threadfold-key	yes
+off {ref}	bc-ramp	no
+other haplotypes	bc-faded	no
+reference walked twice {bp}, {n} of {n}	gf-repeat	no
+reference walked twice, once reversed {bp}, {n} of {n}	gf-repeat	no
+reference walked {n} times {bp}, {n} of {n}	gf-repeat	no
+replacement about {bp} for {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
+replacement about {bp} for {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
+replacement {bp} for {bp}, {n} of {n}	gf-replacement	no
+replacement {bp} for {bp}, {n} of {n}, continues past the window	gf-open	yes
+replacement {bp} to {bp} for {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
+replacement {bp} to {bp} for {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
+sequence off the reference between two breakpoints {bp}, {n} of {n}	gf-join	no
+skips {bp} of {ref} sequence	bc-hover-skip,bc-skip-keys	no
+skips {ref} sequence	bc-hover-skip,bc-skip-keys	no
+the reference passes {n} nodes of the graph more than once, so a run off it may be a copy of reference sequence and not a variant	gf-refusals	no
+the window folds to {n} nodes, over {n}	host-own-text	yes
+the {n} haplotypes here are in {n} pieces, more than {n} a haplotype, so the window is cut rather than folded from runs	bc-fold-refusals	yes
+walk ends inside the window {bp}, {n} of {n}	gf-walk-end	yes
+walk runs backwards along the node	bc-lane-heads	no
+walk starts inside the window {bp}, {n} of {n}	gf-walk-end	yes
+walked against {ref}'s direction by {n} haplotype: {hap}	bc-hover-against	no
+walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
+{bp}	host-hover-node,bc-length-labels	no
+{bp} · {p}%	bc-shares	no
+{node}	host-hover-node	no
+{n}	host-hover-node	no
+{n} haplotype: {walk}	bc-thread-line	no
+{n} haplotype: {walk}, one of its {n} pieces here	bc-thread-line	yes
+{n} haplotypes	bc-thread-label	no
+{n} haplotypes, about {bp} folded away in each	gf-variation	no
+{n} haplotypes, nothing folded away	gf-variation	no
+{n} haplotypes, {bp} folded away in each	gf-variation	no
+{n} haplotypes, {bp} to {bp} folded away in each	gf-variation	no
+{n} haplotypes, {hap} among them	bc-thread-label	no
+{n} haplotypes, {sample} among them	bc-thread-label	no
+{n} node and {n} skip under {bp} not drawn	bc-too-small	yes
+{n} node and {n} skips under {bp} not drawn	bc-too-small	yes
+{n} node under {bp} not drawn	bc-too-small	yes
+{n} nodes and {n} skip under {bp} not drawn	bc-too-small	yes
+{n} nodes and {n} skips under {bp} not drawn	bc-too-small	yes
+{n} nodes folded into it	host-hover-folded	no
+{n} nodes under {bp} not drawn	bc-too-small	yes
+{n} reference nodes folded into it	host-hover-folded	no
+{n} skip under {bp} not drawn	bc-too-small	yes
+{n} skips under {bp} not drawn	bc-too-small	yes
+{n} to {n} walk passes	bc-width-keys	no
+{n} to {n} walks	bc-width-keys	no
+{n} walk	bc-width-keys	no
+{n} walk passes	bc-width-keys	no
+{n} walks	bc-width-keys	no
+{p}%	bc-shares	no
+{range}	bc-hover-skip	no
+{range} ({bp})	bc-walk-range	no
+{walk}	bc-thread-label	no
+{walk}, one of its {n} pieces here	bc-thread-label	yes
