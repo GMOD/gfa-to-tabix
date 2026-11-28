@@ -3,6 +3,33 @@ name: claims-and-page-truth
 description: Live thread from 27 November. Two Opus implementers were mid-work when the session ran out of tokens, on unpushed branches; clustering fix and hover removals on `claims` branches, genomes.jbrowse.org page fixes on jb2hubs `page-truth`. Nothing from them is reviewed, pushed, released or deployed. Next is to check their work, build the owner's approval page, and only then release and deploy.
 ---
 
+## Latest, end of 28 November: train one is built; the pane fit is the one thing left before review
+
+- **Heads (all committed, nothing pushed):**
+  - graph-fold `claims` 5eb5840: exact breakpoints; `beyond` is not counted as read; `foldProblems` checks a departure's own bp and links nobody walks; `arms` and `clusterBy` are removed; `openSites` takes a list or `'all'`.
+  - bandage-core `claims2` 4c70e93: `passedBy` deleted; the cut-route split, with a chr16 segdup fixture; `sites: 'open' | 'collapsed'`, collapsed by default; the stepped band (thickness is the haplotypes at least that long, with a tick at each exact length); the key line follows `sites`.
+  - plugin `claims` 00386519: a `sites` slot, a "Sites" menu entry, and a click that opens or closes a site.
+  - sweep `claims-sweep` 92bab95.
+  - Tarballs: `ada:~/work/walks8-gates/agents/fold-200/pack/` (`gf-5eb5840.tgz`, `bc-4c70e935c.tgz`, `manifest.tsv`). The plugin is not packed.
+- **Checks, all on ada:**
+  - Full CI is green: graph-fold 233 tests, bandage-core 2,110, plugin 1,273.
+  - The sweep passes all six lists, and its four plants each go red.
+  - Code plants each go red: the ternary, `beyond`, `passedBy`, the split, constant width, a tick moved 1 bp, and a threshold-dependent step.
+  - Truth checks: 0 zero-depth, 0 "0 haplotypes", and 0 false "inserted after".
+  - 2-11 wrong link counts per list remain, all in the reviewer's old baseline and unexplained (for example chr16 14,953,189: 460 printed, 291 crossing).
+- **Pictures** in `walks8-evidence/sessions-20261128/site-band/<locus>/`, with `AFTER-200.png` re-shoots in `fold-release/<item>/`:
+  - chr18 works: 260 nodes become 98, with readable bands.
+  - KIR and chr15 read, but their bands are thin.
+  - **chr7's two big sites and LPA fail:** the long bands run off the pane, even at 1,300 px. The pane fit in the plugin does not contain long nodes. It is unsolved, and it is the next fix.
+- **Next, in order:**
+  - Fix the pane fit for long bands. It is in the plugin's fit, not in the band.
+  - Re-shoot chr7 (both sites), LPA, KIR, chr15 and chr18.
+  - Re-shoot the eleven jb2hubs pages on the final stack. jb2hubs gets collapsed sites by default through `foldThreads`.
+  - One technical and one user-view review.
+  - The approval page, with the five owner calls listed under "Converged strategy".
+  - Release graph-fold 2.0.0, bandage-core 16.0.0 (`package.json:59` set to `^2.0.0`) and the plugin (`package.json:64` and `pnpm-workspace.yaml:10`). BandageJS and ggbandage need nothing. Then deploy.
+- **Also not done:** a per-step hover on the band, and a bandage-core docs page for `sites`.
+
 ## Read this first: where it stands, 28 November (session ended low on tokens)
 
 - **Nothing pushed to package repos, released or deployed.** Heads, all local worktrees:
