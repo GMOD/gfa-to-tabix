@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@jbrowse/graph-fold': file:pack/gf-a1a1698.tgz
+  '@jbrowse/graph-fold': file:pack/gf-5eb5840.tgz
 
 importers:
 
@@ -15,11 +15,11 @@ importers:
         specifier: 10.1.0
         version: 10.1.0
       '@jbrowse/bandage-core':
-        specifier: file:pack/bc-dfb8e51db.tgz
-        version: file:pack/bc-dfb8e51db.tgz
+        specifier: file:pack/bc-8e5d8e241.tgz
+        version: file:pack/bc-8e5d8e241.tgz
       '@jbrowse/graph-fold':
-        specifier: file:pack/gf-a1a1698.tgz
-        version: file:pack/gf-a1a1698.tgz
+        specifier: file:pack/gf-5eb5840.tgz
+        version: file:pack/gf-5eb5840.tgz
 
 packages:
 
@@ -40,8 +40,8 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@file:pack/bc-dfb8e51db.tgz':
-    resolution: {integrity: sha512-PkvNVABUagf6dFPmCZgBSB16IgQVyfyHwfAFPJb6PQcMwinjdRTRB3g5A8Pjy0t7BsGZ1N5iuf0zvglO3YdcwA==, tarball: file:pack/bc-dfb8e51db.tgz}
+  '@jbrowse/bandage-core@file:pack/bc-8e5d8e241.tgz':
+    resolution: {integrity: sha512-k1SKbUKprRJVWzq3RdHr8YZh76d/ZUfbSeOfelEH9nDLfn54Oc+JRofwD8pG6VTIjC1nfQ9CtTNGx2wFe6U/BA==, tarball: file:pack/bc-8e5d8e241.tgz}
     version: 15.1.0
     engines: {node: '>=20'}
     hasBin: true
@@ -50,8 +50,8 @@ packages:
     resolution: {integrity: sha512-lCrMFwpqBmolL0Tb/WDNuyvMNAUx5nUINCYdhcQUFNOZHxMEZiqIZ+XI3vVmMMu0uZxBzwnEkN/LkvWuBfBvDA==}
     engines: {node: '>=20'}
 
-  '@jbrowse/graph-fold@file:pack/gf-a1a1698.tgz':
-    resolution: {integrity: sha512-BD9esQbmh4w1+QnFxz2Q98Zrj0yk6HWvfimmS4lqs2MPc6KvnHaLVdU6kmcjY0/gXYgx9uoAJSqkZS/ElYZ1ug==, tarball: file:pack/gf-a1a1698.tgz}
+  '@jbrowse/graph-fold@file:pack/gf-5eb5840.tgz':
+    resolution: {integrity: sha512-Pn1kuPMBXkgPswR8qIoTQkZF8UQVreBFOkrirbGWO0LftVTJrhI2OEob1dGanS4ItSaMPIyEPFw+jwDCOO373g==, tarball: file:pack/gf-5eb5840.tgz}
     version: 1.3.0
 
   '@jbrowse/graph-stress-layout@1.1.0':
@@ -96,18 +96,18 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.5.1
 
-  '@jbrowse/bandage-core@file:pack/bc-dfb8e51db.tgz':
+  '@jbrowse/bandage-core@file:pack/bc-8e5d8e241.tgz':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/tabix': 3.13.1
       '@jbrowse/graph-fmmm-layout': 1.1.0
-      '@jbrowse/graph-fold': file:pack/gf-a1a1698.tgz
+      '@jbrowse/graph-fold': file:pack/gf-5eb5840.tgz
       '@jbrowse/graph-stress-layout': 1.1.0
       '@jbrowse/tubemap-core': 2.2.0
 
   '@jbrowse/graph-fmmm-layout@1.1.0': {}
 
-  '@jbrowse/graph-fold@file:pack/gf-a1a1698.tgz': {}
+  '@jbrowse/graph-fold@file:pack/gf-5eb5840.tgz': {}
 
   '@jbrowse/graph-stress-layout@1.1.0': {}
 

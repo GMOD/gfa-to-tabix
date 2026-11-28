@@ -3,8 +3,8 @@
   "type": "module",
   "dependencies": {
     "@gmod/gfa-tabix": "10.1.0",
-    "@jbrowse/bandage-core": "file:pack/bc-dfb8e51db.tgz",
-    "@jbrowse/graph-fold": "file:pack/gf-a1a1698.tgz"
+    "@jbrowse/bandage-core": "file:pack/bc-8e5d8e241.tgz",
+    "@jbrowse/graph-fold": "file:pack/gf-5eb5840.tgz"
   },
-  "pnpm": { "overrides": { "@jbrowse/graph-fold": "file:pack/gf-a1a1698.tgz" } }
+  "pnpm": { "overrides": { "@jbrowse/graph-fold": "file:pack/gf-5eb5840.tgz" } }
 }

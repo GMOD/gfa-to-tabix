@@ -37,6 +37,8 @@ inversion {bp}, {n} of {n}	gf-inversion	no
 inversion {bp}, {n} of {n}, continues past the window	gf-inversion-open	yes
 link	bc-skip-keys	no
 not drawn: sequence shorter than {bp} that a haplotype adds to {ref} or skips of it before rejoining it	bc-threadfold-key	yes
+a node off {ref} groups the haplotypes that leave and rejoin it at the same places with sequence of similar length; that sequence is not compared, so theirs may differ inside it	bc-thread-branch-key	no
+a node off the reference groups by place and length, not by sequence	bc-thread-branch-key	no
 off {ref}	bc-ramp	no
 other haplotypes	bc-faded	no
 other haplotypes, or no walk	bc-faded	no
