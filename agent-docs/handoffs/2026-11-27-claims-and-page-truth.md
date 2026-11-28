@@ -23,6 +23,15 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
       - lane chips ("94 kb deletion …") come from jbrowse-components `MultiWaySyntenyDisplay/laneHeader.ts` `laneHeaderRows`, a one-line change there;
       - faint secondary ribbons cross the AMY1 window as noise; make them paler via `ribbons.encoding.opacity` keyed on `pairing`, or raise the secondary floor;
       - jb2hubs `LANE_HEIGHT_PX` 40 → about 110.
+- **Fable fold plan done** (probes and patched stacks in `ada:~/work/walks8-gates/agents/fold-hard-plan/`):
+  - **These block 2.0.0:**
+    - `fold.ts:374` routes a drawn insertion back to where it left when its carriers skip less than the threshold. That tolerance moves geometry and causes every link nobody walks, plus 88/708 false `site` and `refEnd` values. Fix: always `right`, and delete `passedBy`.
+    - `wholeEnd` counts `beyond` as read, which causes the chr16 against/along flip and the chr15 website length. Fix: only `nowhere`, and `elsewhere` with 0 missing bp, make an end read.
+    - The cut-route split in bandage-core `threadFoldInput` at the chr16 segdup.
+    - A branch node's claim restated in the docs and a key line: grouped by breakpoints and length, sequence inside not compared.
+    - Arms made a disjoint partition.
+  - **Can follow 2.0.0:** the site band, drawn as one layout node with each arm as an offset lane at its own drawn length, or as nested arcs. The default stays open until the owner decides.
+  - **Implementer:** an Opus implementer is on all of it, in ada `agents/fold-200/`. Pictures go to `sessions-20261128/site-band/`, plus VNTR before/after pairs at chr14:20,008,235, chr5:1,295,392 and chr16:88,732,067.
 - **Owner rulings, 28 November:**
   - No walk lanes or walk rows shown to users.
   - Individual walks are shown only as a true multiway synteny rendering: ribbons between adjacent rows and gene models per row ("the only way this really works for me").
