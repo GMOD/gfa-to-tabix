@@ -32,6 +32,30 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
     - Arms made a disjoint partition.
   - **Can follow 2.0.0:** the site band, drawn as one layout node with each arm as an offset lane at its own drawn length, or as nested arcs. The default stays open until the owner decides.
   - **Implementer:** an Opus implementer is on all of it, in ada `agents/fold-200/`. Pictures go to `sessions-20261128/site-band/`, plus VNTR before/after pairs at chr14:20,008,235, chr5:1,295,392 and chr16:88,732,067.
+- **Second direction review (Fable), keep with changes:**
+  - **Fold:** the truth fixes converge (graph-fold 3742beb, bandage-core d9600b5 committed since). Ship 2.0.0 truth-only, sites open.
+    - The arm partition depends on a pixel threshold, so it varies with zoom. A third site-mark variant was added to the implementer's brief: one node with every carrier's length as a tick.
+    - Every `fold-release` picture is stale; re-shoots are in the brief.
+  - **Tangle loci (chr18, LPA):** need one region node per overlap group with a synteny on-ramp, triggered by the data and not by a size. Not built.
+  - **Pages:**
+    - Hold CYP2D6 until gfa-tabix's join fault is fixed. Its row "13.7 kb insertion" contradicts its own graph; the truth is 12.2 kb plus 1.56 kb.
+    - RHD and GSTT1 inversion rows light nothing visible, so apply the FLNA rule.
+    - Rows naming "inversion" or "duplication" need an owner tick.
+    - C4, FCGR and PGA rows are true but read as two events.
+    - Long-term, page grouping moves onto graph-fold sites.
+  - **Synteny:** meets the minimum at KIR, LPA and chr7. Before users see it:
+    - chips off or neighbour-relative (jbrowse-components `laneHeaderRows`);
+    - a key line saying a ribbon joins sequence on the same graph node;
+    - one row scale or a stated rule (rows are "squeezed 1.5×-3×");
+    - paler secondary ribbons;
+    - one representative row per haplotype group.
+
+    Then AMY1, LPA, KIR and FLNA come back as synteny pages. Look at HLA first. MNS stays off.
+  - **Approval page last, from fresh pictures only:**
+    - chr7:102,489,801 now, with lanes, arcs and ticks;
+    - chr18 and LPA now;
+    - the twelve pages, with CYP2D6, RHD and GSTT1 flagged;
+    - synteny BEFORE/AFTER, plus the question of lanes display or stacked view.
 - **Owner rulings, 28 November:**
   - No walk lanes or walk rows shown to users.
   - Individual walks are shown only as a true multiway synteny rendering: ribbons between adjacent rows and gene models per row ("the only way this really works for me").
