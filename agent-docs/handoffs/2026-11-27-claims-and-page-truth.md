@@ -56,6 +56,43 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
     - chr18 and LPA now;
     - the twelve pages, with CYP2D6, RHD and GSTT1 flagged;
     - synteny BEFORE/AFTER, plus the question of lanes display or stacked view.
+- **Converged strategy (Fable decider, 28 November; probes in `ada:~/work/walks8-gates/agents/converge/`). This supersedes the earlier corrections where they differ.**
+  - **The unit is the site,** defined only by where walks leave and rejoin the reference. Lengths are never partitioned.
+    - Sites whose replaced intervals partly overlap without nesting "cross". A connected group of three or more crossing sites is a region, collapsed by default and openable. A single crossing pair stays open.
+    - Measured: chr7, CYP2D6, C4, chr15, CFHR and GSTM1 have 0 crossing pairs; RHD 2 sites; KIR 6; LPA 19; AMY1 33-37; chr18 58-59; chr20 61-62. No locus changes class with the threshold.
+  - **The site mark** is one band at the longest carrier's length, its thickness stepping down so that at each point it is the number of haplotypes at least that long, with a tick at each distinct length.
+    - Lanes, arcs, arms, `clusterBy: 'length'` and the threshold partition are dropped.
+    - Length stands in for sequence at the drawing threshold: 0 of 12,252 pairs at chr7:102,489,801 differ by a run of threshold size or more.
+  - **A collapsed region** shows each haplotype's own length between the region's outer ends. LPA gives a clean 5.5 kb ladder from 31 to 175 kb; AMY1 has modes at 20, 115, 205, 300 and 395 kb.
+  - **Synteny** is a separate view, reached from a collapsed region, and sits below the graph on copy-number pages. It is never a page by itself. Its blockers, in order:
+    - chips off;
+    - a key line for what a ribbon means;
+    - one bp scale across rows;
+    - one representative row per fold route, most-carried first, with its count;
+    - paler secondary ribbons.
+  - **Pages:**
+    - Eleven ship in train one on their present grouping, after a re-shoot on the final stack. They are rebuilt on sites in train two.
+    - CYP2D6 is held until rows-on-sites reads it as two insertions.
+    - RHD and GSTT1 inversion rows stay but are not clickable. The real fix is that a lit row's links draw in its colour.
+    - "Inversion" only where the walk steps the same reference nodes reversed with 0 bp net. "Duplication" goes.
+    - C4, FCGR and PGA rows stay as two sites.
+  - **Train one:**
+    - graph-fold 2.0.0 and bandage-core 16.0.0 wait for the stepped band, and sites are collapsed by default. The truth-only release with sites open is reversed.
+    - Then re-shoots, one technical and one user-view review, the approval page, the release and the deploy.
+  - **Train two:** crossing groups in graph-fold (with the read widened to a region's ends), the region band and the synteny on-ramp, the synteny blockers, rows on sites, and the AMY1, LPA, KIR and CYP2D6 pages back.
+  - **Owner calls, at most five:**
+    - the stepped band as default (chr7 ×2, chr15);
+    - collapsed regions and the three-site line (LPA, AMY1, chr18, KIR);
+    - the eleven pages;
+    - synteny as what a region opens (AMY1, LPA, KIR);
+    - row wording ("inversion" under the 0 bp rule, no "duplication").
+  - **Underbuilt, still open:**
+    - a count of walks not read across a region;
+    - the window dependence of open sites and of `chain.ts:109-125`;
+    - pane fit;
+    - the gfa-tabix join fault;
+    - tube maps.
+  - **Implementer redirected:** stepped band only, `arms` and `clusterBy: 'length'` removed, collapsed by default, BEFORE/AFTER in `site-band/`.
 - **Owner rulings, 28 November:**
   - No walk lanes or walk rows shown to users.
   - Individual walks are shown only as a true multiway synteny rendering: ribbons between adjacent rows and gene models per row ("the only way this really works for me").
