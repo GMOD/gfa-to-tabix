@@ -15,8 +15,8 @@ importers:
         specifier: 10.1.0
         version: 10.1.0
       '@jbrowse/bandage-core':
-        specifier: file:pack/bc-8e5d8e241.tgz
-        version: file:pack/bc-8e5d8e241.tgz
+        specifier: file:pack/bc-4c70e935c.tgz
+        version: file:pack/bc-4c70e935c.tgz
       '@jbrowse/graph-fold':
         specifier: file:pack/gf-5eb5840.tgz
         version: file:pack/gf-5eb5840.tgz
@@ -40,8 +40,8 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@file:pack/bc-8e5d8e241.tgz':
-    resolution: {integrity: sha512-k1SKbUKprRJVWzq3RdHr8YZh76d/ZUfbSeOfelEH9nDLfn54Oc+JRofwD8pG6VTIjC1nfQ9CtTNGx2wFe6U/BA==, tarball: file:pack/bc-8e5d8e241.tgz}
+  '@jbrowse/bandage-core@file:pack/bc-4c70e935c.tgz':
+    resolution: {integrity: sha512-6FYxDS2ftGvk1E9l0xEHT1RbNQ7nXW1atjCM5vRTH1TP/fZaAvK7rq2FLDbzcfl6Ii4PTTeMVMtbO3RggCVT6g==, tarball: file:pack/bc-4c70e935c.tgz}
     version: 15.1.0
     engines: {node: '>=20'}
     hasBin: true
@@ -96,7 +96,7 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.5.1
 
-  '@jbrowse/bandage-core@file:pack/bc-8e5d8e241.tgz':
+  '@jbrowse/bandage-core@file:pack/bc-4c70e935c.tgz':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/tabix': 3.13.1
