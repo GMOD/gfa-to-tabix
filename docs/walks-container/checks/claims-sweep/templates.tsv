@@ -96,3 +96,42 @@ walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {sample}	bc-thread-label	no
 {walk}	bc-thread-label	no
 {walk}, one of its {n} pieces here	bc-thread-label	yes
+{ref}, to {n} (rank {n})	host-hover-folded	no
+{ref}, from {n} (rank {n})	host-hover-folded	no
+{ref} (rank {n})	host-hover-folded	no
+{n} to {n} haplotypes	bc-width-keys	no
+{n} haplotype	bc-width-keys	no
+{n} haplotypes: {bp} of smaller differences not drawn, in each	bc-thread-line	no
+{n} haplotypes: about {bp} of smaller differences not drawn, in each	bc-thread-line	no
+{n} haplotypes: {bp} to {bp} of smaller differences not drawn, in each	bc-thread-line	no
+{n} haplotypes: no smaller differences	bc-thread-line	no
+{n} haplotype: no smaller differences	bc-thread-line	no
+{n} haplotype: {bp} of smaller differences not drawn, in each	bc-thread-line	no
+{n} or fewer haplotypes	bc-width-keys	no
+{bp}, GRCh38 {range}	host-hover-folded	no
+{bp}, in place of GRCh38 {range}	host-hover-folded	no
+{bp}–{bp}, in place of GRCh38 {range}	host-hover-folded	no
+{bp}, inserted after {ref}:{n}	host-hover-folded	no
+{bp}–{bp}, inserted after {ref}:{n}	host-hover-folded	no
+{ref}, ends at {n}; continues past the left edge	host-hover-folded	no
+{ref}, starts at {n}; continues past the right edge	host-hover-folded	no
+{ref}, continues past both edges	host-hover-folded	no
+GRCh38	bc-thread-line	no
+GRCh38, {hap}	bc-thread-line	no
+{sample}, {hap}	bc-thread-line	no
+{sample}, GRCh38, {hap}	bc-thread-line	no
+and {n} more haplotype	host-hover-folded	no
+and {n} more haplotypes	host-hover-folded	no
+{n} haplotype runs through this opposite to GRCh38: {hap}	bc-hover-against	no
+{n} haplotypes run through this opposite to GRCh38: {hap}	bc-hover-against	no
+{n} haplotypes run through this opposite to GRCh38: {sample}, {hap}	bc-hover-against	no
+Edge: {ref}:{n} → {ref}:{n}	bc-hover-edge	no
+Edge: {ref}:{n} → {bp}	bc-hover-edge	no
+Edge: {bp} → {ref}:{n}	bc-hover-edge	no
+Edge: {ref}:{n} → {bp}–{bp}	bc-hover-edge	no
+Edge: {bp}–{bp} → {ref}:{n}	bc-hover-edge	no
+Edge: {bp} → {ref}, past the left edge	bc-hover-edge	no
+Edge: {ref}, past the left edge → {bp}	bc-hover-edge	no
+Edge: {ref}, past the right edge → {bp}	bc-hover-edge	no
+Edge: {bp} → {ref}, past the right edge	bc-hover-edge	no
+{hap}, one of its {n} pieces here	bc-thread-label	yes

@@ -18,18 +18,23 @@ const SPEC = {
 
 export const WEBSITE_SPEC = SPEC
 
+const newHover = process.env.HOVER === 'new'
+
 export async function printers(stack) {
   const bc = p => import(`${stack}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)
+  const folded = newHover ? await bc('foldedHover') : undefined
   const [hover, anchored, reference, against, fold, span, deletions, lift, key, keyOf, figure, data, modes, labels, pansn, pipeline, engines] = await Promise.all(
     ['hoverText', 'anchoredNodes', 'reference', 'againstReference', 'threadFold', 'referenceSpan', 'deletionEdges', 'walkHighlight', 'walkKey', 'threadKey', 'figure', 'figureData', 'layoutModes', 'graphLabels', 'pansn', 'pipeline', 'layoutEngines'].map(bc),
   )
 
-  const elementsOf = graph => {
+  // an open node is keyed by its breakpoint and far position, as its closed
+  // twin in a wider read is by its two breakpoints
+  const elementsOf = (graph, events = []) => {
     const nodeById = new Map(graph.nodes.map(n => [n.id, n]))
     const neighbors = span.buildNeighbors(graph)
     const els = new Map()
     for (const node of graph.nodes) {
-      const at = span.nodeReferenceSpan({ nodeId: node.id, nodeById, neighbors })
+      const at = fold.openBranchSpan(events, node.id) ?? span.nodeReferenceSpan({ nodeId: node.id, nodeById, neighbors })
       const kind = node.placeholder ? 'ph' : anchored.isBackbone(node) ? 'ref' : 'off'
       const where = at ? `${at.start}-${at.end}` : `?${node.name}`
       els.set(node.id, { kind, el: kind === 'ref' ? `ref:${where}` : `${kind}:${where}:${node.length}`, span: at ? [at.start, at.end] : null })
@@ -57,39 +62,46 @@ export async function printers(stack) {
 
   const lines = (graph, events, region, viaRuns, unfolded) => {
     const out = []
-    const { nodeById, neighbors, els, links } = elementsOf(graph)
+    const { nodeById, neighbors, els, links } = elementsOf(graph, events ?? [])
     const named = reference.referenceLabel(graph, region)
     const refText = named ?? `${region.assemblyName} ${region.refName}`
     const notLoaded = new Set((unfolded?.nodes ?? []).flatMap(n => (n.placeholder ? [n.name] : [])))
     for (const node of graph.nodes) {
       const at = els.get(node.id)
       const placeholder = hover.placeholderHoverText(node)
+      const stated = fold.openBranchSpan(events ?? [], node.id) ?? span.statedReferenceSpan({ nodeId: node.id, nodeById, neighbors })
       if (placeholder) {
         claim(out, 'hover-node', at, 'site', 'placeholder', placeholder)
+      } else if (newHover && graph.threadFold) {
+        claim(out, 'hover-node', at, 'site', 'title', folded.foldedNodeTitle(graph, node, !anchored.isBackbone(node) && stated ? { reference: refText, ...stated } : undefined))
+        const [count, ...rest] = folded.foldedNodeLines(graph, node)
+        claim(out, 'hover-node', at, 'site', 'depth', count)
+        for (const line of rest) claim(out, 'hover-node', at, / opposite to /.test(line) ? 'site' : 'window', / opposite to /.test(line) ? 'against' : 'thread', line)
       } else {
         const name = hover.nodeHoverName(graph, node)
+        const lengthShown = !newHover || hover.lengthStated(graph, node)
+        const loc = anchored.isAnchored(node) ? { refName: pansn.panSNContig(node.stable.refName), start: node.stable.start, end: node.stable.start + node.length } : undefined
         claim(out, 'hover-node', at, 'site', 'name', name)
-        claim(out, 'hover-node', at, 'site', 'length', `${node.length.toLocaleString('en-US')} bp`)
+        claim(out, 'hover-node', at, 'site', 'length', lengthShown ? `${node.length.toLocaleString('en-US')} bp` : undefined)
         claim(out, 'hover-node', at, 'site', 'depth', `depth ${node.depth.toFixed(1)}`)
-        claim(out, 'hover-node', at, 'site', 'own', anchored.isAnchored(node) ? `${pansn.panSNSample(node.stable.refName)} ${hover.regionLabel({ refName: pansn.panSNContig(node.stable.refName), start: node.stable.start, end: node.stable.start + node.length })} (rank ${node.stable.rank})` : undefined)
-        const stated = fold.openBranchSpan(events ?? [], node.id) ?? span.statedReferenceSpan({ nodeId: node.id, nodeById, neighbors })
+        claim(out, 'hover-node', at, 'site', 'own', loc ? `${pansn.panSNSample(node.stable.refName)} ${newHover ? hover.ownRangeText(graph, node, loc) : hover.regionLabel(loc)} (rank ${node.stable.rank})` : undefined)
         claim(out, 'hover-node', at, 'site', 'span', !anchored.isBackbone(node) && stated ? hover.replacedStretchText(refText, stated) : undefined)
         claim(out, 'hover-node', at, 'site', 'against', against.againstHoverText(graph, node.id, named ?? undefined))
         if (graph.threadFold) {
           const held = node.members?.filter(m => !notLoaded.has(m)).length
-          claim(out, 'hover-node', at, 'site', 'held', held && held > 1 ? `${held.toLocaleString('en-US')} ${viaRuns ? 'reference nodes' : 'nodes'} folded into it` : undefined)
-          for (const event of fold.eventsAtNode(events ?? [], node.id)) claim(out, 'hover-node', at, 'site', 'event', event.text)
+          claim(out, 'hover-node', at, 'site', 'held', lengthShown && held && held > 1 ? `${held.toLocaleString('en-US')} ${viaRuns ? 'reference nodes' : 'nodes'} folded into it` : undefined)
+          for (const event of newHover ? [] : fold.eventsAtNode(events ?? [], node.id)) claim(out, 'hover-node', at, 'site', 'event', event.text)
           const threads = fold.threadsThrough(graph, node.id).sort((a, b) => b.count - a.count)
           for (const thread of threads.slice(0, 6)) claim(out, 'hover-node', at, 'window', 'thread', thread.line)
           claim(out, 'hover-node', at, 'window', 'thread', threads.length > 6 ? `and ${threads.length - 6} more threads` : undefined)
         }
       }
     }
-    const printedEvents = new Set([...graph.nodes.flatMap(n => fold.eventsAtNode(events ?? [], n.id)), ...graph.edges.flatMap(edge => fold.eventsAtLink(events ?? [], edge))])
-    for (const event of events ?? []) {
+    const printedEvents = new Set(newHover ? [] : [...graph.nodes.flatMap(n => fold.eventsAtNode(events ?? [], n.id)), ...graph.edges.flatMap(edge => fold.eventsAtLink(events ?? [], edge))])
+    for (const event of newHover ? [] : (events ?? [])) {
       const inner = event.beyond === undefined ? `${event.refStart}-${event.refEnd}` : event.beyond < event.refStart ? `${event.refEnd}` : `${event.refStart}`
       const at = { kind: 'event', el: `event:${event.kind}@${inner}`, span: [event.refStart, event.refEnd] }
-      claim(out, 'event-unprinted', printedEvents.has(event) ? undefined : at, 'site', event.kind, printedEvents.has(event) ? undefined : event.text)
+      claim(out, 'event-unprinted', printedEvents.has(event) ? undefined : at, 'site', event.kind, printedEvents.has(event) || newHover ? undefined : event.text)
     }
     const shown = deletions.deletionDrawing(graph, deletions.deletionEdges(graph), true).shown
     graph.edges.forEach((edge, i) => {
@@ -98,9 +110,9 @@ export async function printers(stack) {
         edge,
         hover.skipAt(graph, i, shown, undefined),
         id => nodeById.get(id)?.name ?? id,
-        (id, strand) => {
+        (id, strand, side) => {
           const end = nodeById.get(id)
-          return end ? hover.nodeEndLabel(graph, end, strand) : `${id}${strand}`
+          return end ? hover.nodeEndLabel(graph, end, strand, side) : `${id}${strand}`
         },
       )
       if (text.deletion) {
@@ -108,7 +120,7 @@ export async function printers(stack) {
         claim(out, 'hover-link', at, 'site', 'where', text.deletion.where)
       } else {
         claim(out, 'hover-link', at, 'site', 'ends', `Edge: ${text.ends}`)
-        for (const event of fold.eventsAtLink(events ?? [], edge)) claim(out, 'hover-link', at, 'site', 'event', event.text)
+        for (const event of newHover ? [] : fold.eventsAtLink(events ?? [], edge)) claim(out, 'hover-link', at, 'site', 'event', event.text)
       }
     })
     return { out, els, links }

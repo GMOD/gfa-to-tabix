@@ -16,6 +16,10 @@
 //   TEMPLATES  known templates (default templates.tsv beside this script)
 //   DEEP       context of the deeper read (default 10000)
 //   PLANT      new-string: print one string no host prints
+//   WINDOWS    jsonl whose window rows (id, wide, belowBp, lit) are read in
+//              their order in place of sampled ones
+//   HOVER      new: the hover of plugin claims (no event lines, a folded
+//              reference node at the read's edge without length or held count)
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -34,7 +38,25 @@ const url = env.WALKS ?? 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.
 
 const gt = await import(`${stack}/node_modules/@gmod/gfa-tabix/esm/index.js`)
 const bc = p => import(`${stack}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)
-const { foldThreadRuns } = await bc('threadFoldRuns')
+const { foldThreadRuns, threadRunsInput } = await bc('threadFoldRuns')
+const { foldRuns } = await import(`${stack}/node_modules/@jbrowse/graph-fold/esm/index.js`)
+const { formatBpSpan, groupDigits } = await bc('graphLabels')
+const hoverOf = env.HOVER === 'new' ? await bc('foldedHover') : undefined
+// a folded node that stands for alleles of several lengths heads its hover with
+// their range: each printed head held to the lengths of the fold's own alleles
+const printedLengths = (runs, belowBp, graph) => {
+  const ready = threadRunsInput(runs)
+  const raw = ready.input && foldRuns(ready.input, { threshold: belowBp, cluster: true, referenceRevisits: 0 })
+  return (raw?.folded ? raw.branches : []).flatMap(branch => {
+    const node = graph.nodes.find(n => n.name === branch.nodes[0])
+    const sizes = (branch.alleles ?? []).map(a => a.insertedBp)
+    const least = sizes.reduce((a, b) => Math.min(a, b), Infinity)
+    const most = sizes.reduce((a, b) => Math.max(a, b), -Infinity)
+    const want = least < most ? formatBpSpan(least, most) : `${groupDigits(branch.insertedBp)} bp`
+    const head = node && hoverOf?.foldedNodeTitle(graph, node).split(', ')[0]
+    return node && branch.insertedBp > 0 && head !== want ? [{ node: node.name, head, want }] : []
+  })
+}
 const { foldThreads } = await bc('threadFold')
 const { loadGraph } = await bc('pipeline')
 const print = await printers(stack)
@@ -140,7 +162,7 @@ const errorText = e => String(e?.message ?? e)
 const readRuns = async (w, belowBp, context) => {
   const runs = await file.getRunsForRange(w.refName, w.start, w.end, runsOptions(context))
   const fold = foldThreadRuns(runs, belowBp, { name: 'w' })
-  return fold.folded ? { runs, fold, claims: print.plugin(fold.graph, fold.events, region(w), true, undefined) } : { refusal: fold.reason }
+  return fold.folded ? { runs, fold, claims: print.plugin(fold.graph, fold.events, region(w), true, undefined), lengths: hoverOf ? printedLengths(runs, belowBp, fold.graph) : [] } : { refusal: fold.reason }
 }
 const zeroCut = runs => {
   const zero = side => runs.walks[side].kinds.map((k, p) => gt.END_KINDS[k] !== 'beyond' || runs.walks[side].missingBp[p] > 0)
@@ -201,7 +223,37 @@ const byElement = claims => {
 // its part compared
 const OPEN = ', continues past the window'
 const site = text => (text.endsWith(OPEN) ? text.slice(0, -OPEN.length) : text)
-const compare = (narrow, other) => {
+// a range open on the side the read stopped states only the other end, which
+// a wider read's closed range of the same node holds
+const openEnd = /^(.*), (to|from) ([\d,]+)( \(rank \d+\))$/
+const holds = (narrow, there) => {
+  const m = openEnd.exec(narrow)
+  const closed = m && /^(.*):([\d,]+)-([\d,]+)( \(rank \d+\))$/.exec(there)
+  const both = /^(.*), continues past both edges$/.exec(narrow)
+  const edge = /^(.*), (ends|starts) at ([\d,]+); continues past the (left|right) edge$/.exec(narrow)
+  const whole = edge && /^.*?, (.*):([\d,]+)-([\d,]+)$/.exec(there)
+  return both
+    ? there.startsWith(`${both[1]},`) || there.includes(`, ${both[1]}:`)
+    : m && closed
+    ? closed[1] === m[1] && closed[4] === m[4] && (m[2] === 'to' ? closed[3] : closed[2]) === m[3]
+    : edge && whole
+      ? whole[1] === edge[1] && (edge[2] === 'ends' ? whole[3] : whole[2]) === edge[3]
+      : site(narrow) === site(there)
+}
+// the haplotypes another read holds walking 1 bp or more of a stretch, the
+// reference among them: what a node of the narrow read at its edge counts,
+// held to the same stretch in the other read
+const walkersOf = runs => {
+  const input = runs && threadRunsInput(runs).input
+  const stretches = (input?.tracks ?? []).map((track, t) => ({
+    haplotype: track.haplotype,
+    spans: Array.from({ length: input.offsets[t + 1] - input.offsets[t] }, (_, k) => [input.stretches.starts[input.offsets[t] + k], input.stretches.starts[input.offsets[t] + k] + input.stretches.bp[input.offsets[t] + k]]),
+  }))
+  return input && (span => 1 + new Set(stretches.filter(s => s.spans.some(([a, b]) => Math.min(b, span[1]) > Math.max(a, span[0]))).map(s => s.haplotype)).size)
+}
+const countOf = text => Number(/^([\d,]+) haplotypes?$/.exec(text)?.[1]?.replaceAll(',', '') ?? Number.NaN)
+
+const compare = (narrow, other, walkers) => {
   const els = byElement(other)
   const printed = new Map()
   for (const c of other) printed.set(`${c.surface}|${c.part}`, [...(printed.get(`${c.surface}|${c.part}`) ?? []), c.text])
@@ -221,13 +273,16 @@ const compare = (narrow, other) => {
           .sort(([, a], [, b]) => overlap(b.span, c.span) - overlap(a.span, c.span))[0]?.[1]
     const target = exact ?? near
     const texts = target?.parts.get(c.part)
-    const verdict = !target ? 'noElement' : texts?.some(t => site(t) === site(c.text)) ? 'same' : texts ? 'differs' : 'absentThere'
     const atEdge = !!(extent && c.span && (c.span[0] <= extent[0] || c.span[1] >= extent[1]))
+    const verdict =
+      atEdge && c.part === 'depth' && c.kind === 'ref' && walkers && c.span
+        ? countOf(c.text) === walkers(c.span) ? 'same' : 'differs'
+        : !target ? 'noElement' : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
     return { c, verdict, matched: exact ? 'el' : near ? 'overlap' : 'none', atEdge, there: texts ?? [] }
   }
 }
 
-const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 } }
+const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 } }
 const routeTally = route =>
   (tally.routes[route] ??= { read: 0, refused: 0, errors: 0, wideRefused: 0, deepRefused: 0, claims: 0, site: {}, window: {}, cut: {} })
 const bump = (table, family, verdict) => {
@@ -267,14 +322,28 @@ const record = (route, id, read, against, results) => {
 
 const planted = claims => (plant === 'new-string' && claims.length > 0 ? [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }] : claims)
 
-for (let i = 0; i < Number(countArg); i++) {
-  const kind = kinds[i % kinds.length]
-  const w = await windowOf(kind)
+const listed = env.WINDOWS
+  ? readFileSync(env.WINDOWS, 'utf8')
+      .split('\n')
+      .filter(line => line.startsWith('{"kind":"window"'))
+      .map(line => JSON.parse(line))
+  : undefined
+const fromList = row => {
+  const at = row.id.lastIndexOf(':')
+  const [start, end] = row.id.slice(at + 1).split('-').map(Number)
+  const [wideStart, wideEnd] = row.wide.split('-').map(Number)
+  const refName = row.id.slice(0, at)
+  return { w: { refName, start, end, record: row.record }, wide: { refName, start: wideStart, end: wideEnd }, belowBp: row.belowBp, lit: row.lit, kind: row.windowKind }
+}
+for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number(countArg)); i++) {
+  const given = listed && fromList(listed[i])
+  const kind = given?.kind ?? kinds[i % kinds.length]
+  const w = given?.w ?? (await windowOf(kind))
   const width = w.end - w.start
   const sequence = byContig.get(contigOf(w.refName))
-  const wide = clampWindow(sequence, w.start - Math.round(width * (0.25 + 0.75 * rand())), w.end + Math.round(width * (0.25 + 0.75 * rand())))
-  const belowBp = pick([50, 334, 1000])
-  const lit = [pick(header.haplotypes)]
+  const wide = given?.wide ?? clampWindow(sequence, w.start - Math.round(width * (0.25 + 0.75 * rand())), w.end + Math.round(width * (0.25 + 0.75 * rand())))
+  const belowBp = given?.belowBp ?? pick([50, 334, 1000])
+  const lit = given?.lit ?? [pick(header.haplotypes)]
   const id = `${w.refName}:${w.start}-${w.end}`
   tally.windows++
   tally.byKind[kind] = (tally.byKind[kind] ?? 0) + 1
@@ -303,12 +372,17 @@ for (let i = 0; i < Number(countArg); i++) {
             put({ kind: `${name}-refused`, route, id, reason: other.refusal })
           } else {
             listStrings(route, id, other.claims)
-            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : `context ${deepContext}, ${expand.size} expanded`, compare(claims, other.claims))
+            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : `context ${deepContext}, ${expand.size} expanded`, compare(claims, other.claims, route === 'runs' && env.HOVER === 'new' ? walkersOf(other.runs) : undefined))
           }
         }
         if (route === 'runs') {
           const c = foldThreadRuns(zeroCut(a.runs), belowBp, { name: 'w' })
           if (c.folded) record(route, id, 'cut', 'own bp past the last reference step at every end but a whole beyond departure set to 0', compare(claims, print.plugin(c.graph, c.events, region(w), true, undefined)))
+        }
+        if (route === 'runs' && hoverOf) {
+          tally.printedLengths.checked++
+          tally.printedLengths.wrong += a.lengths.length
+          if (a.lengths.length > 0) put({ kind: 'printed-length', id, wrong: a.lengths.slice(0, 5) })
         }
         put({ kind: 'read', route, id, claims: claims.length, ms: Date.now() - started, rss: Math.round(process.memoryUsage().rss / 1e6) })
       }
@@ -344,6 +418,6 @@ const summary = {
 put({ kind: 'tally', ...summary })
 console.log(JSON.stringify(summary, null, 1))
 const checked = Object.values(tally.routes).some(t => t.claims > 0)
-const failed = siteFailures.length + cutFailures.length + unlisted.size > 0
-console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims differ in a wider or deeper read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted` : checked ? 'PASS' : 'NOTHING CHECKED')
+const failed = siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong > 0
+console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims differ in a wider or deeper read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)
