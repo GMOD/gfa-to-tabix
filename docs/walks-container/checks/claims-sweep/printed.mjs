@@ -27,16 +27,19 @@ export async function printers(stack) {
     ['hoverText', 'anchoredNodes', 'reference', 'againstReference', 'threadFold', 'referenceSpan', 'deletionEdges', 'walkHighlight', 'walkKey', 'threadKey', 'figure', 'figureData', 'layoutModes', 'graphLabels', 'pansn', 'pipeline', 'layoutEngines'].map(bc),
   )
 
-  // an open node is keyed by its breakpoint and far position, as its closed
-  // twin in a wider read is by its two breakpoints
+  // a node off the reference is keyed by the reference its carriers replace
+  // where the fold states it, an open node by its breakpoint and far position,
+  // as its closed twin in a wider read is by its two breakpoints, and a walk's
+  // own sequence between two of its runs by its name, which names the two
+  // reference nodes it joins
   const elementsOf = (graph, events = []) => {
     const nodeById = new Map(graph.nodes.map(n => [n.id, n]))
     const neighbors = span.buildNeighbors(graph)
     const els = new Map()
     for (const node of graph.nodes) {
-      const at = fold.openBranchSpan(events, node.id) ?? span.nodeReferenceSpan({ nodeId: node.id, nodeById, neighbors })
+      const at = node.replaces ?? fold.openBranchSpan(events, node.id) ?? span.nodeReferenceSpan({ nodeId: node.id, nodeById, neighbors })
       const kind = node.placeholder ? 'ph' : anchored.isBackbone(node) ? 'ref' : 'off'
-      const where = at ? `${at.start}-${at.end}` : `?${node.name}`
+      const where = node.name.startsWith('join:') ? node.name : at ? `${at.start}-${at.end}` : `?${node.name}`
       els.set(node.id, { kind, el: kind === 'ref' ? `ref:${where}` : `${kind}:${where}:${node.length}`, span: at ? [at.start, at.end] : null })
     }
     const port = (id, strand, out) => {
@@ -73,10 +76,10 @@ export async function printers(stack) {
       if (placeholder) {
         claim(out, 'hover-node', at, 'site', 'placeholder', placeholder)
       } else if (newHover && graph.threadFold) {
-        claim(out, 'hover-node', at, 'site', 'title', folded.foldedNodeTitle(graph, node, !anchored.isBackbone(node) && stated ? { reference: refText, ...stated } : undefined))
+        claim(out, 'hover-node', at, 'site', anchored.isBackbone(node) ? 'span' : 'title', folded.foldedNodeTitle(graph, node))
         const [count, ...rest] = folded.foldedNodeLines(graph, node)
         claim(out, 'hover-node', at, 'site', 'depth', count)
-        for (const line of rest) claim(out, 'hover-node', at, / opposite to /.test(line) ? 'site' : 'window', / opposite to /.test(line) ? 'against' : 'thread', line)
+        for (const line of rest) claim(out, 'hover-node', at, 'site', / opposite to /.test(line) ? 'against' : / does: /.test(line) ? 'along' : 'names', line)
       } else {
         const name = hover.nodeHoverName(graph, node)
         const lengthShown = !newHover || hover.lengthStated(graph, node)

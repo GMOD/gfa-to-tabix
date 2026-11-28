@@ -2,7 +2,7 @@
 # instance of (sessions-20261127/claims-plan/inventory.jsonl) and whether its words say it is about the
 # drawn window ("here", "drawn", "the window"). A template not listed is a failure. Built from a 160-window
 # collection sweep, the pggb chrY sweep and seven inventory-covered templates the 480-window sweep found; the
-# key headings "Node thickness" and "Link thickness" are left out, since no inventory row lists them.
+# key headings "Node thickness" and "Link thickness" are listed under the width keys they head.
 # template	inventory row	names the drawn window
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -135,3 +135,23 @@ Edge: {ref}, past the left edge → {bp}	bc-hover-edge	no
 Edge: {ref}, past the right edge → {bp}	bc-hover-edge	no
 Edge: {bp} → {ref}, past the right edge	bc-hover-edge	no
 {hap}, one of its {n} pieces here	bc-thread-label	yes
+Link thickness	bc-width-keys	no
+Node thickness	bc-width-keys	no
+{ref}, up to {n}; starts left of the view	host-hover-folded	no
+{ref}, from {n}; ends right of the view	host-hover-folded	no
+{ref}, starts left of the view and ends right of it	host-hover-folded	no
+Edge: {bp} → {ref}, left of the view	bc-hover-edge	no
+Edge: {ref}, left of the view → {bp}	bc-hover-edge	no
+Edge: {ref}, right of the view → {bp}	bc-hover-edge	no
+Edge: {bp} → {ref}, right of the view	bc-hover-edge	no
+a length beside a line: how much sequence off {ref} its haplotypes carry; a range, the least and the most	bc-length-labels	no
+{n} haplotypes run through this opposite to GRCh38: {sample}, {hap} and {n} more	bc-hover-against	no
+{n} haplotypes run through this opposite to GRCh38: {hap} and {n} more	bc-hover-against	no
+{n} haplotype runs through this as GRCh38 does: GRCh38	bc-hover-against	no
+{n} haplotypes run through this as GRCh38 does: GRCh38, {hap}	bc-hover-against	no
+{n} haplotypes run through this as GRCh38 does: GRCh38, {hap} and {n} more	bc-hover-against	no
+{n} haplotypes run through this as GRCh38 does: {sample}, GRCh38, {hap} and {n} more	bc-hover-against	no
+{n} haplotypes run through this as GRCh38 does: {sample}, GRCh38, {hap}	bc-hover-against	no
+{n} haplotypes run through this opposite to GRCh38: {sample} and {n} more	bc-hover-against	no
+{bp}–{bp}	host-hover-folded	no
+{bp}	host-hover-folded	no

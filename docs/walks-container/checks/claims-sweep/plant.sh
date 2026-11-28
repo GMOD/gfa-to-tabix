@@ -9,6 +9,8 @@
 #           with Branch.length, which nothing printed once the event sentences went)
 #   range   a cluster's longest allele reported as its shortest, so a node of several lengths heads
 #           its hover with one
+# The stack is stack/package.json and its lockfile, with the tarballs they name in stack/pack, or in PACK
+# (stack/pack/manifest.tsv gives each one's commit and sha256)
 # The new-string plant is PLANT=new-string on claims-sweep.mjs, with no stack of its own
 set -eu
 dir=$1
@@ -18,12 +20,13 @@ export PATH=$HOME/.local/node/bin:$PATH
 mkdir -p "$dir"
 cp "$here/stack/package.json" "$dir/package.json"
 cp "$here/stack/pnpm-lock.yaml" "$dir/pnpm-lock.yaml"
+mkdir -p "$dir/pack" && cp "${PACK:-$here/stack/pack}"/*.tgz "$dir/pack/"
 (cd "$dir" && nice -n 10 npx -y pnpm@10 install --frozen-lockfile --package-import-method copy --store-dir "${STORE:?}" >/dev/null)
 fold=$(ls -d "$dir"/node_modules/.pnpm/@jbrowse+graph-fold@*/node_modules/@jbrowse/graph-fold)
 case $fault in
   cut) from='read: kinds.map(kind => kind !== undefined),' to='read: kinds.map(() => false),' ;;
   length) from='branchNode(name, detour.inserted, detour)' to='branchNode(name, Math.min(detour.inserted, refPos(refNames.length) - refPos(detour.left)), detour)' ;;
-  range) from='maxLength: sizes.reduce((a, b) => Math.max(a, b), -Infinity),' to='maxLength: sizes.reduce((a, b) => Math.min(a, b), Infinity),' ;;
+  range) from='haplotypes: haplotypesIn(tally.walks),' to='haplotypes: haplotypesIn(tally.walks), maxLength: sizes.reduce((a, b) => Math.min(a, b), Infinity),' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 for f in "$fold/esm/fold.js" "$fold/dist/fold.js"; do

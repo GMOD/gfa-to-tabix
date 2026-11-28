@@ -1,5 +1,5 @@
-# Claims expected to fail on the stack of the claims batch (graph-fold claims d7672df, bandage-core claims 1a356e4, the
-# plugin's hover as bandage-core's foldedNodeTitle and foldedNodeLines print it). Rows for the released stack's event
+# Claims expected to fail on the stack of the fold release (the tarballs stack/package.json names, the plugin's hover as
+# bandage-core's foldedNodeTitle and foldedNodeLines print it). Each row says why the text is still true. Rows for the released stack's event
 # sentences, node ids, lengths, ranges and node counts on a node at the read's edge, and "folded away" in the cut read
 # are gone with the text they were about.
 # route: runs (plugin, contained runs), cut (plugin, cut-fold fallback), website. read: wide (wider and shifted),
@@ -11,3 +11,7 @@ cut	wide,deep	hover-node:depth	edge	a node at the read's edge counts the haploty
 runs,cut	wide,deep	hover-link:ends	edge	a link meeting a node at the read's side says the node continues past the edge, where a wider read places it
 website	wide,deep	label-node:share	any	a share's denominator is every haplotype drawn (graphLabels.ts:262-311), which grows where a wider read reaches a haplotype the narrower one did not
 website	wide,deep	label-link:share	any	the same on a skip's share
+runs,cut	wide,deep	hover-node:span	any	a reference node's head states its own span and length; a wider or deeper read cuts the reference at breakpoints of walks the narrower read meets only past its edge, so its node there is another node, and each head is true of its own; a head at the read's edge is held to any node of the other read it overlaps
+cut	wide,deep	hover-node:names	edge	a node at the read's edge names the haplotypes that walk it in the read, as its depth counts them; the runs route holds both to the other read's walkers of the same stretch, the cut route has no runs to
+runs,cut	wide,deep	hover-node:against	any	a haplotype's run against the reference shorter than the threshold is drawn where an end of it was not read and dropped where both were (graph-fold's short-run rule), so one read lists the haplotype opposite to the reference on a node and another, drawing its route along the reference there, does not; each list is true of the route its read draws
+runs,cut	wide,deep	hover-node:along	any	the same haplotypes, on the line of those that run through a node as the reference does

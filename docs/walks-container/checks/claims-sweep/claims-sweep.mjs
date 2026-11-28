@@ -3,8 +3,8 @@
 // and from the same window read deeper. A claim about a site must come out the
 // same, or the narrower read must say nothing; a claim about the drawn window
 // is tallied apart. Every string, as a template, must be in templates.tsv.
-// Exits 1 when a claim depends on what the read did not read, or a string is
-// unlisted.
+// Exits 1 when a claim depends on what the read did not read and no row of
+// expected-red.tsv says why its text is still true, or a string is unlisted.
 //
 // usage: node claims-sweep.mjs <stack dir> <seed> <windows> <out.jsonl>
 // env:
@@ -24,6 +24,7 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { claimOf, expectation, readExpected } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { readTemplates, templater } from './template.mjs'
 
@@ -57,7 +58,7 @@ const printedLengths = (runs, belowBp, graph) => {
     return node && branch.insertedBp > 0 && head !== want ? [{ node: node.name, head, want }] : []
   })
 }
-const { foldThreads } = await bc('threadFold')
+const { foldThreads, haplotypeName } = await bc('threadFold')
 const { loadGraph } = await bc('pipeline')
 const print = await printers(stack)
 
@@ -229,29 +230,36 @@ const openEnd = /^(.*), (to|from) ([\d,]+)( \(rank \d+\))$/
 const holds = (narrow, there) => {
   const m = openEnd.exec(narrow)
   const closed = m && /^(.*):([\d,]+)-([\d,]+)( \(rank \d+\))$/.exec(there)
-  const both = /^(.*), continues past both edges$/.exec(narrow)
-  const edge = /^(.*), (ends|starts) at ([\d,]+); continues past the (left|right) edge$/.exec(narrow)
+  const both = /^(.*), starts left of the view and ends right of it$/.exec(narrow)
+  const edge = /^(.*), (up to|from) ([\d,]+); (starts left|ends right) of the view$/.exec(narrow)
   const whole = edge && /^.*?, (.*):([\d,]+)-([\d,]+)$/.exec(there)
   return both
     ? there.startsWith(`${both[1]},`) || there.includes(`, ${both[1]}:`)
     : m && closed
     ? closed[1] === m[1] && closed[4] === m[4] && (m[2] === 'to' ? closed[3] : closed[2]) === m[3]
     : edge && whole
-      ? whole[1] === edge[1] && (edge[2] === 'ends' ? whole[3] : whole[2]) === edge[3]
+      ? whole[1] === edge[1] && (edge[2] === 'up to' ? whole[3] : whole[2]) === edge[3]
       : site(narrow) === site(there)
 }
 // the haplotypes another read holds walking 1 bp or more of a stretch, the
-// reference among them: what a node of the narrow read at its edge counts,
-// held to the same stretch in the other read
+// reference among them, by the names a hover gives them: what a reference node
+// of the narrow read counts and names, held to the same stretch in the other
+// read wherever the other read cuts the reference elsewhere
 const walkersOf = runs => {
   const input = runs && threadRunsInput(runs).input
   const stretches = (input?.tracks ?? []).map((track, t) => ({
-    haplotype: track.haplotype,
+    haplotype: haplotypeName(track.haplotype),
     spans: Array.from({ length: input.offsets[t + 1] - input.offsets[t] }, (_, k) => [input.stretches.starts[input.offsets[t] + k], input.stretches.starts[input.offsets[t] + k] + input.stretches.bp[input.offsets[t] + k]]),
   }))
-  return input && (span => 1 + new Set(stretches.filter(s => s.spans.some(([a, b]) => Math.min(b, span[1]) > Math.max(a, span[0]))).map(s => s.haplotype)).size)
+  return input && (span => new Set([haplotypeName(input.reference.track.haplotype), ...stretches.filter(s => s.spans.some(([a, b]) => Math.min(b, span[1]) > Math.max(a, span[0]))).map(s => s.haplotype)]))
 }
 const countOf = text => Number(/^([\d,]+) haplotypes?$/.exec(text)?.[1]?.replaceAll(',', '') ?? Number.NaN)
+// the names a reference node's hover lists, or how many more, held to the
+// haplotypes walking its stretch in the other read
+const namesHeld = (text, walkers) => {
+  const more = /^and ([\d,]+) more haplotypes?$/.exec(text)
+  return more ? Number(more[1].replaceAll(',', '')) + 8 === walkers.size : text.split(', ').every(name => walkers.has(name))
+}
 
 const compare = (narrow, other, walkers) => {
   const els = byElement(other)
@@ -274,10 +282,15 @@ const compare = (narrow, other, walkers) => {
     const target = exact ?? near
     const texts = target?.parts.get(c.part)
     const atEdge = !!(extent && c.span && (c.span[0] <= extent[0] || c.span[1] >= extent[1]))
+    const overlapping = c.kind === 'ref' && c.span && !exact ? candidates.filter(([, e]) => e.kind === 'ref' && overlap(e.span, c.span) > 0).flatMap(([, e]) => e.parts.get(c.part) ?? []) : []
     const verdict =
-      atEdge && c.part === 'depth' && c.kind === 'ref' && walkers && c.span
-        ? countOf(c.text) === walkers(c.span) ? 'same' : 'differs'
-        : !target ? 'noElement' : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
+      c.kind === 'ref' && !exact && walkers && c.span && c.part === 'depth'
+        ? countOf(c.text) === walkers(c.span).size ? 'same' : 'differs'
+        : c.kind === 'ref' && !exact && walkers && c.span && c.part === 'names'
+          ? namesHeld(c.text, walkers(c.span)) ? 'same' : 'differs'
+          : c.kind === 'ref' && !exact && c.part === 'span' && overlapping.some(t => holds(c.text, t))
+            ? 'same'
+            : !target ? 'noElement' : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
     return { c, verdict, matched: exact ? 'el' : near ? 'overlap' : 'none', atEdge, there: texts ?? [] }
   }
 }
@@ -409,8 +422,11 @@ for (const [route, t] of Object.entries(tally.routes)) {
 for (const [key, rows] of examples) put({ kind: 'examples', key, rows })
 for (const [t, u] of unlisted) put({ kind: 'unlisted', template: t, ...u })
 writeFileSync(`${outFile}.templates`, [...seen.entries()].sort().map(([t, n]) => `${t}\t${n}`).join('\n') + '\n')
-const siteFailures = Object.values(tally.routes).flatMap(t => failing(t.site, true))
-const cutFailures = Object.values(tally.routes).flatMap(t => failing(t.cut, true))
+const expected = readExpected()
+const unexpected = (route, table) =>
+  failing(table, true).filter(({ family, verdict }) => !expectation(expected, { route, read: family.split('|')[0], claim: claimOf(family) }, !verdict.endsWith('@edge')))
+const siteFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.site))
+const cutFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.cut))
 const summary = {
   ...tally,
   routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
@@ -419,5 +435,5 @@ put({ kind: 'tally', ...summary })
 console.log(JSON.stringify(summary, null, 1))
 const checked = Object.values(tally.routes).some(t => t.claims > 0)
 const failed = siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong > 0
-console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims differ in a wider or deeper read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range` : checked ? 'PASS' : 'NOTHING CHECKED')
+console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider or deeper read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

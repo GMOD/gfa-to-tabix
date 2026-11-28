@@ -4,25 +4,17 @@
 // which stayed green, and which failures nobody expected.
 // usage: node summarize.mjs <out.jsonl>...
 import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const here = dirname(fileURLToPath(import.meta.url))
+import { claimOf, expectation as expectedRow, readExpected } from './expected.mjs'
+
 const rows = process.argv.slice(2).flatMap(f =>
   readFileSync(f, 'utf8')
     .split('\n')
     .filter(Boolean)
     .map(line => JSON.parse(line)),
 )
-const expected = readFileSync(join(here, 'expected-red.tsv'), 'utf8')
-  .split('\n')
-  .filter(line => line && !line.startsWith('#'))
-  .map(line => {
-    const [routes, reads, claim, where, why] = line.split('\t')
-    return { routes: routes.split(','), reads: reads.split(','), claim, where, why, red: 0 }
-  })
+const expected = readExpected()
 
-const claimOf = family => /^[^|]+\|([^:]+:[^:]+)/.exec(family)?.[1] ?? family
 const readOf = family => family.split('|')[0]
 const failures = new Map()
 const windowDiffs = new Map()
@@ -46,8 +38,7 @@ for (const row of rows.filter(r => r.kind === 'examples')) {
   const key = `${route}|${read}|${claimOf(`${read}|${family}`)}`
   examples.set(key, [...(examples.get(key) ?? []), ...row.rows].slice(0, 4))
 }
-const expectation = (f, inside) =>
-  expected.find(e => e.routes.includes(f.route) && e.reads.includes(f.read) && e.claim === f.claim && (e.where === 'any' || !inside))
+const expectation = (f, inside) => expectedRow(expected, f, inside)
 const surprises = []
 for (const [key, f] of failures) {
   const atEdge = expectation(f, false)
