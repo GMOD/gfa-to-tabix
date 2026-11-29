@@ -3,6 +3,26 @@ name: claims-and-page-truth
 description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plugin) is in its last fixes; an Opus band implementer was mid-run when the 29 November session ended. Next is to check its work, re-shoot, review, build the owner approval page, then release and deploy.
 ---
 
+## Newest, 29 November late: the band implementer finished; nobody has checked its work yet
+
+- **Heads (local, unpushed):** graph-fold `claims` 17c61b6, bandage-core `claims2` 53cdd5d, plugin `claims` 1788d1e2. Every plan item is built, including the four mid-run changes; each test fails on the old head and goes red under its plant (plants in `sessions-20261129/band/plants/`).
+- **Runs:**
+  - Full CI is green on graph-fold (235 tests) and bandage-core (2,133 tests).
+  - The plugin's full run had 3 stale test expectations. They were fixed and those three files re-run green; the full plugin suite still needs one green run.
+  - pane-fit-gate (now reading paint) and pan-steady-gate are green.
+- **Pictures** in `sessions-20261129/band/<locus>/`, not yet checked by eye:
+  - Under STEPPED, every hairline band reads as "all reach the longest length" (chr18 42.6–113 kb, LPA 5.5–111 kb, chr7 12.5–99.6 kb).
+  - PLAIN's pale stretch corrects that where a band has several groups, though it is hard to see at KIR.
+  - The fade diff no longer applies after the encoding change; if wanted, it is `lightness.scale`.
+- **Flag for the owner:** removing `lengthLabelKey` also drops "a length beside a line" from unfolded graphs such as walk rows.
+- **Known gaps:**
+  - `figureSvg` exports and the standalone view's `writeGrammar` don't carry `encoding.site`, as with `sites`;
+  - unchanged long "not drawn" key text.
+- **Next:**
+  - look at the `band/` pictures;
+  - run the plugin's full suite once;
+  - then continue from "Then, in order" below.
+
 ## Start here, 29 November evening: the session ended while the band implementer was still running
 
 - **Running when the session ended, and not resumable from another session:** the Opus band implementer, in `ada:~/work/walks8-gates/agents/band-impl/`.
