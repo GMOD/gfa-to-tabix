@@ -3,7 +3,32 @@ name: claims-and-page-truth
 description: Live thread from 27 November. Two Opus implementers were mid-work when the session ran out of tokens, on unpushed branches; clustering fix and hover removals on `claims` branches, genomes.jbrowse.org page fixes on jb2hubs `page-truth`. Nothing from them is reviewed, pushed, released or deployed. Next is to check their work, build the owner's approval page, and only then release and deploy.
 ---
 
-## Read first, 28 November late: pane-fit round two is built and green; nobody has looked at its pictures yet
+## Read first, 29 November: pictures accepted; the technical review asks for fixes; ada unreachable
+
+- **Pictures:** the owner and I looked at every `pane-fit-2/` pair and the pan series. Round two stands as built.
+  - chr7 (both windows) and LPA are whole; chr15, chr18 and KIR are as before.
+  - On a 3,000 px wide window the drawing fills about a third of the width, because the 520 px height sets the scale.
+  - Older, not from this change: some one-ended spokes end in empty space without an edge mark (chr7:102,451,348's 75.1 and 83.2 kb).
+- **ada:** on 29 November its port 22 timed out while ping answered, which looks like a fail2ban ban; the key also needs `ssh-add`. Nothing ran there this session.
+- **Technical review (Fable, read-only, by reading only; nothing run). Verdict: ship after the fixes below.**
+  - **Blocks release:** the thread key hover ("N haplotypes: X of smaller differences not drawn, in each", `bandage-core threadFold.ts:124-130,561`) sums graph-fold's `foldedAwayBp`. On a collapsed band, `fold.ts:1126-1128` counts the longest allele's length minus a walk's own as `skippedBp`, so lengths the band draws are called "not drawn". I confirmed it by reading. To settle by running: in the plugin's `threadFoldCut.test.ts` `INSERTIONS` fixture (600, 700, 1,600 bp, threshold 500), print `foldedCut(graph, 500).graph.paths.map(p => p.variation)`.
+  - **Release step:** pins `bandage-core package.json:59` (`^1.3.0`) and `plugin package.json:64` (`^15.1.0`), plus the `minimumReleaseAgeExclude` lists.
+  - **Should fix before release; each draws something the key contradicts:**
+    - a collapsed site off a lit thread draws as a flat bar without ticks (`GeometryBuilder.ts:2686,2816`);
+    - two lit threads through one band draw centred over each other, so a narrower thread hides under a wider one (`GeometryBuilder.ts:2760-2785`);
+    - after a click opens a site, the key still says every off-reference node holds every length (`usePaneGestures.ts:557-573`, `threadFold.ts:653`, `threadKey.ts:41-44`);
+    - under uniform node width (`size: 6`) the band is flat, while the key and the Sites menu (`sitesDrawn.ts:10`) promise thickness by haplotypes (`nodeWidths.ts:234-241`).
+  - **Can follow:**
+    - `pane-fit-gate.mjs:104-141,184`: its no-edge-mark check recomputes the model's own formula, so it cannot fail;
+    - the plugin's "cut taller than the track" test no longer exercises a one-ended node;
+    - clicking a band no longer opens node details;
+    - check by hand that dragging the track's height under `fit` keeps `fit`;
+    - leftovers: graph-fold `docs/migrating-to-0.1.0.md` (`clusterTolerance`, `branchLabel`), `test/sites.test.ts:24` `arms`, bandage-core's unused exports `threadsThrough`, `eventsAtNode` and `openBranchSpan`, and no docs for `sites`, `openSites`, the Sites menu or click-to-open.
+- **Next, once ada answers:**
+  - an Opus implementer fixes the blocker and the four should-fix items on `claims` and `claims2`, with a test for each that fails on the old code;
+  - then the eleven-page re-shoot, the user-view review, the approval page, the release and the deploy, as below.
+
+## Earlier, 28 November late: pane-fit round two is built and green
 
 - **Heads (local, unpushed):** bandage-core `claims2` 6d69d18, plugin `claims` d05c661c.
   - Built: the `fit` default, a 520 px track, `oneEnded`/`countedNodes` left out of `shownBounds`, `grow` resize leaving for `fit`, and the stress layout reading `scaleRoom`.
