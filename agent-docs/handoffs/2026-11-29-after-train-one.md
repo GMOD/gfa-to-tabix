@@ -40,7 +40,7 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - the mark in the figure export;
   - then the held-layout review fixes in the plugin, as separate commits.
   - Final frames go to `loose-ends/final/`, with a pale-inside-the-band crop to look at. Then one bandage-core and plugin release.
-- **Naming:** step one, the trust check, is on graph-walks main (9b4ce87, unreleased); results are in `todo/name-off-reference-sequence.md`. A Fable planner is writing the build plan for the remaining steps; an Opus implementer follows it.
+- **Naming:** the trust check is on graph-walks main (9b4ce87, unreleased). The build plan for the rest is `walks8-evidence/sessions-20261130/naming-build-plan/plan.md`, summarised in `todo/name-off-reference-sequence.md`. An Opus implementer has its first three steps (label function, `ownRuns`, site carriers and chip text) on branches `naming`; the generator and the plugin chip follow, then pictures for the owner.
 - **Train two's `vg snarls` study is done:** the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`). What it suggests instead, regions as top-level snarls supplied by the writer, is a format addition and has not been proposed to the owner's process yet.
 - **Another session (jbrowse-components) is landing dependency bumps** on the mains of every graph-family repo, and ported both tube maps to graph-fold 2. It will say when bandage-core and plugin mains are settled; rebase the `loose-ends` branches then. It keeps a graph-fmmm-layout bump that moves nodes on a side branch `fmmm-1.1` for a BEFORE/AFTER look.
 - Plugin main is at 10.19.0 or later.
