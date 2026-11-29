@@ -22,7 +22,11 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - graph-fold walks an open end on its carrier's strand;
   - click-to-open held back.
 - **The owner's note on approving:** at chr18 the new drawing is more spread out and the reference path is hard to see (`todo/reference-hard-to-see-in-tangles.md`).
-- **The owner said a new jb2hubs deploy is fine.** The first reason to use it is the two taxonomy pages that now 404 (`todo/train-one-release-leftovers.md`).
+- **The two taxonomy 404s are NCBI reclassifications, not a bug.** They were traced on 29 November and no redeploy is needed for them.
+  - The 29 November build read a taxdump from 19 November. The earlier releases read one from 27 October.
+  - Farmington virus (`GCF_000926315.1`, taxon 1027468) moved from Orthobunyavirus indianense (3431267, Peribunyaviridae) to unclassified Rhabdoviridae.
+  - Ichthyosporea sp. XGB-2017a (`GCA_002811675.1`, taxon 1932427) became Chromosphaera perkinsii. It moved from unclassified Ichthyosporea (749230) to Chromosphaera (3904904) under Dermocystida (198624).
+  - Neither old taxon holds a hosted assembly now, so its page is gone. The three new pages are the new homes: 3904904, 198624, and 3100023 (unclassified Candidatus Methanoglobus).
 
 ## Held layout: shipped
 
@@ -38,7 +42,6 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - the `hold` branch diff against the plan (`walks8-evidence/sessions-20261130/hold-build-plan/plan.md`);
   - the in-view mark, once built;
   - the truth review's open items.
-- **Taxonomy 404s.** Trace them and fix with a jb2hubs redeploy (`todo/train-one-release-leftovers.md`).
 - **Naming off-reference sequence** (`todo/name-off-reference-sequence.md`).
   - The plan is done and no format change is needed.
   - KIR is all segdup, so lead with plain insertions such as the chr2 SVA_F.
