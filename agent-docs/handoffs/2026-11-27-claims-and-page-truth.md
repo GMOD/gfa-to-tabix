@@ -42,6 +42,22 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
   - Their note on chr18 is filed as `todo/reference-hard-to-see-in-tangles.md` and doesn't block.
   - An Opus release agent is running in `ada:~/work/walks8-gates/agents/release-1/`. It handles pins, consumers green on exact versions, full CI, `shoot-figures --compare`, tags, the plugin `latest/` and the jb2hubs deploy. It stops on anything red.
   - Tell the owner when the hosted demo changes.
+- **Train one is released and deployed, 29 November.** I checked npm and the hosted URLs myself.
+  - **npm:** graph-fold 2.0.0 (8a6392b), bandage-core 16.0.0 (f0f7f6d) and plugin 10.16.0 (d84f6cea), all published by CI on tags.
+  - **Hosted:**
+    - jbrowse.org plugin `latest/` serves 10.16.0, and 10.15.0 is still hosted;
+    - genomes.jbrowse.org runs release `20261129T191823Z`, deployed without pruning, so `20261125T201117Z` and `20261125T220823Z` remain;
+    - BandageJS main pushed its own GitHub Pages site (gmod.org/BandageJS) onto core 16.
+  - **Consumers green on the exact versions:** the plugin (e2e included), BandageJS, ggbandage (rebundled) and jb2hubs. Tube maps stay on graph-fold 1.x.
+  - **launchOut:** JBrowse already scrolls a newly launched view into view, except under puppeteer or in an iframe, so the fix was the test (1bdb4967, with a new `launchOnScreen` e2e and plants), not the product.
+  - Logs are in `ada:~/work/walks8-gates/agents/release-1/`.
+  - **Left over:**
+    - genomes.jbrowse.org `/taxonomy/3431267/` and `/749230/` now 404, and three taxonomy pages are new. That comes from jb2hubs main's data, not this release's code; untraced.
+    - CYP2D6's graph page is still listed.
+    - The plugin's npm description still says "gbz-base database".
+    - ggbandage `pnpm lint` fails on `scripts/v8-host.mjs:150` (not in its CI).
+    - ggtubemap's update-deps will fail on graph-fold 2.0.0's missing `branchLabel`.
+    - `deploy.sh` has no opt-out for pruning; the run used an uncommitted `deploy-noprune.sh`.
 - **The held layout is built on plugin `hold`** (9d0ec4bf, in `~/src/jbpgv-hold`, on `claims` d84f6cea).
   - Seven steps and seven gate clauses, each with a plant. Three of the plan's plants didn't work and were replaced (see `hold/plants/`).
   - 1,285 tests pass, and both gates are green.
