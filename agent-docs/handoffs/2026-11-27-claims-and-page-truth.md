@@ -69,6 +69,7 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
   - **Owner ruling: length ticks off by default**, kept only as an opt-in "Length ticks" setting, since they confuse viewers. The implementer was told mid-build. Exact lengths go in the hover, and LPA's ladder goes to synteny rows.
   - **Click-to-open is held.** One click at chr7 moves all 52 other nodes, median about 50 px (`sessions-20261129/click-open/`).
   - **Opus implementer is building it** in `ada:~/work/walks8-gates/agents/band-impl/`, with commits on `claims` and `claims2`. Pictures go to `sessions-20261129/band/<locus>/` (BEFORE, STEPPED, PLAIN, LIT*).
+  - **Drawing grammar (Fable plan, `sessions-20261129/grammar/plan.md`):** before 16.0.0, `band` and `ticks` become one `encoding.site` statement (`siteEncoding.ts` beside `walkEncoding.ts`; the plugin's existing `encoding` slot). The drawing doesn't change. The implementer was told to do it after its current items. The rest is in `todo/drawing-grammar-after-16.md`.
   - **The held-layout plan is done** (Fable). Probes and replays are in `ada:~/work/walks8-gates/agents/hold-plan/`; pictures, scripts and tables in `sessions-20261129/hold-plan/`.
     - **Design:** a force-layout track cuts twice as wide (three snap levels), keeps that cut while the view is inside it and the fold hasn't drifted 2×, and at handover lays the new cut out fresh, with no seed or turn, morphed in.
       - Click-to-open and the `sites`/`links` settings re-fold inside the held cut.
