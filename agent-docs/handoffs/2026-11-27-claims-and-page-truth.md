@@ -22,6 +22,22 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
 
   It cannot be resumed from another session. If it is gone, read its folder and finish from this list.
 - **Then:** the user-view review, the approval page, the release and the deploy, as "Then, in order" below.
+- **Fable review of the approval decisions (read-only).** Recommendations, with the reviewer's confidence; I checked the hover code and the click pictures myself:
+  - **Plain band as the default:** confirmed (90%). On the approval page, show enlarged crops: LPA's 5.5–111 kb loop and chr7's 12.5–99.6 kb loop. At full scale the two bands look alike.
+  - **Hover:** reword "inserted after GRCh38 X:N" (`hoverText.ts:143`) as "between GRCh38 X:N and N+1", to match "in place of" (65%). It needs a picture of the hover; none exists yet.
+  - **chr18:** draw it, don't decline it (70%). No trigger separates chr18 from loci the owner wants drawn: on crossing-site pairs, chr18 has 58–59, chr20 61–62, AMY1 33–37 and LPA 19. Keep chr18 off the example pages.
+  - **Held layout:** hold twice the view (75%), lay out fresh at handover with a morph (85%), and re-fold on zoom at half (70%). Accept that one view can draw two ways (75%), on condition that a saved session restores the held cut. Choose the held layout over the stored global layout for now (80%).
+  - **Click-to-open:** hold it, but its gate is its own fix, not the held layout (75%). At chr7 one click changes labels far from the site (5.5 kb disappears; 7.8 and 1.8 kb appear) and moves the scale from 0.98 to 1.13. I confirmed both in the pictures. Explain that first, then pin or morph.
+  - **Order after train one:**
+    - naming off-reference sequence, KIR first (70%), because only naming changes what a new user learns from one view, and it unblocks synteny gene models;
+    - then the held layout;
+    - the `vg snarls` study, as a side study;
+    - synteny rows;
+    - the sentence-free key.
+  - **New questions:**
+    - Under a hold, `fit` frames the whole held cut, so the requested region is a third of the drawing. Frame the in-view part, so that a pan is a translation (60%; needs a prototype).
+    - One-ended spokes ending in empty space with no edge mark, at chr18 and chr15, read as sequence that stops. That is the closest thing to a false mark still shipping, and it shouldn't wait on the held layout.
+  - `sessions-20261129/hold-plan/` has no plan document, only pictures, scripts and tables. The design lives in this file.
 
 ## Newest, 29 November late: the band implementer finished; nobody has checked its work yet
 
