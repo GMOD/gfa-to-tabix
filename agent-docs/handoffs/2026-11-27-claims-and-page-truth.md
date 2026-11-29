@@ -66,6 +66,7 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
   - Review less and build the next user-visible step.
 - **Running now (29 November, after ada came back):**
   - **Band plan is done:** `walks8-evidence/sessions-20261129/band-plan/plan.md`. The unlabelled band gets the pale tail.
+  - **Owner ruling: no length ticks anywhere** (they confuse viewers). The implementer was told mid-build. Exact lengths go in the hover, and LPA's ladder goes to synteny rows.
   - **Click-to-open is held.** One click at chr7 moves all 52 other nodes, median about 50 px (`sessions-20261129/click-open/`).
   - **Opus implementer is building it** in `ada:~/work/walks8-gates/agents/band-impl/`, with commits on `claims` and `claims2`. Pictures go to `sessions-20261129/band/<locus>/` (BEFORE, STEPPED, PLAIN, LIT*).
   - **Fable held-layout planner is running** in `ada:~/work/walks8-gates/agents/hold-plan/`, pictures to `sessions-20261129/hold-plan/`. Its owner questions go on the approval page.
