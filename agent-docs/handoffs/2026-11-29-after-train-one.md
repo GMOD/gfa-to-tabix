@@ -31,6 +31,19 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - The `hold` worktree (`~/src/jbpgv-hold`) is merged and can be removed.
 - **Another session is committing on plugin main** (former adapter names, after 10.18.0). Pull before any plugin work.
 
+## Running, 29 November late (a new session took over)
+
+- **Fresh review of the shipped hold and in-view mark** (Fable, read-only), plugin `v10.16.0..v10.18.0` against the build plan. It answers whether anything needs a patch release.
+- **Naming, build step one** (Opus): the trust check in graph-walks, branch `trust-check` in `~/src/graph-walks-trust`, run on chr6, chr2 and chr19 with planted shifts. Evidence goes to `walks8-evidence/sessions-20261130/naming-trust/`; its ada folder is `agents/naming-trust/`.
+- **Train two's `vg snarls` study** (Fable, read-only): do crossing-site groups equal top-level snarls or chains at chr18, LPA, AMY1, KIR, chr20 and RHD, with chr7 and C4 as controls. Tables go to `walks8-evidence/sessions-20261130/snarls-study/`; its ada folder is `agents/snarls-study/`.
+- Plugin main is at 10.19.0 (another session's adapter renames).
+
+## The ada "walks" session is stalled and stale
+
+- The screen session `walks` on ada has sat on a permission prompt since 22 November 17:28 PST. The prompt is a `git commit` of the gbz-base removal in `ada:~/work/handoff-1121/plugin-nogbz` (branch `drop-gbz-base`, on plugin 10.5.1, uncommitted).
+- It was left untouched: answering the prompt would wake a week-old session that pushes and releases by itself, against a plugin now at 10.19.0.
+- The owner can close it. The uncommitted removal is a starting point for redoing it on current main, not something to land.
+
 ## Next, in order
 
 - **Review what the last session did.** It was checked, but not by a fresh eye:
