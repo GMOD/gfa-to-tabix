@@ -33,7 +33,8 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 
 ## Running, 29 November late (a new session took over)
 
-- **Fresh review of the shipped hold and in-view mark** (Fable, read-only), plugin `v10.16.0..v10.18.0` against the build plan. It answers whether anything needs a patch release.
+- **The fresh review of the shipped hold is back:** nothing needs a patch release. Its findings (one brief false band, checks that cannot fail) are in `todo/held-layout.md`; an implementer for them is not started yet.
+- **Loose-end mark prototypes** (Opus): lines that end in empty space at chr18 and chr15 get a mark where the walk goes on past what was loaded. Branches `loose-ends` in `~/src/bandage-core-loose-ends` and `~/src/jbpgv-loose-ends`; pictures in `walks8-evidence/sessions-20261130/loose-ends/`. Pick a variant after one Fable review of the frames.
 - **Naming, build step one** (Opus): the trust check in graph-walks, branch `trust-check` in `~/src/graph-walks-trust`, run on chr6, chr2 and chr19 with planted shifts. Evidence goes to `walks8-evidence/sessions-20261130/naming-trust/`; its ada folder is `agents/naming-trust/`.
 - **Train two's `vg snarls` study** (Fable, read-only): do crossing-site groups equal top-level snarls or chains at chr18, LPA, AMY1, KIR, chr20 and RHD, with chr7 and C4 as controls. Tables go to `walks8-evidence/sessions-20261130/snarls-study/`; its ada folder is `agents/snarls-study/`.
 - Plugin main is at 10.19.0 (another session's adapter renames).

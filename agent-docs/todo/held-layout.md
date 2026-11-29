@@ -56,6 +56,18 @@ metadata:
     - `foldHolds` compares an unrounded want with a rounded held fold, so folds of 1–3 bp release a level early;
     - each handover in dense regions pays for refused wide fetches;
     - a node-limit change re-centres.
+- **Fresh review of `v10.16.0..v10.18.0`, 29 November (Fable, read-only): nothing needs a patch release.** The build matches the plan's seven steps; its deviations are sound. To fix in the next ordinary release:
+  - **A false band for one layout's duration after a jump to another sequence.** `viewHalo` (`pane/fitViews.ts`) compares the view against `graphRegion`, which `resetCut` sets when the new cut lands, while the pieces still come from the old layout. From chr1:1.0–1.1 Mb to chr2:1.0–1.1 Mb, the old chr1 drawing carries the band and "shaded: in view" until the chr2 layout lands. Keep the region with the held layout and compare against that. The key-truth test flips `setMorphing` by hand, so it misses this interval.
+  - **Pale against the band, not yet looked at.** Core's pale is the ink mixed 60% toward white; the band is about `#c5c5c5` on white. A pale dark-grey stretch inside the view may merge into the band. Shoot one and look.
+  - **Several displayed regions.** `paneWindow` (`host.ts`) extends the widest block's bp across the pane, so pieces past that block's end could be shaded where the view shows another region.
+  - **A zoom during a fetch** reads the previous graph in `walksStayWhole`, so it can hold a stale fold until the next move. The same shape existed before the hold.
+  - **Checks that cannot fail:**
+    - gate clause 6 passes when every zoom step re-folds, and runs zoom-in at chr7 only;
+    - clause 2 passes when every settle re-fetches and lays out to the same positions (only the unit `layouts()` count catches it);
+    - clause 5 cannot tell a restore from a fresh cut where one cut covers the series, as at KIR;
+    - clauses 3 and 4 compare two undefined values as equal;
+    - the band has no gate clause on real data, and its "grey of no hue" test passes at any opacity;
+    - `pane-fit-gate` floors were reset to nine tenths of the new output, so it no longer judges the shrink.
 - **Shipped 29 November in plugin 10.18.0** (tag at 507aebd1; jbrowse.org `latest/` serves it; jb2hubs loads `latest/` at runtime, so its pages have it with no redeploy).
   - `shoot-figures --compare` shows every force figure drawing the wider held cut.
   - The KIV-2 facet panels now cover about 141 kb rather than 72 kb, and wrap onto two rows.
