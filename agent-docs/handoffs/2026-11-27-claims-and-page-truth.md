@@ -38,6 +38,18 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
     - Under a hold, `fit` frames the whole held cut, so the requested region is a third of the drawing. Frame the in-view part, so that a pan is a translation (60%; needs a prototype).
     - One-ended spokes ending in empty space with no edge mark, at chr18 and chr15, read as sequence that stops. That is the closest thing to a false mark still shipping, and it shouldn't wait on the held layout.
   - `sessions-20261129/hold-plan/` has no plan document, only pictures, scripts and tables. The design lives in this file.
+- **The approval page is up:** https://claude.ai/artifact/4KYaKJ5i8FrAMkSXGWfmeU
+  - It has two boxes, the release and the eleven-page deploy, stored in the page's db collection `approvals`, docs `release` and `pages`.
+  - Its pictures are RELEASED and new at five loci and all eleven pages.
+  - Read the ticks with ArtifactData before releasing.
+- **Train-one implementer is done.**
+  - Heads: graph-fold 7c43875, bandage-core 17ca7db, plugin 95d87006.
+  - Full CI is green (236, 2,137 and 1,278 tests), both gates are green, and all plants are red.
+  - DEFAULT matches PLAIN pixel for pixel.
+  - Pictures are `band/<locus>/RELEASED.png` and `DEFAULT.png`, plus `sessions-20261129/pages/` (RELEASED, LAST, AFTER and a contact sheet).
+- **Running:**
+  - a wording agent (`ada:.../agents/wording/`), changing "inserted after" to "between X:N and N+1" and the shorter "not drawn" sentence;
+  - the held-layout implementer, on plugin branch `hold` in `~/src/jbpgv-hold`, folder `ada:.../agents/hold-impl/`.
 - **The held-layout build plan is done:** `todo/held-layout.md`. Build it on a new plugin branch once train one's plugin head settles.
   - The framing idea fails on replay: keep `fit` on the whole cut.
   - The cost is a smaller in-view drawing (chr18 1,009 → 199 px), so the approval page shows `fit` against `fixed`.
