@@ -69,7 +69,23 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
   - **Owner ruling: no length ticks anywhere** (they confuse viewers). The implementer was told mid-build. Exact lengths go in the hover, and LPA's ladder goes to synteny rows.
   - **Click-to-open is held.** One click at chr7 moves all 52 other nodes, median about 50 px (`sessions-20261129/click-open/`).
   - **Opus implementer is building it** in `ada:~/work/walks8-gates/agents/band-impl/`, with commits on `claims` and `claims2`. Pictures go to `sessions-20261129/band/<locus>/` (BEFORE, STEPPED, PLAIN, LIT*).
-  - **Fable held-layout planner is running** in `ada:~/work/walks8-gates/agents/hold-plan/`, pictures to `sessions-20261129/hold-plan/`. Its owner questions go on the approval page.
+  - **The held-layout plan is done** (Fable). Probes and replays are in `ada:~/work/walks8-gates/agents/hold-plan/`; pictures, scripts and tables in `sessions-20261129/hold-plan/`.
+    - **Design:** a force-layout track cuts twice as wide (three snap levels), keeps that cut while the view is inside it and the fold hasn't drifted 2×, and at handover lays the new cut out fresh, with no seed or turn, morphed in.
+      - Click-to-open and the `sites`/`links` settings re-fold inside the held cut.
+      - Plugin only, roughly 150–250 lines (`host.ts`, `LinearGraphDisplay/model.ts`). Core needs nothing, and no sizing machinery goes away.
+    - **Measured:** over a pan of two view widths, new layouts drop from 3 to 0–1 (chr7 1; chr15, LPA and KIR 0). Each handover is rarer, not gentler: 173 px at chr7.
+    - **Cost:** at chr7 the part of the drawing in view shrinks from 721 to 353 px under `fit`; KIR's grows.
+    - **Seeding, turning to match and best-of-8 seeds all failed on numbers.** They carry the curl forward and turn the reference 86–159°.
+    - **Owner questions for the approval page,** each with the planner's recommendation and picture in `hold-plan/pics/`:
+      - how wide to hold: today, twice or four times (twice; `chr7.pan.png`, `chr7.width.png`, `KIR.*`);
+      - at handover, as fresh or turned up to 30° to match (as fresh; `chr7.pan-poses.png`);
+      - on zoom, re-fold once the zoom has halved or quartered (halved; `chr7.zoom.png`);
+      - accept that one view can draw two ways depending on the held cut (yes; `chr7.path.png`).
+    - **Not settled:**
+      - the design has only been replayed, not run in the plugin;
+      - restoring a session may cut again (`cutFoldBp` is volatile);
+      - chr18 and the node limit are untested;
+      - `pan-steady-gate.mjs` needs the new clauses the plan lists.
   - If this session ends before either finishes, read those folders; neither agent can be resumed from another session.
 - **Plan checked by two more Fable reviews (user value; soundness and risk): both say execute with named changes. Adopted:**
   - **Held layout needs a new plan; the 18 November one doesn't hold today's fault.**
