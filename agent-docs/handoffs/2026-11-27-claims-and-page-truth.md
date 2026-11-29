@@ -21,6 +21,19 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
   - chr15's long one-ended bands set the scale;
   - LPA is still cut at the key column, with no side mark.
 - **Implementer:** Opus, in `ada:~/work/walks8-gates/agents/pane-fit/`, commits on `claims2` and `claims`. Pictures go to `walks8-evidence/sessions-20261128/pane-fit/`.
+- **Round one, built and set aside:** bandage-core bae6357 and plugin d18fd944 made `grow` the default and are green. In the pictures (`pane-fit/`):
+  - chr7 is good.
+  - chr15 is worse: its one-ended spokes set the scale and shrink the structure to a knot.
+  - LPA is cut at the left edge and at the key column.
+  - `grow`'s height follows each cut (800 → 325 px at chr18).
+- **Revised decision (the same Fable planner, pan probes in `pane-fit-plan/panout/`):**
+  - The default becomes `fit`, in a steady track of 520 px.
+  - Nodes off the reference with links at one end only (`oneEnded`) don't count toward `shownBounds`. They clip with ▼ marks, as before.
+  - `grow` and `fixed` stay as options.
+  - New gate: `scripts/pan-steady-gate.mjs`.
+  - Re-cuts still rescale under every sizing (up to 2.6×, `fixed` 3.7×). That needs layouts that persist across cuts, which is its own thread.
+  - The Opus implementer is building it on top of round one. Pictures go to `pane-fit-2/`.
+- **Owner sees:** two default flips (`fixed` → `fit`, and 300 → 520 px), chr7 and LPA whole but smaller, and spokes clipped again.
 
 ## Latest, end of 28 November: train one is built; the pane fit is the one thing left before review
 
