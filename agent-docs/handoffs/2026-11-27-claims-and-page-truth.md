@@ -64,10 +64,44 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
   - The user-visible gains: false hovers gone, chr7 whole, chr18 from 260 nodes to 98, and cleaner pages.
   - The user-visible losses: AMY1, LPA, KIR, HLA, FLNA and MNS are off the example list.
   - Review less and build the next user-visible step.
+- **Plan checked by two more Fable reviews (user value; soundness and risk): both say execute with named changes. Adopted:**
+  - **Held layout needs a new plan; the 18 November one doesn't hold today's fault.**
+    - Its hold is released once the sizing cut leaves the held cut. The chr7 pan at constant zoom moves cuts 102,400,000 → 102,465,536 → 102,531,072 (`pan/pan.json`), and none is inside the one before. Every step would still re-lay out. I checked both files.
+    - It also scoped out folded tracks, which is today's default, and it reads `referenceScale` and `fixed`.
+    - A read-only planner against today's heads must cover pan at constant zoom, the fold held or re-folded (a held fold leaves up to about 80 px undrawn after an 8× zoom), and click-to-open inside a hold. The approval checkboxes come from that plan.
+  - **Three plain-band rules must be fixed before the implementer starts:**
+    - Ticks are exactly the groups `openSites` would draw, computed in graph-fold, so a click opens as many nodes as there were ticks. The "adjacent gap" rule is the removed `arms`; I checked that `cluster.ts` groups by distance to the most-carried leader.
+    - A rule for a band whose range label didn't fit; otherwise it reads as "N haplotypes carry the longest length".
+    - One rule for a lit thread through a band, covering both bands, so the approval comparison is like for like.
+    - Ticks follow zoom (`10 × snapLevel / pane px`, `model.ts:263-274`) but stay steady on pan. LPA's ladder survives up to about a 740 kb window at 1,400 px.
+  - **Train one: build the plain band and trim the key's band paragraphs in the same train.** The flat-bar repair off a lit thread only matters if the stepped band wins; hold it until the owner chooses.
+  - **Click-to-open re-folds and re-lays out the whole cut,** because `openSites` is in the cut key (`settingActions.ts:172-174`, `loadActions.ts:454`). Shoot a before and after click at chr7. If the picture re-forms, ship the `sites` setting and hold click-to-open.
+  - **Naming starts in parallel with the layout wait, at KIR plus one plain insertion, not chr7.** chr7's paralogs (POLR2J, RASA4, UPK3BL, SPDYE) are where lifted annotation misnames copies. Rules:
+    - write the trust rule and its failing check first: the GenArk 2bit bases at `[hapStart, hapStart+ownBp)` must equal the carrier's node sequence, proven with a shifted `hapStart`;
+    - the label names its one carrier and the source's own ID, and never stands for the band's other haplotypes;
+    - it ends in a visible mark, not only a hover.
+
+    It needs a `sample#haplotype` → GCA table on the plugin side, a join by member and site (graph-fold's types drop `hapStart`; bandage-core `gfa/departures.ts:18` keeps it), and `missingBp` left unnamed.
+  - **Site against bubble:** use `vg snarls`, not gfatools or BubbleGun (the slices carry no rGFA tags, and BubbleGun isn't installed). Cut a chr18 slice first; `truth-slice/` has only `kiv2` and `c4`. "Agree" means each crossing-site group's reference hull equals one top-level snarl or chain interval. A study, not a build slot.
+  - **Synteny for copy-number loci:** ribbons between adjacent rows plus gene models per row, which is the owner's minimum. Gene models need the same GenArk join, so naming comes first. Cap the rows with a remainder row, as on the GSTM1 page.
+  - **Each dropped locus gets a line saying what restores it:**
+    - KIR: naming;
+    - LPA and AMY1: grouped synteny with a row cap;
+    - HLA, FLNA and MNS: no step yet; each needs an item or a stated decline.
+  - **Declining chr18 needs a trigger rule,** and its statement is a claim. no-walk-lanes asks for a graph or synteny answer first.
+  - **`pan-steady-gate.mjs:133-140`** asserts path independence; a held layout must rewrite it.
 - **Next, once ada answers:**
-  - the Fable planner for the thread-through-band rule;
-  - then an Opus implementer on `claims` and `claims2`: the blocker, the four should-fix items, the gate, and the plain band as an option, each fix with a test that fails on the old code;
-  - then the eleven-page re-shoot, the user-view review, the approval page (plain band against stepped, the calls above), the release and the deploy, as below.
+  - **one read-only Fable planner:** the three plain-band rules (ticks from `openSites` groups, unlabelled band, lit thread through either band), plus the chr7 click-to-open check;
+  - **an Opus implementer on `claims` and `claims2`:**
+    - the blocker;
+    - the should-fix items, except the stepped-only flat bar;
+    - the paint-reading gate;
+    - the plain band as an option;
+    - the trimmed key paragraphs;
+
+    each with a test that fails on the old code;
+  - **then** the eleven-page re-shoot as a contact sheet, the user-view review, the approval page (plain against stepped, hover wording, chr18 decline, `sites` with or without click), the release and the deploy.
+- **Read-only, needs no ada, can start any time:** the held-layout planner against today's heads, and the naming trust-rule design.
 
 ## Earlier, 28 November late: pane-fit round two is built and green
 
