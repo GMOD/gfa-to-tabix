@@ -18,3 +18,23 @@ metadata:
   - So label at the level the evidence supports: "copy of GRCh38 chrN:a-b" (the `odgi untangle` idea, no gene call), the gene family, or the RepeatMasker class.
   - Suppress a paralog name where the lifted gene is multi-copy or the stretch overlaps a segdup.
   - No published viewer labels off-reference sequence from per-assembly annotation.
+- **Plan and probe, 29 November (Fable, read-only; `walks8-evidence/sessions-20261129/naming-plan/`, start with `trust-check.tsv` and `ada/labels.summary.txt`):**
+  - No format change is needed.
+    - `departure` rows already carry `path hapStart ownBp missingBp`.
+    - HPRC's hub has `liftoffGenes.bb`, `catGenes.bb`, `segdups.bb` (SEDEF) and `censat.bb` under `contrib/hprc2annot/`, with PanSN contig names equal to the walk file's `path`.
+    - rmsk is at `bbi/<name>.rmsk.bb`; its name differs per hub, so read it from `trackDb.txt`.
+  - **Trust rule:** the carrier's contig bases at `[hapStart, hapStart+ownBp)` equal its node bases in walk order. It was exact at four chr6 departures, and every planted shift fails at 17–28% identity. The rule is not yet run on chr19 or chr2 slices. A flank rule is not exact, so don't use it.
+  - **KIR:** all four probed carrier stretches lie entirely inside SEDEF segdups. The "46.8 kb" loop is the carrier's own KIR2DL4 and KIR3DL1, which the graph placed elsewhere. Under the paralog rule every KIR label reads "segmental duplication · <carrier>". That label is true but says little.
+  - **Plain insertion:** at chr2:25,999,420 (2,781 bp, HG01109#1), RepeatMasker shows SVA_F over 2,529 bp.
+  - **Build order:**
+    - the trust check in graph-walks;
+    - a per-stretch contig position in the runs read (KIR draws from runs);
+    - site members in bandage-core, joined before the fold;
+    - a pure label function;
+    - a hub-config generator;
+    - a plugin fetch and chip behind a setting.
+  - **Chip:** `2.8 kb · SVA_F · HG01109#1`. The carrier is the first haplotype by name within the most-carried length. The hover gives the source and version, the contig interval, the segdup partner, CAT IDs, and "other haplotypes here are not named".
+  - **Risks:**
+    - UCSC timed out ada's connections after about ten minutes of range reads, while the laptop still reached it. Throttling under 464 hubs is the open risk.
+    - The chip will rarely show a gene name at the demo loci.
+- **Decided 29 November:** lead with plain insertions (SVA and other repeats, and one non-segdup gene insertion still to find). KIR is kept as the test that the rule stays silent. The decisions review's own reversal condition was "paralog suppression leaving most stretches unnamed", and it is met at KIR, so the held layout goes before naming. At segdup loci, what a stretch is comes from synteny rows with per-row gene models, not from a chip.

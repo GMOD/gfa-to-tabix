@@ -38,6 +38,10 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
     - Under a hold, `fit` frames the whole held cut, so the requested region is a third of the drawing. Frame the in-view part, so that a pan is a translation (60%; needs a prototype).
     - One-ended spokes ending in empty space with no edge mark, at chr18 and chr15, read as sequence that stops. That is the closest thing to a false mark still shipping, and it shouldn't wait on the held layout.
   - `sessions-20261129/hold-plan/` has no plan document, only pictures, scripts and tables. The design lives in this file.
+- **Naming plan is done** (Fable; see `todo/name-off-reference-sequence.md`, last two bullets).
+  - KIR is all segdup, so every label there would read "segmental duplication".
+  - Order after train one is now: the held layout first, then naming led by plain insertions, then synteny rows for segdup and copy-number loci.
+  - UCSC timed out ada's connections during the probe.
 
 ## Newest, 29 November late: the band implementer finished; nobody has checked its work yet
 
