@@ -37,4 +37,13 @@ metadata:
   - **Risks:**
     - UCSC timed out ada's connections after about ten minutes of range reads, while the laptop still reached it. Throttling under 464 hubs is the open risk.
     - The chip will rarely show a gene name at the demo loci.
+- **Trust check built, 29 November** (graph-walks main, 9b4ce87; not released):
+  - `departureBases(tables, sequences, k)` gives a departure's own bases in walk order, or undefined where the cut cannot state every base. `sameBases` compares them with a contig's. Both are in `docs/cut.md` under "Own bases"; the runner is `scripts/departure-bases.ts`.
+  - Six planted breaks each turn its tests red (`walks8-evidence/sessions-20261130/naming-trust/proofs.jsonl`).
+  - On real data against GenArk `.2bit` files, all 527 stretches at chr6, chr2 and chr19 are equal at shift 0, and all 2,108 planted shifts differ (`final/*.tsv` there). The SVA row matches 2,781 of 2,781 bases. The KIR rows of at least 500 bp are all equal once their pieces are read in full.
+  - Reversed steps are rare: 28 of 72,300 checkable chr6 departures over all haplotypes, nearly all near contig position 26.7 Mb. A chr6:25–29 Mb set covers 11 of them.
+  - On a default read, 4.6% of chr6 departures of at least 500 bp are not checkable: placeholder steps, stretches over the 65,536 bp attach limit, or missing bp.
+  - **Find the assembly by contig name, not by haplotype number.** HG03516#2's contig JAGYYT020000030.1 is in the assembly `asm_index.csv` lists for HG03516#1.
+  - The chr2 and chr19 slices with bases were cut by node id from the full GFA and are in `ada:~/work/walks8-gates/agents/naming-trust/`. They are not hosted.
+- **Plan for the remaining steps:** a Fable planner, 29 November, rebuilding the detail the earlier plan's reply did not keep. Probes go to `walks8-evidence/sessions-20261130/naming-build-plan/`.
 - **Decided 29 November:** lead with plain insertions (SVA and other repeats, and one non-segdup gene insertion still to find). KIR is kept as the test that the rule stays silent. The decisions review's own reversal condition was "paralog suppression leaving most stretches unnamed", and it is met at KIR, so the held layout goes before naming. At segdup loci, what a stretch is comes from synteny rows with per-row gene models, not from a chip.
