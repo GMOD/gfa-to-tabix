@@ -42,6 +42,13 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
   - Their note on chr18 is filed as `todo/reference-hard-to-see-in-tangles.md` and doesn't block.
   - An Opus release agent is running in `ada:~/work/walks8-gates/agents/release-1/`. It handles pins, consumers green on exact versions, full CI, `shoot-figures --compare`, tags, the plugin `latest/` and the jb2hubs deploy. It stops on anything red.
   - Tell the owner when the hosted demo changes.
+- **The held layout is built on plugin `hold`** (9d0ec4bf, in `~/src/jbpgv-hold`, on `claims` d84f6cea).
+  - Seven steps and seven gate clauses, each with a plant. Three of the plan's plants didn't work and were replaced (see `hold/plants/`).
+  - 1,285 tests pass, and both gates are green.
+  - New layouts over a pan drop from 3 to 0–1 at five loci. A restored session draws the same hash. No stop condition was hit.
+  - Pictures: `walks8-evidence/sessions-20261130/hold/`.
+  - **Gap I found by looking:** under `fit` at chr7 the held drawing doesn't move while the view pans, and nothing marks the part in view, so a pan reads as broken. The same agent is adding an in-view mark: a soft halo behind the in-view reference, never pale, since pale already means "not every haplotype this long". Then it re-shoots.
+  - After that, a separate approval page goes to the owner: hold on or off, and `fit` or `fixed`.
 - **The release agent's first stop: nothing tagged or pushed.**
   - **The e2e test `launchOut` fails:** the 520 px track opens the standalone view below a 900 px window, and the view draws only once it's on screen.
     - Decided: fix the product, so a launched view scrolls into view.
