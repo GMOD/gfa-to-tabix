@@ -27,6 +27,14 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 ## Held layout: decided, small fixes running, then release
 
 - **Decided (the owner asked me to decide):** the hold ships as the default with `fit`. The Fable review passed it, and the size correction and follow-ups are in `todo/held-layout.md`. The builder (Opus, `ada:.../agents/hold-impl/`) is making four small fixes. Next: land `hold`, then release the plugin, rehost `latest/`, and redeploy if pages pick it up.
+- **The four fixes are done.** `hold` is at 3de394eb, on plugin main 098f800e.
+  - The band is now a soft neutral-grey region with its own key swatch, distinct from the bubble halos.
+  - The key line shows only while the band is drawn.
+  - The band checks the assembly as well as the sequence name.
+  - The dead guard is removed.
+  - Whole CI (e2e included) and both gates are green.
+  - Pictures: `walks8-evidence/sessions-20261130/hold-mark/bubbles/`.
+- **Another session released plugin 10.17.0** (`.idx` index suffixes) at 20:16Z. The release agent ships `hold` as 10.18.0 after that, and stops rather than race it if `latest/` or main moves.
 - **Its page, now marked decided:** https://claude.ai/artifact/C1Eq4E6piRDcxv1LfjVbNH. Ticks go in its db collection `approvals`, docs `hold` and `fixed`; `fixed` unticked means keep `fit`.
   - **Built:** plugin `hold`, 87ae443f, in `~/src/jbpgv-hold`, on main d84f6cea (10.16.0). It adds the in-view band, "shaded: in view": a grey stroke behind the reference, cut to the view's bp and moved on every pan with no relayout (`viewHalo.ts`, `ViewHalo.tsx`).
   - **Checks:** 1,288 tests pass, and both gates and every plant behave as they should.
