@@ -1,7 +1,51 @@
 ---
 name: claims-and-page-truth
-description: Live thread from 27 November. Two Opus implementers were mid-work when the session ran out of tokens, on unpushed branches; clustering fix and hover removals on `claims` branches, genomes.jbrowse.org page fixes on jb2hubs `page-truth`. Nothing from them is reviewed, pushed, released or deployed. Next is to check their work, build the owner's approval page, and only then release and deploy.
+description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plugin) is in its last fixes; an Opus band implementer was mid-run when the 29 November session ended. Next is to check its work, re-shoot, review, build the owner approval page, then release and deploy.
 ---
+
+## Start here, 29 November evening: the session ended while the band implementer was still running
+
+- **Running when the session ended, and not resumable from another session:** the Opus band implementer, in `ada:~/work/walks8-gates/agents/band-impl/`.
+  - Its commits go on local `claims` (graph-fold), `claims2` (bandage-core, 340ff2d at last look) and `claims` (plugin), with nothing pushed. Its pictures go to `walks8-evidence/sessions-20261129/band/<locus>/`.
+  - Its brief is `sessions-20261129/band-plan/plan.md`, plus four later changes sent mid-run:
+    - length ticks are off by default, kept as an opt-in setting;
+    - a `PLAIN-FADE` comparison picture, if cheap;
+    - `PLAIN-TICKS` pictures at chr7 and LPA;
+    - `band` and `ticks` reshaped into `encoding.site` (`sessions-20261129/grammar/plan.md`, "API (before 16.0.0)").
+- **To pick up:**
+  - Check the three branch heads against the plan's build order and its four changes.
+  - Read the gate and plant logs in `band-impl/`.
+  - Look at every picture in `band/`.
+  - Hand whatever is missing to a fresh Opus implementer, briefed from the plan files. Every fix needs a test that fails on old code and a plant.
+- **Then, in order:**
+  - full CI in all three repos;
+  - the eleven-page re-shoot as a contact sheet;
+  - one user-view review;
+  - the approval page;
+  - release graph-fold 2.0.0, bandage-core 16.0.0 and the plugin (pins: bandage-core `package.json:59`, plugin `package.json:64`, the `minimumReleaseAgeExclude` lists; the uncommitted `file:` overrides on ada never land);
+  - the deploy.
+- **The approval page holds** BEFORE/AFTER pictures for each call:
+  - plain band (baseline) against stepped, with the fade if shot;
+  - ticks off, with the opt-in shown;
+  - `fit` and 520 px (two default flips);
+  - click-to-open held;
+  - the four held-layout questions (`sessions-20261129/hold-plan/pics/`);
+  - hover wording ("inserted after");
+  - declining chr18;
+  - the converged strategy's five calls (further down this file).
+- **After train one:**
+  - the held layout, built from `hold-plan/`;
+  - naming off-reference sequence (`todo/name-off-reference-sequence.md`: KIR first, a failing base check, no paralog names in segdups);
+  - site against bubble with `vg snarls`;
+  - synteny blockers and grouped rows;
+  - `todo/drawing-grammar-after-16.md`.
+
+  Parked: `ideas/waiting-on-a-call/anchored-global-layout.md`.
+- **Evidence from this session:**
+  - `sessions-20261129/literature/review.md`;
+  - the three direction reviews and two plan checks, as summarised below;
+  - `click-open/`.
+- **Owner rulings this session** (also in memory): length ticks off by default, opt-in only; drawing choices stated as a grammar of graphics.
 
 ## Read first, 29 November: pictures accepted; the technical review asks for fixes; ada unreachable
 
