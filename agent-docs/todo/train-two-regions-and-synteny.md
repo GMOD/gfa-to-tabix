@@ -14,10 +14,17 @@ The design is the converged strategy of 28 November (Fable; probes in `ada:~/wor
   - Measured crossing pairs: chr7, CYP2D6, C4, chr15, CFHR and GSTM1 have 0; RHD 2 sites; KIR 6; LPA 19; AMY1 33–37; chr18 58–59; chr20 61–62.
   - A collapsed region shows each haplotype's own length between its outer ends. LPA gives a 5.5 kb ladder from 31 to 175 kb.
   - graph-fold needs crossing groups, with the read widened to a region's ends, and a count of walks not read across a region.
-- **Site against bubble first, as a study, not a build.** Use `vg snarls`; the slices carry no rGFA tags and BubbleGun isn't installed.
-  - Cut a chr18 slice; `walks8-evidence/fab8f323/truth-slice/` has only `kiv2` and `c4`.
-  - "Agree" means each crossing-site group's reference hull equals one top-level snarl or chain interval. If they agree, keep sites; if not, don't build the region tier.
-  - Related: `ideas/waiting-on-a-call/complete-adjacency-for-a-bubble-layer.md`.
+- **Site against bubble, studied 29 November: the region tier is not built as designed.** Tables and scripts are in `walks8-evidence/sessions-20261130/snarls-study/` (open `tables/groups.chromosome.tsv` first); working files are in `ada:~/work/walks8-gates/agents/snarls-study/`.
+  - The criterion, fixed beforehand: each crossing-site group's reference hull equals one top-level snarl or chain from `vg snarls`. It fails. At the widest window the reader folds, 5 of 11 regions equal a top-level snarl, 1 only a nested snarl and 5 nothing. No hull equals a top-level chain, since each chromosome has one chain spanning it.
+  - **The big tangles are top-level snarls:** LPA's 19 sites exactly, chr18's 133-site group (20,614,650–20,935,819) and chr20's 128-site group, on the same boundary nodes.
+  - **The misses:**
+    - 1–3 bp at KIR, chr20 and AMY1, where a hull's end node is the reference allele of a SNP and the snarl starts one node out;
+    - sub-groups inside a larger snarl;
+    - AMY1's pair, 32 kb off.
+  - **A hull depends on the window, a snarl does not.** With the windows the design's counts came from, only LPA and the RHD pair match. Widening the read to a region's ends fixes chr18 and chr20 but not AMY1, where one haplotype's site appears only once the window reaches 103,556,262. chr20 cannot be read wider than about 280 kb.
+  - **chr7:102.45 Mb is not a clean control.** The 100 kb window sits inside a 199 kb top-level snarl (102,489,626–102,688,330).
+  - **`vg snarls` on a slice is unreliable for "top-level":** at chr7 and chr20 it rooted the slice off GRCh38. Use whole-chromosome runs.
+  - **What the data suggests** (the study's inference, not decided): a region is a top-level snarl holding three or more crossing sites, taken from the graph. A reader cannot derive snarls from a window, so the writer would supply them. That is a format addition, and it goes through ADR 0011 and three fresh Fable reviews before anything is built; see `ideas/waiting-on-a-call/complete-adjacency-for-a-bubble-layer.md`.
 - **Synteny is what a region opens.** It sits below the graph on copy-number pages and is never a page by itself.
   - Step 1 is built and unreleased: plugin branch `synteny-neighbours`, b45a94b0, in `~/src/jbpgv-synteny`, from 10.15.0. It is our own lane-pair aligner, with no gbz-base. AMY1 adjacent-pair coverage goes from 26–40% to 100%.
   - Pictures are in `walks8-evidence/sessions-20261128/synteny-step1/`.
@@ -36,6 +43,4 @@ The design is the converged strategy of 28 November (Fable; probes in `ada:~/wor
   - **Row wording:** "inversion" only where the walk steps the same reference nodes reversed with 0 bp net, and "duplication" goes. That needs an owner tick.
   - **AMY1, LPA, KIR, HLA, FLNA and MNS** come back once synteny rows exist. HLA, FLNA and MNS each need an item or a stated decline.
   - jb2hubs `LANE_HEIGHT_PX` 40 → about 110.
-- **Underbuilt:**
-  - the window dependence of open sites and of graph-fold `chain.ts:109-125`;
-  - tube maps, which read graph-fold API removed in 2.0.0 and stay on 1.x.
+- **Underbuilt:** the window dependence of open sites and of graph-fold `chain.ts:109-125`.

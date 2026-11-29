@@ -7,6 +7,20 @@ metadata:
 
 # Complete adjacency for a bubble layer
 
+## A view that would need it, 29 November
+
+- Train two's regions were to be hulls of crossing sites read from a window.
+  A study against `vg snarls` found they do not coincide with snarls and
+  change with the window, while every large tangle (LPA, chr18, chr20) is
+  one top-level snarl
+  (`../../todo/train-two-regions-and-synteny.md`,
+  `walks8-evidence/sessions-20261130/snarls-study/`)
+- A region taken as a top-level snarl needs the snarl's two boundary
+  positions on the reference from the writer. That is less than complete
+  adjacency: a list of intervals per sequence, not links
+- Not proposed yet. It is a format addition, so it needs ADR 0011's
+  process and three fresh reviews first
+
 ## The gap
 
 - A walk-file cut lists the links its kept walks take and no other, so it
