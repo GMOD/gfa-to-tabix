@@ -38,6 +38,9 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
     - Under a hold, `fit` frames the whole held cut, so the requested region is a third of the drawing. Frame the in-view part, so that a pan is a translation (60%; needs a prototype).
     - One-ended spokes ending in empty space with no edge mark, at chr18 and chr15, read as sequence that stops. That is the closest thing to a false mark still shipping, and it shouldn't wait on the held layout.
   - `sessions-20261129/hold-plan/` has no plan document, only pictures, scripts and tables. The design lives in this file.
+- **The held-layout build plan is done:** `todo/held-layout.md`. Build it on a new plugin branch once train one's plugin head settles.
+  - The framing idea fails on replay: keep `fit` on the whole cut.
+  - The cost is a smaller in-view drawing (chr18 1,009 → 199 px), so the approval page shows `fit` against `fixed`.
 - **Fable truth review, done.** Scripts and logs are in `ada:~/work/walks8-gates/agents/fable-truth/`.
   - **Printed numbers:** no false one, once built against graph-fold `claims`. Over 480 sweep windows plus the six loci, held against the raw stretches and the vg GFA slices, 0 mismatches on:
     - node depths;
