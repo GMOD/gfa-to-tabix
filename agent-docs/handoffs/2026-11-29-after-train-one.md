@@ -24,29 +24,13 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - **The owner's note on approving:** at chr18 the new drawing is more spread out and the reference path is hard to see (`todo/reference-hard-to-see-in-tangles.md`).
 - **The owner said a new jb2hubs deploy is fine.** The first reason to use it is the two taxonomy pages that now 404 (`todo/train-one-release-leftovers.md`).
 
-## Held layout: decided, small fixes running, then release
+## Held layout: shipped
 
-- **Decided (the owner asked me to decide):** the hold ships as the default with `fit`. The Fable review passed it, and the size correction and follow-ups are in `todo/held-layout.md`. The builder (Opus, `ada:.../agents/hold-impl/`) is making four small fixes. Next: land `hold`, then release the plugin, rehost `latest/`, and redeploy if pages pick it up.
-- **The four fixes are done.** `hold` is at 3de394eb, on plugin main 098f800e.
-  - The band is now a soft neutral-grey region with its own key swatch, distinct from the bubble halos.
-  - The key line shows only while the band is drawn.
-  - The band checks the assembly as well as the sequence name.
-  - The dead guard is removed.
-  - Whole CI (e2e included) and both gates are green.
-  - Pictures: `walks8-evidence/sessions-20261130/hold-mark/bubbles/`.
-- **Another session released plugin 10.17.0** (`.idx` index suffixes) at 20:16Z. The release agent ships `hold` as 10.18.0 after that, and stops rather than race it if `latest/` or main moves.
-- **Its page, now marked decided:** https://claude.ai/artifact/C1Eq4E6piRDcxv1LfjVbNH. Ticks go in its db collection `approvals`, docs `hold` and `fixed`; `fixed` unticked means keep `fit`.
-  - **Built:** plugin `hold`, 87ae443f, in `~/src/jbpgv-hold`, on main d84f6cea (10.16.0). It adds the in-view band, "shaded: in view": a grey stroke behind the reference, cut to the view's bp and moved on every pan with no relayout (`viewHalo.ts`, `ViewHalo.tsx`).
-  - **Checks:** 1,288 tests pass, and both gates and every plant behave as they should.
-  - **Pictures:** `walks8-evidence/sessions-20261130/hold-mark/`, with frames in `frames/`.
-  - **What I saw:** at chr7 the band travels from the green arm to the blue arm. At LPA it reads as a patch, and at chr18 it is faint.
-  - **Not covered:** the graph view's own Figure export (core `figureSvg`) has no band.
-  - **After the ticks:**
-    - land `hold` on plugin main as a fast-forward;
-    - release the plugin;
-    - rehost `latest/`;
-    - redeploy jb2hubs if its pages pick it up;
-    - run the release gates as in `ada:~/work/walks8-gates/agents/release-1/`.
+- **Released 29 November as plugin 10.18.0,** after another session's 10.17.0 (`.idx` index suffixes). Hosted `latest/` serves it, and jb2hubs pages pick it up at runtime.
+  - Its page (https://claude.ai/artifact/C1Eq4E6piRDcxv1LfjVbNH) is marked decided; the owner asked me to decide.
+  - Follow-ups are in `todo/held-layout.md`.
+  - The `hold` worktree (`~/src/jbpgv-hold`) is merged and can be removed.
+- **Another session is committing on plugin main** (former adapter names, after 10.18.0). Pull before any plugin work.
 
 ## Next, in order
 
@@ -54,7 +38,6 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - the `hold` branch diff against the plan (`walks8-evidence/sessions-20261130/hold-build-plan/plan.md`);
   - the in-view mark, once built;
   - the truth review's open items.
-- **Held layout:** read the owner's ticks on its page (above) and act on them.
 - **Taxonomy 404s.** Trace them and fix with a jb2hubs redeploy (`todo/train-one-release-leftovers.md`).
 - **Naming off-reference sequence** (`todo/name-off-reference-sequence.md`).
   - The plan is done and no format change is needed.

@@ -1,6 +1,6 @@
 ---
 name: held-layout
-description: Hold a force-layout track's cut, twice the view, across pans and zooms, so the drawing stops re-forming at every re-cut; plugin only, first after train one
+description: The held layout shipped in plugin 10.18.0 on 29 November; what is left is its follow-ups, size inside a hold, chr18, the band at LPA and in the Figure export
 metadata:
   repo: jbrowse-plugin-graphgenomeviewer
 ---
@@ -56,3 +56,9 @@ metadata:
     - `foldHolds` compares an unrounded want with a rounded held fold, so folds of 1–3 bp release a level early;
     - each handover in dense regions pays for refused wide fetches;
     - a node-limit change re-centres.
+- **Shipped 29 November in plugin 10.18.0** (tag at 507aebd1; jbrowse.org `latest/` serves it; jb2hubs loads `latest/` at runtime, so its pages have it with no redeploy).
+  - `shoot-figures --compare` shows every force figure drawing the wider held cut.
+  - The KIV-2 facet panels now cover about 141 kb rather than 72 kb, and wrap onto two rows.
+  - In the GSTM1 walk figure, a lit group reads "3 haplotypes" where it read 6, because a wider window splits haplotypes into more distinct routes.
+  - Strips: `ada:~/work/walks8-gates/agents/release-1/compare-hold/`.
+  - What remains of this file is the follow-ups above.
