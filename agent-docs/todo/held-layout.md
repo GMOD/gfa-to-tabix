@@ -21,3 +21,18 @@ metadata:
   - a reopened session draws differently (FMMM determinism is assumed, not checked);
   - the wide-cut fetch and layout feel slow.
 - **Later, a new mark:** something to show which stretch of the drawing is the view, prototyped after the hold lands.
+- **Built, 29 November:** plugin branch `hold`, 9d0ec4bf, in `~/src/jbpgv-hold`, on `claims` d84f6cea, which is main at 10.16.0.
+  - Seven steps and seven `pan-steady-gate` clauses, each with a plant. Plants and `proofs.jsonl` are in `walks8-evidence/sessions-20261130/hold/plants/`. Three of the plan's plants didn't work and were replaced.
+  - 1,285 tests pass, and both gates are green.
+  - New layouts over a pan drop from 3 to 0–1 at five loci, and the √2 zoom from 6 to 3.
+  - A restored session draws the same hash.
+  - The worst fetch plus layout is 0.6 s, at KIR.
+  - Pictures: `walks8-evidence/sessions-20261130/hold/<series>/`.
+- **Gap found by looking:** under `fit` at chr7 the held drawing doesn't move while the view pans, and nothing marks the part in view, so a pan reads as broken. The same agent was sent to add an in-view mark and re-shoot:
+  - a soft halo behind the in-view reference, never pale, since pale means "not every haplotype this long";
+  - a one-line key entry.
+- **Then, for the owner,** a new approval page with checkboxes:
+  - the hold on by default (steady but smaller);
+  - `fit` or `fixed`.
+
+  Show single frames at readable size, not whole contact sheets. Release and deploy only after the ticks.
