@@ -24,9 +24,25 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
     - clicking a band no longer opens node details;
     - check by hand that dragging the track's height under `fit` keeps `fit`;
     - leftovers: graph-fold `docs/migrating-to-0.1.0.md` (`clusterTolerance`, `branchLabel`), `test/sites.test.ts:24` `arms`, bandage-core's unused exports `threadsThrough`, `eventsAtNode` and `openBranchSpan`, and no docs for `sites`, `openSites`, the Sites menu or click-to-open.
+- **Direction review (Fable, 29 November): right direction, with corrections.** The truth work and the site as the unit hold. Ship train one after the fixes. Adopted:
+  - **Thread through a collapsed site:** the overlapping-lanes and flat-bar fixes need a rule for how a lit thread crosses a band (one candidate: lighting opens the sites it passes). A read-only Fable planner sets the rule before the Opus fix.
+  - **`pane-fit-gate.mjs`'s no-edge-mark check is promoted to should-fix** (checks-must-fail-when-broken): make it read what is painted, and prove it with a plant.
+  - **Look at the eleven-page re-shoot as a contact sheet**, not only a green run.
+  - **On the approval page, the stepped-band call gets an alternative beside it:** a plain band at the site's haplotype count, the length range as its label, exact lengths on hover, and ticks only where lengths differ by more than the fold threshold. The review's case:
+    - stacking lengths from one end implies shorter alleles are prefixes of longer ones, which the key then has to disclaim;
+    - most sites draw at 1 px, so the steps don't show;
+    - at chr18 the ticks are the loudest texture.
+  - **Train two:** compare the planned region tier (three or more crossing sites) with grouping by the graph's own bubbles (memory bubble-hierarchy-future) before building either.
+  - **After train one, in order:**
+    - one-ended nodes drawn as short stubs with a continuation mark and their length label. This would retire ▲▼, the scale exclusion and the line that just stops (`todo/open-branch-continuation-unsaid.md`), and needs BEFORE/AFTER pairs first;
+    - layout held across cuts (`ideas/waiting-on-a-call/layout-plans.md`, waiting on owner calls since 18 November; at chr7 a pan turns a line into a knot and then a ring);
+    - naming off-reference sequence (`todo/name-off-reference-sequence.md`);
+    - the synteny blockers.
+  - **Not adopted:** "no step turns the layout to the pane". `layout/orientToReference.ts` already turns the reference left to right; chr7's ring is FMMM's shape, not the frame.
+  - **Present as less wrong, not solved:** LPA and chr18 are correct but uninformative. LPA's KIV-2 ladder sits in a small band's ticks.
 - **Next, once ada answers:**
-  - an Opus implementer fixes the blocker and the four should-fix items on `claims` and `claims2`, with a test for each that fails on the old code;
-  - then the eleven-page re-shoot, the user-view review, the approval page, the release and the deploy, as below.
+  - the Fable planner for the thread-through-band rule, then an Opus implementer fixes the blocker, the four should-fix items and the gate on `claims` and `claims2`, with a test for each that fails on the old code;
+  - then the eleven-page re-shoot, the user-view review, the approval page (with the band alternative shot), the release and the deploy, as below.
 
 ## Earlier, 28 November late: pane-fit round two is built and green
 
