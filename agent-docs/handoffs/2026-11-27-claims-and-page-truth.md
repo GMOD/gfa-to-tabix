@@ -81,6 +81,11 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
       - at handover, as fresh or turned up to 30° to match (as fresh; `chr7.pan-poses.png`);
       - on zoom, re-fold once the zoom has halved or quartered (halved; `chr7.zoom.png`);
       - accept that one view can draw two ways depending on the held cut (yes; `chr7.path.png`).
+    - **The literature backs this design** (`sessions-20261129/literature/review.md`):
+      - full stability or none beats medium stability (Purchase & Samra 2008). That argues for "as fresh" at handover rather than a 30° turn to match.
+      - animate the handover rather than cut to it (Archambault & Purchase 2016).
+      - The rainbow already holds reference nodes' identity, so what the hold fixes is grey sequence and overall shape.
+      - The stronger option, anchoring every window to one stored layout as PangyPlot does, is a format change: `ideas/waiting-on-a-call/anchored-global-layout.md`.
     - **Not settled:**
       - the design has only been replayed, not run in the plugin;
       - restoring a session may cut again (`cutFoldBp` is volatile);
