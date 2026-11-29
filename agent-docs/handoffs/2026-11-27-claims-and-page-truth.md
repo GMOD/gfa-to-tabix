@@ -3,6 +3,26 @@ name: claims-and-page-truth
 description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plugin) is in its last fixes; an Opus band implementer was mid-run when the 29 November session ended. Next is to check its work, re-shoot, review, build the owner approval page, then release and deploy.
 ---
 
+## Newest, 29 November night: band pictures checked; plain band made the default; an Opus implementer is finishing train one
+
+- **Pictures checked** (`sessions-20261129/band/`, crops compared side by side):
+  - At chr7 and LPA, PLAIN's pale stretch reads correctly ("only some haplotypes get this long"). STEPPED's hairline bands look like full-length lines, as reported.
+  - The lit threads (LIT, LIT2) now sit side by side, with neither hidden. They are the same under both bands.
+  - The hover lists each length with its haplotype count, "in place of GRCh38 …".
+  - At KIR, PLAIN and STEPPED have different layouts, because band widths feed FMMM, so KIR is no like-for-like pair. That is the layout instability the held layout addresses, not a band fault.
+- **Decided:**
+  - The plain band becomes the default when nothing is stated. It goes on the approval page as a default flip to tick; nothing is released before the tick.
+  - A short `length: sequence off <reference>` key entry comes back wherever length labels are drawn, folded or not, which answers the flag above.
+  - `pale: not every haplotype` becomes `pale: not every haplotype this long`.
+- **Running:** an Opus implementer in `ada:~/work/walks8-gates/agents/band-final/` is doing four things:
+  - the two changes above, each with a test and a plant;
+  - full CI in all three repos, plus both gates and every band-impl plant;
+  - `DEFAULT.png` beside STEPPED and PLAIN in `band/<locus>/`;
+  - the eleven-page re-shoot as a contact sheet in `sessions-20261129/pages/`.
+
+  It cannot be resumed from another session. If it is gone, read its folder and finish from this list.
+- **Then:** the user-view review, the approval page, the release and the deploy, as "Then, in order" below.
+
 ## Newest, 29 November late: the band implementer finished; nobody has checked its work yet
 
 - **Heads (local, unpushed):** graph-fold `claims` 17c61b6, bandage-core `claims2` 53cdd5d, plugin `claims` 1788d1e2. Every plan item is built, including the four mid-run changes; each test fails on the old head and goes red under its plant (plants in `sessions-20261129/band/plants/`).
