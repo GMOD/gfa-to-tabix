@@ -3,7 +3,23 @@ name: claims-and-page-truth
 description: Live thread from 27 November. Two Opus implementers were mid-work when the session ran out of tokens, on unpushed branches; clustering fix and hover removals on `claims` branches, genomes.jbrowse.org page fixes on jb2hubs `page-truth`. Nothing from them is reviewed, pushed, released or deployed. Next is to check their work, build the owner's approval page, and only then release and deploy.
 ---
 
-## Read first, 28 November late: the pane-fit round two implementer may still be running
+## Read first, 28 November late: pane-fit round two is built and green; nobody has looked at its pictures yet
+
+- **Heads (local, unpushed):** bandage-core `claims2` 6d69d18, plugin `claims` d05c661c.
+  - Built: the `fit` default, a 520 px track, `oneEnded`/`countedNodes` left out of `shownBounds`, `grow` resize leaving for `fit`, and the stress layout reading `scaleRoom`.
+  - A spoke whose label anchor fell off the pane now gets label spots on its visible stretch.
+- **Gates** `pane-fit-gate.mjs` and `pan-steady-gate.mjs`: red on old code, green on new, red on all four plants (diffs in `ada:~/work/walks8-gates/agents/pane-fit/`). Full CI is green in both repos: core 2118, plugin 1275.
+- **Pictures** in `walks8-evidence/sessions-20261128/pane-fit-2/`, as the implementer reports them; not checked by eye yet:
+  - LPA is whole, nothing clipped.
+  - chr7 is whole but at scale 1.27 against 3.51.
+  - chr15 is about the same as today; three of its five clipped spokes are unlabelled (no room, or crowding).
+  - chr18 is the same as today.
+  - KIR is unchanged.
+  - Pan series in `pan/`: at chr7 pan 2 the re-cut scale drops to 0.79 and the reference curls into a hard-to-read knot. That is the per-cut layout thread, out of scope here.
+- **The plugin build uses an uncommitted `file:` override** to `pane-fit/pack/`; swap it before anything lands.
+- **Next:** look at every pair, then continue with the steps below.
+
+## Earlier: the pane-fit round two implementer (finished, see above)
 
 - **When this session ended,** an Opus implementer was building the revised decision below, on bandage-core `claims2` (on top of bae6357) and plugin `claims` (on top of d18fd944). It cannot be resumed from another session.
 - **To pick it up:** check the branch heads, then `ada:~/work/walks8-gates/agents/pane-fit/` (gate logs and plant diffs) and `walks8-evidence/sessions-20261128/pane-fit-2/`. Commits are local only. A plugin build uses an uncommitted `file:` override in `pnpm-workspace.yaml` to a tarball under `pane-fit/pack/`; swap it before anything lands.
