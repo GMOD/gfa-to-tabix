@@ -174,7 +174,7 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
         "hg"
       ],
       "adapter": {{
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "my-graph.v1",
         "format": 2,
         "assemblyNameToPanSN": {{
@@ -332,7 +332,7 @@ fn without_gfatools_an_rgfa_from_stdin_builds_with_no_bubbles() {
         "reference"
       ],
       "adapter": {{
-        "type": "RgfaTabixAdapter",
+        "type": "GfaTabixAdapter",
         "uri": "out",
         "format": 2,
         "coarse": {{

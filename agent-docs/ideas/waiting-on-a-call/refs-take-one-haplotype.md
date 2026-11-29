@@ -40,7 +40,7 @@ reference of one whole haplotype legal and says the writer writes none
   `1`; that is out of date
 - Where the plugin takes the reference sample from, at e8be6f6d
   (2026-11-24): the forms adapter reads the header's `#reference`
-  (`referenceSample` in `src/WalkFormsAdapter/WalkFormsAdapter.ts`), the
+  (`referenceSample` in `src/GfaWalksFormsAdapter/GfaWalksFormsAdapter.ts`), the
   add-track workflow prefers a `walkReference` over the file name
   (`src/GraphAddTrackWorkflow/buildTrackConfig.ts`), and
   `src/graphTrackDefaults/index.ts` takes it from the file name alone

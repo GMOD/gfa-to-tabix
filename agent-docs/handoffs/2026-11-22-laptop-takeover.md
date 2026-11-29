@@ -123,7 +123,7 @@ users for two hours, so the agent stopped. Nothing is pushed to jb2bench.
 
 - `2026-11-21-ada-next.md` holds what it was told today: pull before
   touching bandage-core or the plugin, re-pin BandageJS and ggbandage, the
-  aligner is off its queue, leave `WalkTabixSyntenyAdapter` to the laptop.
+  aligner is off its queue, leave `GfaWalksSyntenyAdapter` to the laptop.
 - It stalled twice on 2026-11-22, on a permission prompt and on its usage
   limit, and is releasing again.
 

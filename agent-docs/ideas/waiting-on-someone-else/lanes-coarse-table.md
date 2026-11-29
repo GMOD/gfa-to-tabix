@@ -15,7 +15,7 @@ Measured 2026-11-22 on the hosted HPRC format 8 walk file with the plugin at
 - Eight lanes answer every window to 5 Mb, a 1 Mb window in under a second.
 - Forty lanes answer to 1 Mb and are refused at 5 Mb; all 463 answer to
   about 100 kb and are refused at 1 Mb. The step budget refuses them.
-- `WalkTabixSyntenyAdapter` reports `hasCoarseTier: false`, so JBrowse asks
+- `GfaWalksSyntenyAdapter` reports `hasCoarseTier: false`, so JBrowse asks
   it for the whole window at any zoom.
 - It answers only regions on the reference. A stacked `LinearSyntenyView`
   gets records only on a level whose upper row is the reference, and a lane

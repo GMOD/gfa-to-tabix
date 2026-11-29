@@ -10,7 +10,7 @@ metadata:
 - graph-walks' `structuralForms` gives each form `members: string[]`, the
   haplotypes that take it (`src/structuralForms.ts`)
 - The plugin's forms track uses only `members.length`, for the row's label
-  and its `haplotypes` count (`src/WalkFormsAdapter/formRows.ts`); checked
+  and its `haplotypes` count (`src/GfaWalksFormsAdapter/formRows.ts`); checked
   on 2026-11-25 at plugin 10.9.0
 - The idea, from 2026-11-02: a form row names its carriers and opens the
   graph view with them as the shown haplotypes. GSTM1 is the figure it was

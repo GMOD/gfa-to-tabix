@@ -12,7 +12,7 @@ metadata:
 - **The display has the mode.** `MultiWaySyntenyDisplay/sourceShape.ts`,
   `rowsReadAgainstAnchor`, draws every lane against the anchor, and the
   PAF-fed track uses it; that is its "vs hg38" badge.
-- **The walk adapter opts out.** `WalkTabixSyntenyAdapter/index.ts` declares
+- **The walk adapter opts out.** `GfaWalksSyntenyAdapter/index.ts` declares
   `lanePairsOnAnchor`, so the display fetches neighbour pairs and drops any
   pair that holds the anchor. No track or display setting overrides it.
 - **The records against the reference are already fetched,** for the first

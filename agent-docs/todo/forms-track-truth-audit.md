@@ -9,7 +9,7 @@ metadata:
 
 The 23 November audit (`../handoffs/2026-11-23-hosted-audit.md`) shot the
 graph track, walk rows and lanes, and not the forms track
-(`WalkFormsAdapter`, graph-walks `structuralForms`).
+(`GfaWalksFormsAdapter`, graph-walks `structuralForms`).
 
 Known faults:
 

@@ -132,7 +132,7 @@ picks others:
 
 ```json
 "adapter": {
-  "type": "RgfaTabixAdapter",
+  "type": "GfaTabixAdapter",
   "walksUri": "https://example.org/hprc-v2.1-mc-grch38.GRCh38",
   "assemblyNameToPanSN": { "hg38": "GRCh38" },
   "defaultHaplotypes": ["HG002", "HG00733"]

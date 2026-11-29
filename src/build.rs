@@ -357,7 +357,7 @@ impl Built<'_> {
         };
         let csi = |on: bool| on.then_some(("csi", Json::Bool(true)));
         let format = || (self.format == Format::Two).then_some(("format", Json::Number(2)));
-        let mut graph_adapter = vec![("type", text("RgfaTabixAdapter")), ("uri", text(base))];
+        let mut graph_adapter = vec![("type", text("GfaTabixAdapter")), ("uri", text(base))];
         graph_adapter.extend(format());
         graph_adapter.extend(csi(self.csi.graph));
         graph_adapter.extend(pansn());

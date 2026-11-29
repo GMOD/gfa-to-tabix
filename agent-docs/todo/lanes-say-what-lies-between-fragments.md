@@ -24,7 +24,7 @@ reference.
   segments of the walk's contig in order: `steps` the cut attached to a
   departure, `read` steps it kept out, `own` sequence of a record it did not
   read, and `unread` pieces.
-- **The adapter drops it.** `WalkTabixSyntenyAdapter.anchorFeatures` reads
+- **The adapter drops it.** `GfaWalksSyntenyAdapter.anchorFeatures` reads
   `graph`, `fragments` and `departures`, and uses a departure only for a
   haplotype with no step in the window. The display sees two records on one
   contig with a 49 kb jump.

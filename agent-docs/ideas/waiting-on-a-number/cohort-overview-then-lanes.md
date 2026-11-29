@@ -11,7 +11,7 @@ Raised by the owner on 2026-11-23 together with graph-track-lanes-button. Read-o
 
 - **Walk rows** draw every haplotype on one shared bp scale, reading runs rather than steps. This is the one thing the lanes cannot do, and the reason to keep walk rows small rather than retire them.
 - **Lanes** have "Order lanes by structure" and a lane picker, no grouping or count.
-- **Structural forms** (`WalkFormsAdapter`) group all haplotypes by changes over a window, but name an undecided form "ref" and misread chains inside an inversion (forms-track-truth-audit); a cut at the MHC takes 8 s.
+- **Structural forms** (`GfaWalksFormsAdapter`) group all haplotypes by changes over a window, but name an undecided form "ref" and misread chains inside an inversion (forms-track-truth-audit); a cut at the MHC takes 8 s.
 - **Whole-file counts:** graph-walks `reader.counts` counts haplotypes per node and link; no reader calls it, so graph-track thickness is carriage among the loaded walks only.
 
 ## Proposal

@@ -96,7 +96,7 @@ megabases. A graph track written by hand names the file and its index:
   "name": "HPRC graph",
   "assemblyNames": ["hg38"],
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "graphLocation": { "uri": "https://example.org/hprc.graph.bed.gz" },
     "graphIndex": {
       "location": { "uri": "https://example.org/hprc.graph.bed.gz.tbi" }
@@ -113,7 +113,7 @@ megabases. A graph track written by hand names the file and its index:
 
   ```json
   "adapter": {
-    "type": "RgfaTabixAdapter",
+    "type": "GfaTabixAdapter",
     "uri": "https://example.org/hprc",
     "assemblyNameToPanSN": { "hg38": "GRCh38" },
     "coarse": {
