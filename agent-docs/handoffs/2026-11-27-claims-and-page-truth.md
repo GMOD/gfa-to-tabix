@@ -42,6 +42,17 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
   - Their note on chr18 is filed as `todo/reference-hard-to-see-in-tangles.md` and doesn't block.
   - An Opus release agent is running in `ada:~/work/walks8-gates/agents/release-1/`. It handles pins, consumers green on exact versions, full CI, `shoot-figures --compare`, tags, the plugin `latest/` and the jb2hubs deploy. It stops on anything red.
   - Tell the owner when the hosted demo changes.
+- **The release agent's first stop: nothing tagged or pushed.**
+  - **The e2e test `launchOut` fails:** the 520 px track opens the standalone view below a 900 px window, and the view draws only once it's on screen.
+    - Decided: fix the product, so a launched view scrolls into view.
+    - Deploy jb2hubs without pruning older release folders, so nothing hosted is deleted.
+    - Leave the BandageJS demo.
+  - **Local commits so far:**
+    - graph-fold 8a6392b "2.0.0";
+    - jb2hubs f6988c9b (re-wraps five markdown files that had kept its format check red since 27 November).
+  - **Consumers are green on the packed candidates:** BandageJS, ggbandage, and jb2hubs after f6988c9b. `shoot-figures --compare` has no blank panel.
+  - **Tube maps stay on graph-fold 1.x.** ggtubemap's daily `update-deps` will try 2.0.0 and fail at esbuild (`branchLabel`); that workflow already fails daily.
+  - The agent has resumed with these decisions.
 - **The approval page is up:** https://claude.ai/artifact/4KYaKJ5i8FrAMkSXGWfmeU
   - It has two boxes, the release and the eleven-page deploy, stored in the page's db collection `approvals`, docs `release` and `pages`.
   - Its pictures are RELEASED and new at five loci and all eleven pages.
