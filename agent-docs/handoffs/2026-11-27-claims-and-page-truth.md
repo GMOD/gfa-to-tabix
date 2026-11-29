@@ -64,6 +64,12 @@ description: Live thread from 27 November. Two Opus implementers were mid-work w
   - The user-visible gains: false hovers gone, chr7 whole, chr18 from 260 nodes to 98, and cleaner pages.
   - The user-visible losses: AMY1, LPA, KIR, HLA, FLNA and MNS are off the example list.
   - Review less and build the next user-visible step.
+- **Running now (29 November, after ada came back):**
+  - **Band plan is done:** `walks8-evidence/sessions-20261129/band-plan/plan.md`. The unlabelled band gets the pale tail.
+  - **Click-to-open is held.** One click at chr7 moves all 52 other nodes, median about 50 px (`sessions-20261129/click-open/`).
+  - **Opus implementer is building it** in `ada:~/work/walks8-gates/agents/band-impl/`, with commits on `claims` and `claims2`. Pictures go to `sessions-20261129/band/<locus>/` (BEFORE, STEPPED, PLAIN, LIT*).
+  - **Fable held-layout planner is running** in `ada:~/work/walks8-gates/agents/hold-plan/`, pictures to `sessions-20261129/hold-plan/`. Its owner questions go on the approval page.
+  - If this session ends before either finishes, read those folders; neither agent can be resumed from another session.
 - **Plan checked by two more Fable reviews (user value; soundness and risk): both say execute with named changes. Adopted:**
   - **Held layout needs a new plan; the 18 November one doesn't hold today's fault.**
     - Its hold is released once the sizing cut leaves the held cut. The chr7 pan at constant zoom moves cuts 102,400,000 → 102,465,536 → 102,531,072 (`pan/pan.json`), and none is inside the one before. Every step would still re-lay out. I checked both files.
