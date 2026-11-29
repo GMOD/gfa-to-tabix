@@ -33,11 +33,17 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 
 ## Running, 29 November late (a new session took over)
 
-- **The fresh review of the shipped hold is back:** nothing needs a patch release. Its findings (one brief false band, checks that cannot fail) are in `todo/held-layout.md`; an implementer for them is not started yet.
-- **Loose-end mark prototypes** (Opus): lines that end in empty space at chr18 and chr15 get a mark where the walk goes on past what was loaded. Branches `loose-ends` in `~/src/bandage-core-loose-ends` and `~/src/jbpgv-loose-ends`; pictures in `walks8-evidence/sessions-20261130/loose-ends/`. Pick a variant after one Fable review of the frames.
+- **The fresh review of the shipped hold:** nothing needs a patch release. Findings are in `todo/held-layout.md`.
+- **Loose-end mark, decided:** the "//" break is the only mark, with no option, after a Fable review of three variants (`walks8-evidence/sessions-20261130/loose-ends/`). An Opus builder is finishing it on branches `loose-ends` (`~/src/bandage-core-loose-ends`, `~/src/jbpgv-loose-ends`):
+  - the marked end chosen from the fold's data, with a test that knows which end;
+  - the reference's own ends marked unless the read reaches the contig's end;
+  - the mark in the figure export;
+  - then the held-layout review fixes in the plugin, as separate commits.
+  - Final frames go to `loose-ends/final/`, with a pale-inside-the-band crop to look at. Then one bandage-core and plugin release.
 - **Naming:** step one, the trust check, is on graph-walks main (9b4ce87, unreleased); results are in `todo/name-off-reference-sequence.md`. A Fable planner is writing the build plan for the remaining steps; an Opus implementer follows it.
-- **Train two's `vg snarls` study** (Fable, read-only): do crossing-site groups equal top-level snarls or chains at chr18, LPA, AMY1, KIR, chr20 and RHD, with chr7 and C4 as controls. Tables go to `walks8-evidence/sessions-20261130/snarls-study/`; its ada folder is `agents/snarls-study/`.
-- Plugin main is at 10.19.0 (another session's adapter renames).
+- **Train two's `vg snarls` study is done:** the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`). What it suggests instead, regions as top-level snarls supplied by the writer, is a format addition and has not been proposed to the owner's process yet.
+- **Another session (jbrowse-components) is landing dependency bumps** on the mains of every graph-family repo, and ported both tube maps to graph-fold 2. It will say when bandage-core and plugin mains are settled; rebase the `loose-ends` branches then. It keeps a graph-fmmm-layout bump that moves nodes on a side branch `fmmm-1.1` for a BEFORE/AFTER look.
+- Plugin main is at 10.19.0 or later.
 
 ## The ada "walks" session is stalled and stale
 
