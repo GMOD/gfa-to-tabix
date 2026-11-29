@@ -47,9 +47,12 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
   - Full CI is green (236, 2,137 and 1,278 tests), both gates are green, and all plants are red.
   - DEFAULT matches PLAIN pixel for pixel.
   - Pictures are `band/<locus>/RELEASED.png` and `DEFAULT.png`, plus `sessions-20261129/pages/` (RELEASED, LAST, AFTER and a contact sheet).
-- **Running:**
-  - a wording agent (`ada:.../agents/wording/`), changing "inserted after" to "between X:N and N+1" and the shorter "not drawn" sentence;
-  - the held-layout implementer, on plugin branch `hold` in `~/src/jbpgv-hold`, folder `ada:.../agents/hold-impl/`.
+- **The wording fixes are done.**
+  - Heads: bandage-core 70f55c6, plugin 0898575a.
+  - The hover reads "between X:N and N+1", and the key reads "not drawn: sequence under N bp that a haplotype adds, skips or inverts before rejoining <ref>".
+  - Full CI is green and the plants are red.
+  - At release, ggbandage's bundled core (`inst/js/bandage.js`) still carries the old sentence; rebundle it.
+- **Running:** the held-layout implementer, on plugin branch `hold` in `~/src/jbpgv-hold`, folder `ada:.../agents/hold-impl/`.
 - **The held-layout build plan is done:** `todo/held-layout.md`. Build it on a new plugin branch once train one's plugin head settles.
   - The framing idea fails on replay: keep `fit` on the whole cut.
   - The cost is a smaller in-view drawing (chr18 1,009 → 199 px), so the approval page shows `fit` against `fixed`.
