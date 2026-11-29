@@ -24,9 +24,10 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - **The owner's note on approving:** at chr18 the new drawing is more spread out and the reference path is hard to see (`todo/reference-hard-to-see-in-tangles.md`).
 - **The owner said a new jb2hubs deploy is fine.** The first reason to use it is the two taxonomy pages that now 404 (`todo/train-one-release-leftovers.md`).
 
-## Waiting on the owner
+## Held layout: decided, small fixes running, then release
 
-- **The held-layout approval page:** https://claude.ai/artifact/C1Eq4E6piRDcxv1LfjVbNH. Ticks go in its db collection `approvals`, docs `hold` and `fixed`; `fixed` unticked means keep `fit`.
+- **Decided (the owner asked me to decide):** the hold ships as the default with `fit`. The Fable review passed it, and the size correction and follow-ups are in `todo/held-layout.md`. The builder (Opus, `ada:.../agents/hold-impl/`) is making four small fixes. Next: land `hold`, then release the plugin, rehost `latest/`, and redeploy if pages pick it up.
+- **Its page, now marked decided:** https://claude.ai/artifact/C1Eq4E6piRDcxv1LfjVbNH. Ticks go in its db collection `approvals`, docs `hold` and `fixed`; `fixed` unticked means keep `fit`.
   - **Built:** plugin `hold`, 87ae443f, in `~/src/jbpgv-hold`, on main d84f6cea (10.16.0). It adds the in-view band, "shaded: in view": a grey stroke behind the reference, cut to the view's bp and moved on every pan with no relayout (`viewHalo.ts`, `ViewHalo.tsx`).
   - **Checks:** 1,288 tests pass, and both gates and every plant behave as they should.
   - **Pictures:** `walks8-evidence/sessions-20261130/hold-mark/`, with frames in `frames/`.

@@ -36,3 +36,23 @@ metadata:
   - `fit` or `fixed`.
 
   Show single frames at readable size, not whole contact sheets. Release and deploy only after the ticks.
+- **Decided 29 November** (the owner asked me to decide): ship the hold as the default with `fit`.
+  - A fresh Fable review found no blocking code defect.
+  - It corrected the size claim: the held cut is 3 snap levels, 3–4.2× the view. That is twice the old snapped cut, which was already about twice the view.
+  - The plan's "twice" meant this, and the measured gains are at this width.
+  - Small fixes went back to the builder before release:
+    - the band distinct from bubble halos;
+    - the key line only when the band is drawn;
+    - an assembly check;
+    - the dead `cutStale` guard.
+- **Follow-ups after it ships:**
+  - **Size.** The in-view part is about a quarter of the drawing. At chr7 it is about 130 × 150 px in a mostly empty 1,800 px pane, because the 520 px height binds a curled drawing. One zoom-in notch magnifies nothing (only the band shrinks).
+    - Direction: let zoom inside a hold rescale the held layout with no relayout, and frame the band's part when the drawing outgrows the pane.
+    - Prototype it with numbers at chr7 and chr18, against `HOLD_TIMES` 1.5.
+  - **chr18 is the weak case.** Half the pane is out-of-view tangle and the in-view ROCK1 stretch is minor (`walks8-evidence/sessions-20261130/hold-mark/frames/chr18-pan-AFTER-step4.png`). See also `reference-hard-to-see-in-tangles.md`.
+  - **The band at LPA** breaks into about eight blobs over the tangle.
+  - **The Figure export** (core `figureSvg`) has no band.
+  - **Small:**
+    - `foldHolds` compares an unrounded want with a rounded held fold, so folds of 1–3 bp release a level early;
+    - each handover in dense regions pays for refused wide fetches;
+    - a node-limit change re-centres.
