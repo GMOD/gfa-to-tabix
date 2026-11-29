@@ -3,6 +3,24 @@ name: claims-and-page-truth
 description: Live thread from 27 November. Two Opus implementers were mid-work when the session ran out of tokens, on unpushed branches; clustering fix and hover removals on `claims` branches, genomes.jbrowse.org page fixes on jb2hubs `page-truth`. Nothing from them is reviewed, pushed, released or deployed. Next is to check their work, build the owner's approval page, and only then release and deploy.
 ---
 
+## Read first, 28 November late: the pane-fit round two implementer may still be running
+
+- **When this session ended,** an Opus implementer was building the revised decision below, on bandage-core `claims2` (on top of bae6357) and plugin `claims` (on top of d18fd944). It cannot be resumed from another session.
+- **To pick it up:** check the branch heads, then `ada:~/work/walks8-gates/agents/pane-fit/` (gate logs and plant diffs) and `walks8-evidence/sessions-20261128/pane-fit-2/`. Commits are local only. A plugin build uses an uncommitted `file:` override in `pnpm-workspace.yaml` to a tarball under `pane-fit/pack/`; swap it before anything lands.
+- **Done means:**
+  - both gates (`pane-fit-gate.mjs` and `pan-steady-gate.mjs`) are red on 00386519 + 4c70e93, green on the new heads, and red on each plant;
+  - full CI is green in both repos;
+  - six BEFORE/AFTER pairs (chr7 ×2, chr15, LPA, chr18, KIR) plus a chr7 pan series are shot;
+  - the spoke-label question is answered.
+
+  Anything missing gets finished by a fresh Opus agent, briefed from this section.
+- **Then the next steps continue as listed below:**
+  - look at every pair yourself;
+  - re-shoot the eleven jb2hubs pages on the final stack;
+  - one technical and one user-view review;
+  - the approval page, with this section's two default flips added to the five calls;
+  - the release and the deploy.
+
 ## Pane fit, 28 November evening: a Fable plan, and an Opus implementer building it
 
 - **Cause (Fable, probes in `ada:~/work/walks8-gates/agents/pane-fit-plan/`, checked at bandage-core `pipeline.ts:779-798` and plugin `model.ts:189-193`):**
