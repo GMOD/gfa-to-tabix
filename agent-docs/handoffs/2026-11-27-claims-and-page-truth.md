@@ -3,6 +3,25 @@ name: claims-and-page-truth
 description: Live thread from 27 November. Two Opus implementers were mid-work when the session ran out of tokens, on unpushed branches; clustering fix and hover removals on `claims` branches, genomes.jbrowse.org page fixes on jb2hubs `page-truth`. Nothing from them is reviewed, pushed, released or deployed. Next is to check their work, build the owner's approval page, and only then release and deploy.
 ---
 
+## Pane fit, 28 November evening: a Fable plan, and an Opus implementer building it
+
+- **Cause (Fable, probes in `ada:~/work/walks8-gates/agents/pane-fit-plan/`, checked at bandage-core `pipeline.ts:779-798` and plugin `model.ts:189-193`):**
+  - The default `trackFit` `fixed` limits the zoom by the reference's height alone (`referenceScale`), so anything off the reference clips by design. No track height or layout fixes it at the window's zoom: chr7's cut is 3650 × 1646 px for a 2691 × 200 px pane.
+  - `grow` has the same rule against `growMaxHeight` and then clips at the cap, which makes it worse than `fixed`.
+  - The site band is not the cause. Open sites clip as much.
+  - The menu text "Graph at the view's zoom" is false, because reference nodes are not drawn at the ruler's px/bp.
+- **Decision:**
+  - `grow` becomes the default and scales the whole cut into `growMaxHeight` through `cutScale`, using one shared `trackScale` in core.
+  - `fixed` stays as an option.
+  - The labels are reworded.
+  - `scripts/pane-fit-gate.mjs` in the plugin fails on any top or bottom edge mark at the five loci.
+- **Visible to the owner, so it goes on the approval page:**
+  - the track opens up to 800 px tall, and its height changes with each cut;
+  - at chr7 the reference no longer spans the pane;
+  - chr15's long one-ended bands set the scale;
+  - LPA is still cut at the key column, with no side mark.
+- **Implementer:** Opus, in `ada:~/work/walks8-gates/agents/pane-fit/`, commits on `claims2` and `claims`. Pictures go to `walks8-evidence/sessions-20261128/pane-fit/`.
+
 ## Latest, end of 28 November: train one is built; the pane fit is the one thing left before review
 
 - **Heads (all committed, nothing pushed):**
