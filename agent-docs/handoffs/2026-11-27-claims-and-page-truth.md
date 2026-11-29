@@ -38,6 +38,10 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
     - Under a hold, `fit` frames the whole held cut, so the requested region is a third of the drawing. Frame the in-view part, so that a pan is a translation (60%; needs a prototype).
     - One-ended spokes ending in empty space with no edge mark, at chr18 and chr15, read as sequence that stops. That is the closest thing to a false mark still shipping, and it shouldn't wait on the held layout.
   - `sessions-20261129/hold-plan/` has no plan document, only pictures, scripts and tables. The design lives in this file.
+- **Owner approved both boxes, 29 November:** the release and the eleven-page deploy.
+  - Their note on chr18 is filed as `todo/reference-hard-to-see-in-tangles.md` and doesn't block.
+  - An Opus release agent is running in `ada:~/work/walks8-gates/agents/release-1/`. It handles pins, consumers green on exact versions, full CI, `shoot-figures --compare`, tags, the plugin `latest/` and the jb2hubs deploy. It stops on anything red.
+  - Tell the owner when the hosted demo changes.
 - **The approval page is up:** https://claude.ai/artifact/4KYaKJ5i8FrAMkSXGWfmeU
   - It has two boxes, the release and the eleven-page deploy, stored in the page's db collection `approvals`, docs `release` and `pages`.
   - Its pictures are RELEASED and new at five loci and all eleven pages.
