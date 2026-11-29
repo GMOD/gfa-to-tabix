@@ -38,6 +38,26 @@ description: Live thread. Train one (graph-fold 2.0.0, bandage-core 16.0.0, plug
     - Under a hold, `fit` frames the whole held cut, so the requested region is a third of the drawing. Frame the in-view part, so that a pan is a translation (60%; needs a prototype).
     - One-ended spokes ending in empty space with no edge mark, at chr18 and chr15, read as sequence that stops. That is the closest thing to a false mark still shipping, and it shouldn't wait on the held layout.
   - `sessions-20261129/hold-plan/` has no plan document, only pictures, scripts and tables. The design lives in this file.
+- **Fable truth review, done.** Scripts and logs are in `ada:~/work/walks8-gates/agents/fable-truth/`.
+  - **Printed numbers:** no false one, once built against graph-fold `claims`. Over 480 sweep windows plus the six loci, held against the raw stretches and the vg GFA slices, 0 mismatches on:
+    - node depths;
+    - abutting and skip links;
+    - 864 bands' per-length counts, range labels, "in place of" spans and "inserted after";
+    - past-the-read nodes.
+  - **The chr16 14,953,189 lead:** 460 is right. The old checker missed the 170 reversed walkers.
+  - **False marks:**
+    - the stepped default, fixed by the plain default;
+    - `openVisit` at `fold.ts:841`, which always visits forward. A past-the-read node is then joined at both ends when some carriers are reversed: chr22:18,595,423 shows 81 + 1 links where there is one junction of 82. Seven nodes in 4 of 477 windows, all segdups. I confirmed it in the log.
+  - **Sent to the implementer:**
+    - the strand fix;
+    - "42.95–42.95 kb" printed for equal rounded ends (`graphLabels.ts:815`);
+    - "inverts" added to the key's "not drawn" sentence. A 386 bp inversion that 308 haplotypes carry at chr15 vanishes unsaid;
+    - the band menu naming what is drawn under uniform width.
+  - **Release step:** a stale graph-fold pin silently resolves 1.3.0 and prints wrong counts. Bump it, and put overrides in `pnpm-workspace.yaml`.
+  - **Left open:**
+    - painted pixels;
+    - 127 of 4,026 thread "not drawn" amounts that the reviewer's model doesn't cover;
+    - a check against the vg-deconstruct VCF.
 - **Naming plan is done** (Fable; see `todo/name-off-reference-sequence.md`, last two bullets).
   - KIR is all segdup, so every label there would read "segmental duplication".
   - Order after train one is now: the held layout first, then naming led by plain insertions, then synteny rows for segdup and copy-number loci.
