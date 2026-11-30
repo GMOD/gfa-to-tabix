@@ -23,9 +23,11 @@ Start here; the sections below are older and superseded where they differ.
 - BandageJS, ggbandage and jb2hubs stay on their pins (green on gfa-tabix 10.2.0; none needs `ownRuns`). The `naming3` and `rel-10.2.0` worktrees are removed.
 - Leftovers that can't show a false name are in `todo/name-off-reference-sequence.md` ("Left from the review").
 
-### Next after names
+### Waiting on the owner's look: key lines
 
-- The length key line fix (`todo/length-key-line-without-a-length.md`), shown BEFORE/AFTER, then ggbandage's gallery commit.
+- Built and green, unpushed: bandage-core `key-lengths` de15dab (`~/src/bandage-core-key-lengths`), plugin `key-lengths` 12c6cdc9 (`~/src/jbpgv-key-lengths`); BandageJS unchanged. The key drops "length: sequence off …", "range: shortest to longest" and "a lane is …", and keys shares, the walks thickness scale, halos and the tube map's off chip from drawn marks (`todo/length-key-line-without-a-length.md`). Log `ada:~/work/walks8-gates/agents/key-lengths/logs/final2.out`; frames `walks8-evidence/sessions-20261130/key-lines/`.
+- BEFORE/AFTER page: https://claude.ai/artifact/6VCRyewevj44MmRLv3prbd. Once the owner has seen it: core 17.2.0, plugin on it, ggbandage bundle and gallery commit (gallery drawn from `~/src/ggbandage-key-lengths` for the frames), BandageJS and jb2hubs pins, store.
+- The superseded first build's frames are in `sessions-20261130/key-lengths/`.
 
 ### Later, each shown to the owner as BEFORE/AFTER before it ships
 
