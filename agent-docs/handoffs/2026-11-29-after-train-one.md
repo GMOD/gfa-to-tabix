@@ -36,7 +36,15 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - **No Fable until the owner says the quota is back** (memory `fable-quota-nov20`). This session stopped starting agents and reviews on that word.
 - ada refused ssh for about two hours on 29 November after connection bursts. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
 
-### The "//" mark and held-layout fixes: built, reviewed twice, not released
+### The "//" mark is dropped; edge marks come out (29 November, late)
+
+- **The owner rejected the "//" break, the grey in-view shade and the pane-edge arrows:** "i honestly dont like //, and i dont like the arrow just to indicate that it goes outside viewport"; of the "//": "it just means data isnt loaded". Also no hover-only facts ("i do not like hover only stuff"). Memory `no-edge-symbols`.
+- **Decided:** line ends stay as on main (they just stop); no replacement mark. The shade, the ▲▼ "drawing continues above or below the pane" arrows and the ◀▶ "graph's reference continues past the pane edge" arrows come out with their key lines.
+- **In progress:** one Opus agent rebuilds on new `no-edge-marks` worktree branches from each repo's main: bandage-core keeps only the fmmm pin (47d30c1) from `loose-ends`; the plugin keeps the hold, pane, facet-wrap and gate commits and the shade removal (d4aef168, 4fe95c64) and drops the break commits; BandageJS and ggbandage drop the arrows. Its folder is `ada:~/work/walks8-gates/agents/no-edge-marks/`, frames go to `walks8-evidence/sessions-20261130/no-edge-marks/frames/`. Nothing pushed.
+- **Then:** check its work and frames, show BEFORE/AFTER on the approval page with a release box, release. Naming's branches (`naming2`, plugin `naming`) sit on `loose-ends` and must be rebased onto `no-edge-marks` before their release.
+- The rest of this section is the dropped plan, kept for its paths.
+
+#### Was: the "//" mark and held-layout fixes
 
 - **Tips:** bandage-core `loose-ends` 7950217 (`~/src/bandage-core-loose-ends`), plugin `loose-ends` c2b64557 (`~/src/jbpgv-loose-ends`). GitHub has older tips: bandage-core `loose-ends` at 6a8d9a6, plugin `core-next` at dd3c7517, BandageJS `core-next` at d5475487.
 - **What it is:** a "//" break, with a paper halo, on a line end that continues beyond the loaded region, chosen from the data; on the reference's ends only where the contig's length is known; suppressed where a drawn link meets the end. It replaces the runs-on tab, so it is a breaking core release. Plus the held-layout review's fixes, the pane never shorter than its key, a wrapping facet key line, and graph-fmmm-layout pinned at exactly 1.0.2.
