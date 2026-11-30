@@ -9,7 +9,7 @@ metadata:
 
 The release log is in `ada:~/work/walks8-gates/agents/release-1/`.
 
-- **jb2hubs `deploy.sh`** prunes older release folders, keeping two, to bound disk on the origin. The 29 November deploy skipped the prune with an uncommitted `deploy-noprune.sh` (in the release-1 folder), so one extra release sits there. No flag was added: pruning is the script's design. The owner was asked whether the next deploy may prune as designed; until they answer, don't run one that prunes.
+- **jb2hubs `deploy.sh`** prunes older release folders, keeping two, to bound disk on the origin. The 29 November deploy skipped the prune with an uncommitted `deploy-noprune.sh` (in the release-1 folder), so one extra release sits there. No flag was added: pruning is the script's design. On 30 November the owner approved pruning as designed for the next deploy.
 - **Plugin npm description** says "haplotype lanes read from a gbz-base database". That is still true while `GbzBaseSyntenyAdapter` is in the plugin; reword it with the adapter's removal (memory no-gbz-base).
 - **`encoding.site`** doesn't reach `figureSvg` exports or the standalone view's `writeGrammar`, the same as `sites`; see `drawing-grammar-after-16.md`.
 - **Lines ending in empty space.** At chr18 and chr15, one-ended spokes, which run past the read, end in empty space with no edge mark, and read as sequence that stops. A Fable review called it the closest thing to a false mark still shipping.

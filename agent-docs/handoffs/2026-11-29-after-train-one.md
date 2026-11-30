@@ -44,7 +44,7 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - **Built and green, unpushed:** bandage-core `no-edge-marks` 9918f82 (`~/src/bandage-core-no-edge-marks`), plugin 7745dbbe (`~/src/jbpgv-no-edge-marks`), ggbandage 3ec4eb2 (`~/src/ggbandage-no-edge-marks`); BandageJS needs no change. Core suite, lint, typecheck, format green; the plugin's whole CI job with e2e and both gates green on cdd09f17 (the tip adds one test line, its checks rerun); planted breaks red (`walks8-evidence/sessions-20261130/no-edge-marks/proofs.jsonl`, `gate-plants.jsonl`). Layout hashes equal at chr18, chr7 and KIR. ggbandage's R tests did not run (no R on ada; run them on the laptop) and its bundle still holds core main's code.
 - The pane-fit-gate now counts node lines only, not links and deletion routes.
 - The runs-on tab ("graph runs on past what is drawn") is still on main and can draw on a walk-file cut; it drew nowhere at the three loci. It is the same kind of mark the owner rejected; raised with the owner.
-- **Waits on the owner's tick** `release-clean` on the approval page, which shows the three pairs. Naming's branches (`naming2`, plugin `naming`) sit on `loose-ends` and must be rebased onto `no-edge-marks` before their release.
+- **Ticked by the owner 30 November** (all four boxes: `release-clean`, `release-names`, `prune`, `close-walks`). A release agent is shipping bandage-core 17.0.0, the plugin, BandageJS, ggbandage, jb2hubs (prune allowed) and the plugin store; its folder is `ada:~/work/walks8-gates/agents/release-2/`. Naming's branches (`naming2`, plugin `naming`) sit on `loose-ends` and must be rebased onto `no-edge-marks` before their release.
 - The rest of this section is the dropped plan, kept for its paths.
 
 #### Was: the "//" mark and held-layout fixes
@@ -88,11 +88,9 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - The jbrowse-components session that landed dependency bumps on every graph-family main has ended. Plugin main is 575fcc43, bandage-core main 9407cbf.
 - Worktrees made this session, all safe to remove once their branches land: `~/src/graph-walks-trust`, `~/src/graph-walks-naming`, `~/src/bandage-core-loose-ends`, `~/src/bandage-core-naming`, `~/src/bandage-core-naming2`, `~/src/jbpgv-loose-ends`, `~/src/jbpgv-naming`, `~/src/ggbandage-loose-ends`, `~/src/BandageJS-core-next`.
 
-## The ada "walks" session is stalled and stale
+## The ada "walks" session is closed
 
-- The screen session `walks` on ada has sat on a permission prompt since 22 November 17:28 PST. The prompt is a `git commit` of the gbz-base removal in `ada:~/work/handoff-1121/plugin-nogbz` (branch `drop-gbz-base`, on plugin 10.5.1, uncommitted).
-- It was left untouched: answering the prompt would wake a week-old session that pushes and releases by itself, against a plugin now at 10.19.0.
-- The owner can close it, or tick `close-walks` on the approval page above for the session to end it. The uncommitted removal is a starting point for redoing it on current main, not something to land.
+- Closed on 30 November with the owner's tick. Its uncommitted gbz-base removal (70 files) stays in `ada:~/work/handoff-1121/plugin-nogbz`, branch `drop-gbz-base`, as a starting point for redoing it on current main, not something to land.
 
 ## Next, in order
 
