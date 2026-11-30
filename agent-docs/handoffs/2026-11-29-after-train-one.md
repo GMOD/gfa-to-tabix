@@ -42,8 +42,9 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - **What it is:** a "//" break, with a paper halo, on a line end that continues beyond the loaded region, chosen from the data; on the reference's ends only where the contig's length is known; suppressed where a drawn link meets the end. It replaces the runs-on tab, so it is a breaking core release. Plus the held-layout review's fixes, the pane never shorter than its key, a wrapping facet key line, and graph-fmmm-layout pinned at exactly 1.0.2.
 - **Checked:** bandage-core full suite at 9c9a0b9; the plugin's whole CI job with e2e and both gates at 979e9f16. The two tips after those change tests, docs and two style lines. 33 plants rerun at the tips (`walks8-evidence/sessions-20261130/loose-ends/proofs.jsonl`); one stays green and the test says why. Nine figures change against 10.19.0 (`loose-ends/final/compare/`).
 - **Two Fable reviews** shaped it; the second's findings are all answered in the last fix round. No review has read that last round.
+- **The plugin's whole CI job is green at the final tips** (c2b64557 on core 7950217, 29 November late): build, typechecks, lint, format, unit suite, host checks, e2e, spell check and both gates on all five loci (`ada:~/work/walks8-gates/agents/loose-ends/logs/pl-ci-final-tip.out`).
+- **Waits on the owner's tick** `release-mark` on https://claude.ai/artifact/3HPt9arNZYf9P1TyBSz1Cq (db collection `approvals`), which shows chr18 and chr7 BEFORE/AFTER.
 - **Left before release:**
-  - e2e and both gates on the plugin's final tip;
   - ggbandage's branch `loose-ends` (`~/src/ggbandage-loose-ends`, b51477e) rebundled from the final core, its tests rerun and its gallery compared again on the laptop (reference ends are no longer marked without a contig length, so fewer figures should change);
   - push bandage-core `loose-ends` and both `core-next` branches at the final tips (BandageJS and the plugin with `--no-verify`, see `reference/release-tooling.md`), and bandage-core's Push CI green;
   - then the release by `reference/release-tooling.md`: bandage-core as a major version, BandageJS, the plugin, ggbandage's bundle from the published core, jb2hubs' pin, the plugin store; move or remove both `core-next` branches after;
@@ -59,11 +60,12 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - The files are BED4 with the name as `family#class`, since five plain columns lose the class in the host's BED adapter. The slot is `assemblyRepeatsLocation`.
   - Through the real read path the 69 stretches give 69 of 69 labels, 20 named and 49 silent.
   - The generator made entries for the eleven carriers from HPRC's S3 alone, each passing the bases check against HPRC's own FASTA.
-  - **One rule to confirm:** the four maternal haplotypes' mitochondria are `.2` in the walk file and `.1` in HPRC's assembly, so a walk contig the assembly does not name is listed, not refused. A read on it finds no rows.
+  - **Decided:** the four maternal haplotypes' mitochondria are `.2` in the walk file and `.1` in HPRC's assembly; such a contig is listed, not refused, and reads no rows.
   - bandage-core 1ccd26e lets a loop's length label carry the name; the SVA insertion is drawn as a loop.
   - 34 plants recorded (`naming-plugin/proofs.jsonl`).
-- **Pictures for the owner:** `walks8-evidence/sessions-20261130/naming-plugin/frames/`. chr2:25,999,420 shows `2.9 kb · SVA_F · HG00642#2` (3 requests, 229 KB); chr6:160.85 Mb shows `975 bp · LTR5_Hs · HG00097#1`; KIR shows none. This session did not look at them, and the owner has not seen them.
-- **Next:** a review of both branches (no Fable until the quota is back), the pictures to the owner, then the release after the mark's, with the eleven files hosted first.
+- **Looked at, fixed and reviewed, 29 November late.** The chip had replaced chr2's `2.6–2.9 kb` with one carrier's `2.9 kb`; it now reads `2.6–2.9 kb · SVA_F · HG00642#2` (see the todo file). One Opus review (Fable was out) found no wrong-stretch path. Fixed from it: an aborted read now asks again while the drawing is unsettled (a new cut wanting the same stretch had left names unread and an SVG export waiting), the stop notice no longer says names vanish, and the hover's covered bp name the carrier. Tips: bandage-core `naming2` 4bd9563, plugin `naming` ed7830a2. Both full suites, lint, format and typechecks are green on ada, and the abort test fails with the old condition planted back. The plugin's e2e and gates have not run on `naming`.
+- **Pictures:** `walks8-evidence/sessions-20261130/naming-plugin/frames-chipfix/` (chr2, chr6, KIR) and `frames-chipfix2/` (chr2 with the final hover); the old `frames/` show the false chip.
+- **Waits on the owner's tick** `release-names` (release with the setting off by default, and host the eleven files) on https://claude.ai/artifact/3HPt9arNZYf9P1TyBSz1Cq. Then e2e and gates on `naming`, then the release after the mark's, with the eleven files hosted first.
 - Before any release the owner sees BEFORE/AFTER at chr2:25,999,420, a chr6 window and KIR.
 - How genes reach the graph today, by a name pattern over session tracks, is `todo/session-tracks-picked-by-name-pattern.md`.
 
@@ -71,7 +73,7 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 
 - graph-fmmm-layout 1.1.0's hairpin: `todo/fmmm-1.1-linear-layout-hairpin.md`.
 - Train two: the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`); regions as top-level snarls would need something from the writer and have not been put through ADR 0011's process. Synteny step 1 still needs rebasing.
-- For the owner: whether the next jb2hubs deploy may prune older website releases (`todo/train-one-release-leftovers.md`).
+- For the owner: whether the next jb2hubs deploy may prune older website releases (`todo/train-one-release-leftovers.md`); tick `prune` on the approval page above.
 - The jbrowse-components session that landed dependency bumps on every graph-family main has ended. Plugin main is 575fcc43, bandage-core main 9407cbf.
 - Worktrees made this session, all safe to remove once their branches land: `~/src/graph-walks-trust`, `~/src/graph-walks-naming`, `~/src/bandage-core-loose-ends`, `~/src/bandage-core-naming`, `~/src/bandage-core-naming2`, `~/src/jbpgv-loose-ends`, `~/src/jbpgv-naming`, `~/src/ggbandage-loose-ends`, `~/src/BandageJS-core-next`.
 
@@ -79,7 +81,7 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 
 - The screen session `walks` on ada has sat on a permission prompt since 22 November 17:28 PST. The prompt is a `git commit` of the gbz-base removal in `ada:~/work/handoff-1121/plugin-nogbz` (branch `drop-gbz-base`, on plugin 10.5.1, uncommitted).
 - It was left untouched: answering the prompt would wake a week-old session that pushes and releases by itself, against a plugin now at 10.19.0.
-- The owner can close it. The uncommitted removal is a starting point for redoing it on current main, not something to land.
+- The owner can close it, or tick `close-walks` on the approval page above for the session to end it. The uncommitted removal is a starting point for redoing it on current main, not something to land.
 
 ## Next, in order
 
