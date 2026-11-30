@@ -5,6 +5,50 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 
 # After train one
 
+## Read this first: 30 November, early morning
+
+The owner went to bed mid-release. Start here; the sections below are older and superseded where they differ.
+
+### In flight: the cleanup release (owner-approved, ticked)
+
+- **What ships:** no grey "shaded: in view" band, no ▲▼ pane-edge arrows, no ◀▶ reference-strip arrows, each with its legend line; no "//" (dropped by the owner). Plus the held-layout fixes, the key never cut off at the pane's foot, the facet key wrapping, graph-fmmm-layout pinned at 1.0.2. Pictures: approval page https://claude.ai/artifact/3HPt9arNZYf9P1TyBSz1Cq (db `approvals`, all four boxes ticked).
+- **Done:** bandage-core 17.0.0 published (major: the arrow options left the API).
+- **Was running when the session ended:** a release agent under `ada:~/work/walks8-gates/agents/release-2/` (`drive-rel.out`, `logs/steps.jsonl`, one line per step with its exit code). The plugin candidate `plrel` had passed build, tests, host checks and e2e on published 17.0.0; the two gates were next. The agent may have died with the session: check `npm view jbrowse-plugin-graphgenomeviewer version` (10.19.0 = not released yet) and the end of `steps.jsonl` before redoing anything.
+- **Remaining steps, in order** (its scripts in `release-2/`, modelled on `release-1/`; runbook `reference/release-tooling.md`):
+  - both gates on the plugin candidate; `scripts/shoot-figures.mjs --compare` against 10.19.0 (`release-2/figs-base`), where only the removed marks and the legend column's width may differ;
+  - plugin 10.20.0 by its release flow, then check jbrowse.org's hosted `latest/` serves it;
+  - BandageJS on core 17 (its main push deploys the public demo; branches with `--no-verify`);
+  - ggbandage `no-edge-marks` (3ec4eb2) with `inst/js/bandage.js` rebuilt from published 17.0.0; R tests and `scripts/gallery.R` on the laptop, gallery compared;
+  - jb2hubs pinned to core 17 and deployed, pruning allowed;
+  - plugin store (`jbrowse-plugin-list`, `pnpm dep`);
+  - move or remove both `core-next` branches; remove `loose-ends` worktrees once nothing needs them;
+  - tell the owner each hosted change in a line (plugin `latest/`, BandageJS demo, genomes.jbrowse.org).
+- Worktrees: `~/src/bandage-core-no-edge-marks`, `~/src/jbpgv-no-edge-marks`, `~/src/ggbandage-no-edge-marks`.
+
+### Next: release Repeat names (owner-approved, ticked; setting off by default)
+
+- Branches rebased onto the cleanup, untested since: bandage-core `naming3` c4ab23f (`~/src/bandage-core-naming2`), plugin `naming3` 46fbc05c (`~/src/jbpgv-naming`). If plugin main moved or the cleanup's tips changed during release, rebase again.
+- Order:
+  - graph-walks (`@gmod/gfa-tabix`) release with `ownRuns` and `departureBases` (graph-walks main 564a4fa); every consumer green on it first;
+  - bandage-core `naming3` as 17.1.0 on it (full suite, lint, typecheck, format on ada);
+  - plugin `naming3` on published core 17.1.0: whole CI job, e2e, both gates, figure compare;
+  - upload the eleven RepeatMasker BED4 files, `.csi` indexes and `assembly-repeats.json` (now in `ada:~/work/walks8-gates/agents/naming-plugin/repeats/` and `ada:~/work/walks8-gates/agents/hprc-rmsk/red/`, about 570 MB; regenerate the map with jbrowse.org URLs) to the jbrowse.org bucket, audited from their URLs;
+  - the hosted HPRC config's walk track gets `assemblyRepeatsLocation`; then the plugin release, store update, and a BEFORE/AFTER at chr2:25,999,420 with the setting on, as on the approval page.
+- Leftovers that can't show a false name are in `todo/name-off-reference-sequence.md` ("Left from the review").
+
+### Later, each shown to the owner as BEFORE/AFTER before it ships
+
+- Line ends that continue past the loaded region: mock up an open chevron (›) past the tip, distinct from link arrowheads, beside a line run to the track's edge, at chr18 and chr7. The owner prefers an arrow to "//"; no hover-only facts.
+- The runs-on tab ("graph runs on past what is drawn") is still on main and can draw on a walk-file cut; same kind of mark the owner rejected; remove as its own small change.
+- The held layout framing the part in view (`todo/held-layout.md`, "Size"), which is the real fix for what the shade patched.
+- Train two (`todo/train-two-regions-and-synteny.md`).
+
+### Owner rules learned this session (in memory)
+
+- `show-visual-changes-first`: every visible change shown before release; "decide for me" never covers adding an unseen mark.
+- `no-edge-symbols`: no bookkeeping marks about edges or what's in view; no hover-only facts.
+- Fable is still out (`fable-quota-nov20`); reviews this session were Opus.
+
 ## Where it stands, 29 November evening
 
 - **Shipped, approved by the owner on the approval page** (https://claude.ai/artifact/4KYaKJ5i8FrAMkSXGWfmeU; ticks in its db collection `approvals`):
@@ -31,7 +75,7 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - The `hold` worktree (`~/src/jbpgv-hold`) is merged and can be removed.
 - **Another session is committing on plugin main** (former adapter names, after 10.18.0). Pull before any plugin work.
 
-## Read this first: state at handoff, 29 November late
+## State at handoff, 29 November late (superseded above where they differ)
 
 - **No Fable until the owner says the quota is back** (memory `fable-quota-nov20`). This session stopped starting agents and reviews on that word.
 - ada refused ssh for about two hours on 29 November after connection bursts. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
