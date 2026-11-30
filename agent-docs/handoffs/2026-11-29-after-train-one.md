@@ -55,7 +55,15 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - State and every decision are in `todo/name-off-reference-sequence.md`. In short: no format change (three reviews); the source is HPRC's bulk RepeatMasker rows as one indexed BED per haplotype on our host, read behind the walks adapter through a plugin RPC; UCSC is not read at view time.
 - **Hosting, agreed with the owner 29 November:** the eleven measured carriers only for now, about 570 MB, once the feature is ready to show. The full set (about 24 GB) or a smaller form is open. Nothing is uploaded; the reduced files are in `ada:~/work/walks8-gates/agents/hprc-rmsk/red/`.
 - **Built:** `ownRuns`, `departureBases` on graph-walks main (564a4fa, unreleased); bandage-core `naming2` (`~/src/bandage-core-naming2`) and plugin `naming` (`~/src/jbpgv-naming`), both on the loose-ends branches.
-- **An Opus agent was finishing** the adapter method on BED rows, the display side, the 69-label re-measure and the pictures (`walks8-evidence/sessions-20261130/naming-plugin/`). Its last report is below if it arrived.
+- **The feature is built end to end, unpushed and unreviewed:** bandage-core `naming2` 7b43df9 on `loose-ends` 7950217; plugin `naming` 94e6abef on `loose-ends` c2b64557. Both full unit suites, lint, format and typechecks pass on ada; the plugin's e2e and gates were not run on it.
+  - The files are BED4 with the name as `family#class`, since five plain columns lose the class in the host's BED adapter. The slot is `assemblyRepeatsLocation`.
+  - Through the real read path the 69 stretches give 69 of 69 labels, 20 named and 49 silent.
+  - The generator made entries for the eleven carriers from HPRC's S3 alone, each passing the bases check against HPRC's own FASTA.
+  - **One rule to confirm:** the four maternal haplotypes' mitochondria are `.2` in the walk file and `.1` in HPRC's assembly, so a walk contig the assembly does not name is listed, not refused. A read on it finds no rows.
+  - bandage-core 1ccd26e lets a loop's length label carry the name; the SVA insertion is drawn as a loop.
+  - 34 plants recorded (`naming-plugin/proofs.jsonl`).
+- **Pictures for the owner:** `walks8-evidence/sessions-20261130/naming-plugin/frames/`. chr2:25,999,420 shows `2.9 kb · SVA_F · HG00642#2` (3 requests, 229 KB); chr6:160.85 Mb shows `975 bp · LTR5_Hs · HG00097#1`; KIR shows none. This session did not look at them, and the owner has not seen them.
+- **Next:** a review of both branches (no Fable until the quota is back), the pictures to the owner, then the release after the mark's, with the eleven files hosted first.
 - Before any release the owner sees BEFORE/AFTER at chr2:25,999,420, a chr6 window and KIR.
 - How genes reach the graph today, by a name pattern over session tracks, is `todo/session-tracks-picked-by-name-pattern.md`.
 
