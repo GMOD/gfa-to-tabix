@@ -1,6 +1,6 @@
 ---
 name: after-train-one
-description: Live thread. The cleanup release shipped 30 November (bandage-core 17.0.0, plugin 10.20.0); Repeat names is being released by an agent; then the length key line fix, the line-end mockups and train two.
+description: Live thread. The cleanup release shipped 30 November (bandage-core 17.0.0, plugin 10.20.0); Repeat names shipped (core 17.1.0, plugin 10.21.0, setting off); next the length key line fix, the line-end mockups and train two.
 ---
 
 # After train one
@@ -16,10 +16,11 @@ Start here; the sections below are older and superseded where they differ.
 - ggbandage: R tests pass (576) on the laptop. The gallery redrawn on 17.0.0 is **not committed**: kiv2_walks, kiv2_overlay and syng_rhd key "length: sequence off …" with no length drawn (`todo/length-key-line-without-a-length.md`, a core bug since 16.0.0). Commit the gallery after that fix.
 - One BandageJS e2e test flaked once and passed five times since (`todo/bandagejs-link-names-e2e-flake.md`).
 
-### In flight: release Repeat names (owner-approved, ticked; setting off by default)
+### Shipped: Repeat names (setting off by default)
 
-- One Opus release agent is running it end to end; its folder is `ada:~/work/walks8-gates/agents/release-3/` (`logs/steps.jsonl`), frames go to `walks8-evidence/sessions-20261130/naming-release/`. If the session ended, read `steps.jsonl` and npm (`@gmod/gfa-tabix` above 10.1.0, `@jbrowse/bandage-core` 17.1.0, plugin above 10.20.0) before redoing anything.
-- Order: graph-walks with `ownRuns` and `departureBases` (main 564a4fa), every consumer green on it first; bandage-core `naming3` (`~/src/bandage-core-naming2`) as 17.1.0; plugin `naming3` (`~/src/jbpgv-naming`) with the whole CI job, e2e, both gates and a figure compare that should change nothing with the setting off; the eleven RepeatMasker BED files, `.csi` and `assembly-repeats.json` uploaded under `demos/hprc/` and audited from their URLs; the hosted HPRC config's walk track given `assemblyRepeatsLocation` (proved harmless to 10.20.0 first); plugin release, store; BEFORE/AFTER with the setting on at chr2:25,999,420, chr6 and KIR.
+- npm: `@gmod/gfa-tabix` 10.2.0, bandage-core 17.1.0, plugin 10.21.0 (hosted `latest/` and the store serve it). The eleven carriers' RepeatMasker BEDs, `.csi` and `assembly-repeats.json` are at `https://jbrowse.org/demos/hprc/repeatmasker/`, audited from their URLs (`ada:~/work/walks8-gates/agents/release-3/logs/audit.tsv`). The hosted `demos/hprc/config.json` walk track carries `assemblyRepeatsLocation`; jbrowse-components 3481578c78 holds it, unpushed for the owner.
+- Frames: `walks8-evidence/sessions-20261130/naming-release/frames/` (BEFORE 10.20.0, DEFAULT 10.21.0 off, AFTER on). Off draws as 10.20.0 at chr2, chr6 and KIR (only the session clock differs); on, chr2 reads `2.6–2.9 kb · SVA_F · HG00642#2`, chr6 `975 bp · LTR5_Hs · HG00097#1`, KIR stays silent; all ten stretches rechecked against the public BEDs (`chipcheck.jsonl`).
+- BandageJS, ggbandage and jb2hubs stay on their pins (green on gfa-tabix 10.2.0; none needs `ownRuns`). The `naming3` and `rel-10.2.0` worktrees are removed.
 - Leftovers that can't show a false name are in `todo/name-off-reference-sequence.md` ("Left from the review").
 
 ### Next after names
