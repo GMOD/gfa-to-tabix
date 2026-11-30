@@ -1,40 +1,30 @@
 ---
 name: after-train-one
-description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, bandage-core 16.0.0, plugin 10.16.0, genomes.jbrowse.org redeployed). Next is the held layout's in-view mark and owner page, then naming led by plain insertions, then train two. Review what was done and carry on.
+description: Live thread. The cleanup release shipped 30 November (bandage-core 17.0.0, plugin 10.20.0); Repeat names is being released by an agent; then the length key line fix, the line-end mockups and train two.
 ---
 
 # After train one
 
-## Read this first: 30 November, early morning
+## Read this first: 30 November, morning
 
-The owner went to bed mid-release. Start here; the sections below are older and superseded where they differ.
+Start here; the sections below are older and superseded where they differ.
 
-### In flight: the cleanup release (owner-approved, ticked)
+### Shipped: the cleanup release
 
-- **What ships:** no grey "shaded: in view" band, no ▲▼ pane-edge arrows, no ◀▶ reference-strip arrows, each with its legend line; no "//" (dropped by the owner). Plus the held-layout fixes, the key never cut off at the pane's foot, the facet key wrapping, graph-fmmm-layout pinned at 1.0.2. Pictures: approval page https://claude.ai/artifact/3HPt9arNZYf9P1TyBSz1Cq (db `approvals`, all four boxes ticked).
-- **Done:** bandage-core 17.0.0 published (major: the arrow options left the API).
-- **Was running when the session ended:** a release agent under `ada:~/work/walks8-gates/agents/release-2/` (`drive-rel.out`, `logs/steps.jsonl`, one line per step with its exit code). The plugin candidate `plrel` had passed build, tests, host checks and e2e on published 17.0.0; the two gates were next. The agent may have died with the session: check `npm view jbrowse-plugin-graphgenomeviewer version` (10.19.0 = not released yet) and the end of `steps.jsonl` before redoing anything.
-- **Remaining steps, in order** (its scripts in `release-2/`, modelled on `release-1/`; runbook `reference/release-tooling.md`):
-  - both gates on the plugin candidate; `scripts/shoot-figures.mjs --compare` against 10.19.0 (`release-2/figs-base`), where only the removed marks and the legend column's width may differ;
-  - plugin 10.20.0 by its release flow, then check jbrowse.org's hosted `latest/` serves it;
-  - BandageJS on core 17 (its main push deploys the public demo; branches with `--no-verify`);
-  - ggbandage `no-edge-marks` (3ec4eb2) with `inst/js/bandage.js` rebuilt from published 17.0.0; R tests and `scripts/gallery.R` on the laptop, gallery compared;
-  - jb2hubs pinned to core 17 and deployed, pruning allowed;
-  - plugin store (`jbrowse-plugin-list`, `pnpm dep`);
-  - move or remove both `core-next` branches; remove `loose-ends` worktrees once nothing needs them;
-  - tell the owner each hosted change in a line (plugin `latest/`, BandageJS demo, genomes.jbrowse.org).
-- Worktrees: `~/src/bandage-core-no-edge-marks`, `~/src/jbpgv-no-edge-marks`, `~/src/ggbandage-no-edge-marks`.
+- Live: bandage-core 17.0.0, plugin 10.20.0 (hosted `latest/` and the plugin store serve it), BandageJS demo on core 17, ggbandage main bundling 17.0.0, genomes.jbrowse.org release `20261130T060854Z` (older releases pruned, as ticked). Log: `ada:~/work/walks8-gates/agents/release-2/`.
+- The plugin's `core-next` is deleted (it was in main); BandageJS's was already gone. bandage-core's remote `loose-ends` (6a8d9a6, the dropped "//" design) is left. The `no-edge-marks`, `loose-ends`, `graph-walks-naming` and `graph-walks-trust` worktrees are removed; their branches stay.
+- ggbandage: R tests pass (576) on the laptop. The gallery redrawn on 17.0.0 is **not committed**: kiv2_walks, kiv2_overlay and syng_rhd key "length: sequence off …" with no length drawn (`todo/length-key-line-without-a-length.md`, a core bug since 16.0.0). Commit the gallery after that fix.
+- One BandageJS e2e test flaked once and passed five times since (`todo/bandagejs-link-names-e2e-flake.md`).
 
-### Next: release Repeat names (owner-approved, ticked; setting off by default)
+### In flight: release Repeat names (owner-approved, ticked; setting off by default)
 
-- Branches rebased onto the cleanup, untested since: bandage-core `naming3` c4ab23f (`~/src/bandage-core-naming2`), plugin `naming3` 46fbc05c (`~/src/jbpgv-naming`). If plugin main moved or the cleanup's tips changed during release, rebase again.
-- Order:
-  - graph-walks (`@gmod/gfa-tabix`) release with `ownRuns` and `departureBases` (graph-walks main 564a4fa); every consumer green on it first;
-  - bandage-core `naming3` as 17.1.0 on it (full suite, lint, typecheck, format on ada);
-  - plugin `naming3` on published core 17.1.0: whole CI job, e2e, both gates, figure compare;
-  - upload the eleven RepeatMasker BED4 files, `.csi` indexes and `assembly-repeats.json` (now in `ada:~/work/walks8-gates/agents/naming-plugin/repeats/` and `ada:~/work/walks8-gates/agents/hprc-rmsk/red/`, about 570 MB; regenerate the map with jbrowse.org URLs) to the jbrowse.org bucket, audited from their URLs;
-  - the hosted HPRC config's walk track gets `assemblyRepeatsLocation`; then the plugin release, store update, and a BEFORE/AFTER at chr2:25,999,420 with the setting on, as on the approval page.
+- One Opus release agent is running it end to end; its folder is `ada:~/work/walks8-gates/agents/release-3/` (`logs/steps.jsonl`), frames go to `walks8-evidence/sessions-20261130/naming-release/`. If the session ended, read `steps.jsonl` and npm (`@gmod/gfa-tabix` above 10.1.0, `@jbrowse/bandage-core` 17.1.0, plugin above 10.20.0) before redoing anything.
+- Order: graph-walks with `ownRuns` and `departureBases` (main 564a4fa), every consumer green on it first; bandage-core `naming3` (`~/src/bandage-core-naming2`) as 17.1.0; plugin `naming3` (`~/src/jbpgv-naming`) with the whole CI job, e2e, both gates and a figure compare that should change nothing with the setting off; the eleven RepeatMasker BED files, `.csi` and `assembly-repeats.json` uploaded under `demos/hprc/` and audited from their URLs; the hosted HPRC config's walk track given `assemblyRepeatsLocation` (proved harmless to 10.20.0 first); plugin release, store; BEFORE/AFTER with the setting on at chr2:25,999,420, chr6 and KIR.
 - Leftovers that can't show a false name are in `todo/name-off-reference-sequence.md` ("Left from the review").
+
+### Next after names
+
+- The length key line fix (`todo/length-key-line-without-a-length.md`), shown BEFORE/AFTER, then ggbandage's gallery commit.
 
 ### Later, each shown to the owner as BEFORE/AFTER before it ships
 
