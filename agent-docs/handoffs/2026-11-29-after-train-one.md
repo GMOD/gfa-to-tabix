@@ -33,11 +33,13 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 
 ## ada, 29 November
 
-- ada refused ssh for about two hours from 19:00 EST after connection bursts, and answers again; the owner said it is back. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
-- **Three Opus agents are running on it:**
-  - release preparation for the mark: the plugin's whole CI job with e2e and both gates on dd3c7517, final frames, `shoot-figures --compare` against 10.19.0, and the graph-fmmm-layout 1.0.2 against 1.1.0 linear-layout frames (`walks8-evidence/sessions-20261130/loose-ends/final/`; ada `agents/mark-release/`);
-  - ggbandage's side of the break mark, branch `loose-ends` in `~/src/ggbandage-loose-ends` (`walks8-evidence/sessions-20261130/ggbandage-loose-ends/`);
-  - naming's generator and the plugin's fetch and chip, on `naming2` in `~/src/bandage-core-naming2` and `naming` in `~/src/jbpgv-naming`, both on top of the loose-ends branches, with pictures for the owner in `walks8-evidence/sessions-20261130/naming-plugin/`.
+- ada refused ssh for about two hours from 19:00 EST after connection bursts, and answers again. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
+- **Running, late 29 November:**
+  - a last Fable review of the mark's final branches before release (bandage-core `loose-ends` edf4db0, plugin `loose-ends` 5180083e);
+  - naming's display side in the plugin against a mocked source (`~/src/jbpgv-naming`, `~/src/bandage-core-naming2`);
+  - a measurement of HPRC's bulk RepeatMasker rows on the eleven carriers (`walks8-evidence/sessions-20261130/hprc-rmsk/`, ada `agents/hprc-rmsk/`).
+- **The mark's fix round is done and green** on both repos, e2e and both gates included: reference ends marked only where the contig's length is known, a paper halo under the break, the pane never shorter than its key, the break's key line in facets, graph-fmmm-layout pinned at exactly 1.0.2. Nine figures change against 10.19.0 (`loose-ends/final/compare/`).
+- **Then, for the release:** ggbandage's branch `loose-ends` (`~/src/ggbandage-loose-ends`, b51477e) rebundled from the final core and its gallery compared again; both `core-next` branches moved to the final tips (push BandageJS with `--no-verify`); bandage-core's Push CI green; then the release by `reference/release-tooling.md`.
 
 ## State, 29 November late (a new session took over)
 
