@@ -94,15 +94,26 @@ hour:
 
 ## Pushing
 
-- BandageJS's pre-push hook is local (`.git/hooks/pre-push`, not in the
-  repo) and runs bare `pnpm deploy`, which is pnpm's own workspace command
-  (`pnpm help deploy`), not the repo's `deploy` script that builds and
-  syncs jbrowse.org/demos/bandagejs; that one is `pnpm run deploy`. On
-  2026-11-05 the hook failed, so branch pushes used `--no-verify`
+- **Any push from a BandageJS checkout deploys the demo.** Its pre-push hook
+  is local (`.git/hooks/pre-push`, not in the repo) and runs `pnpm deploy`.
+  With pnpm 11 that runs the repo's `deploy` script: it builds the checkout
+  it is run from and syncs `dist/` to jbrowse.org/demos/bandagejs with
+  `--delete`, then invalidates CloudFront. On 2026-11-29 a push of
+  `core-next` from a worktree redeployed the demo from that branch. An
+  earlier note here said the hook ran pnpm's own workspace command and
+  deployed nothing; that no longer holds. Push a branch with `--no-verify`,
+  and push main only when the demo should change
 - The plugin's pre-push hook (`.githooks/pre-push`) runs `format:check`,
   `typecheck`, `typecheck:tests` and `lint`. On 2026-11-05, typechecking
   through it against an overlaid core needed
-  `pnpm_config_verify_deps_before_run=false`; not rerun
+  `pnpm_config_verify_deps_before_run=false`; not rerun. A `core-next`
+  branch that needs an unreleased core cannot pass it against the published
+  one, so on 2026-11-29 it was pushed with `--no-verify`, bandage-core's
+  consumer job being its check
+- bandage-core's consumer jobs test a consumer's `core-next` branch whenever
+  one exists on its remote. Both remotes kept stale ones from earlier
+  releases, ancestors of main, so those jobs tested old consumer code.
+  Move or remove `core-next` after each release
 - jbrowse-plugin-list's `pnpm dep` updates the plugins, then commits,
   pushes, uploads and invalidates in one step
 - The plugin's `pnpm version` pushes the branch it runs on
