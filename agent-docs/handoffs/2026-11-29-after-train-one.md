@@ -31,11 +31,13 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - The `hold` worktree (`~/src/jbpgv-hold`) is merged and can be removed.
 - **Another session is committing on plugin main** (former adapter names, after 10.18.0). Pull before any plugin work.
 
-## ada refuses ssh, 29 November about 19:00 EST
+## ada, 29 November
 
-- Port 22 answers "Connection refused" from the laptop, the host pings, and the ControlMaster socket is gone. It looks like the fail2ban ban from ssh bursts. One reconnect attempt was made, then all ssh stopped.
-- Do not retry. The owner confirms with `sudo fail2ban-client status sshd` on ada and says when to go on.
-- Meanwhile, CI runs on GitHub from pushed branches. Renders and the gates wait for ada.
+- ada refused ssh for about two hours from 19:00 EST after connection bursts, and answers again; the owner said it is back. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
+- **Three Opus agents are running on it:**
+  - release preparation for the mark: the plugin's whole CI job with e2e and both gates on dd3c7517, final frames, `shoot-figures --compare` against 10.19.0, and the graph-fmmm-layout 1.0.2 against 1.1.0 linear-layout frames (`walks8-evidence/sessions-20261130/loose-ends/final/`; ada `agents/mark-release/`);
+  - ggbandage's side of the break mark, branch `loose-ends` in `~/src/ggbandage-loose-ends` (`walks8-evidence/sessions-20261130/ggbandage-loose-ends/`);
+  - naming's generator and the plugin's fetch and chip, on `naming2` in `~/src/bandage-core-naming2` and `naming` in `~/src/jbpgv-naming`, both on top of the loose-ends branches, with pictures for the owner in `walks8-evidence/sessions-20261130/naming-plugin/`.
 
 ## State, 29 November late (a new session took over)
 
