@@ -42,6 +42,9 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
 - **Loose-end mark and held-layout fixes: built, not landed.** The "//" break is the only mark, with no option, chosen after a Fable review of three variants (`walks8-evidence/sessions-20261130/loose-ends/`, final frames in `final/`).
   - bandage-core `loose-ends` 6a8d9a6 on main 9407cbf, pushed to GitHub for CI. It marks the end the fold's data names, and the reference's own ends unless the read reaches the contig's end.
   - Plugin `loose-ends` in `~/src/jbpgv-loose-ends`, five commits to dd3c7517 on main 575fcc43, unpushed: the mark's key line, the band compared against the held layout's region, `foldHolds`, `walksStayWhole`, and gate clauses that can fail.
+  - **It is a breaking core release.** The break replaces the older runs-on tab and its key entry (`RUNS_ON_KEY`), which BandageJS and plugin main still read. Each consumer's side is on its `core-next` branch: the plugin's is the `loose-ends` branch (dd3c7517), BandageJS's is main plus the break swatch (d5475487, worktree `~/src/BandageJS-core-next`). bandage-core's Push CI on `loose-ends` is green with both, 29 November.
+  - Pushing BandageJS's branch redeployed its demo through the local pre-push hook; the owner said that is fine (`reference/release-tooling.md`, Pushing).
+  - ggbandage's side is not written: its R code draws the `runsOn` tab and tests the old key text (`R/geoms.R`, `tests/testthat/test-figure.R`).
   - **Owed before a release, all needing ada:** full plugin CI with e2e and both gates on dd3c7517 (it passed on d965a619, one type fix earlier); final frames re-shot on the final build; ada's own `proofs.jsonl` and gate records fetched.
   - Looked at: the pale stretch of chr7's 206–216 kb band stays readable inside the in-view band, so the band's tone stays.
   - Then one release: bandage-core, its consumers green on the exact version, plugin, plugin store.
