@@ -29,3 +29,12 @@ metadata:
   docs do not show the false line. Its pale thickness swatches are
   `ggbandage-thickness-swatch-pale.md`.
 - A visible change: BEFORE/AFTER to the owner before release.
+- **Decided 30 November after one independent review** (Opus; Fable out):
+  drop the key lines that only explain a label that reads on its own
+  (`length-label`, `site-range`, `thread-lane`), and key the rest from drawn
+  marks (`shares` from placed labels, the walks thickness scale from varying
+  widths, `halo` from drawn halos, the tube map's `off` chip from drawn
+  segments). A first build that reserved the length line's row in the plugin
+  (to avoid a key-size and label-placement loop) left a blank row in the key
+  and is replaced. Being rebuilt on `key-lengths` branches; frames go to
+  `walks8-evidence/sessions-20261130/key-lines/` for the owner before release.
