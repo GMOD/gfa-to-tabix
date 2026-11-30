@@ -31,19 +31,24 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - The `hold` worktree (`~/src/jbpgv-hold`) is merged and can be removed.
 - **Another session is committing on plugin main** (former adapter names, after 10.18.0). Pull before any plugin work.
 
-## Running, 29 November late (a new session took over)
+## ada refuses ssh, 29 November about 19:00 EST
 
-- **The fresh review of the shipped hold:** nothing needs a patch release. Findings are in `todo/held-layout.md`.
-- **Loose-end mark, decided:** the "//" break is the only mark, with no option, after a Fable review of three variants (`walks8-evidence/sessions-20261130/loose-ends/`). An Opus builder is finishing it on branches `loose-ends` (`~/src/bandage-core-loose-ends`, `~/src/jbpgv-loose-ends`):
-  - the marked end chosen from the fold's data, with a test that knows which end;
-  - the reference's own ends marked unless the read reaches the contig's end;
-  - the mark in the figure export;
-  - then the held-layout review fixes in the plugin, as separate commits.
-  - Final frames go to `loose-ends/final/`, with a pale-inside-the-band crop to look at. Then one bandage-core and plugin release.
-- **Naming:** the trust check is on graph-walks main (9b4ce87, unreleased). The build plan for the rest is `walks8-evidence/sessions-20261130/naming-build-plan/plan.md`, summarised in `todo/name-off-reference-sequence.md`. An Opus implementer has its first three steps (label function, `ownRuns`, site carriers and chip text) on branches `naming`; the generator and the plugin chip follow, then pictures for the owner.
-- **Train two's `vg snarls` study is done:** the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`). What it suggests instead, regions as top-level snarls supplied by the writer, is a format addition and has not been proposed to the owner's process yet.
-- **Another session (jbrowse-components) is landing dependency bumps** on the mains of every graph-family repo, and ported both tube maps to graph-fold 2. It will say when bandage-core and plugin mains are settled; rebase the `loose-ends` branches then. It keeps a graph-fmmm-layout bump that moves nodes on a side branch `fmmm-1.1` for a BEFORE/AFTER look.
-- Plugin main is at 10.19.0 or later.
+- Port 22 answers "Connection refused" from the laptop, the host pings, and the ControlMaster socket is gone. It looks like the fail2ban ban from ssh bursts. One reconnect attempt was made, then all ssh stopped.
+- Do not retry. The owner confirms with `sudo fail2ban-client status sshd` on ada and says when to go on.
+- Meanwhile, CI runs on GitHub from pushed branches. Renders and the gates wait for ada.
+
+## State, 29 November late (a new session took over)
+
+- **Loose-end mark and held-layout fixes: built, not landed.** The "//" break is the only mark, with no option, chosen after a Fable review of three variants (`walks8-evidence/sessions-20261130/loose-ends/`, final frames in `final/`).
+  - bandage-core `loose-ends` 6a8d9a6 on main 9407cbf, pushed to GitHub for CI. It marks the end the fold's data names, and the reference's own ends unless the read reaches the contig's end.
+  - Plugin `loose-ends` in `~/src/jbpgv-loose-ends`, five commits to dd3c7517 on main 575fcc43, unpushed: the mark's key line, the band compared against the held layout's region, `foldHolds`, `walksStayWhole`, and gate clauses that can fail.
+  - **Owed before a release, all needing ada:** full plugin CI with e2e and both gates on dd3c7517 (it passed on d965a619, one type fix earlier); final frames re-shot on the final build; ada's own `proofs.jsonl` and gate records fetched.
+  - Looked at: the pale stretch of chr7's 206–216 kb band stays readable inside the in-view band, so the band's tone stays.
+  - Then one release: bandage-core, its consumers green on the exact version, plugin, plugin store.
+- **graph-fmmm-layout 1.1.0** (a deliberate linear-layout fix of 23 November) moves nodes in linear layouts of graphs with inverted links; force layouts are unchanged. BandageJS already resolves it; the plugin and ggbandage are held at 1.0.2, ggbandage by a pnpm override. Branch `fmmm-1.1` (74a44c0, `~/src/bandage-core-fmmm-1.1`) holds the bump. Owed: a BEFORE/AFTER of the linear layout at an inversion in JBrowse, then every reader on 1.1.0 in the same release.
+- **Naming:** the trust check and `ownRuns` are on graph-walks main (564a4fa, unreleased). bandage-core `naming` (81c8050, `~/src/bandage-core-naming`, unpushed) has the label function and site carriers; it builds only once a graph-walks release with `ownRuns` is pinned. The plan is `walks8-evidence/sessions-20261130/naming-build-plan/plan.md`; state is in `todo/name-off-reference-sequence.md`. Next: the generator and the plugin's fetch and chip, then pictures for the owner.
+- **Train two's `vg snarls` study is done:** the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`). Regions as top-level snarls supplied by the writer would be a format addition; it has not been put through ADR 0011's process.
+- **The jbrowse-components session** that landed dependency bumps on every graph-family main and ported both tube maps to graph-fold 2 has ended. Plugin main is 575fcc43, bandage-core main 9407cbf, both green.
 
 ## The ada "walks" session is stalled and stale
 
