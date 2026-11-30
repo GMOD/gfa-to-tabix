@@ -31,31 +31,41 @@ description: Live thread. Train one shipped on 29 November (graph-fold 2.0.0, ba
   - The `hold` worktree (`~/src/jbpgv-hold`) is merged and can be removed.
 - **Another session is committing on plugin main** (former adapter names, after 10.18.0). Pull before any plugin work.
 
-## ada, 29 November
+## Read this first: state at handoff, 29 November late
 
-- ada refused ssh for about two hours from 19:00 EST after connection bursts, and answers again. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
-- **Running, late 29 November:**
-  - a last Fable review of the mark's final branches before release (bandage-core `loose-ends` edf4db0, plugin `loose-ends` 5180083e);
-  - naming's display side in the plugin against a mocked source (`~/src/jbpgv-naming`, `~/src/bandage-core-naming2`);
-  - a measurement of HPRC's bulk RepeatMasker rows on the eleven carriers (`walks8-evidence/sessions-20261130/hprc-rmsk/`, ada `agents/hprc-rmsk/`).
-- **The mark's fix round is done and green** on both repos, e2e and both gates included: reference ends marked only where the contig's length is known, a paper halo under the break, the pane never shorter than its key, the break's key line in facets, graph-fmmm-layout pinned at exactly 1.0.2. Nine figures change against 10.19.0 (`loose-ends/final/compare/`).
-- **Then, for the release:** ggbandage's branch `loose-ends` (`~/src/ggbandage-loose-ends`, b51477e) rebundled from the final core and its gallery compared again; both `core-next` branches moved to the final tips (push BandageJS with `--no-verify`); bandage-core's Push CI green; then the release by `reference/release-tooling.md`.
+- **No Fable until the owner says the quota is back** (memory `fable-quota-nov20`). This session stopped starting agents and reviews on that word.
+- ada refused ssh for about two hours on 29 November after connection bursts. Every agent checks `ssh -O check ada` before each command and stops, without retrying, if the master is not running.
 
-## State, 29 November late (a new session took over)
+### The "//" mark and held-layout fixes: built, reviewed twice, not released
 
-- **Loose-end mark and held-layout fixes: built, not landed.** The "//" break is the only mark, with no option, chosen after a Fable review of three variants (`walks8-evidence/sessions-20261130/loose-ends/`, final frames in `final/`).
-  - bandage-core `loose-ends` 6a8d9a6 on main 9407cbf, pushed to GitHub for CI. It marks the end the fold's data names, and the reference's own ends unless the read reaches the contig's end.
-  - Plugin `loose-ends` in `~/src/jbpgv-loose-ends`, five commits to dd3c7517 on main 575fcc43, unpushed: the mark's key line, the band compared against the held layout's region, `foldHolds`, `walksStayWhole`, and gate clauses that can fail.
-  - **It is a breaking core release.** The break replaces the older runs-on tab and its key entry (`RUNS_ON_KEY`), which BandageJS and plugin main still read. Each consumer's side is on its `core-next` branch: the plugin's is the `loose-ends` branch (dd3c7517), BandageJS's is main plus the break swatch (d5475487, worktree `~/src/BandageJS-core-next`). bandage-core's Push CI on `loose-ends` is green with both, 29 November.
-  - Pushing BandageJS's branch redeployed its demo through the local pre-push hook; the owner said that is fine (`reference/release-tooling.md`, Pushing).
-  - ggbandage's side is not written: its R code draws the `runsOn` tab and tests the old key text (`R/geoms.R`, `tests/testthat/test-figure.R`).
-  - **Owed before a release, all needing ada:** full plugin CI with e2e and both gates on dd3c7517 (it passed on d965a619, one type fix earlier); final frames re-shot on the final build; ada's own `proofs.jsonl` and gate records fetched.
-  - Looked at: the pale stretch of chr7's 206–216 kb band stays readable inside the in-view band, so the band's tone stays.
-  - Then one release: bandage-core, its consumers green on the exact version, plugin, plugin store.
-- **graph-fmmm-layout 1.1.0** (a deliberate linear-layout fix of 23 November) moves nodes in linear layouts of graphs with inverted links; force layouts are unchanged. BandageJS already resolves it; the plugin and ggbandage are held at 1.0.2, ggbandage by a pnpm override. Branch `fmmm-1.1` (74a44c0, `~/src/bandage-core-fmmm-1.1`) holds the bump. Owed: a BEFORE/AFTER of the linear layout at an inversion in JBrowse, then every reader on 1.1.0 in the same release.
-- **Naming:** the trust check and `ownRuns` are on graph-walks main (564a4fa, unreleased). bandage-core `naming` (81c8050, `~/src/bandage-core-naming`, unpushed) has the label function and site carriers; it builds only once a graph-walks release with `ownRuns` is pinned. The plan is `walks8-evidence/sessions-20261130/naming-build-plan/plan.md`; state is in `todo/name-off-reference-sequence.md`. Next: the generator and the plugin's fetch and chip, then pictures for the owner.
-- **Train two's `vg snarls` study is done:** the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`). Regions as top-level snarls supplied by the writer would be a format addition; it has not been put through ADR 0011's process.
-- **The jbrowse-components session** that landed dependency bumps on every graph-family main and ported both tube maps to graph-fold 2 has ended. Plugin main is 575fcc43, bandage-core main 9407cbf, both green.
+- **Tips:** bandage-core `loose-ends` 7950217 (`~/src/bandage-core-loose-ends`), plugin `loose-ends` c2b64557 (`~/src/jbpgv-loose-ends`). GitHub has older tips: bandage-core `loose-ends` at 6a8d9a6, plugin `core-next` at dd3c7517, BandageJS `core-next` at d5475487.
+- **What it is:** a "//" break, with a paper halo, on a line end that continues beyond the loaded region, chosen from the data; on the reference's ends only where the contig's length is known; suppressed where a drawn link meets the end. It replaces the runs-on tab, so it is a breaking core release. Plus the held-layout review's fixes, the pane never shorter than its key, a wrapping facet key line, and graph-fmmm-layout pinned at exactly 1.0.2.
+- **Checked:** bandage-core full suite at 9c9a0b9; the plugin's whole CI job with e2e and both gates at 979e9f16. The two tips after those change tests, docs and two style lines. 33 plants rerun at the tips (`walks8-evidence/sessions-20261130/loose-ends/proofs.jsonl`); one stays green and the test says why. Nine figures change against 10.19.0 (`loose-ends/final/compare/`).
+- **Two Fable reviews** shaped it; the second's findings are all answered in the last fix round. No review has read that last round.
+- **Left before release:**
+  - e2e and both gates on the plugin's final tip;
+  - ggbandage's branch `loose-ends` (`~/src/ggbandage-loose-ends`, b51477e) rebundled from the final core, its tests rerun and its gallery compared again on the laptop (reference ends are no longer marked without a contig length, so fewer figures should change);
+  - push bandage-core `loose-ends` and both `core-next` branches at the final tips (BandageJS and the plugin with `--no-verify`, see `reference/release-tooling.md`), and bandage-core's Push CI green;
+  - then the release by `reference/release-tooling.md`: bandage-core as a major version, BandageJS, the plugin, ggbandage's bundle from the published core, jb2hubs' pin, the plugin store; move or remove both `core-next` branches after;
+  - tell the owner in a line with the frames (`loose-ends/final/`), since it is a visible change decided without a tick.
+- One open risk the builder named: a link arch that bows beyond the nodes' extent could stay unbuilt when a pane grows.
+
+### Naming off-reference sequence: source decided, plugin build in progress
+
+- State and every decision are in `todo/name-off-reference-sequence.md`. In short: no format change (three reviews); the source is HPRC's bulk RepeatMasker rows as one indexed BED per haplotype on our host, read behind the walks adapter through a plugin RPC; UCSC is not read at view time.
+- **Hosting, agreed with the owner 29 November:** the eleven measured carriers only for now, about 570 MB, once the feature is ready to show. The full set (about 24 GB) or a smaller form is open. Nothing is uploaded; the reduced files are in `ada:~/work/walks8-gates/agents/hprc-rmsk/red/`.
+- **Built:** `ownRuns`, `departureBases` on graph-walks main (564a4fa, unreleased); bandage-core `naming2` (`~/src/bandage-core-naming2`) and plugin `naming` (`~/src/jbpgv-naming`), both on the loose-ends branches.
+- **An Opus agent was finishing** the adapter method on BED rows, the display side, the 69-label re-measure and the pictures (`walks8-evidence/sessions-20261130/naming-plugin/`). Its last report is below if it arrived.
+- Before any release the owner sees BEFORE/AFTER at chr2:25,999,420, a chr6 window and KIR.
+- How genes reach the graph today, by a name pattern over session tracks, is `todo/session-tracks-picked-by-name-pattern.md`.
+
+### Also open
+
+- graph-fmmm-layout 1.1.0's hairpin: `todo/fmmm-1.1-linear-layout-hairpin.md`.
+- Train two: the region tier is not built as designed (`todo/train-two-regions-and-synteny.md`); regions as top-level snarls would need something from the writer and have not been put through ADR 0011's process. Synteny step 1 still needs rebasing.
+- For the owner: whether the next jb2hubs deploy may prune older website releases (`todo/train-one-release-leftovers.md`).
+- The jbrowse-components session that landed dependency bumps on every graph-family main has ended. Plugin main is 575fcc43, bandage-core main 9407cbf.
+- Worktrees made this session, all safe to remove once their branches land: `~/src/graph-walks-trust`, `~/src/graph-walks-naming`, `~/src/bandage-core-loose-ends`, `~/src/bandage-core-naming`, `~/src/bandage-core-naming2`, `~/src/jbpgv-loose-ends`, `~/src/jbpgv-naming`, `~/src/ggbandage-loose-ends`, `~/src/BandageJS-core-next`.
 
 ## The ada "walks" session is stalled and stale
 
