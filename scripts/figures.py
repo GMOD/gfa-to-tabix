@@ -798,7 +798,7 @@ def tile_svg(parts):
     arrow_right(c, 176, table_x - 2, y, ACCENT)
     badge(c, (176 + table_x) / 2 - 7, y, 2)
     idx_y = table_y + row_h / 2
-    c.say(14, idx_y - 18, "read once", 10, MUTED, font=SANS)
+    c.say(14, idx_y - 18, "where the table is", 10, MUTED, font=SANS)
     c.rect(14, idx_y - 11, 162, 22, "white", 4, LINE)
     c.say(20, idx_y + 3.5, f"{parts['data']}.idx", 10)
     arrow_right(c, 176, table_x - 2, idx_y, ACCENT, 1.2)
@@ -814,12 +814,13 @@ def tile_svg(parts):
 
     dips_down = lambda dips: any(own for _, _, own in dips)
     lanes = sorted(parts["haplotypes"], key=lambda h: dips_down(h[1]))
-    graph_x, graph_w = card_x + 90, 134
+    graph_x, graph_w = card_x + 102, 122
     for k, (start, end) in enumerate(parts["tiles"]):
         top, lit = card_y(k), k == hit
         c.rect(card_x, top, card_w, card_h, "#ffe066" if lit else "white", 6, GOLD if lit else LINE, 1.5 if lit else 1)
-        c.say(card_x + 12, top + 34, parts["ranges"][k][0], 12, INK, "bold", SANS)
-        c.say(card_x + 12, top + 50, f"{parts['contig']}:{start + 1}-{end}", 10, INK if lit else MUTED)
+        c.say(card_x + 12, top + 28, parts["ranges"][k][0], 12, INK, "bold", SANS)
+        c.say(card_x + 12, top + 44, f"{parts['contig']}:{start + 1}-{end}", 10, INK if lit else MUTED)
+        c.say(card_x + 12, top + 59, parts["ranges"][k][1], 10, INK if lit else MUTED, "bold" if lit else "normal")
         x_of = lambda bp: graph_x + graph_w * bp / (end - start)
         for n, (a, b) in parts["spans"].items():
             if start <= a < end:

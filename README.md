@@ -55,7 +55,7 @@ the table, fetches the tiles over a region by range request, and
 @gmod/gfa-tabix's `WalkFile` rebuilds every haplotype's path through the region
 from them.
 
-![A read of chr22:31-60 as three steps on one line. Step 1 is the region, chr22:31-60. Step 2 is an arrow from it to the table, three lines giving the byte range of tile 0, tile 30 and tile 60, with tile 30's line lit. Step 3 is an arrow from that line to tile 30, lit, which holds reference nodes 4, 5 and 6, HG002#1 as a line along them and CHM13#0 as a line that dips to its own node 10. The table and the three tiles sit inside a frame named chr22.GRCh38.walks.gz, marked a walk file and not Tabix; tile 0 holds nodes 1 to 3 and tile 60 nodes 7 to 9, and the table's other two lines point at them. Outside the frame, chr22.GRCh38.walks.gz.idx, read once, points at the table](docs/figures/walks-tile.svg)
+![A read of chr22:31-60 as three steps on one line. Step 1 is the region, chr22:31-60. Step 2 is an arrow from it to the table, three lines giving the byte range of tile 0, tile 30 and tile 60, with tile 30's line lit. Step 3 is an arrow from that line to tile 30, lit, which holds reference nodes 4, 5 and 6, HG002#1 as a line along them and CHM13#0 as a line that dips to its own node 10. The table and the three tiles sit inside a frame named chr22.GRCh38.walks.gz, marked a walk file and not Tabix; tile 0 holds nodes 1 to 3 and tile 60 nodes 7 to 9, and the table's other two lines point at them. A tile carries its region and its byte range. Outside the frame, chr22.GRCh38.walks.gz.idx, marked where the table is, points at the table](docs/figures/walks-tile.svg)
 
 ## Gallery
 
