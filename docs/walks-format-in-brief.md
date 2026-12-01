@@ -21,17 +21,21 @@ W  HG003   1  chr1  0  80  >1>2>3>4>6>7>8>9
 Each `>4` is a step: node 4, walked forward.
 
 ```bash
-gfa-to-tabix walks-example.gfa --walks --refs GRCh38 --tile 30 -o hprc
+gfa-to-tabix walks-example.gfa --walks --refs GRCh38 --tile 30 -o example
 ```
 
 The command writes two files, the walk data file and its directory index:
 
 ```
-hprc.GRCh38.walks.gz
-hprc.GRCh38.walks.gz.idx
+example.GRCh38.walks.gz
+example.GRCh38.walks.gz.idx
 ```
 
-![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a straight line, CHM13#0 dipping to node 10 under node 5, HG003#1 dipping under node 5 with no node, and HG002#2 dipping under nodes 3 to 7 with no node; below, hprc.GRCh38.walks.gz as a bar of header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and table; the region chr1:31-60 is shaded over the graph and over tile 30 and departures 30-60, labelled one request](figures/walks-example.svg)
+To draw chr1:31-60, a viewer fetches two neighbouring parts of the data
+file in one request: tile 30, and the `departures` unit beside it, which
+says where `HG002#2` goes while it has no node in the tile.
+
+![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz as a bar of header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and table, the three departures units outlined in HG002#2's colour; the region chr1:31-60 is shaded over the graph and over tile 30 and departures 30-60, labelled one request](figures/walks-example.svg)
 
 ## The format in short
 

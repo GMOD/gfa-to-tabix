@@ -17,7 +17,6 @@ import tempfile
 from pathlib import Path
 
 FIGURES = Path(__file__).resolve().parent.parent / "docs" / "figures"
-PREFIX = "hprc"
 REF = "GRCh38"
 QUERY = ("chr1", 12, 18)
 
@@ -48,10 +47,11 @@ def run_query(segs, links):
     return {"returned": returned, "hits": hits, "ends": ends, "kept": kept, "far": far}
 
 
-def overview_svg(node_lines, link_lines):
-    """The graph on the reference's coordinates and, under it, each line of
-    the file as a bar at the interval it is filed under beside the start of
-    its text; the window crosses the bars of the lines its query returns."""
+def overview_svg(node_lines, link_lines, prefix):
+    """The graph on the reference's coordinates and, under it, each node
+    line of the file as a bar at the interval it is filed under beside the
+    start of its text, in its node's colour. The window crosses the bars of
+    the lines its query returns, which are bold, and the rest are faded."""
     seq, qstart, qend = QUERY
     q = run_query([r[:3] + r[4:] for r in node_lines], [r[:3] + r[4:] for r in link_lines])
     kept = [q["hits"][i] for i in sorted(q["kept"])]
@@ -61,7 +61,6 @@ def overview_svg(node_lines, link_lines):
     edges = [(r[4][:-1], r[5][:-1]) for r in link_lines]
     lo, hi = int(nodes[ref[0]][1]), int(nodes[ref[-1]][2])
     node_pale, node_ink = "#dafbe1", "#1a7f37"
-    link_pale, link_ink = "#f3e8ff", "#8250df"
     region = f"{seq}:{qstart + 1}-{qend}"
     c, shade = Canvas(), Canvas()
     width, left, ax0, ax1, text_x, size = 640, 24, 64, 304, 336, 13
@@ -69,8 +68,8 @@ def overview_svg(node_lines, link_lines):
     box_h, alt_y, ref_y, axis = 30, 40, 92, 136
 
     c.out.append(f'<defs><marker id="head" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">'
-                 f'<path d="M0,0 L7,3.5 L0,7 z" fill="{link_ink}"/></marker></defs>')
-    c.say(text_x, ref_y + box_h / 2 + 5, f"tabix {PREFIX}.graph.bed.gz {region}", 13, weight="bold")
+                 f'<path d="M0,0 L7,3.5 L0,7 z" fill="{MUTED}"/></marker></defs>')
+    c.say(text_x, ref_y + box_h / 2 + 5, f"tabix {prefix}.graph.bed.gz {region}", 13, weight="bold")
 
     box = {n: (x_of(int(nodes[n][1])) + 8, x_of(int(nodes[n][2])) - 8, ref_y) for n in ref}
     into, out_ = next(a for a, b in edges if b == alt), next(b for a, b in edges if a == alt)
@@ -81,7 +80,7 @@ def overview_svg(node_lines, link_lines):
         start, end = ((a1, ay + box_h / 2), (b0, by + box_h / 2)) if ay == by else (
             ((a0 + a1) / 2, ay), (b0, by + box_h / 2)) if ay > by else ((a1, ay + box_h / 2), ((b0 + b1) / 2, by))
         c.out.append(f'<line x1="{start[0]:.1f}" y1="{start[1]:.1f}" x2="{end[0]:.1f}" y2="{end[1]:.1f}" '
-                     f'stroke="{link_ink}" stroke-width="2" marker-end="url(#head)"/>')
+                     f'stroke="{MUTED}" stroke-width="2" marker-end="url(#head)"/>')
     alt_pale, _, alt_ink = ORANGE
     node_colours = lambda n: (alt_pale, alt_ink) if n == alt else (node_pale, node_ink)
     for n, (x0, x1, y) in box.items():
@@ -95,31 +94,27 @@ def overview_svg(node_lines, link_lines):
         c.line(x_of(bp), axis, x_of(bp), axis + 5)
         c.say(x_of(bp), axis + 18, str(bp), 11, MUTED, anchor="middle")
 
-    def table(y, rows, returned, shown, label, colours):
-        """Each line's bar and its first `shown` fields under the label of
-        the last of them; returns the y of the last line."""
-        cw = 0.602 * size
-        widths = [max(len(r[i]) for r in rows) for i in range(shown)]
-        xs = [text_x + (sum(widths[:i]) + 1.6 * i) * cw for i in range(len(widths))]
-        c.say(xs[0], y, "filed under", 11, MUTED, font=SANS)
-        c.say(xs[4], y, label, 11, MUTED, font=SANS)
-        for k, r in enumerate(rows):
-            y += 22
-            hit = returned(r)
-            pale, dark = colours(r)
-            a, b = x_of(int(r[1])), x_of(int(r[2]))
-            c.rect(a + 1, y - 10, b - a - 2, 10, pale if hit else "white", 2, dark if hit else GREY)
-            if hit:
-                c.rect(text_x - 6, y - 15, xs[-1] + widths[-1] * cw - text_x + 12, 21, pale, 3)
-            for x, cell in zip(xs, r):
-                c.say(x, y, cell, size, INK if hit else GREY, "bold" if hit else "normal")
-        return y
-
-    y = table(180, node_lines, lambda r: r[4] in q["returned"], 5, "node", lambda r: node_colours(r[4]))
-    y = table(y + 38, link_lines, lambda r: r[:3] + r[4:] in kept, 6, "link", lambda r: (link_pale, link_ink))
-    shade.rect(x_of(qstart), 10, x_of(qend) - x_of(qstart), y - 4, HIGHLIGHT)
+    cw = 0.602 * size
+    widths = [max(len(r[i]) for r in node_lines) for i in range(5)]
+    xs = [text_x + (sum(widths[:i]) + 1.6 * i) * cw for i in range(5)]
+    y = 180
+    c.say(xs[0], y, "filed under", 11, MUTED, font=SANS)
+    c.say(xs[4], y, "node", 11, MUTED, font=SANS)
+    for r in node_lines:
+        y += 22
+        hit = r[4] in q["returned"]
+        pale, dark = node_colours(r[4])
+        a, b = x_of(int(r[1])), x_of(int(r[2]))
+        c.rect(a + 1, y - 10, b - a - 2, 10, pale, 2, dark, opacity=None if hit else 0.35)
+        if hit:
+            c.rect(text_x - 6, y - 15, xs[-1] + widths[-1] * cw - text_x + 12, 21, pale, 3)
+        for x, cell in zip(xs, r):
+            c.say(x, y, cell, size, INK if hit else GREY, "bold" if hit else "normal")
+    y += 30
+    c.say(xs[0], y, f"and {len(kept)} of its {len(link_lines)} link lines", 11, MUTED, font=SANS)
+    shade.rect(x_of(qstart), 10, x_of(qend) - x_of(qstart), y - 34, HIGHLIGHT)
     c.out.insert(0, "\n".join(shade.out))
-    return c.svg(width, y + 22)
+    return c.svg(width, y + 18)
 
 
 def tokens(column):
@@ -209,9 +204,10 @@ class Canvas:
         self.out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" font-weight="{weight}" '
                         f'font-family="{font}"{anchored} xml:space="preserve">{s}</text>')
 
-    def rect(self, x, y, w, h, fill, rx=0, stroke=None, width=1):
+    def rect(self, x, y, w, h, fill, rx=0, stroke=None, width=1, opacity=None):
         stroked = f' stroke="{stroke}" stroke-width="{width}"' if stroke else ""
-        self.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}"{stroked}/>')
+        faded = f' opacity="{opacity}"' if opacity else ""
+        self.out.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}"{stroked}{faded}/>')
 
     def line(self, x1, y1, x2, y2, stroke=MUTED, width=1):
         self.out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" '
@@ -246,7 +242,7 @@ WALK_OPTIONS = ["--walks", "--refs", REF, "--tile", "30"]
 WINDOW = (30, 60)
 GREY, LINE = "#9aa3ad", "#d0d7de"
 HAPLOTYPE_COLOURS = {"CHM13#0": BLUE, "HG002#1": ORANGE, "HG002#2": VIOLET, "HG003#1": GREEN}
-ACCENT, GOLD, DARK_GOLD = "#0b7285", "#d4a72c", "#9a6700"
+ACCENT, GOLD, BREAKPOINT = "#0b7285", "#d4a72c", "#c0392b"
 REF_STROKE, REF_FILL = "#575757", "#eceff2"
 
 
@@ -273,7 +269,7 @@ def detours(spans, path):
     return out
 
 
-def walk_parts(lines, directory, gfa):
+def walk_parts(lines, directory, gfa, prefix):
     """What the walk figures draw: the GFA's W lines, the reference's nodes,
     each haplotype's detours, the walk file's units and the two units a
     read of the window fetches, adjacent in the file."""
@@ -291,12 +287,15 @@ def walk_parts(lines, directory, gfa):
     if sum(int(e[7]) for e in entries) != last - first:
         sys.exit("figures.py: the walk figures expect the window's tile and departure block adjacent in the file")
     return {
+        "data": f"{prefix}.{REF}.walks.gz",
         "contig": contigs[ref][0],
         "tile": next(int(f.split(":")[-1]) for f in lines[0] if f.startswith("tile:")),
         "length": sum(lengths[n] for n in reference),
         "spans": spans,
         "lengths": lengths,
         "haplotypes": [(name, detours(spans, [str(n) for n in paths[name]])) for name in paths if name != ref],
+        "holders": {(int(unit[2]), int(unit[3])): sorted({r[4].rsplit("#", 1)[0] for r in rows})
+                    for unit, rows in units if unit[4] == "departures"},
         "directory": directory,
         "table": table,
         "tile_unit": tile,
@@ -355,28 +354,17 @@ def glossed(row, routes, spans):
         leave = next(n for n, (_, end) in spans.items() if end == int(row[8]))
         rejoin = next(n for n, (start, _) in spans.items() if start == int(row[11]))
         own = HAPLOTYPE_COLOURS[row[4].rsplit("#", 1)[0]][2]
-        spec = dict(bold=(1, 2, 3, 4, 6, 8, 9, 11, 12, 14), grey=(0, 7, 10, 13),
+        tiles = [] if row[14] == "." else [(14, "own steps' tile", 1)]
+        spec = dict(bold=(1, 2, 3, 4, 6, 8, 11), grey=(0, 5, 7, 9, 10, 12, 13) + (() if tiles else (14,)),
                     glosses=[(1, f">{leave} to >{rejoin}", 0), (6, f"{row[6]} bp of its own", 1),
-                             (8, f"leaves {row[8]}", 0), (11, f"rejoins {row[11]}", 0), (14, "own steps' tile", 1)],
-                    colours={4: own, 6: own, 8: ACCENT, 9: ACCENT, 11: ACCENT, 12: ACCENT})
+                             (8, f"leaves {row[8]}", 0), (11, f"rejoins {row[11]}", 0), *tiles],
+                    colours={4: own, 8: BREAKPOINT, 11: BREAKPOINT})
     return spec
 
 
 def decoded_routes(unit, rows):
     """A tile's route rows, by row, as entry, interior and exit handles."""
     return dict(zip((tuple(r) for r in rows if r[3] == "route"), tile_routes(rows))) if unit[4] == "tile" else {}
-
-
-def unit_rows(c, x, y, unit, rows, spans, kinds=None):
-    """A unit's #unit line and its rows, the first-look columns bold and
-    glossed; returns the y below them."""
-    mono_row(c, x, y, unit, bold=(4, 5), grey=(1,))
-    y += 22
-    routes = decoded_routes(unit, rows)
-    for r in rows:
-        if not kinds or r[3] in kinds:
-            y = mono_row(c, x, y, r, **glossed(r, routes, spans))[1] + 20
-    return y
 
 
 def ruler(c, x_of, y, parts):
@@ -417,48 +405,53 @@ def reference_boxes(c, x_of, y, parts):
 
 
 def hug(c, x_of, y, colours, dips, depth, parts):
-    """A haplotype's line along the reference, dipping to a box of its own
-    nodes wherever it walks away from it."""
+    """A haplotype's line along the reference. It dips to a box of its own
+    nodes where it walks them, and thins to a dashed link over reference
+    nodes it skips."""
     fill, _, stroke = colours
     d, boxes = f"M{x_of(0):.1f},{y:.1f}", []
     for leave, rejoin, own in dips:
         xl, xr = x_of(leave), x_of(rejoin)
-        ramp = min(18, (xr - xl) / 4)
-        w = max(min(x_of(sum(parts["lengths"][n] for n in own)) - x_of(0), xr - xl - 2 * ramp - 8),
-                6.5 * len(" ".join(own)) + 9)
-        b0, b1 = (xl + xr - w) / 2, (xl + xr + w) / 2
-        d += (f" L{xl:.1f},{y:.1f} C{xl + ramp / 2:.1f},{y:.1f} {xl + ramp / 2:.1f},{y + depth:.1f} {xl + ramp:.1f},{y + depth:.1f}"
-              f" L{xr - ramp:.1f},{y + depth:.1f} C{xr - ramp / 2:.1f},{y + depth:.1f} {xr - ramp / 2:.1f},{y:.1f} {xr:.1f},{y:.1f}")
-        boxes += [(b0, b1, " ".join(own))] if own else []
+        if own:
+            ramp = min(18, (xr - xl) / 4)
+            w = max(min(x_of(sum(parts["lengths"][n] for n in own)) - x_of(0), xr - xl - 2 * ramp - 8),
+                    6.5 * len(" ".join(own)) + 9)
+            d += (f" L{xl:.1f},{y:.1f} C{xl + ramp / 2:.1f},{y:.1f} {xl + ramp / 2:.1f},{y + depth:.1f} {xl + ramp:.1f},{y + depth:.1f}"
+                  f" L{xr - ramp:.1f},{y + depth:.1f} C{xr - ramp / 2:.1f},{y + depth:.1f} {xr - ramp / 2:.1f},{y:.1f} {xr:.1f},{y:.1f}")
+            boxes.append(((xl + xr - w) / 2, (xl + xr + w) / 2, " ".join(own)))
+        else:
+            d += f" L{xl:.1f},{y:.1f} M{xr:.1f},{y:.1f}"
+            c.out.append(f'<line x1="{xl:.1f}" y1="{y:.1f}" x2="{xr:.1f}" y2="{y:.1f}" stroke="{stroke}" '
+                         f'stroke-width="1.5" stroke-dasharray="5 4"/>')
     c.path(f"{d} L{x_of(parts['length']):.1f},{y:.1f}", stroke)
     for b0, b1, label in boxes:
         node_box(c, b0, b1, y + depth - 9, 18, label, fill, stroke)
-
-
 
 
 def lane_y(top, lane):
     return top + 116 + 14 * lane
 
 
-def graph_over_tiles(c, x_of, left, top, parts):
+def graph_over_tiles(c, x_of, left, top, parts, only=None):
     """The tiles, the contig's ruler and the reference's nodes, then each
-    haplotype as a lane, those that stay on the reference first and the
-    widest detour last, so a narrow detour nests inside a wide one; returns
-    the y below the lowest node."""
+    haplotype as a lane, or the ones named in `only`: those that stay on
+    the reference first, and those that dip to nodes of their own last, so
+    no dip crosses another lane. Returns the y below the lowest mark."""
     ruler(c, x_of, top + 52, parts)
     y_ref = top + 82
     reference_boxes(c, x_of, y_ref, parts)
     c.say(left, y_ref + 15, f"{REF}#0", 11.5, REF_STROKE, "bold")
     widest = lambda dips: max((rejoin - leave for leave, rejoin, _ in dips), default=0)
-    lanes = sorted(parts["haplotypes"], key=lambda h: widest(h[1]))
+    dips_down = lambda dips: any(own for _, _, own in dips)
+    lanes = sorted((h for h in parts["haplotypes"] if not only or h[0] in only),
+                   key=lambda h: (dips_down(h[1]), widest(h[1])))
     bottom, dipping = y_ref + 34, 0
     for lane, (name, dips) in enumerate(lanes):
-        y, depth = lane_y(top, lane), 36 + 24 * dipping
+        y, depth = lane_y(top, lane), 30 + 24 * dipping
         hug(c, x_of, y, HAPLOTYPE_COLOURS[name], dips, depth, parts)
         c.say(left, y + 4, name, 11.5, HAPLOTYPE_COLOURS[name][2], "bold")
-        dipping += bool(dips)
-        bottom = max(bottom, y + (depth + 9 if dips else 0))
+        dipping += dips_down(dips)
+        bottom = max(bottom, y + (depth + 9 if dips_down(dips) else 4))
     return bottom + 3
 
 
@@ -486,28 +479,28 @@ def misquoted(lines, directory):
     return [(page, " ".join(fields)) for page, fields in quoted if fields not in written]
 
 
-def unit_bar(c, x_of, left, right, y, parts, lit, offsets=False):
+def unit_bar(c, x_of, left, right, y, parts, lit, tie=True):
     """The data file as a bar of its units, each tile and its departures
-    under their stretch of the reference and the lit ones bold, with each
-    unit's byte offset under its left edge where asked; returns the y
-    below the bar."""
+    under their stretch of the reference and the lit ones bold. Where
+    `tie`, a departures unit that holds one haplotype's rows is outlined in
+    that haplotype's colour. Returns the y below the bar."""
     h = 34
-    blocks = [(left, x_of(0), "header", "", False, 0)]
+    blocks = [(left, x_of(0), "header", "", False, None)]
     for start, end in sorted({(int(e[2]), int(e[3])) for e in parts["table"]}):
         units = [e for e in parts["table"] if (int(e[2]), int(e[3])) == (start, end)]
         share = (x_of(end) - x_of(start)) / len(units)
-        blocks += [(x_of(start) + share * k, x_of(start) + share * (k + 1),
-                    *((f"tile {e[5]}", "") if e[4] == "tile" else (e[4], f"{start}-{end}")), lit(e), int(e[6]))
-                   for k, e in enumerate(units)]
-    blocks.append((x_of(parts["length"]), right, "table", "", False, int(parts["directory"][2][1])))
-    for a, b, kind, name, bold, offset in blocks:
-        c.rect(a + 1, y, b - a - 2, h, "none", 3, LINE)
+        for k, e in enumerate(units):
+            holders = parts["holders"].get((start, end), []) if tie and e[4] == "departures" else []
+            label = (f"tile {e[5]}", "") if e[4] == "tile" else (e[4], f"{start}-{end}")
+            blocks.append((x_of(start) + share * k, x_of(start) + share * (k + 1), *label, lit(e),
+                           HAPLOTYPE_COLOURS[holders[0]][2] if len(holders) == 1 else None))
+    blocks.append((x_of(parts["length"]), right, "table", "", False, None))
+    for a, b, kind, name, bold, colour in sorted(blocks, key=lambda block: block[5] is not None):
+        c.rect(a + 1, y, b - a - 2, h, "none", 3, colour or LINE, 1.5 if colour else 1)
         weight = "bold" if bold else "normal"
         c.say((a + b) / 2, y + (15 if name else 21), kind, 10, INK, weight, anchor="middle")
         c.say((a + b) / 2, y + 27, name, 10, INK, weight, anchor="middle")
-        if offsets:
-            c.say(a + 1, y + h + 12, str(offset), 9, MUTED, anchor="middle")
-    return y + h + (12 if offsets else 0)
+    return y + h
 
 
 def example_svg(parts):
@@ -518,8 +511,8 @@ def example_svg(parts):
     width, left, x0 = 900, 24, 160
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
     bottom = graph_over_tiles(c, x_of, left, 10, parts)
-    name_y = bottom + 38
-    c.say(left, name_y, f"{PREFIX}.{REF}.walks.gz", 12, weight="bold")
+    name_y = bottom + 34
+    c.say(left, name_y, parts["data"], 12, weight="bold")
     label_y = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in parts["entries"]) + 20
     c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, label_y, "one request", 11.5, INK, "bold", SANS, "middle")
     window_shade(shade, x_of, 10, label_y + 10, window_label(parts))
@@ -548,32 +541,34 @@ def bytes_svg(parts):
     ruler(c, x_of, 62, parts)
     reference_boxes(c, x_of, 92, parts)
     c.say(left, 107, f"{REF}#0", 11.5, REF_STROKE, "bold")
-    data = f"{PREFIX}.{REF}.walks.gz"
+    data = parts["data"]
     c.say(left, 150, data, 12, weight="bold")
     bar, h = 162, 34
     lit0, lit1 = x_of(WINDOW[0]), x_of(WINDOW[1])
     table0, table1 = x_of(parts["length"]), width - left
     c.rect(lit0 + 1, bar, lit1 - lit0 - 2, h, "#ffe066", 3)
-    unit_bar(c, x_of, left, table1, bar, parts, lambda e: e in parts["entries"])
+    unit_bar(c, x_of, left, table1, bar, parts, lambda e: e in parts["entries"], tie=False)
     c.rect(lit0 + 1, bar, lit1 - lit0 - 2, h, "none", 3, GOLD, 1.5)
     c.rect(table0 + 1, bar, table1 - table0 - 2, h, "none", 3, ACCENT, 1.5)
-    label_y = bar + h + 26
-    c.say((lit0 + lit1) / 2, label_y, f"one request, {byte_range(*parts['request'])}", 11.5, INK, "bold", SANS, "middle")
     mid = (table0 + table1) / 2
-    out_x, in_x, run = mid - 16, mid + 16, label_y - 4
-    hop(c, f"M{out_x:.1f},{bar + h + 2} V{run - 8:.1f} Q{out_x:.1f},{run:.1f} {out_x - 8:.1f},{run:.1f} H{lit1 + 18:.1f}",
-        (lit1 + 8, run), "left", DARK_GOLD, 2, ((lit1 + out_x) / 2, run))
-    idx_y = label_y + 50
+    out_x, in_x, tip_x, run = mid - 16, mid + 16, lit1 - 18, bar + h + 22
+    hop(c, f"M{out_x:.1f},{bar + h + 2} V{run - 8:.1f} Q{out_x:.1f},{run:.1f} {out_x - 8:.1f},{run:.1f} "
+           f"H{tip_x + 8:.1f} Q{tip_x:.1f},{run:.1f} {tip_x:.1f},{run - 8:.1f} V{bar + h + 12}",
+        (tip_x, bar + h + 2), "up", ACCENT, 2, ((tip_x + out_x) / 2, run))
+    label_y = run + 28
+    c.say((lit0 + lit1) / 2, label_y, f"one request, {byte_range(*parts['request'])}", 11.5, INK, "bold", SANS, "middle")
+    idx_y = label_y + 44
     c.say(left, idx_y, f"{data}.idx", 12, weight="bold")
     sequence = parts["directory"][2]
     line_x = left + 0.602 * 12 * (len(data) + 6)
-    end = mono_row(c, line_x, idx_y, sequence, 11.5, bold=(1, 2), colours={1: ACCENT, 2: ACCENT})[0]
+    end, below = mono_row(c, line_x, idx_y, sequence, 11.5, bold=(1, 2), colours={1: ACCENT, 2: ACCENT},
+                          glosses=[(1, "offset", 0), (2, "length", 0)])
     run = idx_y - 4
     hop(c, f"M{end + 12:.1f},{run:.1f} H{in_x - 8:.1f} Q{in_x:.1f},{run:.1f} {in_x:.1f},{run - 8:.1f} V{bar + h + 12}",
         (in_x, bar + h + 2), "up", ACCENT, 1, ((end + in_x) / 2, run))
     window_shade(shade, x_of, 10, label_y + 12, window_label(parts))
     c.out.insert(0, "\n".join(shade.out))
-    return c.svg(width, idx_y + 20)
+    return c.svg(width, below + 14)
 
 
 def step_boxes(c, x_of, y, steps, parts, fill, stroke):
@@ -600,25 +595,48 @@ def step_boxes(c, x_of, y, steps, parts, fill, stroke):
         node_box(c, x0, x1, y, h, label, fill, stroke)
 
 
+def says(row, rows, routes):
+    """What a row of a tile says, in plain words."""
+    kind = row[3]
+    if kind == "ref":
+        lengths = sorted(set(row[10].split(",")))
+        bp = f"{lengths[0]} bp each" if len(lengths) == 1 else f"{row[10]} bp"
+        return f"the reference: {' '.join(step(h) for h in deltas(row[9])[0])}, {bp}"
+    if kind == "nodes":
+        ids = [str(n) for n, _ in deltas(",".join(str(2 * int(t)) for t in row[4].split(",")))[0]]
+        return "; ".join(f"node {n} is {bp} bp" for n, bp in zip(ids, row[5].split(",")))
+    if kind == "route":
+        entry, interior, exit_ = routes[tuple(row)]
+        return f"route {list(routes).index(tuple(row))}: {' '.join(step(h) for h in [entry, *interior, exit_])}"
+    start = int(row[9])
+    taken = ", ".join(f"route {r}" for r, _ in deltas(row[10])[0]) or "no route"
+    return f"from {step((start >> 1, start & 1))}, {taken}, {row[8]} steps"
+
+
 def rows_svg(parts):
-    """The rows of the window's tile, the columns to read first in bold over
-    what they say, each row beside the steps it gives."""
+    """The rows of the window's tile in three columns: the row as the file
+    has it, what it says in plain words, and the steps it gives as nodes
+    along the reference."""
     c = Canvas()
-    width, left = 900, 24
+    width, left, says_x, draw_x, size = 900, 24, 516, 716, 10.5
     unit, rows = parts["tile_unit"]
     s, e = WINDOW
-    x_of = lambda bp: 590 + (width - left - 590) * (bp - s) / (e - s)
+    x_of = lambda bp: draw_x + (width - left - draw_x) * (bp - s) / (e - s)
     routes = decoded_routes(unit, rows)
-    y = 28
-    mono_row(c, left, y, unit, bold=(4, 5), grey=(1,))
+    y = 34
+    mono_row(c, left, y, unit, size, bold=(4, 5), grey=(0, 1, 2, 3))
+    c.say(says_x, y, f"tile {unit[5]}: {parts['contig']} {unit[2]} to {unit[3]}", 11.5, INK, font=SANS)
     c.line(x_of(s), y - 4, x_of(e), y - 4, width=1.2)
     for bp in (s, e):
         c.line(x_of(bp), y - 4, x_of(bp), y + 1)
         c.say(x_of(bp), y - 10, str(bp), 10, MUTED, anchor="middle")
     c.say((x_of(s) + x_of(e)) / 2, y - 10, parts["contig"], 10, MUTED, "bold", SANS, "middle")
-    y += 30
     for r in rows:
+        y += 30
         kind = r[3]
+        path = {4: HAPLOTYPE_COLOURS[r[4].rsplit("#", 1)[0]][2]} if kind == "walk" else {}
+        mono_row(c, left, y, r, size, bold=(3, *path), grey=[i for i in range(len(r)) if i != 3 and i not in path], colours=path)
+        c.say(says_x, y, html.escape(says(r, rows, routes)), 11.5, INK, font=SANS)
         if kind == "ref":
             step_boxes(c, x_of, y - 14, tile_reference(rows), parts, REF_FILL, REF_STROKE)
         elif kind == "route":
@@ -627,50 +645,45 @@ def rows_svg(parts):
         elif kind == "walk":
             fill, _, stroke = HAPLOTYPE_COLOURS[r[4].rsplit("#", 1)[0]]
             step_boxes(c, x_of, y - 14, piece_steps(rows, r), parts, fill, stroke)
-        y = mono_row(c, left, y, r, **glossed(r, routes, parts["spans"]))[1] + 22
-    return c.svg(width, y - 14)
+    return c.svg(width, y + 18)
 
 
-LEAVE = "walks-leave"
-
-
-def leave_svg(parts):
-    """A path that leaves the reference in one tile and rejoins it in the
-    next: the graph over its tiles with the two breakpoints dotted and the
-    row's stretch ruled under it, the file's units with the departures
-    units lit, and the departure row both hold, each field in the colour
-    of the mark that draws it."""
-    c = Canvas()
+def departure_svg(parts):
+    """A haplotype that crosses the window with no step in it: its lane
+    over the tiles with the two breakpoints dotted and the row's stretch
+    ruled under it, the file's units with the departures units outlined in
+    its colour, and the departure row the window's request brings."""
+    c, shade = Canvas(), Canvas()
     width, left, x0 = 900, 24, 160
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
-    bottom = graph_over_tiles(c, x_of, left, 10, parts)
     row = parts["departures_unit"][1][0]
+    name = row[4].rsplit("#", 1)[0]
+    stroke = HAPLOTYPE_COLOURS[name][2]
+    bottom = graph_over_tiles(c, x_of, left, 10, parts, only=[name])
     for bp in (row[8], row[11]):
-        c.out.append(f'<circle cx="{x_of(int(bp)):.1f}" cy="{lane_y(10, 0)}" r="5" fill="{ACCENT}" stroke="white" stroke-width="1.5"/>')
-    a, b, rule = x_of(int(row[1])), x_of(int(row[2])), bottom + 14
+        x = x_of(int(bp))
+        c.out.append(f'<circle cx="{x:.1f}" cy="{lane_y(10, 0)}" r="5" fill="{BREAKPOINT}" stroke="white" stroke-width="1.5"/>')
+        c.say(x, lane_y(10, 0) + 19, bp, 10.5, BREAKPOINT, "bold", anchor="middle")
+    a, b, rule = x_of(int(row[1])), x_of(int(row[2])), bottom + 32
     c.line(a, rule, b, rule, INK, 1.5)
-    for x in (a, b):
+    for x, bp in ((a, row[1]), (b, row[2])):
         c.line(x, rule - 4, x, rule + 4, INK, 1.5)
-    name_y = rule + 30
-    c.say(left, name_y, f"{PREFIX}.{REF}.walks.gz", 12, weight="bold")
-    units = [e for e in parts["table"] if e[4] == "departures"]
-    lit = [x_of(int(e[2])) + (x_of(int(e[3])) - x_of(int(e[2]))) / 2 * [u for u in parts["table"] if u[2:4] == e[2:4]].index(e)
-           for e in units]
-    share = (x_of(int(units[0][3])) - x_of(int(units[0][2]))) / 2
-    for x in lit:
-        c.rect(x + 1, name_y + 12, share - 2, 34, HIGHLIGHT, 3)
-    y = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in units) + 34
-    for x in lit:
-        c.rect(x + 1, name_y + 12, share - 2, 34, "none", 3, GOLD, 1.5)
-    c.rect(left - 6, y - 14, 0.602 * 11.5 * (sum(len(f) + 2 for f in row) - 2) + 12, 21, "white", 3, GOLD, 1.5)
-    y = mono_row(c, left + 6, y, row, **glossed(row, {}, parts["spans"]))[1]
+        c.say(x, rule + 17, bp, 10.5, INK, "bold", anchor="middle")
+    name_y = rule + 42
+    c.say(left, name_y, parts["data"], 12, weight="bold")
+    under = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in parts["entries"])
+    y = under + 40
+    c.rect(left - 6, y - 14, 0.602 * 11.5 * (sum(len(f) + 2 for f in row) - 2) + 12, 21, "white", 3, stroke, 1.5)
+    y = mono_row(c, left, y, row, **glossed(row, {}, parts["spans"]))[1]
+    window_shade(shade, x_of, 10, under + 8, window_label(parts))
+    c.out.insert(0, "\n".join(shade.out))
     return c.svg(width, y + 16)
 
 
 TILE = "walks-tile"
 
 
-def tile_parts(lines, gfa):
+def tile_parts(lines, gfa, prefix):
     """What the tile figure draws: the reference's nodes, each haplotype's
     detours, and the file's units in order with the window's byte range."""
     lengths, _, paths, contigs = read_gfa(gfa)
@@ -683,6 +696,7 @@ def tile_parts(lines, gfa):
     entries = [f for f in lines if f[0] == "#entry"]
     window = next(f for f in entries if int(f[2]) == WINDOW[0])
     return {
+        "data": f"{prefix}.{REF}.walks.gz",
         "contig": contigs[ref][0],
         "tile": next(int(f.split(":")[-1]) for f in lines[0] if f.startswith("tile:")),
         "length": sum(lengths[n] for n in reference),
@@ -708,6 +722,8 @@ def tile_svg(parts):
     for bp in range(0, parts["length"] + 1, tile):
         c.line(x_of(bp), axis - 5, x_of(bp), axis, MUTED)
         c.say(x_of(bp), axis - 10, str(bp), 11, MUTED, anchor="middle")
+    c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, axis - 10, f"{parts['contig']}:{WINDOW[0] + 1}-{WINDOW[1]}",
+          11.5, INK, "bold", SANS, "middle")
     y, box_h, own_h = axis + 14, 64, 22
     for start, end in spans.values():
         c.rect(x_of(start) + 2, y, x_of(end) - x_of(start) - 4, box_h, REF_FILL, 5, REF_STROKE, 1.2)
@@ -729,10 +745,10 @@ def tile_svg(parts):
         c.path(f"{d} L{x_of(parts['length']) - 8:.1f},{ly}", stroke)
         c.say(left, ly + 4, name, 12, stroke, "bold")
     top = own_y + own_h + 34
-    c.say(left, top, f"{PREFIX}.{REF}.walks.gz", 12.5, INK, "bold")
+    c.say(left, top, parts["data"], 12.5, INK, "bold")
     bar, bar_h = top + 12, 30
     blocks = [(left, x_of(0), "header", False)]
-    blocks += [(x_of(a), x_of(b), f"tile {a}-{b}", a == WINDOW[0]) for a, b in parts["tiles"]]
+    blocks += [(x_of(a), x_of(b), f"tile {a}", a == WINDOW[0]) for a, b in parts["tiles"]]
     blocks += [(x_of(parts["length"]), width - left, "table", False)]
     for a, b, label, lit in blocks:
         c.rect(a + 2, bar, b - a - 4, bar_h, "#ffe066" if lit else "white", 5, "#d4a72c" if lit else LINE, 1.2)
@@ -751,10 +767,10 @@ def tile_svg(parts):
     return c.svg(width, bottom + 12)
 
 
-def built(binary, tmp, gfa, options):
+def built(binary, tmp, gfa, options, prefix):
     """The lines of the files the tool writes for one of the figures' GFAs:
     the walk file's and its directory's, or the node and link index's."""
-    out = f"{tmp}/{PREFIX}"
+    out = f"{tmp}/{prefix}"
     subprocess.run([binary, FIGURES / f"{gfa}.gfa", *options, "-o", out], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     if not options:
@@ -765,20 +781,22 @@ def built(binary, tmp, gfa, options):
     return lines, [line.split("\t") for line in Path(f"{walk_file}.idx").read_text().splitlines()]
 
 
+README_PREFIX, EXAMPLE_PREFIX = "chr22", "example"
+
+
 def generate(binary):
     with tempfile.TemporaryDirectory() as tmp:
-        rows = built(binary, tmp, "overview", [])
-        tile, _ = built(binary, tmp, TILE, WALK_OPTIONS)
-        example = built(binary, tmp, EXAMPLE, WALK_OPTIONS)
-        leave = built(binary, tmp, LEAVE, WALK_OPTIONS)
-    parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa")
+        rows = built(binary, tmp, "overview", [], EXAMPLE_PREFIX)
+        tile, _ = built(binary, tmp, TILE, WALK_OPTIONS, README_PREFIX)
+        example = built(binary, tmp, EXAMPLE, WALK_OPTIONS, EXAMPLE_PREFIX)
+    parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa", EXAMPLE_PREFIX)
     return misquoted(*example), {
-        TILE: tile_svg(tile_parts(tile, FIGURES / f"{TILE}.gfa")),
+        TILE: tile_svg(tile_parts(tile, FIGURES / f"{TILE}.gfa", README_PREFIX)),
         EXAMPLE: example_svg(parts),
         "walks-rows": rows_svg(parts),
         "walks-bytes": bytes_svg(parts),
-        "walks-leave-figure": leave_svg(walk_parts(*leave, FIGURES / f"{LEAVE}.gfa")),
-        "overview": overview_svg([r for r in rows if r[3] == "N"], [r for r in rows if r[3] == "L"]),
+        "walks-departure": departure_svg(parts),
+        "overview": overview_svg([r for r in rows if r[3] == "N"], [r for r in rows if r[3] == "L"], EXAMPLE_PREFIX),
     }
 
 

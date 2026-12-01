@@ -101,10 +101,11 @@ A reference query has to return the alternate alleles at a locus, though their
 nodes lie off the reference. The tool files each row under an interval chosen
 so that they come back, and `--layout` sets how it chooses.
 
-With the default layout, a query of chr1:13-18 returns HG002's node s5,
-which the tool files under chr1 10 to 40:
+With the default layout, `anchored`, a query of chr1:13-18 returns HG002's
+node s5, which the tool files under chr1 10 to 40. Link lines are filed the
+same way, under an interval that covers what both their nodes reach:
 
-![A graph of nodes s1 to s4 along chr1 with HG002's node s5 between s2 and s4, and under it every line of hprc.graph.bed.gz as a bar at the chr1 interval it is filed under, beside the line's first columns; the window chr1:13-18 crosses the bars of the lines tabix returns for it, s5's among them, and s5, its bar and its line share one colour](figures/overview.svg)
+![A graph of nodes s1 to s4 along chr1 with HG002's node s5 between s2 and s4, and under it each node line of example.graph.bed.gz as a bar at the chr1 interval it is filed under, beside the line's first columns; the window chr1:13-18 crosses the bars of s2 and s5, whose lines tabix returns and are bold, and s5, its bar and its line share one colour; a last line counts the link lines returned](figures/overview.svg)
 
 **`anchored`** (default):
 

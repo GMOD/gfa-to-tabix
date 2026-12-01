@@ -27,21 +27,25 @@ Each `>4` is a step: node 4, walked forward.
 - `HG003#1` goes from node 4 straight to node 6, so it lacks node 5
 
 ```bash
-gfa-to-tabix walks-example.gfa --walks --refs GRCh38 --tile 30 -o hprc
+gfa-to-tabix walks-example.gfa --walks --refs GRCh38 --tile 30 -o example
 ```
 
 The command writes two files, the walk data file and its directory index:
 
 ```
-hprc.GRCh38.walks.gz
-hprc.GRCh38.walks.gz.idx
+example.GRCh38.walks.gz
+example.GRCh38.walks.gz.idx
 ```
 
-![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a straight line, CHM13#0 dipping to node 10 under node 5, HG003#1 dipping under node 5 with no node, and HG002#2 dipping under nodes 3 to 7 with no node; below, hprc.GRCh38.walks.gz as a bar of header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and table; the region chr1:31-60 is shaded over the graph and over tile 30 and departures 30-60, labelled one request](figures/walks-example.svg)
+To draw chr1:31-60, a viewer fetches two neighbouring parts of the data
+file in one request: tile 30, and the `departures` unit beside it, which
+says where `HG002#2` goes while it has no node in the tile.
+
+![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz as a bar of header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and table, the three departures units outlined in HG002#2's colour; the region chr1:31-60 is shaded over the graph and over tile 30 and departures 30-60, labelled one request](figures/walks-example.svg)
 
 ## The file is a series of units
 
-`zcat hprc.GRCh38.walks.gz` prints the whole file as tab-separated text,
+`zcat example.GRCh38.walks.gz` prints the whole file as tab-separated text,
 in which `.` in a column means empty. The file has a table of byte ranges
 and no Tabix index, so `tabix` doesn't read it.
 
@@ -129,7 +133,7 @@ node id, and a later number in a list as a difference from the one before.
 The sections below decode each line. The tile's rows come to this, each
 beside the steps it gives:
 
-![Tile 30 of the example's walk file, row by row on the left, the columns to read first in bold over what they say, and on the right the steps a row gives as nodes along chr1 30 to 60: the ref row, steps >4 >5 >6 of 10 bp, as nodes 4, 5 and 6; the nodes row, node 10 of 7 bp; route 0, from >4 straight to >6, and route 1, from >4 through >10 to >6; then the walk rows of CHM13#0, 3 steps from >4 taking route 1, as nodes 4, 10 and 6, of HG002#1, 3 steps taking no route, as 4, 5 and 6, and of HG003#1, 2 steps taking route 0, as 4 and 6, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
+![Tile 30 of the example's walk file in three columns: the row as the file has it, what it says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6 and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
 
 The last line, the `departure` row, says that `HG002#2` left the reference
 at 20 and rejoins it at 70, with no sequence between leaving and rejoining.
@@ -312,6 +316,8 @@ gives where the path went:
 ```
 GRCh38#0#chr1  10  80  departure  HG002#2#chr1  20  0  0  20  +  1  70  +  1  .
 ```
+
+![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; a rule under it from 10 to 80; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour, tile 30 and departures 30-60 shaded; and the departure row those units hold, its start and end glossed as >2 to >8, ownBp as 0 bp of its own, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
 
 | Column | Here | Meaning |
 |---|---|---|

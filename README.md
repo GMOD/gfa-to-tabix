@@ -44,12 +44,13 @@ vg convert -f chr22.gbz > chr22.gfa
 
 `--walks` reads a base-level GFA with integer node ids and W or P lines, as
 `vg convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
-walk format 8, cut into tiles along GRCh38, and its directory
-`chr22.GRCh38.walks.gz.idx`. A viewer fetches the tiles over a region by range
-request, and @gmod/gfa-tabix's `WalkFile` rebuilds every haplotype's path
-through the region from them.
+walk format 8: the paths cut into tiles along GRCh38, then a table of where
+each tile's bytes are. Beside it, the small `chr22.GRCh38.walks.gz.idx` says
+where the table is. A viewer reads the table, fetches the tiles over a region
+by range request, and @gmod/gfa-tabix's `WalkFile` rebuilds every haplotype's
+path through the region from them.
 
-![A 90 bp chr1 graph with GRCh38#0, HG002#1 and CHM13#0 as lines through its nodes, CHM13#0 dipping to a node of its own between 30 and 60; under it hprc.GRCh38.walks.gz as a bar of header, tile 0-30, tile 30-60, tile 60-90 and table, each tile under its stretch of chr1; tile 30-60 is shaded with the graph above it, and an arrow runs from table to the tile's byte range](docs/figures/walks-tile.svg)
+![A 90 bp chr22 graph with GRCh38#0, HG002#1 and CHM13#0 as lines through its nodes, CHM13#0 dipping to a node of its own between 30 and 60; under it chr22.GRCh38.walks.gz as a bar of header, tile 0, tile 30, tile 60 and table, each tile under its stretch of chr22; the region chr22:31-60 is shaded over the graph and tile 30, and an arrow runs from table to the tile's byte range](docs/figures/walks-tile.svg)
 
 ## Gallery
 

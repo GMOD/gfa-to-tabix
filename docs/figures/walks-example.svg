@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="390" viewBox="0 0 900 390" font-family="Helvetica, Arial, sans-serif"><rect width="900" height="390" fill="white"/>
-<rect x="370.0" y="10.0" width="210.0" height="368.0" rx="0" fill="#fff3b0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="332" viewBox="0 0 900 332" font-family="Helvetica, Arial, sans-serif"><rect width="900" height="332" fill="white"/>
+<rect x="370.0" y="10.0" width="210.0" height="310.0" rx="0" fill="#fff3b0"/>
 <text x="475.0" y="23.0" font-size="11.5" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">chr1:31-60</text>
 <rect x="161.0" y="36.0" width="208.0" height="18.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <text x="265.0" y="49.0" font-size="11" fill="#57606a" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0</text>
@@ -44,38 +44,40 @@
 <text x="24.0" y="107.0" font-size="11.5" fill="#575757" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">GRCh38#0</text>
 <path d="M160.0,126.0 L790.0,126.0" fill="none" stroke="#c77a2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="24.0" y="130.0" font-size="11.5" fill="#c77a2b" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002#1</text>
-<path d="M160.0,140.0 L440.0,140.0 C448.8,140.0 448.8,176.0 457.5,176.0 L492.5,176.0 C501.2,176.0 501.2,140.0 510.0,140.0 L790.0,140.0" fill="none" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="463.0" y="167.0" width="24.0" height="18.0" rx="4" fill="#e8eef7" stroke="#4a6fa5" stroke-width="1.2"/>
-<text x="475.0" y="180.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">10</text>
-<text x="24.0" y="144.0" font-size="11.5" fill="#4a6fa5" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">CHM13#0</text>
-<path d="M160.0,154.0 L440.0,154.0 C448.8,154.0 448.8,214.0 457.5,214.0 L492.5,214.0 C501.2,214.0 501.2,154.0 510.0,154.0 L790.0,154.0" fill="none" stroke="#3f8a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="24.0" y="158.0" font-size="11.5" fill="#3f8a55" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG003#1</text>
-<path d="M160.0,168.0 L300.0,168.0 C309.0,168.0 309.0,252.0 318.0,252.0 L632.0,252.0 C641.0,252.0 641.0,168.0 650.0,168.0 L790.0,168.0" fill="none" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="24.0" y="172.0" font-size="11.5" fill="#8a5fb0" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002#2</text>
-<text x="24.0" y="302.0" font-size="12" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">hprc.GRCh38.walks.gz</text>
-<rect x="25.0" y="314.0" width="134.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="92.0" y="335.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">header</text>
-<text x="92.0" y="341.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
-<rect x="161.0" y="314.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="212.5" y="335.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0</text>
-<text x="212.5" y="341.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
-<rect x="266.0" y="314.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="317.5" y="329.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
-<text x="317.5" y="341.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">0-30</text>
-<rect x="371.0" y="314.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="422.5" y="335.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 30</text>
-<text x="422.5" y="341.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
-<rect x="476.0" y="314.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="527.5" y="329.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
-<text x="527.5" y="341.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">30-60</text>
-<rect x="581.0" y="314.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="632.5" y="335.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 60</text>
-<text x="632.5" y="341.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
-<rect x="686.0" y="314.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="737.5" y="329.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
-<text x="737.5" y="341.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">60-90</text>
-<rect x="791.0" y="314.0" width="84.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="833.0" y="335.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">table</text>
-<text x="833.0" y="341.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
-<text x="475.0" y="368.0" font-size="11.5" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">one request</text>
+<line x1="440.0" y1="140.0" x2="510.0" y2="140.0" stroke="#3f8a55" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M160.0,140.0 L440.0,140.0 M510.0,140.0 L790.0,140.0" fill="none" stroke="#3f8a55" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24.0" y="144.0" font-size="11.5" fill="#3f8a55" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG003#1</text>
+<line x1="300.0" y1="154.0" x2="650.0" y2="154.0" stroke="#8a5fb0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M160.0,154.0 L300.0,154.0 M650.0,154.0 L790.0,154.0" fill="none" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24.0" y="158.0" font-size="11.5" fill="#8a5fb0" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002#2</text>
+<path d="M160.0,168.0 L440.0,168.0 C448.8,168.0 448.8,198.0 457.5,198.0 L492.5,198.0 C501.2,198.0 501.2,168.0 510.0,168.0 L790.0,168.0" fill="none" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="463.0" y="189.0" width="24.0" height="18.0" rx="4" fill="#e8eef7" stroke="#4a6fa5" stroke-width="1.2"/>
+<text x="475.0" y="202.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">10</text>
+<text x="24.0" y="172.0" font-size="11.5" fill="#4a6fa5" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">CHM13#0</text>
+<text x="24.0" y="244.0" font-size="12" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">example.GRCh38.walks.gz</text>
+<rect x="25.0" y="256.0" width="134.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
+<text x="92.0" y="277.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">header</text>
+<text x="92.0" y="283.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
+<rect x="161.0" y="256.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
+<text x="212.5" y="277.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0</text>
+<text x="212.5" y="283.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
+<rect x="371.0" y="256.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
+<text x="422.5" y="277.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 30</text>
+<text x="422.5" y="283.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
+<rect x="581.0" y="256.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
+<text x="632.5" y="277.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 60</text>
+<text x="632.5" y="283.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
+<rect x="791.0" y="256.0" width="84.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
+<text x="833.0" y="277.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">table</text>
+<text x="833.0" y="283.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
+<rect x="266.0" y="256.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#8a5fb0" stroke-width="1.5"/>
+<text x="317.5" y="271.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
+<text x="317.5" y="283.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">0-30</text>
+<rect x="476.0" y="256.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#8a5fb0" stroke-width="1.5"/>
+<text x="527.5" y="271.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
+<text x="527.5" y="283.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">30-60</text>
+<rect x="686.0" y="256.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#8a5fb0" stroke-width="1.5"/>
+<text x="737.5" y="271.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
+<text x="737.5" y="283.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">60-90</text>
+<text x="475.0" y="310.0" font-size="11.5" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">one request</text>
 </svg>

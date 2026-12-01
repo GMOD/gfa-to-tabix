@@ -55,10 +55,11 @@ what it refuses or ignores.
   contig keep theirs. <!-- C4 --> A reader lists the haplotypes with rows
   in the file from the header without reading any tile <!-- C5 -->
 
-The rows of one tile of [the brief page's example](walks-format-in-brief.md#the-example),
-with the steps a row gives drawn beside it:
+The rows of one tile of [the brief page's example](walks-format-in-brief.md#the-example):
+the row, what it says and the steps it gives. `HG002#2` has no step in
+the tile and no row; its [departure](#departure) row says where it goes.
 
-![Tile 30 of the example's walk file, row by row on the left, the columns to read first in bold over what they say, and on the right the steps a row gives as nodes along chr1 30 to 60: the ref row, steps >4 >5 >6 of 10 bp, as nodes 4, 5 and 6; the nodes row, node 10 of 7 bp; route 0, from >4 straight to >6, and route 1, from >4 through >10 to >6; then the walk rows of CHM13#0, 3 steps from >4 taking route 1, as nodes 4, 10 and 6, of HG002#1, 3 steps taking no route, as 4, 5 and 6, and of HG003#1, 2 steps taking route 0, as 4 and 6, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
+![Tile 30 of the example's walk file in three columns: the row as the file has it, what it says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6 and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
 
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
@@ -113,7 +114,7 @@ tabs; the examples on this page align their columns with spaces.
 A reader finds a window's bytes in two lookups, the directory for the
 table and the table for the units:
 
-![The example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60, with chr1:31-60 shaded down onto hprc.GRCh38.walks.gz, drawn as a bar of its units, the header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and the table; arrow 1 runs from the line of hprc.GRCh38.walks.gz.idx that gives chr1's table to the table, and arrow 2 from the table to tile 30 and departures 30-60, outlined together as one request for their byte range](figures/walks-bytes.svg)
+![The example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60, with chr1:31-60 shaded down onto example.GRCh38.walks.gz, drawn as a bar of its units, the header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and the table; arrow 1 runs from the line of example.GRCh38.walks.gz.idx that gives the offset and length of chr1's table to the table, and arrow 2 from the table to tile 30 and departures 30-60, outlined together as one request for their byte range](figures/walks-bytes.svg)
 
 The header unit is first, from byte 0, and `#walks` is its first line.
 <!-- C30 --> Every other unit starts with a line
@@ -399,7 +400,10 @@ pieces. <!-- C77 --> A departure inside
 one piece has no record: a reader computes it from the piece's steps
 ([ADR 0009](adr/0009-departure-records.md)). <!-- C77 -->
 
-![Six reference nodes along chr1 under tile 0 and tile 30, with HG002#1 leaving GRCh38 after node 2, walking its own node 7 and rejoining at node 6, across the tile edge at 30, a dot where it leaves and where it rejoins and a rule under the graph from node 2's start to node 6's end; hprc.GRCh38.walks.gz as a bar of its units with departures 0-30 and departures 30-60 lit; and the departure row both units hold, its start and end glossed as >2 to >6, ownBp as 5 bp of its own in the path's colour, leavePos as leaves 20 and rejoinPos as rejoins 50 in the dots' colour, and ownTiles as the own steps' tile](figures/walks-leave-figure.svg)
+In the example, `HG002#2` leaves the reference in tile 0 and rejoins it
+in tile 60, so a window on tile 30 learns of it from the departure row:
+
+![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; a rule under it from 10 to 80; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour, tile 30 and departures 30-60 shaded; and the departure row those units hold, its start and end glossed as >2 to >8, ownBp as 0 bp of its own, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
 
 | Column | Meaning |
 |---|---|
