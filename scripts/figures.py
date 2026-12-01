@@ -752,65 +752,89 @@ def tile_parts(lines, gfa, prefix):
     }
 
 
+def arrow_right(c, x0, x1, y, colour, width=2):
+    """A straight arrow along y from x0, its head ending at x1."""
+    head = 4 * width + 1
+    c.out.append(f'<path d="M{x0:.1f},{y:.1f} H{x1 - head:.1f}" fill="none" stroke="{colour}" stroke-width="{width}"/>'
+                 f'<path d="M{x1:.1f},{y:.1f} l-{head},-{head / 2 + 0.5:.1f} v{head + 1} z" fill="{colour}"/>')
+
+
+def badge(c, x, y, number):
+    c.out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{INK}"/>')
+    c.say(x, y + 4, str(number), 11, "white", "bold", SANS, "middle")
+
+
 def tile_svg(parts):
-    """The graph along the reference with each haplotype as a lane under
-    its nodes, then the walk file's table as a row of its lines, a tile and
-    its byte range, each under its stretch of the reference, then the file
-    as a bar of its units. The window is shaded down onto its line of the
-    table, and that line points at its tile in the file."""
-    c, shade = Canvas(), Canvas()
-    width, left, x0 = 800, 24, 130
-    x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
-    tile, axis = parts["tile"], 40
-    c.say(left, axis + 4, parts["contig"], 12, MUTED, "bold")
-    c.line(x_of(0), axis, x_of(parts["length"]), axis, LINE)
-    for bp in range(0, parts["length"] + 1, tile):
-        c.line(x_of(bp), axis - 5, x_of(bp), axis, MUTED)
-        c.say(x_of(bp), axis - 10, str(bp), 11, MUTED, anchor="middle")
-    c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, axis - 10, f"{parts['contig']}:{WINDOW[0] + 1}-{WINDOW[1]}",
-          11.5, INK, "bold", SANS, "middle")
-    y_ref = axis + 14
-    reference_boxes(c, x_of, y_ref, parts)
-    c.say(left, y_ref + 15, f"{REF}#0", 12, REF_STROKE, "bold")
+    """A read of one region as three things on one line: the region asked
+    for, its line of the table, and the tile that line gives. The walk file
+    is a frame around its table and its tiles, a tile holding its stretch of
+    the graph, and the .idx points at the table."""
+    c = Canvas()
+    width, frame_x, table_x, card_x, card_w, card_h, gap = 800, 222, 240, 486, 288, 76, 6
+    table_w, row_h = 184, 22
+    file_label(c, frame_x, 27, parts, 13)
+    hit = next(k for k, (_, _, lit) in enumerate(parts["ranges"]) if lit)
+    card_y = lambda k: 50 + (card_h + gap) * k
+    centre = lambda k: card_y(k) + card_h / 2
+    frame_h = card_y(len(parts["tiles"]) - 1) + card_h + 12 - 38
+    c.rect(frame_x, 38, width - 14 - frame_x, frame_h, "#f6f8fa", 8, LINE)
+
+    table_y = centre(hit) - row_h * (hit + 1.5)
+    row_y = lambda k: table_y + row_h * (k + 1)
+    c.rect(table_x, table_y, table_w, row_h * (len(parts["ranges"]) + 1), "white", 5, ACCENT, 1.2)
+    c.say(table_x + 11, table_y + 15.5, "table", 12, ACCENT, "bold", SANS)
+    c.line(table_x, table_y + row_h, table_x + table_w, table_y + row_h, ACCENT, 1.2)
+    c.rect(table_x, row_y(hit), table_w, row_h, HIGHLIGHT, 0, GOLD, 1.5)
+    for k, (name, bytes_, lit) in enumerate(parts["ranges"]):
+        ink, weight = (INK, "bold") if lit else (MUTED, "normal")
+        c.say(table_x + 11, row_y(k) + 15.5, name, 12, ink, weight)
+        c.say(table_x + table_w - 11, row_y(k) + 15.5, bytes_, 12, ink, weight, anchor="end")
+
+    y = centre(hit)
+    region = f"{parts['contig']}:{WINDOW[0] + 1}-{WINDOW[1]}"
+    badge(c, 52, y, 1)
+    c.rect(72, y - 13, 104, 26, HIGHLIGHT, 13, GOLD)
+    c.say(124, y + 4.5, region, 12, INK, "bold", anchor="middle")
+    arrow_right(c, 176, table_x - 2, y, ACCENT)
+    badge(c, (176 + table_x) / 2 - 7, y, 2)
+    idx_y = table_y + row_h / 2
+    c.say(14, idx_y - 18, "read once", 10, MUTED, font=SANS)
+    c.rect(14, idx_y - 11, 162, 22, "white", 4, LINE)
+    c.say(20, idx_y + 3.5, f"{parts['data']}.idx", 10)
+    arrow_right(c, 176, table_x - 2, idx_y, ACCENT, 1.2)
+
+    for k in range(len(parts["tiles"])):
+        x0, x1, y0, y1 = table_x + table_w, card_x - 2, row_y(k) + row_h / 2, centre(k)
+        if k == hit:
+            arrow_right(c, x0, x1, y1, ACCENT)
+            badge(c, (x0 + x1) / 2 - 3, y1, 3)
+        else:
+            c.out.append(f'<path d="M{x0:.1f},{y0:.1f} C{x0 + 32:.1f},{y0:.1f} {x1 - 34:.1f},{y1:.1f} {x1 - 6:.1f},{y1:.1f}" fill="none" stroke="{GREY}"/>'
+                         f'<path d="M{x1:.1f},{y1:.1f} l-7,-3.5 v7 z" fill="{GREY}"/>')
+
     dips_down = lambda dips: any(own for _, _, own in dips)
-    low = y_ref + 34
-    for lane, (name, dips) in enumerate(sorted(parts["haplotypes"], key=lambda h: dips_down(h[1]))):
-        y = y_ref + 36 + 14 * lane
-        hug(c, x_of, y, HAPLOTYPE_COLOURS[name], dips, 30, parts)
-        c.say(left, y + 4, name, 12, HAPLOTYPE_COLOURS[name][2], "bold")
-        low = y + (39 if dips_down(dips) else 4)
-    table0, table1 = x_of(parts["length"]), width - left
-    row, row_h = low + 22, 28
-    c.say(left, row + 18, "table", 12, ACCENT, "bold")
-    for (a, b), (name, bytes_, hit) in zip(parts["tiles"], parts["ranges"]):
-        c.rect(x_of(a) + 2, row, x_of(b) - x_of(a) - 4, row_h, "#ffe066" if hit else "white", 5, ACCENT, 1.5)
-        c.say((x_of(a) + x_of(b)) / 2, row + 18, f"{name}: {bytes_}", 11.5, INK if hit else MUTED,
-              "bold" if hit else "normal", anchor="middle")
-    shade.rect(x_of(WINDOW[0]), axis - 26, x_of(WINDOW[1]) - x_of(WINDOW[0]), row + row_h + 6 - axis + 26, HIGHLIGHT, 4)
-    top = row + row_h + 44
-    file_label(c, left, top, parts, 12.5)
-    bar, bar_h = top + 12, 30
-    blocks = [(left, x_of(0), "header", False)]
-    blocks += [(x_of(a), x_of(b), f"tile {a}", a == WINDOW[0]) for a, b in parts["tiles"]]
-    for a, b, label, lit in blocks:
-        c.rect(a + 2, bar, b - a - 4, bar_h, "#ffe066" if lit else "white", 5, GOLD if lit else LINE, 1.2)
-        c.say((a + b) / 2, bar + 20, label, 12, INK if lit else MUTED, "bold" if lit else "normal", anchor="middle")
-    c.rect(table0 + 2, bar, table1 - table0 - 4, bar_h, "white", 5, ACCENT, 1.5)
-    c.say((table0 + table1) / 2, bar + 20, "table", 12, ACCENT, "bold", anchor="middle")
-    mid, table_mid = (x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, (table0 + table1) / 2
-    c.out.append(f'<path d="M{table_mid:.1f},{bar - 1} V{row + row_h / 2 + 8:.1f} Q{table_mid:.1f},{row + row_h / 2:.1f} {table_mid - 8:.1f},{row + row_h / 2:.1f} '
-                 f'H{table0:.1f}" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>'
-                 f'<path d="M{mid:.1f},{row + row_h + 1} V{bar - 12}" fill="none" stroke="{ACCENT}" stroke-width="2"/>'
-                 f'<path d="M{mid:.1f},{bar - 2} l-6,-10 l12,0 z" fill="{ACCENT}"/>')
-    idx_y = bar + bar_h + 34
-    idx = f"{parts['data']}.idx"
-    idx_x = table_mid - 26 - 0.602 * 12.5 * len(idx)
-    c.say(idx_x, idx_y, idx, 12.5, INK, "bold")
-    c.out.append(f'<path d="M{table_mid - 18:.1f},{idx_y - 4} H{table_mid - 8:.1f} Q{table_mid:.1f},{idx_y - 4} {table_mid:.1f},{idx_y - 12} V{bar + bar_h + 12}" '
-                 f'fill="none" stroke="{ACCENT}" stroke-width="2"/>'
-                 f'<path d="M{table_mid:.1f},{bar + bar_h + 2} l-6,10 l12,0 z" fill="{ACCENT}"/>')
-    c.out.insert(0, "\n".join(shade.out))
-    return c.svg(width, idx_y + 16)
+    lanes = sorted(parts["haplotypes"], key=lambda h: dips_down(h[1]))
+    graph_x, graph_w = card_x + 90, 134
+    for k, (start, end) in enumerate(parts["tiles"]):
+        top, lit = card_y(k), k == hit
+        c.rect(card_x, top, card_w, card_h, "#ffe066" if lit else "white", 6, GOLD if lit else LINE, 1.5 if lit else 1)
+        c.say(card_x + 12, top + 34, parts["ranges"][k][0], 12, INK, "bold", SANS)
+        c.say(card_x + 12, top + 50, f"{parts['contig']}:{start + 1}-{end}", 10, INK if lit else MUTED)
+        x_of = lambda bp: graph_x + graph_w * bp / (end - start)
+        for n, (a, b) in parts["spans"].items():
+            if start <= a < end:
+                node_box(c, x_of(a - start), x_of(b - start), top + 10, 20, n, REF_FILL, REF_STROKE)
+        inside = {"length": end - start, "lengths": parts["lengths"]}
+        for lane, (name, dips) in enumerate(lanes):
+            here = [(leave - start, rejoin - start, own) for leave, rejoin, own in dips if start <= leave and rejoin <= end]
+            if len(here) != len([d for d in dips if d[0] < end and d[1] > start]):
+                sys.exit("figures.py: the README figure expects each detour inside one tile")
+            hug(c, x_of, top + 41 + 13 * lane, HAPLOTYPE_COLOURS[name], here, 9, inside)
+            if k == 0:
+                c.say(graph_x + graph_w + 7, top + 44.5 + 13 * lane, name, 10, HAPLOTYPE_COLOURS[name][2], "bold")
+        if k == 0:
+            c.say(graph_x + graph_w + 7, top + 23.5, f"{REF}#0", 10, REF_STROKE, "bold")
+    return c.svg(width, 38 + frame_h + 12)
 
 
 def built(binary, tmp, gfa, options, prefix):
