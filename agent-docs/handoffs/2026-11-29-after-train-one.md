@@ -1,13 +1,27 @@
 ---
 name: after-train-one
-description: Live thread. The key cleanup shipped 1 December (bandage-core 18.0.0 and 18.1.0, plugin 10.22.0); next the stale plugin images, the line-end mockups and train two.
+description: Live thread. The key cleanup shipped 1 December (bandage-core 18.0.0 and 18.1.0, plugin 10.22.0); a page of five calls waits on the owner (framing, line ends, a patch release, the runs-on tab, walk rows in READMEs), then the image reshoot and train two.
 ---
 
 # After train one
 
-## Read this first: 30 November, morning
+## Read this first: 1 December, evening
 
-Start here; the sections below are older and superseded where they differ.
+Start here; the sections below are older and superseded where they differ. Nothing in this section is pushed or released.
+
+- **Plugin figures.** The released tree's 27 figures are in `ada:~/work/walks8-gates/agents/release-4/figs-main/`; they differ from the committed `img/` as below. The reshoot waits on the items under it.
+  - The GSTM1 walk figure's strip key read "grey where HG00097 does not pass through" with HG00133 lifted: the label named the representative of a thread three haplotypes share. Plugin branch `strip-key` (1575f41c, in `.claude/worktrees/strip-key`) says "the walk"; a correction of false text.
+  - The KIV-2 facet panels are about half the size they were, and the MHC figure spans 278 kb where it spanned 139: the held layout's size cost.
+  - `walk_rows_kiv2` no longer prints copy counts beside the bars (core 1c535f9, 23 November, moved them to the hover on purpose). When the picture changes, change with it: this README's alt text ("and in repeat units"), and the plugin's `docs/haplotypes.md` ("about 6 copies in GRCh38 and 27 in HG00133") and its GSTM1 sentence "runs cyan to navy".
+  - The walk rows key has a grey note row ("each row is that haplotype's own sequence…"), the kind the owner asked to remove; raise it with the reshoot page.
+- **Runs-on tab removed:** bandage-core branch `no-runs-on` (6a57245, `.claude/worktrees/no-runs-on`); its whole Push job is green on ada (`after-30/run1.out`). Breaking (`figureData` loses `arrows.runsOn`, `RUNS_ON_KEY` goes), so ggbandage's R code, docs and the test on `tails.GRCh38` change with it. Needs the owner's look, though it drew nowhere at the loci shot before.
+- **Waits on the owner's ticks** at https://claude.ai/artifact/BKjnxZgRU5hjfhTtDGA1uq (db collection `approvals`: `frame`, `ends-bare`, `ends-chevron`, `patch`, `tab`, `rows`, `note`). Its source is the published page; its pictures are in `walks8-evidence/sessions-20261201/`.
+- **Framing prototype** (`frame`): plugin branch `hold-frame` (fa963bf0, `.claude/worktrees/hold-frame`), a slot `frame: 'cut' | 'view'`, default `cut`. In-view reference, median px over a pan: chr7 167→354, chr15 231→321, chr18 198→581, LPA 341→541, KIR 709→801, with no extra layouts. With `view` on, pan-steady fails at all five loci (saved sessions drop `frame`, and `heightMode` too, which is worth checking on main) and pane-fit at chr7 and chr18; e2e, mid-gesture, multi-region, `grow` and the Figure export are untested. Tables and frames: `sessions-20261201/hold-frame/`.
+- **The Fable review of 17.1.0..18.1.0 found one regression, live since 18.1.0:** a lifted walk coloured by reference position took the wrong hue, or "off GRCh38" charcoal, on reference nodes the cut's reference record does not step (2,220 of 34,152 steps on the hosted chr16-segdup fixture) and on tagged graphs with no walk of the tags' name. Reproduced, then fixed on bandage-core `lane-tags` (2842ea6, `.claude/worktrees/lane-tags`): three tests that fail on 18.1.0, all lanes equal to 17.1.0's on the four hosted fixtures. A correction, so no approval page; it needs a patch release of core and the plugin, the latter carrying `strip-key` too. Not covered by the review: rendered output, tube map changes, gene names, hover text.
+- **Line-end mockups shot** (`line-ends` in both repos, core 860ae2b, plugin a2f020ae). A line run to the edge shows length, side and identity that are false; an open chevron reads as a direction arrow at 1x. The marked lines already hold the haplotype's whole own sequence; past the tip it is back on GRCh38 outside the read, so "continues" is loose.
+- **Worktrees:** the two called merged that show a commit off main (`bandage-core-walk-head`, `ggbandage-rhd-colour`) are there as cee2190 and 625188b; `ggbandage-key-lengths` has 8 edited files of a pre-release bundle. None removed yet.
+
+## 30 November, morning
 
 ### Shipped: the cleanup release
 

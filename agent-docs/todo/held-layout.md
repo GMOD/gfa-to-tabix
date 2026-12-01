@@ -46,6 +46,7 @@ metadata:
     - an assembly check;
     - the dead `cutStale` guard.
 - **Follow-ups after it ships:**
+  - **Size, prototyped 1 December** on plugin `hold-frame`, waiting on the owner: one scale per hold cannot fix it (chr7 167 px becomes 183–228), a frame that follows the view does. See the after-train-one handoff.
   - **Size.** The in-view part is about a quarter of the drawing. At chr7 it is about 130 × 150 px in a mostly empty 1,800 px pane, because the 520 px height binds a curled drawing. One zoom-in notch magnifies nothing (only the band shrinks).
     - Direction: let zoom inside a hold rescale the held layout with no relayout, and frame the band's part when the drawing outgrows the pane.
     - Prototype it with numbers at chr7 and chr18, against `HOLD_TIMES` 1.5.
