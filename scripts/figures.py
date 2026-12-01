@@ -713,15 +713,16 @@ def tile_parts(lines, gfa, prefix):
         "lengths": lengths,
         "haplotypes": [(name, detours(spans, [str(n) for n in paths[name]])) for name in paths if name != ref],
         "tiles": [(int(f[2]), int(f[3])) for f in entries],
-        "bytes": byte_range(int(window[6]), int(window[7])),
+        "ranges": [(f"tile {f[5]}", byte_range(int(f[6]), int(f[7])), f is window) for f in entries],
     }
 
 
 def tile_svg(parts):
     """The graph along the reference with each haplotype as a lane under
-    its nodes, over the file as a bar of its units, each tile under its
-    stretch of the reference; the window's tile is shaded down to its byte
-    range."""
+    its nodes, over the walk file as a bar of its units, each tile under
+    its stretch of the reference. The table opens into its lines, a tile
+    and its byte range, and the window's line points at the window's
+    tile."""
     c, shade = Canvas(), Canvas()
     width, left, x0 = 800, 24, 130
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
@@ -745,25 +746,37 @@ def tile_svg(parts):
         low = y + (39 if dips_down(dips) else 4)
     top = low + 34
     c.say(left, top, parts["data"], 12.5, INK, "bold")
+    c.say(left + 0.602 * 12.5 * (len(parts["data"]) + 2), top, "a walk file, not Tabix", 11.5, MUTED, font=SANS)
     bar, bar_h = top + 12, 30
+    table0, table1 = x_of(parts["length"]), width - left
     blocks = [(left, x_of(0), "header", False)]
     blocks += [(x_of(a), x_of(b), f"tile {a}", a == WINDOW[0]) for a, b in parts["tiles"]]
-    blocks += [(x_of(parts["length"]), width - left, "table", False)]
     for a, b, label, lit in blocks:
         c.rect(a + 2, bar, b - a - 4, bar_h, "#ffe066" if lit else "white", 5, GOLD if lit else LINE, 1.2)
         c.say((a + b) / 2, bar + 20, label, 12, INK if lit else MUTED, "bold" if lit else "normal", anchor="middle")
-    label_y = bar + bar_h + 22
+    c.rect(table0 + 2, bar, table1 - table0 - 4, bar_h, "white", 5, ACCENT, 1.5)
+    c.say((table0 + table1) / 2, bar + 20, "table", 12, INK, "bold", anchor="middle")
+    size, pitch = 11.5, 20
+    names = max(len(name) for name, _, _ in parts["ranges"])
+    rows = [f"{name.ljust(names)}  {bytes_}" for name, bytes_, _ in parts["ranges"]]
+    list_w = 0.602 * size * max(len(r) for r in rows) + 20
+    list_x, list_y = table1 - 2 - list_w, bar + bar_h + 16
+    c.line((table0 + table1) / 2, bar + bar_h + 1, (table0 + table1) / 2, list_y, ACCENT, 1.5)
+    c.rect(list_x, list_y, list_w, pitch * len(rows) + 10, "white", 5, ACCENT, 1.5)
+    hit_y = list_y
+    for k, (text, (_, _, hit)) in enumerate(zip(rows, parts["ranges"])):
+        y = list_y + 20 + pitch * k
+        if hit:
+            hit_y = y - 4
+            c.rect(list_x + 4, y - 14, list_w - 8, pitch, HIGHLIGHT, 3)
+        c.say(list_x + 10, y, text, size, INK if hit else MUTED, "bold" if hit else "normal")
     mid = (x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2
-    c.say(mid, label_y, parts["bytes"], 12, INK, "bold", anchor="middle")
-    table_x = (x_of(parts["length"]) + width - left) / 2
-    tip = mid + 4.2 * len(parts["bytes"]) + 10
-    c.out.append(f'<path d="M{table_x:.1f},{bar + bar_h + 2} V{label_y - 10} Q{table_x:.1f},{label_y - 4} {table_x - 8:.1f},{label_y - 4} '
-                 f'H{tip + 8:.1f}" fill="none" stroke="{MUTED}" stroke-width="1.4"/>'
-                 f'<path d="M{tip + 9:.1f},{label_y - 9} l-9,5 l9,5 z" fill="{MUTED}"/>')
-    bottom = label_y + 12
-    shade.rect(x_of(WINDOW[0]), axis - 26, x_of(WINDOW[1]) - x_of(WINDOW[0]), bottom - axis + 26, HIGHLIGHT, 4)
+    c.out.append(f'<path d="M{list_x - 2:.1f},{hit_y:.1f} H{mid + 8:.1f} Q{mid:.1f},{hit_y:.1f} {mid:.1f},{hit_y - 8:.1f} V{bar + bar_h + 12}" '
+                 f'fill="none" stroke="{ACCENT}" stroke-width="2"/>'
+                 f'<path d="M{mid:.1f},{bar + bar_h + 2} l-6,10 l12,0 z" fill="{ACCENT}"/>')
+    shade.rect(x_of(WINDOW[0]), axis - 26, x_of(WINDOW[1]) - x_of(WINDOW[0]), hit_y + 14 - axis + 26, HIGHLIGHT, 4)
     c.out.insert(0, "\n".join(shade.out))
-    return c.svg(width, bottom + 12)
+    return c.svg(width, list_y + pitch * len(rows) + 22)
 
 
 def built(binary, tmp, gfa, options, prefix):

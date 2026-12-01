@@ -42,15 +42,16 @@ vg convert -f chr22.gbz > chr22.gfa
 ./gfa-to-tabix chr22.gfa --walks --refs GRCh38 -o chr22
 ```
 
-`--walks` reads a base-level GFA with integer node ids and W or P lines, as
-`vg convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
-walk format 8: the paths cut into tiles along GRCh38, then a table of where
-each tile's bytes are. Beside it, the small `chr22.GRCh38.walks.gz.idx` says
-where the table is. A viewer reads the table, fetches the tiles over a region
-by range request, and @gmod/gfa-tabix's `WalkFile` rebuilds every haplotype's
-path through the region from them.
+`--walks` reads a base-level GFA with integer node ids and W or P lines, as `vg
+convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
+walk format 8, which is gfa-to-tabix's own format and not a Tabix file: the
+paths cut into tiles along GRCh38, each compressed on its own, then a table of
+where each tile's bytes are. Beside it, the small `chr22.GRCh38.walks.gz.idx`
+says where the table is. A viewer reads the table, fetches the tiles over a
+region by range request, and @gmod/gfa-tabix's `WalkFile` rebuilds every
+haplotype's path through the region from them.
 
-![A 90 bp chr22 graph: nine reference nodes of GRCh38#0, with HG002#1 as a line along all of them and CHM13#0 as a line that dips to its own node 10 between 30 and 60; under it chr22.GRCh38.walks.gz as a bar of header, tile 0, tile 30, tile 60 and table, each tile under its stretch of chr22; the region chr22:31-60 is shaded over the graph and tile 30, and an arrow runs from table to the tile's byte range](docs/figures/walks-tile.svg)
+![A 90 bp chr22 graph: nine reference nodes of GRCh38#0, with HG002#1 as a line along all of them and CHM13#0 as a line that dips to its own node 10 between 30 and 60; under it chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0, tile 30, tile 60 and table, each tile under its stretch of chr22; the table opens into its three lines, a tile and its byte range; the region chr22:31-60 is shaded over the graph and tile 30, and an arrow runs from tile 30's line of the table to tile 30](docs/figures/walks-tile.svg)
 
 ## Gallery
 
