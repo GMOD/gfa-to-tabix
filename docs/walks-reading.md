@@ -61,6 +61,10 @@ picks others:
 How a program reads a window of a walk file, as @gmod/gfa-tabix does.
 The terms are the format page's ([Terms](walks-format.md#terms)).
 
+The three steps, on a 90 bp graph cut into tiles of 30 bp:
+
+![A read of chr22:31-60 as three steps on one line. Step 1 is the region, chr22:31-60. Step 2 is an arrow from it to the table, three lines giving the byte range of tile 0, tile 30 and tile 60, with tile 30's line lit. Step 3 is an arrow from that line to tile 30, lit, which holds reference nodes 4, 5 and 6 with four lines under them, one a haplotype, two of which dip to node 10. The table and the three tiles sit inside a frame named chr22.GRCh38.walks.gz, marked a walk file and not Tabix; tile 0 holds nodes 1 to 3 and tile 60 nodes 7 to 9, and the table's other two lines point at them. A tile carries its region and its byte range. Outside the frame, chr22.GRCh38.walks.gz.idx, marked where the table is, points at the table](figures/walks-tile.svg)
+
 For a window `[s, e)` with context `c`, the stretch
 `D = [max(0, s − c), e + c)`
 ([ADR 0010](adr/0010-walks-unit-table.md)):

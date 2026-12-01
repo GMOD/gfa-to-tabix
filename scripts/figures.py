@@ -242,7 +242,8 @@ def byte_range(offset, length):
 WALK_OPTIONS = ["--walks", "--refs", REF, "--tile", "30"]
 WINDOW = (30, 60)
 GREY, LINE = "#9aa3ad", "#d0d7de"
-HAPLOTYPE_COLOURS = {"CHM13#0": BLUE, "HG002#1": ORANGE, "HG002#2": VIOLET, "HG003#1": GREEN}
+HAPLOTYPE_COLOURS = {"CHM13#0": BLUE, "HG002#1": ORANGE, "HG002#2": VIOLET, "HG003#1": GREEN,
+                     "HG00733#1": VIOLET, "HG01106#1": GREEN}
 ACCENT, GOLD, BREAKPOINT = "#0b7285", "#d4a72c", "#c0392b"
 REF_STROKE, REF_FILL = "#575757", "#eceff2"
 
@@ -406,7 +407,7 @@ def reference_boxes(c, x_of, y, parts):
         node_box(c, x_of(start), x_of(end), y, 22, n, REF_FILL, REF_STROKE)
 
 
-def hug(c, x_of, y, colours, dips, depth, parts):
+def hug(c, x_of, y, colours, dips, depth, parts, own_colours=None):
     """A haplotype's line along the reference. It dips to a box of its own
     nodes where it walks them, and thins to a dashed link over reference
     nodes it skips."""
@@ -426,8 +427,9 @@ def hug(c, x_of, y, colours, dips, depth, parts):
             c.out.append(f'<line x1="{xl:.1f}" y1="{y:.1f}" x2="{xr:.1f}" y2="{y:.1f}" stroke="{stroke}" '
                          f'stroke-width="1.5" stroke-dasharray="5 4"/>')
     c.path(f"{d} L{x_of(parts['length']):.1f},{y:.1f}", stroke)
+    own_fill, _, own_stroke = own_colours or colours
     for b0, b1, label in boxes:
-        node_box(c, b0, b1, y + depth - 9, 18, label, fill, stroke)
+        node_box(c, b0, b1, y + depth - 9, 18, label, own_fill, own_stroke)
 
 
 def lane_y(top, lane):
@@ -593,7 +595,7 @@ def bytes_svg(parts):
     return c.svg(width, below + 14)
 
 
-def step_boxes(c, x_of, y, steps, parts, lane=None):
+def step_boxes(c, x_of, y, steps, parts, lane=None, own_colours=None):
     """A row's steps as boxes on one line: a reference node, in grey, at
     its place, and nodes off the reference between the reference nodes
     either side. A haplotype's steps have its lane under them, as in the
@@ -629,7 +631,8 @@ def step_boxes(c, x_of, y, steps, parts, lane=None):
         if lane:
             c.line(x0 + 2, line_y, x1 - 2, line_y, stroke, 3)
         on_reference = label in spans
-        node_box(c, x0, x1, y, h, label, REF_FILL if on_reference else fill, REF_STROKE if on_reference or not lane else stroke)
+        own_fill, own_stroke = (own_colours[0], own_colours[2]) if own_colours else (fill, stroke if lane else REF_STROKE)
+        node_box(c, x0, x1, y, h, label, REF_FILL if on_reference else own_fill, REF_STROKE if on_reference else own_stroke)
 
 
 def says(row, rows, routes):
@@ -739,6 +742,7 @@ def tile_parts(lines, gfa, prefix):
         sys.exit(f"figures.py: the tile figure expects tiles and a table, got {units}")
     entries = [f for f in lines if f[0] == "#entry"]
     window = next(f for f in entries if int(f[2]) == WINDOW[0])
+    window_unit, window_rows = next((u, rows) for u, rows in units_of(lines) if u[4] == "tile" and int(u[2]) == WINDOW[0])
     return {
         "data": f"{prefix}.{REF}.walks.gz",
         "contig": contigs[ref][0],
@@ -749,6 +753,8 @@ def tile_parts(lines, gfa, prefix):
         "haplotypes": [(name, detours(spans, [str(n) for n in paths[name]])) for name in paths if name != ref],
         "tiles": [(int(f[2]), int(f[3])) for f in entries],
         "ranges": [(f"tile {f[5]}", byte_range(int(f[6]), int(f[7])), f is window) for f in entries],
+        "window_unit": window_unit,
+        "window_rows": window_rows,
     }
 
 
@@ -770,7 +776,8 @@ def tile_svg(parts):
     is a frame around its table and its tiles, a tile holding its stretch of
     the graph, and the .idx points at the table."""
     c = Canvas()
-    width, frame_x, table_x, card_x, card_w, card_h, gap = 800, 222, 240, 486, 288, 76, 6
+    width, frame_x, table_x, card_x, card_w, gap = 800, 222, 240, 486, 288, 6
+    card_h = max(76, 55 + 13 * len(parts["haplotypes"]))
     table_w, row_h = 184, 22
     file_label(c, frame_x, 27, parts, 13)
     hit = next(k for k, (_, _, lit) in enumerate(parts["ranges"]) if lit)
@@ -818,9 +825,9 @@ def tile_svg(parts):
     for k, (start, end) in enumerate(parts["tiles"]):
         top, lit = card_y(k), k == hit
         c.rect(card_x, top, card_w, card_h, "#ffe066" if lit else "white", 6, GOLD if lit else LINE, 1.5 if lit else 1)
-        c.say(card_x + 12, top + 28, parts["ranges"][k][0], 12, INK, "bold", SANS)
-        c.say(card_x + 12, top + 44, f"{parts['contig']}:{start + 1}-{end}", 10, INK if lit else MUTED)
-        c.say(card_x + 12, top + 59, parts["ranges"][k][1], 10, INK if lit else MUTED, "bold" if lit else "normal")
+        c.say(card_x + 12, top + 34, parts["ranges"][k][0], 12, INK, "bold", SANS)
+        c.say(card_x + 12, top + 50, f"{parts['contig']}:{start + 1}-{end}", 10, INK if lit else MUTED)
+        c.say(card_x + 12, top + 65, parts["ranges"][k][1], 10, INK if lit else MUTED, "bold" if lit else "normal")
         x_of = lambda bp: graph_x + graph_w * bp / (end - start)
         for n, (a, b) in parts["spans"].items():
             if start <= a < end:
@@ -830,12 +837,87 @@ def tile_svg(parts):
             here = [(leave - start, rejoin - start, own) for leave, rejoin, own in dips if start <= leave and rejoin <= end]
             if len(here) != len([d for d in dips if d[0] < end and d[1] > start]):
                 sys.exit("figures.py: the README figure expects each detour inside one tile")
-            hug(c, x_of, top + 41 + 13 * lane, HAPLOTYPE_COLOURS[name], here, 9, inside)
+            hug(c, x_of, top + 41 + 13 * lane, HAPLOTYPE_COLOURS[name], here, 9 + 13 * (len(lanes) - 1 - lane), inside, OWN_NODE)
             if k == 0:
                 c.say(graph_x + graph_w + 7, top + 44.5 + 13 * lane, name, 10, HAPLOTYPE_COLOURS[name][2], "bold")
         if k == 0:
             c.say(graph_x + graph_w + 7, top + 23.5, f"{REF}#0", 10, REF_STROKE, "bold")
     return c.svg(width, 38 + frame_h + 12)
+
+
+OWN_NODE = BLUE
+TIMES = {1: "once", 2: "twice"}
+
+
+def why_svg(parts):
+    """Why a walk file is not a Tabix file. On the left, the window's paths
+    as one complete row per haplotype, the way a Tabix file would hold
+    them. On the right, the same paths as the walk file's tile holds them:
+    the reference once and a route once, each over the haplotypes whose
+    rows point at it."""
+    c = Canvas()
+    width, panel_w, gap, top, row_h, pad = 800, 380, 12, 38, 36, 12
+    unit, rows = parts["window_unit"], parts["window_rows"]
+    routes = decoded_routes(unit, rows)
+    walks = [r for r in rows if r[3] == "walk"]
+    s, e = WINDOW
+    left_x, right_x = 14, 14 + panel_w + gap
+    haplotype = lambda r: r[4].rsplit("#", 1)[0]
+    taken = {tuple(r): [route for route, _ in deltas(r[10])[0]] for r in walks}
+    if any(len(t) > 1 for t in taken.values()):
+        sys.exit("figures.py: the why figure expects a haplotype to take at most one route in the window's tile")
+    columns = [("ref", INK, tile_reference(rows), [r for r in walks if not taken[tuple(r)]])]
+    for number, (entry, interior, exit_) in enumerate(routes.values()):
+        columns.append((f"route {number}", ACCENT, [entry, *interior, exit_], [r for r in walks if taken[tuple(r)] == [number]]))
+    chip_h = 24
+    inner_h = 26 + row_h + 22 + chip_h * max(len(users) for *_, users in columns) + 6
+    panel_h = max(2 * pad + row_h * len(walks), 2 * pad + inner_h)
+
+    c.say(left_x + 4, 27, "if it were a Tabix file", 13, INK, "bold", SANS)
+    c.rect(left_x, top, panel_w, panel_h, "#f6f8fa", 8, LINE)
+    draw_w = 180
+    x_of = lambda bp: left_x + panel_w - pad - 12 - draw_w + draw_w * (bp - s) / (e - s)
+    first = top + (panel_h - row_h * len(walks)) / 2
+    for k, r in enumerate(walks):
+        y = first + row_h * k
+        c.rect(left_x + pad, y + 2, panel_w - 2 * pad, row_h - 4, "white", 5, LINE)
+        prefix = f"{parts['contig']} {r[1]} {r[2]} "
+        c.say(left_x + pad + 10, y + row_h / 2 + 4, prefix, 10.5, MUTED)
+        c.say(left_x + pad + 10 + 0.602 * 10.5 * len(prefix), y + row_h / 2 + 4, haplotype(r), 10.5, HAPLOTYPE_COLOURS[haplotype(r)][2], "bold")
+        step_boxes(c, x_of, y + 5, piece_steps(rows, r), parts, HAPLOTYPE_COLOURS[haplotype(r)], OWN_NODE)
+
+    file_label(c, right_x + 4, 27, parts, 13)
+    c.rect(right_x, top, panel_w, panel_h, "#f6f8fa", 8, LINE)
+    tile_x, tile_y, tile_w = right_x + pad, top + (panel_h - inner_h) / 2, panel_w - 2 * pad
+    c.rect(tile_x, tile_y, tile_w, inner_h, HIGHLIGHT, 6, GOLD, 1.5)
+    c.say(tile_x + 10, tile_y + 17, f"tile {unit[5]}", 12, INK, "bold", SANS)
+    column_w = (tile_w - 16) / len(columns)
+    for k, (label, colour, steps, users) in enumerate(columns):
+        x0, y0 = tile_x + 8 + column_w * k, tile_y + 26
+        c.rect(x0 + 2, y0, column_w - 4, row_h, "white", 5, colour if k else LINE, 1.5 if k else 1)
+        c.say(x0 + 10, y0 + row_h / 2 + 4, label, 11, colour, "bold")
+        boxes_w = column_w - 4 - 66
+        x_of = lambda bp: x0 + 62 + boxes_w * (bp - s) / (e - s)
+        step_boxes(c, x_of, y0 + 8, steps, parts, own_colours=OWN_NODE)
+        mid = x0 + column_w / 2
+        for u, r in enumerate(users):
+            y = y0 + row_h + 22 + chip_h * u
+            name = haplotype(r)
+            c.rect(x0 + 16, y, column_w - 32, chip_h - 4, "white", 4, LINE)
+            c.say(x0 + 24, y + 14, "walk", 10.5, INK, "bold")
+            c.say(x0 + 24 + 0.602 * 10.5 * 5, y + 14, name, 10.5, HAPLOTYPE_COLOURS[name][2], "bold")
+        if users:
+            tip = y0 + row_h + 2
+            c.out.append(f'<path d="M{mid:.1f},{y0 + row_h + 21} V{tip + 9}" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>'
+                         f'<path d="M{mid:.1f},{tip} l-4.5,8 h9 z" fill="{ACCENT}"/>')
+
+    own = sorted({str(node) for _, interior, _ in routes.values() for node, _ in interior})
+    named = f"node {', '.join(own)}"
+    uses = sum(any(str(node) in own for node, _ in piece_steps(rows, r)) for r in walks)
+    caption_y = top + panel_h + 22
+    c.say(left_x + panel_w / 2, caption_y, f"every row complete: {named} written {TIMES.get(uses, f'{uses} times')}", 12, INK, font=SANS, anchor="middle")
+    c.say(right_x + panel_w / 2, caption_y, f"{named} written once: the rows need their tile", 12, INK, font=SANS, anchor="middle")
+    return c.svg(width, caption_y + 14)
 
 
 def built(binary, tmp, gfa, options, prefix):
@@ -861,8 +943,10 @@ def generate(binary):
         tile, _ = built(binary, tmp, TILE, WALK_OPTIONS, README_PREFIX)
         example = built(binary, tmp, EXAMPLE, WALK_OPTIONS, EXAMPLE_PREFIX)
     parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa", EXAMPLE_PREFIX)
+    readme = tile_parts(tile, FIGURES / f"{TILE}.gfa", README_PREFIX)
     return misquoted(*example), {
-        TILE: tile_svg(tile_parts(tile, FIGURES / f"{TILE}.gfa", README_PREFIX)),
+        TILE: tile_svg(readme),
+        "walks-why": why_svg(readme),
         EXAMPLE: example_svg(parts),
         "walks-rows": rows_svg(parts),
         "walks-bytes": bytes_svg(parts),

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="242" viewBox="0 0 800 242" font-family="Helvetica, Arial, sans-serif"><rect width="800" height="242" fill="white"/>
+<text x="18.0" y="27.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">if it were a Tabix file</text>
+<rect x="14.0" y="38.0" width="380.0" height="168.0" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<rect x="26.0" y="52.0" width="356.0" height="32.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="36.0" y="72.0" font-size="10.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22 30 60 </text>
+<text x="111.9" y="72.0" font-size="10.5" fill="#4a6fa5" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">CHM13#0</text>
+<line x1="248.0" y1="80.0" x2="264.0" y2="80.0" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round"/>
+<line x1="296.0" y1="80.0" x2="312.0" y2="80.0" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round"/>
+<line x1="192.0" y1="80.0" x2="248.0" y2="80.0" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round"/>
+<rect x="191.5" y="55.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="220.0" y="69.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">4</text>
+<line x1="264.0" y1="80.0" x2="296.0" y2="80.0" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round"/>
+<rect x="263.5" y="55.0" width="33.0" height="20.0" rx="4" fill="#e8eef7" stroke="#4a6fa5" stroke-width="1.2"/>
+<text x="280.0" y="69.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">10</text>
+<line x1="312.0" y1="80.0" x2="368.0" y2="80.0" stroke="#4a6fa5" stroke-width="3" stroke-linecap="round"/>
+<rect x="311.5" y="55.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="340.0" y="69.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="26.0" y="88.0" width="356.0" height="32.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="36.0" y="108.0" font-size="10.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22 30 60 </text>
+<text x="111.9" y="108.0" font-size="10.5" fill="#c77a2b" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002#1</text>
+<line x1="248.0" y1="116.0" x2="252.0" y2="116.0" stroke="#c77a2b" stroke-width="3" stroke-linecap="round"/>
+<line x1="308.0" y1="116.0" x2="312.0" y2="116.0" stroke="#c77a2b" stroke-width="3" stroke-linecap="round"/>
+<line x1="192.0" y1="116.0" x2="248.0" y2="116.0" stroke="#c77a2b" stroke-width="3" stroke-linecap="round"/>
+<rect x="191.5" y="91.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="220.0" y="105.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">4</text>
+<line x1="252.0" y1="116.0" x2="308.0" y2="116.0" stroke="#c77a2b" stroke-width="3" stroke-linecap="round"/>
+<rect x="251.5" y="91.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="280.0" y="105.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">5</text>
+<line x1="312.0" y1="116.0" x2="368.0" y2="116.0" stroke="#c77a2b" stroke-width="3" stroke-linecap="round"/>
+<rect x="311.5" y="91.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="340.0" y="105.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="26.0" y="124.0" width="356.0" height="32.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="36.0" y="144.0" font-size="10.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22 30 60 </text>
+<text x="111.9" y="144.0" font-size="10.5" fill="#8a5fb0" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG00733#1</text>
+<line x1="248.0" y1="152.0" x2="252.0" y2="152.0" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round"/>
+<line x1="308.0" y1="152.0" x2="312.0" y2="152.0" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round"/>
+<line x1="192.0" y1="152.0" x2="248.0" y2="152.0" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round"/>
+<rect x="191.5" y="127.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="220.0" y="141.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">4</text>
+<line x1="252.0" y1="152.0" x2="308.0" y2="152.0" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round"/>
+<rect x="251.5" y="127.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="280.0" y="141.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">5</text>
+<line x1="312.0" y1="152.0" x2="368.0" y2="152.0" stroke="#8a5fb0" stroke-width="3" stroke-linecap="round"/>
+<rect x="311.5" y="127.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="340.0" y="141.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="26.0" y="160.0" width="356.0" height="32.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="36.0" y="180.0" font-size="10.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22 30 60 </text>
+<text x="111.9" y="180.0" font-size="10.5" fill="#3f8a55" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG01106#1</text>
+<line x1="248.0" y1="188.0" x2="264.0" y2="188.0" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>
+<line x1="296.0" y1="188.0" x2="312.0" y2="188.0" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>
+<line x1="192.0" y1="188.0" x2="248.0" y2="188.0" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>
+<rect x="191.5" y="163.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="220.0" y="177.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">4</text>
+<line x1="264.0" y1="188.0" x2="296.0" y2="188.0" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>
+<rect x="263.5" y="163.0" width="33.0" height="20.0" rx="4" fill="#e8eef7" stroke="#4a6fa5" stroke-width="1.2"/>
+<text x="280.0" y="177.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">10</text>
+<line x1="312.0" y1="188.0" x2="368.0" y2="188.0" stroke="#3f8a55" stroke-width="3" stroke-linecap="round"/>
+<rect x="311.5" y="163.0" width="57.0" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="340.0" y="177.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">6</text>
+<text x="410.0" y="27.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22.GRCh38.walks.gz</text>
+<text x="590.0" y="27.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">a walk file, not Tabix</text>
+<rect x="406.0" y="38.0" width="380.0" height="168.0" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+<rect x="418.0" y="53.0" width="356.0" height="138.0" rx="6" fill="#fff3b0" stroke="#d4a72c" stroke-width="1.5"/>
+<text x="428.0" y="70.0" font-size="12" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">tile 30</text>
+<rect x="428.0" y="79.0" width="166.0" height="36.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="436.0" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">ref</text>
+<rect x="489.5" y="87.0" width="30.3" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="504.7" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="522.8" y="87.0" width="30.3" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="538.0" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">5</text>
+<rect x="556.2" y="87.0" width="30.3" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="571.3" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="442.0" y="137.0" width="138.0" height="20.0" rx="4" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="450.0" y="151.0" font-size="10.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">walk</text>
+<text x="481.6" y="151.0" font-size="10.5" fill="#c77a2b" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002#1</text>
+<rect x="442.0" y="161.0" width="138.0" height="20.0" rx="4" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="450.0" y="175.0" font-size="10.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">walk</text>
+<text x="481.6" y="175.0" font-size="10.5" fill="#8a5fb0" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG00733#1</text>
+<path d="M511.0,136.0 V126.0" fill="none" stroke="#0b7285" stroke-width="1.5"/><path d="M511.0,117.0 l-4.5,8 h9 z" fill="#0b7285"/>
+<rect x="598.0" y="79.0" width="166.0" height="36.0" rx="5" fill="white" stroke="#0b7285" stroke-width="1.5"/>
+<text x="606.0" y="101.0" font-size="11" fill="#0b7285" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">route 0</text>
+<line x1="691.3" y1="97.0" x2="698.0" y2="97.0" stroke="#575757" stroke-width="3" stroke-linecap="round"/>
+<line x1="718.0" y1="97.0" x2="724.7" y2="97.0" stroke="#575757" stroke-width="3" stroke-linecap="round"/>
+<rect x="659.5" y="87.0" width="30.3" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="674.7" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">4</text>
+<rect x="699.5" y="87.0" width="17.0" height="20.0" rx="4" fill="#e8eef7" stroke="#4a6fa5" stroke-width="1.2"/>
+<text x="708.0" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">10</text>
+<rect x="726.2" y="87.0" width="30.3" height="20.0" rx="4" fill="#eceff2" stroke="#575757" stroke-width="1.2"/>
+<text x="741.3" y="101.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">6</text>
+<rect x="612.0" y="137.0" width="138.0" height="20.0" rx="4" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="620.0" y="151.0" font-size="10.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">walk</text>
+<text x="651.6" y="151.0" font-size="10.5" fill="#4a6fa5" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">CHM13#0</text>
+<rect x="612.0" y="161.0" width="138.0" height="20.0" rx="4" fill="white" stroke="#d0d7de" stroke-width="1"/>
+<text x="620.0" y="175.0" font-size="10.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">walk</text>
+<text x="651.6" y="175.0" font-size="10.5" fill="#3f8a55" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG01106#1</text>
+<path d="M681.0,136.0 V126.0" fill="none" stroke="#0b7285" stroke-width="1.5"/><path d="M681.0,117.0 l-4.5,8 h9 z" fill="#0b7285"/>
+<text x="204.0" y="228.0" font-size="12" fill="#1f2328" font-weight="normal" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">every row complete: node 10 written twice</text>
+<text x="596.0" y="228.0" font-size="12" fill="#1f2328" font-weight="normal" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">node 10 written once: the rows need their tile</text>
+</svg>
