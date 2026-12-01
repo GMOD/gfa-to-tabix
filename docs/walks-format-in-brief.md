@@ -31,11 +31,13 @@ example.GRCh38.walks.gz
 example.GRCh38.walks.gz.idx
 ```
 
-To draw chr1:31-60, a viewer fetches two neighbouring parts of the data
-file in one request: tile 30, and the `departures` unit beside it, which
-says where `HG002#2` goes while it has no node in the tile.
+Each colour is one haplotype, drawn under the reference nodes it follows.
+gfa-to-tabix cuts the paths into tiles of 30 bp. `HG002#2` goes from node 2
+straight to node 8, across tile 30 without a node in it, so a small `departures`
+unit beside each tile it crosses carries that jump. To draw chr1:31-60, a viewer
+fetches tile 30 and its `departures` unit.
 
-![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0 and its departures unit, tile 30 and its departures unit, tile 60 and its departures unit, and table, the three departures units outlined in HG002#2's colour and naming it; the region chr1:31-60 is shaded over the graph and over tile 30 and its departures unit, labelled one range request](figures/walks-example.svg)
+![The example's walk file, example.GRCh38.walks.gz, marked a walk file and not Tabix, as three tiles in a row, tile 0, tile 30 and tile 60, each with its region, chr1:1-30, chr1:31-60 and chr1:61-90, and its three reference nodes of GRCh38#0, 1 to 3, 4 to 6 and 7 to 9. Under the nodes the four haplotypes run as lanes on through all three tiles: HG002#1 a solid line, HG003#1 dashed over node 5, HG002#2 dashed from the end of node 2 to the start of node 8, right across tile 30, and CHM13#0 dipping to its own node 10 under node 5. Under each tile hangs its departures unit, outlined in HG002#2's colour and naming it, holding node 2, a dashed link and node 8. Tile 30 and its departures unit are lit yellow under chr1:31-60, labelled fetched to draw chr1:31-60](figures/walks-example.svg)
 
 ## The format in short
 

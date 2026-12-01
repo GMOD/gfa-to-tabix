@@ -37,11 +37,13 @@ example.GRCh38.walks.gz
 example.GRCh38.walks.gz.idx
 ```
 
-To draw chr1:31-60, a viewer fetches two neighbouring parts of the data
-file in one request: tile 30, and the `departures` unit beside it, which
-says where `HG002#2` goes while it has no node in the tile.
+Each colour is one haplotype, drawn under the reference nodes it follows.
+gfa-to-tabix cuts the paths into tiles of 30 bp. `HG002#2` goes from node 2
+straight to node 8, across tile 30 without a node in it, so a small `departures`
+unit beside each tile it crosses carries that jump. To draw chr1:31-60, a viewer
+fetches tile 30 and its `departures` unit.
 
-![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0 and its departures unit, tile 30 and its departures unit, tile 60 and its departures unit, and table, the three departures units outlined in HG002#2's colour and naming it; the region chr1:31-60 is shaded over the graph and over tile 30 and its departures unit, labelled one range request](figures/walks-example.svg)
+![The example's walk file, example.GRCh38.walks.gz, marked a walk file and not Tabix, as three tiles in a row, tile 0, tile 30 and tile 60, each with its region, chr1:1-30, chr1:31-60 and chr1:61-90, and its three reference nodes of GRCh38#0, 1 to 3, 4 to 6 and 7 to 9. Under the nodes the four haplotypes run as lanes on through all three tiles: HG002#1 a solid line, HG003#1 dashed over node 5, HG002#2 dashed from the end of node 2 to the start of node 8, right across tile 30, and CHM13#0 dipping to its own node 10 under node 5. Under each tile hangs its departures unit, outlined in HG002#2's colour and naming it, holding node 2, a dashed link and node 8. Tile 30 and its departures unit are lit yellow under chr1:31-60, labelled fetched to draw chr1:31-60](figures/walks-example.svg)
 
 ## The file is a series of units
 
@@ -50,8 +52,9 @@ in which `.` in a column means empty. The file has a table of byte ranges
 and no Tabix index, so `tabix` doesn't read it.
 
 gfa-to-tabix compresses the file unit by unit, so a viewer can fetch one
-unit and gunzip it without the others. The bar in the figure shows the
-units in file order:
+unit and gunzip it without the others. The strip in the figure under
+[Reading one region](#reading-one-region) shows the units in file order,
+each as wide as its bytes:
 
 - **The header** names the reference and lists the other haplotypes
 - **A tile** has the paths through one stretch of the reference. A node is
@@ -85,6 +88,14 @@ repeats the header's first line, and the rest of it is:
 #header        0    175
 GRCh38#0#chr1  898  151
 ```
+
+A viewer finds a region's bytes in two lookups. The small `.idx` says where a
+chromosome's table is in the data file; the table, at the end of that file,
+gives the stretch and the byte range of the units. The viewer reads the `.idx`
+and the table once, when it opens the file, then fetches the units over a
+region, here tile 30 and its departures unit, in one range request.
+
+![example.GRCh38.walks.gz, marked a walk file and not Tabix, drawn as a strip of its units in file order, the width of a unit its size in bytes: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: a box for example.GRCh38.walks.gz.idx, which says where chr1's table is in bytes, points at the table's segment of the strip. That segment opens out below into a table with the columns chr1, unit and bytes, and a row for tile 0, tile 30 and tile 60 and for the departures unit beside them. Step 2: the region chr1:31-60 points into the table and lights its two rows for 31-60, tile 30 and departures. Step 3: those rows point back at tile 30 and its departures unit in the strip, lit and labelled one request with their byte range](figures/walks-read.svg)
 
 The viewer reads the header, for the list of haplotypes, and the table of
 the chromosome it shows. The table lists the units of chr1:
@@ -130,10 +141,11 @@ GRCh38#0#chr1  10  80  departure  HG002#2#chr1   20  0  0  20  +  1  70  +  1  .
 
 The numbers in these lines are encoded: a step is written as twice its
 node id, and a later number in a list as a difference from the one before.
-The sections below decode each line. The tile's rows come to this, each
-beside the steps it gives:
+The sections below decode each line. Decoded, the tile's rows come to this:
+the `ref` and `route` rows are written once, and each `walk` row points at
+the one its haplotype follows.
 
-![Tile 30 of the example's walk file, a row to a line, in three columns: the kind of row with a walk row's haplotype, what the row says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6, drawn as nodes 4 and 6 with a dashed link, and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6 over CHM13#0's line, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6 over its line, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6 over its line, dashed between them](figures/walks-rows.svg)
+![Tile 30 of example.GRCh38.walks.gz, marked a walk file and not Tabix, chr1:31-60, in two columns. On the left, headed written once: the ref row, drawn as nodes 4, 5 and 6; the nodes row, node 10, 7 bp; route 0, node 4, a dashed link and node 6; and route 1, nodes 4, 10 and 6. On the right, headed a row per haplotype, the walk rows, level with the row they point at and joined to it by an arrow: HG002#1, follows ref; HG003#1, route 0; CHM13#0, route 1. A dashed empty row for HG002#2 says no node in tile 30: see departures, and under the tile sits its departures unit, outlined in HG002#2's colour and naming it](figures/walks-rows.svg)
 
 The last line, the `departure` row, says that `HG002#2` left the reference
 at 20 and rejoins it at 70, with no sequence between leaving and rejoining.
@@ -317,11 +329,12 @@ gives where the path went:
 GRCh38#0#chr1  10  80  departure  HG002#2#chr1  20  0  0  20  +  1  70  +  1  .
 ```
 
-The row is about chr1 10 to 80, which reaches into all three tiles, so a
-copy sits in the `departures` unit beside each. The request for chr1:31-60
-brings the one beside tile 30:
+Its `departure` row covers node 2 to node 8, the last reference node before it
+leaves and the first after it rejoins, and a copy sits in the `departures` unit
+beside the tiles that stretch touches. The copy beside tile 30 comes in the same
+request, so the viewer draws `HG002#2` crossing the region.
 
-![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, over all three tiles; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour and naming it, tile 30 and its departures unit shaded; and, joined to that unit, the departure row itself, its start and end glossed as >2 to >8, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
+![Top: the reference nodes 1 to 9 of GRCh38#0 along chr1, 0 to 90, with chr1:31-60 shaded and nodes 2 and 8 outlined in HG002#2's colour. HG002#2's lane runs to a dot at 20, dashed to a dot at 70, and on. Under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, holding the row's text with 10 80, departure, HG002#2#chr1, 20 and 70 in bold. Lines run from the bar into the three departures units, outlined in HG002#2's colour and naming it, in a row of the file's units under their tiles, a tile and a departures unit under tile 0, tile 30 and tile 60; tile 30 and its departures unit are lit. Bottom: chr1:31-60 drawn twice, nodes 4, 5 and 6 with lanes for HG002#1, HG003#1, HG002#2 and CHM13#0. Headed without the departure row, HG002#2's lane is empty and says no row in tile 30. Headed with the departure row, it is a dashed line across the view, from 20 to 70, and an arrow runs to it from the lit departures unit](figures/walks-departure.svg)
 
 | Column | Here | Meaning |
 |---|---|---|
