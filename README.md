@@ -9,10 +9,12 @@ reads the files gfa-to-tabix writes, as
 - **In:** a GFA file (`.gfa` or `.gfa.gz`): an rGFA from minigraph or
   Minigraph-Cactus (`*.sv.gfa.gz`), or a plain GFA with P or W lines from pggb,
   odgi or `vg convert -f`
-- **Out:** a node and link index, `<prefix>.graph.bed.gz`, that a graph track
-  reads at any locus, through @gmod/gfa-tabix's `GfaTabixFile`
-- **Out, with `--walks`:** walk files, `<prefix>.GRCh38.walks.gz`, holding every
-  haplotype's path through the graph, read by @gmod/gfa-tabix's `WalkFile`
+- **Out:** a node and link index, `<prefix>.graph.bed.gz` and its `.tbi`: a
+  Tabix-indexed BED file that a graph track reads at any locus, through
+  @gmod/gfa-tabix's `GfaTabixFile`
+- **Out, with `--walks`:** walk files, `<prefix>.GRCh38.walks.gz` and its
+  `.idx`, holding every haplotype's path through the graph. They are
+  gfa-to-tabix's own format, not Tabix, read by @gmod/gfa-tabix's `WalkFile`
 - The tool is one static binary and needs no bgzip or tabix
 
 ## Quick start

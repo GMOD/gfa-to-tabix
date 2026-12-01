@@ -513,6 +513,7 @@ def example_svg(parts):
     bottom = graph_over_tiles(c, x_of, left, 10, parts)
     name_y = bottom + 34
     c.say(left, name_y, parts["data"], 12, weight="bold")
+    c.say(left + 0.602 * 12 * (len(parts["data"]) + 2), name_y, "a walk file, not Tabix", 11.5, MUTED, font=SANS)
     label_y = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in parts["entries"]) + 20
     c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, label_y, "one request", 11.5, INK, "bold", SANS, "middle")
     window_shade(shade, x_of, 10, label_y + 10, window_label(parts))
