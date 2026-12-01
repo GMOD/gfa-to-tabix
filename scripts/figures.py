@@ -60,7 +60,7 @@ def overview_svg(node_lines, link_lines, prefix):
     alt = next(n for n in nodes if nodes[n][5] != "0")
     edges = [(r[4][:-1], r[5][:-1]) for r in link_lines]
     lo, hi = int(nodes[ref[0]][1]), int(nodes[ref[-1]][2])
-    node_pale, node_ink = "#dafbe1", "#1a7f37"
+    node_pale, node_ink = REF_FILL, REF_STROKE
     region = f"{seq}:{qstart + 1}-{qend}"
     c, shade = Canvas(), Canvas()
     width, left, ax0, ax1, text_x, size = 640, 24, 64, 304, 336, 13
@@ -81,7 +81,7 @@ def overview_svg(node_lines, link_lines, prefix):
             ((a0 + a1) / 2, ay), (b0, by + box_h / 2)) if ay > by else ((a1, ay + box_h / 2), ((b0 + b1) / 2, by))
         c.out.append(f'<line x1="{start[0]:.1f}" y1="{start[1]:.1f}" x2="{end[0]:.1f}" y2="{end[1]:.1f}" '
                      f'stroke="{MUTED}" stroke-width="2" marker-end="url(#head)"/>')
-    alt_pale, _, alt_ink = ORANGE
+    alt_pale, _, alt_ink = BLUE
     node_colours = lambda n: (alt_pale, alt_ink) if n == alt else (node_pale, node_ink)
     for n, (x0, x1, y) in box.items():
         pale, ink = node_colours(n)
@@ -111,7 +111,8 @@ def overview_svg(node_lines, link_lines, prefix):
         for x, cell in zip(xs, r):
             c.say(x, y, cell, size, INK if hit else GREY, "bold" if hit else "normal")
     y += 30
-    c.say(xs[0], y, f"and {len(kept)} of its {len(link_lines)} link lines", 11, MUTED, font=SANS)
+    hits = len(q["hits"])
+    c.say(xs[0], y, f"and {'all' if hits == len(link_lines) else hits} of the file's {len(link_lines)} link lines", 11, MUTED, font=SANS)
     shade.rect(x_of(qstart), 10, x_of(qend) - x_of(qstart), y - 34, HIGHLIGHT)
     c.out.insert(0, "\n".join(shade.out))
     return c.svg(width, y + 18)
@@ -354,10 +355,11 @@ def glossed(row, routes, spans):
         leave = next(n for n, (_, end) in spans.items() if end == int(row[8]))
         rejoin = next(n for n, (start, _) in spans.items() if start == int(row[11]))
         own = HAPLOTYPE_COLOURS[row[4].rsplit("#", 1)[0]][2]
-        tiles = [] if row[14] == "." else [(14, "own steps' tile", 1)]
-        spec = dict(bold=(1, 2, 3, 4, 6, 8, 11), grey=(0, 5, 7, 9, 10, 12, 13) + (() if tiles else (14,)),
-                    glosses=[(1, f">{leave} to >{rejoin}", 0), (6, f"{row[6]} bp of its own", 1),
-                             (8, f"leaves {row[8]}", 0), (11, f"rejoins {row[11]}", 0), *tiles],
+        has_own = row[6] != "0"
+        owned = [(6, f"{row[6]} bp of its own", 1), (14, "own steps' tile", 1)] if has_own else []
+        spec = dict(bold=(1, 2, 3, 4, 8, 11) + ((6, 14) if has_own else ()),
+                    grey=(0, 5, 7, 9, 10, 12, 13) + (() if has_own else (6, 14)),
+                    glosses=[(1, f">{leave} to >{rejoin}", 0), (8, f"leaves {row[8]}", 0), (11, f"rejoins {row[11]}", 0), *owned],
                     colours={4: own, 8: BREAKPOINT, 11: BREAKPOINT})
     return spec
 
@@ -485,21 +487,19 @@ def unit_bar(c, x_of, left, right, y, parts, lit, tie=True):
     `tie`, a departures unit that holds one haplotype's rows is outlined in
     that haplotype's colour. Returns the y below the bar."""
     h = 34
-    blocks = [(left, x_of(0), "header", "", False, None)]
+    blocks = [(left, x_of(0), "header", False, None)]
     for start, end in sorted({(int(e[2]), int(e[3])) for e in parts["table"]}):
         units = [e for e in parts["table"] if (int(e[2]), int(e[3])) == (start, end)]
         share = (x_of(end) - x_of(start)) / len(units)
         for k, e in enumerate(units):
             holders = parts["holders"].get((start, end), []) if tie and e[4] == "departures" else []
-            label = (f"tile {e[5]}", "") if e[4] == "tile" else (e[4], f"{start}-{end}")
-            blocks.append((x_of(start) + share * k, x_of(start) + share * (k + 1), *label, lit(e),
+            label = f"tile {e[5]}" if e[4] == "tile" else e[4]
+            blocks.append((x_of(start) + share * k, x_of(start) + share * (k + 1), label, lit(e),
                            HAPLOTYPE_COLOURS[holders[0]][2] if len(holders) == 1 else None))
-    blocks.append((x_of(parts["length"]), right, "table", "", False, None))
-    for a, b, kind, name, bold, colour in sorted(blocks, key=lambda block: block[5] is not None):
+    blocks.append((x_of(parts["length"]), right, "table", False, None))
+    for a, b, label, bold, colour in sorted(blocks, key=lambda block: block[4] is not None):
         c.rect(a + 1, y, b - a - 2, h, "none", 3, colour or LINE, 1.5 if colour else 1)
-        weight = "bold" if bold else "normal"
-        c.say((a + b) / 2, y + (15 if name else 21), kind, 10, INK, weight, anchor="middle")
-        c.say((a + b) / 2, y + 27, name, 10, INK, weight, anchor="middle")
+        c.say((a + b) / 2, y + 21, label, 10, INK, "bold" if bold else "normal", anchor="middle")
     return y + h
 
 
@@ -573,7 +573,9 @@ def bytes_svg(parts):
 
 def step_boxes(c, x_of, y, steps, parts, fill, stroke):
     """A row's steps as boxes on one line: a reference node at its place,
-    and nodes off the reference between the reference nodes either side."""
+    and nodes off the reference between the reference nodes either side.
+    Two steps in a row are joined by a line, dashed where the second skips
+    reference nodes."""
     spans, lengths, h = parts["spans"], parts["lengths"], 20
     boxes, own = [], []
     for node, _ in steps:
@@ -590,7 +592,14 @@ def step_boxes(c, x_of, y, steps, parts, fill, stroke):
             boxes.append((x_of(start), x_of(end), str(node)))
         else:
             own.append(str(node))
-    c.line(boxes[0][1], y + h / 2, boxes[-1][0], y + h / 2, stroke, 3)
+    mid = y + h / 2
+    for (_, a1, a), (b0, _, b) in zip(boxes, boxes[1:]):
+        skips = a in spans and b in spans and spans[a][1] != spans[b][0]
+        if skips:
+            c.out.append(f'<line x1="{a1:.1f}" y1="{mid:.1f}" x2="{b0:.1f}" y2="{mid:.1f}" stroke="{stroke}" '
+                         f'stroke-width="1.5" stroke-dasharray="5 4"/>')
+        else:
+            c.line(a1, mid, b0, mid, stroke, 3)
     for x0, x1, label in boxes:
         node_box(c, x0, x1, y, h, label, fill, stroke)
 
@@ -650,30 +659,30 @@ def rows_svg(parts):
 
 def departure_svg(parts):
     """A haplotype that crosses the window with no step in it: its lane
-    over the tiles with the two breakpoints dotted and the row's stretch
-    ruled under it, the file's units with the departures units outlined in
-    its colour, and the departure row the window's request brings."""
+    over the tiles with the two breakpoints dotted, its departure row as a
+    bar at the stretch the row is about, the file's units with the
+    departures units outlined in its colour, and the row itself."""
     c, shade = Canvas(), Canvas()
     width, left, x0 = 900, 24, 160
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
     row = parts["departures_unit"][1][0]
     name = row[4].rsplit("#", 1)[0]
-    stroke = HAPLOTYPE_COLOURS[name][2]
+    fill, _, stroke = HAPLOTYPE_COLOURS[name]
     bottom = graph_over_tiles(c, x_of, left, 10, parts, only=[name])
     for bp in (row[8], row[11]):
         x = x_of(int(bp))
         c.out.append(f'<circle cx="{x:.1f}" cy="{lane_y(10, 0)}" r="5" fill="{BREAKPOINT}" stroke="white" stroke-width="1.5"/>')
         c.say(x, lane_y(10, 0) + 19, bp, 10.5, BREAKPOINT, "bold", anchor="middle")
-    a, b, rule = x_of(int(row[1])), x_of(int(row[2])), bottom + 32
-    c.line(a, rule, b, rule, INK, 1.5)
-    for x, bp in ((a, row[1]), (b, row[2])):
-        c.line(x, rule - 4, x, rule + 4, INK, 1.5)
-        c.say(x, rule + 17, bp, 10.5, INK, "bold", anchor="middle")
-    name_y = rule + 42
+    a, b, bar = x_of(int(row[1])), x_of(int(row[2])), bottom + 30
+    c.say(left, bar + 10, "its departure row", 11.5, INK, "bold", SANS)
+    c.rect(a + 1, bar, b - a - 2, 12, fill, 2, stroke, 1.2)
+    for x, bp, anchor in ((a - 6, row[1], "end"), (b + 6, row[2], "start")):
+        c.say(x, bar + 10, bp, 10.5, INK, "bold", anchor=anchor)
+    name_y = bar + 46
     c.say(left, name_y, parts["data"], 12, weight="bold")
     under = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in parts["entries"])
     y = under + 40
-    c.rect(left - 6, y - 14, 0.602 * 11.5 * (sum(len(f) + 2 for f in row) - 2) + 12, 21, "white", 3, stroke, 1.5)
+    c.rect(left - 6, y - 14, 0.602 * 11.5 * (sum(len(f) + 2 for f in row) - 2) + 12, 21, fill, 3, stroke, 1.2)
     y = mono_row(c, left, y, row, **glossed(row, {}, parts["spans"]))[1]
     window_shade(shade, x_of, 10, under + 8, window_label(parts))
     c.out.insert(0, "\n".join(shade.out))
@@ -709,14 +718,14 @@ def tile_parts(lines, gfa, prefix):
 
 
 def tile_svg(parts):
-    """The graph along the reference with each haplotype as a lane, over
-    the file as a bar of its units, each tile under its stretch of the
-    reference; the window's tile is shaded down to its byte range."""
+    """The graph along the reference with each haplotype as a lane under
+    its nodes, over the file as a bar of its units, each tile under its
+    stretch of the reference; the window's tile is shaded down to its byte
+    range."""
     c, shade = Canvas(), Canvas()
     width, left, x0 = 800, 24, 130
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
-    spans, tile = parts["spans"], parts["tile"]
-    axis = 40
+    tile, axis = parts["tile"], 40
     c.say(left, axis + 4, parts["contig"], 12, MUTED, "bold")
     c.line(x_of(0), axis, x_of(parts["length"]), axis, LINE)
     for bp in range(0, parts["length"] + 1, tile):
@@ -724,34 +733,24 @@ def tile_svg(parts):
         c.say(x_of(bp), axis - 10, str(bp), 11, MUTED, anchor="middle")
     c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, axis - 10, f"{parts['contig']}:{WINDOW[0] + 1}-{WINDOW[1]}",
           11.5, INK, "bold", SANS, "middle")
-    y, box_h, own_h = axis + 14, 64, 22
-    for start, end in spans.values():
-        c.rect(x_of(start) + 2, y, x_of(end) - x_of(start) - 4, box_h, REF_FILL, 5, REF_STROKE, 1.2)
-    lane = lambda k: y + 18 + 14 * k
-    c.path(f"M{x_of(0) + 8:.1f},{lane(0)} L{x_of(parts['length']) - 8:.1f},{lane(0)}", REF_STROKE)
-    c.say(left, lane(0) + 4, f"{REF}#0", 12, REF_STROKE, "bold")
-    lanes = sorted(parts["haplotypes"], key=lambda h: bool(h[1]))
-    own_y = y + box_h + 8
-    for k, (name, dips) in enumerate(lanes, 1):
-        fill, _, stroke = HAPLOTYPE_COLOURS[name]
-        ly = lane(k)
-        d = f"M{x_of(0) + 8:.1f},{ly}"
-        for leave, rejoin, nodes in dips:
-            xl, xr, low = x_of(leave), x_of(rejoin), own_y + own_h / 2
-            w = min(x_of(sum(parts["lengths"][n] for n in nodes)) - x_of(0), xr - xl - 22)
-            c.rect((xl + xr - w) / 2, own_y, w, own_h, fill, 5, stroke, 1.2)
-            d += (f" L{xl - 8:.1f},{ly} C{xl:.1f},{ly} {xl:.1f},{low:.1f} {xl + 8:.1f},{low:.1f}"
-                  f" L{xr - 8:.1f},{low:.1f} C{xr:.1f},{low:.1f} {xr:.1f},{ly} {xr + 8:.1f},{ly}")
-        c.path(f"{d} L{x_of(parts['length']) - 8:.1f},{ly}", stroke)
-        c.say(left, ly + 4, name, 12, stroke, "bold")
-    top = own_y + own_h + 34
+    y_ref = axis + 14
+    reference_boxes(c, x_of, y_ref, parts)
+    c.say(left, y_ref + 15, f"{REF}#0", 12, REF_STROKE, "bold")
+    dips_down = lambda dips: any(own for _, _, own in dips)
+    low = y_ref + 34
+    for lane, (name, dips) in enumerate(sorted(parts["haplotypes"], key=lambda h: dips_down(h[1]))):
+        y = y_ref + 36 + 14 * lane
+        hug(c, x_of, y, HAPLOTYPE_COLOURS[name], dips, 30, parts)
+        c.say(left, y + 4, name, 12, HAPLOTYPE_COLOURS[name][2], "bold")
+        low = y + (39 if dips_down(dips) else 4)
+    top = low + 34
     c.say(left, top, parts["data"], 12.5, INK, "bold")
     bar, bar_h = top + 12, 30
     blocks = [(left, x_of(0), "header", False)]
     blocks += [(x_of(a), x_of(b), f"tile {a}", a == WINDOW[0]) for a, b in parts["tiles"]]
     blocks += [(x_of(parts["length"]), width - left, "table", False)]
     for a, b, label, lit in blocks:
-        c.rect(a + 2, bar, b - a - 4, bar_h, "#ffe066" if lit else "white", 5, "#d4a72c" if lit else LINE, 1.2)
+        c.rect(a + 2, bar, b - a - 4, bar_h, "#ffe066" if lit else "white", 5, GOLD if lit else LINE, 1.2)
         c.say((a + b) / 2, bar + 20, label, 12, INK if lit else MUTED, "bold" if lit else "normal", anchor="middle")
     label_y = bar + bar_h + 22
     mid = (x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2

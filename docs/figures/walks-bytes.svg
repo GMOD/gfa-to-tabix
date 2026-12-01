@@ -46,28 +46,20 @@
 <rect x="371.0" y="162.0" width="208.0" height="34.0" rx="3" fill="#ffe066"/>
 <rect x="25.0" y="162.0" width="134.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <text x="92.0" y="183.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">header</text>
-<text x="92.0" y="189.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
 <rect x="161.0" y="162.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <text x="212.5" y="183.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0</text>
-<text x="212.5" y="189.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
 <rect x="266.0" y="162.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="317.5" y="177.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
-<text x="317.5" y="189.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">0-30</text>
+<text x="317.5" y="183.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
 <rect x="371.0" y="162.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <text x="422.5" y="183.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 30</text>
-<text x="422.5" y="189.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
 <rect x="476.0" y="162.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="527.5" y="177.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
-<text x="527.5" y="189.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">30-60</text>
+<text x="527.5" y="183.0" font-size="10" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
 <rect x="581.0" y="162.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <text x="632.5" y="183.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 60</text>
-<text x="632.5" y="189.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
 <rect x="686.0" y="162.0" width="103.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
-<text x="737.5" y="177.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
-<text x="737.5" y="189.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">60-90</text>
+<text x="737.5" y="183.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">departures</text>
 <rect x="791.0" y="162.0" width="84.0" height="34.0" rx="3" fill="none" stroke="#d0d7de" stroke-width="1"/>
 <text x="833.0" y="183.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">table</text>
-<text x="833.0" y="189.0" font-size="10" fill="#1f2328" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve"></text>
 <rect x="371.0" y="162.0" width="208.0" height="34.0" rx="3" fill="none" stroke="#d4a72c" stroke-width="1.5"/>
 <rect x="791.0" y="162.0" width="84.0" height="34.0" rx="3" fill="none" stroke="#0b7285" stroke-width="1.5"/>
 <path d="M817.0,198 V210.0 Q817.0,218.0 809.0,218.0 H570.0 Q562.0,218.0 562.0,210.0 V208" fill="none" stroke="#0b7285" stroke-width="2"/><path d="M562.0,198.0 l-6,10 l12,0 z" fill="#0b7285"/><circle cx="689.5" cy="218.0" r="9" fill="#0b7285"/>
