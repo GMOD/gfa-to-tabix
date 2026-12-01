@@ -67,7 +67,10 @@ its rows are complete records at their own ranges.
 
 The file is BGZF text, so `zcat` prints it. @gmod/gfa-tabix's `WalkFile` reads
 the `.idx` and the table, fetches the tiles over a region by range request, and
-rebuilds every haplotype's path through the region ([how a read
+rebuilds every haplotype's path through the region. Where a path crosses a tile
+without a node in it, a small unit beside the tile records where it went, and
+the same request fetches it ([Walk files in
+brief](docs/walks-format-in-brief.md), [how a read
 works](docs/walks-reading.md#reading-a-window)).
 
 ## Gallery
