@@ -58,7 +58,7 @@ what it refuses or ignores.
 The rows of one tile of [the brief page's example](walks-format-in-brief.md#the-example),
 with the steps a row gives drawn beside it:
 
-![Tile 30 of the example's walk file, row by row, the columns to read first in bold over what they say: the ref row, steps >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6 along chr1 30 to 60; the nodes row, node 10 of 7 bp; route 0, from >4 straight to >6, and route 1, from >4 through >10 to >6; then the walk rows of CHM13#0, 3 steps from >4 taking route 1, drawn as nodes 4, 10 and 6, of HG002#1, 3 steps taking no route, drawn as 4, 5 and 6, and of HG003#1, 2 steps taking route 0, drawn as 4 and 6](figures/walks-rows.svg)
+![Tile 30 of the example's walk file, row by row on the left, the columns to read first in bold over what they say, and on the right the steps a row gives as nodes along chr1 30 to 60: the ref row, steps >4 >5 >6 of 10 bp, as nodes 4, 5 and 6; the nodes row, node 10 of 7 bp; route 0, from >4 straight to >6, and route 1, from >4 through >10 to >6; then the walk rows of CHM13#0, 3 steps from >4 taking route 1, as nodes 4, 10 and 6, of HG002#1, 3 steps taking no route, as 4, 5 and 6, and of HG003#1, 2 steps taking route 0, as 4 and 6, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
 
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
@@ -110,7 +110,7 @@ Each unit is a whole run of BGZF members, the gzip members of at most
 alone, and `zcat` reads the whole file as text. Fields are separated by
 tabs; the examples on this page align their columns with spaces.
 
-![The example graph over its tiles, tile 0, tile 30 and tile 60, with chr1:31-60 shaded; the two lines of hprc.GRCh38.walks.gz.idx, the header's byte range and chr1's table's, the second joined to the table at the end of the data file; and hprc.GRCh38.walks.gz as a bar of its units, the header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and the table, with the byte offsets under it, tile 30 and departures 30-60 shaded as the one request for the window](figures/walks-bytes.svg)
+![On the left, the example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60, with chr1:31-60 shaded, and under them the six units of chr1 as bars at the stretches they cover, a tile and a departures unit for tile 0, tile 30 and tile 60; on the right, the two lines of hprc.GRCh38.walks.gz.idx, the header's byte range and chr1's table's, then the table's six #entry lines, one beside its unit's bar, with the unit's byte offset and length; the window crosses the bars of tile 30 and its departures unit, whose lines are lit as the one request for the window](figures/walks-bytes.svg)
 
 The header unit is first, from byte 0, and `#walks` is its first line.
 <!-- C30 --> Every other unit starts with a line
@@ -396,7 +396,7 @@ pieces. <!-- C77 --> A departure inside
 one piece has no record: a reader computes it from the piece's steps
 ([ADR 0009](adr/0009-departure-records.md)). <!-- C77 -->
 
-![Six reference nodes along chr1 under tile 0 and tile 30, with HG002#1 leaving GRCh38 after node 2, walking its own node 7 and rejoining at node 6, across the tile edge at 30; hprc.GRCh38.walks.gz as a bar of its units with departures 0-30 and departures 30-60 lit; and the departure row both units hold, its start and end glossed as >2 to >6, ownBp as 5 bp of its own, leavePos as leaves 20, rejoinPos as rejoins 50 and ownTiles as the own steps' tile](figures/walks-leave-figure.svg)
+![Six reference nodes along chr1 under tile 0 and tile 30, with HG002#1 leaving GRCh38 after node 2, walking its own node 7 and rejoining at node 6, across the tile edge at 30, a dot where it leaves and where it rejoins and a rule under the graph from node 2's start to node 6's end; hprc.GRCh38.walks.gz as a bar of its units with departures 0-30 and departures 30-60 lit; and the departure row both units hold, its start and end glossed as >2 to >6, ownBp as 5 bp of its own in the path's colour, leavePos as leaves 20 and rejoinPos as rejoins 50 in the dots' colour, and ownTiles as the own steps' tile](figures/walks-leave-figure.svg)
 
 | Column | Meaning |
 |---|---|
