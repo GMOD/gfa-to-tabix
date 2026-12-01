@@ -856,7 +856,7 @@ def why_svg(parts):
     the reference once and a route once, each over the haplotypes whose
     rows point at it."""
     c = Canvas()
-    width, panel_w, gap, top, row_h, pad = 800, 380, 12, 38, 36, 12
+    width, panel_w, gap, top, row_h, pad = 800, 380, 12, 68, 36, 12
     unit, rows = parts["window_unit"], parts["window_rows"]
     routes = decoded_routes(unit, rows)
     walks = [r for r in rows if r[3] == "walk"]
@@ -873,7 +873,8 @@ def why_svg(parts):
     inner_h = 26 + row_h + 22 + chip_h * max(len(users) for *_, users in columns) + 6
     panel_h = max(2 * pad + row_h * len(walks), 2 * pad + inner_h)
 
-    c.say(left_x + 4, 27, "if it were a Tabix file", 13, INK, "bold", SANS)
+    c.say(left_x + 4, 24, "Why not Tabix: a walk file's rows don't stand alone", 14, INK, "bold", SANS)
+    c.say(left_x + 4, top - 11, "if it were a Tabix file", 13, INK, "bold", SANS)
     c.rect(left_x, top, panel_w, panel_h, "#f6f8fa", 8, LINE)
     draw_w = 180
     x_of = lambda bp: left_x + panel_w - pad - 12 - draw_w + draw_w * (bp - s) / (e - s)
@@ -886,7 +887,7 @@ def why_svg(parts):
         c.say(left_x + pad + 10 + 0.602 * 10.5 * len(prefix), y + row_h / 2 + 4, haplotype(r), 10.5, HAPLOTYPE_COLOURS[haplotype(r)][2], "bold")
         step_boxes(c, x_of, y + 5, piece_steps(rows, r), parts, HAPLOTYPE_COLOURS[haplotype(r)], OWN_NODE)
 
-    file_label(c, right_x + 4, 27, parts, 13)
+    file_label(c, right_x + 4, top - 11, parts, 13)
     c.rect(right_x, top, panel_w, panel_h, "#f6f8fa", 8, LINE)
     tile_x, tile_y, tile_w = right_x + pad, top + (panel_h - inner_h) / 2, panel_w - 2 * pad
     c.rect(tile_x, tile_y, tile_w, inner_h, HIGHLIGHT, 6, GOLD, 1.5)
