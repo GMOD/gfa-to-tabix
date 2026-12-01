@@ -30,7 +30,13 @@ Start here; the sections below are older and superseded where they differ.
 - Core drops exported names (`THREAD_LANE_KEY`, `threadFoldKey`), so this is core 18.0.0, with exact pins in consumers.
 - Full run: `ada:~/work/walks8-gates/agents/key-lengths/final5.sh`, output `logs/final5.out`, frames `frames5/`, figure compare `compare-final5/`.
 - `final5` green for core and the plugin (e2e, both gates; the gate fails on the published 10.21.0 as it should); BandageJS green in `final6.sh` at ebe4cd2d; ggbandage's R tests pass and its gallery is drawn (uncommitted). Figure compare: 12 of 27 plugin figures change, none from the arrowhead commits. Frames copied to `walks8-evidence/sessions-20261130/key-lines-3/`.
-- BEFORE/AFTER page: https://claude.ai/artifact/7S1HUaTxLbNsdHHHo1vS9V (from `~/.claude2`). Left: the owner's look, then release by `reference/release-tooling.md`.
+- BEFORE/AFTER page: https://claude.ai/artifact/7S1HUaTxLbNsdHHHo1vS9V (from `~/.claude2`).
+- **Release state, 1 December afternoon.** Owner: "it is ok for me to release if they greenlight it" (ggbandage-29, gfa-to-tabix-bb, jb2hubs-33; all said yes). Log: `ada:~/work/walks8-gates/agents/release-4/`.
+  - Out on 18.0.0: bandage-core 18.0.0 (fffc3b0, npm equals the tested tarball), BandageJS main 2bbbf461 (demo deployed), ggbandage main 2c683e2 with its gallery. Plugin main 4c6f9708 pushed, Push green, **not tagged or published**.
+  - Then the ggbandage-29 session published core **18.1.0** (its message asking to hold crossed) and put it on BandageJS (demo live), ggbandage (no PNG changed) and plugin main (533a7a91, 108567f4, both or neither). 18.1.0 carries 49181dd (force layouts turned where the backbone lies on more than one sequence) and a pass-colour change at nodes the reference passes twice; that session reported both to the owner, with no answer yet.
+  - Left: plugin 10.22.0, its store entry (`pnpm dep` in jbrowse-plugin-list, from the laptop), the jb2hubs pin (its checks were green on the 18.0.0 tarball) and deploy, pushing this repo's main. All wait on the owner choosing 18.0.0 or 18.1.0.
+  - The plugin's committed `img/` are from 10.12.0 and show the old key; refreshing them needs its own look (this repo's README embeds some).
+  - The temporary `core-next` branches on BandageJS and the plugin are deleted.
 - For that page: at chr7:102.4–102.6 Mb the fold leaves out sequence under 1,441 bp and nothing on screen says so; the one-colour RHD figure draws no arrowheads, which core draws only for pass colouring.
 
 ### Waiting on the owner's look: key lines
