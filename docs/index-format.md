@@ -41,7 +41,7 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 | Header line | Meaning |
 |---|---|
 | `#gfa-to-tabix` | The format, the layout, and `graph:Z:`, a hash of the graph's segments' ids and lengths that ignores their order |
-| `#samples` | A plain GFA's assemblies, written `sample.haplotype`, comma-separated, in byte order. An rGFA has no such line |
+| `#samples` | A plain GFA's assemblies, written `sample.haplotype`, comma-separated, in byte order. A file read by its rGFA tags has no such line |
 
 | Node row | Meaning |
 |---|---|
@@ -50,7 +50,7 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 | `nodeId` | the segment's id |
 | `rank` | 0 on the reference, higher off it |
 | `sequence start end` | the node's own coordinate. With `--layout contig` a node is filed under its own coordinate, and the row leaves these three out |
-| `SB:H:bits` | the assemblies whose paths visit the node. An rGFA's rows have none |
+| `SB:H:bits` | the assemblies whose paths visit the node. Rows read from rGFA tags have none |
 
 | Link row | Meaning |
 |---|---|
@@ -188,10 +188,10 @@ the file has; see
 | ------------------------- | ------------------------------------------------------------- | ---------------------------------------------- |
 | Written by                | minigraph, Minigraph-Cactus `*.sv.gfa.gz`                     | pggb, odgi, `vg convert -f`                    |
 | Node coordinates from     | the `SN`, `SO` and `SR` tags                                  | the reference's P or W lines                   |
-| Assemblies with each node | not in the index                                              | an `SB:H:` bitmask on every row                |
+| Assemblies with each node | not in the index, whatever paths the file has                 | an `SB:H:` bitmask on every row                |
 | `build`'s bubbles         | `gfatools bubble`, when on PATH                               | a `vg deconstruct -a` VCF, given as `--snarls` |
 | `build --tier` default    | 10000 bp                                                      | 50 bp                                          |
-| Walk files (`--walks`)    | minigraph writes no paths and names nodes `s1`, `s2`, so none | from a base-level graph with integer node ids  |
+| Walk files (`--walks`)    | from its P or W lines, where it has them; minigraph's has none | from a base-level graph with integer node ids  |
 
 ### rGFA
 
@@ -201,6 +201,15 @@ the file has; see
 - Written by: minigraph (`-cxggs`), and the minigraph stage of
   Minigraph-Cactus (`*.sv.gfa.gz`)
 - Command: `gfa-to-tabix graph.gfa.gz -o prefix`
+- **Paths:** rGFA is GFA with those tags on every segment and no overlaps
+  between segments. Its specification says nothing for or against P and W
+  lines. minigraph writes none and names its nodes `s1`, `s2`, so its graphs
+  give an index and no walk files
+- **An rGFA with paths:** `vg convert -f --rgfa-path <path>` writes the named
+  path as tags on its segments in place of its line, and keeps the other
+  paths as W lines. gfa-to-tabix reads a reference from a line, so add
+  `--rgfa-pline`, which writes that path as a line too, and name it with
+  `--reference`, or with `--refs` for walk files
 - Bubbles need `gfatools` on PATH; see [build](subcommands.md#build)
 
 ### Plain GFA with paths
