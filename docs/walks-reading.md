@@ -1,11 +1,65 @@
 # Reading walk files
 
-How a program reads a window of a [walk file](walks-format.md), as
-@gmod/gfa-tabix does, then the programs that read walk files and how
-to host one. The terms are the format page's
-([Terms](walks-format.md#terms)).
+The programs that read [walk files](walks-format.md) and how to host a
+file, then [how a program reads a window](#reading-a-window) of one.
+
+## Readers
+<!-- background -->
+
+- [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) 10, and
+  @jbrowse/graph-walks 7 to 9 before its rename, read format 8, with
+  `new WalkFile({ walksUrl })` or
+  `new WalkFile({ walksFilehandle, idxFilehandle })`, and refuse any other
+  format. Its docs give the options of a cut
+- The file has no link rows: a reader takes a link from two consecutive
+  steps of a path
+- The JBrowse graph genome viewer plugin,
+  [BandageJS](https://jbrowse.org/demos/bandagejs/), ggbandage and
+  ggtubemap read through @gmod/gfa-tabix
+- [scripts/walks-brief.py](../scripts/walks-brief.py) is one short
+  Python file that prints every W and P line back from a walk file
+- jbrowse.org hosts HPRC v2.1's files in format 8, each with its `.idx`
+  beside it:
+  `https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz`
+  from the GRCh38-referenced graph and
+  `https://jbrowse.org/demos/hprc/hprc-v2.1-mc-chm13-f8.CHM13.walks.gz`
+  from the CHM13-referenced one. The same names without `-f8` serve the
+  same files, and the `-f8` names are the ones to cite
+
+In a JBrowse graph track, `walksUri` takes the prefix up to the reference
+sample, so a track on hg38 reads the GRCh38 file of the GRCh38-referenced
+graph, and a track on hs1 the CHM13 file of the CHM13-referenced one.
+`defaultHaplotypes` lists the haplotypes the track draws until the user
+picks others:
+
+```json
+"adapter": {
+  "type": "GfaTabixAdapter",
+  "walksUri": "https://example.org/hprc-v2.1-mc-grch38.GRCh38",
+  "assemblyNameToPanSN": { "hg38": "GRCh38" },
+  "defaultHaplotypes": ["HG002", "HG00733"]
+}
+```
+
+## Hosting
+<!-- background -->
+
+- Any static web host that answers range requests serves a walk file.
+  Serve single-range requests: CloudFront answers a multi-range request
+  with the whole object
+- Expose `Content-Range` to cross-origin readers, so a reader can check
+  the directory's `bytes` against the data file's length
+- Version the file names, so a data file and a directory from different
+  builds can't meet. Upload the data file before its directory: a reader
+  that meets a directory of another build refuses the pair
+- A name that is cited keeps its bytes: a rebuild goes up under a new
+  name, so the walk file a citation names, and a file built beside it,
+  stay the same bytes
 
 ## Reading a window
+
+How a program reads a window of a walk file, as @gmod/gfa-tabix does.
+The terms are the format page's ([Terms](walks-format.md#terms)).
 
 For a window `[s, e)` with context `c`, the stretch
 `D = [max(0, s − c), e + c)`
@@ -100,56 +154,3 @@ steps from them and nothing else <!-- C117 -->
   on the sequence, and how many bp its last piece there holds after that
   step. It cannot say the line ends there, nor where on the reference it
   goes
-
-## Readers
-<!-- background -->
-
-- [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) 10, and
-  @jbrowse/graph-walks 7 to 9 before its rename, read format 8, with
-  `new WalkFile({ walksUrl })` or
-  `new WalkFile({ walksFilehandle, idxFilehandle })`, and refuse any other
-  format. Its docs give the options of a cut
-- The file has no link rows: a reader takes a link from two consecutive
-  steps of a path
-- The JBrowse graph genome viewer plugin,
-  [BandageJS](https://jbrowse.org/demos/bandagejs/), ggbandage and
-  ggtubemap read through @gmod/gfa-tabix
-- [scripts/walks-brief.py](../scripts/walks-brief.py) is one short
-  Python file that prints every W and P line back from a walk file
-- jbrowse.org hosts HPRC v2.1's files in format 8, each with its `.idx`
-  beside it:
-  `https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz`
-  from the GRCh38-referenced graph and
-  `https://jbrowse.org/demos/hprc/hprc-v2.1-mc-chm13-f8.CHM13.walks.gz`
-  from the CHM13-referenced one. The same names without `-f8` serve the
-  same files, and the `-f8` names are the ones to cite
-
-In a JBrowse graph track, `walksUri` takes the prefix up to the reference
-sample, so a track on hg38 reads the GRCh38 file of the GRCh38-referenced
-graph, and a track on hs1 the CHM13 file of the CHM13-referenced one.
-`defaultHaplotypes` lists the haplotypes the track draws until the user
-picks others:
-
-```json
-"adapter": {
-  "type": "GfaTabixAdapter",
-  "walksUri": "https://example.org/hprc-v2.1-mc-grch38.GRCh38",
-  "assemblyNameToPanSN": { "hg38": "GRCh38" },
-  "defaultHaplotypes": ["HG002", "HG00733"]
-}
-```
-
-## Hosting
-<!-- background -->
-
-- Any static web host that answers range requests serves a walk file.
-  Serve single-range requests: CloudFront answers a multi-range request
-  with the whole object
-- Expose `Content-Range` to cross-origin readers, so a reader can check
-  the directory's `bytes` against the data file's length
-- Version the file names, so a data file and a directory from different
-  builds can't meet. Upload the data file before its directory: a reader
-  that meets a directory of another build refuses the pair
-- A name that is cited keeps its bytes: a rebuild goes up under a new
-  name, so the walk file a citation names, and a file built beside it,
-  stay the same bytes

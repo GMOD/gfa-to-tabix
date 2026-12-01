@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="460" viewBox="0 0 800 460" font-family="Helvetica, Arial, sans-serif"><rect width="800" height="460" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="460" viewBox="0 0 640 460" font-family="Helvetica, Arial, sans-serif"><rect width="640" height="460" fill="white"/>
 <rect x="136.0" y="10.0" width="36.0" height="434.0" rx="0" fill="#fff3b0"/>
 <defs><marker id="head" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#8250df"/></marker></defs>
 <text x="336.0" y="112.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">tabix hprc.graph.bed.gz chr1:13-18</text>
@@ -30,142 +30,80 @@
 <text x="244.0" y="154.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">30</text>
 <line x1="304.0" y1="136.0" x2="304.0" y2="141.0" stroke="#57606a" stroke-width="1" stroke-linecap="round"/>
 <text x="304.0" y="154.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">40</text>
-<text x="336.0" y="180.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">indexed under</text>
+<text x="336.0" y="180.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">filed under</text>
 <text x="456.5" y="180.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">node</text>
-<text x="505.0" y="180.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">its own position</text>
 <rect x="65.0" y="192.0" width="58.0" height="10.0" rx="2" fill="white" stroke="#9aa3ad" stroke-width="1"/>
 <text x="336.0" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <text x="408.0" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
 <text x="436.2" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">N</text>
 <text x="456.5" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s1</text>
-<text x="484.7" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="505.0" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="556.7" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="584.9" y="202.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
 <rect x="125.0" y="214.0" width="58.0" height="10.0" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
-<rect x="330.0" y="209.0" width="276.5" height="21.0" rx="3" fill="#dafbe1"/>
+<rect x="330.0" y="209.0" width="148.2" height="21.0" rx="3" fill="#dafbe1"/>
 <text x="336.0" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
 <text x="408.0" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
 <text x="436.2" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">N</text>
 <text x="456.5" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s2</text>
-<text x="484.7" y="224.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="505.0" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="556.7" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="584.9" y="224.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
 <rect x="125.0" y="236.0" width="178.0" height="10.0" rx="2" fill="#dafbe1" stroke="#1a7f37" stroke-width="1"/>
-<rect x="330.0" y="231.0" width="276.5" height="21.0" rx="3" fill="#dafbe1"/>
+<rect x="330.0" y="231.0" width="148.2" height="21.0" rx="3" fill="#dafbe1"/>
 <text x="336.0" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
 <text x="408.0" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">N</text>
 <text x="456.5" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s5</text>
-<text x="484.7" y="246.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">1</text>
-<text x="505.0" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002</text>
-<text x="556.7" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="584.9" y="246.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">25</text>
 <rect x="185.0" y="258.0" width="58.0" height="10.0" rx="2" fill="white" stroke="#9aa3ad" stroke-width="1"/>
 <text x="336.0" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
 <text x="408.0" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
 <text x="436.2" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">N</text>
 <text x="456.5" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s3</text>
-<text x="484.7" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="505.0" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="556.7" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
-<text x="584.9" y="268.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
 <rect x="245.0" y="280.0" width="58.0" height="10.0" rx="2" fill="white" stroke="#9aa3ad" stroke-width="1"/>
 <text x="336.0" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
 <text x="408.0" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">N</text>
 <text x="456.5" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s4</text>
-<text x="484.7" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="505.0" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="556.7" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
-<text x="584.9" y="290.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
+<text x="336.0" y="328.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">filed under</text>
 <text x="456.5" y="328.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">link</text>
-<text x="528.5" y="328.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">from</text>
-<text x="656.9" y="328.0" font-size="11" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">to</text>
 <rect x="65.0" y="340.0" width="238.0" height="10.0" rx="2" fill="#f3e8ff" stroke="#8250df" stroke-width="1"/>
-<rect x="330.0" y="335.0" width="448.7" height="21.0" rx="3" fill="#f3e8ff"/>
+<rect x="330.0" y="335.0" width="192.0" height="21.0" rx="3" fill="#f3e8ff"/>
 <text x="336.0" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <text x="408.0" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">L</text>
 <text x="456.5" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s1+</text>
 <text x="492.5" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s2+</text>
-<text x="528.5" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="580.2" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="608.3" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="636.5" y="350.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="656.9" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="708.5" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="736.7" y="350.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
-<text x="764.9" y="350.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <rect x="65.0" y="362.0" width="238.0" height="10.0" rx="2" fill="#f3e8ff" stroke="#8250df" stroke-width="1"/>
-<rect x="330.0" y="357.0" width="448.7" height="21.0" rx="3" fill="#f3e8ff"/>
+<rect x="330.0" y="357.0" width="192.0" height="21.0" rx="3" fill="#f3e8ff"/>
 <text x="336.0" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <text x="408.0" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">L</text>
 <text x="456.5" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s2+</text>
 <text x="492.5" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s3+</text>
-<text x="528.5" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="580.2" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="608.3" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
-<text x="636.5" y="372.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="656.9" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="708.5" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
-<text x="736.7" y="372.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
-<text x="764.9" y="372.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <rect x="65.0" y="384.0" width="238.0" height="10.0" rx="2" fill="#f3e8ff" stroke="#8250df" stroke-width="1"/>
-<rect x="330.0" y="379.0" width="448.7" height="21.0" rx="3" fill="#f3e8ff"/>
+<rect x="330.0" y="379.0" width="192.0" height="21.0" rx="3" fill="#f3e8ff"/>
 <text x="336.0" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <text x="408.0" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">L</text>
 <text x="456.5" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s2+</text>
 <text x="492.5" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s5+</text>
-<text x="528.5" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="580.2" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="608.3" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
-<text x="636.5" y="394.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="656.9" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002</text>
-<text x="708.5" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="736.7" y="394.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">25</text>
-<text x="764.9" y="394.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">1</text>
 <rect x="125.0" y="406.0" width="178.0" height="10.0" rx="2" fill="#f3e8ff" stroke="#8250df" stroke-width="1"/>
-<rect x="330.0" y="401.0" width="448.7" height="21.0" rx="3" fill="#f3e8ff"/>
+<rect x="330.0" y="401.0" width="192.0" height="21.0" rx="3" fill="#f3e8ff"/>
 <text x="336.0" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
 <text x="408.0" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">L</text>
 <text x="456.5" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s3+</text>
 <text x="492.5" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s4+</text>
-<text x="528.5" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="580.2" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">20</text>
-<text x="608.3" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
-<text x="636.5" y="416.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
-<text x="656.9" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="708.5" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
-<text x="736.7" y="416.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
-<text x="764.9" y="416.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 <rect x="125.0" y="428.0" width="178.0" height="10.0" rx="2" fill="#f3e8ff" stroke="#8250df" stroke-width="1"/>
-<rect x="330.0" y="423.0" width="448.7" height="21.0" rx="3" fill="#f3e8ff"/>
+<rect x="330.0" y="423.0" width="192.0" height="21.0" rx="3" fill="#f3e8ff"/>
 <text x="336.0" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
 <text x="379.8" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
 <text x="408.0" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
 <text x="436.2" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">L</text>
 <text x="456.5" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s5+</text>
 <text x="492.5" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">s4+</text>
-<text x="528.5" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">HG002</text>
-<text x="580.2" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">10</text>
-<text x="608.3" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">25</text>
-<text x="636.5" y="438.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">1</text>
-<text x="656.9" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr1</text>
-<text x="708.5" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">30</text>
-<text x="736.7" y="438.0" font-size="13" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">40</text>
-<text x="764.9" y="438.0" font-size="13" fill="#9aa3ad" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">0</text>
 </svg>

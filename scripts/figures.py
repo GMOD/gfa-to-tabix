@@ -2,27 +2,18 @@
 """figures.py <gfa-to-tabix binary> [--check]
 
 Runs the tool on docs/figures/*.gfa and redraws docs/figures/*.svg from the
-lines it writes. The script draws the overview figure itself, the walks
-detail figure by filling the marked regions of its .dot file for Graphviz,
-the walks leave figure
-from the tool's lines and the drawing scripts/bandage-figure.mjs left beside
-them, and the walks tile, bytes and example figures from the tool's lines
-alone.
+lines it writes.
 With --check, exits 1 if a figure differs from what the tool writes now.
 Either way, exits 1 if docs/walks-format-in-brief.md or
 docs/walks-format-by-example.md quotes a W line, a walk file line or a
 directory line that the example's files lack.
 """
 
-import difflib
 import gzip
 import html
-import json
-import re
 import subprocess
 import sys
 import tempfile
-import textwrap
 from pathlib import Path
 
 FIGURES = Path(__file__).resolve().parent.parent / "docs" / "figures"
@@ -32,7 +23,6 @@ QUERY = ("chr1", 12, 18)
 
 BLUE = ("#e8eef7", "#a9bfe2", "#4a6fa5")
 ORANGE = ("#fde6cf", "#f3c08f", "#c77a2b")
-PURPLE = ("#ede4f5", "#8a5fb0")
 VIOLET = ("#ede4f5", "#c9b3e0", "#8a5fb0")
 GREEN = ("#e3f1e6", "#a8d1b0", "#3f8a55")
 HIGHLIGHT = "#fff3b0"
@@ -41,28 +31,6 @@ HIGHLIGHT = "#fff3b0"
 def read_rows(path):
     with gzip.open(path, "rt") as f:
         return [line.rstrip("\n").split("\t") for line in f if not line.startswith("#")]
-
-
-def read_header(path):
-    with gzip.open(path, "rt") as f:
-        return [line.rstrip("\n").split("\t") for line in f if line.startswith("#")]
-
-
-def td(text="", bg=None, bold=False, **attrs):
-    attrs = "".join(f' {k.upper()}="{v}"' for k, v in attrs.items())
-    if bg:
-        attrs += f' BGCOLOR="{bg}"'
-    return f"<TD{attrs}>{f'<B>{text}</B>' if bold and text else text}</TD>"
-
-
-def tr(cells, bg=None):
-    attr = f' BGCOLOR="{bg}"' if bg else ""
-    return f"<TR{attr}>{''.join(cells)}</TR>"
-
-
-def caption(cols, text, width, color="#555555"):
-    lines = "<BR/>".join(line for para in text.split("\n") for line in textwrap.wrap(para, width))
-    return tr([td(f'<FONT POINT-SIZE="12" COLOR="{color}">{lines}</FONT>', border=0, cellpadding=8, colspan=cols, align="LEFT", balign="LEFT")])
 
 
 def overlaps(row):
@@ -80,54 +48,10 @@ def run_query(segs, links):
     return {"returned": returned, "hits": hits, "ends": ends, "kept": kept, "far": far}
 
 
-def bubble(prefix, ref, labels, edges):
-    alts = [n for n in labels if n not in ref]
-    centre = prefix + ref[len(ref) // 2]
-    lines = []
-    for name in ref + alts:
-        attrs = [f'label=<<B>{name}</B><BR/><FONT POINT-SIZE="10">{labels[name]}</FONT>>']
-        if name in alts:
-            attrs += [f'fillcolor="{ORANGE[0]}"', f'color="{ORANGE[2]}"']
-        lines.append(f"{prefix}{name} [{', '.join(attrs)}]")
-    lines.append(f"{{rank=same; {'; '.join(prefix + n for n in ref)}}}")
-    skips = [(a, b) for a, b in edges if a in ref and b in ref and abs(ref.index(a) - ref.index(b)) > 1]
-    for a, b in edges:
-        if (a, b) in skips:
-            lines.append(f'{prefix}{a}:s -> {prefix}{b}:s [color="{PURPLE[1]}", constraint=false]')
-        elif a in ref and b in ref:
-            lines.append(f"{prefix}{a} -> {prefix}{b} [weight=20]")
-        else:
-            lines.append(f'{prefix}{a} -> {prefix}{b} [color="{ORANGE[2]}", constraint=false]')
-    for name in alts:
-        linked = [ref.index(e) for edge in edges if name in edge for e in edge if e in ref]
-        middle = ref[(min(linked) + max(linked)) // 2]
-        lines.append(f"{prefix}{name} -> {prefix}{middle} [style=invis, weight=20]")
-    bottom = centre
-    if skips:
-        bottom = f"{prefix}below"
-        lines += [f'{bottom} [style=invis, label="", width=0, height=0]', f"{centre} -> {bottom} [style=invis]"]
-    return lines, bottom
-
-
-def arrow(tail, head, label):
-    (tail, tail_cluster), (head, head_cluster) = tail, head
-    label = "\\n".join(f"  {line}" for line in label.split("\n"))
-    return f'{tail} -> {head} [ltail={tail_cluster}, lhead={head_cluster}, label="{label}", penwidth=2]'
-
-
-def coordinate(seq, start, end):
-    return f"{seq}:{start}-{end}"
-
-
-def listing(names):
-    names = sorted(names)
-    return " and ".join(names) if len(names) < 3 else ", ".join(names[:-1]) + " and " + names[-1]
-
-
 def overview_svg(node_lines, link_lines):
     """The graph on the reference's coordinates and, under it, each line of
-    the file as a bar at the interval it is indexed under beside its text;
-    the window crosses the bars of the lines its query returns."""
+    the file as a bar at the interval it is filed under beside the start of
+    its text; the window crosses the bars of the lines its query returns."""
     seq, qstart, qend = QUERY
     q = run_query([r[:3] + r[4:] for r in node_lines], [r[:3] + r[4:] for r in link_lines])
     kept = [q["hits"][i] for i in sorted(q["kept"])]
@@ -140,7 +64,7 @@ def overview_svg(node_lines, link_lines):
     link_pale, link_ink = "#f3e8ff", "#8250df"
     region = f"{seq}:{qstart + 1}-{qend}"
     c, shade = Canvas(), Canvas()
-    width, left, ax0, ax1, text_x, size = 800, 24, 64, 304, 336, 13
+    width, left, ax0, ax1, text_x, size = 640, 24, 64, 304, 336, 13
     x_of = lambda bp: ax0 + (ax1 - ax0) * (bp - lo) / (hi - lo)
     box_h, alt_y, ref_y, axis = 30, 40, 92, 136
 
@@ -168,14 +92,14 @@ def overview_svg(node_lines, link_lines):
         c.line(x_of(bp), axis, x_of(bp), axis + 5)
         c.say(x_of(bp), axis + 18, str(bp), 11, MUTED, anchor="middle")
 
-    def table(y, rows, returned, labels, greyed, pale, dark):
-        """Each line's bar and text under the labels of its columns; returns
-        the y of the last line."""
+    def table(y, rows, returned, shown, label, pale, dark):
+        """Each line's bar and its first `shown` fields under the label of
+        the last of them; returns the y of the last line."""
         cw = 0.602 * size
-        widths = [max(len(r[i]) for r in rows) for i in range(len(rows[0]))]
+        widths = [max(len(r[i]) for r in rows) for i in range(shown)]
         xs = [text_x + (sum(widths[:i]) + 1.6 * i) * cw for i in range(len(widths))]
-        for i, label in labels.items():
-            c.say(xs[i], y, label, 11, MUTED, font=SANS)
+        c.say(xs[0], y, "filed under", 11, MUTED, font=SANS)
+        c.say(xs[4], y, label, 11, MUTED, font=SANS)
         for k, r in enumerate(rows):
             y += 22
             hit = returned(r)
@@ -183,14 +107,12 @@ def overview_svg(node_lines, link_lines):
             c.rect(a + 1, y - 10, b - a - 2, 10, pale if hit else "white", 2, dark if hit else GREY)
             if hit:
                 c.rect(text_x - 6, y - 15, xs[-1] + widths[-1] * cw - text_x + 12, 21, pale, 3)
-            for i, (x, cell) in enumerate(zip(xs, r)):
-                c.say(x, y, cell, size, GREY if not hit or i in greyed else INK, "bold" if hit and i not in greyed else "normal")
+            for x, cell in zip(xs, r):
+                c.say(x, y, cell, size, INK if hit else GREY, "bold" if hit else "normal")
         return y
 
-    y = table(180, node_lines, lambda r: r[4] in q["returned"],
-              {0: "indexed under", 4: "node", 6: "its own position"}, {5}, node_pale, node_ink)
-    y = table(y + 38, link_lines, lambda r: r[:3] + r[4:] in kept,
-              {4: "link", 6: "from", 10: "to"}, {9, 13}, link_pale, link_ink)
+    y = table(180, node_lines, lambda r: r[4] in q["returned"], 5, "node", node_pale, node_ink)
+    y = table(y + 38, link_lines, lambda r: r[:3] + r[4:] in kept, 6, "link", link_pale, link_ink)
     shade.rect(x_of(qstart), 10, x_of(qend) - x_of(qstart), y - 4, HIGHLIGHT)
     c.out.insert(0, "\n".join(shade.out))
     return c.svg(width, y + 22)
@@ -210,25 +132,14 @@ def deltas(column, prev=0):
     return out, prev
 
 
-def handle(h):
-    return f"{h[0]}{'-' if h[1] else '+'}"
-
-
 def flipped(route):
     entry, interior, exit_ = route
     rev = lambda h: h and (h[0], 1 - h[1])
     return rev(exit_), [rev(h) for h in reversed(interior)], rev(entry)
 
 
-def route_colors(route):
-    return ORANGE if route[1] else PURPLE
-
-
-def decode_walks(rows):
-    refs = [r for r in rows if r[3] == "ref"]
-    if len(refs) != 1:
-        sys.exit("figures.py: the walks figure expects one ref row")
-    R, _ = deltas(refs[0][9])
+def tile_routes(rows):
+    """A tile's route rows as entry, interior and exit handles."""
     routes, prev = [], 0
     for row in rows:
         if row[3] == "route":
@@ -236,101 +147,32 @@ def decode_walks(rows):
             interior, prev = deltas(row[5], prev)
             exit_, prev = deltas(row[6], prev)
             routes.append((entry[0] if entry else None, interior, exit_[0] if exit_ else None))
-    return R, routes
+    return routes
 
 
-def splice(R, routes, first, nsteps, choices):
-    pos = R.index(first)
-    steps, cells = [R[pos]], [td(R[pos][0], BLUE[0])]
-    pending = list(choices)
-    while len(steps) < nsteps:
-        route = None
-        if pending:
-            route_id, flip = pending[0]
-            route = flipped(routes[route_id]) if flip else routes[route_id]
-        if route and route[0] == R[pos]:
-            _, interior, exit_ = route
-            bg = route_colors(routes[pending.pop(0)[0]])[0]
-            skipped = R.index(exit_) - pos - 1
-            steps += interior
-            if len(interior) == skipped:
-                cells += [td(h[0], bg) for h in interior]
-            elif not interior:
-                line = route_colors(routes[route_id])[-1]
-                bridge = f'<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="0"><TR><TD FIXEDSIZE="TRUE" HEIGHT="3" WIDTH="68" BGCOLOR="{line}"></TD></TR></TABLE>'
-                cells += [td(bridge, border=0, cellpadding=0) for _ in range(skipped)]
-            else:
-                cells.append(td(" ".join(str(h[0]) for h in interior), bg, colspan=max(skipped, 1)))
-            pos = R.index(exit_)
-        else:
+def tile_reference(rows):
+    return [h for r in sorted((r for r in rows if r[3] == "ref"), key=lambda r: int(r[6])) for h in deltas(r[9])[0]]
+
+
+def piece_steps(rows, row):
+    """A walk row's steps, for a tile whose reference passes each node once
+    and a piece that starts and ends on it."""
+    R, routes = tile_reference(rows), tile_routes(rows)
+    taken = [flipped(routes[i]) if flip else routes[i] for i, flip in deltas(row[10])[0]]
+    if ":" in row[10] or "@" in row[9] + row[10] or any(None in (entry, exit_) for entry, _, exit_ in taken):
+        sys.exit("figures.py: the rows figure expects pieces that start and end on a reference passed once")
+    pos = R.index((int(row[9]) >> 1, int(row[9]) & 1))
+    steps = [R[pos]]
+    for entry, interior, exit_ in taken:
+        while R[pos] != entry:
             pos += 1
+            steps.append(R[pos])
+        pos = R.index(exit_)
+        steps += [*interior, R[pos]]
+    while len(steps) < int(row[8]):
+        pos += 1
         steps.append(R[pos])
-        cells.append(td(R[pos][0], BLUE[0]))
-    return steps, cells
-
-
-def walks(rows, w_lines):
-    R, routes = decode_walks(rows)
-    reference = next(r for r in rows if r[3] == "ref")[4].rsplit("#", 1)[0]
-
-    def rebuilt_row(path, cells, label=""):
-        return tr([td(path, border=0, align="RIGHT"), *cells, td(label, border=0, align="LEFT")])
-
-    table = []
-    rebuilt = [rebuilt_row(reference, [td(h[0], BLUE[0], width=60) for h in R])]
-    route_id = 0
-    for row in rows:
-        kind, rest = row[3], row[4:]
-        meaning, bg = "", None
-        if kind == "ref":
-            meaning, bg = f"R, the reference path: {' '.join(handle(h) for h in R)}", BLUE[0]
-        elif kind == "nodes":
-            ids, total = [], 0
-            for d in rest[0].split(","):
-                total += int(d)
-                ids.append(total)
-            listed = ", ".join(f"{i}, {n} bp" for i, n in zip(ids, rest[1].split(",")))
-            meaning = f"node {listed}, the one node a route visits" if len(ids) == 1 else f"nodes routes visit: {listed}"
-        elif kind == "route":
-            entry, interior, exit_ = routes[route_id]
-            via = f"through {' '.join(handle(h) for h in interior)} to" if interior else "straight to"
-            meaning = f"route {route_id}: from {handle(entry)} {via} {handle(exit_)}"
-            bg = route_colors(routes[route_id])[0]
-            route_id += 1
-        elif kind == "walk":
-            start = int(rest[5])
-            first = (start >> 1, start & 1)
-            choices, _ = deltas(rest[6])
-            taken = " and ".join(f"route {c}" for c, _ in choices)
-            steps, cells = splice(R, routes, first, int(rest[4]), choices)
-            meaning = f"follows R from {handle(first)} to {handle(steps[-1])}" + (f" by {taken}" if choices else ", no routes")
-            path = rest[0].rsplit("#", 1)[0]
-            if [h[0] for h in steps] != w_lines[path]:
-                sys.exit(f"figures.py: {path} decodes to {steps}, but its W line visits {w_lines[path]}")
-            label = " and ".join(
-                f'<FONT POINT-SIZE="11" COLOR="{route_colors(routes[c])[-1]}">route {c}</FONT>' for c, _ in choices
-            )
-            rebuilt.append(rebuilt_row(path, cells, label))
-        columns = " ".join(rest)
-        table.append(tr([
-            td(kind, bg),
-            td(f'<FONT FACE="Courier" POINT-SIZE="11">{columns}</FONT>', align="LEFT"),
-            td(meaning, align="LEFT"),
-        ]))
-    return table, rebuilt
-
-
-def walks_caption(header, rows):
-    tiles = [h for h in header if h[0] == "#unit" and h[4] == "tile"]
-    if len(tiles) != 1:
-        sys.exit("figures.py: the walks figure expects one tile")
-    _, seq, start, end, _, _ = tiles[0]
-    text = (
-        f"Every row starts with its sequence and the stretch it is about: a walk row its piece's span, the "
-        f"tile's ref, nodes and route rows the tile's extent, {seq} {start} {end}. The file holds each distinct "
-        "route once, and a walk row lists only the routes its path takes."
-    )
-    return [caption(3, text, 100)]
+    return steps
 
 
 def read_gfa(path):
@@ -349,38 +191,9 @@ def read_gfa(path):
     return lengths, links, paths, contigs
 
 
-def walks_graph(lengths, links, paths, contigs):
-    name = next(name for name in paths if name.startswith(f"{REF}#"))
-    ref = [str(n) for n in paths[name]]
-    labels = {n: f"{length} bp" for n, length in lengths.items()}
-    contig, start = contigs[name]
-    for n in ref:
-        labels[n] = coordinate(contig, start, start + lengths[n])
-        start += lengths[n]
-    graph, bottom = bubble("n", ref, labels, links)
-    arrows = [
-        arrow((bottom, "cluster_graph"), ("rows", "cluster_file"), f"gfa-to-tabix --walks\n--refs {REF}"),
-        arrow(("rows", "cluster_file"), ("rebuilt", "cluster_rebuilt"), f"a read on {contig}\nfetches this tile"),
-    ]
-    return graph, arrows
-
-
-def splice_regions(text, regions, name):
-    lines = text.split("\n")
-    for region, rows in regions.items():
-        begin = [i for i, line in enumerate(lines) if line.strip().endswith(f"begin {region}") or f"begin {region} -->" in line]
-        end = [i for i, line in enumerate(lines) if line.strip().endswith(f"end {region}") or f"end {region} -->" in line]
-        if len(begin) != 1 or len(end) != 1 or end[0] < begin[0]:
-            sys.exit(f"figures.py: {name} needs one begin and one end marker for {region}")
-        indent = lines[begin[0]][: len(lines[begin[0]]) - len(lines[begin[0]].lstrip())]
-        lines[begin[0] + 1 : end[0]] = [f"{indent}{row}" for row in rows]
-    return "\n".join(lines)
-
-
 MONO = "Menlo, Consolas, DejaVu Sans Mono, monospace"
 SANS = "Helvetica, Arial, sans-serif"
 INK, MUTED = "#1f2328", "#57606a"
-BANDAGE_FIGURES = ["walks-leave"]
 
 
 class Canvas:
@@ -404,24 +217,11 @@ class Canvas:
         self.out.append(f'<path d="{d}" fill="none" stroke="{stroke}" stroke-width="{width}" '
                         f'stroke-linecap="round" stroke-linejoin="round"/>')
 
-    def down(self, x, y, h):
-        self.out.append(f'<path d="M{x:.1f},{y:.1f} v{h - 8:.1f}" stroke="{MUTED}" stroke-width="2"/>'
-                        f'<path d="M{x - 6:.1f},{y + h - 9:.1f} l6,9 l6,-9 z" fill="{MUTED}"/>')
 
     def svg(self, width, height):
         size = f'width="{width:.0f}" height="{height:.0f}"'
         return (f'<svg xmlns="http://www.w3.org/2000/svg" {size} viewBox="0 0 {width:.0f} {height:.0f}" '
                 f'font-family="{SANS}"><rect {size} fill="white"/>\n' + "\n".join(self.out) + "\n</svg>\n")
-
-
-def mono_line(c, x, y, fields, size=12, bold=(), tint=None):
-    """Draws a line's fields two spaces apart; returns its width."""
-    text = "  ".join(fields)
-    width = 0.602 * size * len(text)
-    if tint:
-        c.rect(x - 4, y - size * 0.9, width + 8, size * 1.35, tint, 3)
-    c.say(x, y, "  ".join(f'<tspan font-weight="bold">{f}</tspan>' if i in bold else f for i, f in enumerate(fields)), size)
-    return width
 
 
 def units_of(lines):
@@ -434,155 +234,11 @@ def units_of(lines):
     return units
 
 
-def decode_tile(rows):
-    """One tile's ref rows as the reference's node ids, and each walk row's
-    node ids by its path and piece."""
-    reference = [h[0] for r in sorted((r for r in rows if r[3] == "ref"), key=lambda r: int(r[6])) for h in deltas(r[9])[0]]
-    routes, prev = [], 0
-    for r in rows:
-        if r[3] == "route":
-            entry, prev = deltas(r[4], prev)
-            interior, prev = deltas(r[5], prev)
-            exit_, prev = deltas(r[6], prev)
-            routes.append((entry[0] if entry else None, interior, exit_[0] if exit_ else None))
-    on_ref = [h for r in sorted((r for r in rows if r[3] == "ref"), key=lambda r: int(r[6])) for h in deltas(r[9])[0]]
-    walks = {}
-    for r in rows:
-        if r[3] == "walk":
-            if ":" in r[10] or "@" in r[10] or "@" in r[9]:
-                sys.exit("figures.py: the Bandage figures expect no repeated reference nodes")
-            taken = [flipped(routes[i]) if flip else routes[i] for i, flip in deltas(r[10])[0]]
-            pos = on_ref.index((int(r[9]) >> 1, int(r[9]) & 1))
-            steps = list(taken[0][1]) if taken and taken[0][0] is None else []
-            steps.append(on_ref[pos])
-            ended = False
-            for entry, interior, exit_ in (t for t in taken if t[0] is not None):
-                while on_ref[pos] != entry:
-                    pos += 1
-                    steps.append(on_ref[pos])
-                steps += interior
-                ended = exit_ is None
-                if not ended:
-                    pos = on_ref.index(exit_)
-                    steps.append(on_ref[pos])
-            while not ended and len(steps) < int(r[8]):
-                pos += 1
-                steps.append(on_ref[pos])
-            walks[r[4], int(r[7])] = [h[0] for h in steps]
-    return reference, walks
-
-
-def check_cut(lines, cut):
-    """Exits unless the cut gfa-tabix drew holds each path as the walk
-    file's rows decode it, its pieces joined in order."""
-    decoded, reference = {}, []
-    for unit, rows in units_of(lines):
-        if unit[4] == "tile":
-            ref, walks = decode_tile(rows)
-            reference += ref
-            decoded |= walks
-    paths = {next(r for _, rs in units_of(lines) for r in rs if r[3] == "ref")[4]: reference}
-    for (path, piece) in sorted(decoded, key=lambda k: k[1]):
-        paths.setdefault(path, []).extend(decoded[path, piece])
-    drawn = {f"{f[1]}#{f[2]}#{f[3]}": [int(n) for n in f[6].replace("<", ">").split(">") if n]
-             for f in (line.split("\t") for line in cut.splitlines()) if f[0] == "W"}
-    if drawn != paths:
-        sys.exit(f"figures.py: the drawn cut's walks {drawn} differ from the walk file's {paths}; "
-                 "run scripts/bandage-figure.mjs to redraw them")
-
-
-def bandage_drawing(svg):
-    """bandage-core's figure, less any key above its first panel's title, as
-    an element and its height."""
-    head = re.match(r'<svg [^>]*width="(\d+)" height="(\d+)"[^>]*>', svg)
-    width, height = int(head[1]), int(head[2])
-    first = re.search(r'<g transform="translate\(6 (\d+)\)"[^>]*><rect[^>]*url\(#key0\)', svg)
-    top = int(first[1]) - 2 if first else 0
-    inner = svg[head.end() : svg.rindex("</svg>")]
-    return width, height - top, (f'viewBox="0 {top} {width} {height - top}" width="{width}" height="{height - top}">'
-                                 f"{inner}</svg>")
-
-
-def bandage_spec(name):
-    """The options and region scripts/bandage-figure.mjs drew `name` with,
-    from the metadata of its drawing."""
-    svg = (FIGURES / f"{name}-bandage.svg").read_text()
-    return json.loads(html.unescape(re.search(r"<metadata>(.*?)</metadata>", svg)[1]))["spec"]
-
-
-def overlaps_region(fields, start, end):
-    a, b = int(fields[2]), int(fields[3])
-    return a < end and max(b, a + 1) > start
-
-
 def byte_range(offset, length):
     return f"bytes {offset}-{offset + length - 1}"
 
 
-def bandage_figure(name, lines, directory, tint):
-    """The GFA's W lines, the command, the walk file's directory line, table
-    entries and units a read of the region fetches, and bandage-core's
-    drawing of gfa-tabix's cut there."""
-    cut = (FIGURES / f"{name}-cut.gfa").read_text()
-    check_cut(lines, cut)
-    width, height, drawing = bandage_drawing((FIGURES / f"{name}-bandage.svg").read_text())
-    spec = bandage_spec(name)
-    contig, start, end = spec["region"]["refName"], spec["region"]["start"], spec["region"]["end"]
-    sequence = next(f for f in directory if not f[0].startswith("#") and f[0].endswith(f"#{contig}"))
-    units = units_of(lines)
-    table = next(rows for unit, rows in units if unit[4] == "table" and unit[1] == sequence[0])
-    entries = [e for e in table if overlaps_region(e, start, end)]
-    fetched = [(unit, rows) for unit, rows in units
-               if unit[4] not in ("table", "header") and any(e[4:6] == unit[4:6] for e in entries)]
-    c = Canvas()
-    left, y, widest = 24, 28, width
-
-    def heading(text):
-        nonlocal y
-        c.say(left, y, text, 13, weight="bold")
-
-    def show(fields, bold, size=11.5, tinted=None):
-        nonlocal y, widest
-        y += 20
-        widest = max(widest, mono_line(c, left + 12, y, fields, size, bold, tinted))
-
-    def arrow(label):
-        nonlocal y
-        c.down(left + 18, y + 12, 34)
-        c.say(left + 40, y + 34, label, 12, weight="bold")
-        y += 78
-
-    heading(f"{name}.gfa")
-    for w in (line.split("\t") for line in (FIGURES / f"{name}.gfa").read_text().splitlines()):
-        if w[0] == "W":
-            show(w, {4, 5}, 12)
-    arrow(" ".join(["gfa-to-tabix", f"{name}.gfa", *spec["options"], "-o", PREFIX]))
-    heading(f"{PREFIX}.{REF}.walks.gz.idx")
-    show(sequence, {1, 2})
-    arrow(byte_range(int(sequence[1]), int(sequence[2])))
-    heading(f"{PREFIX}.{REF}.walks.gz")
-    for e in table:
-        show(e, {2, 3, 6, 7} if e in entries else set())
-    spans = []
-    for e in sorted(entries, key=lambda e: int(e[6])):
-        offset, length = int(e[6]), int(e[7])
-        spans = (spans[:-1] + [(spans[-1][0], offset + length - spans[-1][0])]
-                 if spans and sum(spans[-1]) == offset else spans + [(offset, length)])
-    ranges = ", ".join(byte_range(offset, length) for offset, length in spans)
-    arrow(f"{contig}:{start + 1}-{end}: {ranges}")
-    heading(f"{PREFIX}.{REF}.walks.gz")
-    for unit, rows in fetched:
-        show(unit, {4, 5})
-        for f in rows:
-            show(f, {1, 2}, tinted=tint(f))
-    arrow("gfa-tabix, bandage-core")
-    y -= 18
-    c.out.append(f'<svg x="{left}" y="{y}" {drawing}')
-    return c.svg(left + widest + 36, y + height + 12)
-
-
-SCHEMATIC = "walks-schematic"
-SCHEMATIC_OPTIONS = ["--walks", "--refs", REF, "--tile", "30"]
+WALK_OPTIONS = ["--walks", "--refs", REF, "--tile", "30"]
 WINDOW = (30, 60)
 GREY, LINE = "#9aa3ad", "#d0d7de"
 REF_STROKE, REF_FILL = "#575757", "#eceff2"
@@ -611,8 +267,8 @@ def detours(spans, path):
     return out
 
 
-def schematic_parts(lines, directory, gfa):
-    """What both schematics draw: the GFA's W lines, the reference's nodes,
+def walk_parts(lines, directory, gfa):
+    """What the walk figures draw: the GFA's W lines, the reference's nodes,
     each haplotype's detours, the walk file's units and the two units a
     read of the window fetches, adjacent in the file."""
     lengths, _, paths, contigs = read_gfa(gfa)
@@ -627,7 +283,7 @@ def schematic_parts(lines, directory, gfa):
                      key=lambda e: int(e[6]))
     first, last = int(entries[0][6]), int(entries[-1][6]) + int(entries[-1][7])
     if sum(int(e[7]) for e in entries) != last - first:
-        sys.exit("figures.py: the schematic expects the window's tile and departure block adjacent in the file")
+        sys.exit("figures.py: the walk figures expect the window's tile and departure block adjacent in the file")
     return {
         "contig": contigs[ref][0],
         "tile": next(int(f.split(":")[-1]) for f in lines[0] if f.startswith("tile:")),
@@ -667,21 +323,26 @@ def glossed(row, routes, spans):
     """A row's first-look columns, its bold and grey ones and what the
     bold ones encode, for mono_row."""
     kind = row[3]
-    if kind == "ref":
+    if kind == "nodes":
+        ids = ", ".join(str(n) for n, _ in deltas(",".join(str(2 * int(t)) for t in row[4].split(",")))[0])
+        spec = dict(bold=(3, 4, 5), grey=(0,), glosses=[(4, f"node {ids}, {row[5]} bp", 0)])
+    elif kind == "ref":
         steps = " ".join(step(h) for h in deltas(row[9])[0])
         lengths = sorted(set(row[10].split(",")))
         bp = f"{lengths[0]} bp each" if len(lengths) == 1 else f"{row[10]} bp"
-        spec = dict(bold=(1, 2, 3, 9, 10), grey=(0, 4, 5, 7, 11), glosses=[(9, steps, 0), (10, bp, 0)])
+        spec = dict(bold=(3, 9, 10), grey=(0, 4, 5, 7, 11), glosses=[(9, steps, 0), (10, bp, 0)])
     elif kind == "route":
         entry, interior, exit_ = routes[tuple(row)]
         parts = [[entry], interior, [exit_]]
+        number = list(routes).index(tuple(row))
         spec = dict(bold=(3, 4, 5, 6), grey=(0,),
-                    glosses=[(4 + i, " ".join(step(h) for h in hs if h), 0) for i, hs in enumerate(parts)])
+                    glosses=[(3, f"route {number}", 0)]
+                    + [(4 + i, " ".join(step(h) for h in hs if h), 0) for i, hs in enumerate(parts)])
     elif kind == "walk":
         start = int(row[9])
         taken = ", ".join(f"route {r}" for r, _ in deltas(row[10])[0])
         text = f"{row[8]} steps from {step((start >> 1, start & 1))}, " + (f"taking {taken}" if taken else "no routes")
-        spec = dict(bold=(1, 2, 3, 4, 8, 9, 10), grey=(0, 5, 7), glosses=[(8, text, 0)])
+        spec = dict(bold=(3, 4, 8, 9, 10), grey=(0, 5, 7), glosses=[(8, text, 0)])
     else:
         leave = next(n for n, (_, end) in spans.items() if end == int(row[8]))
         rejoin = next(n for n, (start, _) in spans.items() if start == int(row[11]))
@@ -693,7 +354,7 @@ def glossed(row, routes, spans):
 
 def decoded_routes(unit, rows):
     """A tile's route rows, by row, as entry, interior and exit handles."""
-    return dict(zip((tuple(r) for r in rows if r[3] == "route"), decode_walks(rows)[1])) if unit[4] == "tile" else {}
+    return dict(zip((tuple(r) for r in rows if r[3] == "route"), tile_routes(rows))) if unit[4] == "tile" else {}
 
 
 def unit_rows(c, x, y, unit, rows, spans, kinds=None):
@@ -763,7 +424,7 @@ def hug(c, x_of, y, colours, dips, depth, parts):
         node_box(c, b0, b1, y + depth - 9, 18, label, fill, stroke)
 
 
-HAPLOTYPE_COLOURS = [BLUE, ORANGE, VIOLET, GREEN]
+HAPLOTYPE_COLOURS = {"CHM13#0": BLUE, "HG002#1": ORANGE, "HG002#2": VIOLET, "HG003#1": GREEN}
 
 
 def graph_over_tiles(c, x_of, left, top, parts):
@@ -776,12 +437,12 @@ def graph_over_tiles(c, x_of, left, top, parts):
     reference_boxes(c, x_of, y_ref, parts)
     c.say(left, y_ref + 15, f"{REF}#0", 11.5, REF_STROKE, "bold")
     widest = lambda dips: max((rejoin - leave for leave, rejoin, _ in dips), default=0)
-    lanes = sorted(enumerate(parts["haplotypes"]), key=lambda h: widest(h[1][1]))
+    lanes = sorted(parts["haplotypes"], key=lambda h: widest(h[1]))
     bottom, dipping = y_ref + 34, 0
-    for lane, (i, (name, dips)) in enumerate(lanes):
+    for lane, (name, dips) in enumerate(lanes):
         y, depth = y_ref + 34 + 14 * lane, 36 + 24 * dipping
-        hug(c, x_of, y, HAPLOTYPE_COLOURS[i], dips, depth, parts)
-        c.say(left, y + 4, name, 11.5, HAPLOTYPE_COLOURS[i][2], "bold")
+        hug(c, x_of, y, HAPLOTYPE_COLOURS[name], dips, depth, parts)
+        c.say(left, y + 4, name, 11.5, HAPLOTYPE_COLOURS[name][2], "bold")
         dipping += bool(dips)
         bottom = max(bottom, y + (depth + 9 if dips else 0))
     return bottom + 3
@@ -811,6 +472,30 @@ def misquoted(lines, directory):
     return [(page, " ".join(fields)) for page, fields in quoted if fields not in written]
 
 
+def unit_bar(c, x_of, left, right, y, parts, lit, offsets=False):
+    """The data file as a bar of its units, each tile and its departures
+    under their stretch of the reference and the lit ones bold, with each
+    unit's byte offset under its left edge where asked; returns the y
+    below the bar."""
+    h = 34
+    blocks = [(left, x_of(0), "header", "", False, 0)]
+    for start, end in sorted({(int(e[2]), int(e[3])) for e in parts["table"]}):
+        units = [e for e in parts["table"] if (int(e[2]), int(e[3])) == (start, end)]
+        share = (x_of(end) - x_of(start)) / len(units)
+        blocks += [(x_of(start) + share * k, x_of(start) + share * (k + 1),
+                    *((f"tile {e[5]}", "") if e[4] == "tile" else (e[4], f"{start}-{end}")), lit(e), int(e[6]))
+                   for k, e in enumerate(units)]
+    blocks.append((x_of(parts["length"]), right, "table", "", False, int(parts["directory"][2][1])))
+    for a, b, kind, name, bold, offset in blocks:
+        c.rect(a + 1, y, b - a - 2, h, "none", 3, LINE)
+        weight = "bold" if bold else "normal"
+        c.say((a + b) / 2, y + (15 if name else 21), kind, 10, INK, weight, anchor="middle")
+        c.say((a + b) / 2, y + 27, name, 10, INK, weight, anchor="middle")
+        if offsets:
+            c.say(a + 1, y + h + 12, str(offset), 9, MUTED, anchor="middle")
+    return y + h + (12 if offsets else 0)
+
+
 def example_svg(parts):
     """The graph over the walk file as a bar of its units, each tile and
     its departures under their stretch of the reference; the window's two
@@ -821,26 +506,120 @@ def example_svg(parts):
     bottom = graph_over_tiles(c, x_of, left, 10, parts)
     name_y = bottom + 38
     c.say(left, name_y, f"{PREFIX}.{REF}.walks.gz", 12, weight="bold")
-    bar, bar_h = name_y + 12, 34
-    blocks = [(left, x_of(0), "header", "", False)]
-    stretches = sorted({(int(e[2]), int(e[3])) for e in parts["table"]})
-    for start, end in stretches:
-        units = [e for e in parts["table"] if (int(e[2]), int(e[3])) == (start, end)]
-        share = (x_of(end) - x_of(start)) / len(units)
-        blocks += [(x_of(start) + share * k, x_of(start) + share * (k + 1),
-                    *((f"tile {e[5]}", "") if e[4] == "tile" else (e[4], f"{start}-{end}")), e in parts["entries"])
-                   for k, e in enumerate(units)]
-    blocks.append((x_of(parts["length"]), width - left, "table", "", False))
-    for a, b, kind, name, lit in blocks:
-        c.rect(a + 1, bar, b - a - 2, bar_h, "none", 3, LINE)
-        weight = "bold" if lit else "normal"
-        c.say((a + b) / 2, bar + (15 if name else 21), kind, 10, INK, weight, anchor="middle")
-        c.say((a + b) / 2, bar + 27, name, 10, INK, weight, anchor="middle")
-    label_y = bar + bar_h + 20
+    label_y = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in parts["entries"]) + 20
     c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, label_y, "one request", 11.5, INK, "bold", SANS, "middle")
     window_shade(shade, x_of, 10, label_y + 10, window_label(parts))
     c.out.insert(0, "\n".join(shade.out))
     return c.svg(width, label_y + 22)
+
+
+def bytes_svg(parts):
+    """The example figure with the reader's path through the bytes: the
+    .idx line that gives the table, and each unit's offset under the bar."""
+    c, shade = Canvas(), Canvas()
+    width, left, x0 = 900, 24, 160
+    x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
+    bottom = graph_over_tiles(c, x_of, left, 10, parts)
+    data = f"{PREFIX}.{REF}.walks.gz"
+    y = bottom + 30
+    c.say(left, y, f"{data}.idx", 12, weight="bold")
+    header, sequence = parts["directory"][1:]
+    mono_row(c, left + 8, y + 18, header, 10.5)
+    table_x = mono_row(c, left + 8, y + 34, sequence, 10.5, bold=(1, 2))[0]
+    total = next(int(f.split(":")[-1]) for f in parts["directory"][0] if f.startswith("bytes:"))
+    name_y = y + 72
+    c.say(left, name_y, data, 12, weight="bold")
+    c.say(left + 0.602 * 12 * (len(data) + 2), name_y, f"{total} bytes", 10.5, MUTED)
+    bar = name_y + 12
+    table_mid = (x_of(parts["length"]) + width - left) / 2
+    c.path(f"M{table_x + 8:.1f},{y + 30:.1f} H{table_mid:.1f} V{bar - 3:.1f}", MUTED, 1)
+    label_y = unit_bar(c, x_of, left, width - left, bar, parts, lambda e: e in parts["entries"], offsets=True) + 22
+    c.say((x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, label_y,
+          f"one request, {byte_range(*parts['request'])}", 11.5, INK, "bold", SANS, "middle")
+    window_shade(shade, x_of, 10, label_y + 10, window_label(parts))
+    c.out.insert(0, "\n".join(shade.out))
+    return c.svg(width, label_y + 22)
+
+
+def step_boxes(c, x_of, y, steps, parts, fill, stroke):
+    """A row's steps as boxes on one line: a reference node at its place,
+    and nodes off the reference between the reference nodes either side."""
+    spans, lengths, h = parts["spans"], parts["lengths"], 20
+    boxes, own = [], []
+    for node, _ in steps:
+        if str(node) in spans:
+            start, end = spans[str(node)]
+            if own:
+                gap0, gap1 = boxes[-1][1], x_of(start)
+                widths = [x_of(lengths[n]) - x_of(0) for n in own]
+                x = (gap0 + gap1 - sum(widths)) / 2
+                for n, w in zip(own, widths):
+                    boxes.append((x, x + w, n))
+                    x += w
+                own = []
+            boxes.append((x_of(start), x_of(end), str(node)))
+        else:
+            own.append(str(node))
+    c.line(boxes[0][1], y + h / 2, boxes[-1][0], y + h / 2, stroke, 3)
+    for x0, x1, label in boxes:
+        node_box(c, x0, x1, y, h, label, fill, stroke)
+
+
+def rows_svg(parts):
+    """The rows of the window's tile, the columns to read first in bold over
+    what they say, each row beside the steps it gives."""
+    c = Canvas()
+    width, left = 900, 24
+    unit, rows = parts["tile_unit"]
+    s, e = WINDOW
+    x_of = lambda bp: 590 + (width - left - 590) * (bp - s) / (e - s)
+    routes = decoded_routes(unit, rows)
+    y = 28
+    mono_row(c, left, y, unit, bold=(4, 5), grey=(1,))
+    c.line(x_of(s), y - 4, x_of(e), y - 4, width=1.2)
+    for bp in (s, e):
+        c.line(x_of(bp), y - 4, x_of(bp), y + 1)
+        c.say(x_of(bp), y - 10, str(bp), 10, MUTED, anchor="middle")
+    c.say((x_of(s) + x_of(e)) / 2, y - 10, parts["contig"], 10, MUTED, "bold", SANS, "middle")
+    y += 30
+    for r in rows:
+        kind = r[3]
+        if kind == "ref":
+            step_boxes(c, x_of, y - 14, tile_reference(rows), parts, REF_FILL, REF_STROKE)
+        elif kind == "route":
+            entry, interior, exit_ = routes[tuple(r)]
+            step_boxes(c, x_of, y - 14, [entry, *interior, exit_], parts, REF_FILL, REF_STROKE)
+        elif kind == "walk":
+            fill, _, stroke = HAPLOTYPE_COLOURS[r[4].rsplit("#", 1)[0]]
+            step_boxes(c, x_of, y - 14, piece_steps(rows, r), parts, fill, stroke)
+        y = mono_row(c, left, y, r, **glossed(r, routes, parts["spans"]))[1] + 22
+    return c.svg(width, y - 14)
+
+
+LEAVE = "walks-leave"
+
+
+def leave_svg(parts):
+    """A path that leaves the reference in one tile and rejoins it in the
+    next: the graph over its tiles, the file's units with the departures
+    units lit, and the departure row both hold."""
+    c = Canvas()
+    width, left, x0 = 900, 24, 160
+    x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
+    bottom = graph_over_tiles(c, x_of, left, 10, parts)
+    name_y = bottom + 34
+    c.say(left, name_y, f"{PREFIX}.{REF}.walks.gz", 12, weight="bold")
+    units = [e for e in parts["table"] if e[4] == "departures"]
+    for e in units:
+        k = [u for u in parts["table"] if u[2:4] == e[2:4]].index(e)
+        share = (x_of(int(e[3])) - x_of(int(e[2]))) / 2
+        c.rect(x_of(int(e[2])) + share * k + 1, name_y + 12, share - 2, 34, HIGHLIGHT, 3)
+    y = unit_bar(c, x_of, left, width - left, name_y + 12, parts, lambda e: e in units) + 34
+    row = parts["departures_unit"][1][0]
+    spec = glossed(row, {}, parts["spans"])
+    c.rect(left - 4, y - 13, 0.602 * 11.5 * (sum(len(f) + 2 for f in row) - 2) + 8, 19, HIGHLIGHT, 3)
+    y = mono_row(c, left, y, row, **spec)[1]
+    return c.svg(width, y + 16)
 
 
 TILE = "walks-tile"
@@ -890,10 +669,10 @@ def tile_svg(parts):
     lane = lambda k: y + 18 + 14 * k
     c.path(f"M{x_of(0) + 8:.1f},{lane(0)} L{x_of(parts['length']) - 8:.1f},{lane(0)}", REF_STROKE)
     c.say(left, lane(0) + 4, f"{REF}#0", 12, REF_STROKE, "bold")
-    lanes = sorted(enumerate(parts["haplotypes"]), key=lambda h: bool(h[1][1]))
+    lanes = sorted(parts["haplotypes"], key=lambda h: bool(h[1]))
     own_y = y + box_h + 8
-    for k, (i, (name, dips)) in enumerate(lanes, 1):
-        fill, _, stroke = HAPLOTYPE_COLOURS[i]
+    for k, (name, dips) in enumerate(lanes, 1):
+        fill, _, stroke = HAPLOTYPE_COLOURS[name]
         ly = lane(k)
         d = f"M{x_of(0) + 8:.1f},{ly}"
         for leave, rejoin, nodes in dips:
@@ -927,98 +706,34 @@ def tile_svg(parts):
     return c.svg(width, bottom + 12)
 
 
-def bytes_svg(parts):
-    """The reader's path: the window on the graph, the .idx, the data file
-    as a bar of its units with offsets, the window's units shaded as the
-    one request, then the rows it gets."""
-    c, shade = Canvas(), Canvas()
-    width, left, x0 = 900, 24, 160
-    x_of = lambda bp: x0 + (width - 24 - x0) * bp / parts["length"]
-    c.say(left, 26, " ".join(["gfa-to-tabix", f"{SCHEMATIC}.gfa", *SCHEMATIC_OPTIONS, "-o", PREFIX]), 13, weight="bold")
-    bottom = graph_over_tiles(c, x_of, left, 40, parts)
-    window_shade(shade, x_of, 40, bottom, window_label(parts))
-    c.out.insert(1, "\n".join(shade.out))
-    data = f"{PREFIX}.{REF}.walks.gz"
-    y = bottom + 24
-    c.say(left, y, f"{data}.idx", 12, weight="bold")
-    header, sequence = parts["directory"][1:]
-    mono_row(c, left + 8, y + 18, header, 10.5)
-    mono_row(c, left + 8, y + 34, sequence, 10.5, bold=(1, 2))
-    total = next(int(f.split(":")[-1]) for f in parts["directory"][0] if f.startswith("bytes:"))
-    bar_y = y + 86
-    bx0, bx1 = left, width - 24
-    b_of = lambda b: bx0 + (bx1 - bx0) * b / total
-    c.say(left, bar_y - 10, data, 12, weight="bold")
-    c.say(left + 0.602 * 12 * (len(data) + 2), bar_y - 10, f"{total} bytes", 10.5, MUTED)
-    segments = [(("header", ""), 0, int(header[2]))]
-    for e in parts["table"]:
-        label = (f"tile {e[5]}", "") if e[4] == "tile" else (e[4], f"{e[2]}-{e[3]}")
-        segments.append((label, int(e[6]), int(e[6]) + int(e[7])))
-    t0, t1 = int(sequence[1]), int(sequence[1]) + int(sequence[2])
-    segments.append((("table", ""), t0, t1))
-    offset, length = parts["request"]
-    c.rect(b_of(offset), bar_y - 2, b_of(offset + length) - b_of(offset), 60, HIGHLIGHT)
-    for (kind, name), lo, hi in segments:
-        c.rect(b_of(lo) + 1, bar_y, b_of(hi) - b_of(lo) - 2, 34, "none", 3, LINE)
-        weight = "bold" if offset <= lo < offset + length else "normal"
-        c.say((b_of(lo) + b_of(hi)) / 2, bar_y + (15 if name else 21), kind, 10, INK, weight, anchor="middle")
-        c.say((b_of(lo) + b_of(hi)) / 2, bar_y + 27, name, 10, INK, weight, anchor="middle")
-        c.say(b_of(lo), bar_y + 46, str(lo), 9, MUTED, anchor="middle")
-    c.say(b_of(total), bar_y + 46, str(total), 9, MUTED, anchor="middle")
-    ex = left + 8 + 0.602 * 10.5 * (len(sequence[0]) + 3.5)
-    c.path(f"M{ex:.1f},{y + 40:.1f} V{bar_y - 22:.1f} H{(b_of(t0) + b_of(t1)) / 2:.1f} V{bar_y - 4:.1f}", MUTED, 1)
-    c.say((b_of(offset) + b_of(offset + length)) / 2, bar_y + 76,
-          f"{window_label(parts)}: one request, {byte_range(offset, length)}", 11.5, INK, "bold", SANS, "middle")
-    y = unit_rows(c, left + 8, bar_y + 108, *parts["tile_unit"], parts["spans"], kinds=("ref", "route", "walk"))
-    y = unit_rows(c, left + 8, y, *parts["departures_unit"], parts["spans"])
-    return c.svg(width, y - 10)
+def built(binary, tmp, gfa, options):
+    """The lines of the files the tool writes for one of the figures' GFAs:
+    the walk file's and its directory's, or the node and link index's."""
+    out = f"{tmp}/{PREFIX}"
+    subprocess.run([binary, FIGURES / f"{gfa}.gfa", *options, "-o", out], check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    if not options:
+        return read_rows(f"{out}.graph.bed.gz")
+    walk_file = f"{out}.{REF}.walks.gz"
+    with gzip.open(walk_file, "rt") as f:
+        lines = [line.rstrip("\n").split("\t") for line in f]
+    return lines, [line.split("\t") for line in Path(f"{walk_file}.idx").read_text().splitlines()]
 
 
 def generate(binary):
     with tempfile.TemporaryDirectory() as tmp:
-        out = f"{tmp}/{PREFIX}"
-        quiet = dict(check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run([binary, FIGURES / "overview.gfa", "-o", out], **quiet)
-        rows = read_rows(f"{out}.graph.bed.gz")
-        segs, links = [r for r in rows if r[3] == "N"], [r for r in rows if r[3] == "L"]
-        subprocess.run([binary, FIGURES / "walks.gfa", "--walks", "--refs", REF, "-o", out], **quiet)
-        walk_file = f"{out}.{REF}.walks.gz"
-        walk_rows, header = read_rows(walk_file), read_header(walk_file)
-        built, directories = {}, {}
-        for name in BANDAGE_FIGURES:
-            subprocess.run([binary, FIGURES / f"{name}.gfa", *bandage_spec(name)["options"], "-o", out], **quiet)
-            with gzip.open(walk_file, "rt") as f:
-                built[name] = [line.rstrip("\n").split("\t") for line in f]
-            directories[name] = [line.split("\t") for line in Path(f"{walk_file}.idx").read_text().splitlines()]
-        subprocess.run([binary, FIGURES / f"{SCHEMATIC}.gfa", *SCHEMATIC_OPTIONS, "-o", out], **quiet)
-        with gzip.open(walk_file, "rt") as f:
-            schematic = [line.rstrip("\n").split("\t") for line in f]
-        schematic_directory = [line.split("\t") for line in Path(f"{walk_file}.idx").read_text().splitlines()]
-        subprocess.run([binary, FIGURES / f"{TILE}.gfa", *SCHEMATIC_OPTIONS, "-o", out], **quiet)
-        with gzip.open(walk_file, "rt") as f:
-            tile = [line.rstrip("\n").split("\t") for line in f]
-        subprocess.run([binary, FIGURES / f"{EXAMPLE}.gfa", *SCHEMATIC_OPTIONS, "-o", out], **quiet)
-        with gzip.open(walk_file, "rt") as f:
-            example = [line.rstrip("\n").split("\t") for line in f]
-        example_directory = [line.split("\t") for line in Path(f"{walk_file}.idx").read_text().splitlines()]
-    lengths, gfa_links, paths, contigs = read_gfa(FIGURES / "walks.gfa")
-    table, rebuilt = walks(walk_rows, paths)
-    walks_nodes, walks_arrows = walks_graph(lengths, gfa_links, paths, contigs)
-    parts = schematic_parts(schematic, schematic_directory, FIGURES / f"{SCHEMATIC}.gfa")
-    return misquoted(example, example_directory), {
+        rows = built(binary, tmp, "overview", [])
+        tile, _ = built(binary, tmp, TILE, WALK_OPTIONS)
+        example = built(binary, tmp, EXAMPLE, WALK_OPTIONS)
+        leave = built(binary, tmp, LEAVE, WALK_OPTIONS)
+    parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa")
+    return misquoted(*example), {
         TILE: tile_svg(tile_parts(tile, FIGURES / f"{TILE}.gfa")),
+        EXAMPLE: example_svg(parts),
+        "walks-rows": rows_svg(parts),
         "walks-bytes": bytes_svg(parts),
-        EXAMPLE: example_svg(schematic_parts(example, example_directory, FIGURES / f"{EXAMPLE}.gfa")),
-        "walks-leave-figure": bandage_figure("walks-leave", built["walks-leave"], directories["walks-leave"],
-                                             lambda f: HIGHLIGHT if f[3] == "departure" else None),
-        "overview": overview_svg(segs, links),
-        "walks-detail": {
-            "graph": walks_nodes,
-            "rows": table,
-            "caption": walks_caption(header, walk_rows),
-            "rebuilt": rebuilt,
-            "arrows": walks_arrows,
-        },
+        "walks-leave-figure": leave_svg(walk_parts(*leave, FIGURES / f"{LEAVE}.gfa")),
+        "overview": overview_svg([r for r in rows if r[3] == "N"], [r for r in rows if r[3] == "L"]),
     }
 
 
@@ -1027,31 +742,17 @@ def main():
     if len(args) != 1:
         sys.exit(__doc__.strip())
     check = "--check" in sys.argv[1:]
-    stale = False
     wrong, figures = generate(Path(args[0]).resolve())
     for page, line in wrong:
         print(f"{page}: not a line of {EXAMPLE}.gfa, its walk file or its directory: {line}")
-    for figure, regions in figures.items():
-        dot, svg = FIGURES / f"{figure}.dot", FIGURES / f"{figure}.svg"
-        if isinstance(regions, str):
-            if not check:
-                svg.write_text(regions)
-            elif svg.read_text() != regions:
-                stale = True
-                print(f"{svg}: differs from the tool's output")
-            continue
-        old = dot.read_text()
-        new = splice_regions(old, regions, dot.name)
+    stale = [FIGURES / f"{figure}.svg" for figure in figures]
+    stale = [svg for svg, drawing in zip(stale, figures.values()) if not svg.exists() or svg.read_text() != drawing]
+    for svg in stale:
         if check:
-            if new != old:
-                stale = True
-                sys.stdout.writelines(difflib.unified_diff(
-                    old.splitlines(True), new.splitlines(True), str(dot), "from the tool"))
-            continue
-        dot.write_text(new)
-        drawing = subprocess.run(["dot", "-Tsvg", dot], check=True, capture_output=True, text=True).stdout
-        svg.write_text(drawing)
-    if stale:
+            print(f"{svg}: differs from the tool's output")
+        else:
+            svg.write_text(figures[svg.stem])
+    if check and stale:
         sys.exit("figures.py: docs/figures is stale; run scripts/figures.py <binary> to redraw it")
     if wrong:
         sys.exit(f"figures.py: a page misquotes {EXAMPLE}.gfa or its walk file")

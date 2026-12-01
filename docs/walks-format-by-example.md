@@ -389,6 +389,11 @@ GRCh38#0#chr1  10  80  departure  HG002#2#chr1  20  0  0  20  +  1  70  +  1  .
   nodes ([Abridged tiles](walks-format.md#abridged-tiles))
 - **A P line,** whose name gives the sample, haplotype and contig
   ([Path names](walks-writer.md#path-names))
-- **A reader to start from:**
-  [scripts/walks-brief.py](../scripts/walks-brief.py) is one short Python
-  file that prints every W and P line back from a walk file
+
+## Read more
+
+- [The specification](walks-format.md) defines every row and column, then
+  the rules a valid file keeps
+- [scripts/walks-brief.py](../scripts/walks-brief.py), a reader to start
+  from, is one short Python file that prints every W and P line back from
+  a walk file

@@ -11,8 +11,8 @@ format: what a file holds, whoever wrote it.
   file line by line
 - [Writing walk files](walks-writer.md) covers gfa-to-tabix: its options,
   where it places steps, how it reads path names, and its checks
-- [Reading walk files](walks-reading.md) covers reading a window, the
-  reader programs and hosting
+- [Reading walk files](walks-reading.md) covers the reader programs,
+  hosting and how a reader reads a window
 
 The first part of the page, up to the [Example](#example), is what a
 file holds and how a reader decodes it. The second part,
@@ -55,7 +55,10 @@ what it refuses or ignores.
   contig keep theirs. <!-- C4 --> A reader lists the haplotypes with rows
   in the file from the header without reading any tile <!-- C5 -->
 
-![Four haplotype paths through a bubble, the walk rows for their tile, and the paths a reader rebuilds from them](figures/walks-detail.svg)
+The rows of one tile of [the brief page's example](walks-format-in-brief.md#the-example),
+with the steps a row gives drawn beside it:
+
+![Tile 30 of the example's walk file, row by row, the columns to read first in bold over what they say: the ref row, steps >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6 along chr1 30 to 60; the nodes row, node 10 of 7 bp; route 0, from >4 straight to >6, and route 1, from >4 through >10 to >6; then the walk rows of CHM13#0, 3 steps from >4 taking route 1, drawn as nodes 4, 10 and 6, of HG002#1, 3 steps taking no route, drawn as 4, 5 and 6, and of HG003#1, 2 steps taking route 0, drawn as 4 and 6](figures/walks-rows.svg)
 
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
@@ -107,7 +110,7 @@ Each unit is a whole run of BGZF members, the gzip members of at most
 alone, and `zcat` reads the whole file as text. Fields are separated by
 tabs; the examples on this page align their columns with spaces.
 
-![The walk file of walks-schematic.gfa, built with --tile 30, read for chr1:31-60: the .idx line giving chr1's table at bytes 854-1003, the data file as a bar of its units with their byte offsets, the header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and the table, with tile 30 and departures 30-60 shaded as the one request for bytes 406-632, then the ref, route, walk and departure rows of those two units](figures/walks-bytes.svg)
+![The example graph over its tiles, tile 0, tile 30 and tile 60, with chr1:31-60 shaded; the two lines of hprc.GRCh38.walks.gz.idx, the header's byte range and chr1's table's, the second joined to the table at the end of the data file; and hprc.GRCh38.walks.gz as a bar of its units, the header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and the table, with the byte offsets under it, tile 30 and departures 30-60 shaded as the one request for the window](figures/walks-bytes.svg)
 
 The header unit is first, from byte 0, and `#walks` is its first line.
 <!-- C30 --> Every other unit starts with a line
@@ -393,7 +396,7 @@ pieces. <!-- C77 --> A departure inside
 one piece has no record: a reader computes it from the piece's steps
 ([ADR 0009](adr/0009-departure-records.md)). <!-- C77 -->
 
-![The W lines of a GFA where HG002#1 leaves GRCh38 after node 2 and rejoins at node 6 across the tile edge at 30 bp; the walk file read for chr1:1-60: the .idx line, chr1's table with two tiles and two departure bins, and those four units, the departure line highlighted in both bins; and the graph graph-walks cuts for chr1:1-60 drawn by bandage-core, HG002 running from node 2 through its node 7 below the row to node 6, 25 bp shorter than GRCh38](figures/walks-leave-figure.svg)
+![Six reference nodes along chr1 under tile 0 and tile 30, with HG002#1 leaving GRCh38 after node 2, walking its own node 7 and rejoining at node 6, across the tile edge at 30; hprc.GRCh38.walks.gz as a bar of its units with departures 0-30 and departures 30-60 lit; and the departure row both units hold, its start and end glossed as >2 to >6, ownBp as 5 bp of its own, leavePos as leaves 20, rejoinPos as rejoins 50 and ownTiles as the own steps' tile](figures/walks-leave-figure.svg)
 
 | Column | Meaning |
 |---|---|

@@ -10,11 +10,9 @@ reads the files gfa-to-tabix writes, as
   Minigraph-Cactus (`*.sv.gfa.gz`), or a plain GFA with P or W lines from pggb,
   odgi or `vg convert -f`
 - **Out:** a node and link index, `<prefix>.graph.bed.gz`, that a graph track
-  reads at any locus, through
-  [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js)'s `GfaTabixFile`
+  reads at any locus, through @gmod/gfa-tabix's `GfaTabixFile`
 - **Out, with `--walks`:** walk files, `<prefix>.GRCh38.walks.gz`, holding every
-  haplotype's path through the graph, read by
-  [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js)'s `WalkFile`
+  haplotype's path through the graph, read by @gmod/gfa-tabix's `WalkFile`
 - The tool is one static binary and needs no bgzip or tabix
 
 ## Quick start
@@ -51,7 +49,7 @@ walk format 8, cut into tiles along GRCh38, and its directory
 request, and @gmod/gfa-tabix's `WalkFile` rebuilds every haplotype's path
 through the region from them.
 
-![A 90 bp chr1 graph with GRCh38#0, HG002#1 and CHM13#0 as lines through its nodes, CHM13#0 dipping to a node of its own between 30 and 60; under it hprc.GRCh38.walks.gz as a bar of header, tile 0-30, tile 30-60, tile 60-90 and table, each tile under its stretch of chr1; tile 30-60 is shaded with the graph above it, and an arrow runs from table to the tile's bytes 278-417](docs/figures/walks-tile.svg)
+![A 90 bp chr1 graph with GRCh38#0, HG002#1 and CHM13#0 as lines through its nodes, CHM13#0 dipping to a node of its own between 30 and 60; under it hprc.GRCh38.walks.gz as a bar of header, tile 0-30, tile 30-60, tile 60-90 and table, each tile under its stretch of chr1; tile 30-60 is shaded with the graph above it, and an arrow runs from table to the tile's byte range](docs/figures/walks-tile.svg)
 
 ## Gallery
 
@@ -84,12 +82,14 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
   unit, row and rule
 - [Writing walk files](docs/walks-writer.md): the `--walks` options, where
   gfa-to-tabix files a step and how it reads path names
-- [Reading walk files](docs/walks-reading.md): reading a region, the
-  reader programs and hosting
+- [Reading walk files](docs/walks-reading.md): the reader programs,
+  hosting and how a reader reads a region
 - [Subcommands](docs/subcommands.md): `build` and its JBrowse config, `bubbles`,
   `fold` and `paths`
 - [Comparison with gbz-base and gfaidx](docs/comparison.md): how the three
   formats differ and which to pick
+- [Developing](docs/developing.md): the checks CI runs and the design
+  decisions
 
 ## See also
 

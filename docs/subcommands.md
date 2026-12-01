@@ -5,10 +5,10 @@ What each subcommand writes:
 | Subcommand              | Writes                                                           |
 | ----------------------- | ---------------------------------------------------------------- |
 | [build](#build)         | the index, contig layout, coarse tier, bubbles, manifest and JBrowse config, from one read of the graph |
-| [alleles](#alleles)     | deprecated: one row per allele, anchored on the reference        |
 | [bubbles](#bubbles)     | a plain GFA's bubbles, from a snarl VCF                          |
 | [fold](#fold)           | the coarse tier: the graph with small variants folded            |
 | [paths](#paths)         | one row per bubble and sample, from `minigraph --call`           |
+| [alleles](#alleles)     | deprecated: one row per allele, anchored on the reference        |
 
 ## build
 
@@ -51,9 +51,6 @@ row lies past the 512 Mb a Tabix index holds. The config then sets
   without one there is no bubble file
 - `zstd -dc graph.gfa.zst | gfa-to-tabix build - -o graph` reads other
   compression
-- `build` replaced JBrowse's retired `build_pangenome_graph.sh`, which read the
-  graph four times. `build` parses it once and writes the files concurrently,
-  about three times faster on a chr22 SV rGFA
 
 ### The manifest
 
@@ -125,38 +122,6 @@ megabases. A graph track written by hand names the file and its index:
 
 - `coarse` names the coarse tier ([fold](#fold))
 - Walk files take `walksUri`; see [readers](walks-reading.md#readers)
-
-## alleles
-
-Deprecated, and gone in the next major version: `build` no longer writes the
-allele inventory.
-
-- **In:** `<prefix>.graph.bed.gz`, or a format 1 pair, indexed with
-  `--layout contig`. The command needs no graph, so a hosted index works
-- **Out:** `<prefix>.alleles.bed.gz` and its index, one row per allele the graph
-  holds, anchored on the reference, with a CIGAR that states its size
-
-```bash
-gfa-to-tabix hprc.sv.gfa.gz --layout contig -o hprc
-gfa-to-tabix alleles hprc
-```
-
-- A link from a backbone node forward to a later one is a deletion. A link back
-  to an earlier one is a duplication, which the inventory leaves out
-- `alleles` walks off the backbone from each link between a backbone node and
-  an off-backbone one, in whichever direction the L line names them. At a
-  branch it follows the first node in segment order on the same contig, else
-  the first
-- The walk ends at the first node linked to the backbone of the sequence it
-  left, and writes one allele per such link. It passes links to another
-  sequence's backbone, and leaves out an exit behind the entry, a duplication
-- `alleles` writes a route walked from both ends once, with `segments` in the
-  direction that sorts first, so neither the order of the L lines nor their
-  direction changes the rows
-- A walk that never rejoins the backbone is dropped, and the count goes to
-  stderr
-- Columns: `#chrom start end name score strand thickStart thickEnd itemRgb class
-  delta altLen refLen CIGAR discoveryRank firstSeenIn nested segments`
 
 ## bubbles
 
@@ -258,3 +223,35 @@ track draws with no colour config):
   classifies it
 - The command holds every row in memory, so hundreds of samples over a whole
   genome's bubbles need the memory for all of them
+
+## alleles
+
+Deprecated, and gone in the next major version: `build` no longer writes the
+allele inventory.
+
+- **In:** `<prefix>.graph.bed.gz`, or a format 1 pair, indexed with
+  `--layout contig`. The command needs no graph, so a hosted index works
+- **Out:** `<prefix>.alleles.bed.gz` and its index, one row per allele the graph
+  holds, anchored on the reference, with a CIGAR that states its size
+
+```bash
+gfa-to-tabix hprc.sv.gfa.gz --layout contig -o hprc
+gfa-to-tabix alleles hprc
+```
+
+- A link from a backbone node forward to a later one is a deletion. A link back
+  to an earlier one is a duplication, which the inventory leaves out
+- `alleles` walks off the backbone from each link between a backbone node and
+  an off-backbone one, in whichever direction the L line names them. At a
+  branch it follows the first node in segment order on the same contig, else
+  the first
+- The walk ends at the first node linked to the backbone of the sequence it
+  left, and writes one allele per such link. It passes links to another
+  sequence's backbone, and leaves out an exit behind the entry, a duplication
+- `alleles` writes a route walked from both ends once, with `segments` in the
+  direction that sorts first, so neither the order of the L lines nor their
+  direction changes the rows
+- A walk that never rejoins the backbone is dropped, and the count goes to
+  stderr
+- Columns: `#chrom start end name score strand thickStart thickEnd itemRgb class
+  delta altLen refLen CIGAR discoveryRank firstSeenIn nested segments`

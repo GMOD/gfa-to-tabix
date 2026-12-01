@@ -4,7 +4,7 @@
 - **Out:** `<prefix>.graph.bed.gz` and its `.tbi`, one row per node and one
   per link
 - **Filing:** the tool files each row under a reference interval, so one region
-  query on each file returns the nodes and links a browser draws there
+  query returns the nodes and links a browser draws there
 - **One file:** every graph drawing reads nodes and links together, so one
   query returns both ([ADR 0007](adr/0007-node-link-format-2.md));
   `--format 1` writes them as two files, as before 2.0
@@ -101,6 +101,11 @@ A reference query has to return the alternate alleles at a locus, though their
 nodes lie off the reference. The tool files each row under an interval chosen
 so that they come back, and `--layout` sets how it chooses.
 
+With the default layout, a query of chr1:13-18 returns HG002's node s5,
+which the tool files under chr1 10 to 40:
+
+![A graph of nodes s1 to s4 along chr1 with HG002's node s5 between s2 and s4, and under it every line of hprc.graph.bed.gz as a bar at the chr1 interval it is filed under, beside the line's first columns; the window chr1:13-18 crosses the bars of the lines tabix returns for it, s5's among them](figures/overview.svg)
+
 **`anchored`** (default):
 
 - The tool files a reference node (rank 0) under its coordinate
@@ -126,8 +131,6 @@ so that they come back, and `--layout` sets how it chooses.
 - The tool files a zero-length node under one base, since htslib's `tabix`
   skips a row with an empty interval when the window starts at it; its
   coordinate in the later columns stays exact
-
-![A graph of nodes s1 to s4 along chr1 with HG002's node s5 between s2 and s4, and under it every line of hprc.graph.bed.gz as a bar at the chr1 interval it is indexed under; the window chr1:13-18 crosses the bars of the lines tabix returns for it, s5's among them](figures/overview.svg)
 
 **`contig`**: the tool files every node under its own coordinate, as version
 0.1.0 did. A reader has to follow links from the reference onto other contigs,
@@ -321,19 +324,3 @@ and each takes a reader a compressed block.
   the first row past the window
 - [Measurements](placement/index-measurements.md#wide-intervals) has the
   cause in the code and the numbers behind each of these
-
-## Matching the JBrowse scripts
-
-The `contig` layout reproduces `build_rgfa_tabix.sh` and `build_pggb_tabix.sh`
-from the
-[JBrowse repository](https://github.com/GMOD/jbrowse-components/tree/c87a58557c2a74b6b770f34994350b69e842ace9/scripts),
-where they ran `gfatools gfa2bed`, awk, Python, `sort`, `bgzip` and `tabix`.
-JBrowse has since dropped them for this tool.
-
-- The rows match those scripts' output byte for byte
-- `scripts/parity.sh` runs both from a checkout of that commit and compares the
-  rows and the answers htslib's `tabix` gives from each index
-- `bubbles` matches `snarls_to_bubble_bed.py` as of the same commit
-- `alleles` started as a port of `build_rgfa_alleles.sh` and no longer
-  matches it. The script writes different rows when an L line names its
-  nodes in the other direction, and `alleles` writes the same rows for either

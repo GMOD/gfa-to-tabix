@@ -34,21 +34,44 @@ CI runs these on every push:
   graph track, byte for byte
 
 `scripts/check-windows.sh <gfa-to-tabix binary> <gfa-tabix-js checkout>`
-holds @gmod/gfa-tabix's cut over windows to `scripts/window-oracle.py`, which
-works out what a window must return from the rules of
-[Reading a window](walks-reading.md#reading-a-window), over tiles decoded
-by the spec-only reader `spec8.py`: the fragments, the departures and
-their own steps, and the node table a viewer draws from, including which
-pass a node the reference passes more than once is placed at. It cuts
-every window of each short
-sequence, and the tile edges, holes, record ends and random windows of
-longer ones, on the fixtures and on random graphs, then shows that each
-planted reader mistake makes some file fail. Run
-`window-oracle.py --digest` on a hosted file to check its windows the same
-way. It isn't in CI, because a run takes over an hour. @jbrowse/graph-walks
-7.0.0 and 8.0.0, the library's name before 10, failed it on windows inside
-a `#hole`, which 8.0.1 reads as the rules say (see C135 in
-[claims7.md](departures/claims7.md)).
+holds @gmod/gfa-tabix's cut over windows to `scripts/window-oracle.py`. It
+isn't in CI, because a run takes over an hour.
+
+- **The oracle** works out what a window must return from the rules of
+  [Reading a window](walks-reading.md#reading-a-window), over tiles
+  decoded by the spec-only reader `spec8.py`: the fragments, the
+  departures and their own steps, and the node table a viewer draws from,
+  including which pass a node the reference passes more than once is
+  placed at
+- **The windows** are every window of each short sequence, and the tile
+  edges, holes, record ends and random windows of longer ones, on the
+  fixtures and on random graphs. The run then shows that each planted
+  reader mistake makes some file fail
+- **A hosted file:** `window-oracle.py --digest` checks its windows the
+  same way
+- **What it has caught:** @jbrowse/graph-walks 7.0.0 and 8.0.0, the
+  library's name before 10, failed it on windows inside a `#hole`, which
+  8.0.1 reads as the rules say (see C135 in
+  [claims7.md](departures/claims7.md))
+
+## The JBrowse scripts this tool replaced
+
+The `contig` layout reproduces `build_rgfa_tabix.sh` and `build_pggb_tabix.sh`
+from the
+[JBrowse repository](https://github.com/GMOD/jbrowse-components/tree/c87a58557c2a74b6b770f34994350b69e842ace9/scripts),
+where they ran `gfatools gfa2bed`, awk, Python, `sort`, `bgzip` and `tabix`.
+JBrowse has since dropped them for this tool.
+
+- The rows match those scripts' output byte for byte
+- `scripts/parity.sh` runs both from a checkout of that commit and compares the
+  rows and the answers htslib's `tabix` gives from each index
+- `bubbles` matches `snarls_to_bubble_bed.py` as of the same commit
+- `alleles` started as a port of `build_rgfa_alleles.sh` and no longer
+  matches it. The script writes different rows when an L line names its
+  nodes in the other direction, and `alleles` writes the same rows for either
+- `build` replaced `build_pangenome_graph.sh`, which read the graph four
+  times. `build` parses it once and writes the files concurrently, about
+  three times faster on a chr22 SV rGFA
 
 ## Design decisions
 
@@ -82,6 +105,8 @@ a `#hole`, which 8.0.1 reads as the rules say (see C135 in
 - [ADR 0015](adr/0015-walk-files-name-their-graph.md): a walk file names its
   graph and the lines it leaves out
 - [ADR 0016](adr/0016-format-8-is-frozen.md): walk format 8 is frozen
+- [ADR 0017](adr/0017-format-8-tags-numbers-lines-and-names.md): format 8's
+  tags, numbers, lines and names
 
 ## Records
 

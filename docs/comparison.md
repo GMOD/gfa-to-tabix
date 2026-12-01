@@ -89,19 +89,23 @@ GRCh38 as the reference. We compared gfa-to-tabix with gbz-base on the whole
 v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
 [Comparison details](comparison-details.md).
 
-- **Time per window:** with both reading from local disk, gfaidx returns
-  most 64 kb chr22 windows faster than @jbrowse/graph-walks reads them from
-  a walk file, the median in about two thirds of graph-walks' time.
-  graph-walks is faster in nearly every chrY window. With the options
-  JBrowse's graph plugin and BandageJS cut with, graph-walks takes about as
-  long on most windows, and refuses the few windows of millions of steps
-  with a notice to zoom in, though only after about as long as cutting them
-  takes. In chrY's repeats, gfaidx returns each haplotype from its first to
-  its last visit to the window, with everything it visits between distant
-  copies, where a walk file returns only the haplotype's pieces in the
-  window. We have no timing of gbz-base against current walk files; in an
-  earlier test, JBrowse drew windows faster from walk files than from
-  gbz-base
+- **Time per window,** with both tools reading from local disk. The walk
+  reader timed is @jbrowse/graph-walks, the name of @gmod/gfa-tabix before
+  version 10:
+  - **chr22:** gfaidx returns most 64 kb windows faster than graph-walks
+    reads them from a walk file, the median in about two thirds of
+    graph-walks' time
+  - **chrY:** graph-walks is faster in nearly every window. In chrY's
+    repeats, gfaidx returns each haplotype from its first to its last
+    visit to the window, with everything it visits between distant copies,
+    where a walk file returns only the haplotype's pieces in the window
+  - **With the options JBrowse's graph plugin and BandageJS cut with,**
+    graph-walks takes about as long on most windows, and refuses the few
+    windows of millions of steps with a notice to zoom in, though only
+    after about as long as cutting them takes
+  - **gbz-base:** we have no timing of it against current walk files. In
+    an earlier test, JBrowse drew windows faster from walk files than from
+    gbz-base
 - **Requests per window:** after reading the `.idx` file once on opening, a
   browser reads a 64 kb window from a walk file in a few range requests.
   gbz-base with its haplotype index takes tens of round trips. gfaidx,
