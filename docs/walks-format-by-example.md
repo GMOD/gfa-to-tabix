@@ -126,20 +126,13 @@ GRCh38#0#chr1  10  80  departure  HG002#2#chr1   20  0  0  20  +  1  70  +  1  .
 
 The numbers in these lines are encoded: a step is written as twice its
 node id, and a later number in a list as a difference from the one before.
-The sections below decode each line, and arrive at this:
+The sections below decode each line. The tile's rows come to this, each
+beside the steps it gives:
 
-| Line | Meaning |
-|---|---|
-| `#unit`, `tile` | the tile cut at 30 starts here |
-| `ref` | the reference goes `>4 >5 >6` through the tile, and each node is 10 bp |
-| `nodes` | node 10 is 7 bp |
-| first `route` | route 0 goes from `>4` straight to `>6` |
-| second `route` | route 1 goes from `>4` through `>10` to `>6` |
-| `walk`, `CHM13#0` | three steps from `>4`, taking route 1: `>4 >10 >6` |
-| `walk`, `HG002#1` | three steps from `>4`, taking no route: `>4 >5 >6` |
-| `walk`, `HG003#1` | two steps from `>4`, taking route 0: `>4 >6` |
-| `#unit`, `departures` | the `departures` unit over 30 to 60 starts here |
-| `departure` | `HG002#2` left the reference at 20 and rejoins it at 70, with no sequence between leaving and rejoining |
+![Tile 30 of the example's walk file, row by row on the left, the columns to read first in bold over what they say, and on the right the steps a row gives as nodes along chr1 30 to 60: the ref row, steps >4 >5 >6 of 10 bp, as nodes 4, 5 and 6; the nodes row, node 10 of 7 bp; route 0, from >4 straight to >6, and route 1, from >4 through >10 to >6; then the walk rows of CHM13#0, 3 steps from >4 taking route 1, as nodes 4, 10 and 6, of HG002#1, 3 steps taking no route, as 4, 5 and 6, and of HG003#1, 2 steps taking route 0, as 4 and 6, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
+
+The last line, the `departure` row, says that `HG002#2` left the reference
+at 20 and rejoins it at 70, with no sequence between leaving and rejoining.
 
 ## The columns every row starts with
 

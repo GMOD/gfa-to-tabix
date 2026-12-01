@@ -82,17 +82,20 @@ def overview_svg(node_lines, link_lines):
             ((a0 + a1) / 2, ay), (b0, by + box_h / 2)) if ay > by else ((a1, ay + box_h / 2), ((b0 + b1) / 2, by))
         c.out.append(f'<line x1="{start[0]:.1f}" y1="{start[1]:.1f}" x2="{end[0]:.1f}" y2="{end[1]:.1f}" '
                      f'stroke="{link_ink}" stroke-width="2" marker-end="url(#head)"/>')
+    alt_pale, _, alt_ink = ORANGE
+    node_colours = lambda n: (alt_pale, alt_ink) if n == alt else (node_pale, node_ink)
     for n, (x0, x1, y) in box.items():
-        c.rect(x0, y, x1 - x0, box_h, node_pale, 6, node_ink, 1.2)
+        pale, ink = node_colours(n)
+        c.rect(x0, y, x1 - x0, box_h, pale, 6, ink, 1.2)
         c.say((x0 + x1) / 2, y + box_h / 2 + 5, n, 13, INK, "bold", SANS, "middle")
-    c.say(middle, alt_y - 7, nodes[alt][6], 11, MUTED, font=SANS, anchor="middle")
+    c.say(middle, alt_y - 7, nodes[alt][6], 11, alt_ink, "bold", SANS, "middle")
     c.line(x_of(lo), axis, x_of(hi), axis, width=1.2)
     c.say(x_of(lo) - 10, axis + 18, seq, 11, MUTED, "bold", SANS, "end")
     for bp in range(lo, hi + 1, 10):
         c.line(x_of(bp), axis, x_of(bp), axis + 5)
         c.say(x_of(bp), axis + 18, str(bp), 11, MUTED, anchor="middle")
 
-    def table(y, rows, returned, shown, label, pale, dark):
+    def table(y, rows, returned, shown, label, colours):
         """Each line's bar and its first `shown` fields under the label of
         the last of them; returns the y of the last line."""
         cw = 0.602 * size
@@ -103,6 +106,7 @@ def overview_svg(node_lines, link_lines):
         for k, r in enumerate(rows):
             y += 22
             hit = returned(r)
+            pale, dark = colours(r)
             a, b = x_of(int(r[1])), x_of(int(r[2]))
             c.rect(a + 1, y - 10, b - a - 2, 10, pale if hit else "white", 2, dark if hit else GREY)
             if hit:
@@ -111,8 +115,8 @@ def overview_svg(node_lines, link_lines):
                 c.say(x, y, cell, size, INK if hit else GREY, "bold" if hit else "normal")
         return y
 
-    y = table(180, node_lines, lambda r: r[4] in q["returned"], 5, "node", node_pale, node_ink)
-    y = table(y + 38, link_lines, lambda r: r[:3] + r[4:] in kept, 6, "link", link_pale, link_ink)
+    y = table(180, node_lines, lambda r: r[4] in q["returned"], 5, "node", lambda r: node_colours(r[4]))
+    y = table(y + 38, link_lines, lambda r: r[:3] + r[4:] in kept, 6, "link", lambda r: (link_pale, link_ink))
     shade.rect(x_of(qstart), 10, x_of(qend) - x_of(qstart), y - 4, HIGHLIGHT)
     c.out.insert(0, "\n".join(shade.out))
     return c.svg(width, y + 22)
