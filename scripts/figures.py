@@ -242,7 +242,7 @@ WALK_OPTIONS = ["--walks", "--refs", REF, "--tile", "30"]
 WINDOW = (30, 60)
 GREY, LINE = "#9aa3ad", "#d0d7de"
 HAPLOTYPE_COLOURS = {"CHM13#0": BLUE, "HG002#1": ORANGE, "HG002#2": VIOLET, "HG003#1": GREEN}
-ACCENT, GOLD = "#0b7285", "#d4a72c"
+ACCENT, GOLD, DARK_GOLD = "#0b7285", "#d4a72c", "#9a6700"
 REF_STROKE, REF_FILL = "#575757", "#eceff2"
 
 
@@ -523,44 +523,53 @@ def example_svg(parts):
     return c.svg(width, label_y + 22)
 
 
+def hop(c, d, tip, heading, colour, number, at):
+    """A numbered arrow along the path `d`, its head at `tip` pointing
+    `heading`, up or left."""
+    x, y = tip
+    head = f"M{x:.1f},{y:.1f} l-6,10 l12,0 z" if heading == "up" else f"M{x:.1f},{y:.1f} l10,-6 l0,12 z"
+    c.out.append(f'<path d="{d}" fill="none" stroke="{colour}" stroke-width="2"/><path d="{head}" fill="{colour}"/>'
+                 f'<circle cx="{at[0]:.1f}" cy="{at[1]:.1f}" r="9" fill="{colour}"/>')
+    c.say(at[0], at[1] + 4, str(number), 11.5, "white", "bold", SANS, "middle")
+
+
 def bytes_svg(parts):
-    """The reader's path through the bytes. On the left, the reference over
-    its tiles and each unit of the sequence as a bar at the stretch it
-    covers; on the right, the .idx line that gives the table and, beside
-    its bar, each unit's line of the table. The window crosses the bars of
-    the units one request fetches."""
+    """Where a window's bytes are: the reference over its tiles, the data
+    file as a bar of its units under their stretches, and the two lookups
+    that find the window's units. The .idx line gives the table, and the
+    table gives the units, which one request fetches."""
     c, shade = Canvas(), Canvas()
-    width, left, x0, text_x, size = 900, 24, 110, 506, 11.5
-    x_of = lambda bp: x0 + (text_x - 36 - x0) * bp / parts["length"]
+    width, left, x0 = 900, 24, 160
+    x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
     ruler(c, x_of, 62, parts)
     reference_boxes(c, x_of, 92, parts)
     c.say(left, 107, f"{REF}#0", 11.5, REF_STROKE, "bold")
     data = f"{PREFIX}.{REF}.walks.gz"
-    header, sequence = parts["directory"][1:]
-    c.say(text_x, 36, f"{data}.idx", 12, weight="bold")
-    mono_row(c, text_x, 56, header, size)
-    mono_row(c, text_x, 74, sequence, size, bold=(1, 2), colours={1: ACCENT, 2: ACCENT})
-    y = 140
-    c.say(text_x, y, data, 12, weight="bold")
-    c.say(text_x + 0.602 * 12 * (len(data) + 2), y, byte_range(int(sequence[1]), int(sequence[2])), 11.5, ACCENT, "bold")
-    widths = [max(len(e[i]) for e in parts["table"]) for i in range(len(parts["table"][0]))]
-    line = 0.602 * size * (sum(widths) + 2 * (len(widths) - 1))
-    for e in parts["table"]:
-        y += 22
-        hit = e in parts["entries"]
-        a, b = x_of(int(e[2])), x_of(int(e[3]))
-        c.rect(a + 1, y - 10, b - a - 2, 10, "#ffe066" if hit else "white", 2, "#d4a72c" if hit else GREY)
-        if hit:
-            c.rect(text_x - 6, y - 15, line + 12, 21, HIGHLIGHT, 3)
-        every = range(len(e))
-        mono_row(c, text_x, y, [f.ljust(w) for f, w in zip(e, widths)], size,
-                 bold=every if hit else (), grey=() if hit else every)
-    request = f"one request, {byte_range(*parts['request'])}"
-    c.rect(text_x - 6, y + 16, 6.4 * len(request) + 12, 21, HIGHLIGHT, 3)
-    c.say(text_x, y + 31, request, 11.5, INK, "bold", SANS)
-    window_shade(shade, x_of, 10, y + 10, window_label(parts))
+    c.say(left, 150, data, 12, weight="bold")
+    bar, h = 162, 34
+    lit0, lit1 = x_of(WINDOW[0]), x_of(WINDOW[1])
+    table0, table1 = x_of(parts["length"]), width - left
+    c.rect(lit0 + 1, bar, lit1 - lit0 - 2, h, "#ffe066", 3)
+    unit_bar(c, x_of, left, table1, bar, parts, lambda e: e in parts["entries"])
+    c.rect(lit0 + 1, bar, lit1 - lit0 - 2, h, "none", 3, GOLD, 1.5)
+    c.rect(table0 + 1, bar, table1 - table0 - 2, h, "none", 3, ACCENT, 1.5)
+    label_y = bar + h + 26
+    c.say((lit0 + lit1) / 2, label_y, f"one request, {byte_range(*parts['request'])}", 11.5, INK, "bold", SANS, "middle")
+    mid = (table0 + table1) / 2
+    out_x, in_x, run = mid - 16, mid + 16, label_y - 4
+    hop(c, f"M{out_x:.1f},{bar + h + 2} V{run - 8:.1f} Q{out_x:.1f},{run:.1f} {out_x - 8:.1f},{run:.1f} H{lit1 + 18:.1f}",
+        (lit1 + 8, run), "left", DARK_GOLD, 2, ((lit1 + out_x) / 2, run))
+    idx_y = label_y + 50
+    c.say(left, idx_y, f"{data}.idx", 12, weight="bold")
+    sequence = parts["directory"][2]
+    line_x = left + 0.602 * 12 * (len(data) + 6)
+    end = mono_row(c, line_x, idx_y, sequence, 11.5, bold=(1, 2), colours={1: ACCENT, 2: ACCENT})[0]
+    run = idx_y - 4
+    hop(c, f"M{end + 12:.1f},{run:.1f} H{in_x - 8:.1f} Q{in_x:.1f},{run:.1f} {in_x:.1f},{run - 8:.1f} V{bar + h + 12}",
+        (in_x, bar + h + 2), "up", ACCENT, 1, ((end + in_x) / 2, run))
+    window_shade(shade, x_of, 10, label_y + 12, window_label(parts))
     c.out.insert(0, "\n".join(shade.out))
-    return c.svg(width, y + 50)
+    return c.svg(width, idx_y + 20)
 
 
 def step_boxes(c, x_of, y, steps, parts, fill, stroke):

@@ -110,7 +110,10 @@ Each unit is a whole run of BGZF members, the gzip members of at most
 alone, and `zcat` reads the whole file as text. Fields are separated by
 tabs; the examples on this page align their columns with spaces.
 
-![On the left, the example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60, with chr1:31-60 shaded, and under them the six units of chr1 as bars at the stretches they cover, a tile and a departures unit for tile 0, tile 30 and tile 60; on the right, the two lines of hprc.GRCh38.walks.gz.idx, the header's byte range and chr1's table's, then the table's six #entry lines, one beside its unit's bar, with the unit's byte offset and length; the window crosses the bars of tile 30 and its departures unit, whose lines are lit as the one request for the window](figures/walks-bytes.svg)
+A reader finds a window's bytes in two lookups, the directory for the
+table and the table for the units:
+
+![The example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60, with chr1:31-60 shaded down onto hprc.GRCh38.walks.gz, drawn as a bar of its units, the header, tile 0, departures 0-30, tile 30, departures 30-60, tile 60, departures 60-90 and the table; arrow 1 runs from the line of hprc.GRCh38.walks.gz.idx that gives chr1's table to the table, and arrow 2 from the table to tile 30 and departures 30-60, outlined together as one request for their byte range](figures/walks-bytes.svg)
 
 The header unit is first, from byte 0, and `#walks` is its first line.
 <!-- C30 --> Every other unit starts with a line
