@@ -49,20 +49,25 @@ convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
 walk format 8, gfa-to-tabix's own format, and the small
 `chr22.GRCh38.walks.gz.idx` beside it.
 
-A walk file is not a Tabix file, because its rows do not stand alone. It cuts
-the paths into tiles along GRCh38 and writes, in each tile, the reference's path
-once, each detour once, and each haplotype as the detours it takes. Written as
-one complete row per haplotype, the way Tabix hands rows back, the same paths
-cost a viewer several times the bytes per region, compression included ([ADR
-0010](docs/adr/0010-walks-unit-table.md)).
+A walk file cuts the paths into tiles along GRCh38. In each tile it writes the
+reference's path once, each detour once, and each haplotype as the detours it
+takes, so a haplotype's row means nothing without the rest of its tile, and a
+viewer needs whole tiles. Each tile is compressed on its own, a table at the end
+of the file gives each tile's bytes, and the `.idx` says where the table is:
 
-![A figure titled why not Tabix: a walk file's rows don't stand alone, in two panels. On the left, headed if it were a Tabix file, four rows, one per haplotype, each complete: chr22 30 60 and the haplotype's name, then its whole path drawn as nodes, 4, 10 and 6 for CHM13#0 and HG01106#1 and 4, 5 and 6 for HG002#1 and HG00733#1, captioned every row complete, node 10 written twice. On the right, chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as one tile, tile 30: the reference, nodes 4, 5 and 6, drawn once with the rows of HG002#1 and HG00733#1 pointing at it, and route 0, nodes 4, 10 and 6, drawn once with the rows of CHM13#0 and HG01106#1 pointing at it, captioned node 10 written once, the rows need their tile](docs/figures/walks-why.svg)
+![chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a strip of its parts in byte order: the header, tile 0, tile 30, tile 60, the table and the end-of-file block. Step 1: a box for chr22.GRCh38.walks.gz.idx says where chr22's table is and points at the table. The table is opened out below it as three rows, a stretch of chr22, the tile and its byte range. Step 2: the region chr22:31-60 points into the table and lights the row of tile 30. Step 3: that row points back at tile 30 in the strip, lit as one request for its byte range](docs/figures/walks-readme.svg)
 
-So a viewer fetches whole tiles. Each tile is compressed on its own, a table at
-the end of the file gives each tile's bytes, and the `.idx` says where the table
-is. The file is BGZF text, so `zcat` prints it. @gmod/gfa-tabix's `WalkFile`
-reads the table, fetches the tiles over a region by range request, and rebuilds
-every haplotype's path through the region ([how a read
+Why not Tabix, when tiles are genomic ranges? It could be, and earlier versions
+were. Getting a tile's rows back together meant filing each row under a made-up
+coordinate, a plain `tabix` query returned nothing for most regions, and a
+region cost more bytes and requests than the table does ([ADR
+0010](docs/adr/0010-walks-unit-table.md)). The table is what a CRAM file's
+`.crai` is to its containers. The node and link index is a Tabix file, because
+its rows are complete records at their own ranges.
+
+The file is BGZF text, so `zcat` prints it. @gmod/gfa-tabix's `WalkFile` reads
+the `.idx` and the table, fetches the tiles over a region by range request, and
+rebuilds every haplotype's path through the region ([how a read
 works](docs/walks-reading.md#reading-a-window)).
 
 ## Gallery

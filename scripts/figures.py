@@ -308,7 +308,7 @@ def walk_parts(lines, directory, gfa, prefix):
     spans = node_spans(reference, lengths)
     units = units_of(lines)
     table = next(rows for unit, rows in units if unit[4] == "table")
-    tile, departures = (next((unit, rows) for unit, rows in units if unit[4] == kind and int(unit[2]) == WINDOW[0])
+    tile, departures = (next(((unit, rows) for unit, rows in units if unit[4] == kind and int(unit[2]) == WINDOW[0]), (None, []))
                         for kind in ("tile", "departures"))
     entries = sorted((e for e in table if e[4] in ("tile", "departures") and e[2:4] == tile[0][2:4]),
                      key=lambda e: int(e[6]))
@@ -827,100 +827,6 @@ def departure_svg(parts):
 TILE = "walks-tile"
 
 
-def tile_parts(lines, gfa, prefix):
-    """What the README figure draws: the reference's nodes and the window's
-    tile."""
-    lengths, _, paths, contigs = read_gfa(gfa)
-    ref = next(name for name in paths if name.startswith(f"{REF}#"))
-    units = [u[4] for u, _ in units_of(lines)]
-    if units != ["tile"] * (len(units) - 1) + ["table"]:
-        sys.exit(f"figures.py: the README figure expects tiles and a table, got {units}")
-    window_unit, window_rows = next((u, rows) for u, rows in units_of(lines) if u[4] == "tile" and int(u[2]) == WINDOW[0])
-    return {
-        "data": f"{prefix}.{REF}.walks.gz",
-        "contig": contigs[ref][0],
-        "spans": node_spans([str(n) for n in paths[ref]], lengths),
-        "lengths": lengths,
-        "window_unit": window_unit,
-        "window_rows": window_rows,
-    }
-
-
-TIMES = {1: "once", 2: "twice"}
-
-
-def why_svg(parts):
-    """Why a walk file is not a Tabix file. On the left, the window's paths
-    as one complete row per haplotype, the way a Tabix file would hold
-    them. On the right, the same paths as the walk file's tile holds them:
-    the reference once and a route once, each over the haplotypes whose
-    rows point at it."""
-    c = Canvas()
-    width, panel_w, gap, top, row_h, pad = 800, 380, 12, 68, 36, 12
-    unit, rows = parts["window_unit"], parts["window_rows"]
-    routes = decoded_routes(unit, rows)
-    walks = [r for r in rows if r[3] == "walk"]
-    s, e = WINDOW
-    left_x, right_x = 14, 14 + panel_w + gap
-    haplotype = lambda r: r[4].rsplit("#", 1)[0]
-    taken = {tuple(r): [route for route, _ in deltas(r[10])[0]] for r in walks}
-    if any(len(t) > 1 for t in taken.values()):
-        sys.exit("figures.py: the why figure expects a haplotype to take at most one route in the window's tile")
-    columns = [("ref", INK, tile_reference(rows), [r for r in walks if not taken[tuple(r)]])]
-    for number, (entry, interior, exit_) in enumerate(routes.values()):
-        columns.append((f"route {number}", ACCENT, [entry, *interior, exit_], [r for r in walks if taken[tuple(r)] == [number]]))
-    chip_h = 24
-    inner_h = 26 + row_h + 22 + chip_h * max(len(users) for *_, users in columns) + 6
-    panel_h = max(2 * pad + row_h * len(walks), 2 * pad + inner_h)
-
-    c.say(left_x + 4, 24, "Why not Tabix: a walk file's rows don't stand alone", 14, INK, "bold", SANS)
-    c.say(left_x + 4, top - 11, "if it were a Tabix file", 13, INK, "bold", SANS)
-    c.rect(left_x, top, panel_w, panel_h, "#f6f8fa", 8, LINE)
-    draw_w = 180
-    x_of = lambda bp: left_x + panel_w - pad - 12 - draw_w + draw_w * (bp - s) / (e - s)
-    first = top + (panel_h - row_h * len(walks)) / 2
-    for k, r in enumerate(walks):
-        y = first + row_h * k
-        c.rect(left_x + pad, y + 2, panel_w - 2 * pad, row_h - 4, "white", 5, LINE)
-        prefix = f"{parts['contig']} {r[1]} {r[2]} "
-        c.say(left_x + pad + 10, y + row_h / 2 + 4, prefix, 10.5, MUTED)
-        c.say(left_x + pad + 10 + 0.602 * 10.5 * len(prefix), y + row_h / 2 + 4, haplotype(r), 10.5, HAPLOTYPE_COLOURS[haplotype(r)][2], "bold")
-        step_boxes(c, x_of, y + 5, piece_steps(rows, r), parts, HAPLOTYPE_COLOURS[haplotype(r)], OWN_NODE)
-
-    file_label(c, right_x + 4, top - 11, parts, 13)
-    c.rect(right_x, top, panel_w, panel_h, "#f6f8fa", 8, LINE)
-    tile_x, tile_y, tile_w = right_x + pad, top + (panel_h - inner_h) / 2, panel_w - 2 * pad
-    c.rect(tile_x, tile_y, tile_w, inner_h, HIGHLIGHT, 6, GOLD, 1.5)
-    c.say(tile_x + 10, tile_y + 17, f"tile {unit[5]}", 12, INK, "bold", SANS)
-    column_w = (tile_w - 16) / len(columns)
-    for k, (label, colour, steps, users) in enumerate(columns):
-        x0, y0 = tile_x + 8 + column_w * k, tile_y + 26
-        c.rect(x0 + 2, y0, column_w - 4, row_h, "white", 5, colour if k else LINE, 1.5 if k else 1)
-        c.say(x0 + 10, y0 + row_h / 2 + 4, label, 11, colour, "bold")
-        boxes_w = column_w - 4 - 66
-        x_of = lambda bp: x0 + 62 + boxes_w * (bp - s) / (e - s)
-        step_boxes(c, x_of, y0 + 8, steps, parts, own_colours=OWN_NODE)
-        mid = x0 + column_w / 2
-        for u, r in enumerate(users):
-            y = y0 + row_h + 22 + chip_h * u
-            name = haplotype(r)
-            c.rect(x0 + 16, y, column_w - 32, chip_h - 4, "white", 4, LINE)
-            c.say(x0 + 24, y + 14, "walk", 10.5, INK, "bold")
-            c.say(x0 + 24 + 0.602 * 10.5 * 5, y + 14, name, 10.5, HAPLOTYPE_COLOURS[name][2], "bold")
-        if users:
-            tip = y0 + row_h + 2
-            c.out.append(f'<path d="M{mid:.1f},{y0 + row_h + 21} V{tip + 9}" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>'
-                         f'<path d="M{mid:.1f},{tip} l-4.5,8 h9 z" fill="{ACCENT}"/>')
-
-    own = sorted({str(node) for _, interior, _ in routes.values() for node, _ in interior})
-    named = f"node {', '.join(own)}"
-    uses = sum(any(str(node) in own for node, _ in piece_steps(rows, r)) for r in walks)
-    caption_y = top + panel_h + 22
-    c.say(left_x + panel_w / 2, caption_y, f"every row complete: {named} written {TIMES.get(uses, f'{uses} times')}", 12, INK, font=SANS, anchor="middle")
-    c.say(right_x + panel_w / 2, caption_y, f"{named} written once: the rows need their tile", 12, INK, font=SANS, anchor="middle")
-    return c.svg(width, caption_y + 14)
-
-
 def built(binary, tmp, gfa, options, prefix):
     """The lines of the files the tool writes for one of the figures' GFAs:
     the walk file's and its directory's, or the node and link index's."""
@@ -941,12 +847,11 @@ README_PREFIX, EXAMPLE_PREFIX = "chr22", "example"
 def generate(binary):
     with tempfile.TemporaryDirectory() as tmp:
         rows = built(binary, tmp, "overview", [], EXAMPLE_PREFIX)
-        tile, _ = built(binary, tmp, TILE, WALK_OPTIONS, README_PREFIX)
+        tile = built(binary, tmp, TILE, WALK_OPTIONS, README_PREFIX)
         example = built(binary, tmp, EXAMPLE, WALK_OPTIONS, EXAMPLE_PREFIX)
     parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa", EXAMPLE_PREFIX)
-    readme = tile_parts(tile, FIGURES / f"{TILE}.gfa", README_PREFIX)
     return misquoted(*example), {
-        "walks-why": why_svg(readme),
+        "walks-readme": read_svg(walk_parts(*tile, FIGURES / f"{TILE}.gfa", README_PREFIX)),
         EXAMPLE: example_svg(parts),
         "walks-rows": rows_svg(parts),
         "walks-read": read_svg(parts),
