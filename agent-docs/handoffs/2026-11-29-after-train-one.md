@@ -23,6 +23,15 @@ Start here; the sections below are older and superseded where they differ.
 - BandageJS, ggbandage and jb2hubs stay on their pins (green on gfa-tabix 10.2.0; none needs `ownRuns`). The `naming3` and `rel-10.2.0` worktrees are removed.
 - Leftovers that can't show a false name are in `todo/name-off-reference-sequence.md` ("Left from the review").
 
+### 1 December: key cleanup candidate (read this before the section below)
+
+- Tips, unpushed: bandage-core `key-lengths` 97c6ccd (`~/src/bandage-core-key-lengths`, holds the walk-head fix too), plugin `key-lengths` (`~/src/jbpgv-key-lengths`), BandageJS `key-lengths` (`~/src/BandageJS-key-lengths`), ggbandage `key-lengths` (`~/src/ggbandage-release`, off origin/main, holds `rhd-one-colour`; its bundle, lockfile and workspace override are scratch until the published core). Earlier tips below are superseded.
+- A Fable review on 1 December held the candidate on two points, both fixed with planted breaks red (`ada:~/work/walks8-gates/agents/key-lengths/plant5.sh`): a head on a short node read backwards pointed forward, and the pale swatch was drawn at a fixed thickness and ink. Also from it: the swatchless "off …: sequence not compared" note is gone, the BandageJS key hover is gone (a `data-not-drawn` attribute holds the count for e2e tests), and `pan-steady-gate` no longer reads the fold off a key line.
+- Core drops exported names (`THREAD_LANE_KEY`, `threadFoldKey`), so this is core 18.0.0, with exact pins in consumers.
+- Full run: `ada:~/work/walks8-gates/agents/key-lengths/final5.sh`, output `logs/final5.out`, frames `frames5/`, figure compare `compare-final5/`.
+- Left: the BEFORE/AFTER page, the owner's look, then release by `reference/release-tooling.md`.
+- For that page: at chr7:102.4–102.6 Mb the fold leaves out sequence under 1,441 bp and nothing on screen says so; the one-colour RHD figure draws no arrowheads, which core draws only for pass colouring.
+
 ### Waiting on the owner's look: key lines
 
 - Built and green, unpushed: bandage-core `key-lengths` de15dab (`~/src/bandage-core-key-lengths`), plugin `key-lengths` 12c6cdc9 (`~/src/jbpgv-key-lengths`); BandageJS unchanged. The key drops "length: sequence off …", "range: shortest to longest" and "a lane is …", and keys shares, the walks thickness scale, halos and the tube map's off chip from drawn marks (`todo/length-key-line-without-a-length.md`). Log `ada:~/work/walks8-gates/agents/key-lengths/logs/final2.out`; frames `walks8-evidence/sessions-20261130/key-lines/`.
