@@ -53,7 +53,7 @@ says where the table is. A viewer reads the table, fetches the tiles over a
 region by range request, and @gmod/gfa-tabix's `WalkFile` rebuilds every
 haplotype's path through the region from them.
 
-![A 90 bp chr22 graph: nine reference nodes of GRCh38#0, with HG002#1 as a line along all of them and CHM13#0 as a line that dips to its own node 10 between 30 and 60; under it chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0, tile 30, tile 60 and table, each tile under its stretch of chr22; the table opens into its three lines, a tile and its byte range; the region chr22:31-60 is shaded over the graph and tile 30, and an arrow runs from tile 30's line of the table to tile 30](docs/figures/walks-tile.svg)
+![A 90 bp chr22 graph: nine reference nodes of GRCh38#0, with HG002#1 as a line along all of them and CHM13#0 as a line that dips to its own node 10 between 30 and 60; under it the table as a row of three lines, tile 0, tile 30 and tile 60 with their byte ranges, each under its stretch of chr22; under that chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0, tile 30, tile 60 and table, the table joined to the row above; the region chr22:31-60 is shaded down onto tile 30's line of the table, and an arrow runs from that line to tile 30 in the file](docs/figures/walks-tile.svg)
 
 ## Gallery
 

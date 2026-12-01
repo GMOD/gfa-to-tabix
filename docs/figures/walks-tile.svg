@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="317" viewBox="0 0 800 317" font-family="Helvetica, Arial, sans-serif"><rect width="800" height="317" fill="white"/>
-<rect x="316.7" y="14.0" width="186.7" height="271.0" rx="4" fill="#fff3b0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="295" viewBox="0 0 800 295" font-family="Helvetica, Arial, sans-serif"><rect width="800" height="295" fill="white"/>
+<rect x="316.7" y="14.0" width="186.7" height="185.0" rx="4" fill="#fff3b0"/>
 <text x="24.0" y="44.0" font-size="12" fill="#57606a" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22</text>
 <line x1="130.0" y1="40.0" x2="690.0" y2="40.0" stroke="#d0d7de" stroke-width="1" stroke-linecap="round"/>
 <line x1="130.0" y1="35.0" x2="130.0" y2="40.0" stroke="#57606a" stroke-width="1" stroke-linecap="round"/>
@@ -36,23 +36,24 @@
 <rect x="399.9" y="125.0" width="20.1" height="18.0" rx="4" fill="#e8eef7" stroke="#4a6fa5" stroke-width="1.2"/>
 <text x="410.0" y="138.0" font-size="11" fill="#1f2328" font-weight="bold" font-family="Helvetica, Arial, sans-serif" text-anchor="middle" xml:space="preserve">10</text>
 <text x="24.0" y="108.0" font-size="12" fill="#4a6fa5" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">CHM13#0</text>
-<text x="24.0" y="177.0" font-size="12.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22.GRCh38.walks.gz</text>
-<text x="197.1" y="177.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">a walk file, not Tabix</text>
-<rect x="26.0" y="189.0" width="102.0" height="30.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1.2"/>
-<text x="77.0" y="209.0" font-size="12" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">header</text>
-<rect x="132.0" y="189.0" width="182.7" height="30.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1.2"/>
-<text x="223.3" y="209.0" font-size="12" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0</text>
-<rect x="318.7" y="189.0" width="182.7" height="30.0" rx="5" fill="#ffe066" stroke="#d4a72c" stroke-width="1.2"/>
-<text x="410.0" y="209.0" font-size="12" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 30</text>
-<rect x="505.3" y="189.0" width="182.7" height="30.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1.2"/>
-<text x="596.7" y="209.0" font-size="12" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 60</text>
-<rect x="692.0" y="189.0" width="82.0" height="30.0" rx="5" fill="white" stroke="#0b7285" stroke-width="1.5"/>
-<text x="733.0" y="209.0" font-size="12" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">table</text>
-<line x1="733.0" y1="220.0" x2="733.0" y2="235.0" stroke="#0b7285" stroke-width="1.5" stroke-linecap="round"/>
-<rect x="601.7" y="235.0" width="172.3" height="70.0" rx="5" fill="white" stroke="#0b7285" stroke-width="1.5"/>
-<text x="611.7" y="255.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">tile 0   bytes 169-278</text>
-<rect x="605.7" y="261.0" width="164.3" height="20.0" rx="3" fill="#fff3b0"/>
-<text x="611.7" y="275.0" font-size="11.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">tile 30  bytes 279-420</text>
-<text x="611.7" y="295.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">tile 60  bytes 421-544</text>
-<path d="M599.7,271.0 H418.0 Q410.0,271.0 410.0,263.0 V231" fill="none" stroke="#0b7285" stroke-width="2"/><path d="M410.0,221 l-6,10 l12,0 z" fill="#0b7285"/>
+<text x="24.0" y="183.0" font-size="12" fill="#0b7285" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">table</text>
+<rect x="132.0" y="165.0" width="182.7" height="28.0" rx="5" fill="white" stroke="#0b7285" stroke-width="1.5"/>
+<text x="223.3" y="183.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0: bytes 169-278</text>
+<rect x="318.7" y="165.0" width="182.7" height="28.0" rx="5" fill="#ffe066" stroke="#0b7285" stroke-width="1.5"/>
+<text x="410.0" y="183.0" font-size="11.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 30: bytes 279-420</text>
+<rect x="505.3" y="165.0" width="182.7" height="28.0" rx="5" fill="white" stroke="#0b7285" stroke-width="1.5"/>
+<text x="596.7" y="183.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 60: bytes 421-544</text>
+<text x="24.0" y="237.0" font-size="12.5" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" xml:space="preserve">chr22.GRCh38.walks.gz</text>
+<text x="197.1" y="237.0" font-size="11.5" fill="#57606a" font-weight="normal" font-family="Helvetica, Arial, sans-serif" xml:space="preserve">a walk file, not Tabix</text>
+<rect x="26.0" y="249.0" width="102.0" height="30.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1.2"/>
+<text x="77.0" y="269.0" font-size="12" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">header</text>
+<rect x="132.0" y="249.0" width="182.7" height="30.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1.2"/>
+<text x="223.3" y="269.0" font-size="12" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 0</text>
+<rect x="318.7" y="249.0" width="182.7" height="30.0" rx="5" fill="#ffe066" stroke="#d4a72c" stroke-width="1.2"/>
+<text x="410.0" y="269.0" font-size="12" fill="#1f2328" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 30</text>
+<rect x="505.3" y="249.0" width="182.7" height="30.0" rx="5" fill="white" stroke="#d0d7de" stroke-width="1.2"/>
+<text x="596.7" y="269.0" font-size="12" fill="#57606a" font-weight="normal" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">tile 60</text>
+<rect x="692.0" y="249.0" width="82.0" height="30.0" rx="5" fill="white" stroke="#0b7285" stroke-width="1.5"/>
+<text x="733.0" y="269.0" font-size="12" fill="#0b7285" font-weight="bold" font-family="Menlo, Consolas, DejaVu Sans Mono, monospace" text-anchor="middle" xml:space="preserve">table</text>
+<path d="M733.0,248 V187.0 Q733.0,179.0 725.0,179.0 H690.0" fill="none" stroke="#0b7285" stroke-width="1.5"/><path d="M410.0,194 V237" fill="none" stroke="#0b7285" stroke-width="2"/><path d="M410.0,247 l-6,-10 l12,0 z" fill="#0b7285"/>
 </svg>

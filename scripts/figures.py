@@ -532,42 +532,56 @@ def hop(c, d, tip, heading, colour, number, at):
 
 
 def bytes_svg(parts):
-    """Where a window's bytes are: the reference over its tiles, the data
-    file as a bar of its units under their stretches, and the two lookups
-    that find the window's units. The .idx line gives the table, and the
-    table gives the units, which one request fetches."""
+    """Where a window's bytes are, as two lookups. The reference over its
+    tiles; the table as a row of its lines, a unit's byte range over the
+    unit; the data file as a bar of its units; and the .idx line. Lookup 1
+    is the .idx line that gives the table, lookup 2 the table's lines for
+    the window, which is shaded down onto them and no further."""
     c, shade = Canvas(), Canvas()
     width, left, x0 = 900, 24, 160
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
     ruler(c, x_of, 62, parts)
     reference_boxes(c, x_of, 92, parts)
     c.say(left, 107, f"{REF}#0", 11.5, REF_STROKE, "bold")
+    row, row_h = 134, 28
+    c.say(left, row + 18, "table", 12, ACCENT, "bold")
+    for start, end in sorted({(int(e[2]), int(e[3])) for e in parts["table"]}):
+        units = [e for e in parts["table"] if (int(e[2]), int(e[3])) == (start, end)]
+        share = (x_of(end) - x_of(start)) / len(units)
+        for k, e in enumerate(units):
+            hit = e in parts["entries"]
+            c.rect(x_of(start) + share * k + 1, row, share - 2, row_h, "#ffe066" if hit else "white", 3, ACCENT, 1.5)
+            c.say(x_of(start) + share * (k + 0.5), row + 18, byte_range(int(e[6]), int(e[7])), 10, INK if hit else MUTED,
+                  "bold" if hit else "normal", anchor="middle")
+    window_shade(shade, x_of, 10, row + row_h + 6, window_label(parts))
     data = parts["data"]
-    c.say(left, 150, data, 12, weight="bold")
-    bar, h = 162, 34
+    name_y = row + row_h + 46
+    c.say(left, name_y, data, 12, weight="bold")
+    bar, h = name_y + 12, 34
     lit0, lit1 = x_of(WINDOW[0]), x_of(WINDOW[1])
     table0, table1 = x_of(parts["length"]), width - left
     c.rect(lit0 + 1, bar, lit1 - lit0 - 2, h, "#ffe066", 3)
     unit_bar(c, x_of, left, table1, bar, parts, lambda e: e in parts["entries"], tie=False)
     c.rect(lit0 + 1, bar, lit1 - lit0 - 2, h, "none", 3, GOLD, 1.5)
     c.rect(table0 + 1, bar, table1 - table0 - 2, h, "none", 3, ACCENT, 1.5)
-    mid = (table0 + table1) / 2
-    out_x, in_x, tip_x, run = mid - 16, mid + 16, lit1 - 18, bar + h + 22
-    hop(c, f"M{out_x:.1f},{bar + h + 2} V{run - 8:.1f} Q{out_x:.1f},{run:.1f} {out_x - 8:.1f},{run:.1f} "
-           f"H{tip_x + 8:.1f} Q{tip_x:.1f},{run:.1f} {tip_x:.1f},{run - 8:.1f} V{bar + h + 12}",
-        (tip_x, bar + h + 2), "up", ACCENT, 2, ((tip_x + out_x) / 2, run))
-    label_y = run + 28
-    c.say((lit0 + lit1) / 2, label_y, f"one request, {byte_range(*parts['request'])}", 11.5, INK, "bold", SANS, "middle")
-    idx_y = label_y + 44
+    mid, table_mid = (lit0 + lit1) / 2, (table0 + table1) / 2
+    c.path(f"M{table_mid:.1f},{bar - 1} V{row + row_h / 2 + 8:.1f} Q{table_mid:.1f},{row + row_h / 2:.1f} "
+           f"{table_mid - 8:.1f},{row + row_h / 2:.1f} H{table0:.1f}", ACCENT, 1.5)
+    gap = (row + row_h + bar) / 2
+    c.out.append(f'<path d="M{mid:.1f},{row + row_h + 1} V{bar - 12}" fill="none" stroke="{ACCENT}" stroke-width="2"/>'
+                 f'<path d="M{mid:.1f},{bar - 2} l-6,-10 l12,0 z" fill="{ACCENT}"/>'
+                 f'<circle cx="{mid:.1f}" cy="{gap - 4:.1f}" r="9" fill="{ACCENT}"/>')
+    c.say(mid, gap, "2", 11.5, "white", "bold", SANS, "middle")
+    c.say(mid + 18, gap, f"one request, {byte_range(*parts['request'])}", 11.5, INK, "bold", SANS)
+    idx_y = bar + h + 40
     c.say(left, idx_y, f"{data}.idx", 12, weight="bold")
     sequence = parts["directory"][2]
     line_x = left + 0.602 * 12 * (len(data) + 6)
     end, below = mono_row(c, line_x, idx_y, sequence, 11.5, bold=(1, 2), colours={1: ACCENT, 2: ACCENT},
                           glosses=[(1, "offset", 0), (2, "length", 0)])
     run = idx_y - 4
-    hop(c, f"M{end + 12:.1f},{run:.1f} H{in_x - 8:.1f} Q{in_x:.1f},{run:.1f} {in_x:.1f},{run - 8:.1f} V{bar + h + 12}",
-        (in_x, bar + h + 2), "up", ACCENT, 1, ((end + in_x) / 2, run))
-    window_shade(shade, x_of, 10, label_y + 12, window_label(parts))
+    hop(c, f"M{end + 12:.1f},{run:.1f} H{table_mid - 8:.1f} Q{table_mid:.1f},{run:.1f} {table_mid:.1f},{run - 8:.1f} V{bar + h + 12}",
+        (table_mid, bar + h + 2), "up", ACCENT, 1, ((end + table_mid) / 2, run))
     c.out.insert(0, "\n".join(shade.out))
     return c.svg(width, below + 14)
 
@@ -720,10 +734,10 @@ def tile_parts(lines, gfa, prefix):
 
 def tile_svg(parts):
     """The graph along the reference with each haplotype as a lane under
-    its nodes, over the walk file as a bar of its units, each tile under
-    its stretch of the reference. The table opens into its lines, a tile
-    and its byte range, and the window's line points at the window's
-    tile."""
+    its nodes, then the walk file's table as a row of its lines, a tile and
+    its byte range, each under its stretch of the reference, then the file
+    as a bar of its units. The window is shaded down onto its line of the
+    table, and that line points at its tile in the file."""
     c, shade = Canvas(), Canvas()
     width, left, x0 = 800, 24, 130
     x_of = lambda bp: x0 + (width - 110 - x0) * bp / parts["length"]
@@ -745,39 +759,32 @@ def tile_svg(parts):
         hug(c, x_of, y, HAPLOTYPE_COLOURS[name], dips, 30, parts)
         c.say(left, y + 4, name, 12, HAPLOTYPE_COLOURS[name][2], "bold")
         low = y + (39 if dips_down(dips) else 4)
-    top = low + 34
+    table0, table1 = x_of(parts["length"]), width - left
+    row, row_h = low + 22, 28
+    c.say(left, row + 18, "table", 12, ACCENT, "bold")
+    for (a, b), (name, bytes_, hit) in zip(parts["tiles"], parts["ranges"]):
+        c.rect(x_of(a) + 2, row, x_of(b) - x_of(a) - 4, row_h, "#ffe066" if hit else "white", 5, ACCENT, 1.5)
+        c.say((x_of(a) + x_of(b)) / 2, row + 18, f"{name}: {bytes_}", 11.5, INK if hit else MUTED,
+              "bold" if hit else "normal", anchor="middle")
+    shade.rect(x_of(WINDOW[0]), axis - 26, x_of(WINDOW[1]) - x_of(WINDOW[0]), row + row_h + 6 - axis + 26, HIGHLIGHT, 4)
+    top = row + row_h + 44
     c.say(left, top, parts["data"], 12.5, INK, "bold")
     c.say(left + 0.602 * 12.5 * (len(parts["data"]) + 2), top, "a walk file, not Tabix", 11.5, MUTED, font=SANS)
     bar, bar_h = top + 12, 30
-    table0, table1 = x_of(parts["length"]), width - left
     blocks = [(left, x_of(0), "header", False)]
     blocks += [(x_of(a), x_of(b), f"tile {a}", a == WINDOW[0]) for a, b in parts["tiles"]]
     for a, b, label, lit in blocks:
         c.rect(a + 2, bar, b - a - 4, bar_h, "#ffe066" if lit else "white", 5, GOLD if lit else LINE, 1.2)
         c.say((a + b) / 2, bar + 20, label, 12, INK if lit else MUTED, "bold" if lit else "normal", anchor="middle")
     c.rect(table0 + 2, bar, table1 - table0 - 4, bar_h, "white", 5, ACCENT, 1.5)
-    c.say((table0 + table1) / 2, bar + 20, "table", 12, INK, "bold", anchor="middle")
-    size, pitch = 11.5, 20
-    names = max(len(name) for name, _, _ in parts["ranges"])
-    rows = [f"{name.ljust(names)}  {bytes_}" for name, bytes_, _ in parts["ranges"]]
-    list_w = 0.602 * size * max(len(r) for r in rows) + 20
-    list_x, list_y = table1 - 2 - list_w, bar + bar_h + 16
-    c.line((table0 + table1) / 2, bar + bar_h + 1, (table0 + table1) / 2, list_y, ACCENT, 1.5)
-    c.rect(list_x, list_y, list_w, pitch * len(rows) + 10, "white", 5, ACCENT, 1.5)
-    hit_y = list_y
-    for k, (text, (_, _, hit)) in enumerate(zip(rows, parts["ranges"])):
-        y = list_y + 20 + pitch * k
-        if hit:
-            hit_y = y - 4
-            c.rect(list_x + 4, y - 14, list_w - 8, pitch, HIGHLIGHT, 3)
-        c.say(list_x + 10, y, text, size, INK if hit else MUTED, "bold" if hit else "normal")
-    mid = (x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2
-    c.out.append(f'<path d="M{list_x - 2:.1f},{hit_y:.1f} H{mid + 8:.1f} Q{mid:.1f},{hit_y:.1f} {mid:.1f},{hit_y - 8:.1f} V{bar + bar_h + 12}" '
-                 f'fill="none" stroke="{ACCENT}" stroke-width="2"/>'
-                 f'<path d="M{mid:.1f},{bar + bar_h + 2} l-6,10 l12,0 z" fill="{ACCENT}"/>')
-    shade.rect(x_of(WINDOW[0]), axis - 26, x_of(WINDOW[1]) - x_of(WINDOW[0]), hit_y + 14 - axis + 26, HIGHLIGHT, 4)
+    c.say((table0 + table1) / 2, bar + 20, "table", 12, ACCENT, "bold", anchor="middle")
+    mid, table_mid = (x_of(WINDOW[0]) + x_of(WINDOW[1])) / 2, (table0 + table1) / 2
+    c.out.append(f'<path d="M{table_mid:.1f},{bar - 1} V{row + row_h / 2 + 8:.1f} Q{table_mid:.1f},{row + row_h / 2:.1f} {table_mid - 8:.1f},{row + row_h / 2:.1f} '
+                 f'H{table0:.1f}" fill="none" stroke="{ACCENT}" stroke-width="1.5"/>'
+                 f'<path d="M{mid:.1f},{row + row_h + 1} V{bar - 12}" fill="none" stroke="{ACCENT}" stroke-width="2"/>'
+                 f'<path d="M{mid:.1f},{bar - 2} l-6,-10 l12,0 z" fill="{ACCENT}"/>')
     c.out.insert(0, "\n".join(shade.out))
-    return c.svg(width, list_y + pitch * len(rows) + 22)
+    return c.svg(width, bar + bar_h + 16)
 
 
 def built(binary, tmp, gfa, options, prefix):

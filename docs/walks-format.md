@@ -114,7 +114,7 @@ tabs; the examples on this page align their columns with spaces.
 A reader finds a window's bytes in two lookups, the directory for the
 table and the table for the units:
 
-![The example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60, with chr1:31-60 shaded down onto example.GRCh38.walks.gz, drawn as a bar of its units, the header, a tile and a departures unit for tile 0, tile 30 and tile 60, and the table; arrow 1 runs from the line of example.GRCh38.walks.gz.idx that gives the offset and length of chr1's table to the table, and arrow 2 from the table to tile 30 and its departures unit, outlined together as one request for their byte range](figures/walks-bytes.svg)
+![The example's nine reference nodes along chr1 under tile 0, tile 30 and tile 60; under them the table as a row of six byte ranges, a tile's and a departures unit's under tile 0, tile 30 and tile 60; under that example.GRCh38.walks.gz as a bar of its units, the header, a tile and a departures unit for the three tiles, and the table, joined to the row above; chr1:31-60 is shaded down onto the two byte ranges under tile 30, and arrow 2 runs from them to tile 30 and its departures unit in the file, outlined together as one request for their byte range; arrow 1 runs from the line of example.GRCh38.walks.gz.idx that gives the offset and length of chr1's table to the table](figures/walks-bytes.svg)
 
 The header unit is first, from byte 0, and `#walks` is its first line.
 <!-- C30 --> Every other unit starts with a line
