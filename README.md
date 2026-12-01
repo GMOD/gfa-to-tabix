@@ -48,12 +48,13 @@ vg convert -f chr22.gbz > chr22.gfa
 convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
 walk format 8, which is gfa-to-tabix's own format and not a Tabix file: the
 paths cut into tiles along GRCh38, each compressed on its own, then a table of
-where each tile's bytes are. Beside it, the small `chr22.GRCh38.walks.gz.idx`
-says where the table is. A viewer reads the table, fetches the tiles over a
+where each tile's bytes are. It is BGZF text, so `zcat` prints it, but a
+tile's rows decode only together, so the table takes the place of a `.tbi`.
+Beside it, the small `chr22.GRCh38.walks.gz.idx` says where the table is. A viewer reads the table, fetches the tiles over a
 region by range request, and @gmod/gfa-tabix's `WalkFile` rebuilds every
 haplotype's path through the region from them.
 
-![A 90 bp chr22 graph: nine reference nodes of GRCh38#0, with HG002#1 as a line along all of them and CHM13#0 as a line that dips to its own node 10 between 30 and 60; under it the table as a row of three lines, tile 0, tile 30 and tile 60 with their byte ranges, each under its stretch of chr22; under that chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0, tile 30, tile 60 and table, the table joined to the row above; the region chr22:31-60 is shaded down onto tile 30's line of the table, and an arrow runs from that line to tile 30 in the file](docs/figures/walks-tile.svg)
+![A 90 bp chr22 graph: nine reference nodes of GRCh38#0, with HG002#1 as a line along all of them and CHM13#0 as a line that dips to its own node 10 between 30 and 60; under it the table as a row of three lines, tile 0, tile 30 and tile 60 with their byte ranges, each under its stretch of chr22; under that chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0, tile 30, tile 60 and table, the table joined to the row above; the region chr22:31-60 is shaded down onto tile 30's line of the table, and an arrow runs from that line to tile 30 in the file; a last arrow runs from chr22.GRCh38.walks.gz.idx to the table](docs/figures/walks-tile.svg)
 
 ## Gallery
 

@@ -41,7 +41,7 @@ To draw chr1:31-60, a viewer fetches two neighbouring parts of the data
 file in one request: tile 30, and the `departures` unit beside it, which
 says where `HG002#2` goes while it has no node in the tile.
 
-![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz as a bar of header, tile 0 and its departures unit, tile 30 and its departures unit, tile 60 and its departures unit, and table, the three departures units outlined in HG002#2's colour; the region chr1:31-60 is shaded over the graph and over tile 30 and its departures unit, labelled one request](figures/walks-example.svg)
+![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0 and its departures unit, tile 30 and its departures unit, tile 60 and its departures unit, and table, the three departures units outlined in HG002#2's colour and naming it; the region chr1:31-60 is shaded over the graph and over tile 30 and its departures unit, labelled one range request](figures/walks-example.svg)
 
 ## The file is a series of units
 
@@ -133,7 +133,7 @@ node id, and a later number in a list as a difference from the one before.
 The sections below decode each line. The tile's rows come to this, each
 beside the steps it gives:
 
-![Tile 30 of the example's walk file in three columns: the row as the file has it, what it says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6, drawn as nodes 4 and 6 with a dashed link, and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6 with a dashed link, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
+![Tile 30 of the example's walk file, a row to a line, in three columns: the kind of row with a walk row's haplotype, what the row says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6, drawn as nodes 4 and 6 with a dashed link, and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6 over CHM13#0's line, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6 over its line, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6 over its line, dashed between them](figures/walks-rows.svg)
 
 The last line, the `departure` row, says that `HG002#2` left the reference
 at 20 and rejoins it at 70, with no sequence between leaving and rejoining.
@@ -321,7 +321,7 @@ The row is about chr1 10 to 80, which reaches into all three tiles, so a
 copy sits in the `departures` unit beside each. The request for chr1:31-60
 brings the one beside tile 30:
 
-![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; under it, its departure row as a bar from 10 to 80, over all three tiles; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour, tile 30 and its departures unit shaded; and the departure row itself, its start and end glossed as >2 to >8, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
+![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, over all three tiles; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour and naming it, tile 30 and its departures unit shaded; and, joined to that unit, the departure row itself, its start and end glossed as >2 to >8, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
 
 | Column | Here | Meaning |
 |---|---|---|

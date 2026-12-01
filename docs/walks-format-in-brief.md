@@ -35,7 +35,7 @@ To draw chr1:31-60, a viewer fetches two neighbouring parts of the data
 file in one request: tile 30, and the `departures` unit beside it, which
 says where `HG002#2` goes while it has no node in the tile.
 
-![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz as a bar of header, tile 0 and its departures unit, tile 30 and its departures unit, tile 60 and its departures unit, and table, the three departures units outlined in HG002#2's colour; the region chr1:31-60 is shaded over the graph and over tile 30 and its departures unit, labelled one request](figures/walks-example.svg)
+![The example graph: nine reference nodes along chr1 under three tiles, tile 0, tile 30 and tile 60; HG002#1 as a line along all of them, HG003#1 as a line that thins to a dashed link over node 5, HG002#2 as a line that thins to a dashed link over nodes 3 to 7, and CHM13#0 dipping to node 10 under node 5; below, example.GRCh38.walks.gz, marked a walk file and not Tabix, as a bar of header, tile 0 and its departures unit, tile 30 and its departures unit, tile 60 and its departures unit, and table, the three departures units outlined in HG002#2's colour and naming it; the region chr1:31-60 is shaded over the graph and over tile 30 and its departures unit, labelled one range request](figures/walks-example.svg)
 
 ## The format in short
 

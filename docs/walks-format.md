@@ -59,7 +59,7 @@ The rows of one tile of [the brief page's example](walks-format-in-brief.md#the-
 the row, what it says and the steps it gives. `HG002#2` has no step in
 the tile and no row; its [departure](#departure) row says where it goes.
 
-![Tile 30 of the example's walk file in three columns: the row as the file has it, what it says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6, drawn as nodes 4 and 6 with a dashed link, and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6 with a dashed link, a walk row's path name in the colour of its nodes](figures/walks-rows.svg)
+![Tile 30 of the example's walk file, a row to a line, in three columns: the kind of row with a walk row's haplotype, what the row says, and the steps it gives as nodes along chr1 30 to 60. The ref row is the reference, >4 >5 >6 of 10 bp, drawn as nodes 4, 5 and 6; the nodes row says node 10 is 7 bp; route 0 is >4 >6, drawn as nodes 4 and 6 with a dashed link, and route 1 is >4 >10 >6; the walk row of CHM13#0 is from >4 by route 1 in 3 steps, drawn as nodes 4, 10 and 6 over CHM13#0's line, that of HG002#1 from >4 by no route in 3 steps, drawn as 4, 5 and 6 over its line, and that of HG003#1 from >4 by route 0 in 2 steps, drawn as 4 and 6 over its line, dashed between them](figures/walks-rows.svg)
 
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
@@ -405,7 +405,7 @@ in tile 60. Its departure row is about chr1 10 to 80, so a copy sits in
 the `departures` unit beside all three tiles, and a window on tile 30
 learns of it from the one it fetches:
 
-![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; under it, its departure row as a bar from 10 to 80, over all three tiles; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour, tile 30 and its departures unit shaded; and the departure row itself, its start and end glossed as >2 to >8, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
+![The example's reference nodes along chr1 under tile 0, tile 30 and tile 60 with chr1:31-60 shaded, and HG002#2 alone: a line to a dot at 20, a dashed link across the shaded window, and a line on from a dot at 70; under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, over all three tiles; example.GRCh38.walks.gz as a bar of its units with the three departures units outlined in HG002#2's colour and naming it, tile 30 and its departures unit shaded; and, joined to that unit, the departure row itself, its start and end glossed as >2 to >8, leavePos as leaves 20 and rejoinPos as rejoins 70](figures/walks-departure.svg)
 
 | Column | Meaning |
 |---|---|
