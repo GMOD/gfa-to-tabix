@@ -29,7 +29,8 @@ Start here; the sections below are older and superseded where they differ.
 - A Fable review on 1 December held the candidate on two points, both fixed with planted breaks red (`ada:~/work/walks8-gates/agents/key-lengths/plant5.sh`): a head on a short node read backwards pointed forward, and the pale swatch was drawn at a fixed thickness and ink. Also from it: the swatchless "off …: sequence not compared" note is gone, the BandageJS key hover is gone (a `data-not-drawn` attribute holds the count for e2e tests), and `pan-steady-gate` no longer reads the fold off a key line.
 - Core drops exported names (`THREAD_LANE_KEY`, `threadFoldKey`), so this is core 18.0.0, with exact pins in consumers.
 - Full run: `ada:~/work/walks8-gates/agents/key-lengths/final5.sh`, output `logs/final5.out`, frames `frames5/`, figure compare `compare-final5/`.
-- Left: the BEFORE/AFTER page, the owner's look, then release by `reference/release-tooling.md`.
+- `final5` green for core and the plugin (e2e, both gates; the gate fails on the published 10.21.0 as it should); BandageJS green in `final6.sh` at ebe4cd2d; ggbandage's R tests pass and its gallery is drawn (uncommitted). Figure compare: 12 of 27 plugin figures change, none from the arrowhead commits. Frames copied to `walks8-evidence/sessions-20261130/key-lines-3/`.
+- BEFORE/AFTER page: https://claude.ai/artifact/7S1HUaTxLbNsdHHHo1vS9V (from `~/.claude2`). Left: the owner's look, then release by `reference/release-tooling.md`.
 - For that page: at chr7:102.4–102.6 Mb the fold leaves out sequence under 1,441 bp and nothing on screen says so; the one-colour RHD figure draws no arrowheads, which core draws only for pass colouring.
 
 ### Waiting on the owner's look: key lines
