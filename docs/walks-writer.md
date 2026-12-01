@@ -1,8 +1,8 @@
 # Writing walk files
 
 How gfa-to-tabix writes [walk format 8](walks-format.md): its options,
-how it reads the GFA and its path names, where it files a step, and what
-it checks. Where a step is filed, what `--stay` keeps together and which
+how it reads the GFA and its path names, what to expect on a pggb graph,
+where it files a step, and what it checks. Where a step is filed, what `--stay` keeps together and which
 pieces a tile abridges are this tool's choices: a reader takes positions
 and pieces from the rows and relies on
 [the format's rules](walks-format.md#what-a-reader-relies-on), not on
@@ -170,6 +170,32 @@ reader does with a `path` is in the format's
   of a haplotype clipped out of a Minigraph-Cactus GBZ is a start, and
   those are the graphs this reading is for
 
+## Repeats in pggb graphs
+<!-- background -->
+
+- **Collapsed repeats:** pggb merges the copies of a repeat into shared
+  nodes, so the reference path passes those nodes more than once, often
+  megabases apart. pggb graphs have many such nodes; Minigraph-Cactus's
+  GRCh38 path has none, and no walk row of HPRC v2.1's chr22 needs `@k`
+  or `:k`. <!-- C142 --> Which copy a step takes is the tool's choice: the file states
+  it, and the pass counts on `ref` rows and departure records let a
+  viewer say where a position or a departure is one
+  ([Exact and chosen](walks-format.md#exact-and-chosen))
+- **Paralog jumps:** in a segmental duplication, a haplotype can step
+  onto the reference nodes of a distant paralog and back. The steps after
+  the jump take the paralog's tile, so a window at the haplotype's own
+  locus shows the haplotype in more pieces, and a departure record for
+  each jump. On Minigraph-Cactus graphs this is rare and sits almost
+  entirely in low-copy repeats such as 22q11's
+- **Satellite arrays:** pggb gives each haplotype a separate long path
+  through thousands of tiny nodes, and the tool files all of it in the
+  tile where the haplotype leaves the reference. [Abridging](#abridging)
+  moves the costliest of these paths to detail units, and a viewer draws
+  each as blocks until the user opens it
+- **What to expect on pggb:** a window shows nearly all haplotypes whose
+  sequence aligns there, except in satellites and CHM13's short arm,
+  where abridged paths show as blocks until opened
+
 ## Where a step is filed
 
 [ADR 0001](adr/0001-step-placement.md) gives the reasons for these rules,
@@ -334,32 +360,6 @@ format:
   tiles on all cores, and the densest tiles set the peak
 - [walks-container/writer/](walks-container/writer/README.md) gives the
   time, peak memory and file sizes of whole chromosomes
-
-## Repeats in pggb graphs
-<!-- background -->
-
-- **Collapsed repeats:** pggb merges the copies of a repeat into shared
-  nodes, so the reference path passes those nodes more than once, often
-  megabases apart. pggb graphs have many such nodes; Minigraph-Cactus's
-  GRCh38 path has none, and no walk row of HPRC v2.1's chr22 needs `@k`
-  or `:k`. <!-- C142 --> Which copy a step takes is the tool's choice: the file states
-  it, and the pass counts on `ref` rows and departure records let a
-  viewer say where a position or a departure is one
-  ([Exact and chosen](walks-format.md#exact-and-chosen))
-- **Paralog jumps:** in a segmental duplication, a haplotype can step
-  onto the reference nodes of a distant paralog and back. The steps after
-  the jump take the paralog's tile, so a window at the haplotype's own
-  locus shows the haplotype in more pieces, and a departure record for
-  each jump. On Minigraph-Cactus graphs this is rare and sits almost
-  entirely in low-copy repeats such as 22q11's
-- **Satellite arrays:** pggb gives each haplotype a separate long path
-  through thousands of tiny nodes, and the tool files all of it in the
-  tile where the haplotype leaves the reference. [Abridging](#abridging)
-  moves the costliest of these paths to detail units, and a viewer draws
-  each as blocks until the user opens it
-- **What to expect on pggb:** a window shows nearly all haplotypes whose
-  sequence aligns there, except in satellites and CHM13's short arm,
-  where abridged paths show as blocks until opened
 
 ## Earlier formats
 <!-- record -->
