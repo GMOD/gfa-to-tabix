@@ -92,6 +92,45 @@ hour:
 - Draw ggbandage's gallery on the laptop: ada's R graphics stack seams
   gradient ramps
 
+## The release chain in one command
+
+Added 2026-12-02, measured that day on ada (24 cores).
+
+- `ada:~/work/walks8-gates/tools/chain/chain.sh` (one script per repo
+  beside it, `lib.sh`, `summary.mjs`): given a bandage-core commit or packed
+  tarball and a branch per consumer, it packs core, runs the plugin,
+  BandageJS, ggbandage's bundle build and jb2hubs' checks against that
+  tarball side by side, each to its own log, writes a `steps.jsonl` and
+  prints one table of pass or fail with times and the changed-picture list.
+  It publishes and pushes nothing. Read its header for the call
+- The same steps took 59 min of wall-clock when an agent drove them one by
+  one (`agents/release-6/`); the driver took 14 min on the released versions
+- It runs three browser checks at once and re-runs a timed-out one once,
+  shown as `-retry`: in 4 of 8 runs a browser wait timed out when many
+  browsers read the hosted files together. The cause was not found
+- ggbandage's R tests and gallery still run on the laptop
+
+## The plugin's check tiers
+
+Added 2026-12-02 (plugin main 7912005b).
+
+- `pnpm check`: typechecks and the unit tests that import what changed
+  against origin/main; for iterating
+- `pnpm check:push`: format, typechecks, lint and the whole unit suite, about
+  a minute at 12 workers
+- `pnpm check:gates`: both gates and `shoot-figures --compare`; before a
+  drawing change is released
+- GitHub's Push workflow runs build, typechecks, lint, format, the unit
+  suite, the host checks and e2e (about 9 min); `gates.yml` runs both gates
+  and the figure compare on a `v*` tag or by hand
+- The unit suite went from 309 s at any worker count to 48 s at 12 workers
+  when `LinearGraphDisplay.test.ts` was split into eleven files; most of its
+  tests wait 700 ms of real time for the linear view's update delay, so fake
+  timers there would cut more. `scripts/pan-steady-gate.mjs` waits on
+  conditions and takes `--jobs N`: 569 s became 60 s with loci side by side
+- Measurements, plants and the split tool (`split-test.mjs`,
+  `lgd-parts.json`): `~/src/walks8-evidence/sessions-20261202/speed/`
+
 ## Pushing
 
 - **Any push from a BandageJS checkout deploys the demo.** Its pre-push hook
