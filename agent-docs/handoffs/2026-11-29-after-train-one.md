@@ -1,13 +1,25 @@
 ---
 name: after-train-one
-description: Live thread. The key cleanup shipped 1 December (bandage-core 18.0.0 and 18.1.0, plugin 10.22.0); a page of five calls waits on the owner (framing, line ends, a patch release, the runs-on tab, walk rows in READMEs), then the image reshoot and train two.
+description: Live thread. The owner ticked the 1 December page (framed view as default, chevron line ends taken further, runs-on tab out, walk rows pictures and the grey key note out); the 18.1.1 / 10.22.1 corrections are out; framing hardening and a bandage-core 19.0.0 are in flight, then the chevron, the image reshoot and train two.
 ---
 
 # After train one
 
-## Read this first: 1 December, evening
+## Read this first: 2 December
 
-Start here; the sections below are older and superseded where they differ. Nothing in this section is pushed or released.
+Start here; the sections below are older and superseded where they differ.
+
+- **The owner's ticks**, read 2 December from the page's db (`approvals` on https://claude.ai/artifact/BKjnxZgRU5hjfhTtDGA1uq): `frame-d2` (the framed view as the default, shown again before release), `ends-chevron` (take the chevron further, against the recommendation to leave ends bare), `tab`, `rows`, `note`. Unticked: `frame`, `hold-c`, `ends-bare`.
+- **Out, 2 December: the two corrections.** bandage-core 18.1.1 (696b3e5, lane colour under the reference ramp), plugin 10.22.1 (0368cf83, the strip key says "the walk"; npm equals the build that passed the whole CI job, e2e and both gates on ada but for its version string; hosted `latest/` and the store, jbrowse-plugin-list 9e0d7f54), BandageJS main 364a4602 (demo deployed), ggbandage main a5f7541 (its update-deps bot bundled 18.1.1; the bundle is byte-equal to the one the R tests and gallery ran on), jb2hubs main 4cd3a517660d, genomes.jbrowse.org release `20261202T131355Z` (nothing pruned; four releases on the server, 21 GB free before it). Log and scripts: `ada:~/work/walks8-gates/agents/release-5/`. Only `force_gstm1_walk` changed among the plugin's 27 figures.
+- **A review of D2 found a false picture after the owner approved it:** at the end of the chr18 pan the reference stops in white space about 70 px short of the key, where it runs on, because the frame clips at the drawing area's edge (`drawingClip`, `pane/fitViews.ts`). Also: `frameParts` counted nodes only, so a link touching the view could be cut and the "0 cut" measure could not fail; and the recommendation had flipped from opt-in to default with no review. The first agent on it stopped on a usage limit with about 730 uncommitted lines in the `hold-frame` worktree; a second is finishing it (brief: false end fixed with a gate clause that fails on c43caf14, links counted, `fixed` shot as a fifth panel, videos re-recorded). Frames go to `walks8-evidence/sessions-20261202/frame-final/`; ada folder `agents/frame-final/`. Before release: one Fable review, then the owner's look.
+- **bandage-core 19.0.0 in preparation** (ada `agents/release-6/`): `no-runs-on` plus the walk rows key losing its grey note, plugin 10.23.0 with the two walk rows pictures out of its README. It holds before any tag or push: the ggjbrowse-ba session published bandage-core **18.2.0** (9b263bc, thread bands that move off their node, lanes across folded sites) at 08:13 on 2 December with no consumer on it yet, and has been asked for its consumer plan and whether the owner saw those changes.
+- **This repo's README gallery** lost its two walk rows pictures (a369d55).
+- **Line ends:** the owner wants the chevron taken further. Not started; it follows 19.0.0 on bandage-core main, since both touch the key and the arrows. Open in the mockup: at normal size the chevron reads as a link's direction arrow; the key's swatch (dashes, then a chevron) is not what is drawn (a solid line, then a chevron); the reference's own end carries none; "continues past the loaded region" is loose for a line that holds a haplotype's whole own sequence and rejoins GRCh38 outside the read.
+- The Opus weekly limit ran out on 1 December evening and reset at 03:00 on 2 December.
+
+## 1 December, evening
+
+Nothing in this section was pushed or released when it was written; the strip key and lane colour fixes in it are out as above.
 
 - **Plugin figures.** The released tree's 27 figures are in `ada:~/work/walks8-gates/agents/release-4/figs-main/`; they differ from the committed `img/` as below. The reshoot waits on the items under it.
   - The GSTM1 walk figure's strip key read "grey where HG00097 does not pass through" with HG00133 lifted: the label named the representative of a thread three haplotypes share. Plugin branch `strip-key` (1575f41c, in `.claude/worktrees/strip-key`) says "the walk"; a correction of false text.
