@@ -1,6 +1,6 @@
 ---
 name: after-train-one
-description: Live thread. Everything the owner ticked on the 1 and 2 December pages is out (bandage-core 19.1.0, plugin 10.25.2: corrections, runs-on tab and grey key note removed, line-end tips, the framed view as default); next are the plugin image reshoot and train two.
+description: Live thread. Everything the owner ticked on the 1 and 2 December pages is out (bandage-core 19.1.0, plugin 10.25.2); the plugin figure reshoot is on branch reshoot waiting on the owner's look; train two is next.
 ---
 
 # After train one
@@ -19,6 +19,7 @@ Start here; the sections below are older and superseded where they differ.
 - **This repo's README gallery** lost its two walk rows pictures (a369d55).
 - **Out, 2 December: line-end tips.** The owner found three chevron variants too prominent ("they can be made pretty darn subtle, they dont have to float way off the edge"), then ticked `ends-tip`: a small open arrow tip attached at the true tip, in the line's colour, on by default with `stop` as the other choice. bandage-core 19.1.0 (cff12c25), plugin 10.24.0 (f9211643; npm, store, hosted `latest/`; its new `gates.yml` passed on the tag), BandageJS c305f5f2 (demo deployed), ggbandage 9f95c37d (`line_ends`, `geom_bandage_tips`; no gallery PNG moved), jb2hubs af1401dd, genomes.jbrowse.org release `20261202T172232Z` deployed with the script's own pruning (two releases on the server). Of the plugin's 27 figures only `force_gstm1_three_ways` and `force_kiv2_facet` gained tips. Log: `ada:~/work/walks8-gates/agents/release-7/`; frames, checker rows and reader notes: `walks8-evidence/sessions-20261202/line-ends/`. Left: `todo/line-end-tips-unfolded-reference.md`.
 - **Faster checks landed 2 December** on plugin main (7912005b) and jb2hubs main (a3cf164b7b84): see `reference/release-tooling.md`, "The release chain in one command" and "The plugin's check tiers". `hold-frame` edits the old `LinearGraphDisplay.test.ts` (+278/−87) and rewrote `pan-steady-gate.mjs`, so its rebase needs the split redone on its version of the file (`split-test.mjs` with `lgd-parts.json` in `walks8-evidence/sessions-20261202/speed/scripts/`) and the gate's condition waits ported into its clauses. Briefs no longer tell agents to wait for each other on ada or to rerun whole jobs (memory `optimize-for-speed`).
+- **The reshoot waits on the owner's look** at https://claude.ai/artifact/HvpCBQVj4VggQpPwdVetwW (BEFORE committed, AFTER 10.25.2, 15 pairs; the 12 tube maps move only in host gene labels and two box labels). Plugin branch `reshoot` (d6af945d, `.claude/worktrees/reshoot`, not pushed): all 27 figures shot on ada (`ada:~/work/walks8-gates/agents/reshoot/`), and the KIV-2 facet spec goes to two panels a row at height 760, so each panel draws twice as large (four a row at 380 left the loops as small). On a yes: rebase on main, push (both READMEs read plugin main's `img/`). The docs' prose still matches the new pictures (GSTM1 "cyan to navy", KIV-2 "about 6 copies … 27", the facet paragraph).
 - The Opus weekly limit ran out on 1 December evening and reset at 03:00 on 2 December.
 
 ## 1 December, evening
