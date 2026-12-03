@@ -7,6 +7,13 @@ metadata:
 
 # Train two: regions, synteny and pages on sites
 
+## Next, in order (as of 3 December)
+
+- **Synteny step 1 onto current main.** Plugin branch `synteny-neighbours` (b45a94b0) was cut from 10.15.0 and is unmerged; rebase it onto 10.26.0 in a worktree under `.claude/worktrees/`. Then the blockers below, in their order: lane chips off, the same-node key line, one bp scale, one row per fold route with its count, paler secondary ribbons, gene models per row. This is the replacement walk rows wait on (the owner dislikes walk rows; memory `no-walk-lanes`).
+- **The region call.** The 29 November study failed its own criterion: window-derived hulls are not the regions. The data points to regions as top-level snarls supplied by the writer, which is a format addition. Put it through ADR 0011 and three fresh Fable reviews, or decide to drop the region tier. Don't build regions before that call.
+- **CYP2D6's joined insertion.** Fix gfa-tabix's join of two insertions 1 bp apart, or hold the page.
+- **Pages back.** AMY1, LPA, KIR, then HLA, FLNA and MNS, once synteny rows exist; RHD and GSTT1 once a lit row's links draw in its colour.
+
 The design is the converged strategy of 28 November (Fable; probes in `ada:~/work/walks8-gates/agents/converge/`). It is in git history: `git show ecae0d5:agent-docs/handoffs/2026-11-27-claims-and-page-truth.md`, under "Converged strategy".
 
 - **Regions.** A site is defined by where walks leave and rejoin the reference.
@@ -28,7 +35,7 @@ The design is the converged strategy of 28 November (Fable; probes in `ada:~/wor
 - **Synteny is what a region opens.** It sits below the graph on copy-number pages and is never a page by itself.
   - Step 1 is built and unreleased: plugin branch `synteny-neighbours`, b45a94b0, in `~/src/jbpgv-synteny`, from 10.15.0. It is our own lane-pair aligner, with no gbz-base. AMY1 adjacent-pair coverage goes from 26–40% to 100%.
   - Pictures are in `walks8-evidence/sessions-20261128/synteny-step1/`.
-  - Rebase it onto plugin 10.16.0.
+  - Rebase it onto current plugin main (10.26.0 on 3 December).
   - Blockers, in order:
     - lane chips off: jbrowse-components `MultiWaySyntenyDisplay/laneHeader.ts` `laneHeaderRows`, a one-line change;
     - a key line saying a ribbon joins sequence on the same graph node;
