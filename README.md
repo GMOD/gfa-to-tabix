@@ -50,7 +50,9 @@ walk format 8, gfa-to-tabix's own format, and the small
 `chr22.GRCh38.walks.gz.idx` beside it.
 
 A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
-from each assembly mapped back onto the graph with `minigraph -cxasm --vc`
+from each assembly mapped back onto the graph with `minigraph -cxasm --vc`.
+Each W line starts where the alignment places its first node and follows by
+node length, so its later nodes can be up to 1 kb off
 ([from-gaf](docs/subcommands.md#from-gaf)).
 
 A walk file cuts the paths into tiles along GRCh38. In each tile it writes the

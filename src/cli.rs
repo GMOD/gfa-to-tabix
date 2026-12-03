@@ -178,12 +178,13 @@ backbone can run through part of a small allele in one fold and not the other.
 const FROM_GAF_ABOUT: &str =
     "Write OUT.gfa.gz, a base-level GFA that --walks reads, from a minigraph rGFA,
 which has no W or P lines, and each assembly's alignments back onto it, as
-`minigraph -cxasm --vc graph.rgfa sample.fa` writes them, with contigs named
-sample#hap#seqid (gz accepted). OUT.gfa.gz holds the rGFA's segments and links,
-s123 renamed 123, and W lines:
+`minigraph -cxasm --vc graph.rgfa sample.fa` writes them (gz accepted). Contigs
+and the rGFA's SN names are sample#hap#seqid. OUT.gfa.gz holds the rGFA's
+segments and links, s123 renamed 123, and W lines:
   the reference's: each SN's rank-0 segments in SO order; a gap is an error
-  each contig's: every node a primary alignment covers whole, at the contig
-    position its CIGAR gives
+  each contig's: the nodes its primary alignments cover whole. A W line starts
+    where the CIGAR places its first node, and the rest follow by node length,
+    so a later node can sit up to 1 kb from where the CIGAR places it
 A node whose length on the contig differs from its own by more than 1 kb is
 left out, and a W line ends there, or where the next node starts more than 1 kb
 from where it ends. A contig's longest stretches are placed first, and a node

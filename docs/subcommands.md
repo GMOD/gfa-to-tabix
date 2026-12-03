@@ -230,8 +230,9 @@ track draws with no colour config):
 `gfa-to-tabix from-gaf <graph.rgfa.gz> <sample.gaf> [...] -o <out.gfa.gz>`
 
 - **In:** a minigraph rGFA, which has no W or P lines, and each assembly
-  mapped back onto it with `minigraph -cxasm --vc`, its contigs named
-  `sample#hap#seqid`
+  mapped back onto it with `minigraph -cxasm --vc`. The contigs and the
+  rGFA's `SN` names are PanSN, `sample#hap#seqid`, and a GAF written without
+  `--vc` is refused
 - **Out:** a base-level GFA that `--walks` reads: the rGFA's segments and
   links, `s123` renamed `123`, and a W line per stretch of each contig
 
@@ -245,10 +246,12 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
 
 - The reference's W lines are each sequence's rank-0 segments in `SO` order; a
   gap between them is an error
-- Each primary alignment places every node it covers whole at the contig
-  position its CIGAR gives. A node whose stretch of contig differs from its
-  length by more than 1 kb is left out, and a W line ends there, or where the
-  next node starts more than 1 kb from where it ends
+- Each primary alignment gives the nodes it covers whole. A W line starts where
+  the CIGAR places its first node, and the rest follow by node length, so a
+  later node can sit up to 1 kb from where the CIGAR places it
+- A node whose stretch of contig differs from its length by more than 1 kb is
+  left out, and a W line ends there, or where the next node starts more than
+  1 kb from where it ends
 - A contig's longest stretches are placed first, and a node over one placed
   already, or off the contig, is left out, so a contig's W lines never overlap
 - stderr counts the W lines and the nodes left out

@@ -147,3 +147,72 @@ fn a_contig_name_that_is_not_pansn_is_refused() {
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("ctg: not a PanSN name"));
 }
+
+fn from_one_gaf(text: &str) -> (Output, Vec<String>) {
+    let dir = scratch();
+    let gaf = dir.join("one.gaf");
+    fs::write(&gaf, text).unwrap();
+    let output = Command::new(BINARY)
+        .arg("from-gaf")
+        .arg(fixture("from-gaf.rgfa"))
+        .arg(&gaf)
+        .arg("-o")
+        .arg(dir.join("out.gfa.gz"))
+        .output()
+        .unwrap();
+    let mut files: Vec<String> = fs::read_dir(&dir)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    files.sort();
+    fs::remove_dir_all(&dir).unwrap();
+    (output, files)
+}
+
+#[test]
+fn a_gaf_without_segment_ids_is_refused() {
+    for path in [
+        ">ref#1#chr:100-300",
+        ">Bos1#1#chr:100-300",
+        ">s1>ref#1#chr:0-10",
+    ] {
+        let (output, files) = from_one_gaf(&format!(
+            "a#1#ctg\t200\t0\t200\t+\t{path}\t200\t0\t200\t200\t200\t60\ttp:A:P\tcg:Z:200M\n"
+        ));
+        assert_eq!(output.status.code(), Some(1), "{path}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).ends_with(&format!(
+                "one.gaf: a#1#ctg: path {path} is not segment ids like >s1<s2; \
+                 map with `minigraph -cxasm --vc`\n"
+            )),
+            "{path}"
+        );
+        assert_eq!(files, ["one.gaf"]);
+    }
+}
+
+#[test]
+fn no_primary_alignment_writes_no_w_line_and_says_so() {
+    let (output, files) =
+        from_one_gaf("a#1#ctg\t200\t150\t160\t+\t>s1\t10\t0\t10\t10\t10\t0\ttp:A:S\tcg:Z:10M\n");
+    assert!(output.status.success());
+    assert_eq!(String::from_utf8_lossy(&output.stderr), "W lines: 0\n");
+    assert_eq!(files, ["one.gaf", "out.gfa.gz"]);
+}
+
+#[test]
+fn walks_on_an_rgfa_points_to_from_gaf() {
+    let dir = scratch();
+    let output = Command::new(BINARY)
+        .arg(fixture("from-gaf.rgfa"))
+        .args(["--walks", "--refs", "ref", "-o"])
+        .arg(dir.join("out"))
+        .output()
+        .unwrap();
+    fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("s1 is not one. For an rGFA, did you mean `gfa-to-tabix from-gaf`?")
+    );
+}

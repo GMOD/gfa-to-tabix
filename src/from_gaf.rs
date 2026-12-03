@@ -14,6 +14,7 @@ use flate2::Compression;
 use indexmap::IndexMap;
 
 use crate::gfa::{parse_u64, text};
+use crate::units::Temp;
 use crate::{open_input, parallel_bgzf};
 
 const DRIFT: i64 = 1000;
@@ -45,16 +46,19 @@ struct Counts {
 
 struct Out {
     writer: parallel_bgzf::Writer,
+    temp: Temp,
     path: String,
     line: Vec<u8>,
 }
 
 impl Out {
     fn create(path: &str) -> Result<Out, String> {
-        let file = File::create(path).map_err(|e| format!("{path}: {e}"))?;
+        let temp = Temp::new(path);
+        let file = File::create(&temp.0).map_err(|e| format!("{path}: {e}"))?;
         let threads = thread::available_parallelism().map_or(4, |n| n.get());
         Ok(Out {
             writer: parallel_bgzf::Writer::new(file, Compression::new(6), threads),
+            temp,
             path: path.to_string(),
             line: Vec::new(),
         })
@@ -103,9 +107,9 @@ impl Out {
     }
 
     fn finish(self) -> Result<(), String> {
-        self.writer
-            .finish()
-            .map_err(|e| format!("{}: {e}", self.path))
+        let fail = |e: std::io::Error| format!("{}: {e}", self.path);
+        self.writer.finish().map_err(fail)?;
+        self.temp.rename(&self.path).map_err(fail)
     }
 }
 
@@ -158,29 +162,20 @@ fn pansn(name: &[u8]) -> Result<[&[u8]; 3], String> {
         .map_err(|_| format!("{}: not a PanSN name, sample#hap#seqid", text(name)))
 }
 
-// Each step of a path column, as `([<>]?)s(\d+)` finds them
-fn path_steps(path: &[u8]) -> Vec<(bool, &[u8])> {
+// Each step of a path column, which `minigraph --vc` writes as [<>]s<digits>
+fn path_steps(path: &[u8]) -> Option<Vec<(bool, &[u8])>> {
     let mut steps = Vec::new();
-    let mut i = 0;
-    while i < path.len() {
-        let oriented = matches!(path[i], b'<' | b'>');
-        let s = i + usize::from(oriented);
-        let digits = if path.get(s) == Some(&b's') {
-            path[s + 1..]
-                .iter()
-                .take_while(|b| b.is_ascii_digit())
-                .count()
-        } else {
-            0
-        };
-        if digits > 0 {
-            steps.push((path[i] == b'<', &path[s + 1..s + 1 + digits]));
-            i = s + 1 + digits;
-        } else {
-            i += 1;
-        }
+    let mut rest = path;
+    while let Some((&orientation, after)) = rest.split_first()
+        && matches!(orientation, b'<' | b'>')
+        && let Some(after) = after.strip_prefix(b"s")
+    {
+        let digits = after.iter().take_while(|b| b.is_ascii_digit()).count();
+        steps.push((orientation == b'<', &after[..digits]));
+        rest = &after[digits..];
     }
-    steps
+    (rest.is_empty() && !steps.is_empty() && steps.iter().all(|(_, id)| !id.is_empty()))
+        .then_some(steps)
 }
 
 // The path and query offsets after each operation, from (0, 0); operations
@@ -242,7 +237,14 @@ fn placed_runs(
     let mut run: Option<Run> = None;
     let mut run_end = 0;
     let mut c = 0;
-    for (reversed, id) in path_steps(f[5]) {
+    let steps = path_steps(f[5]).ok_or_else(|| {
+        format!(
+            "{}: path {} is not segment ids like >s1<s2; map with `minigraph -cxasm --vc`",
+            text(f[0]),
+            text(&f[5][..f[5].len().min(60)])
+        )
+    })?;
+    for (reversed, id) in steps {
         let node = parse_u64(id, "a path step")?;
         let length = *lengths
             .get(&node)
@@ -432,8 +434,8 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
         write_walks(gaf, &lengths, &mut out, &mut counts)?;
     }
     out.finish()?;
+    eprintln!("W lines: {}", counts.w_lines);
     for (what, n) in [
-        ("W lines", counts.w_lines),
         (
             "nodes left out, length unlike the contig",
             counts.unlike_the_contig,

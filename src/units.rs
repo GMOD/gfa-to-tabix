@@ -26,14 +26,14 @@ struct Entry {
 }
 
 // A file under its temporary name, removed unless `rename` moves it into place
-struct Temp(String);
+pub struct Temp(pub String);
 
 impl Temp {
-    fn new(path: &str) -> Temp {
+    pub fn new(path: &str) -> Temp {
         Temp(format!("{path}.tmp-{}", std::process::id()))
     }
 
-    fn rename(mut self, path: &str) -> std::io::Result<()> {
+    pub fn rename(mut self, path: &str) -> std::io::Result<()> {
         fs::rename(&self.0, path)?;
         self.0.clear();
         Ok(())

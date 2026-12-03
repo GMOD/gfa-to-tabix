@@ -7,7 +7,7 @@ The [README](../README.md) says what the tool is and how to run it.
 - [The node and link index](index-format.md): its columns, layouts and
   inputs, and how to pick the reference
 - [Subcommands](subcommands.md): `build` and its JBrowse config, `bubbles`,
-  `fold` and `paths`
+  `fold`, `paths` and `from-gaf`
 
 ## Walk files
 

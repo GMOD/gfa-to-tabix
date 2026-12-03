@@ -57,10 +57,21 @@ fn node_id(bytes: &[u8]) -> Result<u32, String> {
     match parse_u64(bytes, "node id") {
         Ok(id) if id < u64::from(OFF_REFERENCE) => Ok(id as u32),
         _ => Err(format!(
-            "--walks needs integer node ids below 2^31, as vg and Minigraph-Cactus write; {} is not one",
-            text(bytes)
+            "--walks needs integer node ids below 2^31, as vg and Minigraph-Cactus write; {} is not one{}",
+            text(bytes),
+            if is_rgfa_id(bytes) {
+                ". For an rGFA, did you mean `gfa-to-tabix from-gaf`?"
+            } else {
+                ""
+            }
         )),
     }
+}
+
+fn is_rgfa_id(bytes: &[u8]) -> bool {
+    bytes
+        .strip_prefix(b"s")
+        .is_some_and(|digits| !digits.is_empty() && digits.iter().all(u8::is_ascii_digit))
 }
 
 // A P or W line: the name its rows carry, where the path starts and (on a W
