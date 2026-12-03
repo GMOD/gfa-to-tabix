@@ -9,6 +9,8 @@ metadata:
 
 ## Next, in order (as of 3 December)
 
+- **Plan, 3 December** (Fable planner; owner's calls pending: start synteny now, regions A2 or C, segdup gene names): https://claude.ai/artifact/4jkjFoeJH1sf21XLbsKUSZ. Probes in `ada:~/work/walks8-gates/agents/train2-plan/`. CYP2D6's join is graph-walks' designed 50 bp rule, so the fix is rows reading sites.
+
 - **Synteny step 1 onto current main.** Plugin branch `synteny-neighbours` (b45a94b0) was cut from 10.15.0 and is unmerged; rebase it onto 10.26.0 in a worktree under `.claude/worktrees/`. Then the blockers below, in their order: lane chips off, the same-node key line, one bp scale, one row per fold route with its count, paler secondary ribbons, gene models per row. This is the replacement walk rows wait on (the owner dislikes walk rows; memory `no-walk-lanes`).
 - **The region call.** The 29 November study failed its own criterion: window-derived hulls are not the regions. The data points to regions as top-level snarls supplied by the writer, which is a format addition. Put it through ADR 0011 and three fresh Fable reviews, or decide to drop the region tier. Don't build regions before that call.
 - **CYP2D6's joined insertion.** Fix gfa-tabix's join of two insertions 1 bp apart, or hold the page.
