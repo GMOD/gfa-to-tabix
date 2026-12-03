@@ -49,6 +49,10 @@ convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
 walk format 8, gfa-to-tabix's own format, and the small
 `chr22.GRCh38.walks.gz.idx` beside it.
 
+A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
+from each assembly mapped back onto the graph with `minigraph -cxasm --vc`
+([from-gaf](docs/subcommands.md#from-gaf)).
+
 A walk file cuts the paths into tiles along GRCh38. In each tile it writes the
 reference's path once, each detour once, and each haplotype as the detours it
 takes, so a haplotype's row means nothing without the rest of its tile, and a
@@ -105,7 +109,7 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
 - [Reading walk files](docs/walks-reading.md): the reader programs,
   hosting and how a reader reads a region
 - [Subcommands](docs/subcommands.md): `build` and its JBrowse config, `bubbles`,
-  `fold` and `paths`
+  `fold`, `paths` and `from-gaf`
 - [Comparison with gbz-base and gfaidx](docs/comparison.md): how the three
   formats differ and which to pick
 - [Developing](docs/developing.md): the checks CI runs and the design

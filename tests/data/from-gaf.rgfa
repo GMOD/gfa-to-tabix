@@ -1,0 +1,14 @@
+S	s1	AAAAACCCCC	LN:i:10	SN:Z:ref#1#chr	SO:i:0	SR:i:0
+S	s2	CCCCCGGGGG	LN:i:10	SN:Z:ref#1#chr	SO:i:10	SR:i:0
+S	s3	GGGGGTTTTT	LN:i:10	SN:Z:ref#1#chr	SO:i:20	SR:i:0
+S	s7	GGGGGATTTT	LN:i:10	SN:Z:a#1#ctg	SO:i:100	SR:i:1
+S	s4	TTTTTAAAAA	LN:i:10	SN:Z:ref#1#chr	SO:i:30	SR:i:0
+S	s5	ACACACACAC	LN:i:10	SN:Z:ref#1#chr	SO:i:40	SR:i:0
+S	s6	GTGTGTGTGT	LN:i:10	SN:Z:ref#1#chr	SO:i:50	SR:i:0
+L	s1	+	s2	+	0M	SR:i:0
+L	s2	+	s3	+	0M	SR:i:0
+L	s3	+	s4	+	0M	SR:i:0
+L	s2	+	s7	+	0M	SR:i:1
+L	s7	+	s4	+	0M	SR:i:1
+L	s4	+	s5	+	0M	SR:i:0
+L	s5	+	s6	+	0M	SR:i:0

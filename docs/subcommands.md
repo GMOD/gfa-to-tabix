@@ -8,6 +8,7 @@ What each subcommand writes:
 | [bubbles](#bubbles)     | a plain GFA's bubbles, from a snarl VCF                          |
 | [fold](#fold)           | the coarse tier: the graph with small variants folded            |
 | [paths](#paths)         | one row per bubble and sample, from `minigraph --call`           |
+| [from-gaf](#from-gaf)   | a minigraph graph's haplotype walks, from each assembly's GAF    |
 | [alleles](#alleles)     | deprecated: one row per allele, anchored on the reference        |
 
 ## build
@@ -223,6 +224,34 @@ track draws with no colour config):
   classifies it
 - The command holds every row in memory, so hundreds of samples over a whole
   genome's bubbles need the memory for all of them
+
+## from-gaf
+
+`gfa-to-tabix from-gaf <graph.rgfa.gz> <sample.gaf> [...] -o <out.gfa.gz>`
+
+- **In:** a minigraph rGFA, which has no W or P lines, and each assembly
+  mapped back onto it with `minigraph -cxasm --vc`, its contigs named
+  `sample#hap#seqid`
+- **Out:** a base-level GFA that `--walks` reads: the rGFA's segments and
+  links, `s123` renamed `123`, and a W line per stretch of each contig
+
+```bash
+for s in s1 s2; do
+  minigraph -cxasm --vc -t8 graph.rgfa.gz $s.fa > $s.gaf
+done
+gfa-to-tabix from-gaf graph.rgfa.gz s1.gaf s2.gaf -o graph.walks.gfa.gz
+gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
+```
+
+- The reference's W lines are each sequence's rank-0 segments in `SO` order; a
+  gap between them is an error
+- Each primary alignment places every node it covers whole at the contig
+  position its CIGAR gives. A node whose stretch of contig differs from its
+  length by more than 1 kb is left out, and a W line ends there, or where the
+  next node starts more than 1 kb from where it ends
+- A contig's longest stretches are placed first, and a node over one placed
+  already, or off the contig, is left out, so a contig's W lines never overlap
+- stderr counts the W lines and the nodes left out
 
 ## alleles
 

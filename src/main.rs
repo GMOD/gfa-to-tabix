@@ -6,6 +6,7 @@ mod build;
 mod cli;
 mod departures;
 mod fold;
+mod from_gaf;
 mod gfa;
 mod intern;
 mod json;
@@ -319,6 +320,7 @@ fn run(cli: Cli) -> Result<(), String> {
             min_alleles,
         } => bubbles::run(&snarls, &out, min_alleles, &HashSet::new()),
         Command::Paths { out, files } => paths::run(&out, &files),
+        Command::FromGaf { rgfa, gafs, out } => from_gaf::run(&rgfa, &gafs, &out),
         Command::Fold {
             gfa,
             below,
