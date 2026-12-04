@@ -127,6 +127,14 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
   ggplot2 layers
 - [JBrowse's guide to hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/)
 
+## Citation
+
+If you use this in published work, please cite the JBrowse 2 paper:
+
+Diesh C, Stevens G, Hogue G, Stein L, Holmes I. Scaling interactive genome
+visualization in JBrowse 2. _Frontiers in Bioinformatics_ 6 (2026).
+[doi:10.3389/fbinf.2026.2021678](https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2026.2021678/abstract)
+
 ## License
 
 Apache-2.0
