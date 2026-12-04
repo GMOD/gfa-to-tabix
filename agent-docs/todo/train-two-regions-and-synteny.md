@@ -13,6 +13,8 @@ Drafted by a Fable planner on 3 December; the page for the owner is https://clau
 
 ### Calls still the owner's
 
+Owner's steer, 4 December, on all three: he decides them from pictures in an artifact, not from prose, and "i dont like to be a 'variant caller' that makes certain determinations about terminology too much in our own app if possible". So the page puts each option side by side as a capture, and the options that state the file's own names with their source, or no name, lead; ours (a picked paralog, "inversion") need the strongest case.
+
 - **Regions: A2 or C.** A2 takes top-level snarls from whole-chromosome `vg snarls` into a tabix BED beside the walk file, by extending gfa-to-tabix's `bubbles` command (300–900 rows per chromosome at ≥ 1 kb). It goes through ADR 0011 and three fresh Fable reviews before anything is built. C drops the region tier, and synteny opens from the graph directly. Recommended: A2, with C as the fallback.
 - **Gene names in segmental duplications** (AMY1, KIR): the annotation's name with its source in the key, a family name, or a glyph with no name.
 - **"Inversion" wording on FLNA rows:** used only where the walk steps the same reference nodes reversed with 0 bp net, and only with the owner's tick.
