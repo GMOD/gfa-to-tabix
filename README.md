@@ -25,8 +25,8 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 - `build` writes the index, which @gmod/gfa-tabix reads, and everything else a
   JBrowse graph track reads, including a
   [track config](docs/subcommands.md#the-jbrowse-config)
-- ggbandage and BandageJS draw a region from a walk file, which
-  [`--walks`](#haplotype-paths) writes; they read nothing `build` writes
+- ggbandage and BandageJS also draw haplotypes from a walk file, which
+  [`--walks`](#haplotype-paths) writes
 - [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
   binary for Apple silicon, and `cargo install gfa-to-tabix` builds one with
   Rust 1.91 or later
