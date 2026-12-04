@@ -145,11 +145,22 @@ jobs:
       # job's token stays read-only.
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
-      - run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --generate-notes dist/*
+      - name: Notes from git-cliff
+        run: |
+          npx --yes git-cliff@2.14.2 --tag "$TAG" --unreleased | tail -n +2 > notes.md
+          previous=$(git describe --tags --abbrev=0)
+          printf '\n**Full changelog**: https://github.com/%s/compare/%s...%s\n' \
+            "$GITHUB_REPOSITORY" "$previous" "$TAG" >> notes.md
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+      - run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md dist/*
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
