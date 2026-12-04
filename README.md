@@ -2,20 +2,12 @@
 
 gfa-to-tabix indexes a pangenome graph by genome coordinate, so a browser can
 fetch any region of it from a static web host without downloading the whole
-graph. In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js)
-reads the files gfa-to-tabix writes, as
-[@gmod/bam](https://github.com/GMOD/bam-js) reads BAM.
-
-- **In:** a GFA file (`.gfa` or `.gfa.gz`): an rGFA from minigraph or
-  Minigraph-Cactus (`*.sv.gfa.gz`), or a plain GFA with P or W lines from pggb,
-  odgi or `vg convert -f`
-- **Out:** a node and link index, `<prefix>.graph.bed.gz` and its `.tbi`: a
-  Tabix-indexed BED file that a graph track reads at any locus, through
-  @gmod/gfa-tabix's `GfaTabixFile`
-- **Out, with `--walks`:** walk files, `<prefix>.GRCh38.walks.gz` and its
-  `.idx`, holding every haplotype's path through the graph. They are
-  gfa-to-tabix's own format, not Tabix, read by @gmod/gfa-tabix's `WalkFile`
-- The tool is one static binary and needs no bgzip or tabix
+graph. It reads a GFA file, an rGFA from minigraph or Minigraph-Cactus or a
+plain GFA with P or W lines, and writes a Tabix node and link index and, with
+`--walks`, walk files holding every haplotype's path. In JavaScript,
+[@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads both, as
+[@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one static
+binary and needs no bgzip or tabix.
 
 ## Quick start
 
@@ -50,34 +42,12 @@ walk format 8, gfa-to-tabix's own format, and the small
 `chr22.GRCh38.walks.gz.idx` beside it.
 
 A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
-from each assembly mapped back onto the graph with `minigraph -cxasm --vc`.
-Each W line starts where the alignment places its first node and follows by
-node length, so its later nodes can be up to 1 kb off
+from each assembly mapped back onto the graph
 ([from-gaf](docs/subcommands.md#from-gaf)).
 
-A walk file cuts the paths into tiles along GRCh38. In each tile it writes the
-reference's path once, each detour once, and each haplotype as the detours it
-takes, so a haplotype's row means nothing without the rest of its tile, and a
-viewer needs whole tiles. Each tile is compressed on its own, a table at the end
-of the file gives each tile's bytes, and the `.idx` says where the table is:
-
-![chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a strip of its parts in byte order: the header, tile 0, tile 30, tile 60, the table and the end-of-file block. Step 1: a box for chr22.GRCh38.walks.gz.idx says where chr22's table is and points at the table. The table is opened out below it as three rows, a stretch of chr22, the tile and its byte range. Step 2: the region chr22:31-60 points into the table and lights the row of tile 30. Step 3: that row points back at tile 30 in the strip, lit as one request for its byte range](docs/figures/walks-readme.svg)
-
-Why not Tabix, when tiles are genomic ranges? It could be, and earlier versions
-were. Getting a tile's rows back together meant filing each row under a made-up
-coordinate, a plain `tabix` query returned nothing for most regions, and a
-region cost more bytes and requests than the table does ([ADR
-0010](docs/adr/0010-walks-unit-table.md)). The table is what a CRAM file's
-`.crai` is to its containers. The node and link index is a Tabix file, because
-its rows are complete records at their own ranges.
-
-The file is BGZF text, so `zcat` prints it. @gmod/gfa-tabix's `WalkFile` reads
-the `.idx` and the table, fetches the tiles over a region by range request, and
-rebuilds every haplotype's path through the region. Where a path crosses a tile
-without a node in it, a small unit beside the tile records where it went, and
-the same request fetches it ([Walk files in
-brief](docs/walks-format-in-brief.md), [how a read
-works](docs/walks-reading.md#reading-a-window)).
+A walk file splits the paths into tiles along the reference, with a table of
+each tile's bytes at the end, so a reader fetches only the tiles over a region
+([walk files in brief](docs/walks-format-in-brief.md#how-a-reader-finds-a-region)).
 
 ## Gallery
 
@@ -98,34 +68,28 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
 
 ## Docs
 
-- [The node and link index](docs/index-format.md): inputs, reference choice,
-  layouts, giant components, columns and scale
-- [Walk files in brief](docs/walks-format-in-brief.md): the ideas of the
-  walk format in short, on one small example
-- [Walk files by example](docs/walks-format-by-example.md): the example's
-  walk file read line by line, with every column explained
-- [Walk format 8](docs/walks-format.md): the specification, with every
-  unit, row and rule
-- [Writing walk files](docs/walks-writer.md): the `--walks` options, where
-  gfa-to-tabix files a step and how it reads path names
-- [Reading walk files](docs/walks-reading.md): the reader programs,
-  hosting and how a reader reads a region
-- [Subcommands](docs/subcommands.md): `build` and its JBrowse config, `bubbles`,
-  `fold`, `paths` and `from-gaf`
-- [Comparison with gbz-base and gfaidx](docs/comparison.md): how the three
-  formats differ and which to pick
-- [Developing](docs/developing.md): the checks CI runs and the design
-  decisions
+- [The node and link index](docs/index-format.md): its inputs and columns
+- [Walk files in brief](docs/walks-format-in-brief.md): the walk format on
+  one small example
+- [Walk files by example](docs/walks-format-by-example.md): that file, line by
+  line
+- [Walk format 8](docs/walks-format.md): the specification
+- [Writing walk files](docs/walks-writer.md): the `--walks` options
+- [Reading walk files](docs/walks-reading.md): readers and hosting
+- [Subcommands](docs/subcommands.md): `build`, `bubbles`, `fold`, `paths` and
+  `from-gaf`
+- [Comparison with gbz-base and gfaidx](docs/comparison.md): which to pick
+- [Developing](docs/developing.md): CI and design decisions
 
 ## See also
 
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
-  draws these graphs as a JBrowse 2 track
-- [BandageJS](https://github.com/GMOD/BandageJS): draws a region of a walk file
-  in a web browser
-- [ggbandage](https://github.com/GMOD/ggbandage) (R): Bandage-style figures as
-  ggplot2 layers
-- [JBrowse's guide to hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/)
+  these graphs in JBrowse 2
+- [BandageJS](https://github.com/GMOD/BandageJS): these graphs in a web browser
+- [ggbandage](https://github.com/GMOD/ggbandage) (R): Bandage-style figures in
+  ggplot2
+- [Hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/):
+  JBrowse's guide
 
 ## Citation
 

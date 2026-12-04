@@ -67,6 +67,31 @@ fetches tile 30 and its `departures` unit.
 - **One file per reference:** `--refs GRCh38,CHM13` writes a second file,
   with CHM13's positions
 
+## How a reader finds a region
+
+A walk file cuts the paths into tiles along GRCh38. In each tile it writes the
+reference's path once, each detour once, and each haplotype as the detours it
+takes, so a haplotype's row means nothing without the rest of its tile, and a
+viewer needs whole tiles. Each tile is compressed on its own, a table at the end
+of the file gives each tile's bytes, and the `.idx` says where the table is:
+
+![chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a strip of its parts in byte order: the header, tile 0, tile 30, tile 60, the table and the end-of-file block. Step 1: a box for chr22.GRCh38.walks.gz.idx says where chr22's table is and points at the table. The table is opened out below it as three rows, a stretch of chr22, the tile and its byte range. Step 2: the region chr22:31-60 points into the table and lights the row of tile 30. Step 3: that row points back at tile 30 in the strip, lit as one request for its byte range](figures/walks-readme.svg)
+
+Why not Tabix, when tiles are genomic ranges? It could be, and earlier versions
+were. Getting a tile's rows back together meant filing each row under a made-up
+coordinate, a plain `tabix` query returned nothing for most regions, and a
+region cost more bytes and requests than the table does ([ADR
+0010](adr/0010-walks-unit-table.md)). The table is what a CRAM file's
+`.crai` is to its containers. The node and link index is a Tabix file, because
+its rows are complete records at their own ranges.
+
+The file is BGZF text, so `zcat` prints it. @gmod/gfa-tabix's `WalkFile` reads
+the `.idx` and the table, fetches the tiles over a region by range request, and
+rebuilds every haplotype's path through the region. Where a path crosses a tile
+without a node in it, a small unit beside the tile records where it went, and
+the same request fetches it ([how a read
+works](walks-reading.md#reading-a-window)).
+
 ## What a walk file leaves out
 
 - **Bases,** unless `--sequences` adds them
