@@ -20,48 +20,37 @@ file holds and how a reader decodes it. The second part,
 limits, orders, the one text a value has, what a reader may rely on and
 what it refuses or ignores.
 
-## The format in short
+## The file at a glance
 
-- **Two files per reference sample:** the data file
-  `<prefix>.<sample>.walks.gz` and its directory
-  `<prefix>.<sample>.walks.gz.idx`. Together they hold every W or P line
-  of the graph that steps on a node of that reference, cut into pieces
-  filed under fixed tiles of that reference <!-- C116 -->
-- **Text in gzip units:** the data file is tab-separated text, compressed
-  as a series of units with a table of their byte ranges. A reader
-  fetches the units over its window and gunzips them alone. It is not a
-  Tabix file
-- **A tile** holds the reference's path through it once, each distinct
-  route a haplotype takes off that path once, and every other piece filed
-  there as the list of routes it takes <!-- C3 -->
-- **A departure record** gives a place where a path leaves the reference
-  in one piece and rejoins it in another
-- **An abridged piece** is one moved out of a tile too large to send
-  whole into a `detail` unit, which a reader fetches on request
-- **Nothing over a window is lost:** a reader rebuilds every piece of
-  every path over a window from the tiles whose extents overlap it, an
-  abridged piece by expanding its `detail` unit. <!-- C1 --> Each step
-  sits on the pass of the reference the writer gave it, and the departure
-  records give every place a path departs from the reference that the
-  tiles' rows can't show <!-- C1 -->
-- **Chosen positions are marked:** every node on the reference and every
-  end of a departure record states how many times the reference passes
-  it. <!-- C2 --> Where that is 1, the position is a fact of the graph,
-  and above 1 it is the writer's choice
-  ([Exact and chosen](#exact-and-chosen))
-- **Which lines:** a file lists every W or P line with a step on a node
-  of its reference, the lines of another reference sample included; a
-  line with none has no rows in that file, and the other lines of its
-  contig keep theirs. <!-- C4 --> A reader lists the haplotypes with rows
-  in the file from the header without reading any tile <!-- C5 -->
+```
+<prefix>.<sample>.walks.gz
+  header                #walks, #reference, #haplotype, #hole
+  per reference sequence:
+    tile, departures    in order of position
+    detail, blocks      where a tile has abridged rows
+    table               an #entry line per unit above
+  BGZF EOF block
 
-A tile, such as tile 30 of
-[the brief page's example](walks-format-in-brief.md#the-example), writes the
-reference's path through it once and a detour once, as a `route` row, however
-many haplotypes take it; a haplotype's `walk` row names the route it follows. `HG002#2` has no node in tile 30, so it
-has no row there; its [departure](#departure) row says where it goes.
+<prefix>.<sample>.walks.gz.idx
+  where the header and the tables are in the data file
+```
 
-![Tile 30 of example.GRCh38.walks.gz, marked a walk file and not Tabix, chr1:31-60, in two columns. On the left, headed written once: the ref row, drawn as nodes 4, 5 and 6; the nodes row, node 10, 7 bp; route 0, node 4, a dashed link and node 6; and route 1, nodes 4, 10 and 6. On the right, headed a row per haplotype, the walk rows, level with the row they point at and joined to it by an arrow: HG002#1, follows ref; HG003#1, route 0; CHM13#0, route 1. A dashed empty row for HG002#2 says no node in tile 30: see departures, and under the tile sits its departures unit, outlined in HG002#2's colour and naming it](figures/walks-rows.svg)
+The data file is tab-separated text in gzip units, and is not a Tabix
+file. A reader finds a sequence's table from the `.idx`, picks the units
+over its window from the table, fetches them by byte range and gunzips
+them alone.
+
+The lines that start with `#`:
+
+| line | fields | where |
+|---|---|---|
+| [`#walks`](#header) | tags | the first line of the header and of the `.idx` |
+| [`#reference`](#header) | `sample` | the header |
+| [`#haplotype`](#header) | `name` | the header |
+| [`#hole`](#header) | `seq start end` | the header |
+| [`#unit`](#files-and-units) | `seq start end kind name` | the first line of a unit, the header unit apart |
+| [`#entry`](#files-and-units) | `seq start end kind name offset length` | a table |
+| [`#header`](#the-directory) | `0 length` | the `.idx` |
 
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
@@ -75,6 +64,25 @@ the columns that follow:
 | [`abridged`](#abridged) | `tile` | `path fragStart hapOffset piece nsteps hapBp detail` |
 | [`blocks`](#blocks) | `blocks` | `path fragStart piece list` |
 | [`departure`](#departure) | `departures` | `path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles` |
+
+Columns are positional, and `seq start end kind` are columns 1 to 4.
+
+### What a reader needs
+
+- **Any file:** [Files and units](#files-and-units), [Header](#header)
+  and [Rows](#rows) through [departure](#departure); then, of the rules,
+  [Text](#text), [Header rules](#header-rules),
+  [Path names](#path-names), [Whole haplotypes](#whole-haplotypes),
+  [What a reader relies on](#what-a-reader-relies-on),
+  [What a reader refuses](#what-a-reader-refuses) and
+  [Later additions](#later-additions)
+- **Unless the header states `revisited:i:0`:** also
+  [Where the reference passes a node more than once](#where-the-reference-passes-a-node-more-than-once)
+- **A tile with `abridged` rows:** [Abridged tiles](#abridged-tiles) and
+  the attach rule of [Row rules](#row-rules). A file can have such rows
+  whatever its header states
+- **Writers and checkers:** all of
+  [Rules a valid file keeps](#rules-a-valid-file-keeps)
 
 ### Terms
 
@@ -101,10 +109,24 @@ the columns that follow:
   base its steps placed on R cover to the last, over all of them
   <!-- C10 -->
 - **Extent:** a unit's `start end`, or a departure line's
+- **Window:** the region of a reference sequence that a reader shows
+- **Departure record, line:** a record is one departure of a path, and
+  its line is its row, which a file holds in one or more `departures`
+  units
+- **Directory:** the `.idx` file
+- **Abridged piece:** one a writer moved out of a large tile into a
+  `detail` unit, which a reader fetches on request
+  ([Abridged tiles](#abridged-tiles))
 - **Own steps:** a departure record's path's steps strictly between its
   leave step and its rejoin step <!-- C11 -->
 
 ## Files and units
+
+**Two files per reference sample:** the data file
+`<prefix>.<sample>.walks.gz` and its directory
+`<prefix>.<sample>.walks.gz.idx`. Together they hold every W or P line
+of the graph that steps on a node of that reference, cut into pieces
+filed under fixed tiles of that reference <!-- C116 -->
 
 The data file is a series of units, then a BGZF EOF block. <!-- C28 -->
 Each unit is a whole run of BGZF members, the gzip members of at most
@@ -112,14 +134,8 @@ Each unit is a whole run of BGZF members, the gzip members of at most
 <!-- C29 -->, so a reader fetches a unit by its byte range and gunzips it
 alone, and `zcat` reads the whole file as text. Fields are separated by
 tabs; the examples on this page align their columns with spaces.
-
-A viewer finds a region's bytes in two lookups. The small `.idx` says where a
-chromosome's table is in the data file; the table, at the end of that file,
-gives the stretch and the byte range of the units. The viewer reads the `.idx`
-and the table once, when it opens the file, then fetches the units over a
-region, here tile 30 and its departures unit, in one range request.
-
-![example.GRCh38.walks.gz, marked a walk file and not Tabix, drawn as a strip of its units in file order, the width of a unit its size in bytes: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: a box for example.GRCh38.walks.gz.idx, which says where chr1's table is in bytes, points at the table's segment of the strip. That segment opens out below into a table with the columns chr1, unit and bytes, and a row for tile 0, tile 30 and tile 60 and for the departures unit beside them. Step 2: the region chr1:31-60 points into the table and lights its two rows for 31-60, tile 30 and departures. Step 3: those rows point back at tile 30 and its departures unit in the strip, lit and labelled one request with their byte range](figures/walks-read.svg)
+[Walk files by example](walks-format-by-example.md#reading-one-region)
+follows one read of a region through the `.idx` and a table.
 
 The header unit is first, from byte 0, and `#walks` is its first line.
 <!-- C30 --> Every other unit starts with a line
@@ -135,22 +151,15 @@ The header unit is first, from byte 0, and `#walks` is its first line.
 
 <!-- C35 C36 C37 C38 C159 -->
 
-- **File order:** after the header, each reference sequence in byte
-  order of the names <!-- C31 -->: its `tile` and `departures` units in
-  order of position, a tile at its `name` and a departure bin at its
-  `start`; then its `detail` units in order of their tile's start and
-  then of their number `d`, a tile's followed by its `blocks` unit; then
-  its `table` unit, which lists them <!-- C32 C114 -->
 - **A tile's extent** runs from the first base of its `ref` rows' steps
   to the last, over any gap between two lines of the reference.
   <!-- C40 --> A tile has the reference steps that start inside it, so
   its extent can run past the next multiple of `tile`. Readers address
   tiles by extent, never by `floor(base / tile)` <!-- C145 -->
-- **Departure bins** are `tile × 8^L` bp for L from 0 to 3 (64 kb,
-  512 kb, 4 Mb and 32 Mb at the default tile), each at a multiple of its
-  size. <!-- C43 --> A record's line is in every bin of its cover, a run
-  of bins end to end over its line's `start end`
-  ([Units and their order](#units-and-their-order)), and no other, the same text in each,
+- **Departure bins:** a `departures` unit holds the records of one bin,
+  a stretch of 1, 8, 64 or 512 tiles
+  ([Units and their order](#units-and-their-order)). A record's line is in every bin of its cover, a run
+  of bins end to end over its line's `start end`, and no other, the same text in each,
   tags included, and a reader drops exact duplicates. <!-- C88 --> So the `departures` units that overlap a
   window hold every record whose line overlaps it <!-- C88 -->
 - **A table** lists each unit of its sequence before it, in file order,
@@ -217,6 +226,12 @@ The `#walks` line is `#walks` and then tags alone, written
 
 <!-- C157 C51 C52 -->
 
+A file lists every W or P line with a step on a node
+of its reference, the lines of another reference sample included; a
+line with none has no rows in that file, and the other lines of its
+contig keep theirs. <!-- C4 --> A reader lists the haplotypes with rows
+in the file from the header without reading any tile <!-- C5 -->
+
 A path is **listed under** its `path` up to the second `#`, its PanSN
 `sample#haplotype`; with one `#`, its text up to that `#`, the sample;
 with none, its whole name. <!-- C188 --> A path's **sample** is its
@@ -250,6 +265,10 @@ by rounding down: the difference is `floor(t / 2)` and `r` is
 `t − 2 × floor(t / 2)`. The token `-5` is a difference of −3 on the
 reverse strand. A token can reach 2^32 either side of 0, so a 32-bit
 shift is not enough to split one.
+
+A tile holds the reference's path through it once, each distinct
+route a haplotype takes off that path once, and every other piece filed
+there as the list of routes it takes <!-- C3 -->
 
 A tile lists its `ref` rows, then at most one `nodes` row, then its
 `route` rows, then its `walk` rows, then its `abridged` rows.
@@ -342,26 +361,17 @@ seq start end walk path fragStart hapOffset piece nsteps startHandle[@k] choices
 - The walk continues along R only where R's next position is the step's,
   and otherwise takes a route, with an empty interior if need be; after
   its last route it follows R until it has `nsteps` steps <!-- C71 -->
-
-Where R holds a node more than once, a `k` names an occurrence of the
-node, counting R's positions that hold it, in either orientation, from 0.
-A choice token may end `:k`, then `@k`, both optional and `k` a number,
-as `-10:1@2`. A suffix is written only where it differs from its default
-<!-- C70 -->:
-
-| Written | The occurrence | Its default |
-|---|---|---|
-| `startHandle@k` | the piece starts on | R's first |
-| `:k` on a choice | of the entry's node, that the walk leaves R from | the first one where stepping along R, from where the walk last landed, reads the entry |
-| `@k` on a choice | the route's exit lands on | the one nearest the entry's position in R, counted in positions, the later on a tie |
-
-<!-- C70 -->
-
-A route with no entry takes neither suffix and one with no exit takes no
-`@k`. A reference that passes every node once has no `@k` or `:k`
-<!-- C70 -->
+- A `@k` on `startHandle`, and a `:k` or `@k` on a choice, names an
+  occurrence of a node where R holds it more than once
+  ([Occurrences in a walk row](#occurrences-in-a-walk-row)). A file that
+  states `revisited:i:0` has none
 
 ### Decoding a walk row
+
+In short: emit `startHandle` and step along R; at the entry of the next
+route in `choices` emit its interior and go on from its exit; stop at
+`nsteps` steps. The rules below add a route taken flipped, a route with
+no entry or no exit, a piece that runs against R, and occurrences.
 
 R's step from position `i` holding handle `h` goes forward when
 `R[i] = h`, to `R[i+1]`, and backward otherwise, to `R[i−1]` flipped.
@@ -397,22 +407,20 @@ The row's `start end` is the span of the positions it decodes to.
 seq start end departure path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles
 ```
 
-A record for each place a path other than the reference's own departs
-from a reference sequence that its walk rows can't show: where two of
+A record for each place a path other than the reference's own leaves a
+reference sequence in one piece and rejoins it in another, which its
+walk rows can't show. <!-- C77 --> In full, a path departs where two of
 its steps placed on the sequence, with none placed on it between them,
 are not adjacent there at the passes they took and lie in different
 pieces. <!-- C77 --> A departure inside
 one piece has no record: a reader computes it from the piece's steps
 ([ADR 0009](adr/0009-departure-records.md)). <!-- C77 -->
 
-In the example, tile 30 has no row for `HG002#2`, so tile 30 alone would draw
-chr1:31-60 without it. Its `departure` row covers node 2 to node 8, the last
-reference node before it leaves and the first after it rejoins, and a copy sits
-in the `departures` unit beside the tiles that stretch touches. The copy beside
-tile 30 comes in the same request, so the viewer draws `HG002#2` crossing the
-region.
-
-![Top: the reference nodes 1 to 9 of GRCh38#0 along chr1, 0 to 90, with chr1:31-60 shaded and nodes 2 and 8 outlined in HG002#2's colour. HG002#2's lane runs to a dot at 20, dashed to a dot at 70, and on. Under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, holding the row's text with 10 80, departure, HG002#2#chr1, 20 and 70 in bold. Lines run from the bar into the three departures units, outlined in HG002#2's colour and naming it, in a row of the file's units under their tiles, a tile and a departures unit under tile 0, tile 30 and tile 60; tile 30 and its departures unit are lit. Bottom: chr1:31-60 drawn twice, nodes 4, 5 and 6 with lanes for HG002#1, HG003#1, HG002#2 and CHM13#0. Headed without the departure row, HG002#2's lane is empty and says no row in tile 30. Headed with the departure row, it is a dashed line across the view, from 20 to 70, and an arrow runs to it from the lit departures unit](figures/walks-departure.svg)
+As a BEDPE row does, a record gives two ends, the leave and the rejoin,
+here both on one sequence, and for both a breakpoint, a strand and how
+many times the reference passes the node there.
+[Walk files by example](walks-format-by-example.md#departure-a-path-that-leaves-in-one-tile-and-rejoins-in-another)
+reads one, with a figure.
 
 | Column | Meaning |
 |---|---|
@@ -464,6 +472,10 @@ region.
   forward. Positions compare with the holes before them removed
 
 ## Abridged tiles
+
+This section applies to a tile with `abridged` rows. A reader that
+expands no piece reads the `abridged` rows and, to draw a moved piece,
+the tile's `blocks` unit.
 
 A writer can move pieces out of a tile that would cost a reader too much
 to read whole, as in a satellite array. Which pieces it moves is its
@@ -587,7 +599,39 @@ detail unit 0.
   except that a block has its own direction and `d` can be negative, so
   a piece that turns or jumps back stays one row
 
-## Exact and chosen
+## Where the reference passes a node more than once
+
+This section applies unless the header states `revisited:i:0`. A file
+that states it has no `@k` or `:k`, its `passes` columns are `.`, and its
+`leavePasses` and `rejoinPasses` are 1;
+[Exact and chosen](#exact-and-chosen) says what the tag promises. A
+reader can leave the rest of this section out for a file that states
+`revisited:i:0`, and for no other: elsewhere a suffix it doesn't parse
+changes where a piece goes. A file that states no `revisited` is format 8
+still ([Header rules](#header-rules)), and a reader of format 8 reads it
+with this section.
+
+### Occurrences in a walk row
+
+Where R holds a node more than once, a `k` names an occurrence of the
+node, counting R's positions that hold it, in either orientation, from 0.
+A choice token may end `:k`, then `@k`, both optional and `k` a number,
+as `-10:1@2`. A suffix is written only where it differs from its default
+<!-- C70 -->:
+
+| Written | The occurrence | Its default |
+|---|---|---|
+| `startHandle@k` | the piece starts on | R's first |
+| `:k` on a choice | of the entry's node, that the walk leaves R from | the first one where stepping along R, from where the walk last landed, reads the entry |
+| `@k` on a choice | the route's exit lands on | the one nearest the entry's position in R, counted in positions, the later on a tie |
+
+<!-- C70 -->
+
+A route with no entry takes neither suffix and one with no exit takes no
+`@k`. A reference that passes every node once has no `@k` or `:k`
+<!-- C70 -->
+
+### Exact and chosen
 
 A walk file projects the paths onto one reference. Where the reference
 passes a node once, a step on it has one place, and a departure between
@@ -607,49 +651,6 @@ show as hopping between copies.
 - The file does not promise that a pick is the copy a haplotype came
   from. For a reference other than the graph's own, build from the graph
   built on that reference where one exists
-
-## Example
-
-`tests/walks.rs` builds `tests/data/walks-two-refs.gfa` with `--tile 10
---stay 0` and checks every row. <!-- C104 --> Part of GRCh38's file: the
-directory, part of the tile at 0 (D's and I's walk rows left out) and two
-of the departure bin 0-10's four lines, with the byte offsets and
-lengths, which depend on the compressor, elided:
-
-```
-#walks  format:i:8  tile:i:10  revisited:i:0  stay:i:0  abridge:i:1000000  abridgebytes:i:3000000  graph:Z:7619ff637c3b074b  leftout:i:1  bytes:i:…
-#header  0  …
-GRCh38#0#chr  …  …
-```
-
-```
-#unit  GRCh38#0#chr  0  12  tile        0
-GRCh38#0#chr  0  12  ref        GRCh38#0#chr  0    0    0  2   2,2  6,6  .
-GRCh38#0#chr  0  12  nodes      6             6
-GRCh38#0#chr  0  12  route      .             13   -9
-GRCh38#0#chr  0  12  walk       H#1#h         100  100  0  2   2    .
-GRCh38#0#chr  0  6   walk       Q#0#chr       0    0    0  2   2    1
-#unit  GRCh38#0#chr  0  10  departures  .
-GRCh38#0#chr  0  18  departure  Q#0#chr       6    6    0  6   +    1    12  +  1  0
-GRCh38#0#chr  0  24  departure  D#1#d         24   0    0  24  +    1    0   +  1  .
-```
-
-- R is `>1 >2`, nodes of 6 bp at 0 and 6: tokens `2` and `2` are ids 1
-  and 2, forward, and R passes each once, so `passes` is `.` and every
-  record's ends say 1. <!-- C104 --> The tile's extent, and so its `ref`,
-  `nodes` and `route` rows' `start end`, is R's stretch, 0-12
-- The one route has no entry, interior `13` (id 6 reversed) and exit
-  `-9` (id 1 reversed), so it reads `<6 <1`
-- Q's piece starts on `>1` (handle 2) and takes route 0 flipped, `>1 >6`
-  with no exit: its steps are `>1 >6`, and its one step on R spans 0-6
-- H's piece starts on `>1` and takes no route, so it follows R for its 2
-  steps: `>1 >2`, spanning 0-12
-- Q leaves R at 1's end, 6, walks 6 bp of its own, node 6, and rejoins
-  at 3's start, 12, in a piece filed under tile 10. Its record's extent
-  runs from 1's first base to 3's last, 0-18, so it lies in bins 0-10 and
-  10-20. Its own step, 6, is in its piece in tile 0, so `ownTiles` is 0
-- D jumps back from 4's end, 24, to 1's start, 0, over nothing of its
-  own: 0-24, in the bins at 0, 10 and 20, with `ownTiles` `.`
 
 ### A reference that takes two nodes twice
 
@@ -692,6 +693,52 @@ R#0#chr  0  45  walk   F#1#f    0  0  0  7  2  2:1
   along R to the second `>3`, lands on the nearest `>2`, the fourth
   position of R, then steps along R to the end:
   `>1 >2 >3 >2 >3 >2 >3 >4`
+
+## Example
+
+[Walk files by example](walks-format-by-example.md) decodes an ordinary
+tile. This one has a route with no entry, taken flipped.
+
+`tests/walks.rs` builds `tests/data/walks-two-refs.gfa` with `--tile 10
+--stay 0` and checks every row. <!-- C104 --> Part of GRCh38's file: the
+directory, part of the tile at 0 (D's and I's walk rows left out) and two
+of the departure bin 0-10's four lines, with the byte offsets and
+lengths, which depend on the compressor, elided:
+
+```
+#walks  format:i:8  tile:i:10  revisited:i:0  stay:i:0  abridge:i:1000000  abridgebytes:i:3000000  graph:Z:7619ff637c3b074b  leftout:i:1  bytes:i:…
+#header  0  …
+GRCh38#0#chr  …  …
+```
+
+```
+#unit  GRCh38#0#chr  0  12  tile        0
+GRCh38#0#chr  0  12  ref        GRCh38#0#chr  0    0    0  2   2,2  6,6  .
+GRCh38#0#chr  0  12  nodes      6             6
+GRCh38#0#chr  0  12  route      .             13   -9
+GRCh38#0#chr  0  12  walk       H#1#h         100  100  0  2   2    .
+GRCh38#0#chr  0  6   walk       Q#0#chr       0    0    0  2   2    1
+#unit  GRCh38#0#chr  0  10  departures  .
+GRCh38#0#chr  0  18  departure  Q#0#chr       6    6    0  6   +    1    12  +  1  0
+GRCh38#0#chr  0  24  departure  D#1#d         24   0    0  24  +    1    0   +  1  .
+```
+
+- R is `>1 >2`, nodes of 6 bp at 0 and 6: tokens `2` and `2` are ids 1
+  and 2, forward, and R passes each once, so `passes` is `.` and every
+  record's ends say 1. <!-- C104 --> The tile's extent, and so its `ref`,
+  `nodes` and `route` rows' `start end`, is R's stretch, 0-12
+- The one route has no entry, interior `13` (id 6 reversed) and exit
+  `-9` (id 1 reversed), so it reads `<6 <1`
+- Q's piece starts on `>1` (handle 2) and takes route 0 flipped, `>1 >6`
+  with no exit: its steps are `>1 >6`, and its one step on R spans 0-6
+- H's piece starts on `>1` and takes no route, so it follows R for its 2
+  steps: `>1 >2`, spanning 0-12
+- Q leaves R at 1's end, 6, walks 6 bp of its own, node 6, and rejoins
+  at 3's start, 12, in a piece filed under tile 10. Its record's extent
+  runs from 1's first base to 3's last, 0-18, so it lies in bins 0-10 and
+  10-20. Its own step, 6, is in its piece in tile 0, so `ownTiles` is 0
+- D jumps back from 4's end, 24, to 1's start, 0, over nothing of its
+  own: 0-24, in the bins at 0, 10 and 20, with `ownTiles` `.`
 
 ### With stock tools
 
@@ -754,6 +801,12 @@ writer keeps, a checker tests and a reader refuses or ignores.
   member begins a unit where it begins `#unit` and the member before it
   ended in a newline, and the tables can be rebuilt from the data file,
   as a `.fai` can from its FASTA
+- **File order:** after the header, each reference sequence in byte
+  order of the names <!-- C31 -->: its `tile` and `departures` units in
+  order of position, a tile at its `name` and a departure bin at its
+  `start`; then its `detail` units in order of their tile's start and
+  then of their number `d`, a tile's followed by its `blocks` unit; then
+  its `table` unit, which lists them <!-- C32 C114 -->
 - **Order:** at one start a tile comes before the departure bins that
   start there, and smaller bins before larger <!-- C33 -->
 - **Names:** a unit's `name` is the key other lines point at it by, and
@@ -766,7 +819,7 @@ writer keeps, a checker tests and a reader refuses or ignores.
   which no step of the reference starts
 - **Spans:** every piece's span lies inside its tile's extent, since
   every placed step is on R <!-- C41 -->
-- **Departure bins:** the four sizes are format, and a file with a bin
+- **Departure bins** are `tile × 8^L` bp for L from 0 to 3 (64 kb, 512 kb, 4 Mb and 32 Mb at the default tile), each at a multiple of its size. <!-- C43 --> The four sizes are format, and a file with a bin
   of another size is not format 8. A record's cover runs from
   `floor(start / tile) × tile` to `ceil(end / tile) × tile` over its
   line's `start end`, taking at each point the largest bin aligned there
@@ -923,6 +976,17 @@ which the file checks read off a file
 on nothing else about how a file was made. The ones a reader leans on
 most:
 
+- **Nothing over a window is lost:** a reader rebuilds every piece of
+  every path over a window from the tiles whose extents overlap it, an
+  abridged piece by expanding its `detail` unit. <!-- C1 --> Each step
+  sits on the pass of the reference the writer gave it, and the departure
+  records give every place a path departs from the reference that the
+  tiles' rows can't show <!-- C1 -->
+- **Chosen positions are marked:** every node on the reference and every
+  end of a departure record states how many times the reference passes
+  it. <!-- C2 --> Where that is 1, the position is a fact of the graph,
+  and above 1 it is the writer's choice
+  ([Exact and chosen](#exact-and-chosen))
 - **Positions are stated.** A walk row decodes by
   [Decoding a walk row](#decoding-a-walk-row) to its piece's steps, each
   on R at a stated position or off R, so a reader never chooses a pass

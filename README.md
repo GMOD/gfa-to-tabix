@@ -48,7 +48,7 @@ from each assembly mapped back onto the graph
 ([from-gaf](docs/subcommands.md#from-gaf)).
 
 A walk file splits the paths into tiles along the reference, with a table of
-each tile's bytes at the end, so a reader fetches only the tiles over a region
+each tile's bytes, so a reader fetches only the tiles over a region
 ([walk files in brief](docs/walks-format-in-brief.md#how-a-reader-finds-a-region)).
 
 ## Gallery

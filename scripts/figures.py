@@ -405,7 +405,7 @@ EXAMPLE = "walks-example"
 QUOTING = [FIGURES.parent / "walks-format-in-brief.md", FIGURES.parent / "walks-format-by-example.md"]
 
 
-QUOTED = ("W", "#reference", "#haplotype", "#unit", "#entry", "#header")
+QUOTED = ("W", "#walks", "#reference", "#haplotype", "#unit", "#entry", "#header")
 
 
 def misquoted(lines, directory):

@@ -61,13 +61,8 @@ picks others:
 How a program reads a window of a walk file, as @gmod/gfa-tabix does.
 The terms are the format page's ([Terms](walks-format.md#terms)).
 
-A viewer finds a region's bytes in two lookups. The small `.idx` says where a
-chromosome's table is in the data file; the table, at the end of that file,
-gives the stretch and the byte range of the units. The viewer reads the `.idx`
-and the table once, when it opens the file, then fetches the units over a
-region, here tile 30 and its departures unit, in one range request.
-
-![example.GRCh38.walks.gz, marked a walk file and not Tabix, drawn as a strip of its units in file order, the width of a unit its size in bytes: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: a box for example.GRCh38.walks.gz.idx, which says where chr1's table is in bytes, points at the table's segment of the strip. That segment opens out below into a table with the columns chr1, unit and bytes, and a row for tile 0, tile 30 and tile 60 and for the departures unit beside them. Step 2: the region chr1:31-60 points into the table and lights its two rows for 31-60, tile 30 and departures. Step 3: those rows point back at tile 30 and its departures unit in the strip, lit and labelled one request with their byte range](figures/walks-read.svg)
+[Walk files by example](walks-format-by-example.md#reading-one-region)
+follows one read through the `.idx` and a table, with a figure.
 
 For a window `[s, e)` with context `c`, the stretch
 `D = [max(0, s − c), e + c)`
