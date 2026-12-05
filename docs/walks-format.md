@@ -28,7 +28,7 @@ what it refuses or ignores.
   per reference sequence:
     tile                the paths through one stretch of the sequence
     departures          paths that leave the reference in one row and rejoin in another
-    tile, departures, … in order of position
+    tile, departures, … along the sequence
     detail, blocks      paths moved out of a tile too large to send whole
     table               where the bytes of the units above are
   BGZF EOF block
@@ -459,7 +459,7 @@ reads one, with a figure.
   again, when `rejoinPos < leavePos` for a `+` leave or
   `rejoinPos > leavePos` for a `-` leave; equal breakpoints are sequence
   of its own between adjacent steps; and any other case is a jump
-  forward. Positions compare with the holes before them removed
+  forward. Breakpoints compare with the holes before them removed
 - [Departure rules](#departure-rules) has the fine print of `start end`
   and `ownTiles`, and of a path on several sequences of the reference
 
