@@ -11,7 +11,7 @@ metadata:
   browser cut at 30,000 nodes, `BROWSER_NODE_LIMIT`, where each browser
   reader capped its own count, from 20,000 to 100,000. It is not on main
   (checked 2026-11-25)
-- [node-cap-study.md](../../../docs/node-cap-study.md) times BandageJS and
+- [node-cap-study.md](../../../docs/node-cap-study.md) times panbandage and
   the plugin laying out and drawing 4-haplotype cuts from 1,000 to 1.2
   million nodes on chr22 and in the MHC, in five layouts
 - The default FMMM layout's first drawing passes 5 s at about 60,000

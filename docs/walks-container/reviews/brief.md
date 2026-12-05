@@ -46,7 +46,7 @@ hold with measurements.
 - Scale: HPRC release 2, ~460 haplotypes, genome-wide, Minigraph-Cactus
   (vg, nodes ≤1 kb) and pggb (long nodes, collapsed repeats, many passes)
 - Readers: @jbrowse/graph-walks (TypeScript) rebuilds paths for the JBrowse
-  graph plugin and BandageJS
+  graph plugin and panbandage
 - Views range from ~1 kb to ~1 Mb windows
 
 ## Read first

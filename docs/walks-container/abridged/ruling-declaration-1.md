@@ -67,7 +67,7 @@ Nothing was run; this is from reading the code, tests and docs.
   cross-examination moved the data to a unit and kept the number
   (`ruling-cross.md:9-10`).
 - **ADR 0012's "never a mismatched pair" covers only the latest
-  plugin.** bandage-core, the plugin, BandageJS, ggbandage and the tube
+  plugin.** bandage-core, the plugin, panbandage, ggbandage and the tube
   map depend on `^6.x`.
 - **ADR 0011 says both things.** Its collapsed-repeat fixes "add to
   format 7" (`:28-30`, `:130`), yet its example says such a fix "can be

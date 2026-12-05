@@ -14,7 +14,7 @@ file, then [how a program reads a window](#reading-a-window) of one.
 - The file has no link rows: a reader takes a link from two consecutive
   steps of a path
 - The JBrowse graph genome viewer plugin,
-  [BandageJS](https://jbrowse.org/demos/bandagejs/), ggbandage and
+  [panbandage](https://gmod.org/panbandage/), ggbandage and
   ggtubemap read through @gmod/gfa-tabix
 - [scripts/walks-brief.py](../scripts/walks-brief.py) is one short
   Python file that prints every W and P line back from a walk file

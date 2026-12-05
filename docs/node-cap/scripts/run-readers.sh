@@ -1,6 +1,6 @@
 #!/bin/bash
 # Every reader run of the node-cap study: serves the reader builds and the walk file locally, then drive.mjs.
-# NODECAP is the directory holding bjs/ (BandageJS built with the marks), plugin/ (the plugin built with the marks),
+# NODECAP is the directory holding bjs/ (panbandage built with the marks), plugin/ (the plugin built with the marks),
 # jbrowse/ (jbrowse-web 5.0.0-beta.20 with plugin/ linked to the plugin's dist and config.json) and data/ (the walk file)
 set -u
 D=$(cd "$(dirname "$0")" && pwd)

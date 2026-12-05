@@ -17,7 +17,7 @@
 //   walks_bases  the same from the walk file with bases, asking for them
 //   browser      CUT_PRESETS.browser on the walk file, every haplotype: 1 kb
 //                of context either side and the default budgets, as JBrowse's
-//                graph plugin and BandageJS cut. A window over a budget is
+//                graph plugin and panbandage cut. A window over a budget is
 //                refused, with a RegionTooLargeError or DepartureReadError,
 //                and its row records the refusal and the time it took
 //   http         the walks case from the http(s) URL, by range request

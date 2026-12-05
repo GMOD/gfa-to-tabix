@@ -220,7 +220,7 @@ with open(f"{outdir}/tables.md", "w") as f:
     f.write("| layout | reader | 1 s chr22 | 1 s MHC | 5 s chr22 | 5 s MHC | 30 s chr22 | 30 s MHC | fails chr22 | fails MHC |\n")
     f.write("|---|---|---|---|---|---|---|---|---|---|\n")
     for layout, lname in LAYOUTS:
-        for reader, rname in (("bjs", "BandageJS"), ("plugin", "plugin")):
+        for reader, rname in (("bjs", "panbandage"), ("plugin", "plugin")):
             cells = []
             for limit in (1000, 5000, 30000):
                 for chrom in ("chr22", "chr6"):
@@ -232,12 +232,12 @@ with open(f"{outdir}/tables.md", "w") as f:
     f.write("The windows (node counts) on either side of each crossing\n\n")
     f.write("| layout | reader | | 1 s | 5 s | 30 s |\n|---|---|---|---|---|---|\n")
     for layout, lname in LAYOUTS:
-        for reader, rname in (("bjs", "BandageJS"), ("plugin", "plugin")):
+        for reader, rname in (("bjs", "panbandage"), ("plugin", "plugin")):
             for chrom, cname in (("chr22", "chr22"), ("chr6", "MHC")):
                 found = thresholds[(reader, layout, chrom)][0]
                 f.write(f"| {lname} | {rname} | {cname} | " + " | ".join(found[limit][0] for limit in (1000, 5000, 30000)) + " |\n")
     f.write("\n")
-    f.write(table("to_paint_ms", "Time to paint, median (B BandageJS, P the plugin)") + "\n")
+    f.write(table("to_paint_ms", "Time to paint, median (B panbandage, P the plugin)") + "\n")
     f.write(table("main_block_max_ms", "Longest main-thread task before the paint, median") + "\n")
     f.write(table("zoom_frame_ms", "A wheel zoom to its next painted frame, median") + "\n")
     f.write(table("pan_frame_ms", "A 60 px drag to its next painted frame, median") + "\n")

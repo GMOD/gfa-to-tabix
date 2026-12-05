@@ -21,7 +21,7 @@ metadata:
   steps" and `ideas/ready/gene-lanes-and-threaded-graph.md:35` says the walk
   file is format 7
 - **jb2hubs fly/chrM:** a launch failure seen on 2026-11-15, to check on main
-- **BandageJS `links-between`** (3dac8300): superseded by the `links` setting
+- **panbandage `links-between`** (3dac8300): superseded by the `links` setting
   (8af39101); delete the branch
 - **Y-9.3M lifting:** nine walks lifted ran out of a 2 GB heap; re-measure
   after graph-walks 98cb1ff
@@ -37,6 +37,6 @@ metadata:
   layout switch heads it, covers the tops of two nodes at the right; 10.1.1
   drew it so, and the figure reshot for 10.2.0 shows it
 - **Committed figures drift:** on 2026-11-20 ten plugin figures and four
-  BandageJS figures no longer reproduced on the release they were committed
+  panbandage figures no longer reproduced on the release they were committed
   under. Each reader's figure check (`shoot-figures.mjs --compare`, the
-  BandageJS reshoot) belongs in its release steps, not after
+  panbandage reshoot) belongs in its release steps, not after

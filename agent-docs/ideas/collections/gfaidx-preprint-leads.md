@@ -50,7 +50,7 @@ parts of the preprint that are not in this repo yet.
   every 4,096 steps, so a step's base position is one read plus a sum of at
   most 4,095 node lengths. An alternative layout for the side file in
   `../waiting-on-a-call/haplotype-coordinate-lookup.md`
-- **The outreach issue.** Their Methods credit BandageJS as the prototype
+- **The outreach issue.** Their Methods credit panbandage as the prototype
   gfaidx-viz's front end was adapted from, which is the opening for the
   issue `../ready/gfaidx-viz-views.md` still asks for. `docs/comparison.md`
   could cite the preprint beside the repository link

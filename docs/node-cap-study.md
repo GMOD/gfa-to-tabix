@@ -1,6 +1,6 @@
 # A node cap for the browser readers
 
-How long BandageJS and the JBrowse graph plugin take to lay out and draw a
+How long panbandage and the JBrowse graph plugin take to lay out and draw a
 walk-file cut as its node count grows, for the owner deciding on a node cap
 for the browser preset. graph-walks' held `node-limit-preset` branch caps a
 browser cut at 30,000 nodes; this page gives the numbers that cap would act
@@ -23,15 +23,15 @@ wider one drew nothing:
 
 | layout | reader | 1 s chr22 | 1 s MHC | 5 s chr22 | 5 s MHC | 30 s chr22 | 30 s MHC | fails chr22 | fails MHC |
 |---|---|---|---|---|---|---|---|---|---|
-| FMMM | BandageJS | ~11,000 | ~6,300 | ~65,000 | ~30,000 | ~257,000 | ~107,000 | 1,199,754, aborts | 973,240, aborts |
+| FMMM | panbandage | ~11,000 | ~6,300 | ~65,000 | ~30,000 | ~257,000 | ~107,000 | 1,199,754, aborts | 973,240, aborts |
 | FMMM | plugin | ~10,000 | ~6,100 | ~57,000 | ~29,000 | ~236,000 | ~105,000 | 1,199,754, aborts | 973,240, aborts |
-| stress | BandageJS | ~11,000 | ~7,400 | ~37,000 | ~21,000 | ~112,000 | 36,182-157,896 | 1,199,754, nothing in 300 s | 157,896, nothing in 300 s |
+| stress | panbandage | ~11,000 | ~7,400 | ~37,000 | ~21,000 | ~112,000 | 36,182-157,896 | 1,199,754, nothing in 300 s | 157,896, nothing in 300 s |
 | stress | plugin | ~9,600 | ~6,300 | ~37,000 | ~21,000 | ~108,000 | 36,182-157,896 | 1,199,754, nothing in 300 s | 157,896, nothing in 300 s |
-| tube map | BandageJS | ~24,000 | ~16,000 | ~68,000 | ~41,000 | ~158,000 | ~101,000 | 1,199,754, crashes | 277,560, crashes |
+| tube map | panbandage | ~24,000 | ~16,000 | ~68,000 | ~41,000 | ~158,000 | ~101,000 | 1,199,754, crashes | 277,560, crashes |
 | tube map | plugin | ~26,000 | ~16,000 | ~71,000 | ~41,000 | ~150,000 | ~96,000 | 1,199,754, crashes | 277,560, crashes |
-| ordered | BandageJS | ~14,000 | ~10,000 | ~50,000 | ~30,000 | ~127,000 | ~88,000 | 1,199,754, nothing in 300 s | 277,560, nothing in 300 s |
+| ordered | panbandage | ~14,000 | ~10,000 | ~50,000 | ~30,000 | ~127,000 | ~88,000 | 1,199,754, nothing in 300 s | 277,560, nothing in 300 s |
 | ordered | plugin | ~12,000 | ~10,000 | ~60,000 | ~25,000 | 106,634-321,044 | ~76,000 | 321,044, view fails | 277,560, view fails |
-| walk rows | BandageJS | ~71,000 | ~70,000 | ~307,000 | ~310,000 | ~1,199,000 | never | none | none |
+| walk rows | panbandage | ~71,000 | ~70,000 | ~307,000 | ~310,000 | ~1,199,000 | never | none | none |
 | walk rows | plugin | ~145,000 | ~140,000 | ~515,000 | ~709,000 | never | never | none | none |
 
 - **The two readers are close in FMMM and stress,** within about 15% from
@@ -51,18 +51,18 @@ wider one drew nothing:
   nothing in 300 s at the MHC's 157,896; the tube map crashes the tab at the
   MHC's 277,560; the ordered layout lays out in a second at 321,044 nodes and
   then spends minutes building its geometry
-- **Walk rows hold up past a million nodes:** 1 s at about 70,000 (BandageJS)
+- **Walk rows hold up past a million nodes:** 1 s at about 70,000 (panbandage)
   and 140,000 (plugin), 5 s at about 300,000 and 500,000-700,000, and both drew
   chr22's 1,199,754 nodes, in 30 s and 19 s
 - **After the drawing,** a FMMM zoom stays under 0.7 s up to 36,182 nodes and
-  takes 1.3 s at 106,634 and 3.7-5.2 s at 321,044. BandageJS's tab dies on the
+  takes 1.3 s at 106,634 and 3.7-5.2 s at 321,044. panbandage's tab dies on the
   first pointer move over its FMMM drawings of the MHC from 36,182 nodes, a
   hover bug, not a size limit ([Found on the way](#found-on-the-way))
 - **30,000 nodes keeps the first FMMM drawing to about 3 s on chr22 and 6 s in
   the MHC** (2.7-3.0 s at 29,912; 6.2-6.4 s at 36,182), at about 0.7-0.8 GB.
   It is near the MHC's 5 s point for FMMM, past it for stress, and far under
   what walk rows can draw. It sits between the plugin's default refusal
-  (20,000) and BandageJS's hard one (100,000)
+  (20,000) and panbandage's hard one (100,000)
 - **Where a window lies moves these numbers as much as a factor of two,** so
   a node cap is a proxy for the time it is meant to bound
 
@@ -70,7 +70,7 @@ wider one drew nothing:
 
 Read from code, not measured:
 
-- **BandageJS** (`bfa3c0e0`): a walk-file cut keeps at most 100,000 nodes
+- **panbandage** (`bfa3c0e0`): a walk-file cut keeps at most 100,000 nodes
   (`GBZ_CUT_DEFAULTS.limit`, `src/walkFiles.ts`) and refuses past it with a
   zoom-in notice. Past 20,000 (`MAX_NODES`, `src/sources.ts`, or `maxNodes=` in
   the address) it draws nothing and offers **Draw anyway**, saying "A layout
@@ -86,7 +86,7 @@ Read from code, not measured:
   (4.2 and 5.2 million steps, [cut-points.tsv](node-cap/cut-points.tsv)). The
   held branch would add 30,000 nodes
 
-So at each window of the ladder below, by those rules: BandageJS draws up to
+So at each window of the ladder below, by those rules: panbandage draws up to
 8,656 nodes at once, asks first from 29,912 to 54,096, and refuses from
 106,634; the plugin draws up to 8,656 and refuses from 29,912.
 
@@ -130,7 +130,7 @@ and which the readers' own cuts match (below), and the page's start. Median
 of three runs; a run that drew nothing ran once, and a wider window on that
 chromosome was not run.
 
-B is BandageJS, P the plugin; "aborts" is FMMM's wasm engine aborting,
+B is panbandage, P the plugin; "aborts" is FMMM's wasm engine aborting,
 "> 300 s" a run that drew nothing in 300 s, "fails" the plugin's view
 replaced by an error, and an empty cell a window not run after a narrower
 one drew nothing. The readers' own cuts, fetch included, took 15-100 ms more
@@ -164,24 +164,24 @@ log time:
 
 | layout | reader | | 1 s | 5 s | 30 s |
 |---|---|---|---|---|---|
-| FMMM | BandageJS | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
-| FMMM | BandageJS | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
+| FMMM | panbandage | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
+| FMMM | panbandage | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
 | FMMM | plugin | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
 | FMMM | plugin | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
-| stress | BandageJS | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
-| stress | BandageJS | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
+| stress | panbandage | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
+| stress | panbandage | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
 | stress | plugin | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
 | stress | plugin | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
-| tube map | BandageJS | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
-| tube map | BandageJS | MHC | 8,451-36,182 | 36,182-157,896 | 36,182-157,896 |
+| tube map | panbandage | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
+| tube map | panbandage | MHC | 8,451-36,182 | 36,182-157,896 | 36,182-157,896 |
 | tube map | plugin | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
 | tube map | plugin | MHC | 8,451-36,182 | 36,182-157,896 | 36,182-157,896 |
-| ordered | BandageJS | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
-| ordered | BandageJS | MHC | 8,451-36,182 | 8,451-36,182 | 36,182-157,896 |
+| ordered | panbandage | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
+| ordered | panbandage | MHC | 8,451-36,182 | 8,451-36,182 | 36,182-157,896 |
 | ordered | plugin | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
 | ordered | plugin | MHC | 8,451-36,182 | 8,451-36,182 | 36,182-157,896 |
-| walk rows | BandageJS | chr22 | 54,096-106,634 | 106,634-321,044 | 321,044-1,199,754 |
-| walk rows | BandageJS | MHC | 36,182-157,896 | 277,560-973,240 | never |
+| walk rows | panbandage | chr22 | 54,096-106,634 | 106,634-321,044 | 321,044-1,199,754 |
+| walk rows | panbandage | MHC | 36,182-157,896 | 277,560-973,240 | never |
 | walk rows | plugin | chr22 | 106,634-321,044 | 321,044-1,199,754 | never |
 | walk rows | plugin | MHC | 36,182-157,896 | 277,560-973,240 | never |
 
@@ -189,7 +189,7 @@ log time:
   less: the cap a reader can afford depends on where the window is, not only
   on how many nodes it has
 - FMMM's engine time is most of the time to paint from 30,000 nodes (1.6 of
-  2.7 s at 29,912 in BandageJS, 23 of 40 s at 321,044, in
+  2.7 s at 29,912 in panbandage, 23 of 40 s at 321,044, in
   [reader-points.tsv](node-cap/reader-points.tsv)); the rest is the graph
   build, the geometry and the draw on the main thread
 
@@ -198,7 +198,7 @@ log time:
 The longest main-thread task before the first paint is how long the tab
 could not answer a click; the zoom and the drag are timed from the input to
 the next painted frame; memory is the renderer's peak resident size, workers
-and wasm included. "dies" is BandageJS's hover crash ([below](#found-on-the-way)).
+and wasm included. "dies" is panbandage's hover crash ([below](#found-on-the-way)).
 
 Longest main-thread task before the first paint:
 
@@ -281,17 +281,17 @@ Renderer peak resident MB:
 | chr6 30 Mb | 973,240 | aborts | aborts |  |  |  |  |  |  | 3,115 | 3,211 |
 
 - **FMMM keeps the tab answering while it lays out**, since it runs in a
-  worker: the longest block at chr22 3.6 Mb is 3.0 s in BandageJS and 4.3 s in
+  worker: the longest block at chr22 3.6 Mb is 3.0 s in panbandage and 4.3 s in
   the plugin, against 9.6 s and 11.0 s to paint. The stress engine, the tube
   map and the ordered layout hold the main thread for nearly all of their time
 - **A zoom stays under about a quarter of a second up to 30,000 nodes in
   FMMM**, except the plugin's 0.66 s at chr22 1.1 Mb, and passes a second
-  between 54,096 and 106,634; in the stress and ordered layouts BandageJS
+  between 54,096 and 106,634; in the stress and ordered layouts panbandage
   rebuilds the geometry on a zoom and takes 9 s at 106,634 and 80-103 s at
   321,044
 - **Memory** passes 1 GB between 30,000 and 54,000 nodes in FMMM and reaches
   3.6 GB at 321,044 on chr22 and 3.9 GB at 277,560 on chr6. Nothing came
-  near the 16 GB scope: FMMM's failures are the engine aborting, BandageJS's
+  near the 16 GB scope: FMMM's failures are the engine aborting, panbandage's
   hover crash is Chrome's 4 GB JS heap, and the tube map's crashes were not
   looked into
 
@@ -299,7 +299,7 @@ Renderer peak resident MB:
 
 At 29,912 nodes (chr22 1.1 Mb), medians:
 
-- **FMMM, the default:** paints in 2.7 s in BandageJS and 3.0 s in the
+- **FMMM, the default:** paints in 2.7 s in panbandage and 3.0 s in the
   plugin, zooms in 0.15 and 0.66 s, at 0.66 and 0.82 GB. In the MHC the next
   window, 36,182 nodes, paints in 6.2 and 6.4 s
 - **Stress:** 3.5 and 3.8 s, with the tab unanswering for 2.7 and 3.1 s of
@@ -312,7 +312,7 @@ So 30,000 holds the first drawing to a few seconds in every layout on chr22
 and to about 6-12 s in the MHC. As a cap for FMMM it sits near the estimated
 5 s point of the MHC (about 30,000) and well under chr22's (about 60,000);
 for stress it is above the MHC's (about 21,000). It is lower than what
-BandageJS draws today after **Draw anyway** (up to 100,000) and higher than
+panbandage draws today after **Draw anyway** (up to 100,000) and higher than
 the plugin's default (20,000).
 
 Node count is a proxy, and an uneven one: the same 5 s falls at about half
@@ -329,7 +329,7 @@ Each is for the owner; nothing here picks one.
     asks for (`agent-docs/reference/reader-deviations.md`); the cut stops
     before the layout
   - Against: graph-walks does not know the layout, so it refuses walk rows
-    windows that draw in under a second; BandageJS today draws 30,000-100,000
+    windows that draw in under a second; panbandage today draws 30,000-100,000
     after **Draw anyway**, which this would refuse
 - **A cap per layout, in bandage-core's layout modes or the readers.** From
   the 5 s estimates above, taking the MHC's: about 30,000 for FMMM, 20,000 for
@@ -339,7 +339,7 @@ Each is for the owner; nothing here picks one.
     slowest does
   - Against: a switch of layout after the cut has to check again, and may
     need a narrower cut; the preset would carry only a ceiling, or none
-- **A warning with "Draw anyway",** as BandageJS has from 20,000
+- **A warning with "Draw anyway",** as panbandage has from 20,000
   - For: nothing refused that would draw; the user, who knows the wait is
     worth it, decides
   - Against: still needs a hard ceiling (FMMM aborts by a million nodes; the tube
@@ -385,7 +385,7 @@ made here:
 
 ## Found on the way
 
-- **BandageJS's tab dies on the first pointer move** over the FMMM drawing
+- **panbandage's tab dies on the first pointer move** over the FMMM drawing
   of chr6 31.0-31.4 Mb (36,182 nodes) and the wider MHC windows, in every run:
   the main thread's JS heap runs to Chrome's 4 GB limit within seconds and the
   renderer crashes (`V8 javascript OOM`). It is the hover's edge hit test:
@@ -403,8 +403,8 @@ made here:
 - **The geometry is built two to four times before the first paint** in the
   stress and ordered layouts, in both readers (the marks in
   [reader-runs.jsonl](node-cap/reader-runs.jsonl)), and in the ordered layout
-  it, not the layout, is the time: at chr22 10 Mb BandageJS lays it out in
-  about 1 s and builds the geometry twice in 83 and 108 s. BandageJS builds it
+  it, not the layout, is the time: at chr22 10 Mb panbandage lays it out in
+  about 1 s and builds the geometry twice in 83 and 108 s. panbandage builds it
   again on a zoom, so a zoom there takes as long as a build (the zoom table)
 - **The plugin's tube map cuts and lays out twice** at chr22 10 Mb and chr6
   0.4 and 1.8 Mb, the windows of the tube-map ladder whose cuts hold
@@ -421,7 +421,7 @@ made here:
 
 ## Method
 
-- **Readers:** BandageJS `bfa3c0e0` (bandage-core 14.3.0, graph-walks
+- **Readers:** panbandage `bfa3c0e0` (bandage-core 14.3.0, graph-walks
   9.0.0), built and served from a local clone; the plugin `0a82b467` (10.4.0)
   built from a local clone and loaded as the plugin of a jbrowse-web
   5.0.0-beta.20 build, the host its e2e suites run on, with one graph track
@@ -430,12 +430,12 @@ made here:
   [plugin.diff](node-cap/scripts/plugin.diff)
 - **Changes to the readers:** performance marks around the cut, the layout,
   the geometry and each paint of the canvas, and the cut's refusals lifted:
-  BandageJS spreads the figure preset and no node limit where it spreads the
+  panbandage spreads the figure preset and no node limit where it spreads the
   browser preset and 100,000; the plugin spreads the figure preset in place of
   the browser preset and its budget slots. The address and session lift the
-  rest: `maxNodes=` in BandageJS, `maxGraphNodes` and `maxRegionBp` in the
+  rest: `maxNodes=` in panbandage, `maxGraphNodes` and `maxRegionBp` in the
   plugin's view. Neither change touches a layout or a draw
-- **What each opens:** BandageJS `?walks=<file>&loc=…&haps=…&layout=…&engine=…&genes=0`;
+- **What each opens:** panbandage `?walks=<file>&loc=…&haps=…&layout=…&engine=…&genes=0`;
   the plugin a session spec with one `GraphGenomeView` whose `loadedTrackId`,
   `loadedRegion`, `subgraphHaplotypes`, `layoutMode` and `layoutEngine` name
   the same cut ([urls.mjs](node-cap/scripts/urls.mjs)). Genes are off in both,
@@ -459,14 +459,14 @@ made here:
   that layout
 - **Other jobs shared ada throughout,** so a run's load could rise after it
   started. Two runs at chr6 5.5 Mb in FMMM whose load reached 9-10 were run
-  again. BandageJS's FMMM runs at chr6 0.4, 1.8 and 5.5 Mb were run again to
+  again. panbandage's FMMM runs at chr6 0.4, 1.8 and 5.5 Mb were run again to
   read memory before the hover crash, and the plugin's first two tube-map
   runs at chr22 10 Mb to record every mark; the runs they replace are in
   [reader-runs-superseded.jsonl](node-cap/reader-runs-superseded.jsonl).
   Load moves the numbers: the first three runs at chr6 5.5 Mb drew in
   72.9-73.4 s at a load near 3, the three kept in 83.5-86.3 s at near 4. A
   first pass with the pointer at the pane's centre was dropped when
-  BandageJS's hover crash showed
+  panbandage's hover crash showed
 
 ## What this does not measure
 

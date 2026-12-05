@@ -268,7 +268,7 @@ in [walks-container/abridged/](../walks-container/abridged/).
   CI job that rebuilds every path with graph-walks needs graph-walks 7
 - **graph-walks 7** reads format 8 only
 - **bandage-core and the plugin** follow it, with before and after
-  renders shown first; BandageJS, ggbandage, the tube map and jb2hubs go
+  renders shown first; panbandage, ggbandage, the tube map and jb2hubs go
   green on the exact versions
 - **Order:** chr22 end to end through all three consumers, then both
   genome files rebuilt and the acceptance list above, then releases and

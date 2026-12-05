@@ -131,7 +131,7 @@ windows are spaced evenly along the chromosome.
   reads the file's directory, header and unit table, and again on a reader
   already open
 - **Browser preset:** graph-walks' `CUT_PRESETS.browser`, the options
-  JBrowse's graph plugin and BandageJS cut with, on the walk file without
+  JBrowse's graph plugin and panbandage cut with, on the walk file without
   bases: every haplotype, 1 kb of context either side of the window, and
   budgets of 4 million steps, 8 MB of walk reads and 2 MB of departure
   reads. It refuses a window over a budget with a notice to zoom in, and the
@@ -277,7 +277,7 @@ Where gfaidx's bytes come from:
 ## What gfaidx-viz's views need from a walk file
 
 [gfaidx-viz](https://github.com/fawaz-dabbaghieh/gfaidx-viz) draws the GFA a
-gfaidx server returns for a region, and began as a fork of BandageJS's
+gfaidx server returns for a region, and began as a fork of panbandage's
 earlier wasm engine. The list below gives, for each of its views, what a
 walk-file reader would need and whether the file has it:
 

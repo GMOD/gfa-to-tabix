@@ -3,43 +3,43 @@ straddle it, or the windows when one of them did not draw), and the first window
 
 | layout | reader | 1 s chr22 | 1 s MHC | 5 s chr22 | 5 s MHC | 30 s chr22 | 30 s MHC | fails chr22 | fails MHC |
 |---|---|---|---|---|---|---|---|---|---|
-| FMMM | BandageJS | ~11,000 | ~6,300 | ~65,000 | ~30,000 | ~257,000 | ~107,000 | 1,199,754, aborts | 973,240, aborts |
+| FMMM | panbandage | ~11,000 | ~6,300 | ~65,000 | ~30,000 | ~257,000 | ~107,000 | 1,199,754, aborts | 973,240, aborts |
 | FMMM | plugin | ~10,000 | ~6,100 | ~57,000 | ~29,000 | ~236,000 | ~105,000 | 1,199,754, aborts | 973,240, aborts |
-| stress | BandageJS | ~11,000 | ~7,400 | ~37,000 | ~21,000 | ~112,000 | 36,182-157,896 | 1,199,754, nothing in 300 s | 157,896, nothing in 300 s |
+| stress | panbandage | ~11,000 | ~7,400 | ~37,000 | ~21,000 | ~112,000 | 36,182-157,896 | 1,199,754, nothing in 300 s | 157,896, nothing in 300 s |
 | stress | plugin | ~9,600 | ~6,300 | ~37,000 | ~21,000 | ~108,000 | 36,182-157,896 | 1,199,754, nothing in 300 s | 157,896, nothing in 300 s |
-| tube map | BandageJS | ~24,000 | ~16,000 | ~68,000 | ~41,000 | ~158,000 | ~101,000 | 1,199,754, crashes | 277,560, crashes |
+| tube map | panbandage | ~24,000 | ~16,000 | ~68,000 | ~41,000 | ~158,000 | ~101,000 | 1,199,754, crashes | 277,560, crashes |
 | tube map | plugin | ~26,000 | ~16,000 | ~71,000 | ~41,000 | ~150,000 | ~96,000 | 1,199,754, crashes | 277,560, crashes |
-| ordered | BandageJS | ~14,000 | ~10,000 | ~50,000 | ~30,000 | ~127,000 | ~88,000 | 1,199,754, nothing in 300 s | 277,560, nothing in 300 s |
+| ordered | panbandage | ~14,000 | ~10,000 | ~50,000 | ~30,000 | ~127,000 | ~88,000 | 1,199,754, nothing in 300 s | 277,560, nothing in 300 s |
 | ordered | plugin | ~12,000 | ~10,000 | ~60,000 | ~25,000 | 106,634-321,044 | ~76,000 | 321,044, view fails | 277,560, view fails |
-| walk rows | BandageJS | ~71,000 | ~70,000 | ~307,000 | ~310,000 | ~1,199,000 | never | none | none |
+| walk rows | panbandage | ~71,000 | ~70,000 | ~307,000 | ~310,000 | ~1,199,000 | never | none | none |
 | walk rows | plugin | ~145,000 | ~140,000 | ~515,000 | ~709,000 | never | never | none | none |
 
 The windows (node counts) on either side of each crossing
 
 | layout | reader | | 1 s | 5 s | 30 s |
 |---|---|---|---|---|---|
-| FMMM | BandageJS | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
-| FMMM | BandageJS | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
+| FMMM | panbandage | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
+| FMMM | panbandage | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
 | FMMM | plugin | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
 | FMMM | plugin | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
-| stress | BandageJS | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
-| stress | BandageJS | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
+| stress | panbandage | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
+| stress | panbandage | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
 | stress | plugin | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
 | stress | plugin | MHC | 5,095-8,451 | 8,451-36,182 | 36,182-157,896 |
-| tube map | BandageJS | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
-| tube map | BandageJS | MHC | 8,451-36,182 | 36,182-157,896 | 36,182-157,896 |
+| tube map | panbandage | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
+| tube map | panbandage | MHC | 8,451-36,182 | 36,182-157,896 | 36,182-157,896 |
 | tube map | plugin | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
 | tube map | plugin | MHC | 8,451-36,182 | 36,182-157,896 | 36,182-157,896 |
-| ordered | BandageJS | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
-| ordered | BandageJS | MHC | 8,451-36,182 | 8,451-36,182 | 36,182-157,896 |
+| ordered | panbandage | chr22 | 8,656-29,912 | 29,912-54,096 | 106,634-321,044 |
+| ordered | panbandage | MHC | 8,451-36,182 | 8,451-36,182 | 36,182-157,896 |
 | ordered | plugin | chr22 | 8,656-29,912 | 54,096-106,634 | 106,634-321,044 |
 | ordered | plugin | MHC | 8,451-36,182 | 8,451-36,182 | 36,182-157,896 |
-| walk rows | BandageJS | chr22 | 54,096-106,634 | 106,634-321,044 | 321,044-1,199,754 |
-| walk rows | BandageJS | MHC | 36,182-157,896 | 277,560-973,240 | never |
+| walk rows | panbandage | chr22 | 54,096-106,634 | 106,634-321,044 | 321,044-1,199,754 |
+| walk rows | panbandage | MHC | 36,182-157,896 | 277,560-973,240 | never |
 | walk rows | plugin | chr22 | 106,634-321,044 | 321,044-1,199,754 | never |
 | walk rows | plugin | MHC | 36,182-157,896 | 277,560-973,240 | never |
 
-Time to paint, median (B BandageJS, P the plugin)
+Time to paint, median (B panbandage, P the plugin)
 
 | window | nodes | FMMM B | FMMM P | stress B | stress P | tube map B | tube map P | ordered B | ordered P | walk rows B | walk rows P |
 |---|---|---|---|---|---|---|---|---|---|---|---|

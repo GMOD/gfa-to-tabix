@@ -42,7 +42,7 @@ Measured on 39 tiles (every 20th of 776) of the files under `runs/scale/{pre,alt
 
 **Hosted files and other readers**
 - The `-f8` names keep their bytes (Hosting), so format 9 means new names, a rebuild and re-upload of both HPRC files, and a second cutover.
-- The viewer plugin, BandageJS, ggbandage, ggtubemap and the tube map all need a graph-walks release.
+- The viewer plugin, panbandage, ggbandage, ggtubemap and the tube map all need a graph-walks release.
 - ADR 0011's trigger, upheld by ADR 0016, is a real problem on a hosted file. The evidence here is synthetic 2,000 and 5,000 haplotype files; the hosted files are HPRC v2.1's.
 
 Not checked: 464 with default budgets, real compression under BGZF, and `warm.query.tsv`, which is absent.

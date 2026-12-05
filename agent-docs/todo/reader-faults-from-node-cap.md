@@ -1,8 +1,8 @@
 ---
 name: reader-faults-from-node-cap
-description: What is left of the faults the node-cap study hit at large cuts once the crashes were fixed: the plugin's tube map cutting twice, slow tube-map ordering past 200,000 nodes, no tube-map node limit in BandageJS and the plugin, the plugin's ChunkLoadError, and stale KIV-2 figures.
+description: What is left of the faults the node-cap study hit at large cuts once the crashes were fixed: the plugin's tube map cutting twice, slow tube-map ordering past 200,000 nodes, no tube-map node limit in panbandage and the plugin, the plugin's ChunkLoadError, and stale KIV-2 figures.
 metadata:
-  repo: bandage-core, BandageJS, jbrowse-plugin-graphgenomeviewer
+  repo: bandage-core, panbandage, jbrowse-plugin-graphgenomeviewer
 ---
 
 # Reader faults at large cuts
@@ -21,7 +21,7 @@ Clones and raw runs: `~/work/handoff-1121/runs/nodecap/` on ada.
   5.5 Mb MHC window settles about 557 M nodes in ~107 s, and chr22's
   1.2 M-node window ran 40 minutes without finishing the first pass. Apply
   a track's shifts at once, or another ordering
-- **BandageJS and the plugin have no tube-map node limit before layout;**
+- **panbandage and the plugin have no tube-map node limit before layout;**
   sequenceTubeMap's 50,000 backstop and 30,000-visit render cap
   (`GBZBaseAPI.ts:273`, `TubeMapContainer.tsx:85`) are its own
 - **The plugin's ordered view is replaced by a `ChunkLoadError`** at chr22

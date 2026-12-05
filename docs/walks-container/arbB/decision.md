@@ -426,7 +426,7 @@ sampled MC chunks (walk-read rows, zlib 6; `results/encode-variants-mc22.txt`,
   attach fetches read `[base − reach, base + 1)`; detail records at
   `detail × chunk`; refuses format 6. `cut`'s return shape (fragments,
   departures, tables) is unchanged, since `walkChunk` and `walkRows` decode
-  the same rows: the five consumers (graph plugin 9, BandageJS, ggbandage,
+  the same rows: the five consumers (graph plugin 9, panbandage, ggbandage,
   the tube map, jb2hubs) re-roll with a version-pin bump, not a port.
   Before the release, fix the attach-decode bug (two records with adjacent
   leave chunks) by merging attach fetches that share a chunk into one read

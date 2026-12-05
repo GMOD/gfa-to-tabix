@@ -1,5 +1,5 @@
 // drive.mjs OUT.jsonl BASE TIMEOUT_S [LAYOUT...]: every run of the study. For each layout, each chromosome's windows in
-// windows.txt, smallest first, and three runs, it runs measure.mjs for BandageJS and then the plugin, each run in a
+// windows.txt, smallest first, and three runs, it runs measure.mjs for panbandage and then the plugin, each run in a
 // fresh Chrome under nice -n 10 and a 16 GB, no-swap systemd scope, once the 1-minute load is under 4. A run that
 // does not draw (timeout, crash, refusal, error) is not repeated, and that reader is not run on that chromosome's
 // wider windows in that layout; a row says so. Appends one JSON line per run to OUT.jsonl, skipping runs already there.

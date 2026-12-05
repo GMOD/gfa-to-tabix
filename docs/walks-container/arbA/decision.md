@@ -321,7 +321,7 @@ What each cross-row dependency earns, measured on MC (median KB at 1 kb /
   - `bytesForRegions` becomes the sum of the selected entries' lengths,
     which is exact.
   - `decodeChunk` reads rows without the key columns.
-- **The five consumers** (plugin 9, BandageJS, ggbandage, tube map,
+- **The five consumers** (plugin 9, panbandage, ggbandage, tube map,
   jb2hubs):
   - The API they use doesn't change. Each changes the one line that opens
     the walk file, plus the pin bump; there is no re-port of `cut` users.

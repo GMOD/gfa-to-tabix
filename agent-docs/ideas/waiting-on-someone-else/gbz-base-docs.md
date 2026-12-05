@@ -8,7 +8,7 @@ metadata:
 # Docs after gbz-base leaves bandage-core
 
 The owner decided (2026-11-18) to remove gbz-base support from bandage-core,
-BandageJS and the plugin's `GbzBaseSyntenyAdapter`, in a later major release.
+panbandage and the plugin's `GbzBaseSyntenyAdapter`, in a later major release.
 bandage-core still has `gbzCut.ts`, `gbzJoin.ts` and `gbzWindow.ts`. When that
 release ships, change `docs/comparison.md`'s "Read by" row and any README line
 that says a viewer reads gbz-base. The paper's supplementary table on gbz

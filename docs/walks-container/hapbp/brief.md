@@ -57,7 +57,7 @@ genome on ada).
 
 ## Context
 - No back-compat is owed anywhere: writer, graph-walks reader, bandage-core,
-  the JBrowse plugin, BandageJS, ggbandage, the tube map, hosted files. No
+  the JBrowse plugin, panbandage, ggbandage, the tube map, hosted files. No
   format 8 file is released or hosted.
 - The owner's bar is that the format is bulletproof and unassailable to a
   careful referee:

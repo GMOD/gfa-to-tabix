@@ -359,7 +359,7 @@ and measured it against format 6
 
 - **Walk format 7 is a format break.** The rows inside a tile decode as
   format 6's, so graph-walks' `cut` keeps its return shape: the five
-  consumers (the graph plugin, BandageJS, ggbandage, the tube map,
+  consumers (the graph plugin, panbandage, ggbandage, the tube map,
   jb2hubs) change the line that opens the walk file and their version pin,
   not their code
 - **gfa-to-tabix 4.0:** `--walks` writes the units, the tables and the

@@ -216,7 +216,7 @@ Where the findings have come from so far, and the rule each gives:
   Forms read there would fetch about 22 MB per window. The refusal had
   been inferred from gzipped sizes, never run. Source: prose ahead of
   data. Fixed in edf4acd: `formsCut` takes `departureByteBudget` and
-  passes it to both cuts; the handoff says plugin 9 and BandageJS must
+  passes it to both cuts; the handoff says plugin 9 and panbandage must
   pass `WALK_BUDGETS`. Guard: test "throws DepartureReadError past its
   departure byte budget"; plugin 9's own test is still to write
 - **2026-11-05, fact-check of c5ef587.** Wordings ahead of the data: the
@@ -551,12 +551,12 @@ Where the findings have come from so far, and the rule each gives:
   removed; "Fragments" and "Changes in 5" say the opposite. Source: a
   rewrite that left sections it did not touch. Open: fix in graph-walks'
   README at its next release
-- **2026-11-05, porting BandageJS to graph-walks 5.** A cut read chunks
+- **2026-11-05, porting panbandage to graph-walks 5.** A cut read chunks
   from the window's start to its end, not over the drawn stretch with its
   `context`, so context past the window's last chunk was dropped: on
   `skip.GRCh38` (chunk 10) a cut of 32-38 with context 5 kept R to 40
   where 27-43 with none keeps it to 50; at HPRC's 64 kb chunks and 1 kb
-  context about 1.5% of BandageJS windows lost up to 1 kb on the right.
+  context about 1.5% of panbandage windows lost up to 1 kb on the right.
   Source: a rewrite dropping what the old mechanism compensated for,
   **re-found** as a class: graph-walks 4's follow rounds read past the
   window and hid it, and 43910ec removed them without listing that.

@@ -10,17 +10,17 @@ metadata:
 From [the audit](../reference/reader-deviations.md), in the order a user
 would meet them. Each is one change in a library and a re-pin of its readers.
 
-- **Node caps:** one region draws in BandageJS (100,000 nodes) and is refused
+- **Node caps:** one region draws in panbandage (100,000 nodes) and is refused
   by the plugin (20,000), the website (30,000) or the tube map (50,000).
   Decided 2026-11-20 by a Fable read of each number's reason: 30,000 kept
   nodes, `BROWSER_NODE_LIMIT` in graph-walks' browser preset (branch
   `node-limit-preset` 2bf643c, for 9.0.0); the figure preset keeps every
-  node. BandageJS's 100,000 was gbz-base's limit, counted in another unit,
+  node. panbandage's 100,000 was gbz-base's limit, counted in another unit,
   and stays for gbz-base cuts; the tube map's 50,000 backstop and 30,000-visit
   render cap stay, since a tube's cost is visits. The plugin's setting starts
   at the preset and passes it as the cut's `nodeLimit`; jb2hubs spreads the
   preset and shows `fitsBp`
-- **Switch names:** BandageJS and the plugin name the same drawing layers
+- **Switch names:** panbandage and the plugin name the same drawing layers
   differently ("Deletion edges" against "Show links that skip reference").
   One table of layers with labels and defaults in bandage-core
 - **The website's cut:** jb2hubs passes `contained: true` and restates the

@@ -99,7 +99,7 @@ Added 2026-12-02, measured that day on ada (24 cores).
 - `ada:~/work/walks8-gates/tools/chain/chain.sh` (one script per repo
   beside it, `lib.sh`, `summary.mjs`): given a bandage-core commit or packed
   tarball and a branch per consumer, it packs core, runs the plugin,
-  BandageJS, ggbandage's bundle build and jb2hubs' checks against that
+  panbandage, ggbandage's bundle build and jb2hubs' checks against that
   tarball side by side, each to its own log, writes a `steps.jsonl` and
   prints one table of pass or fail with times and the changed-picture list.
   It publishes and pushes nothing. Read its header for the call
@@ -133,7 +133,7 @@ Added 2026-12-02 (plugin main 7912005b).
 
 ## Pushing
 
-- **Any push from a BandageJS checkout deploys the demo.** Its pre-push hook
+- **Any push from a panbandage checkout deploys the demo.** Its pre-push hook
   is local (`.git/hooks/pre-push`, not in the repo) and runs `pnpm deploy`.
   With pnpm 11 that runs the repo's `deploy` script: it builds the checkout
   it is run from and syncs `dist/` to jbrowse.org/demos/bandagejs with

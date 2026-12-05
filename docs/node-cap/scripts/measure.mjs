@@ -1,6 +1,6 @@
 // measure.mjs READER URL TIMEOUT_S: one run of one reader on one window. Launches headless Chrome, opens URL, waits
 // until the reader has laid the graph out and drawn it, then zooms and pans once. Prints one JSON object.
-//   READER bjs: BandageJS built with the nc:* performance marks (cut, graph, layout, geometry, draw)
+//   READER bjs: panbandage built with the nc:* performance marks (cut, graph, layout, geometry, draw)
 //   READER plugin: a GraphGenomeView in jbrowse-web, timed from the graph-stats element's data-* attributes
 // Times are ms since navigation start on the page's clock. Memory is the main thread's JS heap from CDP and the peak
 // resident size (VmHWM) of the renderer process, which holds the page, its workers and their wasm.

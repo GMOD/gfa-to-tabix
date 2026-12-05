@@ -82,6 +82,6 @@ abridging, so those stay byte-identical to what 4.0.0 writes.
   file rather than keep drawing today's falsehoods on it. That means
   rewording Truth to cover files written from now on.
 - A released consumer that parses tables itself and refuses unknown unit
-  kinds. Only graph-walks was checked, not bandage-core, BandageJS,
+  kinds. Only graph-walks was checked, not bandage-core, panbandage,
   ggbandage or the tube map.
 - A tile with `abridged` rows but no `detail` unit.

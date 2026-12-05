@@ -1,6 +1,6 @@
-Node-cap study: layout and draw time against node count in BandageJS and the JBrowse graph plugin
+Node-cap study: layout and draw time against node count in panbandage and the JBrowse graph plugin
 
-  In:  the hosted HPRC v2.1 MC GRCh38 format 8 walk file (a local copy with the same bytes and .idx), a BandageJS
+  In:  the hosted HPRC v2.1 MC GRCh38 format 8 walk file (a local copy with the same bytes and .idx), a panbandage
        clone and a jbrowse-plugin-graphgenomeviewer clone with bandagejs.diff and plugin.diff applied, a jbrowse-web
        5.0.0-beta.20 build (the plugin's e2e host), Chrome 154 and puppeteer 25 from the plugin's node_modules
   Out: ../cut.tsv (graph-walks' cut of each window, three runs), ../reader-runs.jsonl (every reader run as measured),
@@ -18,12 +18,12 @@ Files:
   drive.mjs        every run: layouts x windows x 3 runs x both readers, each once the 1-minute load is under 4
   run-readers.sh   serves the builds and the walk file, then drive.mjs
   summarize.py     the TSVs, the report's tables and the summary
-  bandagejs.diff   BandageJS bfa3c0e0 as measured: performance marks, and the cut's budgets and node limit lifted
+  bandagejs.diff   panbandage bfa3c0e0 as measured: performance marks, and the cut's budgets and node limit lifted
   plugin.diff      plugin 0a82b467 (10.4.0) as measured: performance marks, and the cut's budgets lifted
   jbrowse-config.json  the config the plugin ran under
 
 Set-up (on ada; N is any directory):
-  git clone https://github.com/GMOD/BandageJS.git $N/bjs && git -C $N/bjs checkout bfa3c0e0 && git -C $N/bjs apply bandagejs.diff
+  git clone https://github.com/GMOD/panbandage.git $N/bjs && git -C $N/bjs checkout bfa3c0e0 && git -C $N/bjs apply bandagejs.diff
   git clone https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer.git $N/plugin && git -C $N/plugin checkout 0a82b467 \
     && git -C $N/plugin apply plugin.diff
   (cd $N/bjs && pnpm install && node build.mjs); (cd $N/plugin && pnpm install && pnpm build)

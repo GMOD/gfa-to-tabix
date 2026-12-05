@@ -25,7 +25,7 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 - `build` writes the index, which @gmod/gfa-tabix reads, and everything else a
   JBrowse graph track reads, including a
   [track config](docs/subcommands.md#the-jbrowse-config)
-- ggbandage and BandageJS also draw haplotypes from a walk file, which
+- ggbandage and panbandage also draw haplotypes from a walk file, which
   [`--walks`](#haplotype-paths) writes
 - [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
   binary for Apple silicon, and `cargo install gfa-to-tabix` builds one with
@@ -87,7 +87,7 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
 
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   these graphs in JBrowse 2
-- [BandageJS](https://github.com/GMOD/BandageJS): these graphs in a web browser
+- [panbandage](https://github.com/GMOD/panbandage): these graphs in a web browser
 - [ggbandage](https://github.com/GMOD/ggbandage) (R): Bandage-style figures in
   ggplot2
 - [Hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/):

@@ -583,13 +583,13 @@ Kept for the measurements the rebuild did not repeat.
   what the lane carries, and the header a duplication kind. bandage-core
   draws a departure beside a haplotype's walk with its facts, for every
   haplotype; `deleted`, `deletionBp` and "inside a deletion" go, in
-  BandageJS, ggbandage and the plugin's `pane/walkRowViews.ts` too
-- BandageJS, ggbandage and the tube map pin graph-walks 4, keep the format
+  panbandage, ggbandage and the plugin's `pane/walkRowViews.ts` too
+- panbandage, ggbandage and the tube map pin graph-walks 4, keep the format
   5 files under their names until they move, and format 6 files are
   hosted under new names. jb2hubs pins graph-walks and bandage-core and
   names the format 5 file, and moves with the plugin. The plugin's
   `walks5_*` fixtures and graph-walks' test data are regenerated, and the
-  pggb E. coli walk files in ggbandage, BandageJS and the tube map are
+  pggb E. coli walk files in ggbandage, panbandage and the tube map are
   rebuilt
 - Hosted Minigraph-Cactus walk files are rebuilt under new names
 - [walks-format.md](../walks-format.md) documents format 6 since the

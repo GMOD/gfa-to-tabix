@@ -18,7 +18,7 @@ candidate, including changing nothing, is judged on these, in this order:
   worst, on the hosted files, against today.
 - **Cost of the change.** Bytes added to the hosted files; whether they
   are rebuilt; releases of gfa-to-tabix, graph-walks, bandage-core, the
-  plugin and the other consumers (BandageJS, ggbandage, the tube map,
+  plugin and the other consumers (panbandage, ggbandage, the tube map,
   jb2hubs); the mechanisms added to the spec. Every mechanism earns its
   place with a number.
 - **ADR 0011's burden.** A format change must beat the best candidate
