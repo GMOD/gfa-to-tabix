@@ -5,9 +5,18 @@ description: Live thread. Out 4 December: plugin 10.28.0 (data.hops, bp data.con
 
 # After train one
 
+## Read this first: 5 December
+
+- **Train two step 1, split after two Opus reviews:** the shared-node aligner landed on plugin main (4859a252, pushed, unreleased), with gbz-base out of the walk-lanes path. Under the default `laneRibbons: reference` the adapter places lanes from the walk file (`placedLanes`) and never calls the aligner, so current JBrowse draws as before. JBrowse releases older than the `readsLanesAgainstAnchor` header get neighbours, so they do get the fuller ribbons. The reviews' fixes went in with it: `agent-docs/reference/GRAPH_TRACK.md` describes the new aligner, and tests pin a reversed copy of 10 kb or more in the anchor window, a node passed three times against twice, and each lane pair record's `pairing`.
+- **Still held:** branch `synteny-rebase` (`.claude/worktrees/synteny-rebase`) is now one commit, 2dd6bdca, which makes `neighbours` the default, rebased on 4859a252. The product review says ship it with three other changes:
+  - the chips-off branch, because event chips such as "94 kb deletion" stay worked out against hg38 and would read as differences from the lane above;
+  - the jb2hubs track rename ("…vs GRCh38", plus three jbrowse-components tutorials);
+  - either paler secondary ribbons, or the owner's word that secondaries drawn at full strength are fine (`pairing` is set and nothing reads it yet).
+- **Before/after page:** show the owner FLNA or hprc_inversion, where a lane reversed against hg38 keeps its "reversed vs hg38" header while its ribbons join the lane above, and an LPA KIV-2 timing. The aligner pairs every pass of every shared node: 4000 × 3200 passes of one node took 1.6 s and 350 MB in a probe, against 2 ms for `weightedLcs`, and AMY1 pairs take 1–12 ms.
+
 ## Read this first: 4 December
 
-Start here; the 2 December section below is older.
+The 5 December section above is newer; the 2 December section below is older.
 
 - **Out, 4 December evening (jbrowse-components session d7):** bandage-core 21.1.0 (a picked haplotype sharing its walk is keyed by its own name and its panel title gives its own contig stretch) and plugin 10.29.0 (core 21.1.0, the Hops label, GAF reads on walk-file and rGFA tracks), hosted `latest/` promoted, no other plugin moved. The view frame's overflow at KIV-2 was found to be its documented design (`FRAME_EASE.y`), not a bug.
 - **Released:** plugin 10.28.0 (npm, gates green): `data.hops`, `data.context` in bp, bandage-core 21.0.1. Hosted `latest/` waits on jbrowse-components session d7, which landed `graph-grammar-respell` from lambda and runs the demo and jb2hubs configs, then `pnpm dep`. The plugin's "Graph context" select is now "Hops" on plugin main (unreleased); d7 relabels the user guide and the `graph_context_*` captions in its reshoot.
