@@ -24,11 +24,13 @@ what it refuses or ignores.
 
 ```
 <prefix>.<sample>.walks.gz
-  header                #walks, #reference, #haplotype, #hole
+  header                the format, the reference, the haplotypes
   per reference sequence:
-    tile, departures    in order of position
-    detail, blocks      where a tile has abridged rows
-    table               an #entry line per unit above
+    tile                the paths through one stretch of the sequence
+    departures          paths that leave the reference in one row and rejoin in another
+    tile, departures, … in order of position
+    detail, blocks      paths moved out of a tile too large to send whole
+    table               where the bytes of the units above are
   BGZF EOF block
 
 <prefix>.<sample>.walks.gz.idx
@@ -55,15 +57,15 @@ The lines that start with `#`:
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
 
-| kind | unit | columns |
-|---|---|---|
-| [`ref`](#ref) | `tile` | `path fragStart hapOffset piece nsteps steps lengths passes` |
-| [`nodes`](#nodes) | `tile`, `detail` | `ids lengths` |
-| [`route`](#route) | `tile`, `detail` | `entry interior exit` |
-| [`walk`](#walk) | `tile`, `detail` | `path fragStart hapOffset piece nsteps startHandle choices` |
-| [`abridged`](#abridged) | `tile` | `path fragStart hapOffset piece nsteps hapBp detail` |
-| [`blocks`](#blocks) | `blocks` | `path fragStart piece list` |
-| [`departure`](#departure) | `departures` | `path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles` |
+| kind | unit | what it is | columns |
+|---|---|---|---|
+| [`ref`](#ref) | `tile` | the reference's steps through the tile | `path fragStart hapOffset piece nsteps steps lengths passes` |
+| [`nodes`](#nodes) | `tile`, `detail` | the nodes off the reference that the routes visit | `ids lengths` |
+| [`route`](#route) | `tile`, `detail` | one way off the reference, listed once for all the paths that take it | `entry interior exit` |
+| [`walk`](#walk) | `tile`, `detail` | one path through the tile, as the routes it takes | `path fragStart hapOffset piece nsteps startHandle choices` |
+| [`abridged`](#abridged) | `tile` | a stand-in for a walk row moved to a `detail` unit | `path fragStart hapOffset piece nsteps hapBp detail` |
+| [`blocks`](#blocks) | `blocks` | where a moved walk lies on the reference | `path fragStart piece list` |
+| [`departure`](#departure) | `departures` | where a path leaves the reference in one row and rejoins in another | `path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles` |
 
 Columns are positional, and `seq start end kind` are columns 1 to 4.
 
@@ -371,7 +373,9 @@ seq start end walk path fragStart hapOffset piece nsteps startHandle[@k] choices
 In short: emit `startHandle` and step along R; at the entry of the next
 route in `choices` emit its interior and go on from its exit; stop at
 `nsteps` steps. The rules below add a route taken flipped, a route with
-no entry or no exit, a piece that runs against R, and occurrences.
+no entry or no exit, a piece that runs against R, and occurrences. Where
+R holds no node twice, a clause about an occurrence names the node's one
+place in R ([Occurrences in a walk row](#occurrences-in-a-walk-row)).
 
 R's step from position `i` holding handle `h` goes forward when
 `R[i] = h`, to `R[i+1]`, and backward otherwise, to `R[i−1]` flipped.
@@ -441,9 +445,6 @@ reads one, with a figure.
   a node of the sequence where the reference passes it more than once.
   The leave step is the last step on R of its piece and the rejoin step
   the first on R of its piece <!-- C74 C138 -->
-- **Per reference sequence:** a sequence's records are of the path's
-  steps placed on it, in order, with its steps on the reference's other
-  sequences counted as its own sequence <!-- C78 -->
 - **Adjacent steps:** two such steps, one after the other, are adjacent,
   and depart nowhere, when `ownBp` is 0, the strands are equal and the
   breakpoints are equal, [holes](#header) removed <!-- C81 -->
@@ -453,23 +454,14 @@ reads one, with a figure.
   from or goes on, as a route with no entry or no exit, and a piece on
   another sequence holds its steps there, which no row of this one points
   to
-- **`start end`** runs from the first base of the record's end nodes,
-  each the end step's own node at its pass, to the last base of the other
-  <!-- C83 -->
-- **`ownTiles`** is in the path's order, each tile once, where the path
-  first has an own step in it. <!-- C84 --> A piece has a step on R, so
-  those steps are in the leave step's piece or in the rejoin step's
-  piece: `ownTiles` is the leave's tile, the rejoin's tile, the two in
-  that order, or `.` <!-- C85 C86 -->. Own steps on the reference's other
-  sequences lie in those sequences' tiles, and own steps in a line with
-  no step on the reference, and own sequence in no line, are in no tile;
-  `ownTiles` lists none of them <!-- C87 -->
 - **No column names the kind of departure.** Strands that differ are a
   strand switch. Otherwise the path jumps back, over reference it walks
   again, when `rejoinPos < leavePos` for a `+` leave or
   `rejoinPos > leavePos` for a `-` leave; equal breakpoints are sequence
   of its own between adjacent steps; and any other case is a jump
   forward. Positions compare with the holes before them removed
+- [Departure rules](#departure-rules) has the fine print of `start end`
+  and `ownTiles`, and of a path on several sequences of the reference
 
 ## Abridged tiles
 
@@ -966,6 +958,23 @@ tells the reference's lines from the others by that prefix, so:
   run of the piece's `blocks` list or its whole leading run, and a reader
   has its place and its bp from the `abridged` row and the record without
   reading the list <!-- C169 -->
+
+### Departure rules
+
+- **Per reference sequence:** a sequence's records are of the path's
+  steps placed on it, in order, with its steps on the reference's other
+  sequences counted as its own sequence <!-- C78 -->
+- **`start end`** runs from the first base of the record's end nodes,
+  each the end step's own node at its pass, to the last base of the other
+  <!-- C83 -->
+- **`ownTiles`** is in the path's order, each tile once, where the path
+  first has an own step in it. <!-- C84 --> A piece has a step on R, so
+  those steps are in the leave step's piece or in the rejoin step's
+  piece: `ownTiles` is the leave's tile, the rejoin's tile, the two in
+  that order, or `.` <!-- C85 C86 -->. Own steps on the reference's other
+  sequences lie in those sequences' tiles, and own steps in a line with
+  no step on the reference, and own sequence in no line, are in no tile;
+  `ownTiles` lists none of them <!-- C87 -->
 
 ### What a reader relies on
 

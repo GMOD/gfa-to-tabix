@@ -43,13 +43,13 @@ convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
 walk format 8, gfa-to-tabix's own format, and the small
 `chr22.GRCh38.walks.gz.idx` beside it.
 
-A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
-from each assembly mapped back onto the graph
-([from-gaf](docs/subcommands.md#from-gaf)).
-
 A walk file splits the paths into tiles along the reference, with a table of
 each tile's bytes, so a reader fetches only the tiles over a region
 ([walk files in brief](docs/walks-format-in-brief.md#how-a-reader-finds-a-region)).
+
+A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
+from each assembly mapped back onto the graph
+([from-gaf](docs/subcommands.md#from-gaf)).
 
 ## Gallery
 

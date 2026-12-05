@@ -153,6 +153,8 @@ the one its haplotype follows.
 
 The last line, the `departure` row, says that `HG002#2` left the reference
 at 20 and rejoins it at 70, with no sequence between leaving and rejoining.
+Its `10 80` is wider than its unit's `30 60`, because a row states its own
+stretch of the reference.
 
 ## The columns every row starts with
 

@@ -40,7 +40,8 @@ haplotype is a lane under the reference nodes it follows.
 ## The format in short
 
 - **Tiles:** gfa-to-tabix cuts the reference into tiles of a fixed length,
-  30 bp here and 65536 bp by default, and compresses each tile separately
+  30 bp here and 65536 bp by default, and compresses each tile separately,
+  as one unit of the file
 - **The reference, once:** a tile's `ref` row lists the reference's steps
   through the tile
 - **Each detour, once:** a `route` row is one detour off the reference
