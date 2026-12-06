@@ -32,10 +32,10 @@ Owner's steer, 4 December, on all three: he decides them from pictures in an art
 |---|---|---|
 | Rebase `synteny-neighbours` (b45a94b0, from 10.15.0) onto current main; conflicts only on the adapter rename and the deleted `gbzParity.test.ts`; rerun `pairCoverage` with its planted breaks | plugin | small |
 | Lane chips off for walk-fed lanes, as a named setting in `laneHeaderRows` | jbrowse-components | small |
-| Key line: a ribbon joins sequence on the same graph node in both rows; no ribbon means no shared node | jbrowse-components | small |
+| Key line: a ribbon joins sequence on the same graph node in both rows. Not "no ribbon means no shared node": each pass pairs once, so an extra copy has no ribbon (handoff, 6 December) | jbrowse-components | small |
 | One bp scale across rows (today squeezed 1.5–3×), shown to the owner as a pan video | jbrowse-components `laneStack.ts` | medium |
 | One row per fold route, most-carried first, with its count; the label claims same breakpoints and length, not same sequence | graph-fold, plugin, jb2hubs | medium |
-| Paler secondary ribbons (`ribbons.encoding.opacity` keyed on `pairing`) | plugin, hosted config | small |
+| Declined 6 December: paler secondary ribbons. `pairing` is removed, and no class of ribbon is drawn fainter (handoff, 6 December) | plugin | done |
 | Gene models per row made trustworthy (below) | jb2hubs, plugin | medium |
 | "Open as synteny rows" from the graph, not waiting on regions | plugin `launchFromGraph` | medium |
 | `LANE_HEIGHT_PX` 40 to about 110; rename the track, since "vs GRCh38" is false with neighbour ribbons | jb2hubs, hosted config | small |
