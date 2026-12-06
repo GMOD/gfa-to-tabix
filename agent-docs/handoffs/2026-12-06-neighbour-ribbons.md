@@ -1,6 +1,6 @@
 ---
 name: 2026-12-06-neighbour-ribbons
-description: Train two's neighbour ribbons after seven reviews and a minimap2 check. Three plugin fixes are on main (b9c2eb85) and chips off is on jbrowse-components local main; the default change and the track rename are held on branches. Next is a picture of repeated blocks drawn as one band, then the anchor budget, then the release of the bundle.
+description: Train two's neighbour ribbons after seven reviews and a minimap2 check. Three plugin fixes are on main (b9c2eb85) and chips off is on jbrowse-components local main; the default change and the track rename are held on branches. The band for repeated blocks is prototyped on `band-proto` branches and not good enough as built, so `extra-copies` is open. Next is the anchor budget, then the release of the bundle.
 ---
 
 # Neighbour ribbons: next steps
@@ -34,15 +34,16 @@ The page is https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt, with its ticks in
 
 ## Next, in order
 
-- **A picture of repeated blocks drawn as one band.** It settles `extra-copies` and whether the default change stands as ticked.
-  - Today each pass pairs once, so a lane's extra copy has no ribbon and reads as new sequence, while a lane in several pieces is joined piece by piece (873 kb joined twice at DEFB).
-  - The display has the mark for lanes against the reference: an array record, keyed "Repeat, copies not paired" (`ArrayRecord` in the plugin's `placementRecords.ts`, `arrayFeature` in `walkLanes.ts`; drawn at `multiwayGeometry.ts:768`).
-  - Extend it to lane pairs: the plugin emits an array record where either lane walks the nodes more than once, and the display draws it in the pair-link loop after `multiwayGeometry.ts:782` and lists it in the key (`repeats` in `model.ts`).
-  - Show AMY1 and DEFB, current beside banded.
+- **Repeated blocks drawn as one band: prototyped, and not good enough as built.** `extra-copies` stays open. Pictures and pan videos are in `~/src/walks8-evidence/band-proto-20261206/`; the code is on branch `band-proto` in both repos (plugin c7ac979b on b9c2eb85, jbrowse-components e4f113e847 on 64e84867e0, in `.claude/worktrees/band-proto`), unpushed.
+  - What was built: a stretch is a run of nodes both lanes walk and either walks more than once, counted over the whole lane; each stretch gets an array record ("Repeat, copies not paired") against every stretch on the other lane sharing 100 bp, and no ribbon inside it.
+  - AMY1: shared bases with neither ribbon nor band fall from 116,145 to 12, but every copy bands to every copy, so three gutters fill with overlapping gold fans that stack darker where they cross, and the inverted ribbon is lost under them.
+  - DEFB: the two clean ribbons turn gold at the same extent and nothing new is covered. Each lane walks the locus twice only counting its second piece megabases away, which the row does not draw, so the key says "repeat" over a stretch shown once.
+  - On a 40 kb pan at AMY1 the bands change number and extent, and 4,875 bases go from band to neither; the current drawing changes none.
+  - A next version would count copies only within the piece a row draws, and draw one band per stretch pair rather than every copy to every copy.
   - A class counted inside the read changes with the window (14.7 kb at AMY1 on a 30 kb shift). A class that holds in every window needs pass counts per walk from the writer, which is a format addition and goes through ADR 0011.
   - The band leaves LPA as it is: every node there is walked once, and the graph chose which KIV-2 copy shares a node. For LPA the fix is wording, that a ribbon joins sequence on the same graph node.
 - **The anchor budget** (`anchor-cap`), plugin. Sum query passes times target passes per node before building anchors in `anchorsOf`; over about a million, the nodes with the largest product pair their passes in order from each end. A prototype is `lambda:~/src/ggv-main-4859/tr2-contract/capped.ts` (3,000 against 2,500 loops: the same record in 6 ms). The hosted maximum is 62,515 anchors, so no hosted record changes. The test needs a pair whose record differs once passes pair in order, or a count of anchors the aligner reports.
-- **Release the bundle together**, after the band picture:
+- **Release the bundle together**, once `extra-copies` is settled or set aside:
   - jbrowse-components with chips off. Add a display test for array records under `neighbours` first: read from the code, `legend.ts:140` can list "Repeat, copies not paired" and `laneHeader.ts:180` can say "no single ribbon is drawn" for a lane whose ribbons are pair ribbons, and `structureOrder.ts:81` skips array records. Figures to reshoot: `pangenome/hprc_igl_deletion_lanes`, `pangenome/hprc_inversion`, `pangenome/worm_sup35_lanes`.
   - jb2hubs: land `lanes-track-title` and upload the config. In the same step change the tutorials that name the track (`website/docs/tutorials/pangenome_hprc.md:300`, `pangenome_hprc_repeats.md:406`, and the config excerpt at `pangenome_hprc_haplotypes.md:174`) and regenerate `website/scripts/figure-track-names.json` and `website/src/lib/spec-recipe/hostedConfigs.generated.ts` in jbrowse-components.
   - Plugin: land `synteny-rebase` and release.
