@@ -1,38 +1,17 @@
 ---
 name: after-train-one
-description: Live thread. Train two, 6 December: after seven reviews plugin main b9c2eb85 places neighbour lanes from the walk file and cuts lane-pair records into runs; six decisions ticked, chips off and the track rename still to release before neighbours becomes the default; paler ribbons declined.
+description: Live thread for train one's aftermath and the releases of 29 November to 4 December. Train two's neighbour ribbons continue in 2026-12-06-neighbour-ribbons.md.
 ---
 
 # After train one
 
 ## Read this first: 6 December
 
-The 5 December section below is older, and its "ship with" list is superseded here.
+Train two's neighbour ribbons moved to their own handoff: `2026-12-06-neighbour-ribbons.md`. It supersedes the 5 December section below.
 
-- **Owner's rule, 6 December:** "a 'mantra' for us is we want to avoid plotting things inaccurately to the best extent that we can". Judge each drawn mark by whether the walk file states it. He also asked for a check against minimap2 ("to see if we are grossly inaccurate").
-- **Landed, pushed, unreleased: plugin main b9c2eb85.** Seven reviews (four Fable, three Opus) found the neighbours design as held was not ready, and three fixes went in:
-  - A display that says it reads lanes against the reference gets each lane placed from the walk file (`placedLanes`) under `neighbours` too. Aligning a lane to hg38 pairs each hg38 node once, so further copies fell outside the lane's frame: at AMY1 the file places 246,383 bp of NA18608#2 and the aligner kept 105,414.
-  - A lane pair's records are runs of a chain. A run ends at a 10 kb gap (`RUN_GAP_BP`) and at a gap wider than the shared bases on either side of it; a run under 100 bp is left out. On 48 haplotypes at ten windows, records spanning over three times their shared bases go from 39 to none.
-  - `pairing` (primary, secondary) is gone from the records. It was a chain's rank by weight and nothing read it.
-  - JBrowse releases before the `readsLanesAgainstAnchor` statement keep whole chains (`sharedNodeAligner(nodes, { records: 'chains' })`); the 10.5.1 fixture test passes byte for byte. Full unit suite, both typechecks, lint and format passed on lambda; e2e and the gates were not run.
-- **The page and its ticks:** https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt (db collection `approvals`). The owner said "if you are happy with it just accept all ticks", and Claude ticked six: `placement-from-file`, `runs-not-crumbs`, `drop-pairing`, `chips-off`, `flip-after-fixes`, `anchor-cap`. Three are open: `lane-length` and `extra-copies` have no picture yet, and `legend-shade` has one but is the owner's to tick, since he did not ask for it. The plugin's CI passed on b9c2eb85, e2e included.
-- **Declined: paler secondary ribbons, and paler ribbons of any class.**
-  - Of 85 secondaries of 5 kb or more, 13 run forward, and at RHD the reversed run is the primary, so the secondaries are a mix of inversions, further copies and flanks.
-  - A class by "either lane walks the node more than once" changes with the window (14.7 kb at AMY1 on a 30 kb shift); a stable one needs pass counts per walk from the writer.
-  - Pale reads as a weaker match, and no tool checked (plotsr, SafFire, SVbyEye, pyGenomeViz) draws a class fainter.
-- **Against minimap2** (39 lane pairs at AMY1, LPA, KIR, FLNA, RHD, C4; `-x asm20 -N 200 -p 0.1` on the HPRC assembly sequences): 96 to 100% of joined bases have a minimap2 alignment at the same place. Where its primary differs, ours is another copy of the repeat: every disagreement at LPA is a whole number of 5.55 kb KIV-2 units away. At LPA the graph chose the copy (each node is walked once), so a ribbon states "same node of this graph", not "the orthologous copy".
-- **Next, in order:**
-  - `anchor-cap`: a budget near a million anchors per pair in `anchorsOf`, over which the most-walked nodes pair passes in order from each end. A prototype is `lambda:~/src/ggv-main-4859/tr2-contract/capped.ts`; a low cap per node is wrong (it changes the partner of 94,866 of 169,242 bases at AMY1).
-  - jbrowse-components: land and release the chips-off branch (`worktree-agent-af9d872624f3f6868`; it cherry-picks cleanly onto dfd4a77b3b). Add a display test for array records under `neighbours`: read from the code, `legend.ts:140` can list "Repeat, copies not paired" and `laneHeader.ts:180` can say "no single ribbon is drawn" for a lane whose ribbons are pair ribbons, and `structureOrder.ts:81` skips array records.
-  - jb2hubs: rename the track to "HPRC release 2 haplotypes, read from the haplotype walk files" (`website/pangenome-config/hprc-grch38.json`), plus the three jbrowse-components tutorials.
-  - Then rebase `synteny-rebase` (the one-line default change) onto plugin main and release the three together.
-- **Inexact after these fixes:**
-  - The plan's key line "no ribbon means no shared node" is false. Each pass pairs once, so a lane's extra copy has no ribbon though the lane above walks the same nodes. A lane in several pieces is treated the other way: each piece is joined, so at DEFB 873 kb is joined twice. One rule for both is the open `extra-copies` tick; joining each pass once across pieces was tried and left 22% of DEFB's joined bases with no ribbon.
-  - The "squeezed N×" tags are not length ratios (HG00133#2 at AMY1 is half of hg38 and tagged 1.5×). One bp scale fixes it; the open `lane-length` tick would replace the tag with the lane's length in kb.
-  - Equal chains are settled by storage order: reading HG00133#1 on HG00128#1 from the other end changes the partner of 15,649 of 143,508 joined bases.
-  - The legend swatch does not match a ribbon's shade. The owner's remark of 6 December ("for the lighter shaded ribbons there is nothing in legend that says what that is") was about the declined paler-ribbons picture, and he called the concern obsolete once he saw it was declined; Claude found this mismatch while answering it. Every ribbon is drawn at 30% opacity (`RIBBON_OPACITY` in jbrowse-components' `ribbonPaint.ts`) and the legend swatches are the full colour, so a ribbon alone is lighter than its swatch and two overlapping ribbons are darker. The open `legend-shade` fix draws each ribbon swatch at the display's `opacityLevel`: jbrowse-components branch `legend-swatch-shade` (86e0dcbe6d, `.claude/worktrees/legend-swatch-shade`, not pushed, not on main), `LaneKeyRow.tsx` and a test that fails with the swatches at full strength. Its jest file, format and oxlint passed on lambda; the repository's typecheck does not run there (`tsrs` needs a newer glibc) and was not run. It goes out with chips off only if the owner ticks it.
-  - Gene names disagree across lanes at AMY1 (a ribbon joins one lane's "AMYP1" to the next lane's "AMY2A").
-- **Where things are:** on lambda, `~/src/ggv-main-4859` (plugin at 4859a252, `tr2/` capture scripts and shots, `tr2-audit/`, `tr2-contract/`), `~/src/ggv-proto` (the landed change as a diff on 4859a252, with `v2/`, `mm2/`, `audit2/`, `review-code/` checks) and `~/src/jbc-chips-off` (chips-off on jbrowse-components main, with a web build). All three are removable once the default change ships.
+- Three plugin fixes are on main (b9c2eb85, pushed, CI green, unreleased), and chips off is on jbrowse-components local main (64e84867e0, not pushed).
+- The default change (plugin `synteny-rebase`) and the track rename (jb2hubs `lanes-track-title`) are held on branches.
+- Paler ribbons are declined. The plan's "paler secondaries" step and its key line are amended in `todo/train-two-regions-and-synteny.md`.
 
 ## Read this first: 5 December
 
