@@ -1,6 +1,6 @@
 ---
 name: 2026-12-06-neighbour-ribbons
-description: Train two's neighbour ribbons after seven reviews and a minimap2 check. Three plugin fixes are on main (b9c2eb85) and chips off is on jbrowse-components local main; the default change and the track rename are held on branches. The owner declined a band for repeated copies, so ribbons ship with extra copies bare; a warning line says so, and rows end where their read ends; both are landed (plugin 7b05dd20 pushed, jbrowse-components local main bf00cd035e). Next is the owner's push of jbrowse-components, the anchor budget, then the release of the bundle.
+description: Train two's neighbour ribbons after seven reviews and a minimap2 check. Three plugin fixes are on main (b9c2eb85) and chips off is on jbrowse-components local main; the default change and the track rename are held on branches. The owner declined a band for repeated copies, so ribbons ship with extra copies bare; a warning line says so, and rows end where their read ends; both are landed and pushed (plugin 7b05dd20, jbrowse-components c11c0a7183). Next is the anchor budget, then the release of the bundle.
 ---
 
 # Neighbour ribbons: next steps
@@ -30,13 +30,13 @@ The page is https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt, with its ticks in
   - `pairing` is gone from the records;
   - JBrowse releases before the `readsLanesAgainstAnchor` statement keep whole chains (`records: 'chains'`).
 - **Plugin branch `synteny-rebase`** (f164614c, `.claude/worktrees/synteny-rebase`): the default change, one commit on main, with the adapter's 164 tests passing, held until the bundle is released.
-- **jbrowse-components local main 64e84867e0:** chips off, four commits, fast-forwarded on 6 December. Its three touched test files pass (42 tests) and the post-merge hook left no `main-red`. Not pushed: local main is 26 commits ahead of origin and the owner pushes it.
+- **jbrowse-components main c11c0a7183**, pushed 6 December: chips off, the repeat notice and rows that end where their read ends.
 - **jb2hubs branch `lanes-track-title`** (8e4fedfce40d, `.claude/worktrees/lanes-track-title`): the track titled "HPRC release 2 haplotypes, read from the haplotype walk files". Held, because the tutorials name the track by its title (below).
 
 ## Next, in order
 
 - **Landed on 6 December, unreleased:** the repeat notice and rows that end where their read ends.
-  - jbrowse-components local main bf00cd035e, not pushed (the owner pushes): a warning-coloured line beside the key with a help icon, "Some repeated sequence here has no ribbon. A ribbon joins one copy; to match copy to copy, align the haplotype sequences."; it shows when a shown row pair has 1 kb or more of repeated sequence without a ribbon, and is in the SVG export. A row's line, genes, gene names and arrowheads are drawn only over the stretch its walk was read for. The user guide says a ribbon joins sequence on the same graph node. Typecheck and the 205 linear-comparative-view suites passed on ada.
+  - jbrowse-components bf00cd035e, pushed in c11c0a7183: a warning-coloured line beside the key with a help icon, "Some repeated sequence here has no ribbon. A ribbon joins one copy; to match copy to copy, align the haplotype sequences."; it shows when a shown row pair has 1 kb or more of repeated sequence without a ribbon, and is in the SVG export. A row's line, genes, gene names and arrowheads are drawn only over the stretch its walk was read for. The user guide says a ribbon joins sequence on the same graph node. Typecheck and the 205 linear-comparative-view suites passed on ada.
   - Plugin main 7b05dd20, pushed, CI green with e2e: a `withoutRibbon` record per lane pair and `readStart`/`readEnd` under `neighbours`. A JBrowse release without the display change draws the same pixels with the new plugin (checked at AMY1 and DEFB), so no gate was added.
   - Open on the notice: the warning orange on white is 3.1:1 at 10 px text, under the 4.5:1 bar, and no palette shade reaches it.
   - Later: `agent-docs/ideas/ready/read-rows-past-their-departure.md`.
