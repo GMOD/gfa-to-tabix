@@ -29,7 +29,7 @@ The page is https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt, with its ticks in
   - a lane pair's records are runs of a chain (`runsOf` in `sharedNodePairs.ts`): a run ends at a 10 kb gap and at a gap wider than the shared bases on either side of it, and a run under 100 bp is left out;
   - `pairing` is gone from the records;
   - JBrowse releases before the `readsLanesAgainstAnchor` statement keep whole chains (`records: 'chains'`).
-- **Plugin branch `synteny-rebase`** (f164614c, `.claude/worktrees/synteny-rebase`): the default change, one commit on main, with the adapter's 164 tests passing, held until the bundle is released.
+- **Default change landed:** plugin main 4b59cebb (lanes against the lane above), after a hosted-lanes check found it adds nothing false (`~/src/walks8-evidence/hosted-lanes-20261206/`). The squeezed tag is gone and walk-file swatches read "Same graph node as lane above" (jbrowse-components 93b0c44724).
 - **jbrowse-components main c11c0a7183**, pushed 6 December: chips off, the repeat notice and rows that end where their read ends.
 - **jb2hubs branch `lanes-track-title`** (8e4fedfce40d, `.claude/worktrees/lanes-track-title`): the track titled "HPRC release 2 haplotypes, read from the haplotype walk files". Held, because the tutorials name the track by its title (below).
 
