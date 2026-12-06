@@ -22,12 +22,23 @@ metadata:
   so "no ribbon" there means "not read", drawn the same as "no shared node".
   Against the reference the same picture is true (the walk has left the
   reference); between two haplotype rows it is not known.
-- **Not established:** whether HG01123 and HG02055 share nodes past the stop.
-  Reads further along chr8 (11.9-12.74 Mb) show the three rows sharing every
-  node there, but none of them held HG01123 at 12.0 Mb.
-- **Rerun:** `lambda:~/src/defb-gap-scripts/gap.mts <start> <end>`, run from
-  `~/src/ggv-proto`; it lists each row's stretches by which other rows walk
-  the same nodes.
-- **Choices:** end a row's drawing where its read stretch ends, mark the rest
-  as not read, or read each row's walk on past the window. Each changes what
-  is drawn, so it is shown before it lands.
+- **Past the stop** (from the cut's departure records and a second cut at
+  chr8:12,336,000-12,342,000; `lambda:~/src/row-ends-scripts/ends.mts`):
+  HG01123, HG02055 and HG01960's second piece leave GRCh38 at 7,916,670, run
+  about 14.9 kb the graph does not hold, and rejoin at chr8:12,338,567, the
+  other DEFB copy, where they share every node read. HG01960's first piece
+  stays on GRCh38 to 7,961,017, shared with neither row.
+- **Why the row drew on:** the display lays each row across the full width
+  and fetches genes over that span (`laneFetchRegion`, `buildLaneCells`,
+  `sequenceExtent` in `laneStack.ts`); none looks at what was read.
+- **Prototype:** branches `row-ends-with-read`, unpushed (plugin 9c7cc7bf on
+  e2908f97, jbrowse-components d9fc7bf90f on e547e8793c). Under `neighbours`
+  each placed record states its walk piece's `readStart` and `readEnd`, and
+  the row's line, genes and gene names are cut to those stretches. No new
+  mark. Pictures in `~/src/walks8-evidence/row-ends-20261206/` and on
+  https://claude.ai/artifact/AnajX6Q7dybzaLmuC4PYR8. Touched test files pass
+  on lambda; the jbrowse-components typecheck has not run. A gene lying
+  across the gap between two read stretches of one row still draws across it.
+- **Waits on:** the owner seeing the before and after. Reading each row on
+  past its departure, to draw the true ribbons, was not built: it needs a
+  second read megabases away per row.

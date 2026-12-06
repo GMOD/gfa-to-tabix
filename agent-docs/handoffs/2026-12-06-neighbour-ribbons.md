@@ -53,7 +53,7 @@ The page is https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt, with its ticks in
 - **The plan's key line** "no ribbon means no shared node" is false while extra copies have no ribbon.
 - **"Squeezed N×" tags** state the drawing scale and read as a length ratio. The figure is the lane's axis span over the window's, gaps included (`scaleOf` in `laneHeader.ts`), so HG00133#2 at AMY1, half of hg38's length, is tagged 1.5× and its bases are drawn 1.5× smaller. Taking the tag out would leave a scale difference unstated; one bp scale across rows is what retires it.
 - **Equal chains** are settled by storage order: reading HG00133#1 on HG00128#1 from the other end changes the partner of 15,649 of 143,508 joined bases.
-- **A ribbon ends where the read ends** while the row draws on, so rows with the same genes and no ribbon look unshared (DEFB, right of 7,917 kb): `agent-docs/todo/neighbour-ribbons-end-where-the-read-ends.md`. Open, and to settle before the default change ships; a fix is being prototyped on branches `row-ends-with-read`, pictures to `~/src/walks8-evidence/row-ends-20261206/`.
+- **A ribbon ends where the read ends** while the row draws on, so rows with the same genes and no ribbon look unshared (DEFB, right of 7,917 kb): `agent-docs/todo/neighbour-ribbons-end-where-the-read-ends.md`. Open, and to settle before the default change ships; a fix is prototyped on branches `row-ends-with-read` (plugin 9c7cc7bf, jbrowse-components d9fc7bf90f), stacked on `repeat-notice`, and waits on the owner seeing it.
 - **Gene names** disagree across lanes at AMY1: a ribbon joins one lane's "AMYP1" to the next lane's "AMY2A".
 
 ## How to rerun things
