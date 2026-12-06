@@ -51,12 +51,12 @@ The page is https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt, with its ticks in
 
 ## Inexact today, and known
 
-- **Tandem arrays.** Against minimap2 on the assembly sequences, 96 to 100% of joined bases have an alignment at the same place, but its primary joins a different copy for a quarter of the bases at LPA and over half at AMY1. At LPA every disagreement is a whole number of 5.55 kb KIV-2 units away. No published AMY1, LPA or HPRC figure found draws ribbons from copy to copy.
+- **Tandem arrays.** Every joined base is the same base in both assemblies: 3,573,423 of 3,573,423 across AMY1, C4, FLNA, KIR, LPA and RHD, read from the assembly sequences (`identity.py`; a one-base shift drops it to about 30%). So a ribbon never joins unlike sequence, and what differs from minimap2 is which copy. Its primary joins a different copy for a quarter of the bases at LPA and over half at AMY1. At LPA every disagreement is a whole number of 5.55 kb KIV-2 units away. No published AMY1, LPA or HPRC figure found draws ribbons from copy to copy.
+- **Bases minimap2 reports no alignment for at our place** (1 to 4% at AMY1, LPA, C4 and KIR) are the same copy choice, on copies past the secondaries minimap2 prints by default: 5.5 kb away at LPA, 26.4 kb at C4, 23.7 kb at AMY1, 14.8 kb and up at KIR (`why.py`). All are identical base for base.
 - **The plan's key line** "no ribbon means no shared node" is false while extra copies have no ribbon.
-- **"Squeezed N×" tags** are not length ratios: HG00133#2 at AMY1 is half of hg38's length and tagged 1.5×.
+- **"Squeezed N×" tags** state the drawing scale and read as a length ratio. The figure is the lane's axis span over the window's, gaps included (`scaleOf` in `laneHeader.ts`), so HG00133#2 at AMY1, half of hg38's length, is tagged 1.5× and its bases are drawn 1.5× smaller. Taking the tag out would leave a scale difference unstated; one bp scale across rows is what retires it.
 - **Equal chains** are settled by storage order: reading HG00133#1 on HG00128#1 from the other end changes the partner of 15,649 of 143,508 joined bases.
 - **Gene names** disagree across lanes at AMY1: a ribbon joins one lane's "AMYP1" to the next lane's "AMY2A".
-- **Unlooked-at:** the 1 to 4% of joined bases with no agreeing minimap2 alignment at AMY1, LPA and C4.
 
 ## How to rerun things
 
@@ -66,7 +66,7 @@ All on lambda; start commands with `source ~/.zshenv`.
 - **Builds:** `~/src/ggv-proto` is plugin main's tree as a diff on 4859a252, built. `~/src/jbc-chips-off/products/jbrowse-web/build` is jbrowse-components dfd4a77b3b with chips off, served with `python3 -m http.server`.
 - **Main against a change, on 48 haplotypes:** `~/src/ggv-proto/v2/check3.mts` (sparse records, bases joined twice, bases no longer drawn, time).
 - **The audits:** `~/src/ggv-main-4859/tr2-audit/` and `~/src/ggv-proto/audit2/` (base-for-base truth, secondaries, window shifts).
-- **minimap2:** `~/src/ggv-proto/mm2/` holds `records.mts`, `fetch-align.sh` (sequence by `samtools faidx` from the HPRC release 2 assemblies, then minimap2 2.28) and `compare2.py`, which needs numpy; lambda has none, so copy `records.json` and `paf2/` to a machine that does.
+- **minimap2:** `~/src/ggv-proto/mm2/` holds `records.mts`, `fetch-align.sh` (sequence by `samtools faidx` from the HPRC release 2 assemblies, then minimap2 2.28) and `compare2.py`, `why.py` (each stretch with no agreeing alignment and its distance from the nearest one) and `identity.py` (the assemblies' bases compared at every joined position). The three need numpy; lambda has none, so copy `records.json`, `paf2/` and `fa/` to a machine that does.
 - **jbrowse-components on lambda:** jest runs (`JEST_SCOPE=local pnpm jest <file>`); the repository's typecheck does not start there, because `tsrs` needs a newer glibc.
 
 The three lambda directories are removable once the default change ships.
