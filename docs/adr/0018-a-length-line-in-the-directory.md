@@ -79,7 +79,13 @@ disagree. A format 8 reader that predates the line skips it.
 
 - **The hosted file the paper cites keeps its bytes.** It has no
   `#length` lines, and readers fall back to its tables. Only files
-  written from now on carry them
+  written from now on carry them, so the file that triggered this keeps
+  its cost: @gmod/gfa-tabix 12.3.0 reads every table at once with
+  nearby ranges merged, 25 requests on that file in place of 196
+- **No three reviews were run,** as for the tags of
+  [ADR 0015](0015-walk-files-name-their-graph.md): the addition changes
+  no row's meaning and no byte of the data file, keeps the format number,
+  and is one the later-additions rule already lets every reader skip
 - **`verify7.py` and `spec8.py` hold the line to the table** where a file
   has them: one directly after each sequence's line, its `bp` the table's
   stated end
