@@ -13,8 +13,9 @@
 # - --drop-entry PREFIX: the one rebuilt table line starting with PREFIX left out, its unit kept
 # - --prepend-header LINE: LINE before the header's #walks line, which the directory's line 1 still repeats
 # - --empty-table SEQ: a table of SEQ with no entry after the last table, which the directory lists
+# - --lengths: a `#length` line after each sequence's directory line, stating its table's length
 # With no edit, a text is packed as it is.
-# Usage: corrupt.py in.walks.gz out.walks.gz [[--all|--table|--idx] OLD NEW | --header N | --append UNIT | --tag TAG | --drop-entry PREFIX | --prepend-header LINE | --empty-table SEQ]...
+# Usage: corrupt.py in.walks.gz out.walks.gz [[--all|--table|--idx] OLD NEW | --lengths | --header N | --append UNIT | --tag TAG | --drop-entry PREFIX | --prepend-header LINE | --empty-table SEQ]...
 import gzip
 import struct
 import sys
@@ -22,11 +23,13 @@ import zlib
 
 src, dst, *args = sys.argv[1:]
 edits = dict(once=[], all=[], table=[], idx=[])
-appended, tags, dropped, prepended, emptied, header_stated = [], [], [], [], [], None
+appended, tags, dropped, prepended, emptied, header_stated, lengths = [], [], [], [], [], None, False
 while args:
     kind = args.pop(0)[2:] if args[0] in ('--all', '--table', '--idx', '--header', '--append', '--tag', '--drop-entry',
-                                         '--prepend-header', '--empty-table') else 'once'
-    if kind == 'append':
+                                         '--prepend-header', '--empty-table', '--lengths') else 'once'
+    if kind == 'lengths':
+        lengths = True
+    elif kind == 'append':
         appended.append(args.pop(0))
     elif kind == 'drop-entry':
         dropped.append(args.pop(0))
@@ -97,7 +100,7 @@ for n, unit in enumerate(units):
             drops[prefix] += listing.count('\n') - ''.join(kept).count('\n')
             listing = ''.join(kept)
         table = bgzf(listing.encode(errors='surrogateescape'))
-        tables.append(f'{seq}\t{len(data)}\t{len(table)}\n')
+        tables.append(f'{seq}\t{len(data)}\t{len(table)}\n' + (f'#length\t{seq}\t{length}\n' if lengths else ''))
         data += table
         entries = []
 for (old, new), n in table_edits.items():
@@ -108,7 +111,7 @@ for prefix, n in drops.items():
         sys.exit(f'corrupt.py: {prefix!r} starts {n} table lines, not one')
 for seq in emptied:
     table = bgzf(f'#unit\t{seq}\t0\t0\ttable\t.\n'.encode(errors='surrogateescape'))
-    tables.append(f'{seq}\t{len(data)}\t{len(table)}\n')
+    tables.append(f'{seq}\t{len(data)}\t{len(table)}\n' + (f'#length\t{seq}\t0\n' if lengths else ''))
     data += table
 for unit in appended:
     data += bgzf(unit.encode(errors='surrogateescape'))

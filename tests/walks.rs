@@ -128,7 +128,8 @@ fn cover(lo: u64, hi: u64, tile: u64) -> Vec<(u64, u64)> {
 // gzip members starting with its `#unit` line; each table lists its
 // sequence's units before it, in file order, as they are, each above 0
 // bytes, and states `|S|`, where the sequence's last ref row ends; the
-// directory names every table, sequences in byte order; every line starts
+// directory names every table, sequences in byte order, each followed by a
+// `#length` line stating the length its table does; every line starts
 // with its unit's sequence; a departure block is named `.`, and no two units
 // of a kind and sequence share any other name; a departure record lies in
 // every block of its cover and no other, overlapping each; tile and detail
@@ -179,7 +180,8 @@ fn verify(data: &[u8], directory: &str, tile: u64) {
     let mut listed: BTreeMap<usize, String> = BTreeMap::new();
     let mut blocks: BTreeMap<String, Vec<(u64, u64)>> = BTreeMap::new();
     let mut names = BTreeSet::new();
-    let sequences: Vec<&str> = lines[2..].iter().map(|c| c[0]).collect();
+    let tables: Vec<&[Vec<&str>]> = lines[2..].chunks(2).collect();
+    let sequences: Vec<&str> = tables.iter().map(|t| t[0][0]).collect();
     assert!(
         sequences
             .windows(2)
@@ -187,7 +189,8 @@ fn verify(data: &[u8], directory: &str, tile: u64) {
     );
     let mut before = header_end;
     let mut lengths: BTreeMap<&str, u64> = BTreeMap::new();
-    for c in &lines[2..] {
+    for t in &tables {
+        let c = &t[0];
         let (offset, length): (usize, usize) = (c[1].parse().unwrap(), c[2].parse().unwrap());
         let text = gunzip(&data[offset..offset + length]);
         let mut rows = text.lines();
@@ -197,6 +200,12 @@ fn verify(data: &[u8], directory: &str, tile: u64) {
             (c[0], "0", "table", ".")
         );
         lengths.insert(c[0], head[3].parse().unwrap());
+        assert_eq!(
+            t.get(1).map(|l| l.as_slice()),
+            Some(["#length", c[0], head[3]].as_slice()),
+            "{}: its directory line is followed by the length its table states",
+            c[0]
+        );
         for row in rows {
             let e: Vec<&str> = row.split('\t').collect();
             assert_eq!((e[0], e[1]), ("#entry", c[0]), "{row}");
@@ -280,7 +289,7 @@ fn verify(data: &[u8], directory: &str, tile: u64) {
     }
     assert_eq!(
         listed.len(),
-        units.len() - (lines.len() - 2),
+        units.len() - tables.len(),
         "a listed unit was not found"
     );
     for (row, mut filed) in blocks {
@@ -2054,7 +2063,11 @@ fn the_specs_example_quotes_the_tools_lines() {
     let directory = quoted(blocks[0]);
     assert_eq!(
         directory[1..],
-        ["#header\t0\t…", "GRCh38#0#chr\t…\t…"],
+        [
+            "#header\t0\t…",
+            "GRCh38#0#chr\t…\t…",
+            "#length\tGRCh38#0#chr\t30"
+        ],
         "{directory:?}"
     );
     assert!(directory[0].ends_with("\tbytes:i:…"));
@@ -2667,7 +2680,9 @@ fn many_blocks_gfa() -> String {
 // bytes moves every hosted file's offsets, so it must be a deliberate release
 // decision, never a hash updated to make this pass. Run with LEVEL at 6 the
 // data file hashed 0x8517f70fb9c0f493 and the directory 0x25ca2335786cede5,
-// and at 9 0x4d504890de752fca and 0x969af7dffc4a5596, and the test failed
+// and at 9 0x4d504890de752fca and 0x969af7dffc4a5596, and the test failed.
+// ADR 0018's `#length` lines moved the directory's hash from
+// 0xf211e8ca9ba83046 and left the data file's
 #[test]
 fn a_walk_files_compressed_bytes_are_as_pinned() {
     let dir = std::env::temp_dir().join(format!("walks-pinned-{}", std::process::id()));
@@ -2698,7 +2713,7 @@ fn a_walk_files_compressed_bytes_are_as_pinned() {
     assert!(largest_unit > 2 * 65280, "{largest_unit}");
     assert_eq!(
         hashes,
-        [0x3aa8f8a2a3eb5ba2, 0xf211e8ca9ba83046],
+        [0x3aa8f8a2a3eb5ba2, 0x34fbfbf6bfe4a32f],
         "{hashes:x?}"
     );
 }

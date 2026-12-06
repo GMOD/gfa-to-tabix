@@ -87,6 +87,8 @@ interior-lengths-traded-abridged	broken/follow.gfa	audit7 rebuild	the same in B'
 last-piece-dropped	walks-two-refs.gfa	claims7 audit7 spec8 rebuild	D's piece 3 in tile 10 left out
 leftout-other	walks-two-refs.gfa	rebuild	leftout:i: 1, U#1#u's line, made 0
 leftout-twice	walks-two-refs.gfa	verify7 spec8 rebuild	leftout:i:1 stated twice
+length-disagrees	walks-two-refs.gfa	verify7 spec8	the directory's #length line of GRCh38#0#chr stating 31, where its table states 30
+length-misplaced	walks-two-refs.gfa	verify7 spec8	a #later line between GRCh38#0#chr's directory line and its #length line
 length-zero	walks-two-refs.gfa	claims7	node 6, 6 bp, stated as 0 bp in tile 0's nodes row
 line-before-walks	walks-two-refs.gfa	verify7 spec8	a header line of an unknown first word before #walks, which the directory's line 1 still repeats
 line-end-longer	broken/follow.gfa	audit7 rebuild	node 11, the 10 bp B ends on off the reference, stated as 17 bp: B's line runs 7 bp past its end

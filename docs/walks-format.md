@@ -34,7 +34,7 @@ what it refuses or ignores.
   BGZF EOF block
 
 <prefix>.<sample>.walks.gz.idx
-  where the header and the tables are in the data file
+  where the header and the tables are in the data file, and each sequence's length
 ```
 
 The data file is tab-separated text in gzip units, and is not a Tabix
@@ -53,6 +53,7 @@ The lines that start with `#`:
 | [`#unit`](#files-and-units) | `seq start end kind name` | the first line of a unit, the header unit apart |
 | [`#entry`](#files-and-units) | `seq start end kind name offset length` | a table |
 | [`#header`](#the-directory) | `0 length` | the `.idx` |
+| [`#length`](#the-directory) | `seq bp` | the `.idx` |
 
 A row begins `seq start end kind`. The seven kinds, with their units and
 the columns that follow:
@@ -96,7 +97,8 @@ Columns are positional, and `seq start end kind` are columns 1 to 4.
   ([Whole haplotypes](#whole-haplotypes)) <!-- C157 -->
 - **Reference sequence:** one path of the reference, such as
   `GRCh38#0#chr22`. Its length is where its last line ends, which its
-  table's `#unit` line states <!-- C9 -->
+  table's `#unit` line states <!-- C9 -->, and its `#length` line where
+  the directory has them
 - **Tile:** the `tile` bp of a reference sequence from a multiple of
   `tile`, and the unit holding the rows of the pieces filed there
 - **Piece:** a run of a line's steps in one tile. `piece` numbers the
@@ -182,6 +184,7 @@ The header unit is first, from byte 0, and `#walks` is its first line.
 #walks  format:i:8  tile:i:65536  …  bytes:i:<data file length>
 #header  0  <length>
 GRCh38#0#chr22  <offset>  <length>
+#length  GRCh38#0#chr22  <bp>
 ```
 
 - **Line 1** is the data file's `#walks` line, plus `bytes:i:` with the
@@ -189,6 +192,12 @@ GRCh38#0#chr22  <offset>  <length>
 - **`#header 0 <length>`** is the header unit
 - **One `seq offset length` line per reference sequence** gives its
   table. Every reference sequence is listed, in file order <!-- C48 -->
+- **`#length seq bp`** directly follows a sequence's line and states its
+  length, the end its table's `#unit` line states. A file has one for
+  every sequence or none <!-- C212 -->: it is a later addition, which
+  files written before it lack. A reader lists every sequence's length
+  from the directory alone, and takes it from the table where there is
+  none <!-- C212 -->
 
 A reader opens the directory, the header unit and the table of the
 sequence it shows, then fetches the `tile` and `departures` units whose
@@ -701,6 +710,7 @@ lengths, which depend on the compressor, elided:
 #walks  format:i:8  tile:i:10  revisited:i:0  stay:i:0  abridge:i:1000000  abridgebytes:i:3000000  graph:Z:7619ff637c3b074b  leftout:i:1  bytes:i:…
 #header  0  …
 GRCh38#0#chr  …  …
+#length  GRCh38#0#chr  30
 ```
 
 ```
@@ -822,7 +832,8 @@ writer keeps, a checker tests and a reader refuses or ignores.
   bytes from the end of the table before it, or of the header unit, to
   its own offset, with no gap and no overlap <!-- C194 -->. Every
   sequence in the file has at least one tile, so no table is empty
-  <!-- C46 -->
+  <!-- C46 -->. A sequence's `#length` line, where the directory has
+  them, states the end its table's `#unit` line does <!-- C212 -->
 
 ### Header rules
 

@@ -2350,3 +2350,15 @@ Where the findings have come from so far, and the rule each gives:
   mutant that fails. Evidence and scripts: on ada in
   `~/work/agents/completeness-1125/`, `~/work/scratch/need-review-20261125/`
   and `~/work/agents/routes-review-4ac9/`
+- **2026-12-06, listing every reference length reads every table.** A
+  sequence's length was stated only on its table's `#unit` line, so
+  pantubemap's Paths panel, listing every reference sequence of the
+  hosted GRCh38 file with its length, fetched every table: 196 range
+  requests, about 2.1 MB and 4.7 s, as graph-walks measured it. Source:
+  the consumer is pantubemap on the hosted file. Fix: a later addition,
+  a `#length seq bp` line in the `.idx` after each sequence's line
+  ([ADR 0018](adr/0018-a-length-line-in-the-directory.md)); the data
+  file, the format number and the hosted cited file's bytes stay. Guard:
+  the writer's unit test and `tests/walks.rs`' `verify` hold the line to
+  the table, and `verify7.py` and `spec8.py` fail broken/length-disagrees
+  and broken/length-misplaced

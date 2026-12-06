@@ -107,6 +107,8 @@ JBrowse has since dropped them for this tool.
 - [ADR 0016](adr/0016-format-8-is-frozen.md): walk format 8 is frozen
 - [ADR 0017](adr/0017-format-8-tags-numbers-lines-and-names.md): format 8's
   tags, numbers, lines and names
+- [ADR 0018](adr/0018-a-length-line-in-the-directory.md): the directory
+  states each reference sequence's length on a `#length` line
 
 ## Records
 

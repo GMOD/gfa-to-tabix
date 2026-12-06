@@ -83,7 +83,8 @@ length:
 ## Reading one region
 
 A viewer starts from the `.idx`, which gives the byte range of the header
-and of each chromosome's table, as an offset and a length. Its first line
+and of each chromosome's table, as an offset and a length, and each
+chromosome's length in bp on the `#length` line after it. Its first line
 is the header's `#walks` line with `bytes:i:`, the data file's length,
 added:
 
@@ -91,6 +92,7 @@ added:
 #walks  format:i:8  tile:i:30  revisited:i:0  stay:i:311  abridge:i:1000000  abridgebytes:i:3000000  graph:Z:70d8c1beaf38b335  leftout:i:0  bytes:i:1077
 #header        0    175
 GRCh38#0#chr1  898  151
+#length        GRCh38#0#chr1  90
 ```
 
 A viewer finds a region's bytes in two lookups. The small `.idx` says where a

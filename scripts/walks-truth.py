@@ -570,7 +570,7 @@ def cost(args):
     directory = [line.split("\t") for line in open(args.walks + ".idx").read().splitlines()]
     size = tile_of("\t".join(directory[0]))
     units = []
-    for seq, offset, length in (c for c in directory[1:] if c[0] != "#header"):
+    for seq, offset, length in (c for c in directory[1:] if not c[0].startswith("#")):
         for entry in unit(offset, length):
             _, _, lo, hi, kind, _, at, n = entry.split("\t")
             rows = steps = 0

@@ -30,7 +30,7 @@ def directory(path):
     with open(path + '.idx', 'rb') as f:
         lines = [line.rstrip(b'\n').split(b'\t') for line in f]
     header = next(int(c[2]) for c in lines if c[0] == b'#header')
-    tables = [(c[0], int(c[1]), int(c[2])) for c in lines[1:] if c[0] != b'#header']
+    tables = [(c[0], int(c[1]), int(c[2])) for c in lines[1:] if not c[0].startswith(b'#')]
     return lines, header, tables
 
 

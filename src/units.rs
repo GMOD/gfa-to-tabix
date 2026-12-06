@@ -180,7 +180,8 @@ impl UnitFile {
     }
 
     // Ends sequence `seq`, of `length` bp: writes its table, which lists its
-    // units in file order, and names the table in the directory. Fails
+    // units in file order, and names the table in the directory, followed by
+    // the `#length` line stating the same `length` as the table. Fails
     // where a listed unit is empty or does not start where the one before
     // it ends, or where two units of a kind share a name other than `.`.
     pub fn table(&mut self, seq: &[u8], length: u64) -> Result<(), String> {
@@ -228,7 +229,10 @@ impl UnitFile {
         let (start, end) = (self.start_of(from)?, self.start_of(self.block())?);
         self.directory.extend_from_slice(seq);
         self.directory
-            .extend_from_slice(format!("\t{start}\t{}\n", end - start).as_bytes());
+            .extend_from_slice(format!("\t{start}\t{}\n#length\t", end - start).as_bytes());
+        self.directory.extend_from_slice(seq);
+        self.directory
+            .extend_from_slice(format!("\t{length}\n").as_bytes());
         self.sink.forget_before(self.block());
         Ok(())
     }
@@ -344,6 +348,46 @@ mod tests {
             );
         }
         assert!(directory.starts_with(&format!("#walks\tformat:i:8\tbytes:i:{}\n", data.len())));
+    }
+
+    // Each sequence's directory line is followed directly by its `#length`
+    // line, which states the end its table's `#unit` line states
+    #[test]
+    fn each_sequence_line_is_followed_by_the_length_its_table_states() {
+        let dir = std::env::temp_dir().join(format!("units-length-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("f.walks.gz").to_str().unwrap().to_string();
+        let temp = Temp::new(&path);
+        let sink =
+            parallel_bgzf::Writer::new(File::create(&temp.0).unwrap(), Compression::new(LEVEL), 2);
+        let mut out = UnitFile::start(&path, temp, sink, b"#walks\tformat:i:8\n").unwrap();
+        for (seq, length) in [(&b"a"[..], 30u64), (b"b", 7)] {
+            out.begin(seq, (0, length), "tile", "0").unwrap();
+            out.write(b"row\n").unwrap();
+            out.end().unwrap();
+            out.table(seq, length).unwrap();
+        }
+        out.finish().unwrap();
+        let data = fs::read(&path).unwrap();
+        let directory = fs::read_to_string(format!("{path}.idx")).unwrap();
+        fs::remove_dir_all(&dir).unwrap();
+        let lines: Vec<Vec<&str>> = directory
+            .lines()
+            .skip(2)
+            .map(|l| l.split('\t').collect())
+            .collect();
+        assert_eq!(lines.len(), 4, "{directory}");
+        for (pair, seq) in lines.chunks(2).zip(["a", "b"]) {
+            let (offset, length): (usize, usize) =
+                (pair[0][1].parse().unwrap(), pair[0][2].parse().unwrap());
+            let mut table = String::new();
+            MultiGzDecoder::new(&data[offset..offset + length])
+                .read_to_string(&mut table)
+                .unwrap();
+            let head: Vec<&str> = table.lines().next().unwrap().split('\t').collect();
+            assert_eq!(pair[0][0], seq, "{directory}");
+            assert_eq!(pair[1], ["#length", seq, head[3]], "{directory}");
+        }
     }
 
     #[test]

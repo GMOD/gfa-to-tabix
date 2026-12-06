@@ -8,7 +8,9 @@
 # - the directory's line 1 is the header's `#walks` line with the data
 #   file's length as a `bytes:i:` tag, its tags in any order;
 #   `#header 0 <length>` is the header unit, which ends where a gzip member
-#   starts; then one line per sequence naming its table, in file order. A
+#   starts; then one line per sequence naming its table, in file order,
+#   each followed by a `#length <seq> <bp>` line stating the end its
+#   table's `#unit` line states, or none of them followed by one. Any other
 #   line that starts with `#` past line 2 is a later addition, skipped; the
 #   `#header` and sequence lines, `#unit` lines and `#entry` lines hold no
 #   tag
@@ -156,6 +158,13 @@ if not numbers(directory[1][2], *(x for c in listed for x in c[1:])):
     fail('a directory line states an offset or length that is not a number as the page writes one')
 if not names(*(c[0] for c in listed)):
     fail('a directory line names a sequence in bytes outside 0x21 to 0x7E, or one that starts with #')
+length_lines = [(k, c) for k, c in enumerate(directory) if c[0] == '#length']
+if length_lines and ([k - 1 for k, _ in length_lines] != [k for k, c in enumerate(directory) if c in listed]
+                     or any(len(c) != 3 or c[1] != directory[k - 1][0] for k, c in length_lines)):
+    fail('the directory has #length lines, but not one #length <seq> <bp> directly after each sequence\'s line')
+if not numbers(*(c[2] for _, c in length_lines)):
+    fail('a #length line states a length that is not a number as the page writes one')
+stated_lengths = {c[1]: int(c[2]) for _, c in length_lines}
 header_end = int(directory[1][2])
 tables = [(c[0], int(c[1]), int(c[2])) for c in listed]
 reference_haplotypes = {listed_under(c[0]) for c in listed}
@@ -372,6 +381,8 @@ def check_table(at, length, seq, head_lo, head_hi, lines):
     length = state['ref_end']
     if (head_lo, head_hi) != (0, length):
         fail(f'the table of {seq} states {head_lo} {head_hi}, not 0 and |S| {length}')
+    if seq in stated_lengths and stated_lengths[seq] != head_hi:
+        fail(f'the #length line of {seq} states {stated_lengths[seq]}, where its table states {head_hi}')
     for unit_at, kind, p, lo, hi in state['points']:
         beside = (0, 0) if length == 0 else (p - 1, p) if p == length else (p, p + 1)
         if (lo, hi) != beside:

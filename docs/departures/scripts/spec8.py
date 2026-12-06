@@ -527,15 +527,25 @@ class Walks:
         self.header_len = int(h[2])
         self.tables = {}
         self.seq_order = []
+        self.stated_lengths = {}
+        before = None
         for l in lines[2:]:
+            c = l.split("\t")
+            if c[0] == "#length":
+                if len(c) != 3 or c[1] != before or number(c[2]) is None:
+                    raise Refuse(f"directory line {l!r} is not #length, the sequence of the line before and a number")
+                self.stated_lengths[c[1]] = int(c[2])
+            before = None
             if l.startswith("#"):
                 continue
-            c = l.split("\t")
             if len(c) != 3:
                 raise Refuse(f"directory line {l!r} is not a sequence, offset and length alone")
             s, o, n = c
             self.tables[s] = (int(o), int(n))
             self.seq_order.append(s)
+            before = s
+        if self.stated_lengths and len(self.stated_lengths) != len(self.seq_order):
+            raise Refuse("the directory has a #length line for some sequences and not for others")
         ht = self.gunzip(0, self.header_len)
         if not ht.endswith("\n"):
             raise Refuse("header doesn't end in a newline")
@@ -576,6 +586,8 @@ class Walks:
                 if not all(x.isascii() and x.isdigit() for x in (c[2], c[3], c[6], c[7])):
                     raise Refuse("table entry's start, end, offset or length is not a decimal integer")
                 entries.append(Entry(c[1:8]))
+            if seq in self.stated_lengths and self.stated_lengths[seq] != int(u[3]):
+                raise Refuse(f"the #length line of {seq} states {self.stated_lengths[seq]}, its table {u[3]}")
             self._table[seq] = (int(u[3]), entries)
         return self._table[seq]
 

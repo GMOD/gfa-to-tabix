@@ -289,7 +289,7 @@ def file_units(table, directory):
     header = next(f for f in directory if f[0] == "#header")
     units = [("header", int(header[1]), int(header[2]), None)]
     units += [(f"tile {e[5]}" if e[4] == "tile" else e[4], int(e[6]), int(e[7]), e) for e in table]
-    units += [("table", int(f[1]), int(f[2]), None) for f in directory[1:] if f[0] != "#header"]
+    units += [("table", int(f[1]), int(f[2]), None) for f in directory[1:] if not f[0].startswith("#")]
     units.sort(key=lambda u: u[1])
     end = units[-1][1] + units[-1][2]
     units.append(("EOF", end, total - end, None))
@@ -405,7 +405,7 @@ EXAMPLE = "walks-example"
 QUOTING = [FIGURES.parent / "walks-format-in-brief.md", FIGURES.parent / "walks-format-by-example.md"]
 
 
-QUOTED = ("W", "#walks", "#reference", "#haplotype", "#unit", "#entry", "#header")
+QUOTED = ("W", "#walks", "#reference", "#haplotype", "#unit", "#entry", "#header", "#length")
 
 
 def misquoted(lines, directory):
@@ -557,7 +557,7 @@ def read_svg(parts):
     c.say(lit0 + 26, strip - 8, f"one request: {byte_range(*parts['request'])}", 12, font=SANS)
 
     t0, t1 = next((x_of(o), x_of(o + n)) for label, o, n, _ in parts["units"] if label == "table")
-    sequence = next(f for f in parts["directory"][1:] if f[0] != "#header")
+    sequence = next(f for f in parts["directory"][1:] if not f[0].startswith("#"))
     idx = f"{parts['data']}.idx"
     box_w = max(0.602 * 12 * len(idx), 6.2 * len(sequence[0])) + 40
     box_x = right - box_w

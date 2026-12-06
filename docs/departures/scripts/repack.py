@@ -130,6 +130,7 @@ class Walks:
                 seq.units.append(unit)
         if [s.name for s in self.seqs] != [c[0] for c in directory[2:] if not c[0].startswith('#')]:
             sys.exit('the directory does not list the sequences in file order')
+        self.lengths = any(c[0] == '#length' for c in directory)
 
     def units(self, kind=None):
         return [u for s in self.seqs for u in s.units if kind is None or u.kind == kind]
@@ -151,6 +152,8 @@ class Walks:
                 out += packed
             packed = bgzf(Unit(seq.table_head, entries).text())
             tables.append([seq.name, str(len(out)), str(len(packed))] + seq.dir_tags)
+            if self.lengths:
+                tables.append(['#length', seq.name, seq.table_head[3]])
             out += packed
         loose = []
         for unit in self.loose:
