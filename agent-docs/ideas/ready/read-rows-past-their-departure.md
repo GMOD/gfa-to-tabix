@@ -12,4 +12,4 @@ metadata:
 - Reading each departing row on, from its departure's rejoin position, would let the ribbons between those rows be drawn across.
 - The cost is a second read per departing row, at a reference position the window does not hold.
 - The roughly 15 kb each of those rows walks between leaving and rejoining is sequence between two of the contig's W lines, which the graph does not hold, so it could never carry a ribbon.
-- The diagnosis and the row-ends change are in `agent-docs/todo/neighbour-ribbons-end-where-the-read-ends.md`.
+- The row-ends change that came of the diagnosis is jbrowse-components bf00cd035e and plugin 7b05dd20; the walk steps past the stop are read by `lambda:~/src/row-ends-scripts/ends.mts`.
