@@ -44,7 +44,7 @@ The page is https://claude.ai/artifact/XYnA3azyjjEQDEGuhpN9zt, with its ticks in
   - LPA is not covered by the count: every node there is walked once, and the graph chose which KIV-2 copy shares a node. For LPA the fix is wording, that a ribbon joins sequence on the same graph node.
 - **The anchor budget** landed: plugin a97f5ec6, pushed.
 - **Release the bundle together:**
-  - Plugin 11.0.0 (major: `data.expand` became `data.unabridged`) is tagged after bandagejs-6b's port to bandage-core 26.0.0 / gfa-tabix 13.0.0 lands on main; this session gates, tags and promotes `latest/` (`~/src/jbrowse-plugin-list`: `pnpm dep && pnpm invalidate`). Its figure compare at c6571aa0 against v10.29.0 was clean; rerun it on the tagged commit. bandage-core 25.0.0's key change (07047b1b) is being shown to the owner by bandagejs-20.
+  - **Plugin 11.0.0 released** (v11.0.0 at 3701a890, npm and hosted `latest/` checked). Next: 11.0.1 once bandagejs-6b's reader branch `too-large-fits` (graph-walks) is ready; this session gates and releases the reader (full CI, `pnpm release-check` on the hosted file, every consumer on the exact version), then bumps the plugin's lockfile, tags 11.0.1 and promotes `latest/`. Known issues are under 11.0.0 in the plugin's CHANGELOG.
   - Open: the repeat notice never fires at LPA, where ribbons cross between KIV-2 copies, because every node is walked once.
   - Gates from the 12-06 vibe check, before the release or the `synteny-rebase` flip:
     - Plugin main is 21 commits past v10.29.0 and carries another session's `data.unabridged` rework ("Load … in full" menus, an "Always read in full" list, key rows and notices: 689869b3, b50828d1, dde96d86). No record shows the owner saw it. Show it on a page first, or release without it.
