@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url'
 import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { readTemplates, templater } from './template.mjs'
-import { Refused, compareForms, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
+import { Refused, compareForms, headlineCarriers, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -544,7 +544,7 @@ const formsOf = win => {
   if (!formsRead.has(key)) formsRead.set(key, attempt(H.forms(win)))
   return formsRead.get(key)
 }
-const selfChecks = read => [...pastEdge(read), ...ownSizes(read), ...rangeEnds(read), ...labelHovers(read), ...referenceRule(read), ...headlineShare(read), ...leftOutRow(read)]
+const selfChecks = read => [...pastEdge(read), ...ownSizes(read), ...rangeEnds(read), ...labelHovers(read), ...referenceRule(read), ...headlineShare(read), ...headlineCarriers(read), ...leftOutRow(read)]
 const hubRoute = async (route, id, w, sequence) => {
   const t = routeTally(route)
   const read = await formsOf(w)

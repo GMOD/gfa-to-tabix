@@ -84,6 +84,20 @@ export async function hubs(dir, walksPath) {
     const counts = (panel?.changes ?? []).filter(c => marks.isChange(c.mark)).map(c => ({ span: [c.mark.refStart, c.mark.refEnd], mark: c.mark.kind, sides: [c.mark.refLength, c.mark.altLength], name: panels.nameChange(panel, c.mark), carriers: c.carriers }))
     const said = panel ? [prose.headline(panel, 'GRCh38')] : []
     const reference = panel?.rows.find(r => r.marks.length === 0)
+    const leadSaid = /^(?:Largest common|Commonest) change: (.*), in (Under 1%|\d+%) of haplotypes aligned there\./.exec(said[0] ?? '')
+    const named = c => panels.nameChange(panel, c.mark) === leadSaid[1]
+    const lead = leadSaid ? (panel.changes.find(c => c.mark.kind !== 'shift' && named(c)) ?? panel.changes.find(named)) : undefined
+    const floor = result.floorBp ?? 50
+    const headlineLead =
+      lead && NAMED_BY_SIDES.has(lead.mark.kind)
+        ? {
+            text: leadSaid[0],
+            said: leadSaid[2],
+            sides: { ref: lead.mark.refLength, alt: lead.mark.altLength },
+            aligned: panels.alignedAt(panel, lead.mark),
+            own: [...shownOf.keys()].map(h => ownSides(panel, departures, h, lead.mark, panel.changes.filter(c => c.mark.site === lead.mark.site).length === 1, floor)),
+          }
+        : undefined
     const leftOut = (result.leftOut ?? []).map(l => (typeof l === 'string' ? { haplotype: l, why: 'past' } : l))
     return {
       window,
@@ -98,6 +112,7 @@ export async function hubs(dir, walksPath) {
       floorBp: result.floorBp ?? autoFloor?.(window.end - window.start) ?? 0,
       haplotypes: result.forms.flatMap(f => f.members),
       shares: panel ? { reference: reference?.members.length ?? 0, placed: panel.placed } : undefined,
+      headlineLead,
       ranges,
       leftOut,
       leftOutTitle: panel && prose.leftOutTitle ? prose.leftOutTitle(panel) : undefined,
@@ -199,6 +214,18 @@ export const headlineShare = read => {
   const want = !shares ? undefined : shares.reference === 0 ? 'none' : shares.reference < shares.placed / 100 ? 'under 1%' : `${Math.round((100 * shares.reference) / shares.placed)}%`
   const got = !text ? undefined : /\b(?:In no|No) haplotype here\b/.test(text) ? 'none' : /(?:^|\. )(?:In )?([Uu]nder 1%|\d+%) of haplotypes here\b/.exec(text)?.[1]?.toLowerCase()
   return text === undefined || want === undefined ? [] : [{ c: { surface: 'row', part: 'headline-share', text, h: 'headline' }, verdict: got === want ? 'same' : 'differs', there: [`reference row ${shares.reference} of ${shares.placed}: ${want}; headline says ${got}`] }]
+}
+
+// the headline's share of its lead change at most the share of haplotypes
+// aligned there whose own sides are the named change's, each within 10% or 2 bp
+export const headlineCarriers = read => {
+  const lead = read.headlineLead
+  if (!lead) return []
+  const near = (a, b) => Math.abs(a - b) <= Math.max(2, 0.1 * Math.max(a, b))
+  const carry = lead.own.filter(options => options.some(o => near(o.ref, lead.sides.ref) && near(o.alt, lead.sides.alt))).length
+  const most = (100 * carry) / lead.aligned
+  const said = /^under/i.test(lead.said) ? 0.5 : parseInt(lead.said)
+  return [{ c: { surface: 'row', part: 'headline-carriers', text: lead.text, h: 'headline' }, verdict: said <= Math.max(1, Math.round(most)) ? 'same' : 'differs', there: [`${carry} of ${lead.aligned} aligned have its sides: ${Math.round(most)}%; headline says ${lead.said}`] }]
 }
 
 // each haplotype the rows leave out has the reason the page gives it, and the
