@@ -2,7 +2,8 @@
 # hubs-stack.sh <dir> <jb2hubs ref> [<@gmod/gfa-tabix version> [<fault>]]: jb2hubs' website/src at <ref>, from the
 # clone JB2HUBS_REPO (default ~/src/jb2hubs), installed in <dir> with the packages the page reads at the versions
 # its lockfile at <ref> has, or the reader at <version>, for JB2HUBS=<dir>. Ref - takes the src and pnpm-lock.yaml
-# already in <dir>. <fault> plants one of hubs-plant.sh's faults
+# already in <dir>. <fault> plants one of hubs-plant.sh's faults. READER_TGZ and CORE_TGZ put packed tarballs in place
+# of the reader and bandage-core, the reader in every package that depends on it too
 set -eu
 dir=$1
 ref=$2
@@ -21,8 +22,10 @@ locked() {
     inside && ($1 == pkg || $1 == plain) { found = 1; next }
     inside && found && $1 == "version:" { sub(/\(.*/, "", $2); print $2; exit }'
 }
-reader=${3:-$(locked @gmod/gfa-tabix)}
-core=$(locked @jbrowse/bandage-core)
+reader=${READER_TGZ:+file:$READER_TGZ}
+reader=${reader:-${3:-$(locked @gmod/gfa-tabix)}}
+core=${CORE_TGZ:+file:$CORE_TGZ}
+core=${core:-$(locked @jbrowse/bandage-core)}
 filehandle=$(locked generic-filehandle2)
 tabix=$(locked @gmod/tabix)
 cat > "$dir/package.json" <<EOF
@@ -34,7 +37,8 @@ cat > "$dir/package.json" <<EOF
     "@gmod/tabix": "$tabix",
     "@jbrowse/bandage-core": "$core",
     "generic-filehandle2": "$filehandle"
-  }
+  },
+  "pnpm": { "overrides": { "@gmod/gfa-tabix": "$reader" } }
 }
 EOF
 (cd "$dir" && nice -n 10 npx -y pnpm@10 install --package-import-method copy --store-dir "${STORE:?}" >/dev/null)
