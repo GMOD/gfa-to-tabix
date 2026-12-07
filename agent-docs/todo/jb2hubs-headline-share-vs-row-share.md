@@ -31,6 +31,14 @@ one change. Candidates to weigh, each against shipping unchanged:
   there").
 - The row's hover counts every carrier and its share of those aligned there.
 
+Measured on 7 December (`claims-sweep/results-20261207-headline-share.jsonl`):
+of the 103 windows whose headline names a change, 46 state the same share as
+the rows naming it, 41 differ by count, 10 by count and denominator, 1 by
+denominator alone, and at 5 no row names the change. Much of the count gap is
+a false headline count, not two true shares
+(`jb2hubs-headline-names-one-size-counts-all.md`); fix that first and measure
+again before choosing among these.
+
 Measure each over the 480 claims-sweep windows (how many headlines' shares
 differ from their row's, and by how much) before choosing; the claims sweep's
 `row:headline-share` holds only the reference row today.
