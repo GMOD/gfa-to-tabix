@@ -14,3 +14,6 @@ metadata:
 - Property tests in jb2hubs on random departures: every stated count at most
   the haplotypes whose own sides lie in the stated range, every stated range
   holding each member
+- The page's own text now has such a truth: `hubsTruth.mjs` holds every
+  number the rendered page shows to the departures without the page's code;
+  the checks above on `hubs.mjs`'s own reads still share it

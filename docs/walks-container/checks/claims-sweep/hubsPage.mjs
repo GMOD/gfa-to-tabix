@@ -155,9 +155,9 @@ const placeOf = (tag, a) => `${tag}${a.class ? `.${classOf(a.class)}` : ''}${a['
 export function textsOf(markup, prefix = '') {
   const out = []
   const open = [{ place: 'top', text: '', skip: false }]
-  const said = (place, text) => {
+  const said = (place, text, at) => {
     const t = text.replace(/\s+/g, ' ').trim()
-    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t })
+    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(at ? { at } : {}) })
   }
   for (const [, comment, close, tag, attrs, selfClosed, text] of markup.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
     if (comment) {
@@ -171,7 +171,8 @@ export function textsOf(markup, prefix = '') {
       const place = placeOf(tag.toLowerCase(), a)
       const skip = tag === 'div' && a.class?.split(' ').includes('ui-form')
       open.push({ tag: tag.toLowerCase(), place, text: '', skip })
-      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name])
+      const drawn = /left:\s*(-?[\d.e+-]+)%;\s*width:\s*(-?[\d.e+-]+)%/.exec(a.style ?? '')
+      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], drawn ? { left: Number(drawn[1]), width: Number(drawn[2]) } : undefined)
       if (selfClosed || VOID.has(tag.toLowerCase())) {
         const e = open.pop()
         said(e.place, e.text)

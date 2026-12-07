@@ -39,6 +39,7 @@ import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
 import { Refused, compareForms, headlineCarriers, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
+import { pageTruth } from './hubsTruth.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -554,6 +555,11 @@ const pageStrings = async (route, id, w, read) => {
       routeTally(route).pages = (routeTally(route).pages ?? 0) + 1
       routeTally(route).drawn = (routeTally(route).drawn ?? 0) + (shown.drawn ? 1 : 0)
       listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
+      if (!read.refusal) {
+        const held = pageTruth(shown.strings, read)
+        routeTally(route).claims += held.length
+        record(route, id, 'page', `the page for ${w.refName}:${w.start}-${w.end}, read ${read.window.start}-${read.window.end}`, held)
+      }
     }
   }
 }
@@ -733,16 +739,21 @@ const short = Object.entries(tally.routes).flatMap(([route, t]) => {
   return windows < asked || (t.zoomExpected ?? 0) > (t.zoomReads ?? 0) + (t.lost ?? 0) ? [`${route}: ${windows} of ${asked} windows, ${t.zoomReads ?? 0} of ${t.zoomExpected ?? 0} zoom reads`] : []
 })
 const checked = Object.values(tally.routes).some(t => t.claims > 0)
-const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
 const byStatus = templates =>
   templates.filter(numbered).reduce((n, t) => {
     const status = statusOf(known.get(t)?.holds ?? '')
     return { ...n, [status]: (n[status] ?? 0) + 1 }
   }, {})
 const holding = { seen: byStatus([...seen.keys()].filter(t => known.has(t))), listed: byStatus([...known.keys()]) }
-put({ kind: 'holds', ...holding })
+// a number jb2hubs' page shows that nothing holds: every page template seen
+// with a number is held to the walk file, or to the page's own reads where
+// templates.tsv says why that is enough
+const heldByNothing = [...seen.keys()].filter(t => t.startsWith('[') && numbered(t) && known.has(t) && !['truth-checked', 'consistency-only'].includes(statusOf(known.get(t).holds)))
+put({ kind: 'holds', ...holding, heldByNothing })
+const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
-console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
+for (const t of heldByNothing) console.log(`held by nothing: ${t}`)
+console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

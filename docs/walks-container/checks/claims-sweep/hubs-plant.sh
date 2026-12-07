@@ -15,6 +15,34 @@
 #   partlyaspast  a haplotype left out for a walk that stops inside the read said to have a change running past it
 #   partlyname    the row of haplotypes left out named "change of 1 kb or more" where some are only partly aligned
 #   tooltip       a word added to each row's tooltip and spoken label: "N of M haplotypes aligned"
+# and, each a miscount the same at every width, for hubsTruth.mjs's checks of the page's text:
+#   rowcount      each row's count and "N of M" one more than the row holds
+#   rowof         each row's "of M" counts the haplotypes with no call too
+#   rowshare      each row's share of the haplotypes in rows, not of those placed
+#   rowmember     each row says the reference row's haplotype is "among them"
+#   rowsizes      each row's stated sizes doubled
+#   rowmore       each row's "+N more" one more than it leaves unlisted
+#   rowversions   a row of one form says "1 versions grouped here"
+#   rarershare    each site where a form makes a common change also marked as a change fewer than 1% carry
+#   othercount    "other combinations" one more than it holds
+#   othershare    "other combinations" a share of the haplotypes with no call
+#   leftoutcount  the left-out row's count doubled
+#   leftoutshare  the left-out row a share of the haplotypes split into rows
+#   saidpast      the left-out reasons say as many run past the window as have a change inside it
+#   saidinside    the left-out reasons say as many have a change inside the window as run past it
+#   nocallcount   "N with no call here" one more
+#   nocalltotal   "No call for N of M" counts M as those placed
+#   notwholecount "N not read whole here" one more
+#   notwholetitle "N of M haplotypes have no call ... not read whole" counts those with no call too
+#   headshare     the headline's share of GRCh38's structure of those split into rows
+#   headleftout   the headline's left-out share doubled
+#   readplaced    the reading sentence counts every haplotype as called
+#   readall       the reading sentence counts those it sets apart among those it compares
+#   readnocall    "The graph has no call for N" one more
+#   readnotwhole  "N are not read whole here" one more
+#   readrarer     "N haplotypes also carry something rarer" two more
+#   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
+#   ruler         each ruler tick 1 Mb on
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -48,6 +76,36 @@ case $fault in
     : true
     ? `change of ${bp(floorBp)} or more, not split out`' ;;
   tooltip) plant "$p/PangenomeMap.tsx" '`${row.shares} of ${panel.placed} haplotypes`' '`${row.shares} of ${panel.placed} haplotypes aligned`' ;;
+  rowcount)
+    plant "$p/PangenomeMap.tsx" '`${row.shares} of ${panel.placed} haplotypes`' '`${row.shares + 1} of ${panel.placed} haplotypes`'
+    plant "$p/PangenomeMap.tsx" '{row.shares}</span>' '{row.shares + 1}</span>'
+    ;;
+  rowof) plant "$p/PangenomeMap.tsx" '`${row.shares} of ${panel.placed} haplotypes`' '`${row.shares} of ${panel.placed + panel.unplaced} haplotypes`' ;;
+  rowshare) plant "$p/PangenomeMap.tsx" 'percent(row.shares, panel.placed)' 'percent(row.shares, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
+  rowmember) plant "$p/PangenomeMap.tsx" '`${row.haplotype} among them`' '`${panel.rows[0]?.haplotype ?? row.haplotype} among them`' ;;
+  rowsizes) plant "$p/pangenomePanels.ts" 'const sides = ranges.map(([least, most]) => spacedRange(least, most))' 'const sides = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
+  rowmore) plant "$p/pangenomePanels.ts" '? `${head} +${rest.length}${more}`' '? `${head} +${rest.length + 1}${more}`' ;;
+  rowversions) plant "$p/PangenomeMap.tsx" '...(row.forms > 1' '...(row.forms > 0' ;;
+  rarershare) plant "$p/pangenomeWalkForms.ts" ': state === RARER_STATE' ': state !== REFERENCE_STATE' ;;
+  othercount) plant "$p/PangenomeMap.tsx" 'count={aligned - shown}' 'count={aligned - shown + 1}' ;;
+  othershare) plant "$p/PangenomeMap.tsx" 'share={percent(aligned - shown, aligned)}' 'share={percent(aligned - shown, unplaced)}' ;;
+  leftoutcount) plant "$p/PangenomeMap.tsx" 'count={leftOut}' 'count={2 * leftOut}' ;;
+  leftoutshare) plant "$p/PangenomeMap.tsx" 'share={percent(leftOut, aligned)}' 'share={percent(leftOut, aligned - leftOut)}' ;;
+  saidpast) plant "$p/pangenomeProse.ts" '`${past} ${has(past, '"'"'has'"'"')} a change of ${bp(floorBp)} or more running past this window`' '`${inside} ${has(inside, '"'"'has'"'"')} a change of ${bp(floorBp)} or more running past this window`' ;;
+  saidinside) plant "$p/pangenomeProse.ts" '`${inside} ${has(inside, '"'"'has'"'"')} a change of ${bp(floorBp)} or more inside this window`' '`${past} ${has(past, '"'"'has'"'"')} a change of ${bp(floorBp)} or more inside this window`' ;;
+  nocallcount) plant "$p/PangenomeMap.tsx" 'name={`${uncalled} with no call here`}' 'name={`${uncalled + 1} with no call here`}' ;;
+  nocalltotal) plant "$p/PangenomeMap.tsx" 'title={`No call for ${uncalled} of ${total} haplotypes' 'title={`No call for ${uncalled} of ${aligned} haplotypes' ;;
+  notwholecount) plant "$p/PangenomeMap.tsx" 'name={`${pastEdge} not read whole here`}' 'name={`${pastEdge + 1} not read whole here`}' ;;
+  notwholetitle) plant "$p/PangenomeMap.tsx" 'title={`${pastEdge} of ${total} haplotypes' 'title={`${pastEdge + uncalled} of ${total} haplotypes' ;;
+  headshare) plant "$p/pangenomeProse.ts" ': percent(panel.reference, panel.placed)' ': percent(panel.reference, panel.placed - panel.leftOut)' ;;
+  headleftout) plant "$p/pangenomeProse.ts" '`${percent(panel.leftOut, panel.placed)} ${leftOutSaid(' '`${percent(2 * panel.leftOut, panel.placed)} ${leftOutSaid(' ;;
+  readplaced) plant "$p/pangenomeProse.ts" 'const called = reading.haplotypes - unaligned' 'const called = reading.haplotypes' ;;
+  readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
+  readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
+  readnotwhole) plant "$p/pangenomeProse.ts" '`${reading.pastEdge.toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' '`${(reading.pastEdge + 1).toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' ;;
+  readrarer) plant "$p/pangenomeProse.ts" "\${count(reading.rareCarriers, 'haplotype')}" "\${count(reading.rareCarriers + 2, 'haplotype')}" ;;
+  floor) plant "$p/pangenomeProse.ts" '? `Each change gains or loses under ${bp(panel.floorBp ?? 0)}`' '? `Each change gains or loses under ${bp(2 * (panel.floorBp ?? 0))}`' ;;
+  ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

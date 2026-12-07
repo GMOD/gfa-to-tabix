@@ -4,9 +4,11 @@
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
-# (hubsPage.mjs). WALKS is the walk file (default ada's copy where it exists, else the
-# hosted file). Exits 0 only when the sweep passes and every plant goes red on the check it targets (a plant red
-# only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68.
+# (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
+# copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
+# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68, and on
+# f4d3698 on the page's rows split below their written sizes, its reading sentence's rare large changes and four
+# templates nothing holds (agent-docs/todo/claims-sweep-jb2hubs-strings-listed.md).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -100,6 +102,41 @@ if [ -n "$hubs" ]; then
   plant partlyaspast partlyaspast forms off GRCh38#0#chr22:50778468-50818468 'forms|self|row:left-out'
   plant partlyname partlyname forms off GRCh38#0#chr2:242008877-242108877 'forms|self|row:left-out-name'
   plant tooltip tooltip forms off "$chr4" unlisted
+  # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds on jb2hubs
+  # main
+  chr1half=GRCh38#0#chr1:146962494-146987494
+  chr7half=GRCh38#0#chr7:73089274-73114274
+  chr5vcf=GRCh38#0#chr5:117449723-117499723
+  page() { plant "$1" "$2" forms off "$3" "forms|page|page:$4"; }
+  page rowcount rowcount "$chr4" row-count
+  page rowof rowof "$chr1half" row-of
+  page rowshare rowshare "$chr1half" row-share
+  page rowmember rowmember "$chr4" row-member
+  page rowsizes rowsizes "$chr4" row-sizes
+  page rowmore rowmore "$chr1half" row-more
+  page rowversions rowversions "$chr4" row-versions
+  page rarershare rarershare "$chr4" rarer-share
+  page othercount othercount "$chr4" other
+  page othershare othershare "$chr1half" other-share
+  page leftoutcount leftoutcount "$chr7" left-out
+  page leftoutshare leftoutshare "$chr7" left-out-share
+  page saidpast saidpast "$chr7" left-out-past
+  page saidinside saidinside "$chr7" left-out-inside
+  page nocallcount nocallcount "$chr1half" no-call
+  page nocalltotal nocalltotal "$chr1half" no-call-title
+  page notwholecount notwholecount "$chr1half" not-read-whole
+  page notwholetitle notwholetitle "$chr1half" not-read-whole-title
+  page headshare headshare "$chr1half" headline-share
+  page headleftout headleftout "$chr7" headline-left-out
+  page readplaced readplaced "$chr7half" reading-placed
+  page readall readall "$chr7half" reading-compared
+  page readall-under readall "$chr7half" reading-under
+  page readapart saidpast "$chr7half" reading-apart
+  page readnocall readnocall "$chr7half" reading-no-call
+  page readnotwhole readnotwhole "$chr7half" reading-not-whole
+  page readrarer readrarer "$chr5vcf" reading-rarer
+  page floor floor "$chr1half" floor
+  page ruler ruler "$chr4" ruler
 else
   plain
 fi
