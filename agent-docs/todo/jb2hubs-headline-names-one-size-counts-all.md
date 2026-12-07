@@ -46,10 +46,16 @@ form-mark count, `similarCarriers` the headline's).
 
 ## To do
 
-- A claims-sweep check, `row:headline-carriers`: the headline's share is at
-  most the share of haplotypes aligned there whose own sides are within 10% of
-  the named change's, with a plant that restores today's count, red on
-  jb2hubs main 7eb787fd
+The lead sentence is off the page (handoff 2026-12-07-headline-count);
+`row:headline-carriers` holds it if it returns.
+
+- `stateCarriers`, `changesByCarriers`' `members`/`carriers`/`similarCarriers`
+  and `alignedAt` now feed only tests: cut them, or rebuild the true count on
+  them, so nothing reads the inflated number again
+- A screen-reader user no longer hears the main departure; bring it back
+  counted as the rows count (exact-form share, worded like the row label)
+
+- With the sentence back, a plant for `row:headline-carriers` in `gate.sh`
 - The fix in jb2hubs: count a change's carriers without the 50 bp floor where
   the headline states them, or name the pooled sizes as a range the way rows
   do ("5–6 bp replaced by 59–101 bp"); which, and whether the row hovers'
