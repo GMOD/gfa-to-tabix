@@ -7,8 +7,11 @@
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68, and on
-# f4d3698 on the page's rows split below their written sizes, its reading sentence's rare large changes and four
-# templates nothing holds (agent-docs/todo/claims-sweep-jb2hubs-strings-listed.md).
+# f4d3698 on the page's rows split below their written sizes (row-count, row-share at chr1:146.95 Mb), its reading
+# sentence's rare large change (reading-under at chr5:117.45 Mb) and four templates nothing holds
+# (agent-docs/todo/claims-sweep-jb2hubs-strings-listed.md). The plants rowsplit and rarecompared put those two false
+# claims back; on f4d3698 they are red on their own checks only because those checks are already red there, so they
+# prove the checks once the page is fixed. The sweep prints each truth check's looseness.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -46,7 +49,7 @@ routes=runs,cut,website
 started=$(date +%s)
 status=0
 JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
-grep '^number-bearing templates' "$work/gate.log" || true
+grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
@@ -137,6 +140,10 @@ if [ -n "$hubs" ]; then
   page readrarer readrarer "$chr5vcf" reading-rarer
   page floor floor "$chr1half" floor
   page ruler ruler "$chr4" ruler
+  page saidpartly saidpartly "$chr7" left-out-partly
+  page widenedfrom widenedfrom GRCh38#0#chr5:170804221-170844221 region-widened
+  page rowsplit rowsplit GRCh38#0#chr1:146949994-146999994 row-count
+  page rarecompared rarecompared "$chr5vcf" reading-under
 else
   plain
 fi

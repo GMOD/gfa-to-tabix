@@ -32,7 +32,9 @@ export async function hubs(dir, walksPath) {
     const forms = walkForms.walkFileForms
       ? await walkForms.walkFileForms(seen, region)
       : walkForms.formsOfWalks((read.haplotypes = await file.getFormsForRange(w.refName, w.start, w.end)), { start: w.start, end: w.end })
-    return { forms, window: forms.widened ?? { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
+    // the window as the reader answered it, not the page's forms.widened
+    const window = read.start === undefined ? (forms.widened ?? { start: w.start, end: w.end }) : { start: read.start, end: read.end }
+    return { forms, window, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
   }
 
   const NAMED_BY_SIDES = new Set(['deletion', 'insertion', 'replacement'])
@@ -65,7 +67,7 @@ export async function hubs(dir, walksPath) {
 
   const forms = async w => {
     if (windows.isWide(w)) throw new Refused(`the page reads no rows past ${windows.MAX_DETAIL_WINDOW_BP} bp`)
-    const { forms: result, window, departures, covered } = await readForms(w)
+    const { forms: result, window, asked, departures, covered } = await readForms(w)
     const panel = panels.structuralPanel(result, { windowBp: window.end - window.start, exact: true })
     const shownOf = new Map()
     const claims = []
@@ -114,7 +116,9 @@ export async function hubs(dir, walksPath) {
       covered,
       changesOf: shownOf,
       placed: new Set(shownOf.keys()),
-      floorBp: result.floorBp ?? autoFloor?.(window.end - window.start) ?? 0,
+      // gfa-tabix's floor for the read's width, not the page's result.floorBp
+      floorBp: autoFloor?.(window.end - window.start) ?? result.floorBp ?? 0,
+      asked,
       haplotypes: result.forms.flatMap(f => f.members),
       shares: panel ? { reference: reference?.members.length ?? 0, placed: panel.placed } : undefined,
       headlineLead,

@@ -41,7 +41,7 @@ export function readTemplates(text) {
   )
 }
 
-const TRUTH_CHECKS = new Set(['ownSizes', 'rangeEnds', 'pastEdge', 'referenceRule', 'leftOutRow', 'headlineCarriers', 'siteLengths', 'shares', 'hollowBp', 'pageRows', 'pageCounts', 'pageSentences', 'pageFloor', 'pageRuler'])
+const TRUTH_CHECKS = new Set(['ownSizes', 'rangeEnds', 'pastEdge', 'referenceRule', 'leftOutRow', 'headlineCarriers', 'siteLengths', 'shares', 'hollowBp', 'pageRows', 'pageCounts', 'pageSentences', 'pageFloor', 'pageRuler', 'pageRegion'])
 const CONSISTENCY_CHECKS = new Set(['labelHovers', 'compareForms', 'headlineShare', 'foldScope', 'zoom'])
 export const statusOf = holds => {
   const [kind, checks = ''] = holds.split(':')
@@ -58,4 +58,4 @@ export const statusOf = holds => {
           : 'consistency-only'
         : `unknown holds "${holds}"`
 }
-export const numbered = template => /\{(?:n|bp|p|change)\}/.test(template)
+export const numbered = template => /\{(?:n|bp|p|change|range)\}/.test(template)

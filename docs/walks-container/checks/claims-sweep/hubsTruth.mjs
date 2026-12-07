@@ -173,8 +173,31 @@ export function haplotypeFacts(read) {
     })
     return changes.length > 0 && sharing.length < all.length / 100
   }
-  return { all, facts, inWindow, floor, window: read.window, rareState }
+  // where 2% or more make one change alike, a haplotype makes it, or makes
+  // no change there and walks it whole: two that differ so at some place are
+  // in different forms
+  const common = stated.filter(({ c }) => new Set(stated.filter(o => alike(true)(c, o.c)).map(o => o.f.h)).size >= all.length / 50)
+  const commonPlaces = merged(common.map(({ c }) => [c.refStart, Math.max(c.refEnd, c.refStart + 1)]))
+  const touches = (c, [a, b], slack) => c.refStart <= b + slack && a <= c.refEnd + slack
+  for (const f of inWindow) {
+    f.signature = commonPlaces.map(place =>
+      f.changes.some(c => touches(c, place, 0) && common.some(o => touches(o.c, place, 0) && alike(true)(c, o.c)))
+        ? 'made'
+        : !f.changes.some(c => touches(c, place, STRUCTURAL_BP)) && walksSite(f, place)
+          ? 'none'
+          : '?',
+    )
+  }
+  // a change at a place fewer than half the haplotypes in the window walk
+  // whole: no site there tells forms apart, as gfa-tabix keys no site most do
+  // not call
+  const unwalked = c => 2 * inWindow.filter(g => walksSite(g, [c.refStart, Math.max(c.refEnd, c.refStart + 1)])).length < inWindow.length
+  return { all, facts, inWindow, floor, window: read.window, rareState, unwalked }
 }
+
+const apartIn = (a, b) => a.some((x, i) => (x === 'made' && b[i] === 'none') || (x === 'none' && b[i] === 'made'))
+// how many of these haplotypes surely lie in different forms
+const surelyDistinct = haplotypes => haplotypes.reduce((chosen, f) => (chosen.every(g => apartIn(f.signature, g.signature)) ? [...chosen, f] : chosen), []).length
 
 // the page as rows: each row of the map with its hovers, count and share, the
 // rows that count the rest, the count column's name, and the sentences
@@ -215,7 +238,7 @@ export function pageModel(strings) {
     live: said('p[aria-live]'),
     hints: said('p.ui-hint'),
     legend: said('li'),
-    ticks: said('span.ui-tick'),
+    ticks: strings.filter(s => s.place === 'span.ui-tick'),
   }
 }
 
@@ -281,10 +304,12 @@ const referenceLike = (f, page, floor, loose) =>
 const percent = (n, of) => (n > 0 && n < of / 100 ? '<1%' : `${Math.round((100 * n) / of)}%`)
 const shareOf = text => (/^(?:<|under )1%$/i.test(text) ? 0.5 : Number(text.replace('%', '')))
 const between = (n, [lo, hi]) => n >= lo && n <= hi
-const shareBetween = (text, [nlo, nhi], [mlo, mhi]) => {
+const shareRange = ([nlo, nhi], [mlo, mhi]) => {
   const [low, high] = [percent(nlo, mhi), percent(nhi, mlo)].map(shareOf)
-  return between(shareOf(text), [Math.min(low, high), Math.max(low, high)])
+  return [Math.min(low, high), Math.max(low, high)]
 }
+const shareBetween = (text, counts, of) => between(shareOf(text), shareRange(counts, of))
+const shareBounds = (text, counts, of) => [shareOf(text), ...shareRange(counts, of)]
 
 // every number the page states for a read, held to the walk file
 export function pageTruth(strings, read) {
@@ -293,7 +318,10 @@ export function pageTruth(strings, read) {
   const model = pageModel(strings)
   const page = { ...model, marks: model.rows.flatMap(r => r.marks.filter(m => m.kind !== 'rarer').map(m => spanOf(m, window))), rareState: t.rareState }
   const out = []
-  const check = (part, text, h, ok, there) => out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there })
+  // `bounds`: the number the text states and the least and most the walk
+  // file allows it, for the looseness tally
+  const check = (part, text, h, ok, there, bounds) => out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, ...(bounds ? { bounds } : {}) })
+  const held = (n, range) => [n, range[0], range[1]]
   const count = pred => inWindow.filter(pred).length
   const placed = [count(f => f.strict), count(f => f.loose)]
   const isReference = r => r.marks.length === 0
@@ -308,11 +336,17 @@ export function pageTruth(strings, read) {
   const apart = (loose, why) => f =>
     referenceLike(f, page, floor, loose) && (loose ? !inSomeRow(marked, rowMust)(f) : !inSomeRow(marked, r => rowMay(r, true))(f)) && (why === 'past' ? f.pastEdge : !f.pastEdge && (loose ? f.holey : f.holed))
   const insideMay = f => f.loose && !inSomeRow(page.rows, rowMust)(f) && f.changes.some(c => big(c, floor))
-  const leftLo = f => apart(false, 'past')(f) || apart(false, 'partly')(f)
+  // surely left out for a change inside: placed strictly, walking every
+  // stretch most walk, each change of its own reaching the floor at a place
+  // most do not walk, and in no marked row even loosely. A change most walk
+  // past makes a site: made by fewer than 1%, its maker goes to "other
+  // combinations" or a row's rarer mark, not left out
+  const insideSure = f => f.strict && !f.holey && f.changes.length > 0 && f.changes.every(c => big(c, floor) && t.unwalked(c)) && !inSomeRow(marked, r => rowMay(r, true))(f)
+  const leftLo = f => apart(false, 'past')(f) || apart(false, 'partly')(f) || insideSure(f)
   const leftHi = f => apart(true, 'past')(f) || apart(true, 'partly')(f) || insideMay(f)
   const past = [count(apart(false, 'past')), count(apart(true, 'past'))]
   const partly = [count(apart(false, 'partly')), count(apart(true, 'partly'))]
-  const inside = [0, count(insideMay)]
+  const inside = [count(insideSure), count(insideMay)]
   const leftOut = [count(leftLo), count(leftHi)]
   const shares = `${placed[0]}–${placed[1]} of ${all.length} placed`
   for (const r of page.rows) {
@@ -329,8 +363,8 @@ export function pageTruth(strings, read) {
     for (const about of [r.about, ...(r.spoken === undefined ? [] : [r.spoken])]) {
       const m = /, ([\d,]+) of ([\d,]+) haplotypes(?:, (\S+) among them)?(?:, ([\d,]+) versions grouped here)?/.exec(about)
       const n = m ? number(m[1]) : Number.NaN
-      check('row-count', about, r.name, between(n, range) && (r.count === undefined || number(r.count) === n), there)
-      check('row-of', about, r.name, !!m && between(number(m[2]), placed), [shares])
+      check('row-count', about, r.name, between(n, range) && (r.count === undefined || number(r.count) === n), there, held(n, range))
+      check('row-of', about, r.name, !!m && between(number(m[2]), placed), [shares], m && held(number(m[2]), placed))
       const f = m?.[3] ? facts.get(m[3]) : undefined
       if (m?.[3]) check('row-member', about, m[3], !!f && rowMay(r, true)(f), [`${m[3]}: ${f?.changes.map(c => `${c.ref}>${c.alt}@${c.refStart}`).join(' ') || 'no change'}`])
       // the changes the row's name and its hover list, as {hap}'s own walk
@@ -340,17 +374,24 @@ export function pageTruth(strings, read) {
       const markOf = token => r.marks.find(k => k.title === token || k.title.endsWith(`(${token})`))
       for (const token of f ? tokens : []) check('row-sizes', token, m[3], makes(f, changeSaid(token), markOf(token) && spanOf(markOf(token), window), true), [`${m[3]}'s own: ${f.changes.map(c => `${c.ref}>${c.alt}`).join(', ')}`])
       for (const said of about.replace(/, [\d,]+ of [\d,]+ haplotypes.*$/, '').split(': ')) moreHolds(said, about)
-      for (const rarer of r.marks.filter(k => k.kind === 'rarer')) {
-        const p = Number(/fewer than (\d+)% carry/.exec(rarer.title)?.[1])
-        check('rarer-share', rarer.title, m?.[3] ?? r.name, p === 1 && !!f && rowMay(r, true)(f), [`${m?.[3]}'s changes by the mark are made together by fewer than 1% of ${all.length}`])
-      }
       if (m?.[4]) {
         const structures = new Set(inWindow.filter(rowMay(r, true)).map(f => f.changes.map(c => `${c.refStart}:${c.ref}>${c.alt}`).sort().join(' ')))
-        check('row-versions', about, r.name, number(m[4]) >= 2 && number(m[4]) <= structures.size, [`${structures.size} structures among the ${range[1]} it may hold`])
+        const versions = [surelyDistinct(inWindow.filter(rowMust(r))), structures.size]
+        check('row-versions', about, r.name, number(m[4]) >= 2 && between(number(m[4]), versions), [`${versions[0]} surely apart among the ${range[0]} it surely holds, ${versions[1]} structures among the ${range[1]} it may hold`], held(number(m[4]), versions))
       }
     }
+    // a rarer mark: a haplotype the row may hold, the one it names where it
+    // names one, makes changes by the mark that fewer than 1% make together
+    const named = r.about && /, [\d,]+ of [\d,]+ haplotypes, (\S+) among them/.exec(r.about)?.[1]
+    for (const rarer of r.marks.filter(k => k.kind === 'rarer')) {
+      const p = Number(/fewer than (\d+)% carry/.exec(rarer.title)?.[1])
+      const span = spanOf(rarer, window)
+      const by = f => f.changes.filter(c => near(c, span, Math.max(PLACED_SLACK_BP, c.ref, c.alt)))
+      const carriers = (named ? [facts.get(named)].filter(Boolean) : inWindow).filter(f => rowMay(r, true)(f) && (page.rareState(f, by(f), true) || by(f).some(c => f.rare.includes(c))))
+      check('rarer-share', rarer.title, named || r.name, p === 1 && carriers.length > 0, [`${named || `none of the ${range[1]} it may hold`}: changes by the mark ${carriers.length > 0 ? '' : 'not '}made together by fewer than 1% of ${all.length}`])
+    }
     if (r.name !== undefined) moreHolds(r.name, r.name)
-    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, r.name, shareBetween(r.share, range, placed), there)
+    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, r.name, shareBetween(r.share, range, placed), there, shareBounds(r.share, range, placed))
   }
   // the key's rarer mark: drawn where a row has one, at the share the rows'
   // rarer marks are held to
@@ -361,39 +402,69 @@ export function pageTruth(strings, read) {
   // the read's floor, written as the page writes sizes, to two figures
   const floorSaid = floor >= 1e6 ? `${Number((floor / 1e6).toPrecision(2))} Mb` : floor >= 1000 ? `${Number((floor / 1000).toPrecision(2))} kb` : `${floor} bp`
   for (const text of [...page.rows.map(r => r.about), ...model.rest.flatMap(r => [r.name ?? '', r.title ?? '']), ...model.live, ...model.hints]) {
-    for (const m of text.matchAll(/\b(?:under|of) ([\d.]+ (?:bp|kb|Mb))(?: or more)?\b/g)) if (/under|or more/.test(m[0])) check('floor', text, 'floor', m[1] === floorSaid, [`floor ${floorSaid}`])
+    for (const m of text.matchAll(/\b(?:under|of) ([\d.]+ (?:bp|kb|Mb))(?: or more)?\b/g)) if (/under|or more/.test(m[0])) check('floor', text, 'floor', m[1] === floorSaid, [`floor ${floorSaid}`], [floor, floor, floor])
   }
-  // the ruler's ticks lie in the window the read spans, in Mb
-  for (const tick of model.ticks.filter(t => /^[\d.]+$/.test(t))) check('ruler', tick, 'ruler', Number(tick) * 1e6 >= window.start - 0.5 * 10 ** (6 - (tick.split('.')[1]?.length ?? 0)) && Number(tick) * 1e6 <= window.end + 0.5 * 10 ** (6 - (tick.split('.')[1]?.length ?? 0)), [`${window.start}-${window.end}`])
+  // each ruler tick, in Mb, is the base where it is drawn across the window
+  // the read spans, to the figures it writes
+  for (const { text, at } of model.ticks.filter(t => /^[\d.]+$/.test(t.text))) {
+    const drawn = at && window.start + (at.left / 100) * (window.end - window.start)
+    const slack = 0.5 * 10 ** (6 - (text.split('.')[1]?.length ?? 0)) + 1
+    check('ruler', text, 'ruler', drawn !== undefined && drawn >= window.start && drawn <= window.end && Math.abs(Number(text) * 1e6 - drawn) <= slack, [`drawn at ${drawn === undefined ? 'no place' : Math.round(drawn)} of ${window.start}-${window.end}`], drawn !== undefined && [Number(text) * 1e6, drawn - slack, drawn + slack])
+  }
   for (const r of model.rest) {
     const n = r.count === undefined ? undefined : number(r.count)
     if (r.name === 'other combinations') {
       const range = [count(f => f.strict && !inSomeRow(page.rows, o => rowMay(o, true))(f) && !leftHi(f)), count(f => f.loose && !inSomeRow(page.rows, rowMust)(f) && !leftLo(f))]
       const there = [`${range[0]}–${range[1]} placed in no row above and not left out`]
-      check('other', `${r.name}: ${r.count}`, 'other', n !== undefined && between(n, range), there)
-      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', shareBetween(r.share, range, placed), there)
+      check('other', `${r.name}: ${r.count}`, 'other', n !== undefined && between(n, range), there, n !== undefined && held(n, range))
+      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', shareBetween(r.share, range, placed), there, shareBounds(r.share, range, placed))
     } else if (/^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(r.name ?? '')) {
-      const there = [`${leftOut[0]}–${leftOut[1]} left out: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside up to ${inside[1]}`]
-      check('left-out', `${r.name}: ${r.count}`, 'left-out', n !== undefined && between(n, leftOut), there)
-      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', shareBetween(r.share, leftOut, placed), there)
+      const there = [`${leftOut[0]}–${leftOut[1]} left out: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}`]
+      check('left-out', `${r.name}: ${r.count}`, 'left-out', n !== undefined && between(n, leftOut), there, n !== undefined && held(n, leftOut))
+      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', shareBetween(r.share, leftOut, placed), there, shareBounds(r.share, leftOut, placed))
       const reasons = (r.title ?? '').replace(/^Not split into rows: /, '').split('. ')[0].split(/, | and /)
       const said = words => Number(/^(\d+) /.exec(reasons.find(p => words.test(p)) ?? '')?.[1] ?? 0)
-      check('left-out-past', r.title, 'past', between(said(/running past this window/), past), there)
-      check('left-out-partly', r.title, 'partly', between(said(/aligned to only part/), partly), there)
-      check('left-out-inside', r.title, 'inside', between(said(/inside this window/), inside), there)
+      check('left-out-past', r.title, 'past', between(said(/running past this window/), past), there, held(said(/running past this window/), past))
+      check('left-out-partly', r.title, 'partly', between(said(/aligned to only part/), partly), there, held(said(/aligned to only part/), partly))
+      check('left-out-inside', r.title, 'inside', between(said(/inside this window/), inside), there, held(said(/inside this window/), inside))
     } else if (/ (?:with no call|not read whole) here$/.test(r.name ?? '')) {
       const crossing = / not read whole here$/.test(r.name)
       const unplaced = [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
       const there = [`${unplaced[0]}–${unplaced[1]} of ${all.length}, ${shares}`]
       const part = crossing ? 'not-read-whole' : 'no-call'
-      check(part, r.name, part, between(number(r.name.split(' ')[0]), unplaced), there)
+      check(part, r.name, part, between(number(r.name.split(' ')[0]), unplaced), there, held(number(r.name.split(' ')[0]), unplaced))
       const m = /^(?:No call for )?([\d,]+) of ([\d,]+) haplotypes .*shares are of the other ([\d,]+)$/.exec(r.title ?? '')
-      check(`${part}-title`, r.title ?? '', part, !!m && between(number(m[1]), unplaced) && number(m[2]) === all.length && between(number(m[3]), placed), there)
+      check(`${part}-title`, r.title ?? '', part, !!m && between(number(m[1]), unplaced) && number(m[2]) === all.length && between(number(m[3]), placed), there, m && held(number(m[1]), unplaced))
     }
   }
+  // the region the page names is the window the reader read; where it says
+  // haplotypes' changes run past a region, that is the window asked, the
+  // reader read past it, and some haplotype's run crosses its edge
+  const regionOf = text => {
+    const m = /[\w.-]+:([\d,]+)-([\d,]+)/.exec(text)
+    return m && { start: number(m[1]) - 1, end: number(m[2].replace(/,$/, '')) }
+  }
+  const isWindow = (r, w) => !!r && !!w && r.start === w.start && r.end === w.end
+  const regions = [...strings.filter(s => s.place === 'h2' || (s.place === 'img@alt' && /^Graph of /.test(s.text))).map(s => s.text), ...model.live.slice(0, 1).filter(t => /^[\w.-]+:[\d,]+-[\d,]+\.$/.test(t))]
+  for (const text of regions) check('region', text, 'region', isWindow(regionOf(text), window), [`read ${window.start}-${window.end}`])
+  const asked = read.asked
+  // every departure, of any size, joined where one starts under 50 bp past
+  // the last: a run of small ones may cross the edge
+  const joinedAll = ds => ds.toSorted((x, y) => x.refStart - y.refStart).reduce((out, d) => {
+    const last = out.at(-1)
+    if (last && d.refStart - last.refEnd < STRUCTURAL_BP) last.refEnd = Math.max(last.refEnd, d.refEnd)
+    else out.push({ refStart: d.refStart, refEnd: d.refEnd })
+    return out
+  }, [])
+  const crossesAsked = !!asked && all.some(h => joinedAll(read.departures.get(h) ?? []).some(r => (r.refStart < asked.start && r.refEnd > asked.start) || (r.refStart < asked.end && r.refEnd > asked.end)))
+  for (const text of model.hints.filter(t => / run past .* so the map reads on /.test(t))) {
+    check('region-widened', text, 'region', isWindow(regionOf(text), asked) && (window.start < asked.start || window.end > asked.end) && crossesAsked, [`asked ${asked?.start}-${asked?.end}, read ${window.start}-${window.end}, ${crossesAsked ? 'a run crosses its edge' : 'no run crosses its edge'}`])
+  }
   const sentences = [...new Set([...model.live.slice(1), ...model.hints])]
-  const refRow = page.rows.find(isReference)
-  const refCount = refRow ? [count(rowMust(refRow)), count(rowMay(refRow, true))] : [0, 0]
+  // the haplotypes of GRCh38's structure, as the reference row would hold
+  // them whether or not the page draws one
+  const refRow = page.rows.find(isReference) ?? { marks: [] }
+  const refCount = [count(rowMust(refRow)), count(rowMay(refRow, true))]
   for (const text of sentences) {
     const headShare = /^(?:In )?([Uu]nder 1%|\d+%) of haplotypes here/.exec(text)
     const none = /^(?:In no|No) haplotype here/.test(text)
@@ -404,25 +475,25 @@ export function pageTruth(strings, read) {
     const noCall = /^The graph has no call for ([\d,]+)\.$/.exec(text)
     const notWhole = /^([\d,]+) (?:is|are) not read whole here\.$/.exec(text)
     const rarer = /^([\d,]+) haplotypes? also carr(?:y|ies) something rarer\.$/.exec(text)
-    if (headShare || none) check('headline-share', text, 'headline', !!refRow && (none ? refCount[0] === 0 : shareBetween(headShare[1], refCount, placed)), [`${refCount[0]}–${refCount[1]} with GRCh38's structure, ${shares}`])
-    if (headApart) check('headline-left-out', text, 'headline', shareBetween(headApart[1], leftOut, placed), [`${leftOut[0]}–${leftOut[1]} left out, ${shares}`])
+    if (headShare || none) check('headline-share', text, 'headline', none ? refCount[0] === 0 : shareBetween(headShare[1], refCount, placed), [`${refCount[0]}–${refCount[1]} with GRCh38's structure, ${shares}`], none ? held(0, refCount) : shareBounds(headShare[1], refCount, placed))
+    if (headApart) check('headline-left-out', text, 'headline', shareBetween(headApart[1], leftOut, placed), [`${leftOut[0]}–${leftOut[1]} left out, ${shares}`], shareBounds(headApart[1], leftOut, placed))
     if (everyone || some) {
       // the sentence's haplotypes each make no change at the floor: every
       // placed haplotype that makes one is among those it sets apart
       const shown = everyone ? [number(everyone[1]), number(everyone[1])] : [number(some[1]), number(some[2])]
       const making = inWindow.filter(f => f.strict && f.changes.some(c => Math.abs(c.delta) >= floor))
-      check('reading-placed', text, 'reading', between(shown[1], placed) && (!everyone || shown[1] === all.length), [shares])
-      check('reading-compared', text, 'reading', everyone ? leftOut[0] === 0 : between(shown[1] - shown[0], leftOut), [`${leftOut[0]}–${leftOut[1]} set apart`])
+      check('reading-placed', text, 'reading', between(shown[1], placed) && (!everyone || shown[1] === all.length), [shares], held(shown[1], placed))
+      check('reading-compared', text, 'reading', everyone ? leftOut[0] === 0 : between(shown[1] - shown[0], leftOut), [`${leftOut[0]}–${leftOut[1]} set apart`], held(shown[1] - shown[0], leftOut))
       check('reading-under', text, 'reading', making.length <= shown[1] - shown[0], [`${making.length} placed make a change of ${floor} bp or more`, ...making.slice(0, 3).map(f => `${f.h}: ${f.changes.filter(c => Math.abs(c.delta) >= floor).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ')}`)])
     }
     if (setApart) {
       const parts = setApart[2].split(/, | and /)
       const said = words => Number(/^(\d+) /.exec(parts.find(p => words.test(p)) ?? '')?.[1] ?? 0)
-      check('reading-apart', text, 'reading', between(number(setApart[1]), leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside up to ${inside[1]}`])
+      check('reading-apart', text, 'reading', between(number(setApart[1]), leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}`], held(number(setApart[1]), leftOut))
     }
     const unplacedOf = crossing => [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
-    if (noCall) check('reading-no-call', text, 'reading', between(number(noCall[1]), unplacedOf(false)), [`${unplacedOf(false).join('–')}`])
-    if (notWhole) check('reading-not-whole', text, 'reading', between(number(notWhole[1]), unplacedOf(true)), [`${unplacedOf(true).join('–')}`])
+    if (noCall) check('reading-no-call', text, 'reading', between(number(noCall[1]), unplacedOf(false)), [`${unplacedOf(false).join('–')}`], held(number(noCall[1]), unplacedOf(false)))
+    if (notWhole) check('reading-not-whole', text, 'reading', between(number(notWhole[1]), unplacedOf(true)), [`${unplacedOf(true).join('–')}`], held(number(notWhole[1]), unplacedOf(true)))
     if (rarer) {
       // a rare change of its own, or a combination of changes fewer than 1%
       // share, which the page also counts as carrying something rarer
@@ -430,7 +501,7 @@ export function pageTruth(strings, read) {
       const combos = new Map()
       for (const f of inWindow.filter(f => f.strict)) combos.set(combination(f), (combos.get(combination(f)) ?? 0) + 1)
       const range = [count(f => f.strict && f.rareLoose.some(c => big(c, floor))), count(f => f.loose && (f.rare.length > 0 || (f.changes.length > 0 && (combos.get(combination(f)) ?? 0) < all.length / 100)))]
-      check('reading-rarer', text, 'reading', between(number(rarer[1]), range), [`${range[0]}–${range[1]} carry a change or combination fewer than 1% make`])
+      check('reading-rarer', text, 'reading', between(number(rarer[1]), range), [`${range[0]}–${range[1]} carry a change or combination fewer than 1% make`], held(number(rarer[1]), range))
     }
   }
   return out

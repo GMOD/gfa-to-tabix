@@ -150,6 +150,12 @@ const INLINE = new Set(['strong', 'em', 'b', 'i', 'code', 'tspan'])
 const ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder']
 const attributesOf = text => Object.fromEntries([...text.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, decode(v ?? '')]))
 const classOf = c => (c.startsWith('ui-mark ') ? c.split(' ').slice(0, 2) : c.split(' ').slice(0, 1)).join('.')
+// where an element is drawn, in percent of its track: a mark's left and width,
+// a ruler tick's left
+const drawnAt = style => {
+  const [left, width] = ['left', 'width'].map(k => new RegExp(`(?:^|;)\\s*${k}:\\s*(-?[\\d.e+-]+)%`).exec(style)?.[1])
+  return left === undefined ? undefined : { left: Number(left), ...(width === undefined ? {} : { width: Number(width) }) }
+}
 const placeOf = (tag, a) => `${tag}${a.class ? `.${classOf(a.class)}` : ''}${a['aria-live'] ? '[aria-live]' : ''}${a.role ? `[role=${a.role}]` : ''}`
 
 export function textsOf(markup, prefix = '') {
@@ -165,17 +171,17 @@ export function textsOf(markup, prefix = '') {
     else if (close) {
       const e = open.length > 1 ? open.pop() : undefined
       if (e && INLINE.has(e.tag)) open.at(-1).text += e.text
-      else if (e) said(e.place, e.text)
+      else if (e) said(e.place, e.text, e.at)
     } else {
       const a = attributesOf(attrs)
       const place = placeOf(tag.toLowerCase(), a)
       const skip = tag === 'div' && a.class?.split(' ').includes('ui-form')
-      open.push({ tag: tag.toLowerCase(), place, text: '', skip })
-      const drawn = /left:\s*(-?[\d.e+-]+)%;\s*width:\s*(-?[\d.e+-]+)%/.exec(a.style ?? '')
-      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], drawn ? { left: Number(drawn[1]), width: Number(drawn[2]) } : undefined)
+      const at = drawnAt(a.style ?? '')
+      open.push({ tag: tag.toLowerCase(), place, text: '', skip, at })
+      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], at)
       if (selfClosed || VOID.has(tag.toLowerCase())) {
         const e = open.pop()
-        said(e.place, e.text)
+        said(e.place, e.text, e.at)
       }
     }
   }

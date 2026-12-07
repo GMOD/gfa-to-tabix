@@ -16,8 +16,18 @@
 # The page's truth checks (hubsTruth.mjs): pageRows, each row's count, share, "of M", "{hap} among them", sizes,
 # "+N more", versions and rarer marks; pageCounts, "other combinations", the left-out row, "with no call here" and
 # "not read whole here" and their hovers; pageSentences, the headline's and the reading sentence's numbers;
-# pageFloor, each "under {bp}" and "{bp} or more" the read's floor; pageRuler, the ruler's ticks in the read's window.
-# A sweep fails on a page template seen with a number whose holds is none. Consistency alone is enough for two:
+# pageFloor, each "under {bp}" and "{bp} or more" the read's floor; pageRuler, each ruler tick the base where it is
+# drawn; pageRegion, each region the page names the window read, and "run past {range}" the window asked.
+# What "truth" means here: each haplotype's departures from GRCh38 and covered stretches as the walk file gives them,
+# decoded by the same @gmod/gfa-tabix the page reads them with (getWholeFormsForRange), over the window that read
+# answered, at gfa-tabix's autoFloor for its width. It shares no code with the page, but a decoding fault in gfa-tabix
+# or in the walk file passes both. The ground standard is raw vg-deconstruct VCF (AT plus genotypes), not yet reached
+# (agent-docs/todo/claims-sweep-truth-independent.md). Each count is held between a strict and a loose reading; the
+# sweep prints per check how many claims had both bounds equal and the median and most (most - least) / stated.
+# A template is number-bearing where it holds {n}, {bp}, {p}, {change} or {range} (template.mjs numbered). A sweep
+# fails on a page template seen with a number whose holds is none. The third column says whether the words name the
+# drawn window ("here"), not whether the template holds a number: "[li] longer sequence here" and "Narrow it to map
+# its forms here." hold none and are not counted. Consistency alone is enough for two:
 #   foldScope       "Changes under {bp} are left out." states the drawing's own fold threshold, a setting, not a
 #                   count of anything in the walk file; foldScope holds it to the fold the drawing made
 #   compareForms    a shift ("{bp} realigned") is a callset sidecar's mark: walk-file pages never draw one, so the
@@ -232,9 +242,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [div.ui-lane@title] Not split into rows: {n} have a change of {bp} or more running past this window.	hubs-left-out	yes	truth:leftOutRow,pageCounts,pageFloor	
 [div.ui-lane@title] {n} of {n} haplotypes have no call in this window and a change reaching beyond its edge that was not read whole; shares are of the other {n}	hubs-count-rows	yes	truth:pageCounts	
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
-[h2] {range}	hubs-answer	no	none	
+[h2] {range}	hubs-answer	no	truth:pageRegion	
 [img@alt] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
-[img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	none	
+[img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	truth:pageRegion	
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
 [li] a change under {p}% carry	hubs-legend	no	truth:pageRows	
 [li] deletion	hubs-legend	no	none	
@@ -244,7 +254,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] shorter sequence here	hubs-legend	yes	none	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	none	
 [p.ui-hint] Click one to read its walk in full.	hubs-answer	no	none	
-[p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	none	
+[p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] In the graph's {n} haplotypes here, each change gains or loses under {bp}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] In {n} of the {n} haplotypes the graph calls here, each change gains or loses under {bp}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Narrow it to map its forms here.	hubs-answer	yes	none	
@@ -269,7 +279,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] {p}% are not split into rows.	hubs-headline	no	truth:pageSentences	
 [p[aria-live]] {p}% have a change of {bp} or more that no row splits out.	hubs-headline	no	truth:pageSentences,pageFloor	
 [p[aria-live]] {p}% of haplotypes here have GRCh38's structure.	hubs-headline	yes	truth:pageSentences	
-[p[aria-live]] {range}.	hubs-headline	no	none	
+[p[aria-live]] {range}.	hubs-headline	no	truth:pageRegion	
 [span.ui-gene@title] {gene}, {bp}	hubs-genes	no	none	
 [span.ui-gene] {gene}	hubs-genes	no	none	
 [span.ui-lane-count] {n}	hubs-count	no	truth:pageRows,pageCounts	checkPangenomeGraphs

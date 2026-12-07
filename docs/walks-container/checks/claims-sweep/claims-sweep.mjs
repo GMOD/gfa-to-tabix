@@ -31,6 +31,7 @@
 //   ZOOM       off: no zoom reads (zoom.mjs)
 //   JB2HUBS    a jb2hubs website checkout with node_modules: adds the forms
 //              and graph routes (hubs.mjs)
+//   BOUNDS     on: each page truth claim's bounds as a row of its own
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -541,6 +542,9 @@ const zoomReads = async (route, id, w, lit, a, belowBp, sequence) => {
     }
   }
 }
+// each page truth check's bounds, [stated, least, most], so a check whose
+// bounds are near-vacuous shows
+const looseness = {}
 const formsRead = new Map()
 const formsOf = win => {
   const key = `${win.refName}:${win.start}-${win.end}`
@@ -557,6 +561,8 @@ const pageStrings = async (route, id, w, read) => {
       listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
       if (!read.refusal) {
         const held = pageTruth(shown.strings, read)
+        for (const h of held) if (h.bounds) (looseness[h.c.part] ??= []).push(h.bounds)
+        if (env.BOUNDS) for (const h of held) if (h.bounds) put({ kind: 'bounds', id, part: h.c.part, text: h.c.text, bounds: h.bounds, there: h.there })
         routeTally(route).claims += held.length
         record(route, id, 'page', `the page for ${w.refName}:${w.start}-${w.end}, read ${read.window.start}-${read.window.end}`, held)
       }
@@ -731,6 +737,14 @@ const summary = {
   ...tally,
   routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, lost: t.lost ?? 0, pages: t.pages ?? 0, drawn: t.drawn ?? 0, zoomReads: t.zoomReads ?? 0, zoomExpected: t.zoomExpected ?? 0, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
 }
+const median = xs => xs.toSorted((a, b) => a - b)[Math.floor((xs.length - 1) / 2)]
+const loose = Object.entries(looseness)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([part, bounds]) => {
+    const spread = bounds.map(([n, lo, hi]) => (hi - lo) / Math.max(Math.abs(n), 1))
+    return { part, claims: bounds.length, exact: bounds.filter(([, lo, hi]) => lo === hi).length, median: Number(median(spread).toFixed(3)), max: Number(spread.reduce((a, b) => Math.max(a, b), 0).toFixed(3)) }
+  })
+put({ kind: 'looseness', parts: loose })
 put({ kind: 'tally', ...summary })
 console.log(JSON.stringify(summary, null, 1))
 const asked = listed ? Math.min(listed.length, Number(countArg)) : Number(countArg)
@@ -752,6 +766,7 @@ const heldByNothing = [...seen.keys()].filter(t => t.startsWith('[') && numbered
 put({ kind: 'holds', ...holding, heldByNothing })
 const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
+for (const l of loose) console.log(`looseness ${l.part}: ${l.claims} claims, ${l.exact} exact, (most - least) / stated median ${l.median}, max ${l.max}`)
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
 for (const t of heldByNothing) console.log(`held by nothing: ${t}`)

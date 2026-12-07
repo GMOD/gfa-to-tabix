@@ -43,14 +43,23 @@
 #   readrarer     "N haplotypes also carry something rarer" two more
 #   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
 #   ruler         each ruler tick 1 Mb on
+#   saidpartly    the left-out reasons say one more is aligned to only part of the window, where none is too
+#   widenedfrom   "changes run past {range}" names the window read, not the window asked
+# and the two false claims found on the live page (jb2hubs f4d3698), to put back once it is fixed:
+#   rowsplit      rows split by each change's exact key, so haplotypes whose changes the labels write alike fall
+#                 in rows apart (chr1:146.95 Mb: "5.63 kb replaced by 13.5 kb, 2.61 kb replaced by 2.61 kb" counted
+#                 42 where 57-59 make both)
+#   rarecompared  the reading sentence told of no rare carrier, so they are counted among the haplotypes whose
+#                 every change is under the floor (chr5:117.45 Mb: a 2.88 kb deletion among "the graph's 462")
 set -eu
 dir=$1
 p=$dir/src/pangenome
 plant() {
   local f=$1 from=$2 to=$3
-  test "$(grep -cF "$from" "$f")" = 1 || { echo "plant $fault: not one '$from' in $f" >&2; exit 1; }
+  local count='print scalar(() = /\Q$ENV{FIND}\E/g)'
+  test "$(FIND=$from perl -0ne "$count" "$f")" = 1 || { echo "plant $fault: not one '$from' in $f" >&2; exit 1; }
   FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$f"
-  test "$(grep -cF "$to" "$f")" -ge 1
+  test "$(FIND=$to perl -0ne "$count" "$f")" -ge 1
 }
 fault=$2
 case $fault in
@@ -106,6 +115,13 @@ case $fault in
   readrarer) plant "$p/pangenomeProse.ts" "\${count(reading.rareCarriers, 'haplotype')}" "\${count(reading.rareCarriers + 2, 'haplotype')}" ;;
   floor) plant "$p/pangenomeProse.ts" '? `Each change gains or loses under ${bp(panel.floorBp ?? 0)}`' '? `Each change gains or loses under ${bp(2 * (panel.floorBp ?? 0))}`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
+  saidpartly) plant "$p/pangenomeProse.ts" '    ...(partly > 0
+      ? [`${partly} ${has(partly, '"'"'is'"'"')} aligned to only part of this window`]' '    ...(partly + 1 > 0
+      ? [`${partly + 1} ${has(partly + 1, '"'"'is'"'"')} aligned to only part of this window`]' ;;
+  widenedfrom) plant "$p/PangenomeRegionBox.tsx" 'past {formatRegion(answer.widenedFrom)}, so' 'past {formatRegion(answer.region)}, so' ;;
+  rowsplit) plant "$p/pangenomePanels.ts" 'alleleNames[changeKey(m)] ?? alike.get(changeKey(m)) ?? changeKey(m),' 'alleleNames[changeKey(m)] ?? changeKey(m),' ;;
+  rarecompared) plant "$p/pangenomeProse.ts" '  const { past, inside, partly } = reading.leftOut' '  reading = { ...reading, rareCarriers: 0 }
+  const { past, inside, partly } = reading.leftOut' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"
