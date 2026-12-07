@@ -10,8 +10,9 @@ metadata:
 ## Status, 6 December
 
 - **The 27 November fix order has shipped,** except one guard: hover event lines out (plugin bf918fba, bandage-core 72f47c2), clustering only sites with identical breakpoints (graph-fold 16bd317, 5eb5840), "folded away" reworded (bandage-core 72f47c2, fded165), haplotype counts for depth and width keys and scoped edge nodes (bandage-core 72f47c2). Fold from runs landed on 26 November (graph-walks 10.1.0, bandage-core 14.10.0, plugin 10.13.0).
-- **Open:** shares lose their abridged guard after a fold (bandage-core `graphLabels.ts:281-285`); no host turns shares on. graph-fold still exports the dead `variationLabel`, `trackLabel` and `referenceLabel`.
-- **Under way:** the sweep (branch `claims-sweep`) re-pinned to bandage-core 26.0.3, @gmod/gfa-tabix 13.2.2 and the graph-fold a fresh install resolves, with core 26's new strings added to the inventory. After it runs, wire it into a gate.
+- **False on screen:** "{bp} not read across the region" (graph-walks `src/text.ts:110-125`, shown by plugin `hollowWalks.ts:196-198` in the pane menu and `:107-110` in the synteny notes, panbandage `hollow.ts:266,324`). Its bp is the walk's hollow bp over the whole read, the region and 1 kb of context each side: chrY:11,572,838-11,592,837 says 1.1 Mb for HG03225#1 where the region alone reads 1.0 Mb. Fix: drop "across the region" in the reader's text, and the plugin's menu sub-line, which then repeats the title.
+- **Shares on a folded hollow cut are true:** the guard at bandage-core `graphLabels.ts:281-285` is lost after a fold, but the reader hollows only runs off the reference, so a hollow walk keeps its reference steps; 209 of 209 such shares match the walk rows. graph-fold still exports the dead `variationLabel`, `trackLabel` and `referenceLabel`.
+- **Sweep:** branch `claims-sweep` runs on bandage-core 26.0.3, @gmod/gfa-tabix 13.2.2 and graph-fold 2.2.0, with core 26's strings in `inventory-26.tsv` and its results in `results-20261206.tsv`. Next: the fix above, then wire the sweep into a gate.
 
 ## Why
 
