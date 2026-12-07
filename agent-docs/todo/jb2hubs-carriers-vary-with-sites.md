@@ -7,7 +7,7 @@ metadata:
 
 # Carriers and sizes vary with the read's sites
 
-On jb2hubs zoom-claims a change's carriers are the placed haplotypes whose own
+On jb2hubs main a change's carriers are the placed haplotypes whose own
 sides there (`sidesAt`) lie within 50 bp or a tenth of the change's. Both
 inputs depend on the read:
 
