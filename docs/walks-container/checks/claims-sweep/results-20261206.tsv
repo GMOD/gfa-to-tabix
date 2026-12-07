@@ -1,0 +1,24 @@
+# The sweep of 6 December over claims-sweep's six final window lists (480 windows) on the stack stack/manifest.tsv names, then each planted break
+# run	check	checked	red	note
+sweep	printedLengths	475	0	held to the walk rows
+sweep	siteLengths	864	0	held to the walk rows
+sweep	hollowBp	28967	0	held to the walk rows
+sweep	cut|wide|hover-node:depth	3729	1	expected-red.tsv; GRCh38#0#chr14:106861776-106881776: 447 haplotypes | there: 444 haplotypes
+sweep	cut|wide|hover-node:names	5678	2	expected-red.tsv; GRCh38#0#chr14:106861776-106881776: CHM13, GRCh38, HG00097#1, HG00097#2, HG00099#1, HG00099#2, HG00126#1,  | there: CHM13, GRCh38, HG00097#2, HG00099#1, HG00099#2, HG00126#1, HG00126#2, 
+sweep	cut|deep|hover-node:depth	6014	1	expected-red.tsv; GRCh38#0#chr14:106861776-106881776: 447 haplotypes | there: 444 haplotypes
+sweep	cut|deep|hover-node:names	9499	2	expected-red.tsv; GRCh38#0#chr14:106861776-106881776: CHM13, GRCh38, HG00097#1, HG00097#2, HG00099#1, HG00099#2, HG00126#1,  | there: CHM13, GRCh38, HG00097#2, HG00099#1, HG00099#2, HG00126#1, HG00126#2, 
+sweep	runs|wide|hover-node:span	4393	2	expected-red.tsv; GRCh38#0#chrX:249985-299985: 987 bp, GRCh38 chrX:249,079-250,065 | there: 783 bp, GRCh38 chrX:249,283-250,065
+sweep	runs|deep|hover-node:span	4424	2	expected-red.tsv; GRCh38#0#chrX:249985-299985: 987 bp, GRCh38 chrX:249,079-250,065 | there: 783 bp, GRCh38 chrX:249,283-250,065
+sweep	runs|bare|plugin-key:hollow-title	180	82	no row of expected-red.tsv; GRCh38#0#chr15:21474653-21574653: HG00099#2: 75 bp too large to read in this region | there: HG00099#2: 69 bp too large to read in this region
+sweep	runs|bare|plugin-key:hollow-total	180	82	no row of expected-red.tsv; GRCh38#0#chr15:21474653-21574653: 75 bp not read across the region: too large to read here | there: 69 bp not read across the region: too large to read here
+sweep	cut|deep|hover-node:span	4031	1	expected-red.tsv; GRCh38#0#chrX:249985-299985: 987 bp, GRCh38 chrX:249,079-250,065 | there: 783 bp, GRCh38 chrX:249,283-250,065
+sweep	cut|bare|plugin-key:hollow-title	569	27	no row of expected-red.tsv; GRCh38#0#chr7:102451348-102551348: HG03270#2: 315 kb not read yet | there: 
+sweep	cut|bare|plugin-key:hollow-total	569	27	no row of expected-red.tsv; GRCh38#0#chr7:102451348-102551348: 315 kb not read yet across the region | there: 
+plant cut	all		946	claims differing between reads 946; walk-row checks wrong {}; templates unlisted 0; shares checked 0
+plant length	all		584	claims differing between reads 475; walk-row checks wrong {'printedLengths': 3, 'siteLengths': 104}; templates unlisted 2; shares checked 0
+plant range	all		679	claims differing between reads 0; walk-row checks wrong {'printedLengths': 134, 'siteLengths': 545}; templates unlisted 0; shares checked 0
+plant sitelength	all		601	claims differing between reads 0; walk-row checks wrong {'siteLengths': 601}; templates unlisted 0; shares checked 0
+plant new-string	all		425	claims differing between reads 424; walk-row checks wrong {}; templates unlisted 1; shares checked 0
+plant hollowbp	all		23481	claims differing between reads 1717; walk-row checks wrong {'hollowBp': 21764}; templates unlisted 0; shares checked 0
+plant shares	all		0	claims differing between reads 0; walk-row checks wrong {}; templates unlisted 0; shares checked 209
+plant sharecount	all		84	claims differing between reads 0; walk-row checks wrong {'shares': 84}; templates unlisted 0; shares checked 222

@@ -2,7 +2,8 @@
 # instance of (sessions-20261127/claims-plan/inventory.jsonl) and whether its words say it is about the
 # drawn window ("here", "drawn", "the window"). A template not listed is a failure. Built from a 160-window
 # collection sweep, the pggb chrY sweep and seven inventory-covered templates the 480-window sweep found; the
-# key headings "Node thickness" and "Link thickness" are listed under the width keys they head.
+# key headings "Node thickness" and "Link thickness" are listed under the width keys they head. Rows from bandage-core
+# 26.0.3 and @gmod/gfa-tabix 13.2.2 name rows of inventory-26.tsv (bc26-*, gt13-*).
 # template	inventory row	names the drawn window
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -159,3 +160,28 @@ a length beside a line: how much sequence off {ref} its haplotypes carry; a rang
 {n} haplotypes run through this opposite to GRCh38: {sample} and {n} more	bc-hover-against	no
 {bp}–{bp}	host-hover-folded	no
 {bp}	host-hover-folded	no
+{bp}, between {ref}:{n} and {n}	bc26-between	no
+{bp}–{bp}, between {ref}:{n} and {n}	bc26-between	no
+deletion of {bp} from {ref}	bc26-deletion-hover	no
+not on {ref}'s path: sequence not compared	bc26-site-off	no
+deletion from {ref}	bc26-deletion-key	no
+continues outside the region	bc26-line-end	yes
+Thickness	bc-width-keys	no
+{bp}: {n} haplotypes	bc26-site-lengths	no
+{bp}: {n} haplotype	bc26-site-lengths	no
+and {n} more lengths	bc26-more-lengths	no
+and {n} more length	bc26-more-lengths	no
+not every haplotype this long	bc26-site-pale	no
+position on {ref}	bc-ramp	no
+{n}-{n} ({bp})	bc-ramp	no
+{hap}: {bp} too large to read in this region	gt13-hollow-title	no
+{hap}: {bp} not read yet	gt13-hollow-title	no
+{hap}: {bp} not read, to make room for the others	gt13-hollow-title	no
+{bp} not read across the region: too large to read here	gt13-hollow-total	yes
+{bp} not read yet across the region	gt13-hollow-total	yes
+{bp} not read across the region, to make room for the others	gt13-hollow-total	yes
+Only the length of this stretch was read: it is too large to read in this region.	gt13-hollow-body	no
+Only the length of this stretch has been read so far.	gt13-hollow-body	no
+Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype may fit here.	gt13-hollow-body	no
+{hap} and {n} others are too large to read in full here together, so they stay length only. Zoom in to about {bp} to read them.	gt13-missed	yes
+{hap} and {n} others stay length only to make room for the haplotypes read in full. Read fewer haplotypes in full to read them.	gt13-missed	yes

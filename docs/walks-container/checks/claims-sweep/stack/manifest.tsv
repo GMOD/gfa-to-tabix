@@ -1,0 +1,6 @@
+package	version	source	sha256 of the npm tarball
+@jbrowse/bandage-core	26.0.3	npm, bandage-core 1b05cbea60f606904f1c0e1111b00a52d3d05de7	97a5109f1d1f5773508d76ba3653ac792c4c085c582836a564ab6e2d0401402e
+@gmod/gfa-tabix	13.2.2	npm	cc94fee2e7eaf466e3de0d2910ea875cad9bfe1564fe556bffe8ab784a976846
+@jbrowse/graph-fold	2.2.0	npm, what a fresh install of bandage-core 26.0.3 resolves its ^2.0.0 to	978547221b0fe162d3a23ffb7420aa060096fb169d16569a6bf268d7a0e6046a
+jbrowse-plugin-graphgenomeviewer	11.0.1	git 3e8e54e21b9c0a0a4929fb2c249916ed948f410b, the hover printers.mjs rebuilds	
+BandageJS (panbandage)	main	git f10520335eca059a8c9025955806c2581835bd29, the cut, fold step and figure the website route rebuilds	

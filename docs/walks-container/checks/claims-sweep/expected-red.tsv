@@ -1,5 +1,5 @@
-# Claims expected to fail on the stack of the fold release (the tarballs stack/package.json names, the plugin's hover as
-# bandage-core's foldedNodeTitle and foldedNodeLines print it). Each row says why the text is still true. Rows for the released stack's event
+# Claims expected to fail on the published stack stack/manifest.tsv names (the plugin's hover as bandage-core's
+# foldedNodeTitle and foldedNodeLines print it). A claim false on screen has no row here, so the sweep stays red on it. Each row says why the text is still true. Rows for the released stack's event
 # sentences, node ids, lengths, ranges and node counts on a node at the read's edge, and "folded away" in the cut read
 # are gone with the text they were about.
 # route: runs (plugin, contained runs), cut (plugin, cut-fold fallback), website. read: wide (wider and shifted),

@@ -23,7 +23,7 @@ for (const row of rows.filter(r => r.kind === 'family')) {
   const key = `${row.route}|${readOf(row.family)}|${claimOf(row.family)}`
   for (const [verdict, n] of Object.entries(row.verdicts)) {
     checked.set(key, (checked.get(key) ?? 0) + n)
-    if (verdict !== 'same') {
+    if (verdict !== 'same' && verdict !== 'unheld') {
       const table = row.scope === 'window' ? windowDiffs : failures
       const f = table.get(key) ?? { route: row.route, read: readOf(row.family), claim: claimOf(row.family), edge: 0, inside: 0, templates: new Set() }
       f[verdict.endsWith('@edge') ? 'edge' : 'inside'] += n
@@ -57,14 +57,27 @@ for (const row of rows.filter(r => r.kind === 'unlisted')) {
 }
 const routes = {}
 for (const row of rows.filter(r => r.kind === 'route')) {
-  const t = (routes[row.route] ??= { read: 0, refused: 0, errors: 0, wideRefused: 0, deepRefused: 0, claims: 0 })
-  for (const k of Object.keys(t)) t[k] += row[k]
+  const t = (routes[row.route] ??= { read: 0, refused: 0, errors: 0, wideRefused: 0, deepRefused: 0, fullRefused: 0, hollowReads: 0, claims: 0 })
+  for (const k of Object.keys(t)) t[k] += row[k] ?? 0
 }
 const windows = rows.filter(r => r.kind === 'window')
+// the checks held to the walk rows, each with its first failures
+const held = {}
+for (const row of rows.filter(r => r.kind === 'tally')) {
+  for (const k of ['printedLengths', 'siteLengths', 'hollowBp']) {
+    const h = (held[k] ??= { checked: 0, wrong: 0, examples: [] })
+    h.checked += row[k]?.checked ?? 0
+    h.wrong += row[k]?.wrong ?? 0
+  }
+}
+for (const [kind, k] of [['printed-length', 'printedLengths'], ['site-length', 'siteLengths'], ['hollow-bp', 'hollowBp']]) {
+  for (const row of rows.filter(r => r.kind === kind)) if (held[k] && held[k].examples.length < 6) held[k].examples.push({ id: row.id, wrong: row.wrong.slice(0, 2) })
+}
 const report = {
   windows: windows.length,
   byKind: windows.reduce((t, w) => ({ ...t, [w.windowKind]: (t[w.windowKind] ?? 0) + 1 }), {}),
   routes,
+  held,
   expectedRed: expected.map(e => ({ routes: e.routes.join(','), reads: e.reads.join(','), claim: e.claim, where: e.where, red: e.red })),
   failures: [...failures].map(([key, f]) => show(key, f)),
   surprises,

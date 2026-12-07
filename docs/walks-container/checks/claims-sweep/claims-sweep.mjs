@@ -6,6 +6,9 @@
 // Exits 1 when a claim depends on what the read did not read and no row of
 // expected-red.tsv says why its text is still true, or a string is unlisted.
 //
+// A read that left walks hollow is read again with those walks in full, same
+// window and context: a claim must come out the same there too.
+//
 // usage: node claims-sweep.mjs <stack dir> <seed> <windows> <out.jsonl>
 // env:
 //   WALKS      walk file path or url (default: the hosted GRCh38 format 8 file)
@@ -18,8 +21,12 @@
 //   PLANT      new-string: print one string no host prints
 //   WINDOWS    jsonl whose window rows (id, wide, belowBp, lit) are read in
 //              their order in place of sampled ones
-//   HOVER      new: the hover of plugin claims (no event lines, a folded
-//              reference node at the read's edge without length or held count)
+//   SHARES     on: the website writes shares (labels.shares.show), which no
+//              host turns on
+//   NODE_LIMIT the most nodes a website fold prints, above which the
+//              window is refused (default 60, the stress layout's cost)
+//   UNABRIDGED none: the first read of each window reads no abridged walk in
+//              full, so every one is hollow (the shares plant)
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -42,7 +49,9 @@ const bc = p => import(`${stack}/node_modules/@jbrowse/bandage-core/dist/${p}.js
 const { foldThreadRuns, threadRunsInput } = await bc('threadFoldRuns')
 const { foldRuns } = await import(`${stack}/node_modules/@jbrowse/graph-fold/esm/index.js`)
 const { formatBpSpan, groupDigits } = await bc('graphLabels')
-const hoverOf = env.HOVER === 'new' ? await bc('foldedHover') : undefined
+const hoverOf = await bc('foldedHover')
+const { foldedCut } = await bc('foldedCut')
+const { GBZ_CUT_DEFAULTS } = await bc('gbzWindow')
 // a folded node that stands for alleles of several lengths heads its hover with
 // their range: each printed head held to the lengths of the fold's own alleles
 const printedLengths = (runs, belowBp, graph) => {
@@ -54,13 +63,121 @@ const printedLengths = (runs, belowBp, graph) => {
     const least = sizes.reduce((a, b) => Math.min(a, b), Infinity)
     const most = sizes.reduce((a, b) => Math.max(a, b), -Infinity)
     const want = least < most ? formatBpSpan(least, most) : `${groupDigits(branch.insertedBp)} bp`
-    const head = node && hoverOf?.foldedNodeTitle(graph, node).split(', ')[0]
+    const head = node && hoverOf.foldedNodeTitle(graph, node).split(', ')[0]
     return node && branch.insertedBp > 0 && head !== want ? [{ node: node.name, head, want }] : []
   })
 }
-const { foldThreads, haplotypeName } = await bc('threadFold')
+const { haplotypeName } = await bc('threadFold')
 const { loadGraph } = await bc('pipeline')
 const print = await printers(stack)
+
+// Each closed site's departures in the walk rows: a haplotype leaves the
+// reference at `leaves` and rejoins it at `rejoins`, in reference bp, with its
+// own bp between, from consecutive stretches of one walk of the read taken
+// both along the reference or both against it
+const departuresOf = runs => {
+  const input = threadRunsInput(runs).input
+  const sites = new Map()
+  const s = input?.stretches
+  for (const [t, track] of (input?.tracks ?? []).entries()) {
+    for (let k = input.offsets[t]; k + 1 < input.offsets[t + 1]; k++) {
+      const own = s.offBefore[k + 1]
+      if (own > 0 && s.against[k] === s.against[k + 1]) {
+        const key = s.against[k] ? `${s.starts[k + 1] + s.bp[k + 1]}-${s.starts[k]}` : `${s.starts[k] + s.bp[k]}-${s.starts[k + 1]}`
+        const held = sites.get(key) ?? new Map()
+        const name = haplotypeName(track.haplotype)
+        held.set(name, [...(held.get(name) ?? []), own])
+        sites.set(key, held)
+      }
+    }
+  }
+  return sites
+}
+// A collapsed site's hover lists each length its haplotypes have, with how
+// many: each printed "L bp: n haplotypes" held to the haplotypes whose walk
+// rows leave and rejoin the reference at the site's bases with L bp of their
+// own between, and "and N more lengths" to the lengths there within the
+// node's own span, since alleles at the same bases whose lengths differ by
+// the fold's threshold or more are other nodes
+const siteLengthsWrong = (runs, graph) => {
+  const sites = departuresOf(runs)
+  return graph.nodes.flatMap(node => {
+    const held = node.alleleLengths && node.site && !node.continuesPastRead ? sites.get(`${node.site.leaves}-${node.site.rejoins}`) : undefined
+    const having = new Map()
+    const least = node.lengthSpan?.least ?? node.length
+    const most = node.lengthSpan?.most ?? node.length
+    for (const lengths of held?.values() ?? []) for (const length of new Set(lengths)) if (length >= least && length <= most) having.set(length, (having.get(length) ?? 0) + 1)
+    const number = text => Number(text.replaceAll(',', ''))
+    const printed = node.alleleLengths && node.site && !node.continuesPastRead ? hoverOf.foldedNodeLines(graph, node).flatMap(line => {
+      const m = /^([\d,]+) bp: ([\d,]+) haplotypes?$/.exec(line)
+      const more = /^and ([\d,]+) more lengths?$/.exec(line)
+      return m ? [{ line, said: number(m[2]), rows: having.get(number(m[1])) ?? 0 }] : more ? [{ line, said: number(more[1]), rows: having.size - 8 }] : []
+    }) : []
+    return printed.filter(p => p.said !== p.rows).map(p => ({ node: node.name, site: node.site, ...p }))
+  })
+}
+// A share written on a folded reference node: held to the read's own walk
+// rows before the fold, as the haplotypes with a step on a reference node
+// inside its stretch over those with a step anywhere in the cut; nodes off the
+// reference a fold put in it are another haplotype's own sequence, which the
+// node's share does not count. A hollow walk keeps its steps on
+// the reference (the reader hollows only runs off it), so this holds on an
+// abridged cut too.
+const { formatShare } = await bc('graphLabels')
+const sharesWrong = (folded, unfolded, texts) => {
+  const byName = new Map(unfolded.nodes.map(n => [n.name, n]))
+  const haplotypeOf = haplotypeName
+  const stepping = new Map()
+  const all = new Set()
+  for (const path of unfolded.paths ?? []) {
+    if (path.nodeIds.length > 0) all.add(haplotypeOf(path.name))
+    for (const id of path.nodeIds) stepping.set(id, (stepping.get(id) ?? new Set()).add(haplotypeOf(path.name)))
+  }
+  const byId = new Map(folded.nodes.map(n => [n.id, n]))
+  let checked = 0
+  const wrong = []
+  for (const [id, said] of texts) {
+    const node = byId.get(id)
+    const inside = m => m?.stable?.rank === 0 && m.stable.start >= node.stable.start && m.stable.start + m.length <= node.stable.start + node.length
+    const members = node && !node.placeholder && node.stable?.rank === 0 ? (node.members ?? []).map(name => byName.get(name)).filter(inside).map(m => m.id) : []
+    if (members.length > 0) {
+      checked++
+      const walkers = new Set(members.flatMap(m => [...(stepping.get(m) ?? [])]))
+      const want = walkers.size > 0 && walkers.size < all.size ? formatShare(walkers.size, all.size) : undefined
+      if (want !== said) wrong.push({ node: node.name, said, rows: want ?? 'none', walkers: walkers.size, of: all.size })
+    }
+  }
+  return { checked, wrong }
+}
+// A hollow node's hover gives its walk's bp there: held to the read that
+// reads the walk in full, as the bp of that walk's steps between the two
+// steps either side of the hollow node
+const hollowWrong = (narrow, full) => {
+  const byId = new Map(full.nodes.map(n => [n.id, n]))
+  const narrowById = new Map(narrow.nodes.map(n => [n.id, n]))
+  const wrong = []
+  let checked = 0
+  for (const path of narrow.paths ?? []) {
+    const ids = path.nodeIds
+    for (let i = 1; i + 1 < ids.length; i++) {
+      const node = narrowById.get(ids[i])
+      if (node?.placeholder) {
+        const [a, b] = [ids[i - 1], ids[i + 1]]
+        const haplotype = path.name.split('#').slice(0, 2).join('#')
+        const between = (full.paths ?? []).filter(p => p.name.startsWith(`${haplotype}#`)).flatMap(p => {
+          const ai = p.nodeIds.indexOf(a)
+          const bi = p.nodeIds.indexOf(b, ai + 1)
+          return ai >= 0 && bi > ai ? [p.nodeIds.slice(ai + 1, bi).reduce((sum, id) => sum + (byId.get(id)?.length ?? Number.NaN), 0)] : []
+        })
+        if (between.length > 0) {
+          checked++
+          if (!between.includes(node.length)) wrong.push({ walk: path.name, node: node.name, said: node.length, rows: between.slice(0, 3) })
+        }
+      }
+    }
+  }
+  return { checked, wrong }
+}
 
 let seed = Number(seedArg) >>> 0
 const rand = () => {
@@ -160,10 +277,11 @@ const region = w => ({ assemblyName: 'GRCh38', refName: contigOf(w.refName), sta
 const errorText = e => String(e?.message ?? e)
 
 // a route reads a window and prints what its host prints, or why not
-const readRuns = async (w, belowBp, context) => {
-  const runs = await file.getRunsForRange(w.refName, w.start, w.end, runsOptions(context))
-  const fold = foldThreadRuns(runs, belowBp, { name: 'w' })
-  return fold.folded ? { runs, fold, claims: print.plugin(fold.graph, fold.events, region(w), true, undefined), lengths: hoverOf ? printedLengths(runs, belowBp, fold.graph) : [] } : { refusal: fold.reason }
+const foldRuns26 = (runs, belowBp) => foldThreadRuns(runs, belowBp, { name: 'w', ownRuns: gt.ownRuns(runs) })
+const readRuns = async (w, belowBp, context, unabridged) => {
+  const { abridged, ...runs } = await file.getRunsForRange(w.refName, w.start, w.end, { ...runsOptions(context), ...unabridging(unabridged) })
+  const fold = foldRuns26(runs, belowBp)
+  return fold.folded ? { runs, abridged, fold, claims: print.plugin(fold.graph, fold.events, region(w), abridged), lengths: printedLengths(runs, belowBp, fold.graph) } : { abridged, refusal: fold.reason }
 }
 const zeroCut = runs => {
   const zero = side => runs.walks[side].kinds.map((k, p) => gt.END_KINDS[k] !== 'beyond' || runs.walks[side].missingBp[p] > 0)
@@ -171,39 +289,45 @@ const zeroCut = runs => {
   const tail = zero('after')
   return { ...runs, walks: { ...runs.walks, leadBp: runs.walks.leadBp.map((bp, p) => (lead[p] ? 0 : bp)), tailBp: runs.walks.tailBp.map((bp, p) => (tail[p] ? 0 : bp)) } }
 }
-const abridgedOf = tables => new Set(gt.abridgedWalks(tables).map(a => a.name))
-const expanding = names => (names.size > 0 ? { expand: name => names.has(name) || names.has(name.split('#').slice(0, 2).join('#')) } : {})
-const readCut = async (w, belowBp, context, expand) => {
-  const { graph, kept, fragments, departures } = await file.getCutForRange(w.refName, w.start, w.end, {
+// the haplotypes a read left hollow, which the deeper and the full read read
+// in full, named first in `unabridged` as a host's Load names one
+const hollowOf = abridged => new Set(abridged ? gt.hollowWalks(abridged).map(walk => walk.haplotype) : [])
+const unabridging = asked => (typeof asked === 'string' ? { unabridged: asked } : asked.size > 0 ? { unabridged: [...asked] } : {})
+// the plugin's cut-fold fallback: the cut its walkReader.subgraph makes, folded
+// by core's foldedCut as its loadActions deriveGraph folds it
+const readCut = async (w, belowBp, context, unabridged) => {
+  const { graph, kept, fragments, departures, abridged } = await file.getCutForRange(w.refName, w.start, w.end, {
     ...gt.CUT_PRESETS.browser,
     context,
     stepBudget: gt.WALK_BUDGETS.stepBudget,
     byteBudget: gt.WALK_BUDGETS.byteBudget,
     links: 'walked',
     keep: gt.walksKept(undefined, w.refName),
-    ...expanding(expand),
+    ...unabridging(unabridged),
   })
-  const tables = graph.tables(kept, fragments, departures)
-  const unfolded = loadGraph(tables, 'w')
-  const fold = foldThreads(unfolded, belowBp)
-  return fold.folded ? { tables, fold, claims: print.plugin(fold.graph, fold.events, region(w), false, unfolded) } : { tables, refusal: fold.reason }
+  const unfolded = loadGraph(graph.tables(kept, fragments, departures), 'w')
+  const cut = foldedCut(unfolded, belowBp, { region: { start: w.start, end: w.end } })
+  return cut.foldRefusal === undefined && cut.threadEvents
+    ? { abridged, unfolded, fold: cut, claims: print.plugin(cut.graph, cut.threadEvents, region(w), abridged) }
+    : { abridged, unfolded, refusal: cut.foldRefusal ?? 'nothing to fold' }
 }
-const FOLDED_NODE_LIMIT = 60
-const readWebsite = async (w, lit, context, expand) => {
-  const { tables } = await file.getGraphForRange(w.refName, w.start, w.end, {
+const FOLDED_NODE_LIMIT = Number(env.NODE_LIMIT ?? 60)
+// panbandage's walk file read (walkFiles.ts walkCutOptions) and its fold step
+// at 1 kb, which core's transformedGraph hands to foldedCut
+const readWebsite = async (w, lit, context, unabridged) => {
+  const { tables, abridged } = await file.getGraphForRange(w.refName, w.start, w.end, {
+    ...gt.CUT_PRESETS.browser,
+    unabridgedNodeLimit: GBZ_CUT_DEFAULTS.limit,
     context,
-    byteBudget: gt.WALK_BUDGETS.byteBudget,
-    nodeLimit: 30_000,
-    placeholderLimit: 500_000,
-    contained: true,
-    ...expanding(expand),
+    ...unabridging(unabridged),
   })
-  const fold = foldThreads(loadGraph(tables, `${w.refName}:${w.start}-${w.end}`), 1000)
-  return !fold.folded
-    ? { tables, refusal: fold.reason, unprinted: true }
-    : fold.graph.nodes.length > FOLDED_NODE_LIMIT
-      ? { tables, refusal: `the window folds to ${fold.graph.nodes.length} nodes, over ${FOLDED_NODE_LIMIT}` }
-      : { tables, fold, claims: await print.website(fold.graph, { refName: w.refName, start: w.start, end: w.end }, lit) }
+  const unfolded = loadGraph(tables, `${w.refName}:${w.start}-${w.end}`)
+  const cut = foldedCut(unfolded, 1000, { region: { start: w.start, end: w.end } })
+  return cut.foldRefusal !== undefined || !cut.threadEvents
+    ? { abridged, refusal: cut.foldRefusal ?? 'nothing to fold', unprinted: true }
+    : cut.graph.nodes.length > FOLDED_NODE_LIMIT
+      ? { abridged, refusal: `the window folds to ${cut.graph.nodes.length} nodes, over ${FOLDED_NODE_LIMIT}` }
+      : { abridged, unfolded, fold: cut, claims: await print.website(cut.graph, { refName: w.refName, start: w.start, end: w.end }, lit, abridged) }
 }
 
 const extentOf = claims =>
@@ -295,9 +419,24 @@ const compare = (narrow, other, walkers) => {
   }
 }
 
-const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 } }
+const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, shares: { checked: 0, wrong: 0 } }
+// what a read says of the walks it left hollow, which a read of them in full
+// cannot say: held instead to the walk read in full (hollowWrong) and to the
+// same window read with no context (`bare`), since "across the region" says
+// the bp lie in the window
+const HOLLOW_PARTS = new Set(['placeholder', 'action', 'hollow-title', 'hollow-total', 'hollow-body', 'missed'])
+const ofHollow = claims => claims.filter(c => c.part === 'hollow-title' || c.part === 'hollow-total')
+const notHollow = claims => claims.filter(c => !HOLLOW_PARTS.has(c.part))
+const checkHollow = (route, id, narrow, full) => {
+  if (route === 'cut' && narrow?.unfolded && full?.unfolded) {
+    const { checked, wrong } = hollowWrong(narrow.unfolded, full.unfolded)
+    tally.hollowBp.checked += checked
+    tally.hollowBp.wrong += wrong.length
+    if (wrong.length > 0) put({ kind: 'hollow-bp', id, wrong: wrong.slice(0, 5) })
+  }
+}
 const routeTally = route =>
-  (tally.routes[route] ??= { read: 0, refused: 0, errors: 0, wideRefused: 0, deepRefused: 0, claims: 0, site: {}, window: {}, cut: {} })
+  (tally.routes[route] ??= { read: 0, refused: 0, errors: 0, wideRefused: 0, deepRefused: 0, fullRefused: 0, hollowReads: 0, claims: 0, site: {}, window: {}, cut: {} })
 const bump = (table, family, verdict) => {
   const t = (table[family] ??= {})
   t[verdict] = (t[verdict] ?? 0) + 1
@@ -327,7 +466,10 @@ const record = (route, id, read, against, results) => {
   for (const r of results) {
     const family = familyOf(r.c)
     const table = read === 'cut' ? t.cut : r.c.scope === 'window' ? t.window : t.site
-    const verdict = r.verdict === 'same' ? 'same' : `${r.verdict}${r.atEdge ? '@edge' : ''}`
+    // a walk the bare read reads in full, or leaves hollow by another status,
+    // has no bp there to hold the claim to
+    const unheld = read === 'bare' && r.verdict !== 'same' && r.verdict !== 'differs'
+    const verdict = r.verdict === 'same' ? 'same' : unheld ? 'unheld' : `${r.verdict}${r.atEdge ? '@edge' : ''}`
     bump(table, `${read}|${family}`, verdict)
     if (r.verdict !== 'same') note(`${route}|${read}|${family}|${verdict}`, { id, against, el: r.c.el, text: r.c.text, there: r.there.slice(0, 3), matched: r.matched })
   }
@@ -363,13 +505,15 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
   put({ kind: 'window', i, windowKind: kind, id, wide: `${wide.start}-${wide.end}`, belowBp, lit, record: w.record ?? null })
   for (const route of routes) {
     const t = routeTally(route)
-    const read = async (win, context, expand) =>
-      route === 'runs' ? readRuns(win, belowBp, context) : route === 'cut' ? readCut(win, belowBp, context, expand) : readWebsite(win, lit, context, expand)
+    const read = async (win, context, unabridged) =>
+      route === 'runs' ? readRuns(win, belowBp, context, unabridged) : route === 'cut' ? readCut(win, belowBp, context, unabridged) : readWebsite(win, lit, context, unabridged)
     try {
       const started = Date.now()
-      const a = await read(w, gt.CUT_PRESETS.browser.context, new Set())
+      const a = await read(w, gt.CUT_PRESETS.browser.context, env.UNABRIDGED ?? new Set())
       t.read++
       if (a.refusal) {
+        const hollow = hollowOf(a.abridged)
+        if (route === 'cut' && hollow.size > 0) checkHollow(route, id, a, await read(w, gt.CUT_PRESETS.browser.context, hollow).catch(e => ({ refusal: errorText(e) })))
         t.refused++
         listStrings(route, id, a.unprinted ? [] : [{ text: a.refusal, surface: 'refusal', part: 'refusal' }])
         put({ kind: 'refused', route, id, reason: a.refusal, printed: !a.unprinted })
@@ -377,22 +521,40 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
         const claims = planted(a.claims)
         t.claims += claims.length
         listStrings(route, id, claims)
-        const expand = a.tables ? abridgedOf(a.tables) : new Set()
-        const [b, d] = [await read(wide, gt.CUT_PRESETS.browser.context, new Set()).catch(e => ({ refusal: errorText(e) })), await read(w, deepContext, expand).catch(e => ({ refusal: errorText(e) }))]
-        for (const [name, other, counter] of [['wide', b, 'wideRefused'], ['deep', d, 'deepRefused']]) {
+        const hollow = hollowOf(a.abridged)
+        const again = (win, context, unabridged) => read(win, context, unabridged).catch(e => ({ refusal: errorText(e) }))
+        const [b, d] = [await again(wide, gt.CUT_PRESETS.browser.context, new Set()), await again(w, deepContext, hollow)]
+        const f = hollow.size > 0 ? await again(w, gt.CUT_PRESETS.browser.context, hollow) : undefined
+        const bare = hollow.size > 0 ? await again(w, 0, new Set()) : undefined
+        if (f) t.hollowReads++
+        checkHollow(route, id, a, f)
+        for (const [name, other, counter] of [['wide', b, 'wideRefused'], ['deep', d, 'deepRefused'], ...(f ? [['full', f, 'fullRefused'], ['bare', bare, 'bareRefused']] : [])]) {
           if (other.refusal) {
-            t[counter]++
+            t[counter] = (t[counter] ?? 0) + 1
             put({ kind: `${name}-refused`, route, id, reason: other.refusal })
           } else {
             listStrings(route, id, other.claims)
-            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : `context ${deepContext}, ${expand.size} expanded`, compare(claims, other.claims, route === 'runs' && env.HOVER === 'new' ? walkersOf(other.runs) : undefined))
+            const held = name === 'bare' ? ofHollow(claims) : notHollow(claims)
+            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined))
           }
         }
         if (route === 'runs') {
-          const c = foldThreadRuns(zeroCut(a.runs), belowBp, { name: 'w' })
-          if (c.folded) record(route, id, 'cut', 'own bp past the last reference step at every end but a whole beyond departure set to 0', compare(claims, print.plugin(c.graph, c.events, region(w), true, undefined)))
+          const c = foldRuns26(zeroCut(a.runs), belowBp)
+          if (c.folded) record(route, id, 'cut', 'own bp past the last reference step at every end but a whole beyond departure set to 0', compare(claims, print.plugin(c.graph, c.events, region(w), a.abridged)))
         }
-        if (route === 'runs' && hoverOf) {
+        if (route === 'website') {
+          const idOfEl = new Map([...print.elementsOf(a.fold.graph).els].map(([nodeId, e]) => [e.el, nodeId]))
+          const texts = new Map(a.claims.filter(c => c.surface === 'label-node' && c.part === 'share').map(c => [idOfEl.get(c.el), c.text]))
+          const { checked, wrong } = sharesWrong(a.fold.graph, a.unfolded, texts)
+          tally.shares.checked += checked
+          tally.shares.wrong += wrong.length
+          if (wrong.length > 0) put({ kind: 'share', id, hollow: hollow.size, wrong: wrong.slice(0, 5) })
+        }
+        if (route === 'runs') {
+          const wrong = siteLengthsWrong(a.runs, a.fold.graph)
+          tally.siteLengths.checked += a.fold.graph.nodes.filter(n => n.alleleLengths && n.site && !n.continuesPastRead).length
+          tally.siteLengths.wrong += wrong.length
+          if (wrong.length > 0) put({ kind: 'site-length', id, wrong: wrong.slice(0, 5) })
           tally.printedLengths.checked++
           tally.printedLengths.wrong += a.lengths.length
           if (a.lengths.length > 0) put({ kind: 'printed-length', id, wrong: a.lengths.slice(0, 5) })
@@ -409,12 +571,12 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
 
 const failing = (table, edge) =>
   Object.entries(table).flatMap(([family, verdicts]) =>
-    Object.entries(verdicts).flatMap(([v, n]) => (v !== 'same' && (edge || !v.endsWith('@edge')) ? [{ family, verdict: v, n }] : [])),
+    Object.entries(verdicts).flatMap(([v, n]) => (v !== 'same' && v !== 'unheld' && (edge || !v.endsWith('@edge')) ? [{ family, verdict: v, n }] : [])),
   )
 tally.templates.seen = seen.size
 tally.templates.unlisted = unlisted.size
 for (const [route, t] of Object.entries(tally.routes)) {
-  put({ kind: 'route', route, read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, claims: t.claims })
+  put({ kind: 'route', route, read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims })
   for (const [scope, table] of [['site', t.site], ['window', t.window], ['cut', t.cut]]) {
     for (const [family, verdicts] of Object.entries(table)) put({ kind: 'family', route, scope, family, verdicts })
   }
@@ -429,11 +591,11 @@ const siteFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpe
 const cutFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.cut))
 const summary = {
   ...tally,
-  routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
+  routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
 }
 put({ kind: 'tally', ...summary })
 console.log(JSON.stringify(summary, null, 1))
 const checked = Object.values(tally.routes).some(t => t.claims > 0)
-const failed = siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong > 0
-console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider or deeper read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range` : checked ? 'PASS' : 'NOTHING CHECKED')
+const failed = siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
+console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)
