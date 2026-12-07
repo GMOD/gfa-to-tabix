@@ -3,7 +3,8 @@
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
-# (src/pangenome beside its node_modules). WALKS is the walk file (default ada's copy where it exists, else the
+# (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
+# (hubsPage.mjs). WALKS is the walk file (default ada's copy where it exists, else the
 # hosted file). Exits 0 only when the sweep passes and every plant goes red on the check it targets (a plant red
 # only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68.
 set -eu
@@ -43,6 +44,7 @@ routes=runs,cut,website
 started=$(date +%s)
 status=0
 JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
+grep '^number-bearing templates' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
@@ -97,6 +99,7 @@ if [ -n "$hubs" ]; then
   plant insideaspast insideaspast forms off "$chr7" 'forms|self|row:left-out'
   plant partlyaspast partlyaspast forms off GRCh38#0#chr22:50778468-50818468 'forms|self|row:left-out'
   plant partlyname partlyname forms off GRCh38#0#chr2:242008877-242108877 'forms|self|row:left-out-name'
+  plant tooltip tooltip forms off "$chr4" unlisted
 else
   plain
 fi

@@ -23,14 +23,39 @@ export function templater(samples) {
   }
 }
 
+// jb2hubs' row names list a row's changes in any number and order, so there
+// each is {change}; a change mark's own hover keeps its words
+const CHANGE = /\{bp\}(?:–\{bp\})? (?:deletion|insertion|duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?|\{bp\}(?:–\{bp\})? realigned(?:, \{bp\} (?:shorter|longer))?/g
+export const pageTemplate = (place, t) =>
+  `[${place}] ${place.startsWith('span.ui-mark') ? t : t.replace(CHANGE, '{change}').replace(/(\{change\}|not aligned|rarer change|another route)(?:, \1)+/g, '$1')}`
+
 export function readTemplates(text) {
   return new Map(
     text
       .split('\n')
       .filter(line => line.trim() !== '' && !line.startsWith('#'))
       .map(line => {
-        const [template, row = ''] = line.split('\t')
-        return [template, row]
+        const [template, row = '', window = '', holds = '', outside = ''] = line.split('\t')
+        return [template, { row, window, holds, outside }]
       }),
   )
 }
+
+const TRUTH_CHECKS = new Set(['ownSizes', 'rangeEnds', 'pastEdge', 'referenceRule', 'leftOutRow', 'headlineCarriers', 'siteLengths', 'shares', 'hollowBp'])
+const CONSISTENCY_CHECKS = new Set(['labelHovers', 'compareForms', 'headlineShare', 'foldScope', 'zoom'])
+export const statusOf = holds => {
+  const [kind, checks = ''] = holds.split(':')
+  const named = checks.split(',').filter(Boolean)
+  const known = kind === 'truth' ? TRUTH_CHECKS : kind === 'consistency' ? CONSISTENCY_CHECKS : undefined
+  const unknown = named.filter(c => !known?.has(c))
+  return holds === ''
+    ? 'unassessed'
+    : holds === 'none'
+      ? 'none'
+      : known && named.length > 0 && unknown.length === 0
+        ? kind === 'truth'
+          ? 'truth-checked'
+          : 'consistency-only'
+        : `unknown holds "${holds}"`
+}
+export const numbered = template => /\{(?:n|bp|p|change)\}/.test(template)

@@ -1,17 +1,33 @@
 ---
 name: claims-sweep-jb2hubs-strings-listed
-description: The claims sweep never lists jb2hubs' printed strings (hubRoute, claims-sweep.mjs:548-584, calls no listStrings) and reads only headline() of the page's prose; render the map, region box and spoken text, list every string in templates.tsv with its truth check or "consistency-only", and fail the gate on an unlisted string or a number held only for consistency.
+description: jb2hubs' page strings are now rendered and listed (hubsPage.mjs, templates.tsv's holds column); what remains is truth checks for the templates held by nothing or by consistency alone, then failing the gate on those, and the page states the render does not reach.
 metadata:
   repo: gfa-to-tabix
 ---
 
-# jb2hubs' strings go through the template rule
+# jb2hubs' strings: truth checks for what is listed
 
-Unchecked today, from the 7 December reliability review: the row tooltip
-(`PangenomeMap.tsx:182-188`), the count columns ("other combinations", "N with
-no call here"), `readingSentence` (`pangenomeProse.ts:184-230`), `carriersHere`
-(`:256-299`), the graph hover "{hap}: N steps, X not loaded"
-(`PangenomeGraph.tsx:28`), and hovers of inversions, duplications and shifts
-(`hubs.mjs` holds only sided kinds). The template file then is the generated
-inventory: each row names its truth check, and a number template with none
-fails the gate.
+The forms route renders the page's own components for every read
+(`hubsPage.mjs`) and lists each string it shows or speaks in
+`templates.tsv`, whose `holds` column says what holds each template's
+numbers. A sweep prints the count of number-bearing templates by status.
+
+Left to do:
+
+- Truth checks for the templates marked `none`: each row's "N of M
+  haplotypes" and the count and share columns (held to the walk file only by
+  jb2hubs' `scripts/checkPangenomeGraphs.mjs`, by hand in a browser), "other
+  combinations", "N with no call here" and its hover, `readingSentence`, the
+  headline's left-out share, the abridged walks' "{hap}: N steps, X not
+  loaded", "+N more" in row names.
+- Then fail the gate on a number template that is `none` or
+  `consistency-only` (`headlineShare`, `labelHovers`, `compareForms` for
+  duplications, inversions and shifts, `foldScope`).
+- States the render does not reach: a clicked row, the loading lines, the
+  box's error line, a drawing's timeout, the callset sidecar's answer where
+  the walk forms are past their budget. The gate's windows hold no known
+  allele, so `carriersHere` and the allele box are not listed yet; the first
+  sweep over an allele's window lists them.
+- The list was built from the gate's and the plants' seven windows; the
+  scheduled full sweep will find more templates (rarer row-title and
+  reading-sentence forms) to add.

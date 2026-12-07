@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url'
 
 import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
-import { readTemplates, templater } from './template.mjs'
+import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
 import { Refused, compareForms, headlineCarriers, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
@@ -212,6 +212,8 @@ const total = sequences.reduce((sum, s) => sum + s.length, 0)
 const samples = [...new Set(header.haplotypes.map(h => h.split('#')[0]))]
 const template = templater(samples)
 const known = readTemplates(readFileSync(env.TEMPLATES ?? join(here, 'templates.tsv'), 'utf8'))
+const misheld = [...known].filter(([, k]) => statusOf(k.holds).startsWith('unknown'))
+if (misheld.length > 0) throw new Error(`templates.tsv names checks the sweep has not: ${misheld.map(([t, k]) => `${t}: ${k.holds}`).join('; ')}`)
 
 const tsv = path =>
   path
@@ -462,7 +464,7 @@ const note = (key, row) => {
 }
 const listStrings = (route, id, claims) => {
   for (const c of claims) {
-    const t = template(c.text)
+    const t = c.place ? pageTemplate(c.place, template(c.text)) : template(c.text)
     seen.set(t, (seen.get(t) ?? 0) + 1)
     if (!known.has(t)) {
       const u = unlisted.get(t) ?? { count: 0, example: { route, id, surface: c.surface, part: c.part, text: c.text } }
@@ -497,7 +499,7 @@ const lost = (route, id, read, reason) => {
   put({ kind: 'lost', route, id, read, reason, listed })
   record(route, id, read, reason, [{ c: { surface: 'read', part: 'lost', text: 'a read lost', h: id }, verdict: listed ? 'same' : 'differs', there: [reason.slice(0, 200)] }])
 }
-const attempt = promise => promise.catch(e => ({ refusal: errorText(e), thrown: !(e instanceof gt.RegionTooLargeError) && !(e instanceof Refused) }))
+const attempt = promise => promise.catch(e => ({ refusal: errorText(e), thrown: !(e instanceof gt.RegionTooLargeError) && !(e instanceof Refused), pageLimit: e instanceof Refused }))
 
 const planted = claims => (plant === 'new-string' && claims.length > 0 ? [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }] : claims)
 
@@ -544,10 +546,22 @@ const formsOf = win => {
   if (!formsRead.has(key)) formsRead.set(key, attempt(H.forms(win)))
   return formsRead.get(key)
 }
+const pageStrings = async (route, id, w, read) => {
+  if (!read.refusal || read.pageLimit) {
+    const shown = await attempt(H.page(w, read.walkForms))
+    if (shown.refusal) lost(route, id, 'page', shown.refusal)
+    else {
+      routeTally(route).pages = (routeTally(route).pages ?? 0) + 1
+      routeTally(route).drawn = (routeTally(route).drawn ?? 0) + (shown.drawn ? 1 : 0)
+      listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
+    }
+  }
+}
 const selfChecks = read => [...pastEdge(read), ...ownSizes(read), ...rangeEnds(read), ...labelHovers(read), ...referenceRule(read), ...headlineShare(read), ...headlineCarriers(read), ...leftOutRow(read)]
 const hubRoute = async (route, id, w, sequence) => {
   const t = routeTally(route)
   const read = await formsOf(w)
+  if (route === 'forms') await pageStrings(route, id, w, read)
   if (read.refusal) {
     t.refused++
     put({ kind: 'refused', route, id, reason: read.refusal, printed: false })
@@ -570,6 +584,7 @@ const hubRoute = async (route, id, w, sequence) => {
     record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, selfChecks(base))
     for (const { name, win } of zoom ? zoomWindows(w, z => clampWindow(sequence, z.start, z.end)) : []) {
       const z = await formsOf(win)
+      await pageStrings(route, id, win, z)
       t.zoomExpected = (t.zoomExpected ?? 0) + (win.end - win.start > H.maxBp ? 0 : 1)
       if (z.refusal) refusedZoom(route, id, name, z)
       else {
@@ -708,7 +723,7 @@ const siteFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpe
 const cutFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.cut))
 const summary = {
   ...tally,
-  routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, lost: t.lost ?? 0, zoomReads: t.zoomReads ?? 0, zoomExpected: t.zoomExpected ?? 0, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
+  routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, lost: t.lost ?? 0, pages: t.pages ?? 0, drawn: t.drawn ?? 0, zoomReads: t.zoomReads ?? 0, zoomExpected: t.zoomExpected ?? 0, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
 }
 put({ kind: 'tally', ...summary })
 console.log(JSON.stringify(summary, null, 1))
@@ -719,6 +734,15 @@ const short = Object.entries(tally.routes).flatMap(([route, t]) => {
 })
 const checked = Object.values(tally.routes).some(t => t.claims > 0)
 const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
+const byStatus = templates =>
+  templates.filter(numbered).reduce((n, t) => {
+    const status = statusOf(known.get(t)?.holds ?? '')
+    return { ...n, [status]: (n[status] ?? 0) + 1 }
+  }, {})
+const holding = { seen: byStatus([...seen.keys()].filter(t => known.has(t))), listed: byStatus([...known.keys()]) }
+put({ kind: 'holds', ...holding })
+const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
+console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
 console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

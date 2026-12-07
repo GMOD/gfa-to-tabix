@@ -3,7 +3,8 @@
 # clone JB2HUBS_REPO (default ~/src/jb2hubs), installed in <dir> with the packages the page reads at the versions
 # its lockfile at <ref> has, or the reader at <version>, for JB2HUBS=<dir>. Ref - takes the src and pnpm-lock.yaml
 # already in <dir>. <fault> plants one of hubs-plant.sh's faults. READER_TGZ and CORE_TGZ put packed tarballs in place
-# of the reader and bandage-core, the reader in every package that depends on it too
+# of the reader and bandage-core, the reader in every package that depends on it too. React, react-dom, @gmod/trix
+# and the esbuild its build uses are there for hubsPage.mjs, which renders the page's components
 set -eu
 dir=$1
 ref=$2
@@ -28,6 +29,10 @@ core=${CORE_TGZ:+file:$CORE_TGZ}
 core=${core:-$(locked @jbrowse/bandage-core)}
 filehandle=$(locked generic-filehandle2)
 tabix=$(locked @gmod/tabix)
+trix=$(locked @gmod/trix)
+react=$(locked react)
+reactdom=$(locked react-dom)
+esbuild=$(lock | grep -oE "^  '?esbuild@[0-9.]+'?:" | head -1 | grep -oE '[0-9.]+[0-9]')
 cat > "$dir/package.json" <<EOF
 {
   "private": true,
@@ -35,8 +40,12 @@ cat > "$dir/package.json" <<EOF
   "dependencies": {
     "@gmod/gfa-tabix": "$reader",
     "@gmod/tabix": "$tabix",
+    "@gmod/trix": "$trix",
     "@jbrowse/bandage-core": "$core",
-    "generic-filehandle2": "$filehandle"
+    "esbuild": "$esbuild",
+    "generic-filehandle2": "$filehandle",
+    "react": "$react",
+    "react-dom": "$reactdom"
   },
   "pnpm": { "overrides": { "@gmod/gfa-tabix": "$reader" } }
 }

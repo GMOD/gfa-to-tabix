@@ -1,0 +1,236 @@
+// hubsPage.mjs: jb2hubs' pangenome region box rendered for one read, as every
+// string it shows or speaks. The box's own components (PangenomeRegionBox.tsx,
+// PangenomeMap.tsx, PangenomeGraph.tsx), bundled from the checkout's src with
+// esbuild and rendered by react-dom/server, answer the window through the
+// page's regionAnswer and draw it through the layout worker's own drawGraph.
+// Stubbed, as a server render has no browser:
+//   lib/swr.ts                  hands the box the answer and the drawing
+//   hooks/useUrlState.ts        asks the window
+//   pangenomeWalkFormsClient.ts the walk forms the sweep's forms route read,
+//                               so the strings are of the read it checks
+//   hubtools/hubPath            a workspace package outside website/src; it
+//                               names only a GenArk hub's config url
+// Collected, each sentence apart: the text of each element (strong, em, b, i
+// and code joined into their parent's), its title, aria-label, alt and
+// placeholder, each with its place (tag, first class and a change mark's kind,
+// aria-live or role), and the text and title of the drawing's SVG. Left out:
+// the question form above the answer (div.ui-form), which names no read. Not
+// rendered: a clicked row, the loading states ("Reading…", "Cutting … of the
+// graph…", "Redrawing…"), the box's error line, a drawing's timeout, and the
+// callset sidecar's answer where the walk forms are past their budget.
+import { createReadStream, existsSync, mkdtempSync, readdirSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+const STUBS = {
+  swr: `export const LIVE_QUERY = {}
+export function useSWRImmutable(key) { return globalThis.claimsPage.swr(key) }`,
+  urlState: `export function useUrlState(_key, fallback) { return [globalThis.claimsPage.asked ?? fallback, () => {}] }`,
+  walkForms: `export const walkForms = request => globalThis.claimsPage.walkForms(request)`,
+  hubPath: `export const hubPath = () => undefined`,
+}
+const STUBBED = [
+  [/\/lib\/swr\.ts$/, 'swr'],
+  [/\/hooks\/useUrlState\.ts$/, 'urlState'],
+  [/\/pangenomeWalkFormsClient\.ts$/, 'walkForms'],
+  [/^hubtools\/hubPath$/, 'hubPath'],
+]
+
+const esbuildIn = dir => {
+  const pnpm = [join(dir, 'node_modules/.pnpm'), join(dir, '../node_modules/.pnpm')].flatMap(p => {
+    const found = existsSync(p) ? readdirSync(p).find(n => n.startsWith('esbuild@')) : undefined
+    return found ? [join(p, found, 'node_modules/esbuild/package.json')] : []
+  })
+  const resolves = from => {
+    try {
+      createRequire(from).resolve('esbuild')
+      return true
+    } catch {
+      return false
+    }
+  }
+  return createRequire([join(dir, 'package.json'), ...pnpm].find(resolves) ?? join(dir, 'package.json'))('esbuild')
+}
+
+async function bundle(dir) {
+  const esbuild = esbuildIn(dir)
+  const out = join(mkdtempSync(join(tmpdir(), 'hubs-page-')), 'page.mjs')
+  await esbuild.build({
+    stdin: {
+      contents: `export { default as PangenomeRegionBox } from './PangenomeRegionBox.tsx'
+export { regionAnswer } from './pangenomeAnswer.ts'
+export { pangenomeExamples } from './pangenomeExamples.ts'
+export { HPRC_DATASET } from './pangenomeDataset.ts'
+export { formatRegion } from './pangenomeRegion.ts'
+export { countedChanges } from './pangenomeKnownAlleles.ts'
+export { createElement } from 'react'
+export { renderToStaticMarkup } from 'react-dom/server'`,
+      resolveDir: join(dir, 'src/pangenome'),
+      loader: 'ts',
+    },
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    jsx: 'automatic',
+    outfile: out,
+    banner: { js: `import { createRequire as claimsRequire } from 'node:module'; const require = claimsRequire(import.meta.url);` },
+    logLevel: 'error',
+    loader: { '.css': 'empty' },
+    define: { 'process.env.NODE_ENV': '"production"' },
+    plugins: [
+      {
+        name: 'claims-page-stubs',
+        setup(build) {
+          build.onResolve({ filter: /(swr|useUrlState|pangenomeWalkFormsClient)\.ts$|^hubtools\/hubPath$/ }, args => {
+            const stub = STUBBED.find(([pattern]) => pattern.test(args.path))?.[1]
+            return stub ? { path: stub, namespace: 'claims-stub' } : undefined
+          })
+          build.onLoad({ filter: /.*/, namespace: 'claims-stub' }, args => ({ contents: STUBS[args.path], loader: 'js' }))
+        },
+      },
+    ],
+  })
+  return import(pathToFileURL(out).href)
+}
+
+const served = path =>
+  new Promise(resolve => {
+    const server = createServer((req, res) => {
+      const file = req.url.endsWith('.idx') ? `${path}.idx` : path
+      const size = statSync(file).size
+      const asked = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '')
+      const start = asked ? Number(asked[1]) : 0
+      const end = asked?.[2] ? Math.min(Number(asked[2]), size - 1) : size - 1
+      if (start >= size) {
+        res.writeHead(416, { 'content-range': `bytes */${size}` })
+        res.end()
+      } else {
+        res.writeHead(asked ? 206 : 200, { 'content-length': end - start + 1, 'accept-ranges': 'bytes', ...(asked ? { 'content-range': `bytes ${start}-${end}/${size}` } : {}) })
+        createReadStream(file, { start, end }).pipe(res)
+      }
+    })
+    server.listen(0, '127.0.0.1', () => {
+      server.unref()
+      resolve(`http://127.0.0.1:${server.address().port}/walks.gz`)
+    })
+  })
+
+async function layoutWorker(dir) {
+  const replies = new Map()
+  let handler
+  globalThis.self = {
+    addEventListener: (_type, listener) => {
+      handler = listener
+    },
+    postMessage: reply => {
+      replies.get(reply.id)?.(reply)
+      replies.delete(reply.id)
+    },
+  }
+  await import(`${dir}/src/pangenome/pangenomeGraphLayout.worker.ts`)
+  let id = 0
+  return request =>
+    new Promise((resolve, reject) => {
+      const asked = ++id
+      replies.set(asked, reply => {
+        if (reply.error) reject(Object.assign(new Error(reply.error.message), { name: reply.error.name }, reply.error.regionTooLarge ? { regionTooLarge: true } : {}))
+        else resolve(reply.result)
+      })
+      handler({ data: { ...request, id: asked } })
+    })
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }
+const decode = s => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))) : (ENTITIES[e] ?? m)))
+const VOID = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'])
+const INLINE = new Set(['strong', 'em', 'b', 'i', 'code', 'tspan'])
+const ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder']
+const attributesOf = text => Object.fromEntries([...text.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, decode(v ?? '')]))
+const classOf = c => (c.startsWith('ui-mark ') ? c.split(' ').slice(0, 2) : c.split(' ').slice(0, 1)).join('.')
+const placeOf = (tag, a) => `${tag}${a.class ? `.${classOf(a.class)}` : ''}${a['aria-live'] ? '[aria-live]' : ''}${a.role ? `[role=${a.role}]` : ''}`
+
+export function textsOf(markup, prefix = '') {
+  const out = []
+  const open = [{ place: 'top', text: '', skip: false }]
+  const said = (place, text) => {
+    const t = text.replace(/\s+/g, ' ').trim()
+    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t })
+  }
+  for (const [, comment, close, tag, attrs, selfClosed, text] of markup.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
+    if (comment) {
+    } else if (text !== undefined) open.at(-1).text += decode(text)
+    else if (close) {
+      const e = open.length > 1 ? open.pop() : undefined
+      if (e && INLINE.has(e.tag)) open.at(-1).text += e.text
+      else if (e) said(e.place, e.text)
+    } else {
+      const a = attributesOf(attrs)
+      const place = placeOf(tag.toLowerCase(), a)
+      const skip = tag === 'div' && a.class?.split(' ').includes('ui-form')
+      open.push({ tag: tag.toLowerCase(), place, text: '', skip })
+      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name])
+      if (selfClosed || VOID.has(tag.toLowerCase())) {
+        const e = open.pop()
+        said(e.place, e.text)
+      }
+    }
+  }
+  return out
+}
+
+const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const naming = (answer, contig, countedChanges) => {
+  const pairs = [
+    ...answer.genes.map(g => [g.symbol, '{gene}']),
+    ...answer.alleles.flatMap(a => [[a.name, '{allele}'], [a.about, '{allele about}'], ...a.citations.map(c => [c.label, '{citation}']), ...countedChanges(a).map(c => [c.label, '{allele change}'])]),
+    ...(answer.title ? [[answer.title, '{title}']] : []),
+    ...(answer.example?.description ? [[answer.example.description, '{example about}']] : []),
+  ].filter(([name]) => name)
+  const sorted = pairs.toSorted((a, b) => b[0].length - a[0].length)
+  return text =>
+    sorted
+      .reduce((t, [name, as]) => t.replace(new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`, 'g'), as), text)
+      .replace(new RegExp(`(?<!(?:GRCh38|CHM13|hg38|T2T-CHM13) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
+}
+
+export async function hubsPage(dir, walksPath) {
+  const [m, draw, walksUrl] = await Promise.all([bundle(dir), layoutWorker(dir), /^https?:/.test(walksPath) ? walksPath : served(walksPath)])
+  const dataset = { ...m.HPRC_DATASET, walksUrl }
+  const examples = m.pangenomeExamples(dataset)
+  const render = state => {
+    globalThis.claimsPage = state
+    return m.renderToStaticMarkup(m.createElement(m.PangenomeRegionBox, { dataset }))
+  }
+  return async (w, forms) => {
+    const contig = w.refName.split('#').at(-1)
+    const asked = m.formatRegion({ chrom: contig, start: w.start, end: w.end })
+    let answer
+    let request
+    let drawing = { data: undefined, error: undefined }
+    const state = {
+      asked,
+      walkForms: async ({ region }) => {
+        if (!forms || region.start !== w.start || region.end !== w.end) throw new Error(`the page asked ${region.chrom}:${region.start}-${region.end}, not the read's window`)
+        return forms
+      },
+      swr: key =>
+        !key
+          ? { data: undefined, isValidating: false, isLoading: false, mutate: () => {} }
+          : key[0] === 'pangenome-region'
+            ? { data: answer, isValidating: false, isLoading: false, mutate: () => {} }
+            : ((request = key[1]), { ...drawing, isValidating: false, isLoading: false, mutate: () => {} }),
+    }
+    globalThis.claimsPage = state
+    answer = await m.regionAnswer(dataset, examples, asked)
+    render(state)
+    if (request) drawing = await draw(request).then(data => ({ data, error: undefined }), error => ({ data: undefined, error }))
+    const markup = render(state)
+    const image = drawing.data?.image
+    const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
+    const named = naming(answer, contig, m.countedChanges)
+    return { drawn: !!drawing.data, strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, text: named(text) }))) }
+  }
+}

@@ -5,6 +5,9 @@
 //          a row with no change holds no haplotype the reference rule finds a
 //          change in; each change's count of carriers; the headline
 //   graph  the drawn graph's fold and the caption under it
+// and the page as rendered for each read (hubsPage.mjs), whose every string
+// the forms route lists
+import { hubsPage } from './hubsPage.mjs'
 import { foldScope, inside } from './zoom.mjs'
 
 export async function hubs(dir, walksPath) {
@@ -14,6 +17,7 @@ export async function hubs(dir, walksPath) {
   const { autoFloor } = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/structuralForms.js`)
   const [walkForms, panels, prose, marks, windows] = await Promise.all(['pangenomeWalkForms', 'pangenomePanels', 'pangenomeProse', 'pangenomeMarks', 'pangenomeWindow'].map(src))
   const file = new gt.WalkFile({ walksPath })
+  const page = await hubsPage(dir, walksPath)
 
   // the walk rows each read of the page was made from, as departures by
   // haplotype; before getWholeFormsForRange the page read the asked window
@@ -101,6 +105,7 @@ export async function hubs(dir, walksPath) {
     const leftOut = (result.leftOut ?? []).map(l => (typeof l === 'string' ? { haplotype: l, why: 'past' } : l))
     return {
       window,
+      walkForms: result,
       claims,
       counts,
       said,
@@ -134,7 +139,7 @@ export async function hubs(dir, walksPath) {
     return { belowBp, claims: caption ? [{ text: caption }] : [] }
   }
 
-  return { forms, graph, foldScope, maxBp: windows.MAX_DETAIL_WINDOW_BP }
+  return { forms, graph, page, foldScope, maxBp: windows.MAX_DETAIL_WINDOW_BP }
 }
 
 // a read the page refuses by its own stated limit, which the sweep expects

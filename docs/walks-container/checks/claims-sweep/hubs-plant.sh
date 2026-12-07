@@ -14,6 +14,7 @@
 #   insideaspast  a haplotype left out for a change inside the read said to have one running past it
 #   partlyaspast  a haplotype left out for a walk that stops inside the read said to have a change running past it
 #   partlyname    the row of haplotypes left out named "change of 1 kb or more" where some are only partly aligned
+#   tooltip       a word added to each row's tooltip and spoken label: "N of M haplotypes aligned"
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -46,6 +47,7 @@ case $fault in
   partlyname) plant "$p/pangenomeProse.ts" '    ? `change of ${bp(floorBp)} or more, not split out`' '    ? `change of ${bp(floorBp)} or more, not split out`
     : true
     ? `change of ${bp(floorBp)} or more, not split out`' ;;
+  tooltip) plant "$p/PangenomeMap.tsx" '`${row.shares} of ${panel.placed} haplotypes`' '`${row.shares} of ${panel.placed} haplotypes aligned`' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"
