@@ -52,5 +52,5 @@ else
   fi
   rsync -a --rsync-path="mkdir -p ~/work/claims-gate/in/$stamp && rsync" "$staged/" "ada:work/claims-gate/in/$stamp/"
   rm -rf "$staged"
-  ssh ada "$(remote "${hubs:+$in/hubs}")"
+  ssh ada bash <<< "$(remote "${hubs:+$in/hubs}")"
 fi
