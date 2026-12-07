@@ -13,6 +13,7 @@
 #   throw         the page throws on a read wider than 30 kb
 #   insideaspast  a haplotype left out for a change inside the read said to have one running past it
 #   partlyaspast  a haplotype left out for a walk that stops inside the read said to have a change running past it
+#   partlyname    the row of haplotypes left out named "change of 1 kb or more" where some are only partly aligned
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -42,6 +43,9 @@ case $fault in
   const asked = { start: region.start, end: region.end }' ;;
   insideaspast) plant "$p/pangenomeWalkForms.ts" "    ? 'inside'" "    ? 'past'" ;;
   partlyaspast) plant "$p/pangenomeWalkForms.ts" "        ? 'partly'" "        ? 'past'" ;;
+  partlyname) plant "$p/pangenomeProse.ts" '    ? `change of ${bp(floorBp)} or more, not split out`' '    ? `change of ${bp(floorBp)} or more, not split out`
+    : true
+    ? `change of ${bp(floorBp)} or more, not split out`' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

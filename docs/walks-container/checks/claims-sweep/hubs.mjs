@@ -101,6 +101,7 @@ export async function hubs(dir, walksPath) {
       ranges,
       leftOut,
       leftOutTitle: panel && prose.leftOutTitle ? prose.leftOutTitle(panel) : undefined,
+      leftOutName: panel && panel.leftOut > 0 && prose.leftOutRowName ? prose.leftOutRowName(panel.leftOutWhy, panel.floorBp ?? 0) : undefined,
       pastEdgeRow: result.pastEdge ?? [],
     }
   }
@@ -201,9 +202,10 @@ export const headlineShare = read => {
 }
 
 // each haplotype the rows leave out has the reason the page gives it, and the
-// row's hover counts each reason as the page assigns them; each haplotype in
-// "with a change past this window" has a change touching the read that runs
-// past one of its edges
+// row's hover counts each reason as the page assigns them, and the row's name
+// holds for every one of them: "change of" only where each has such a change,
+// "only part of" only where each is so aligned; each haplotype in "not read
+// whole here" has a change touching the read that runs past one of its edges
 const joinedAll = departures => {
   const runs = []
   for (const d of departures) {
@@ -236,14 +238,16 @@ export const leftOutRow = read => {
   const members = read.leftOut.map(({ haplotype, why }) => ({ c: { surface: 'row', part: 'left-out', text: why, h: haplotype }, verdict: reason(haplotype, why) ? 'same' : 'differs', there: [] }))
   const counted = read.leftOutTitle
     ? REASON_WORDS.map(([why, words]) => {
-        const said = read.leftOutTitle.split(/, | and |: /).find(part => words.test(part))
+        const said = read.leftOutTitle.split('. ')[0].split(/, | and |: /).find(part => words.test(part))
         const n = Number(/^(\d+) /.exec(said ?? '')?.[1] ?? 0)
         const want = read.leftOut.filter(l => l.why === why).length
         return { c: { surface: 'row', part: 'left-out-count', text: read.leftOutTitle, h: why }, verdict: n === want ? 'same' : 'differs', there: [`${want} left out ${why}, hover says ${n}`] }
       })
     : []
-  const pastEdge = read.pastEdgeRow.map(h => ({ c: { surface: 'row', part: 'past-edge-row', text: 'with a change past this window', h }, verdict: joinedAll(read.departures.get(h) ?? []).some(r => r.refEnd >= start && r.refStart <= end && (r.refStart < start || r.refEnd > end)) ? 'same' : 'differs', there: [] }))
-  return [...members, ...counted, ...pastEdge]
+  const name = read.leftOutName
+  const named = name === undefined ? [] : [{ c: { surface: 'row', part: 'left-out-name', text: name, h: 'left-out' }, verdict: read.leftOut.every(({ why }) => (/^change of /.test(name) ? why !== 'partly' : /only part of/.test(name) ? why === 'partly' : true)) ? 'same' : 'differs', there: [REASON_WORDS.map(([why]) => `${read.leftOut.filter(l => l.why === why).length} ${why}`).join(', ')] }]
+  const pastEdge = read.pastEdgeRow.map(h => ({ c: { surface: 'row', part: 'past-edge-row', text: 'not read whole here', h }, verdict: joinedAll(read.departures.get(h) ?? []).some(r => r.refEnd >= start && r.refStart <= end && (r.refStart < start || r.refEnd > end)) ? 'same' : 'differs', there: [] }))
+  return [...members, ...counted, ...named, ...pastEdge]
 }
 
 const STATE_WORDS = new Set(['not aligned', 'rarer change', 'another route'])

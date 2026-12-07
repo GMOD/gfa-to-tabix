@@ -96,6 +96,7 @@ if [ -n "$hubs" ]; then
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   plant insideaspast insideaspast forms off "$chr7" 'forms|self|row:left-out'
   plant partlyaspast partlyaspast forms off GRCh38#0#chr22:50778468-50818468 'forms|self|row:left-out'
+  plant partlyname partlyname forms off GRCh38#0#chr2:242008877-242108877 'forms|self|row:left-out-name'
 else
   plain
 fi
