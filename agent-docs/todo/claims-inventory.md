@@ -2,10 +2,16 @@
 name: claims-inventory
 description: List every sentence and mark the fold and the graph readers can show, each with the condition in the data that makes it true and a checker that fails when it is not, run over a randomized genome-wide window sweep against the VCF. Anything without a provable condition is removed. Next after the fold-from-runs release.
 metadata:
-  repo: graph-fold
+  repo: gfa-to-tabix
 ---
 
 # A claims inventory for the readers
+
+## Status, 6 December
+
+- **The 27 November fix order has shipped,** except one guard: hover event lines out (plugin bf918fba, bandage-core 72f47c2), clustering only sites with identical breakpoints (graph-fold 16bd317, 5eb5840), "folded away" reworded (bandage-core 72f47c2, fded165), haplotype counts for depth and width keys and scoped edge nodes (bandage-core 72f47c2). Fold from runs landed on 26 November (graph-walks 10.1.0, bandage-core 14.10.0, plugin 10.13.0).
+- **Open:** shares lose their abridged guard after a fold (bandage-core `graphLabels.ts:281-285`); no host turns shares on. graph-fold still exports the dead `variationLabel`, `trackLabel` and `referenceLabel`.
+- **Under way:** the sweep (branch `claims-sweep`) re-pinned to bandage-core 26.0.3, @gmod/gfa-tabix 13.2.2 and the graph-fold a fresh install resolves, with core 26's new strings added to the inventory. After it runs, wire it into a gate.
 
 ## Why
 
