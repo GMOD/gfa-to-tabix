@@ -1,17 +1,18 @@
 ---
 name: hosted-views-that-draw-nothing
-description: Hosted views that open with no readable picture at well-known loci, from the 27 November audit; AMY1 on genomes.jbrowse.org never draws its default graph and refuses 7 of 8 rows, panbandage opens MHC class II and KIR blank behind "Draw anyway", and its C4 tube map is one thin line.
+description: What remains of the 27 November hosted audit after the 6 December fixes; genomes.jbrowse.org still says "too large to draw" for AMY1, HLA class II and KIR (folded graphs over 60 nodes), "HLA" typed is not found, and small hover wording leftovers in the plugin and panbandage.
 metadata:
   repo: jb2hubs, panbandage
 ---
 
 # Hosted views that draw nothing readable
 
-Evidence: `~/src/walks8-evidence/sessions-20261127/hosted-audit/`.
+Re-audit of 6 December: `~/src/walks8-evidence/hosted-audit-20261206/` (verdicts.jsonl, 53 views). Fixed that day: panbandage MHC II, KIR and HLA open drawn (draw limit 40,000, reader 13.2.4); the C4 tube map draws full tubes (bandage-core 26.1.1) and its fold draws one shared copy (26.1.2); genomes.jbrowse.org's false AMY1 "94.2 kb deletion" is gone, AMY1 by name reads on to where changes end (graph-walks 13.3.0, jb2hubs 1ab063f) and a refused drawing says so.
 
-- **genomes.jbrowse.org:** AMY1's default graph was absent after 45 s and 7 of its 8 rows answer "This stretch of the graph is too large to draw" (`hubs/amy1__default.png`); HLA refuses 1 of 6 rows, KIR 2 of 7.
-- **panbandage:** MHC class II (90 kb, 71,494 nodes) and KIR (143 kb, 29,775 nodes) with 8 samples open on a notice that the region is over the 20,000 nodes drawn by default (`bjs/B-MHC2.png`). True, and nothing is shown.
-- **panbandage tube map** at C4 with 8 samples is one thin line (`bjs/B-C4-tubemap.png`).
-- **Label clutter:** panbandage puts 12 to 15 size labels on one loop at GSTM1 and C4 (`bjs/B-GSTM1.png`); the plugin drops 2 of 7 size labels at the chr6:157,774,262 VNTR.
-- **Plugin hover wording:** "(rank 0)", "1,723 reference nodes folded into it", "and 1 more threads", raw node ids, "depth 9.0".
-- **Not shot:** 15 of 36 planned panbandage views; the plugin's lanes and rGFA views were not judged.
+Still open:
+
+- **genomes.jbrowse.org draws no graph at AMY1, HLA class II or KIR:** each says "This stretch of the graph is too large to draw." The layout worker refuses a folded graph over 60 nodes (`pangenomeGraphLayout.worker.ts:150,171-172`); panbandage draws MHC II and KIR in 14-28 s. Measure what the worker can draw and raise the cap or fold further.
+- **"HLA" typed** says it is neither a region nor a gene; no example names it.
+- **Hover leftovers:** the plugin's rGFA hovers show raw segment ids, "depth 1.0" and "(rank 0)", "and 1 more haplotype" after 8 names, and a one-base range as "157,774,279-157,774,279"; panbandage hovers show raw ids, "depth 16.0", "(rank 0)" and full GRCh38#0#chr7 names (core `hoverText.ts`, panbandage `describe.ts`; send the core side to bandagejs-20 first).
+- **Old panbandage `?walks=` links** silently open the KIV-2 example.
+- **Size-label piles** (GSTM1, C4, the 54 kb insertion, the 1 Mb HLA view) belong to bandagejs-20's size-label decimation.
