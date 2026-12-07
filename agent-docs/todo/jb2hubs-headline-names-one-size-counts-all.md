@@ -46,7 +46,7 @@ form-mark count, `similarCarriers` the headline's).
 
 ## To do
 
-The lead sentence is off the page (handoff 2026-12-07-headline-count);
+The lead sentence is off the page since jb2hubs 8418eaf7 (release 20261207T205839Z);
 `row:headline-carriers` holds it if it returns.
 
 - `stateCarriers`, `changesByCarriers`' `members`/`carriers`/`similarCarriers`
