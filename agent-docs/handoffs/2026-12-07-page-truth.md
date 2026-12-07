@@ -22,6 +22,18 @@ description: Truth checks for every number jb2hubs' pangenome page prints (gfa-t
   a subagent fixes both and the chips, with before/after shots in the session
   scratchpad `truth-fixes/` and a manifest
 
+## State, evening of 7 December
+
+- hubs-truth 6b7615d: tightened (two-sided checks, looseness tally, 47
+  plants); "other combinations" and "N versions" stay near-vacuous; chr22
+  50.78 Mb reading-sentence counts untriaged (page 200 vs truth 202-208)
+- truth-fixes (69d9a2f, 415eddc) fixed chr5 and chr1 but merging chr1's rows
+  exposed six haplotypes (≥1%) under a "rarer change" hover; root cause is
+  gfa-tabix keying states by net size to two figures
+- Split: `truth-fixes-now` (chr5 sentence, hover, chips) to ship after the
+  owner sees shots; graph-walks branch `rare-states` plans the root fix, then
+  the page's row grouping follows
+
 ## Next
 
 - Before/after artifact page to the owner (visible changes); land and deploy
