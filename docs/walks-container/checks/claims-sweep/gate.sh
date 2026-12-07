@@ -4,8 +4,8 @@
 # windows of gate-windows.jsonl, and then a planted string that must fail it, so a gate that cannot go red fails too.
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout.
 # WALKS is the walk file (default ada's copy where it exists, else the hosted file). Exits 0 only when the sweep
-# passes and the plant fails. With --hubs it is red on jb2hubs 793e0c68 until the four jb2hubs faults filed in
-# agent-docs/todo/ (results-20261207.tsv) are fixed.
+# passes and every plant fails; with --hubs, the reference rule's two plants (hubs-plant.sh) must fail too. With
+# --hubs it is red on jb2hubs 793e0c68, before the four faults results-20261207.tsv names were fixed.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -52,5 +52,22 @@ plant=new-string
 [ -n "$hubs" ] && plant=past-edge
 planted=0
 JB2HUBS=$hubs ROUTES=${routes%%,*} ZOOM=off PLANT=$plant WINDOWS=$work/plant-window.jsonl node "$here/claims-sweep.mjs" "$work" 1 1 "$work/plant.jsonl" > "$work/plant.log" 2>&1 || planted=$?
+# the reference rule's plants (hubs-plant.sh), each on a window it must turn red
+rule=1
+if [ -n "$hubs" ]; then
+  for p in nocrossing:GRCh38#0#chr7:73076774-73126774 crossingnet:GRCh38#0#chr2:242008877-242108877; do
+    fault=${p%%:*}
+    mkdir -p "$work/plant-$fault"
+    cp -a "$hubs/src" "$work/plant-$fault/src"
+    ln -s "$hubs/node_modules" "$work/plant-$fault/node_modules"
+    bash "$here/hubs-plant.sh" "$work/plant-$fault" "$fault" > /dev/null
+    w=${p#*:}
+    printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null}\n' "$w" "${w##*:}" > "$work/plant-$fault.jsonl"
+    got=0
+    JB2HUBS=$work/plant-$fault ROUTES=forms ZOOM=off WINDOWS=$work/plant-$fault.jsonl node "$here/claims-sweep.mjs" "$work" 1 1 "$work/plant-$fault.out.jsonl" > "$work/plant-$fault.log" 2>&1 || got=$?
+    echo "planted $fault exit $got (must be 1)"
+    [ "$got" = 1 ] || rule=0
+  done
+fi
 echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows on $routes in $(( $(date +%s) - started )) s; planted $plant exit $planted (must be 1); files in $work"
-[ "$status" = 0 ] && [ "$planted" = 1 ]
+[ "$status" = 0 ] && [ "$planted" = 1 ] && [ "$rule" = 1 ]

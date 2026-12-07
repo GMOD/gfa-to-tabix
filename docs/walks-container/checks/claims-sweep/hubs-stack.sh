@@ -1,8 +1,8 @@
 #!/bin/bash
-# hubs-stack.sh <dir> <jb2hubs ref> [<@gmod/gfa-tabix version> [nocaption]]: jb2hubs' website/src at <ref>, from the
+# hubs-stack.sh <dir> <jb2hubs ref> [<@gmod/gfa-tabix version> [<fault>]]: jb2hubs' website/src at <ref>, from the
 # clone JB2HUBS_REPO (default ~/src/jb2hubs), installed in <dir> with the packages the page reads at the versions
 # its lockfile at <ref> has, or the reader at <version>, for JB2HUBS=<dir>.
-# nocaption plants a graph that folds and says nothing of it: foldCaption returns nothing
+# <fault> plants one of hubs-plant.sh's faults
 set -eu
 dir=$1
 ref=$2
@@ -35,11 +35,4 @@ cat > "$dir/package.json" <<EOF
 }
 EOF
 (cd "$dir" && nice -n 10 npx -y pnpm@10 install --package-import-method copy --store-dir "${STORE:?}" >/dev/null)
-if [ "${4:-}" = nocaption ]; then
-  from='belowBp > 0 ? `Differences under'
-  to='false ? `Differences under'
-  f=$dir/src/pangenome/pangenomeProse.ts
-  test "$(grep -cF "$from" "$f")" = 1
-  FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$f"
-  echo "planted nocaption in $f"
-fi
+[ -z "${4:-}" ] || bash "$(dirname "$0")/hubs-plant.sh" "$dir" "$4"

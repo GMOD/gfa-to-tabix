@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url'
 import { claimOf, expectation, readExpected, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { readTemplates, templater } from './template.mjs'
-import { compareForms, hubs, ownSizes, pastEdge } from './hubs.mjs'
+import { compareForms, hubs, labelHovers, ownSizes, pastEdge, referenceRule } from './hubs.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -544,14 +544,14 @@ const hubRoute = async (route, id, i, w, sequence) => {
     record(route, id, 'fold', `folded under ${g.belowBp} bp`, [foldScope(g.claims, g.belowBp)])
   } else {
     t.claims += base.claims.length + base.counts.length
-    record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, [...pastEdge(base), ...ownSizes(base)])
+    record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, [...pastEdge(base), ...ownSizes(base), ...labelHovers(base), ...referenceRule(base)])
     for (const { name, win } of zoom ? zoomWindows(w, i, z => clampWindow(sequence, z.start, z.end)) : []) {
       const z = await formsOf(win).catch(e => ({ refusal: errorText(e) }))
       if (z.refusal) refusedZoom(route, id, name, z.refusal)
       else {
         t.zoomReads = (t.zoomReads ?? 0) + 1
         const against = `${win.refName}:${win.start}-${win.end}, read ${z.window.start}-${z.window.end}`
-        record(route, id, 'self', `read ${z.window.start}-${z.window.end}`, [...pastEdge(z), ...ownSizes(z)])
+        record(route, id, 'self', `read ${z.window.start}-${z.window.end}`, [...pastEdge(z), ...ownSizes(z), ...labelHovers(z), ...referenceRule(z)])
         record(route, id, name, against, compareForms(z, base))
         record(route, id, `${name}~`, against, compareForms(base, z))
       }

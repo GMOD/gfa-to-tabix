@@ -1,9 +1,9 @@
 // hubs.mjs: jb2hubs' pangenome page, read from a checkout of its website
 // (src/pangenome and its node_modules), as two routes.
 //   forms  the page's rows: each row's haplotypes carry each of its changes,
-//          as its hover names them, and a row with no change says its
-//          haplotypes have the reference's structure; each change's count of
-//          carriers; the headline
+//          as its hover names them, each hover in its row label's words, and
+//          a row with no change holds no haplotype the reference rule finds a
+//          change in; each change's count of carriers; the headline
 //   graph  the drawn graph's fold and the caption under it
 import { foldScope, inside } from './zoom.mjs'
 
@@ -28,44 +28,56 @@ export async function hubs(dir, walksPath) {
     const forms = walkForms.walkFileForms
       ? await walkForms.walkFileForms(seen, region)
       : walkForms.formsOfWalks((read.haplotypes = await file.getFormsForRange(w.refName, w.start, w.end)), { start: w.start, end: w.end })
-    return { forms, window: forms.widened ?? { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])) }
+    return { forms, window: forms.widened ?? { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
   }
 
   const NAMED_BY_SIDES = new Set(['deletion', 'insertion', 'replacement'])
   const lengthChanging = d => d.refEnd - d.refStart !== d.altLength || d.invertedBp > 0 || d.repeatedBp > 0
-  // a change named as the haplotype's own departures make it: the sides summed
-  // over each that changes length at its site, as gfa-tabix sums a site, or
-  // over its own span where the row shows another change at that site
-  const ownName = (panel, departures, h, m, alone) => {
+  // a change's sides as the haplotype's own departures make it, each way the
+  // page may read them: at a site up to 1 kb wide each that changes length
+  // there summed, as gfa-tabix sums a site, or over the change's own span
+  // where the row shows another change at that site; at a wider one its one
+  // joined change of the floor or over within 50 bp of the change; or one
+  // departure over the change's span with a side of 1 kb or the floor, as
+  // the page states a change gfa-tabix marks as nothing
+  const ownSides = (panel, departures, h, m, alone, floorBp) => {
     const site = alone ? panel.siteSpans?.[m.site] : undefined
+    const own = departures.get(h) ?? []
+    const near = joined(own).filter(r => r.refEnd >= m.refStart - 50 && r.refStart <= m.refEnd + 50 && r.largest >= floorBp)
     const lo = Math.min(site?.start ?? m.refStart, m.refStart)
     const hi = Math.max(site?.end ?? m.refEnd, m.refEnd)
-    const parts = (departures.get(h) ?? []).filter(d => lengthChanging(d) && d.refEnd >= lo && d.refStart <= hi)
-    const refLength = parts.reduce((n, d) => n + d.refEnd - d.refStart, 0)
-    const altLength = parts.reduce((n, d) => n + d.altLength, 0)
-    return panels.plainName({ ...m, refLength, altLength, delta: altLength - refLength, spread: undefined })
+    const parts = own.filter(d => lengthChanging(d) && d.refEnd >= lo && d.refStart <= hi)
+    const wide = panel.siteSpans?.[m.site]
+    return [
+      ...(wide && wide.end - wide.start > 1000 && near.length === 1 ? [{ ref: near[0].ref, alt: near[0].alt }] : []),
+      { ref: parts.reduce((n, d) => n + d.refEnd - d.refStart, 0), alt: parts.reduce((n, d) => n + d.altLength, 0) },
+      ...own.filter(d => lengthChanging(d) && d.refEnd >= m.refStart && d.refStart <= m.refEnd && Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floorBp, 1000)).map(d => ({ ref: d.refEnd - d.refStart, alt: d.altLength })),
+    ]
   }
 
   const forms = async w => {
     if (windows.isWide(w)) throw new Error(`the page reads no rows past ${windows.MAX_DETAIL_WINDOW_BP} bp`)
-    const { forms: result, window, departures } = await readForms(w)
+    const { forms: result, window, departures, covered } = await readForms(w)
     const panel = panels.structuralPanel(result, { windowBp: window.end - window.start, exact: true })
     const shownOf = new Map()
     const claims = []
+    const labels = []
     for (const row of panel?.rows ?? []) {
-      const changes = row.marks.filter(marks.isChange).map(m => ({ span: [m.refStart, m.refEnd], mark: m.kind, size: sizeOf(m), text: panels.nameChange(panel, m), plain: panels.plainName(m), m }))
+      const hovers = row.titles ?? row.marks.map(m => panels.plainName(m))
+      const changes = row.marks.flatMap((m, i) => (marks.isChange(m) ? [{ span: [m.refStart, m.refEnd], mark: m.kind, size: sizeOf(m), text: hovers[i], plain: hovers[i], m }] : []))
+      if (changes.length > 0) labels.push({ label: row.label, hovers: changes.map(c => c.plain) })
       for (const h of row.members) {
         shownOf.set(h, changes)
         if (row.marks.length === 0) claims.push({ kind: 'reference', h, text: 'reference structure' })
         for (const c of changes) {
           const alone = changes.filter(o => o.m.site === c.m.site).length === 1
-          claims.push({ kind: 'change', h, ...c, own: NAMED_BY_SIDES.has(c.mark) ? ownName(panel, departures, h, c.m, alone) : undefined })
+          claims.push({ kind: 'change', h, ...c, own: NAMED_BY_SIDES.has(c.mark) ? ownSides(panel, departures, h, c.m, alone, result.floorBp ?? 50) : undefined })
         }
       }
     }
     const counts = (panel?.changes ?? []).filter(c => marks.isChange(c.mark)).map(c => ({ span: [c.mark.refStart, c.mark.refEnd], mark: c.mark.kind, state: c.mark.state, name: panels.nameChange(panel, c.mark), carriers: c.carriers }))
     const said = panel ? [prose.headline(panel, 'GRCh38')] : []
-    return { window, claims, counts, said, departures, changesOf: shownOf, placed: new Set(shownOf.keys()), floorBp: result.floorBp ?? autoFloor?.(window.end - window.start) ?? 0, haplotypes: result.forms.flatMap(f => f.members) }
+    return { window, claims, counts, said, labels, departures, covered, changesOf: shownOf, placed: new Set(shownOf.keys()), floorBp: result.floorBp ?? autoFloor?.(window.end - window.start) ?? 0, haplotypes: result.forms.flatMap(f => f.members) }
   }
 
   const graph = async (w, haplotypes) => {
@@ -91,16 +103,108 @@ export const pastEdge = read =>
     .filter(c => c.kind === 'change')
     .map(c => ({ c: { surface: 'row', part: 'past-edge', text: c.text, h: c.h }, verdict: c.span[0] >= read.window.start && c.span[1] <= read.window.end ? 'same' : 'differs', there: [`read ${read.window.start}-${read.window.end}, change ${c.span[0]}-${c.span[1]}`] }))
 
+const UNITS = { bp: 1, kb: 1e3, Mb: 1e6 }
+const written = n => Number(n.toPrecision(3))
+// "29.6–31.3 kb", "950 bp–1.2 kb" or "1.2 kb" as the least and most it says
+const rangeOf = text => {
+  const m = /^([\d.]+)(?: (bp|kb|Mb))?(?:–([\d.]+) (bp|kb|Mb))?$/.exec(text) ?? /^([\d.]+) (bp|kb|Mb)$/.exec(text)
+  const high = m?.[3] !== undefined ? Number(m[3]) * UNITS[m[4]] : undefined
+  const lowUnit = m?.[2] ?? m?.[4]
+  return m && lowUnit ? [written(Number(m[1]) * UNITS[lowUnit]), written(high ?? Number(m[1]) * UNITS[lowUnit])] : undefined
+}
+const within = (n, range) => !!range && written(n) >= range[0] && written(n) <= range[1]
+// what a hover says of a change's sides: both where one replaces the other,
+// else the bp an insertion runs or gains, or a deletion leaves out or loses
+const sidesSaid = text => {
+  const words = text.replace(/^.* \((.*)\)$/, '$1')
+  const replaced = /^(.+) replaced by (.+)$/.exec(words)
+  const alone = /^(.+) (insertion|deletion)$/.exec(words)
+  return replaced ? { ref: rangeOf(replaced[1]), alt: rangeOf(replaced[2]) } : alone ? { [alone[2]]: rangeOf(alone[1]) } : undefined
+}
+const holds = (said, own) =>
+  !!said &&
+  (said.insertion
+    ? within(own.alt, said.insertion) || within(own.alt - own.ref, said.insertion)
+    : said.deletion
+      ? within(own.ref, said.deletion) || within(own.ref - own.alt, said.deletion)
+      : within(own.ref, said.ref) && within(own.alt, said.alt))
+
+const meet = (a, b) => !!a && !!b && a[0] <= b[1] && b[0] <= a[1]
+// two rows naming one haplotype's change by the ranges of their own members:
+// both true of it only where each side's ranges meet
+const rangesMeet = (a, b) => {
+  const [x, y] = [sidesSaid(a), sidesSaid(b)]
+  return !!x && !!y && ['ref', 'alt', 'insertion', 'deletion'].every(k => (x[k] === undefined) === (y[k] === undefined) && (x[k] === undefined || meet(x[k], y[k])))
+}
+
 // a row's change, as its hover names it, held to each of the row's haplotypes:
-// the sides its own departures at the change's site sum to, in the same words
+// the sides its own departures at the change's site sum to lie in the range
+// the hover states
 export const ownSizes = read =>
   read.claims
     .filter(c => c.kind === 'change' && c.own !== undefined && inside(c.span, read.window, read.window))
-    .map(c => ({ c: { surface: 'row', part: 'size', text: c.plain, h: c.h }, verdict: c.own === c.plain ? 'same' : 'differs', there: [`${c.h}'s own: ${c.own}`] }))
+    .map(c => {
+      const said = sidesSaid(c.plain)
+      return { c: { surface: 'row', part: 'size', text: c.plain, h: c.h }, verdict: c.own.some(own => holds(said, own)) ? 'same' : 'differs', there: c.own.map(own => `${c.h}'s own: ${own.ref} bp replaced by ${own.alt} bp`) }
+    })
+
+const STATE_WORDS = new Set(['not aligned', 'rarer change', 'another route'])
+// each change a row's label names, in the words of that change's hover: the
+// label's head, and its second change where it names two
+export const labelHovers = read =>
+  read.labels.flatMap(({ label, hovers }) =>
+    label
+      .replace(/ \+\d+ more$/, '')
+      .split(', ')
+      .filter(named => !STATE_WORDS.has(named))
+      .map(named => ({ c: { surface: 'row', part: 'label-hover', text: named, h: label }, verdict: hovers.some(t => t === named || t.startsWith(`${named} (`)) ? 'same' : 'differs', there: hovers.slice(0, 3) })),
+  )
+
+// The reference rule: a haplotype the page counts as the reference's
+// structure, or as having no change at the floor or over it, makes no joined
+// change inside the read whose net length or turned stretch reaches the
+// floor, no change crossing the read's edge with a side that reaches it, and
+// leaves out no stretch most of the read's placed haplotypes walk
+const joined = departures => {
+  const runs = []
+  for (const d of departures) {
+    const ref = d.refEnd - d.refStart
+    if ((d.altLength !== ref || d.invertedBp > 0 || d.repeatedBp > 0) && (ref >= 50 || d.altLength >= 50)) {
+      const last = runs.at(-1)
+      if (last && d.refStart - last.refEnd < 50) Object.assign(last, { refEnd: Math.max(last.refEnd, d.refEnd), delta: last.delta + d.altLength - ref, inverted: last.inverted + d.invertedBp, ref: last.ref + ref, alt: last.alt + d.altLength, largest: Math.max(last.largest, ref, d.altLength) })
+      else runs.push({ refStart: d.refStart, refEnd: d.refEnd, delta: d.altLength - ref, inverted: d.invertedBp, ref, alt: d.altLength, largest: Math.max(ref, d.altLength) })
+    }
+  }
+  return runs
+}
+const walkedBy = (covered, a, b) => covered.some(([s, e]) => s <= a && e >= b)
+export const referenceRule = read => {
+  const { start, end } = read.window
+  const floor = read.floorBp
+  const cuts = [...new Set([start, end, ...read.haplotypes.flatMap(h => (read.covered.get(h) ?? []).flat())])].filter(x => x >= start && x <= end).sort((a, b) => a - b)
+  const most = cuts.slice(0, -1).flatMap((a, i) => (2 * read.haplotypes.filter(h => walkedBy(read.covered.get(h) ?? [], a, cuts[i + 1])).length > read.haplotypes.length ? [[a, cuts[i + 1]]] : []))
+  const found = h => {
+    const run = joined(read.departures.get(h) ?? []).find(r =>
+      r.refEnd >= start && r.refStart <= end ? (r.refStart >= start && r.refEnd <= end ? Math.abs(r.delta) >= floor || r.inverted >= floor : r.ref >= floor || r.alt >= floor) : false,
+    )
+    const hole = most.find(([a, b]) => !walkedBy(read.covered.get(h) ?? [], a, b))
+    return run ? `${run.refStart}-${run.refEnd}: ${run.ref} bp replaced by ${run.alt} bp` : hole ? `leaves out ${hole[0]}-${hole[1]}, which most walk` : undefined
+  }
+  return read.claims
+    .filter(c => c.kind === 'reference')
+    .map(c => {
+      const why = found(c.h)
+      return { c: { surface: 'row', part: 'reference-rule', text: c.text, h: c.h }, verdict: why ? 'differs' : 'same', there: why ? [`${why} (floor ${floor} bp)`] : [] }
+    })
+}
 
 const UNIT = { bp: 1, kb: 1e3, Mb: 1e6 }
 const statesFloor = (texts, floorBp) =>
-  texts.some(t => [...t.matchAll(/\b(?:under|below|smaller than) ([\d.,]+) ?(bp|kb|Mb)\b/g)].some(m => Math.abs(Number(m[1].replaceAll(',', '')) * UNIT[m[2]] - floorBp) <= 0.05 * floorBp))
+  texts.some(t =>
+    [...t.matchAll(/\b(?:under|below|smaller than) ([\d.,]+) ?(bp|kb|Mb)\b|\b([\d.,]+) ?(bp|kb|Mb) or more\b/g)].some(
+      m => Math.abs(Number((m[1] ?? m[3]).replaceAll(',', '')) * UNIT[m[2] ?? m[4]] - floorBp) <= 0.05 * floorBp,
+    ),
+  )
 
 const sizeOf = m => Math.max(Math.abs(m.delta ?? 0), m.refEnd - m.refStart, m.altLength ?? 0)
 const sameSpan = (a, b) => a[0] === b[0] && a[1] === b[1]
@@ -110,9 +214,9 @@ const sameSpan = (a, b) => a[0] === b[0] && a[1] === b[1]
 // object and keeps its name; one at another span is another object, true or
 // false of its own span (ownSizes holds each to the walk). A haplotype a row
 // gives the reference's structure must have no change b shows inside both
-// windows, or none under the floor a states: reference-floor where the
-// haplotype's own net change at each is under a's unstated floor, reference
-// where one is not.
+// windows, or, where a states its floor, none its own joined departures make
+// at the floor or over it: reference-floor where the haplotype's own net
+// change at each is under a's unstated floor, reference where one is not.
 export function compareForms(a, b) {
   const scoped = statesFloor(a.said, a.floorBp)
   const rows = a.claims.flatMap(c => {
@@ -124,11 +228,12 @@ export function compareForms(a, b) {
         ? inside(c.span, a.window, b.window)
           ? (() => {
               const twin = shown.filter(m => m.mark === c.mark && sameSpan(m.span, c.span))
-              return [{ c: surface, verdict: twin.length === 0 ? 'unheld' : twin.some(m => m.text === c.text) ? 'same' : 'differs', there: twin.map(m => m.text).slice(0, 3) }]
+              return [{ c: surface, verdict: twin.length === 0 ? 'unheld' : twin.some(m => m.text === c.text || rangesMeet(m.text, c.text)) ? 'same' : 'differs', there: twin.map(m => m.text).slice(0, 3) }]
             })()
           : []
         : (() => {
-            const there = shown.filter(m => inside(m.span, a.window, b.window) && (!scoped || m.size >= a.floorBp))
+            const atFloor = m => joined(b.departures?.get(c.h) ?? []).some(r => r.refEnd >= m.span[0] && r.refStart <= m.span[1] && (Math.abs(r.delta) >= a.floorBp || r.inverted >= a.floorBp))
+            const there = shown.filter(m => inside(m.span, a.window, b.window) && (!scoped || atFloor(m)))
             const ownNet = m => (b.departures?.get(c.h) ?? []).filter(d => d.refEnd >= m.span[0] && d.refStart <= m.span[1]).reduce((n, d) => n + d.altLength - (d.refEnd - d.refStart), 0)
             const part = there.length > 0 && there.every(m => Math.abs(ownNet(m)) < a.floorBp) ? 'reference-floor' : 'reference'
             return [{ c: { ...surface, part }, verdict: there.length === 0 ? 'same' : 'differs', there: there.slice(0, 3).map(m => `${m.mark} ${m.span.join('-')} (${m.size} bp, floor ${a.floorBp} bp)`) }]
