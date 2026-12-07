@@ -1,18 +1,21 @@
 #!/bin/bash
 # hubs-stack.sh <dir> <jb2hubs ref> [<@gmod/gfa-tabix version> [<fault>]]: jb2hubs' website/src at <ref>, from the
 # clone JB2HUBS_REPO (default ~/src/jb2hubs), installed in <dir> with the packages the page reads at the versions
-# its lockfile at <ref> has, or the reader at <version>, for JB2HUBS=<dir>.
-# <fault> plants one of hubs-plant.sh's faults
+# its lockfile at <ref> has, or the reader at <version>, for JB2HUBS=<dir>. Ref - takes the src and pnpm-lock.yaml
+# already in <dir>. <fault> plants one of hubs-plant.sh's faults
 set -eu
 dir=$1
 ref=$2
 repo=${JB2HUBS_REPO:-$HOME/src/jb2hubs}
 export PATH=$HOME/.local/node/bin:$PATH
 mkdir -p "$dir"
-git -C "$repo" fetch -q origin
-git -C "$repo" archive "$ref" website/src | tar -x -C "$dir" --strip-components=1
+lock() { if [ "$ref" = - ]; then cat "$dir/pnpm-lock.yaml"; else git -C "$repo" show "$ref:pnpm-lock.yaml"; fi; }
+if [ "$ref" != - ]; then
+  git -C "$repo" fetch -q origin
+  git -C "$repo" archive "$ref" website/src | tar -x -C "$dir" --strip-components=1
+fi
 locked() {
-  git -C "$repo" show "$ref:pnpm-lock.yaml" | awk -v pkg="'$1':" -v plain="$1:" '
+  lock | awk -v pkg="'$1':" -v plain="$1:" '
     /^  website:/ { inside = 1; next }
     inside && /^  [^ ]/ { inside = 0 }
     inside && ($1 == pkg || $1 == plain) { found = 1; next }

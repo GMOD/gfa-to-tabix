@@ -1,7 +1,8 @@
 // zoom.mjs: a claim about an object wholly inside every read of one place
 // must not change with how far the user zoomed. Each window is read again at
 // half its width and at twice it, both centred on it, and shifted a quarter of
-// its width, each at the fold threshold the host would use at that width. A
+// its width each way, each at the fold threshold the host would use at that
+// width. A
 // claim of one read is held to the other wherever its object lies wholly
 // inside both windows; claims about the drawn window, a hollow walk or an
 // object at a read's edge are left to the wider, deeper and bare reads.
@@ -18,15 +19,18 @@
 const ZOOM_READS = [
   { name: 'half', win: (w, width) => around(w, width / 2) },
   { name: 'double', win: (w, width) => around(w, width * 2) },
-  { name: 'shifted', win: (w, width, i) => ({ ...w, start: w.start + (i % 2 ? 1 : -1) * Math.round(width / 4), end: w.end + (i % 2 ? 1 : -1) * Math.round(width / 4) }) },
+  { name: 'shifted-left', win: (w, width) => shifted(w, -Math.round(width / 4)) },
+  { name: 'shifted-right', win: (w, width) => shifted(w, Math.round(width / 4)) },
 ]
+
+const shifted = (w, by) => ({ refName: w.refName, start: w.start + by, end: w.end + by })
 
 const around = (w, width) => {
   const middle = Math.round((w.start + w.end) / 2)
   return { refName: w.refName, start: middle - Math.round(width / 2), end: middle + Math.round(width / 2) }
 }
 
-export const zoomWindows = (w, i, clamp) => ZOOM_READS.map(z => ({ name: z.name, win: clamp(z.win(w, w.end - w.start, i)) }))
+export const zoomWindows = (w, clamp) => ZOOM_READS.map(z => ({ name: z.name, win: clamp(z.win(w, w.end - w.start)) }))
 
 export const inside = (span, a, b) => !!span && span[0] > Math.max(a.start, b.start) && span[1] < Math.min(a.end, b.end)
 

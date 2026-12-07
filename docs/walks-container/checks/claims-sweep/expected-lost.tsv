@@ -1,0 +1,6 @@
+# Reads a host refuses or fails short of its own stated limit that the sweep expects, so they lose no claim it would
+# hold. A lost read no row names is red. route: forms, graph, runs, cut, website. window: the window's id. read:
+# window (the read of the window itself), graph, half, double, shifted-left, shifted-right, wide, deep, full, bare,
+# zoom, or any. reason: the start of the error's text.
+# route	window	read	reason	why
+forms,graph	GRCh38#0#chr2:91535883-91555883	window	Zoom in to about	gfa-tabix's step budget refuses the walk read; the page falls back to the callset there (pangenomeWalkForms.ts walkFormsError), which the sweep does not read

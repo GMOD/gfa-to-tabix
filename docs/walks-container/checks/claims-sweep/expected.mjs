@@ -15,6 +15,17 @@ export const readExpected = () =>
       return { routes: routes.split(','), reads: reads.split(','), claim, where, why, template: template || undefined, red: 0 }
     })
 
+// expected-lost.tsv: the reads a host refuses or fails short of its stated
+// limit, each by route, window, read and the start of its reason, with why
+export const readExpectedLost = () =>
+  readFileSync(join(here, 'expected-lost.tsv'), 'utf8')
+    .split('\n')
+    .filter(line => line && !line.startsWith('#'))
+    .map(line => {
+      const [routes, window, reads, reason, why] = line.split('\t')
+      return { routes: routes.split(','), window, reads: reads.split(','), reason, why }
+    })
+
 // the row expecting a failure of `claim` (surface:part) on `route`'s `read`,
 // on the read's edge or, with `inside`, anywhere, and of the string's
 // `template` where the row names one

@@ -1,6 +1,9 @@
-# ada: ~/.config/systemd/user/claims-sweep.service; fails when the sweep finds a red row expected-red.tsv does not cover
+# ada: ~/.config/systemd/user/claims-sweep.service; fails when the sweep finds a red row expected-red.tsv does not
+# cover, or a read lost, and then starts claims-sweep-failed.service, which says so in the journal and in
+# ~/work/claims-gate/FAILED, and gate-ada.sh warns before every gate after it
 [Unit]
 Description=The full claims sweep on the published stack and jb2hubs main
+OnFailure=claims-sweep-failed.service
 
 [Service]
 Type=oneshot

@@ -35,10 +35,10 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { claimOf, expectation, readExpected, templateOf } from './expected.mjs'
+import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { readTemplates, templater } from './template.mjs'
-import { compareForms, hubs, labelHovers, ownSizes, pastEdge, referenceRule } from './hubs.mjs'
+import { Refused, compareForms, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -488,6 +488,17 @@ const record = (route, id, read, against, results) => {
   }
 }
 
+// A read that throws, or that a host refuses short of its own stated limit,
+// loses its window's claims: red unless expected-lost.tsv names it
+const expectedLost = readExpectedLost()
+const lost = (route, id, read, reason) => {
+  const listed = expectedLost.some(e => e.routes.includes(route) && e.window === id && (e.reads.includes(read) || e.reads.includes('any')) && reason.startsWith(e.reason))
+  routeTally(route).lost = (routeTally(route).lost ?? 0) + 1
+  put({ kind: 'lost', route, id, read, reason, listed })
+  record(route, id, read, reason, [{ c: { surface: 'read', part: 'lost', text: 'a read lost', h: id }, verdict: listed ? 'same' : 'differs', there: [reason.slice(0, 200)] }])
+}
+const attempt = promise => promise.catch(e => ({ refusal: errorText(e), thrown: !(e instanceof gt.RegionTooLargeError) && !(e instanceof Refused) }))
+
 const planted = claims => (plant === 'new-string' && claims.length > 0 ? [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }] : claims)
 
 const readAt = (route, win, lit, belowBp) =>
@@ -496,25 +507,26 @@ const readAt = (route, win, lit, belowBp) =>
     : route === 'cut'
       ? readCut(win, belowBp, gt.CUT_PRESETS.browser.context, new Set())
       : readWebsite(win, lit, gt.CUT_PRESETS.browser.context, new Set(), belowBp)
-const refusedZoom = (route, id, name, reason) => {
+const refusedZoom = (route, id, name, r) => {
   const t = routeTally(route)
   t[`${name}Refused`] = (t[`${name}Refused`] ?? 0) + 1
-  put({ kind: `${name}-refused`, route, id, reason })
+  put({ kind: `${name}-refused`, route, id, reason: r.refusal })
+  if (r.thrown) lost(route, id, name, r.refusal)
 }
-const zoomReads = async (route, id, i, w, lit, a, belowBp, sequence) => {
+const zoomReads = async (route, id, w, lit, a, belowBp, sequence) => {
   const scoped = (name, r, below) => record(route, id, 'fold', `${name}, folded under ${below} bp`, [foldScope(r.claims, below)])
   scoped('the window', a, belowBp)
   const at = async win => {
     const below = autoBelow(route, win)
-    return { below, r: await readAt(route, win, lit, below).catch(e => ({ refusal: errorText(e) })) }
+    return { below, r: await attempt(readAt(route, win, lit, below)) }
   }
   const z0 = await at(w)
-  if (z0.r.refusal) refusedZoom(route, id, 'zoom', z0.r.refusal)
+  if (z0.r.refusal) refusedZoom(route, id, 'zoom', z0.r)
   else {
     scoped('the window at its own threshold', z0.r, z0.below)
-    for (const { name, win } of zoomWindows(w, i, z => clampWindow(sequence, z.start, z.end))) {
+    for (const { name, win } of zoomWindows(w, z => clampWindow(sequence, z.start, z.end))) {
       const z = await at(win)
-      if (z.r.refusal) refusedZoom(route, id, name, z.r.refusal)
+      if (z.r.refusal) refusedZoom(route, id, name, z.r)
       else {
         routeTally(route).zoomReads = (routeTally(route).zoomReads ?? 0) + 1
         listStrings(route, id, z.r.claims)
@@ -529,29 +541,41 @@ const zoomReads = async (route, id, i, w, lit, a, belowBp, sequence) => {
 const formsRead = new Map()
 const formsOf = win => {
   const key = `${win.refName}:${win.start}-${win.end}`
-  if (!formsRead.has(key)) formsRead.set(key, H.forms(win))
+  if (!formsRead.has(key)) formsRead.set(key, attempt(H.forms(win)))
   return formsRead.get(key)
 }
-const hubRoute = async (route, id, i, w, sequence) => {
+const selfChecks = read => [...pastEdge(read), ...ownSizes(read), ...rangeEnds(read), ...labelHovers(read), ...referenceRule(read), ...headlineShare(read), ...leftOutRow(read)]
+const hubRoute = async (route, id, w, sequence) => {
   const t = routeTally(route)
   const read = await formsOf(w)
+  if (read.refusal) {
+    t.refused++
+    put({ kind: 'refused', route, id, reason: read.refusal, printed: false })
+    if (read.thrown) lost(route, id, 'window', read.refusal)
+    return
+  }
   const change = read.claims.find(c => c.kind === 'change')
   const base = plant === 'past-edge' && change ? { ...read, claims: read.claims.map(c => (c === change ? { ...c, span: [read.window.start - 1, c.span[1]] } : c)) } : read
   t.read++
   if (route === 'graph') {
-    const g = await H.graph(w, base.haplotypes)
+    const g = await attempt(H.graph(w, base.haplotypes))
+    if (g.refusal) {
+      lost(route, id, 'graph', g.refusal)
+      return
+    }
     t.claims += g.claims.length
     record(route, id, 'fold', `folded under ${g.belowBp} bp`, [foldScope(g.claims, g.belowBp)])
   } else {
     t.claims += base.claims.length + base.counts.length
-    record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, [...pastEdge(base), ...ownSizes(base), ...labelHovers(base), ...referenceRule(base)])
-    for (const { name, win } of zoom ? zoomWindows(w, i, z => clampWindow(sequence, z.start, z.end)) : []) {
-      const z = await formsOf(win).catch(e => ({ refusal: errorText(e) }))
-      if (z.refusal) refusedZoom(route, id, name, z.refusal)
+    record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, selfChecks(base))
+    for (const { name, win } of zoom ? zoomWindows(w, z => clampWindow(sequence, z.start, z.end)) : []) {
+      const z = await formsOf(win)
+      t.zoomExpected = (t.zoomExpected ?? 0) + (win.end - win.start > H.maxBp ? 0 : 1)
+      if (z.refusal) refusedZoom(route, id, name, z)
       else {
         t.zoomReads = (t.zoomReads ?? 0) + 1
         const against = `${win.refName}:${win.start}-${win.end}, read ${z.window.start}-${z.window.end}`
-        record(route, id, 'self', `read ${z.window.start}-${z.window.end}`, [...pastEdge(z), ...ownSizes(z), ...labelHovers(z), ...referenceRule(z)])
+        record(route, id, 'self', `read ${z.window.start}-${z.window.end}`, selfChecks(z))
         record(route, id, name, against, compareForms(z, base))
         record(route, id, `${name}~`, against, compareForms(base, z))
       }
@@ -594,7 +618,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
       route === 'runs' ? readRuns(win, belowBp, context, unabridged) : route === 'cut' ? readCut(win, belowBp, context, unabridged) : readWebsite(win, lit, context, unabridged)
     try {
       if (route === 'forms' || route === 'graph') {
-        await hubRoute(route, id, i, w, sequence)
+        await hubRoute(route, id, w, sequence)
         continue
       }
       const started = Date.now()
@@ -602,7 +626,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
       t.read++
       if (a.refusal) {
         const hollow = hollowOf(a.abridged)
-        if (route === 'cut' && hollow.size > 0) checkHollow(route, id, a, await read(w, gt.CUT_PRESETS.browser.context, hollow).catch(e => ({ refusal: errorText(e) })))
+        if (route === 'cut' && hollow.size > 0) checkHollow(route, id, a, await attempt(read(w, gt.CUT_PRESETS.browser.context, hollow)))
         t.refused++
         listStrings(route, id, a.unprinted ? [] : [{ text: a.refusal, surface: 'refusal', part: 'refusal' }])
         put({ kind: 'refused', route, id, reason: a.refusal, printed: !a.unprinted })
@@ -611,7 +635,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
         t.claims += claims.length
         listStrings(route, id, claims)
         const hollow = hollowOf(a.abridged)
-        const again = (win, context, unabridged) => read(win, context, unabridged).catch(e => ({ refusal: errorText(e) }))
+        const again = (win, context, unabridged) => attempt(read(win, context, unabridged))
         const [b, d] = [await again(wide, gt.CUT_PRESETS.browser.context, new Set()), await again(w, deepContext, hollow)]
         const f = hollow.size > 0 ? await again(w, gt.CUT_PRESETS.browser.context, hollow) : undefined
         const bare = hollow.size > 0 ? await again(w, 0, new Set()) : undefined
@@ -621,6 +645,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           if (other.refusal) {
             t[counter] = (t[counter] ?? 0) + 1
             put({ kind: `${name}-refused`, route, id, reason: other.refusal })
+            if (other.thrown) lost(route, id, name, other.refusal)
           } else {
             listStrings(route, id, other.claims)
             const held = name === 'bare' ? ofHollow(claims) : notHollow(claims)
@@ -648,13 +673,14 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           tally.printedLengths.wrong += a.lengths.length
           if (a.lengths.length > 0) put({ kind: 'printed-length', id, wrong: a.lengths.slice(0, 5) })
         }
-        if (zoom) await zoomReads(route, id, i, w, lit, a, belowBp, sequence)
+        if (zoom) await zoomReads(route, id, w, lit, a, belowBp, sequence)
         put({ kind: 'read', route, id, claims: claims.length, ms: Date.now() - started, rss: Math.round(process.memoryUsage().rss / 1e6) })
       }
     } catch (e) {
       const tooLarge = e instanceof gt.RegionTooLargeError
       t[tooLarge ? 'refused' : 'errors']++
       put({ kind: tooLarge ? 'refused' : 'error', route, id, reason: errorText(e).slice(0, 300), printed: false })
+      if (!tooLarge) lost(route, id, 'window', errorText(e))
     }
   }
   put({ kind: 'covered', id, ms: Date.now() - windowStarted, families: [...covered] })
@@ -682,11 +708,17 @@ const siteFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpe
 const cutFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.cut))
 const summary = {
   ...tally,
-  routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
+  routes: Object.fromEntries(Object.entries(tally.routes).map(([r, t]) => [r, { read: t.read, refused: t.refused, errors: t.errors, lost: t.lost ?? 0, zoomReads: t.zoomReads ?? 0, zoomExpected: t.zoomExpected ?? 0, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims, siteFailing: failing(t.site, true).reduce((s, f) => s + f.n, 0), cutFailing: failing(t.cut, true).reduce((s, f) => s + f.n, 0), windowDiffering: failing(t.window, true).reduce((s, f) => s + f.n, 0) }])),
 }
 put({ kind: 'tally', ...summary })
 console.log(JSON.stringify(summary, null, 1))
+const asked = listed ? Math.min(listed.length, Number(countArg)) : Number(countArg)
+const short = Object.entries(tally.routes).flatMap(([route, t]) => {
+  const windows = t.read + t.refused + t.errors
+  return windows < asked || (t.zoomExpected ?? 0) > (t.zoomReads ?? 0) + (t.lost ?? 0) ? [`${route}: ${windows} of ${asked} windows, ${t.zoomReads ?? 0} of ${t.zoomExpected ?? 0} zoom reads`] : []
+})
 const checked = Object.values(tally.routes).some(t => t.claims > 0)
-const failed = siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
-console.log(failed ? `FAIL: ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
+const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
+for (const line of short) console.log(`short: ${line}`)
+console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

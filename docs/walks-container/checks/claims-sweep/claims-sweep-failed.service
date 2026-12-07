@@ -1,0 +1,7 @@
+# ada: ~/.config/systemd/user/claims-sweep-failed.service, started by claims-sweep.service when it fails
+[Unit]
+Description=Say that the scheduled claims sweep failed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'logger -p user.err -t claims-sweep "the scheduled claims sweep failed: $$(ls -d %h/work/claims-gate/scheduled/*/ | tail -1)"; echo "$$(date -Is) $$(ls -d %h/work/claims-gate/scheduled/*/ | tail -1)" >> %h/work/claims-gate/FAILED'

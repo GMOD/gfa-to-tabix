@@ -39,7 +39,8 @@ export async function hubs(dir, walksPath) {
   // where the row shows another change at that site; at a wider one its one
   // joined change of the floor or over within 50 bp of the change; or one
   // departure over the change's span with a side of 1 kb or the floor, as
-  // the page states a change gfa-tabix marks as nothing
+  // the page states a change gfa-tabix marks as nothing, only where the
+  // change's departures under that size sum to under the floor
   const ownSides = (panel, departures, h, m, alone, floorBp) => {
     const site = alone ? panel.siteSpans?.[m.site] : undefined
     const own = departures.get(h) ?? []
@@ -48,24 +49,29 @@ export async function hubs(dir, walksPath) {
     const hi = Math.max(site?.end ?? m.refEnd, m.refEnd)
     const parts = own.filter(d => lengthChanging(d) && d.refEnd >= lo && d.refStart <= hi)
     const wide = panel.siteSpans?.[m.site]
+    const over = own.filter(d => lengthChanging(d) && d.refEnd >= m.refStart && d.refStart <= m.refEnd)
+    const stated = d => Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floorBp, 1000)
+    const restNet = Math.abs(over.filter(d => !stated(d)).reduce((n, d) => n + d.altLength - (d.refEnd - d.refStart), 0))
     return [
       ...(wide && wide.end - wide.start > 1000 && near.length === 1 ? [{ ref: near[0].ref, alt: near[0].alt }] : []),
       { ref: parts.reduce((n, d) => n + d.refEnd - d.refStart, 0), alt: parts.reduce((n, d) => n + d.altLength, 0) },
-      ...own.filter(d => lengthChanging(d) && d.refEnd >= m.refStart && d.refStart <= m.refEnd && Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floorBp, 1000)).map(d => ({ ref: d.refEnd - d.refStart, alt: d.altLength })),
+      ...(restNet < floorBp ? over.filter(stated).map(d => ({ ref: d.refEnd - d.refStart, alt: d.altLength })) : []),
     ]
   }
 
   const forms = async w => {
-    if (windows.isWide(w)) throw new Error(`the page reads no rows past ${windows.MAX_DETAIL_WINDOW_BP} bp`)
+    if (windows.isWide(w)) throw new Refused(`the page reads no rows past ${windows.MAX_DETAIL_WINDOW_BP} bp`)
     const { forms: result, window, departures, covered } = await readForms(w)
     const panel = panels.structuralPanel(result, { windowBp: window.end - window.start, exact: true })
     const shownOf = new Map()
     const claims = []
     const labels = []
+    const ranges = []
     for (const row of panel?.rows ?? []) {
       const hovers = row.titles ?? row.marks.map(m => panels.plainName(m))
       const changes = row.marks.flatMap((m, i) => (marks.isChange(m) ? [{ span: [m.refStart, m.refEnd], mark: m.kind, size: sizeOf(m), text: hovers[i], plain: hovers[i], m }] : []))
       if (changes.length > 0) labels.push({ label: row.label, hovers: changes.map(c => c.plain) })
+      ranges.push(...changes.map(c => ({ text: c.plain, mark: c.mark, own: NAMED_BY_SIDES.has(c.mark) ? row.members.map(h => ownSides(panel, departures, h, c.m, changes.filter(o => o.m.site === c.m.site).length === 1, result.floorBp ?? 50)) : undefined })))
       for (const h of row.members) {
         shownOf.set(h, changes)
         if (row.marks.length === 0) claims.push({ kind: 'reference', h, text: 'reference structure' })
@@ -75,9 +81,28 @@ export async function hubs(dir, walksPath) {
         }
       }
     }
-    const counts = (panel?.changes ?? []).filter(c => marks.isChange(c.mark)).map(c => ({ span: [c.mark.refStart, c.mark.refEnd], mark: c.mark.kind, state: c.mark.state, name: panels.nameChange(panel, c.mark), carriers: c.carriers }))
+    const counts = (panel?.changes ?? []).filter(c => marks.isChange(c.mark)).map(c => ({ span: [c.mark.refStart, c.mark.refEnd], mark: c.mark.kind, sides: [c.mark.refLength, c.mark.altLength], name: panels.nameChange(panel, c.mark), carriers: c.carriers }))
     const said = panel ? [prose.headline(panel, 'GRCh38')] : []
-    return { window, claims, counts, said, labels, departures, covered, changesOf: shownOf, placed: new Set(shownOf.keys()), floorBp: result.floorBp ?? autoFloor?.(window.end - window.start) ?? 0, haplotypes: result.forms.flatMap(f => f.members) }
+    const reference = panel?.rows.find(r => r.marks.length === 0)
+    const leftOut = (result.leftOut ?? []).map(l => (typeof l === 'string' ? { haplotype: l, why: 'past' } : l))
+    return {
+      window,
+      claims,
+      counts,
+      said,
+      labels,
+      departures,
+      covered,
+      changesOf: shownOf,
+      placed: new Set(shownOf.keys()),
+      floorBp: result.floorBp ?? autoFloor?.(window.end - window.start) ?? 0,
+      haplotypes: result.forms.flatMap(f => f.members),
+      shares: panel ? { reference: reference?.members.length ?? 0, placed: panel.placed } : undefined,
+      ranges,
+      leftOut,
+      leftOutTitle: panel && prose.leftOutTitle ? prose.leftOutTitle(panel) : undefined,
+      pastEdgeRow: result.pastEdge ?? [],
+    }
   }
 
   const graph = async (w, haplotypes) => {
@@ -93,8 +118,11 @@ export async function hubs(dir, walksPath) {
     return { belowBp, claims: caption ? [{ text: caption }] : [] }
   }
 
-  return { forms, graph, foldScope }
+  return { forms, graph, foldScope, maxBp: windows.MAX_DETAIL_WINDOW_BP }
 }
+
+// a read the page refuses by its own stated limit, which the sweep expects
+export class Refused extends Error {}
 
 // a change stated past the window the page read is a claim about bp it did
 // not read
@@ -124,9 +152,9 @@ const sidesSaid = text => {
 const holds = (said, own) =>
   !!said &&
   (said.insertion
-    ? within(own.alt, said.insertion) || within(own.alt - own.ref, said.insertion)
+    ? own.ref === 0 && within(own.alt, said.insertion)
     : said.deletion
-      ? within(own.ref, said.deletion) || within(own.ref - own.alt, said.deletion)
+      ? own.alt === 0 && within(own.ref, said.deletion)
       : within(own.ref, said.ref) && within(own.alt, said.alt))
 
 const meet = (a, b) => !!a && !!b && a[0] <= b[1] && b[0] <= a[1]
@@ -147,6 +175,76 @@ export const ownSizes = read =>
       const said = sidesSaid(c.plain)
       return { c: { surface: 'row', part: 'size', text: c.plain, h: c.h }, verdict: c.own.some(own => holds(said, own)) ? 'same' : 'differs', there: c.own.map(own => `${c.h}'s own: ${own.ref} bp replaced by ${own.alt} bp`) }
     })
+
+// each end of a row's stated range is some member's own size: a range wider
+// than its members, true of each of them, still states a size none has
+export const rangeEnds = read =>
+  read.ranges
+    .filter(r => r.own !== undefined)
+    .map(r => {
+      const said = sidesSaid(r.text)
+      const held = r.own.map(options => options.filter(own => holds(said, own)))
+      const sizes = side => held.flatMap(options => options.map(own => written(side === 'deletion' || side === 'ref' ? own.ref : own.alt)))
+      const ends = said ? Object.entries(said).filter(([, range]) => range) : []
+      const met = held.every(options => options.length > 0) && ends.length > 0 && ends.every(([side, [low, high]]) => sizes(side).includes(low) && sizes(side).includes(high))
+      return { c: { surface: 'row', part: 'size-ends', text: r.text, h: r.mark }, verdict: met ? 'same' : 'differs', there: ends.map(([side]) => `${side}: ${[...new Set(sizes(side))].sort((a, b) => a - b).slice(0, 6).join(', ')}`) }
+    })
+
+// the headline's share of haplotypes in the reference row, as the row counts
+// them over the same haplotypes
+export const headlineShare = read => {
+  const text = read.said[0]
+  const shares = read.shares
+  const want = !shares ? undefined : shares.reference === 0 ? 'none' : shares.reference < shares.placed / 100 ? 'under 1%' : `${Math.round((100 * shares.reference) / shares.placed)}%`
+  const got = !text ? undefined : /\b(?:In no|No) haplotype here\b/.test(text) ? 'none' : /(?:^|\. )(?:In )?([Uu]nder 1%|\d+%) of haplotypes here\b/.exec(text)?.[1]?.toLowerCase()
+  return text === undefined || want === undefined ? [] : [{ c: { surface: 'row', part: 'headline-share', text, h: 'headline' }, verdict: got === want ? 'same' : 'differs', there: [`reference row ${shares.reference} of ${shares.placed}: ${want}; headline says ${got}`] }]
+}
+
+// each haplotype the rows leave out has the reason the page gives it, and the
+// row's hover counts each reason as the page assigns them; each haplotype in
+// "with a change past this window" has a change touching the read that runs
+// past one of its edges
+const joinedAll = departures => {
+  const runs = []
+  for (const d of departures) {
+    const last = runs.at(-1)
+    if (last && d.refStart - last.refEnd < 50) last.refEnd = Math.max(last.refEnd, d.refEnd)
+    else runs.push({ refStart: d.refStart, refEnd: d.refEnd })
+  }
+  return runs
+}
+const REASON_WORDS = [
+  ['past', /running past this window/],
+  ['inside', /inside this window/],
+  ['partly', /only part of this window/],
+]
+export const leftOutRow = read => {
+  const { start, end } = read.window
+  const floor = read.floorBp
+  const most = mostWalked(read)
+  const reason = (h, why) => {
+    const runs = joined(read.departures.get(h) ?? []).filter(r => r.refEnd >= start && r.refStart <= end)
+    const within = r => r.refStart >= start && r.refEnd <= end
+    return why === 'inside'
+      ? runs.some(r => within(r) && (Math.abs(r.delta) >= floor || r.inverted >= floor))
+      : why === 'past'
+        ? runs.some(r => !within(r) && (r.ref >= floor || r.alt >= floor))
+        : why === 'partly'
+          ? most.some(([a, b]) => !walkedBy(read.covered.get(h) ?? [], a, b))
+          : false
+  }
+  const members = read.leftOut.map(({ haplotype, why }) => ({ c: { surface: 'row', part: 'left-out', text: why, h: haplotype }, verdict: reason(haplotype, why) ? 'same' : 'differs', there: [] }))
+  const counted = read.leftOutTitle
+    ? REASON_WORDS.map(([why, words]) => {
+        const said = read.leftOutTitle.split(/, | and |: /).find(part => words.test(part))
+        const n = Number(/^(\d+) /.exec(said ?? '')?.[1] ?? 0)
+        const want = read.leftOut.filter(l => l.why === why).length
+        return { c: { surface: 'row', part: 'left-out-count', text: read.leftOutTitle, h: why }, verdict: n === want ? 'same' : 'differs', there: [`${want} left out ${why}, hover says ${n}`] }
+      })
+    : []
+  const pastEdge = read.pastEdgeRow.map(h => ({ c: { surface: 'row', part: 'past-edge-row', text: 'with a change past this window', h }, verdict: joinedAll(read.departures.get(h) ?? []).some(r => r.refEnd >= start && r.refStart <= end && (r.refStart < start || r.refEnd > end)) ? 'same' : 'differs', there: [] }))
+  return [...members, ...counted, ...pastEdge]
+}
 
 const STATE_WORDS = new Set(['not aligned', 'rarer change', 'another route'])
 // each change a row's label names, in the words of that change's hover: the
@@ -178,11 +276,15 @@ const joined = departures => {
   return runs
 }
 const walkedBy = (covered, a, b) => covered.some(([s, e]) => s <= a && e >= b)
+const mostWalked = read => {
+  const { start, end } = read.window
+  const cuts = [...new Set([start, end, ...read.haplotypes.flatMap(h => (read.covered.get(h) ?? []).flat())])].filter(x => x >= start && x <= end).sort((a, b) => a - b)
+  return cuts.slice(0, -1).flatMap((a, i) => (2 * read.haplotypes.filter(h => walkedBy(read.covered.get(h) ?? [], a, cuts[i + 1])).length > read.haplotypes.length ? [[a, cuts[i + 1]]] : []))
+}
 export const referenceRule = read => {
   const { start, end } = read.window
   const floor = read.floorBp
-  const cuts = [...new Set([start, end, ...read.haplotypes.flatMap(h => (read.covered.get(h) ?? []).flat())])].filter(x => x >= start && x <= end).sort((a, b) => a - b)
-  const most = cuts.slice(0, -1).flatMap((a, i) => (2 * read.haplotypes.filter(h => walkedBy(read.covered.get(h) ?? [], a, cuts[i + 1])).length > read.haplotypes.length ? [[a, cuts[i + 1]]] : []))
+  const most = mostWalked(read)
   const found = h => {
     const run = joined(read.departures.get(h) ?? []).find(r =>
       r.refEnd >= start && r.refStart <= end ? (r.refStart >= start && r.refEnd <= end ? Math.abs(r.delta) >= floor || r.inverted >= floor : r.ref >= floor || r.alt >= floor) : false,
@@ -239,7 +341,7 @@ export function compareForms(a, b) {
             return [{ c: { ...surface, part }, verdict: there.length === 0 ? 'same' : 'differs', there: there.slice(0, 3).map(m => `${m.mark} ${m.span.join('-')} (${m.size} bp, floor ${a.floorBp} bp)`) }]
           })()
   })
-  const key = n => `${n.mark}:${n.span.join('-')}:${n.state}:${n.name}`
+  const key = n => `${n.mark}:${n.span.join('-')}:${n.sides.join('>')}`
   const theirs = new Map()
   for (const n of b.counts) theirs.set(key(n), [...(theirs.get(key(n)) ?? []), n.carriers])
   const counts = a.counts

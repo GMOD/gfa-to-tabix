@@ -1,0 +1,12 @@
+# The forms route over windows.jsonl (480 windows) on jb2hubs zoom-claims 36a71a13, each window read at its width,
+# half, double and shifted a quarter each way; reads 480 windows (one, chr2:91,535,883, refused by gfa-tabix's step
+# budget and listed in expected-lost.tsv), 1,724 of 1,724 zoom reads within the page's 150 kb, no read lost. Then
+# gate.sh --hubs on 36a71a13 and on main 793e0c68. Reds are claims over all reads.
+# run	routes	family	red	verdict
+sweep	forms	self|row:size, row:size-ends	466	false: agent-docs/todo/jb2hubs-row-names-beside-small-departures.md (chr11:61.24 Mb PGA, chr2:2.2 Mb, chr2:64.3 Mb, chr4:189.7 Mb)
+sweep	forms	half,double,shifted|row:carriers	50	false but printed only through the headline's lead share: agent-docs/todo/jb2hubs-carriers-vary-with-sites.md
+sweep	forms	double|row:change	128	false: the same haplotype's change named 1.46 kb at one zoom and 1.4 kb at another (chr7:157.73 Mb), as jb2hubs-carriers-vary-with-sites.md
+sweep	forms	shifted-right|row:reference	10	false at an edge site (chr16:14.95 Mb, a 57 bp insertion 1 kb inside the read's edge): agent-docs/todo/graph-walks-edge-site-states.md
+sweep	forms	self|row:reference-rule, headline-share, left-out, left-out-count, past-edge-row, label-hover, past-edge	0	held
+gate --hubs	forms,graph	3 windows of gate-windows.jsonl on 36a71a13	0	PASS in 31 s; 12 plants each red on its own check
+gate --hubs	forms,graph	3 windows of gate-windows.jsonl on 793e0c68	120	FAIL: reference-rule, size, size-ends, label-hover, carriers

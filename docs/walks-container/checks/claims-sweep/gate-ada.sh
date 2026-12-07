@@ -1,29 +1,50 @@
 #!/bin/bash
-# gate-ada.sh [--core <tgz>] [--reader <tgz>] [--hubs <website dir on ada>]: gate.sh on ada, where the walk file is.
-# Run elsewhere, it copies the tarballs to ada and runs gate.sh there from gfa-to-tabix's origin/main, kept in a
-# clone of its own (~/work/claims-gate/gfa-to-tabix); run on ada, it runs that clone's gate.sh in place.
+# gate-ada.sh [--core <tgz>] [--reader <tgz>] [--hubs <jb2hubs website dir>]: gate.sh on ada, where the walk file is,
+# from gfa-to-tabix's origin/main, kept in a clone of its own (~/work/claims-gate/gfa-to-tabix). Run elsewhere, it
+# copies the tarballs and the jb2hubs website's src and lockfile to ada, where hubs-stack.sh installs the packages
+# the page reads at its lockfile's versions; run on ada, it reads a --hubs dir with its node_modules in place. Prints
+# a warning where the scheduled full sweep last failed.
 set -eu
 clone='$HOME/work/claims-gate/gfa-to-tabix'
-gate=docs/walks-container/checks/claims-sweep/gate.sh
+sweep=docs/walks-container/checks/claims-sweep
 stamp=$(date +%Y%m%d-%H%M%S)-$$
+in="\$HOME/work/claims-gate/in/$stamp"
 args=()
 files=()
+hubs=
 while [ $# -gt 0 ]; do
   case $1 in
-    --core | --reader) files+=("$2"); args+=("$1" "\$HOME/work/claims-gate/in/$stamp/$(basename "$2")"); shift 2 ;;
-    --hubs) args+=("$1" "$2"); shift 2 ;;
-    *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--hubs <website dir on ada>]" >&2; exit 2 ;;
+    --core | --reader) files+=("$2"); args+=("$1" "$in/$(basename "$2")"); shift 2 ;;
+    --hubs) hubs=$(cd "$2" && pwd); shift 2 ;;
+    *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--hubs <jb2hubs website dir>]" >&2; exit 2 ;;
   esac
 done
-remote="set -eu
+lockfile=
+[ -z "$hubs" ] || lockfile=$(git -C "$hubs" rev-parse --show-toplevel)/pnpm-lock.yaml
+remote() {
+  local hubs_dir=$1
+  echo "set -eu
 [ -d $clone ] || git clone -q https://github.com/GMOD/gfa-to-tabix $clone
 git -C $clone fetch -q origin && git -C $clone checkout -q --detach origin/main
-STORE=\$HOME/work/walks8-gates/pnpm-store bash $clone/$gate ${args[*]}"
+export STORE=\$HOME/work/walks8-gates/pnpm-store
+last=\$(ls -d \$HOME/work/claims-gate/scheduled/*/ 2>/dev/null | tail -1)
+[ -z \"\$last\" ] || [ \"\$(cat \"\$last/status\" 2>/dev/null)\" != FAIL ] || echo \"warning: the scheduled full sweep in \$last failed\" >&2
+${hubs_dir:+[ -d $hubs_dir/node_modules ] || bash $clone/$sweep/hubs-stack.sh $hubs_dir -}
+bash $clone/$sweep/gate.sh ${args[*]} ${hubs_dir:+--hubs $hubs_dir}"
+}
 if [ "$(hostname)" = Ada ]; then
   for f in "${files[@]}"; do mkdir -p "$HOME/work/claims-gate/in/$stamp" && cp "$f" "$HOME/work/claims-gate/in/$stamp/"; done
-  bash -c "$remote"
+  [ -z "$hubs" ] || [ -d "$hubs/node_modules" ] || { echo "$hubs has no node_modules: pnpm install first" >&2; exit 1; }
+  bash -c "$(remote "$hubs")"
 else
-  ssh ada "mkdir -p ~/work/claims-gate/in/$stamp"
-  [ ${#files[@]} -eq 0 ] || scp -q "${files[@]}" "ada:work/claims-gate/in/$stamp/"
-  ssh ada "$remote"
+  staged=$(mktemp -d)
+  [ ${#files[@]} -eq 0 ] || cp "${files[@]}" "$staged/"
+  if [ -n "$hubs" ]; then
+    mkdir -p "$staged/hubs"
+    cp -a "$hubs/src" "$staged/hubs/src"
+    cp "$lockfile" "$staged/hubs/pnpm-lock.yaml"
+  fi
+  rsync -a --rsync-path="mkdir -p ~/work/claims-gate/in/$stamp && rsync" "$staged/" "ada:work/claims-gate/in/$stamp/"
+  rm -rf "$staged"
+  ssh ada "$(remote "${hubs:+$in/hubs}")"
 fi
