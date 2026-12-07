@@ -1,0 +1,10 @@
+# ada: ~/.config/systemd/user/claims-sweep.timer, with claims-sweep.service beside it; the full claims sweep weekly
+[Unit]
+Description=The full claims sweep on the published stack and jb2hubs main (weekly)
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

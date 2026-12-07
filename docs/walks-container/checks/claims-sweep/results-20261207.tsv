@@ -1,0 +1,18 @@
+# The zoom-invariance sweep of 7 December over windows.jsonl (480 windows) on the stack stack/manifest.tsv names, every
+# route, each window read again at half, double and shifted; then each planted break. Reds are counted over all reads.
+# run	routes	family	red	verdict
+sweep	runs,cut,website	every family	0	no red that expected-red.tsv does not cover
+sweep	runs,cut,website	fold|drawing:fold-scope	6975	false: unstated threshold, expected-red row until agent-docs/todo/fold-threshold-unstated.md lands
+sweep	forms	self|row:size	21399	false: agent-docs/todo/jb2hubs-change-hover-names-one-member.md
+sweep	forms	half,double,shifted|row:change	910	false: the same change named with another member's sizes in another read, as row:size
+sweep	forms	half,double,shifted|row:carriers	830	false: agent-docs/todo/jb2hubs-carriers-leave-out-rare-forms.md
+sweep	forms	double|row:reference-floor	1144	false: agent-docs/todo/jb2hubs-rows-floor-unstated.md
+sweep	forms	double~|row:reference	32	false: agent-docs/todo/jb2hubs-edge-site-changes-read-as-reference.md
+sweep	forms	self|row:past-edge	0	held
+sweep	graph	fold|drawing:fold-scope	0	held: the caption states the threshold
+plant readcount	runs,cut	hover-node:depth (wide, deep, half, double, shifted)	1170	red, as planted
+plant reader@13.2.3	runs,cut	bare|plugin-key:hollow-total "{bp} not read across the region"	109	red, as planted
+plant past-edge (jb2hubs 842bbe9^, AMY1)	forms	self|row:past-edge	3413	red, as planted
+plant nocaption	graph	fold|drawing:fold-scope	20	red, as planted
+gate	runs,cut,website	3 windows of gate-windows.jsonl	0	PASS in 38 s; planted new-string red
+gate --hubs	forms,graph	3 windows of gate-windows.jsonl	21	FAIL on the jb2hubs faults above

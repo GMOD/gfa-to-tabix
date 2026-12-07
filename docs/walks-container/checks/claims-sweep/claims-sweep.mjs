@@ -18,7 +18,8 @@
 //   EDGES      windows-all.tsv: segmental duplication and centromere edges
 //   TEMPLATES  known templates (default templates.tsv beside this script)
 //   DEEP       context of the deeper read (default 10000)
-//   PLANT      new-string: print one string no host prints
+//   PLANT      new-string: print one string no host prints; past-edge: a
+//              jb2hubs row states a change from 1 bp before the window
 //   WINDOWS    jsonl whose window rows (id, wide, belowBp, lit) are read in
 //              their order in place of sampled ones
 //   SHARES     on: the website writes shares (labels.shares.show), which no
@@ -27,18 +28,24 @@
 //              window is refused (default 60, the stress layout's cost)
 //   UNABRIDGED none: the first read of each window reads no abridged walk in
 //              full, so every one is hollow (the shares plant)
+//   ZOOM       off: no zoom reads (zoom.mjs)
+//   JB2HUBS    a jb2hubs website checkout with node_modules: adds the forms
+//              and graph routes (hubs.mjs)
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { claimOf, expectation, readExpected } from './expected.mjs'
+import { claimOf, expectation, readExpected, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { readTemplates, templater } from './template.mjs'
+import { compareForms, hubs, ownSizes, pastEdge } from './hubs.mjs'
+import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const [stack, seedArg, countArg, outFile] = process.argv.slice(2)
 const env = process.env
-const routes = (env.ROUTES ?? 'runs,cut,website').split(',')
+const routes = (env.ROUTES ?? (env.JB2HUBS ? 'runs,cut,website,forms,graph' : 'runs,cut,website')).split(',')
+const zoom = env.ZOOM !== 'off'
 const kinds = (env.KINDS ?? 'uniform,vcf,pieces,edges').split(',')
 const deepContext = Number(env.DEEP ?? 10000)
 const plant = env.PLANT ?? ''
@@ -52,6 +59,9 @@ const { formatBpSpan, groupDigits } = await bc('graphLabels')
 const hoverOf = await bc('foldedHover')
 const { foldedCut } = await bc('foldedCut')
 const { GBZ_CUT_DEFAULTS } = await bc('gbzWindow')
+const { autoFoldBp } = await bc('graphTransform')
+const WEBSITE_PX = 900
+const autoBelow = (route, w) => autoFoldBp({ nodes: [] }, { data: { region: `w:${w.start}-${w.end}` }, ...(route === 'website' ? { width: WEBSITE_PX } : {}) })
 // a folded node that stands for alleles of several lengths heads its hover with
 // their range: each printed head held to the lengths of the fold's own alleles
 const printedLengths = (runs, belowBp, graph) => {
@@ -70,6 +80,7 @@ const printedLengths = (runs, belowBp, graph) => {
 const { haplotypeName } = await bc('threadFold')
 const { loadGraph } = await bc('pipeline')
 const print = await printers(stack)
+const H = env.JB2HUBS ? await hubs(env.JB2HUBS, url) : undefined
 
 // Each closed site's departures in the walk rows: a haplotype leaves the
 // reference at `leaves` and rejoins it at `rejoins`, in reference bp, with its
@@ -314,7 +325,7 @@ const readCut = async (w, belowBp, context, unabridged) => {
 const FOLDED_NODE_LIMIT = Number(env.NODE_LIMIT ?? 60)
 // panbandage's walk file read (walkFiles.ts walkCutOptions) and its fold step
 // at 1 kb, which core's transformedGraph hands to foldedCut
-const readWebsite = async (w, lit, context, unabridged) => {
+const readWebsite = async (w, lit, context, unabridged, belowBp = 1000) => {
   const { tables, abridged } = await file.getGraphForRange(w.refName, w.start, w.end, {
     ...gt.CUT_PRESETS.browser,
     unabridgedNodeLimit: GBZ_CUT_DEFAULTS.limit,
@@ -322,7 +333,7 @@ const readWebsite = async (w, lit, context, unabridged) => {
     ...unabridging(unabridged),
   })
   const unfolded = loadGraph(tables, `${w.refName}:${w.start}-${w.end}`)
-  const cut = foldedCut(unfolded, 1000, { region: { start: w.start, end: w.end } })
+  const cut = foldedCut(unfolded, belowBp, { region: { start: w.start, end: w.end } })
   return cut.foldRefusal !== undefined || !cut.threadEvents
     ? { abridged, refusal: cut.foldRefusal ?? 'nothing to fold', unprinted: true }
     : cut.graph.nodes.length > FOLDED_NODE_LIMIT
@@ -461,21 +472,92 @@ const listStrings = (route, id, claims) => {
   }
 }
 const familyOf = c => `${c.surface}:${c.part}:${template(c.text)}`
+const covered = new Set()
 const record = (route, id, read, against, results) => {
   const t = routeTally(route)
   for (const r of results) {
+    covered.add(`${route}|${read}|${r.c.surface}:${r.c.part}`)
     const family = familyOf(r.c)
     const table = read === 'cut' ? t.cut : r.c.scope === 'window' ? t.window : t.site
     // a walk the bare read reads in full, or leaves hollow by another status,
     // has no bp there to hold the claim to
-    const unheld = read === 'bare' && r.verdict !== 'same' && r.verdict !== 'differs'
+    const unheld = (read === 'bare' && r.verdict !== 'same' && r.verdict !== 'differs') || r.verdict === 'unmatched' || r.verdict === 'unheld'
     const verdict = r.verdict === 'same' ? 'same' : unheld ? 'unheld' : `${r.verdict}${r.atEdge ? '@edge' : ''}`
     bump(table, `${read}|${family}`, verdict)
-    if (r.verdict !== 'same') note(`${route}|${read}|${family}|${verdict}`, { id, against, el: r.c.el, text: r.c.text, there: r.there.slice(0, 3), matched: r.matched })
+    if (verdict !== 'same' && verdict !== 'unheld') note(`${route}|${read}|${family}|${verdict}`, { id, against, el: r.c.el ?? r.c.h, text: r.c.text, there: r.there.slice(0, 3), matched: r.matched })
   }
 }
 
 const planted = claims => (plant === 'new-string' && claims.length > 0 ? [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }] : claims)
+
+const readAt = (route, win, lit, belowBp) =>
+  route === 'runs'
+    ? readRuns(win, belowBp, gt.CUT_PRESETS.browser.context, new Set())
+    : route === 'cut'
+      ? readCut(win, belowBp, gt.CUT_PRESETS.browser.context, new Set())
+      : readWebsite(win, lit, gt.CUT_PRESETS.browser.context, new Set(), belowBp)
+const refusedZoom = (route, id, name, reason) => {
+  const t = routeTally(route)
+  t[`${name}Refused`] = (t[`${name}Refused`] ?? 0) + 1
+  put({ kind: `${name}-refused`, route, id, reason })
+}
+const zoomReads = async (route, id, i, w, lit, a, belowBp, sequence) => {
+  const scoped = (name, r, below) => record(route, id, 'fold', `${name}, folded under ${below} bp`, [foldScope(r.claims, below)])
+  scoped('the window', a, belowBp)
+  const at = async win => {
+    const below = autoBelow(route, win)
+    return { below, r: await readAt(route, win, lit, below).catch(e => ({ refusal: errorText(e) })) }
+  }
+  const z0 = await at(w)
+  if (z0.r.refusal) refusedZoom(route, id, 'zoom', z0.r.refusal)
+  else {
+    scoped('the window at its own threshold', z0.r, z0.below)
+    for (const { name, win } of zoomWindows(w, i, z => clampWindow(sequence, z.start, z.end))) {
+      const z = await at(win)
+      if (z.r.refusal) refusedZoom(route, id, name, z.r.refusal)
+      else {
+        routeTally(route).zoomReads = (routeTally(route).zoomReads ?? 0) + 1
+        listStrings(route, id, z.r.claims)
+        scoped(name, z.r, z.below)
+        const against = `${win.refName}:${win.start}-${win.end} under ${z.below} bp, the window under ${z0.below} bp`
+        record(route, id, name, against, compareZoom(zoomable(z.r.claims, win, w), z0.r.claims, route === 'runs' ? walkersOf(z0.r.runs) : undefined))
+        record(route, id, `${name}~`, against, compareZoom(zoomable(z0.r.claims, w, win), z.r.claims, route === 'runs' ? walkersOf(z.r.runs) : undefined))
+      }
+    }
+  }
+}
+const formsRead = new Map()
+const formsOf = win => {
+  const key = `${win.refName}:${win.start}-${win.end}`
+  if (!formsRead.has(key)) formsRead.set(key, H.forms(win))
+  return formsRead.get(key)
+}
+const hubRoute = async (route, id, i, w, sequence) => {
+  const t = routeTally(route)
+  const read = await formsOf(w)
+  const change = read.claims.find(c => c.kind === 'change')
+  const base = plant === 'past-edge' && change ? { ...read, claims: read.claims.map(c => (c === change ? { ...c, span: [read.window.start - 1, c.span[1]] } : c)) } : read
+  t.read++
+  if (route === 'graph') {
+    const g = await H.graph(w, base.haplotypes)
+    t.claims += g.claims.length
+    record(route, id, 'fold', `folded under ${g.belowBp} bp`, [foldScope(g.claims, g.belowBp)])
+  } else {
+    t.claims += base.claims.length + base.counts.length
+    record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, [...pastEdge(base), ...ownSizes(base)])
+    for (const { name, win } of zoom ? zoomWindows(w, i, z => clampWindow(sequence, z.start, z.end)) : []) {
+      const z = await formsOf(win).catch(e => ({ refusal: errorText(e) }))
+      if (z.refusal) refusedZoom(route, id, name, z.refusal)
+      else {
+        t.zoomReads = (t.zoomReads ?? 0) + 1
+        const against = `${win.refName}:${win.start}-${win.end}, read ${z.window.start}-${z.window.end}`
+        record(route, id, 'self', `read ${z.window.start}-${z.window.end}`, [...pastEdge(z), ...ownSizes(z)])
+        record(route, id, name, against, compareForms(z, base))
+        record(route, id, `${name}~`, against, compareForms(base, z))
+      }
+    }
+  }
+}
 
 const listed = env.WINDOWS
   ? readFileSync(env.WINDOWS, 'utf8')
@@ -503,11 +585,18 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
   tally.windows++
   tally.byKind[kind] = (tally.byKind[kind] ?? 0) + 1
   put({ kind: 'window', i, windowKind: kind, id, wide: `${wide.start}-${wide.end}`, belowBp, lit, record: w.record ?? null })
+  formsRead.clear()
+  covered.clear()
+  const windowStarted = Date.now()
   for (const route of routes) {
     const t = routeTally(route)
     const read = async (win, context, unabridged) =>
       route === 'runs' ? readRuns(win, belowBp, context, unabridged) : route === 'cut' ? readCut(win, belowBp, context, unabridged) : readWebsite(win, lit, context, unabridged)
     try {
+      if (route === 'forms' || route === 'graph') {
+        await hubRoute(route, id, i, w, sequence)
+        continue
+      }
       const started = Date.now()
       const a = await read(w, gt.CUT_PRESETS.browser.context, env.UNABRIDGED ?? new Set())
       t.read++
@@ -559,6 +648,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           tally.printedLengths.wrong += a.lengths.length
           if (a.lengths.length > 0) put({ kind: 'printed-length', id, wrong: a.lengths.slice(0, 5) })
         }
+        if (zoom) await zoomReads(route, id, i, w, lit, a, belowBp, sequence)
         put({ kind: 'read', route, id, claims: claims.length, ms: Date.now() - started, rss: Math.round(process.memoryUsage().rss / 1e6) })
       }
     } catch (e) {
@@ -567,6 +657,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
       put({ kind: tooLarge ? 'refused' : 'error', route, id, reason: errorText(e).slice(0, 300), printed: false })
     }
   }
+  put({ kind: 'covered', id, ms: Date.now() - windowStarted, families: [...covered] })
 }
 
 const failing = (table, edge) =>
@@ -576,7 +667,7 @@ const failing = (table, edge) =>
 tally.templates.seen = seen.size
 tally.templates.unlisted = unlisted.size
 for (const [route, t] of Object.entries(tally.routes)) {
-  put({ kind: 'route', route, read: t.read, refused: t.refused, errors: t.errors, wideRefused: t.wideRefused, deepRefused: t.deepRefused, fullRefused: t.fullRefused, hollowReads: t.hollowReads, claims: t.claims })
+  put({ kind: 'route', route, ...Object.fromEntries(Object.entries(t).filter(([, v]) => typeof v === 'number')) })
   for (const [scope, table] of [['site', t.site], ['window', t.window], ['cut', t.cut]]) {
     for (const [family, verdicts] of Object.entries(table)) put({ kind: 'family', route, scope, family, verdicts })
   }
@@ -586,7 +677,7 @@ for (const [t, u] of unlisted) put({ kind: 'unlisted', template: t, ...u })
 writeFileSync(`${outFile}.templates`, [...seen.entries()].sort().map(([t, n]) => `${t}\t${n}`).join('\n') + '\n')
 const expected = readExpected()
 const unexpected = (route, table) =>
-  failing(table, true).filter(({ family, verdict }) => !expectation(expected, { route, read: family.split('|')[0], claim: claimOf(family) }, !verdict.endsWith('@edge')))
+  failing(table, true).filter(({ family, verdict }) => !expectation(expected, { route, read: family.split('|')[0], claim: claimOf(family), template: templateOf(family) }, !verdict.endsWith('@edge')))
 const siteFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.site))
 const cutFailures = Object.entries(tally.routes).flatMap(([route, t]) => unexpected(route, t.cut))
 const summary = {

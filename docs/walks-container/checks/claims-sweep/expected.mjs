@@ -11,13 +11,15 @@ export const readExpected = () =>
     .split('\n')
     .filter(line => line && !line.startsWith('#'))
     .map(line => {
-      const [routes, reads, claim, where, why] = line.split('\t')
-      return { routes: routes.split(','), reads: reads.split(','), claim, where, why, red: 0 }
+      const [routes, reads, claim, where, why, template] = line.split('\t')
+      return { routes: routes.split(','), reads: reads.split(','), claim, where, why, template: template || undefined, red: 0 }
     })
 
 // the row expecting a failure of `claim` (surface:part) on `route`'s `read`,
-// on the read's edge or, with `inside`, anywhere
-export const expectation = (expected, { route, read, claim }, inside) =>
-  expected.find(e => e.routes.includes(route) && e.reads.includes(read) && e.claim === claim && (e.where === 'any' || !inside))
+// on the read's edge or, with `inside`, anywhere, and of the string's
+// `template` where the row names one
+export const expectation = (expected, { route, read, claim, template }, inside) =>
+  expected.find(e => e.routes.includes(route) && e.reads.includes(read) && e.claim === claim && (e.where === 'any' || !inside) && (e.template === undefined || e.template === template))
 
 export const claimOf = family => /^[^|]+\|([^:]+:[^:]+)/.exec(family)?.[1] ?? family
+export const templateOf = family => /^[^|]+\|[^:]+:[^:]+:(.*)$/.exec(family)?.[1]

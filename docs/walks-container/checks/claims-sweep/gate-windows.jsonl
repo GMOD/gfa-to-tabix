@@ -1,0 +1,3 @@
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr4:100317555-100337555","wide":"100297839-100357081","belowBp":50,"lit":["HG03471#1"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chr5:117449723-117499723","wide":"117432013-117527363","belowBp":50,"lit":["HG00738#1"],"record":"chr5:117449923 ref 2878 bp, edge before"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chr1:146949994-146999994","wide":"146907543-147023552","belowBp":50,"lit":["HG03704#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}

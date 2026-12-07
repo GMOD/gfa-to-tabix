@@ -1,0 +1,10 @@
+# ada: ~/.config/systemd/user/claims-sweep.service; fails when the sweep finds a red row expected-red.tsv does not cover
+[Unit]
+Description=The full claims sweep on the published stack and jb2hubs main
+
+[Service]
+Type=oneshot
+TimeoutStartSec=6h
+ExecStart=/bin/bash %h/work/claims-gate/gfa-to-tabix/docs/walks-container/checks/claims-sweep/scheduled.sh
+MemoryMax=60G
+Nice=10

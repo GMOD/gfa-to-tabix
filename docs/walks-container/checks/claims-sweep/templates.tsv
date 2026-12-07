@@ -180,6 +180,9 @@ position on {ref}	bc-ramp	no
 {bp} not read across the region: too large to read here	gt13-hollow-total	yes
 {bp} not read yet across the region	gt13-hollow-total	yes
 {bp} not read across the region, to make room for the others	gt13-hollow-total	yes
+{bp} not read: too large to read here	gt13-hollow-total	yes
+{bp} not read yet	gt13-hollow-total	no
+{bp} not read, to make room for the others	gt13-hollow-total	no
 Only the length of this stretch was read: it is too large to read in this region.	gt13-hollow-body	no
 Only the length of this stretch has been read so far.	gt13-hollow-body	no
 Only the length of this stretch was read, to make room for the haplotypes read in full. Read alone, this haplotype may fit here.	gt13-hollow-body	no

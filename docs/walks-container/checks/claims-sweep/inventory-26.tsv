@@ -36,3 +36,26 @@ bc26-carriers	siteCarriers.ts:92-100	hover-node	RepeatMasker: {family}, {class} 
 bc26-gene-lines	genes/geneNames.ts:38,121; labelLayout.ts:299-306	hover-node,label	{gene} · {haplotype}; {gene} · {held} of {whole} {unit}	a genes file a host reads; the sweep reads none	plugin	none	unprovable
 bc26-bubble-length-only	bubbles/bubbleLabel.ts:61	label	{range}, {n} routes, some length only	bubbles.show, off by default	plugin,panbandage	none	dead
 bc26-resolve-notices	grammar/resolve.ts:163-792	notice	unset: the graph is anchored, so by position on the reference; the graph has no paths to colour; names no walk in the graph: not lifted; ...	the resolver's fallbacks; "no paths", "without walks" are true of the cut, which cannot tell walks not read from none	plugin,panbandage,figure	none	unscoped
+# Zoom invariance (zoom.mjs, hubs.mjs), added 7 December on @gmod/gfa-tabix 13.3.0, bandage-core 27.2.0 and jb2hubs
+# 793e0c68. Each window is read again at half its width and twice it, both centred, and shifted a quarter of its
+# width, each at the threshold the host folds under at that width (bandage-core autoFoldBp: 10 px over the drawing's
+# width, the plugin's default and panbandage's 900 px spec; jb2hubs' rows at its autoFloor, its graph at 1 kb). A
+# claim of either read about an object wholly inside both windows (neither end on either window's edge) is held to the
+# other read, both ways: reads half, half~, double, double~, shifted, shifted~ (~: the window's claim held to the
+# other). The same object across reads is: a reference node of the same span; a node off it with the same
+# breakpoints, length and set of allele lengths; a link whose two ends are the same (a reference end by its base, the
+# other by its node as above); in jb2hubs, the same haplotype's change of the same kind over the same reference span,
+# and a change by kind, span, state and name. An object with no twin in the other read is a different object (other
+# threshold, other cut) and says nothing either way. Claims about the drawn window, a hollow walk, or an object at a
+# read's edge are left to the wide, deep, full and bare reads and the edge rule.
+# id	at	surface	template	agreement across reads	hosts	check	status
+zoom-ref-node	foldedHover.ts:84-139	hover-node	{bp}, {ref}:{a}-{b} / {n} haplotypes / {names}	every line equal on the twin; on the runs route the count and names equal the haplotypes walking 1 bp or more of the span in the other read, whether or not it cuts the reference there	plugin	zoom; plant readcount	checked
+zoom-off-node	foldedHover.ts:84-139	hover-node	{bp} / {bp} bp: {n} haplotypes / names / along, against	every line equal on the twin	plugin	zoom	checked
+zoom-link	hoverText.ts edgeHoverText	hover-link	Edge: {end} → {end} / deletion of {bp} from {ref}	every line equal on the twin	plugin	zoom	checked
+zoom-labels	graphLabels.ts	label-node,label-link	{bp} / {range} / {p}%	equal where both print it; a label left out for room says nothing	panbandage, figure	zoom	checked
+zoom-fold-scope	graphTransform.ts:28-37 (autoFoldBp)	drawing	(marks over folded differences)	a drawing folded under T says "under T" in its own words, since T grows with the span drawn and the same place draws otherwise at another zoom	plugin,panbandage	fold (every read)	false: unstated (agent-docs/todo/fold-threshold-unstated.md)
+jb-fold-caption	jb2hubs pangenomeProse.ts:35, PangenomeGraph.tsx	caption	Differences under {bp} are left out.	stated whenever the graph folded, at its threshold	jb2hubs	fold; plant nocaption	checked
+jb-change	jb2hubs pangenomePanels.ts nameChange, PangenomeMap.tsx changeTitle	row	{bp} deletion / {bp} insertion / {bp} replaced by {bp} / ...	the hover of a row's change names the sides each of the row's haplotypes makes there, its own length-changing departures summed over the site (self: row:size); the same change of a haplotype, same kind and span, has the same name in every read (zoom); one at another span is another object	jb2hubs	self, zoom	false: one member's sizes (agent-docs/todo/jb2hubs-change-hover-names-one-member.md)
+jb-reference	jb2hubs pangenomePanels.ts structuralPanel rows, pangenomeProse.ts headline	row	{share} of haplotypes here have GRCh38's structure	the other read shows no change of the haplotype wholly inside both windows (or, where the page states its floor, none at or over it); row:reference-floor where every such change is under the unstated floor, row:reference where one is not	jb2hubs	zoom	false: floor unstated (agent-docs/todo/jb2hubs-rows-floor-unstated.md), edge sites (agent-docs/todo/jb2hubs-edge-site-changes-read-as-reference.md)
+jb-carriers	jb2hubs pangenomePanels.ts:393-417 (changesByCarriers)	row	in {p} of haplotypes aligned there / {n} of the {m} haplotypes	the same change has the same carriers in both reads: the count is of the haplotypes whose form states it, so a carrier whose form is too rare to stand alone (`other`) is left out, and which forms are rare depends on the rest of the window	jb2hubs	zoom	false (agent-docs/todo/jb2hubs-carriers-leave-out-rare-forms.md)
+jb-past-edge	graph-walks structuralForms.ts:311-339	row	any change	every change the page states lies inside the window it read (getWholeFormsForRange's widened window); a change running past it is unread	jb2hubs	self; plant pastedge (graph-walks 13.2.2, jb2hubs 842bbe9^)	checked

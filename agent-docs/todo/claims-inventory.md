@@ -7,6 +7,10 @@ metadata:
 
 # A claims inventory for the readers
 
+## Status, 7 December
+
+- **Zoom invariance:** the sweep reads each window again at half, double and shifted (`zoom.mjs`) and adds jb2hubs' rows and graph (`hubs.mjs`); `gate.sh` is the few-minute subset, `scheduled.sh` with `claims-sweep.service`/`.timer` the weekly full run (not installed). Results: `results-20261207.tsv`. The plugin's and panbandage's text holds; their unstated fold threshold is `fold-threshold-unstated.md`. jb2hubs' rows carry four false claims, one file each: `jb2hubs-change-hover-names-one-member.md`, `jb2hubs-carriers-leave-out-rare-forms.md`, `jb2hubs-rows-floor-unstated.md`, `jb2hubs-edge-site-changes-read-as-reference.md`.
+
 ## Status, 6 December
 
 - **The 27 November fix order has shipped,** except one guard: hover event lines out (plugin bf918fba, bandage-core 72f47c2), clustering only sites with identical breakpoints (graph-fold 16bd317, 5eb5840), "folded away" reworded (bandage-core 72f47c2, fded165), haplotype counts for depth and width keys and scoped edge nodes (bandage-core 72f47c2). Fold from runs landed on 26 November (graph-walks 10.1.0, bandage-core 14.10.0, plugin 10.13.0).

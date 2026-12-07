@@ -57,12 +57,14 @@ export async function printers(stack) {
       const at = node.replaces ?? fold.openBranchSpan(events, node.id) ?? span.nodeReferenceSpan({ nodeId: node.id, nodeById, neighbors })
       const kind = node.placeholder ? 'ph' : anchored.isBackbone(node) ? 'ref' : 'off'
       const where = node.name.startsWith('join:') ? node.name : at ? `${at.start}-${at.end}` : `?${node.name}`
-      els.set(node.id, { kind, el: kind === 'ref' ? `ref:${where}` : `${kind}:${where}:${node.length}`, span: at ? [at.start, at.end] : null })
+      const el = kind === 'ref' ? `ref:${where}` : `${kind}:${where}:${node.length}`
+      const alleles = (node.alleleLengths ?? []).map(a => a.length).toSorted((a, b) => a - b)
+      els.set(node.id, { kind, el, ident: alleles.length > 0 ? `${el}|${alleles.join(',')}` : el, span: at ? [at.start, at.end] : null })
     }
-    const port = (id, strand, out) => {
+    const port = (id, strand, out, key = 'el') => {
       const node = nodeById.get(id)
       const e = els.get(id)
-      return node && e?.kind === 'ref' ? String((strand === '-') === out ? node.stable.start : node.stable.start + node.length) : (e?.el ?? id)
+      return node && e?.kind === 'ref' ? String((strand === '-') === out ? node.stable.start : node.stable.start + node.length) : (e?.[key] ?? id)
     }
     const links = graph.edges.map(edge => {
       const a = port(edge.from, edge.fromStrand, true)
@@ -71,13 +73,14 @@ export async function printers(stack) {
       const spans = [els.get(edge.from)?.span, els.get(edge.to)?.span].filter(Boolean)
       const lo = [...ends, ...spans.map(s => s[0])].reduce((a, b) => Math.min(a, b), Infinity)
       const hi = [...ends, ...spans.map(s => s[1])].reduce((a, b) => Math.max(a, b), -Infinity)
-      return { kind: 'link', el: `link:${a}${edge.fromStrand ?? ''}>${b}${edge.toStrand ?? ''}`, span: lo <= hi ? [lo, hi] : null }
+      const ident = `link:${port(edge.from, edge.fromStrand, true, 'ident')}${edge.fromStrand ?? ''}>${port(edge.to, edge.toStrand, false, 'ident')}${edge.toStrand ?? ''}`
+      return { kind: 'link', el: `link:${a}${edge.fromStrand ?? ''}>${b}${edge.toStrand ?? ''}`, ident, span: lo <= hi ? [lo, hi] : null }
     })
     return { nodeById, neighbors, els, links }
   }
 
   const claim = (out, surface, at, scope, part, value) => {
-    if (value !== undefined && value !== '') out.push({ surface, kind: at?.kind ?? 'window', el: at?.el ?? surface, span: at?.span ?? null, scope, part, text: value })
+    if (value !== undefined && value !== '') out.push({ surface, kind: at?.kind ?? 'window', el: at?.el ?? surface, ident: at?.ident ?? at?.el ?? surface, span: at?.span ?? null, scope, part, text: value })
   }
 
   // a folded node's hover lines by what each states

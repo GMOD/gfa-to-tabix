@@ -5,7 +5,7 @@
 // usage: node summarize.mjs <out.jsonl>...
 import { readFileSync } from 'node:fs'
 
-import { claimOf, expectation as expectedRow, readExpected } from './expected.mjs'
+import { claimOf, expectation as expectedRow, readExpected, templateOf } from './expected.mjs'
 
 const rows = process.argv.slice(2).flatMap(f =>
   readFileSync(f, 'utf8')
@@ -13,12 +13,12 @@ const rows = process.argv.slice(2).flatMap(f =>
     .filter(Boolean)
     .map(line => JSON.parse(line)),
 )
-const expected = readExpected()
-
 const readOf = family => family.split('|')[0]
 const failures = new Map()
 const windowDiffs = new Map()
 const checked = new Map()
+const unexpectedBy = new Map()
+const expected = readExpected()
 for (const row of rows.filter(r => r.kind === 'family')) {
   const key = `${row.route}|${readOf(row.family)}|${claimOf(row.family)}`
   for (const [verdict, n] of Object.entries(row.verdicts)) {
@@ -26,9 +26,19 @@ for (const row of rows.filter(r => r.kind === 'family')) {
     if (verdict !== 'same' && verdict !== 'unheld') {
       const table = row.scope === 'window' ? windowDiffs : failures
       const f = table.get(key) ?? { route: row.route, read: readOf(row.family), claim: claimOf(row.family), edge: 0, inside: 0, templates: new Set() }
-      f[verdict.endsWith('@edge') ? 'edge' : 'inside'] += n
-      f.templates.add(row.family.split(':').slice(2).join(':'))
+      const side = verdict.endsWith('@edge') ? 'edge' : 'inside'
+      f[side] += n
+      f.templates.add(templateOf(row.family))
       table.set(key, f)
+      if (table === failures) {
+        const e = expectedRow(expected, { ...f, template: templateOf(row.family) }, side === 'inside')
+        if (e) e.red += n
+        else {
+          const u = unexpectedBy.get(key) ?? { key, edge: 0, inside: 0 }
+          u[side] += n
+          unexpectedBy.set(key, u)
+        }
+      }
     }
   }
 }
@@ -38,16 +48,7 @@ for (const row of rows.filter(r => r.kind === 'examples')) {
   const key = `${route}|${read}|${claimOf(`${read}|${family}`)}`
   examples.set(key, [...(examples.get(key) ?? []), ...row.rows].slice(0, 4))
 }
-const expectation = (f, inside) => expectedRow(expected, f, inside)
-const surprises = []
-for (const [key, f] of failures) {
-  const atEdge = expectation(f, false)
-  const within = expectation(f, true)
-  if (atEdge) atEdge.red += f.edge
-  if (within) within.red += f.inside
-  const unexpected = { edge: atEdge ? 0 : f.edge, inside: within ? 0 : f.inside }
-  if (unexpected.edge + unexpected.inside > 0) surprises.push({ key, ...unexpected })
-}
+const surprises = [...unexpectedBy.values()]
 const show = (key, f) => ({ key, edge: f.edge, inside: f.inside, of: checked.get(key), templates: [...f.templates].slice(0, 4), examples: examples.get(key) ?? [] })
 const unlisted = new Map()
 for (const row of rows.filter(r => r.kind === 'unlisted')) {
@@ -57,8 +58,8 @@ for (const row of rows.filter(r => r.kind === 'unlisted')) {
 }
 const routes = {}
 for (const row of rows.filter(r => r.kind === 'route')) {
-  const t = (routes[row.route] ??= { read: 0, refused: 0, errors: 0, wideRefused: 0, deepRefused: 0, fullRefused: 0, hollowReads: 0, claims: 0 })
-  for (const k of Object.keys(t)) t[k] += row[k] ?? 0
+  const t = (routes[row.route] ??= {})
+  for (const [k, v] of Object.entries(row)) if (typeof v === 'number') t[k] = (t[k] ?? 0) + v
 }
 const windows = rows.filter(r => r.kind === 'window')
 // the checks held to the walk rows, each with its first failures

@@ -13,3 +13,15 @@ website	wide,deep	label-node:share	any	a share's denominator is every haplotype 
 website	wide,deep	label-link:share	any	the same on a skip's share
 runs,cut	wide,deep	hover-node:span	any	a reference node's head states its own span and length; a wider or deeper read cuts the reference at breakpoints of walks the narrower read meets only past its edge, so its node there is another node, and each head is true of its own; a head at the read's edge is held to any node of the other read it overlaps
 cut	wide,deep	hover-node:names	edge	a node at the read's edge names the haplotypes that walk it in the read, as its depth counts them; the runs route holds both to the other read's walkers of the same stretch, the cut route has no runs to
+# The rows below name the string's template (sixth column): only that string is expected. A hollow walk's bp is its
+# hollow bp over the whole read, the region and its context, so the same window read with no context (bare) says less.
+runs,cut	bare	plugin-key:hollow-total	any	"{bp} not read" names no stretch the bp lie in (graph-walks 13.2.4); true of the read, unscoped	{bp} not read: too large to read here
+runs,cut	bare	plugin-key:hollow-total	any	the same, "not read yet"	{bp} not read yet
+runs,cut	bare	plugin-key:hollow-total	any	the same, "to make room for the others"	{bp} not read, to make room for the others
+runs,cut	bare	plugin-key:hollow-title	any	"{hap}: {bp} not read yet" names no stretch; true of the read, unscoped	{hap}: {bp} not read yet
+runs,cut	bare	plugin-key:hollow-title	any	the same, "to make room for the others"	{hap}: {bp} not read, to make room for the others
+runs,cut	bare	plugin-key:hollow-title	any	"{hap}: {bp} too large to read in this region" says where the read was too large, as the total's "too large to read here" does, and names no stretch the bp lie in; true of the read, unscoped	{hap}: {bp} too large to read in this region
+# A drawing folded under a threshold says nothing of it in the plugin and panbandage, whose threshold grows with the
+# span drawn (bandage-core graphTransform.ts autoFoldBp): every mark over a folded difference is true of the fold,
+# unscoped on the drawing. jb2hubs' graph states its threshold, so it has no row here.
+runs,cut,website	fold	drawing:fold-scope	any	the plugin's and panbandage's drawings do not state the threshold they fold under (agent-docs/todo/fold-threshold-unstated.md); each mark is true of the fold, unscoped. Delete this row when the fix lands

@@ -1,0 +1,480 @@
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr4:100317555-100337555","wide":"100297839-100357081","belowBp":50,"lit":["HG03471#1"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chr5:117449723-117499723","wide":"117432013-117527363","belowBp":50,"lit":["HG00738#1"],"record":"chr5:117449923 ref 2878 bp, edge before"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chr1:146949994-146999994","wide":"146907543-147023552","belowBp":50,"lit":["HG03704#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":3,"windowKind":"edges","id":"GRCh38#0#chr7:76583323-76603323","wide":"76571511-76619879","belowBp":1000,"lit":["HG01358#2"],"record":"segdup edge chr7:76602289"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"GRCh38#0#chr6:55220507-55240507","wide":"55209309-55249245","belowBp":50,"lit":["HG04199#2"],"record":null}
+{"kind":"window","i":5,"windowKind":"vcf","id":"GRCh38#0#chr3:8158707-8178707","wide":"8140720-8187284","belowBp":1000,"lit":["HG04184#2"],"record":"chr3:8177312 ref 5276 bp, edge inside"}
+{"kind":"window","i":6,"windowKind":"pieces","id":"GRCh38#0#chr9:129144901-129244901","wide":"129111291-129272860","belowBp":1000,"lit":["HG01952#2"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 3"}
+{"kind":"window","i":7,"windowKind":"edges","id":"GRCh38#0#chr18:20761246-20861246","wide":"20723777-20937007","belowBp":1000,"lit":["HG00658#1"],"record":"centromere edge chr18:20861206"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"GRCh38#0#chrX:60591575-60611575","wide":"60584811-60622594","belowBp":50,"lit":["HG03704#2"],"record":null}
+{"kind":"window","i":9,"windowKind":"vcf","id":"GRCh38#0#chr20:5548381-5648381","wide":"5502922-5685701","belowBp":50,"lit":["NA19682#1"],"record":"chr20:5648398 ref 1343 bp, edge before"}
+{"kind":"window","i":10,"windowKind":"pieces","id":"GRCh38#0#chr11:40631676-40651676","wide":"40616542-40666448","belowBp":50,"lit":["HG02735#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":11,"windowKind":"edges","id":"GRCh38#0#chr1:108382573-108482573","wide":"108283199-108579124","belowBp":1000,"lit":["HG00097#1"],"record":"segdup edge chr1:108383726"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"GRCh38#0#chr12:131156729-131176729","wide":"131146783-131192539","belowBp":1000,"lit":["HG00438#1"],"record":null}
+{"kind":"window","i":13,"windowKind":"vcf","id":"GRCh38#0#chr14:37496777-37596777","wide":"37464557-37632962","belowBp":334,"lit":["HG02976#1"],"record":"chr14:37384682 ref 111937 bp, edge after"}
+{"kind":"window","i":14,"windowKind":"pieces","id":"GRCh38#0#chr15:31810377-31910377","wide":"31717194-32000009","belowBp":334,"lit":["HG03784#1"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 1"}
+{"kind":"window","i":15,"windowKind":"edges","id":"GRCh38#0#chr7:102550847-102570847","wide":"102541873-102589812","belowBp":1000,"lit":["HG00741#2"],"record":"segdup edge chr7:102551312"}
+{"kind":"window","i":16,"windowKind":"uniform","id":"GRCh38#0#chr16:3305155-3325155","wide":"3288400-3335962","belowBp":50,"lit":["HG00733#2"],"record":null}
+{"kind":"window","i":17,"windowKind":"vcf","id":"GRCh38#0#chr7:64822367-64872367","wide":"64784128-64897798","belowBp":50,"lit":["HG02922#2"],"record":"chr7:64819755 ref 2928 bp, edge inside"}
+{"kind":"window","i":18,"windowKind":"pieces","id":"GRCh38#0#chr1:106835832-106855832","wide":"106817758-106870564","belowBp":334,"lit":["HG02074#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":19,"windowKind":"edges","id":"GRCh38#0#chr3:90670512-90770512","wide":"90602909-90843703","belowBp":50,"lit":["HG00323#2"],"record":"centromere edge chr3:90772458"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr7:113212293-113232293","wide":"113203147-113246915","belowBp":50,"lit":["HG02976#2"],"record":null}
+{"kind":"window","i":21,"windowKind":"vcf","id":"GRCh38#0#chr9:80347549-80367549","wide":"80341867-80380472","belowBp":334,"lit":["NA18879#2"],"record":"chr9:80367224 ref 2960 bp, edge inside"}
+{"kind":"window","i":22,"windowKind":"pieces","id":"GRCh38#0#chr14:106861776-106881776","wide":"106842110-106886996","belowBp":1000,"lit":["HG00597#2"],"record":"15 haplotypes in pieces, 16 nowhere ends, try 1"}
+{"kind":"window","i":23,"windowKind":"edges","id":"GRCh38#0#chr9:61150821-61200821","wide":"61111599-61218365","belowBp":50,"lit":["NA20870#1"],"record":"segdup edge chr9:61150391"}
+{"kind":"window","i":24,"windowKind":"uniform","id":"GRCh38#0#chr4:8069990-8119990","wide":"8051354-8155891","belowBp":50,"lit":["HG00738#2"],"record":null}
+{"kind":"window","i":25,"windowKind":"vcf","id":"GRCh38#0#chr4:32136100-32156100","wide":"32125070-32171249","belowBp":334,"lit":["NA18945#1"],"record":"chr4:32136105 ref 1207 bp, edge before"}
+{"kind":"window","i":26,"windowKind":"pieces","id":"GRCh38#0#chr5:145584982-145604982","wide":"145565622-145615030","belowBp":1000,"lit":["NA19036#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 11"}
+{"kind":"window","i":27,"windowKind":"edges","id":"GRCh38#0#chr4:51743824-51793824","wide":"51723633-51811749","belowBp":1000,"lit":["HG03669#1"],"record":"centromere edge chr4:51743951"}
+{"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chr1:147180991-147230991","wide":"147162617-147249243","belowBp":1000,"lit":["HG01891#2"],"record":null}
+{"kind":"window","i":29,"windowKind":"vcf","id":"GRCh38#0#chr1:19859904-19959904","wide":"19798923-19985110","belowBp":334,"lit":["HG002#1"],"record":"chr1:19959971 ref 2108 bp, edge before"}
+{"kind":"window","i":30,"windowKind":"pieces","id":"GRCh38#0#chr18:40720626-40820626","wide":"40647436-40877863","belowBp":50,"lit":["NA18570#2"],"record":"1 haplotypes in pieces, 2 nowhere ends, try 7"}
+{"kind":"window","i":31,"windowKind":"edges","id":"GRCh38#0#chr4:51745043-51765043","wide":"51728246-51781748","belowBp":50,"lit":["HG01993#1"],"record":"centromere edge chr4:51743951"}
+{"kind":"window","i":32,"windowKind":"uniform","id":"GRCh38#0#chr6:40051312-40071312","wide":"40045507-40080897","belowBp":1000,"lit":["HG01981#2"],"record":null}
+{"kind":"window","i":33,"windowKind":"vcf","id":"GRCh38#0#chr19:8359878-8409878","wide":"8322534-8440019","belowBp":50,"lit":["HG02258#1"],"record":"chr19:8406021 ref 3830 bp, edge after"}
+{"kind":"window","i":34,"windowKind":"pieces","id":"GRCh38#0#chr1:114574530-114624530","wide":"114532187-114648573","belowBp":1000,"lit":["NA19835#1"],"record":"3 haplotypes in pieces, 3 nowhere ends, try 6"}
+{"kind":"window","i":35,"windowKind":"edges","id":"GRCh38#0#chr7:76470330-76520330","wide":"76443801-76568882","belowBp":334,"lit":["HG02738#2"],"record":"segdup edge chr7:76521580"}
+{"kind":"window","i":36,"windowKind":"uniform","id":"GRCh38#0#chr2:97268513-97288513","wide":"97260596-97301777","belowBp":50,"lit":["HG03041#2"],"record":null}
+{"kind":"window","i":37,"windowKind":"vcf","id":"GRCh38#0#chr17:286912-306912","wide":"277319-316276","belowBp":334,"lit":["HG03225#1"],"record":"chr17:286959 ref 1849 bp, edge before"}
+{"kind":"window","i":38,"windowKind":"pieces","id":"GRCh38#0#chr18:41581148-41631148","wide":"41553499-41658347","belowBp":50,"lit":["HG03453#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 5"}
+{"kind":"window","i":39,"windowKind":"edges","id":"GRCh38#0#chr6:59829936-59849936","wide":"59823685-59864433","belowBp":1000,"lit":["NA20129#2"],"record":"centromere edge chr6:59829934"}
+{"kind":"window","i":40,"windowKind":"uniform","id":"GRCh38#0#chr2:119300906-119400906","wide":"119274422-119445289","belowBp":1000,"lit":["HG00253#2"],"record":null}
+{"kind":"window","i":41,"windowKind":"vcf","id":"GRCh38#0#chr17:8359664-8409664","wide":"8316330-8445576","belowBp":50,"lit":["HG00320#1"],"record":"chr17:8409488 ref 5 bp, edge after"}
+{"kind":"window","i":42,"windowKind":"pieces","id":"GRCh38#0#chr10:73280940-73380940","wide":"73229536-73471554","belowBp":334,"lit":["HG02071#2"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 4"}
+{"kind":"window","i":43,"windowKind":"edges","id":"GRCh38#0#chr16:14906089-14956089","wide":"14885338-15002070","belowBp":334,"lit":["NA18508#2"],"record":"segdup edge chr16:14954790"}
+{"kind":"window","i":44,"windowKind":"uniform","id":"GRCh38#0#chr11:43592983-43612983","wide":"43577592-43623500","belowBp":334,"lit":["HG02602#1"],"record":null}
+{"kind":"window","i":45,"windowKind":"vcf","id":"GRCh38#0#chr16:88732067-88832067","wide":"88633907-88878982","belowBp":50,"lit":["HG02148#1"],"record":"chr16:88731927 ref 2 bp, edge after"}
+{"kind":"window","i":46,"windowKind":"pieces","id":"GRCh38#0#chr6:55694443-55714443","wide":"55685098-55722067","belowBp":334,"lit":["HG00280#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":47,"windowKind":"edges","id":"GRCh38#0#chr14:18679938-18729938","wide":"18642353-18750998","belowBp":50,"lit":["HG03704#1"],"record":"segdup edge chr14:18680621"}
+{"kind":"window","i":48,"windowKind":"uniform","id":"GRCh38#0#chr3:158935346-159035346","wide":"158881249-159096868","belowBp":334,"lit":["HG03654#1"],"record":null}
+{"kind":"window","i":49,"windowKind":"vcf","id":"GRCh38#0#chr1:227237229-227257229","wide":"227218994-227267234","belowBp":1000,"lit":["NA19468#2"],"record":"chr1:227257303 ref 4306 bp, edge before"}
+{"kind":"window","i":50,"windowKind":"pieces","id":"GRCh38#0#chr14:66892157-66992157","wide":"66809614-67017574","belowBp":334,"lit":["HG03195#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":51,"windowKind":"edges","id":"GRCh38#0#chr2:113551631-113571631","wide":"113545527-113589990","belowBp":50,"lit":["HG02145#1"],"record":"segdup edge chr2:113572720"}
+{"kind":"window","i":52,"windowKind":"uniform","id":"GRCh38#0#chr1:170305734-170355734","wide":"170260773-170402815","belowBp":50,"lit":["NA19835#2"],"record":null}
+{"kind":"window","i":53,"windowKind":"vcf","id":"GRCh38#0#chr4:64658072-64678072","wide":"64650221-64693311","belowBp":1000,"lit":["HG01943#2"],"record":"chr4:64678136 ref 4854 bp, edge before"}
+{"kind":"window","i":54,"windowKind":"pieces","id":"GRCh38#0#chr12:405319-455319","wide":"368938-503819","belowBp":1000,"lit":["HG01261#2"],"record":"2 haplotypes in pieces, 1 nowhere ends, try 7"}
+{"kind":"window","i":55,"windowKind":"edges","id":"GRCh38#0#chr13:15980218-16000218","wide":"15974364-16006386","belowBp":50,"lit":["HG02178#1"],"record":"centromere edge chr13:16000000"}
+{"kind":"window","i":56,"windowKind":"uniform","id":"GRCh38#0#chr7:46462000-46512000","wide":"46435988-46541283","belowBp":334,"lit":["HG03239#1"],"record":null}
+{"kind":"window","i":57,"windowKind":"vcf","id":"GRCh38#0#chr2:118476494-118576494","wide":"118418135-118633013","belowBp":334,"lit":["NA19036#2"],"record":"chr2:118466120 ref 10236 bp, edge after"}
+{"kind":"window","i":58,"windowKind":"pieces","id":"GRCh38#0#chr14:87449580-87549580","wide":"87388599-87610229","belowBp":1000,"lit":["NA18565#2"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 8"}
+{"kind":"window","i":59,"windowKind":"edges","id":"GRCh38#0#chr14:18682441-18702441","wide":"18669382-18715919","belowBp":334,"lit":["HG005#2"],"record":"segdup edge chr14:18680621"}
+{"kind":"window","i":60,"windowKind":"uniform","id":"GRCh38#0#chr17:57330714-57380714","wide":"57305303-57412893","belowBp":1000,"lit":["NA20850#1"],"record":null}
+{"kind":"window","i":61,"windowKind":"vcf","id":"GRCh38#0#chr4:71090370-71190370","wide":"70999405-71275049","belowBp":334,"lit":["HG02027#2"],"record":"chr4:71079824 ref 10397 bp, edge after"}
+{"kind":"window","i":62,"windowKind":"pieces","id":"GRCh38#0#chr1:120673378-120773378","wide":"120618736-120808927","belowBp":334,"lit":["HG02523#2"],"record":"2 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":63,"windowKind":"edges","id":"GRCh38#0#chr7:102451348-102551348","wide":"102423327-102650909","belowBp":334,"lit":["HG03831#2"],"record":"segdup edge chr7:102551312"}
+{"kind":"window","i":64,"windowKind":"uniform","id":"GRCh38#0#chr1:201987720-202087720","wide":"201904166-202182222","belowBp":1000,"lit":["HG03742#2"],"record":null}
+{"kind":"window","i":65,"windowKind":"vcf","id":"GRCh38#0#chr1:93776226-93876226","wide":"93704387-93914276","belowBp":1000,"lit":["HG01106#1"],"record":"chr1:93876121 ref 14 bp, edge after"}
+{"kind":"window","i":66,"windowKind":"pieces","id":"GRCh38#0#chr18:2878071-2898071","wide":"2866983-2904005","belowBp":334,"lit":["HG01071#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":67,"windowKind":"edges","id":"GRCh38#0#chr22:10734446-10834446","wide":"10637331-10887249","belowBp":334,"lit":["HG02723#1"],"record":"segdup edge chr22:10834643"}
+{"kind":"window","i":68,"windowKind":"uniform","id":"GRCh38#0#chr15:59525847-59575847","wide":"59496539-59606935","belowBp":50,"lit":["HG01928#1"],"record":null}
+{"kind":"window","i":69,"windowKind":"vcf","id":"GRCh38#0#chr22:32125532-32145532","wide":"32115153-32151282","belowBp":1000,"lit":["HG00235#2"],"record":"chr22:32145501 ref 221 bp, edge inside"}
+{"kind":"window","i":70,"windowKind":"pieces","id":"GRCh38#0#chr15:75973596-76073596","wide":"75925881-76151251","belowBp":1000,"lit":["HG03874#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 8"}
+{"kind":"window","i":71,"windowKind":"edges","id":"GRCh38#0#chr17:38002888-38022888","wide":"37992104-38042661","belowBp":334,"lit":["HG02258#1"],"record":"segdup edge chr17:38002253"}
+{"kind":"window","i":72,"windowKind":"uniform","id":"GRCh38#0#chrX:63089885-63109885","wide":"63072862-63129192","belowBp":50,"lit":["HG03579#2"],"record":null}
+{"kind":"window","i":73,"windowKind":"vcf","id":"GRCh38#0#chr14:88872619-88892619","wide":"88865833-88907619","belowBp":50,"lit":["HG00140#2"],"record":"chr14:88879012 ref 13583 bp, edge after"}
+{"kind":"window","i":74,"windowKind":"pieces","id":"GRCh38#0#chr7:2502277-2602277","wide":"2426669-2701527","belowBp":1000,"lit":["HG02155#2"],"record":"2 haplotypes in pieces, 1 nowhere ends, try 9"}
+{"kind":"window","i":75,"windowKind":"edges","id":"GRCh38#0#chr5:70722002-70772002","wide":"70700575-70813407","belowBp":50,"lit":["HG03816#2"],"record":"segdup edge chr5:70770921"}
+{"kind":"window","i":76,"windowKind":"uniform","id":"GRCh38#0#chr1:71792208-71842208","wide":"71764690-71881088","belowBp":50,"lit":["HG02486#1"],"record":null}
+{"kind":"window","i":77,"windowKind":"vcf","id":"GRCh38#0#chr2:91535883-91555883","wide":"91528306-91574441","belowBp":334,"lit":["NA18943#2"],"record":"chr2:91554596 ref 1825 bp, edge inside"}
+{"kind":"window","i":78,"windowKind":"pieces","id":"GRCh38#0#chr3:183678877-183698877","wide":"183671063-183713788","belowBp":50,"lit":["HG04187#2"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":79,"windowKind":"edges","id":"GRCh38#0#chr8:45776329-45876329","wide":"45685357-45922202","belowBp":50,"lit":["HG02074#1"],"record":"centromere edge chr8:45877265"}
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr6:48724566-48744566","wide":"48711497-48762695","belowBp":334,"lit":["HG02717#1"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chr17:33728645-33828645","wide":"33671828-33916270","belowBp":334,"lit":["HG00706#1"],"record":"chr17:33723015 ref 5609 bp, edge after"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chr4:184766438-184816438","wide":"184752468-184863258","belowBp":50,"lit":["HG00642#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":3,"windowKind":"edges","id":"GRCh38#0#chr4:118429537-118529537","wide":"118356938-118628668","belowBp":50,"lit":["HG02583#2"],"record":"segdup edge chr4:118431509"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"GRCh38#0#chr17:43385005-43405005","wide":"43378575-43410872","belowBp":1000,"lit":["NA18948#2"],"record":null}
+{"kind":"window","i":5,"windowKind":"vcf","id":"GRCh38#0#chr1:510393-610393","wide":"470786-686235","belowBp":50,"lit":["NA18879#2"],"record":"chr1:610374 ref 6 bp, edge after"}
+{"kind":"window","i":6,"windowKind":"pieces","id":"GRCh38#0#chr9:61633697-61733697","wide":"61537534-61764033","belowBp":1000,"lit":["NA21102#1"],"record":"0 haplotypes in pieces, 1 nowhere ends, try 1"}
+{"kind":"window","i":7,"windowKind":"edges","id":"GRCh38#0#chr16:38266235-38316235","wide":"38221906-38360191","belowBp":334,"lit":["HG01978#2"],"record":"centromere edge chr16:38265669"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"GRCh38#0#chr9:61811261-61911261","wide":"61760066-61937645","belowBp":1000,"lit":["HG01981#1"],"record":null}
+{"kind":"window","i":9,"windowKind":"vcf","id":"GRCh38#0#chr2:2175866-2275866","wide":"2135334-2349333","belowBp":334,"lit":["HG04160#2"],"record":"chr2:2174555 ref 1139 bp, edge after"}
+{"kind":"window","i":10,"windowKind":"pieces","id":"GRCh38#0#chr15:17037151-17137151","wide":"16953878-17191738","belowBp":334,"lit":["HG02155#2"],"record":"0 haplotypes in pieces, 23 nowhere ends, try 3"}
+{"kind":"window","i":11,"windowKind":"edges","id":"GRCh38#0#chr16:38265572-38365572","wide":"38234186-38443676","belowBp":50,"lit":["HG04228#1"],"record":"centromere edge chr16:38265669"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"GRCh38#0#chr6:48945552-48995552","wide":"48920800-49032483","belowBp":50,"lit":["HG01109#2"],"record":null}
+{"kind":"window","i":13,"windowKind":"vcf","id":"GRCh38#0#chr5:170814221-170834221","wide":"170795037-170839652","belowBp":334,"lit":["HG02809#1"],"record":"chr5:170834078 ref 18 bp, edge after"}
+{"kind":"window","i":14,"windowKind":"pieces","id":"GRCh38#0#chr2:126149135-126199135","wide":"126125257-126219703","belowBp":1000,"lit":["HG03369#1"],"record":"0 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":15,"windowKind":"edges","id":"GRCh38#0#chr1:108382541-108402541","wide":"108365212-108410379","belowBp":1000,"lit":["HG01261#1"],"record":"segdup edge chr1:108383726"}
+{"kind":"window","i":16,"windowKind":"uniform","id":"GRCh38#0#chr7:50144184-50164184","wide":"50128087-50182853","belowBp":334,"lit":["HG02257#1"],"record":null}
+{"kind":"window","i":17,"windowKind":"vcf","id":"GRCh38#0#chr7:64147545-64197545","wide":"64100442-64230235","belowBp":1000,"lit":["HG00706#2"],"record":"chr7:64197477 ref 2 bp, edge after"}
+{"kind":"window","i":18,"windowKind":"pieces","id":"GRCh38#0#chr19:51698399-51748399","wide":"51663834-51788965","belowBp":50,"lit":["HG03816#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 9"}
+{"kind":"window","i":19,"windowKind":"edges","id":"GRCh38#0#chr17:38003825-38023825","wide":"37997261-38042670","belowBp":50,"lit":["HG03688#1"],"record":"segdup edge chr17:38002253"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr22:1347811-1397811","wide":"1321773-1429485","belowBp":1000,"lit":["HG00706#2"],"record":null}
+{"kind":"window","i":21,"windowKind":"vcf","id":"GRCh38#0#chr4:118322524-118342524","wide":"118305077-118355533","belowBp":334,"lit":["HG03654#1"],"record":"chr4:118322560 ref 3363 bp, edge before"}
+{"kind":"window","i":22,"windowKind":"pieces","id":"GRCh38#0#chrX:67589151-67639151","wide":"67557561-67677056","belowBp":334,"lit":["HG00321#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 5"}
+{"kind":"window","i":23,"windowKind":"edges","id":"GRCh38#0#chr1:122027187-122077187","wide":"121991906-122118950","belowBp":50,"lit":["NA20809#1"],"record":"centromere edge chr1:122026459"}
+{"kind":"window","i":24,"windowKind":"uniform","id":"GRCh38#0#chr8:53286659-53306659","wide":"53275611-53311914","belowBp":334,"lit":["NA20905#1"],"record":null}
+{"kind":"window","i":25,"windowKind":"vcf","id":"GRCh38#0#chr13:24248526-24268526","wide":"24236575-24281003","belowBp":1000,"lit":["HG01261#2"],"record":"chr13:24268498 ref 1109 bp, edge inside"}
+{"kind":"window","i":26,"windowKind":"pieces","id":"GRCh38#0#chr21:35928467-36028467","wide":"35895781-36099818","belowBp":334,"lit":["HG00329#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":27,"windowKind":"edges","id":"GRCh38#0#chr1:109879-209879","wide":"73137-302489","belowBp":1000,"lit":["HG02280#2"],"record":"segdup edge chr1:110582"}
+{"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chr5:13044994-13064994","wide":"13028805-13078038","belowBp":1000,"lit":["NA19087#2"],"record":null}
+{"kind":"window","i":29,"windowKind":"vcf","id":"GRCh38#0#chr10:41711833-41761833","wide":"41689770-41794913","belowBp":1000,"lit":["HG01978#2"],"record":"chr10:41709458 ref 2225 bp, edge after"}
+{"kind":"window","i":30,"windowKind":"pieces","id":"GRCh38#0#chr17:725030-775030","wide":"709196-798299","belowBp":1000,"lit":["NA18952#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 2"}
+{"kind":"window","i":31,"windowKind":"edges","id":"GRCh38#0#chrX:58604076-58624076","wide":"58586457-58632909","belowBp":50,"lit":["HG03471#1"],"record":"centromere edge chrX:58605579"}
+{"kind":"window","i":32,"windowKind":"uniform","id":"GRCh38#0#chr11:61154047-61204047","wide":"61122985-61230791","belowBp":334,"lit":["HG02004#1"],"record":null}
+{"kind":"window","i":33,"windowKind":"vcf","id":"GRCh38#0#chr6:134273494-134293494","wide":"134257843-134303147","belowBp":334,"lit":["HG01346#1"],"record":"chr6:134268536 ref 4869 bp, edge after"}
+{"kind":"window","i":34,"windowKind":"pieces","id":"GRCh38#0#chr18:24753559-24853559","wide":"24665456-24897060","belowBp":50,"lit":["HG02615#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 2"}
+{"kind":"window","i":35,"windowKind":"edges","id":"GRCh38#0#chr4:51693360-51743360","wide":"51663588-51777460","belowBp":334,"lit":["HG00738#1"],"record":"centromere edge chr4:51743951"}
+{"kind":"window","i":36,"windowKind":"uniform","id":"GRCh38#0#chr9:81044543-81064543","wide":"81025921-81079500","belowBp":334,"lit":["HG04204#1"],"record":null}
+{"kind":"window","i":37,"windowKind":"vcf","id":"GRCh38#0#chr8:63213832-63263832","wide":"63199057-63301506","belowBp":1000,"lit":["HG00642#1"],"record":"chr8:63213966 ref 1 bp, edge before"}
+{"kind":"window","i":38,"windowKind":"pieces","id":"GRCh38#0#chr20:3902227-3952227","wide":"3872210-3977417","belowBp":50,"lit":["HG02717#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":39,"windowKind":"edges","id":"GRCh38#0#chr6:59728965-59828965","wide":"59634909-59903225","belowBp":1000,"lit":["HG02145#2"],"record":"centromere edge chr6:59829934"}
+{"kind":"window","i":40,"windowKind":"uniform","id":"GRCh38#0#chr13:21195498-21215498","wide":"21178702-21226581","belowBp":1000,"lit":["NA21106#2"],"record":null}
+{"kind":"window","i":41,"windowKind":"vcf","id":"GRCh38#0#chr8:43320963-43420963","wide":"43281272-43488202","belowBp":50,"lit":["NA20905#2"],"record":"chr8:43320861 ref 1 bp, edge after"}
+{"kind":"window","i":42,"windowKind":"pieces","id":"GRCh38#0#chr1:200359652-200459652","wide":"200330233-200521225","belowBp":334,"lit":["HG00146#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":43,"windowKind":"edges","id":"GRCh38#0#chr22:14955378-15055378","wide":"14861569-15086379","belowBp":50,"lit":["HG02273#2"],"record":"centromere edge chr22:15054318"}
+{"kind":"window","i":44,"windowKind":"uniform","id":"GRCh38#0#chr22:18595423-18645423","wide":"18547380-18660933","belowBp":1000,"lit":["HG01106#1"],"record":null}
+{"kind":"window","i":45,"windowKind":"vcf","id":"GRCh38#0#chr2:97514847-97534847","wide":"97508296-97551138","belowBp":1000,"lit":["HG02965#2"],"record":"chr2:97534848 ref 1 bp, edge inside"}
+{"kind":"window","i":46,"windowKind":"pieces","id":"GRCh38#0#chr14:18966400-19016400","wide":"18934189-19065279","belowBp":50,"lit":["HG03669#1"],"record":"0 haplotypes in pieces, 2 nowhere ends, try 2"}
+{"kind":"window","i":47,"windowKind":"edges","id":"GRCh38#0#chr2:94038687-94088687","wide":"93996519-94133069","belowBp":334,"lit":["HG02922#1"],"record":"centromere edge chr2:94090557"}
+{"kind":"window","i":48,"windowKind":"uniform","id":"GRCh38#0#chr22:39915150-39935150","wide":"39897405-39952956","belowBp":50,"lit":["HG00741#2"],"record":null}
+{"kind":"window","i":49,"windowKind":"vcf","id":"GRCh38#0#chr6:160797852-160897852","wide":"160734572-160987015","belowBp":50,"lit":["NA20905#2"],"record":"chr6:160794566 ref 3099 bp, edge after"}
+{"kind":"window","i":50,"windowKind":"pieces","id":"GRCh38#0#chr4:9065944-9115944","wide":"9019615-9153565","belowBp":50,"lit":["HG03742#2"],"record":"7 haplotypes in pieces, 0 nowhere ends, try 5"}
+{"kind":"window","i":51,"windowKind":"edges","id":"GRCh38#0#chr11:51078788-51178788","wide":"51043213-51204806","belowBp":334,"lit":["HG02572#2"],"record":"centromere edge chr11:51078348"}
+{"kind":"window","i":52,"windowKind":"uniform","id":"GRCh38#0#chr14:63532473-63582473","wide":"63509981-63598059","belowBp":1000,"lit":["HG02668#1"],"record":null}
+{"kind":"window","i":53,"windowKind":"vcf","id":"GRCh38#0#chr8:18073555-18123555","wide":"18035513-18159837","belowBp":1000,"lit":["HG00658#1"],"record":"chr8:18117252 ref 6158 bp, edge after"}
+{"kind":"window","i":54,"windowKind":"pieces","id":"GRCh38#0#chr2:83755076-83855076","wide":"83679440-83953151","belowBp":50,"lit":["HG00097#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":55,"windowKind":"edges","id":"GRCh38#0#chr9:68330893-68380893","wide":"68318319-68418514","belowBp":50,"lit":["HG02300#1"],"record":"segdup edge chr9:68380846"}
+{"kind":"window","i":56,"windowKind":"uniform","id":"GRCh38#0#chr9:21461087-21481087","wide":"21445298-21487967","belowBp":50,"lit":["HG04228#1"],"record":null}
+{"kind":"window","i":57,"windowKind":"vcf","id":"GRCh38#0#chr15:43624501-43724501","wide":"43587637-43811202","belowBp":334,"lit":["NA18944#2"],"record":"chr15:43724138 ref 259 bp, edge after"}
+{"kind":"window","i":58,"windowKind":"pieces","id":"GRCh38#0#chr5:68384777-68484777","wide":"68358283-68562001","belowBp":334,"lit":["NA18620#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 4"}
+{"kind":"window","i":59,"windowKind":"edges","id":"GRCh38#0#chr4:51743917-51763917","wide":"51725545-51780673","belowBp":1000,"lit":["HG01255#1"],"record":"centromere edge chr4:51743951"}
+{"kind":"window","i":60,"windowKind":"uniform","id":"GRCh38#0#chr3:37558840-37658840","wide":"37481837-37716360","belowBp":50,"lit":["HG01192#1"],"record":null}
+{"kind":"window","i":61,"windowKind":"vcf","id":"GRCh38#0#chr19:38439240-38489240","wide":"38401865-38526745","belowBp":50,"lit":["NA18983#1"],"record":"chr19:38435962 ref 3125 bp, edge after"}
+{"kind":"window","i":62,"windowKind":"pieces","id":"GRCh38#0#chr12:13595098-13695098","wide":"13546482-13788185","belowBp":50,"lit":["HG02080#2"],"record":"3 haplotypes in pieces, 4 nowhere ends, try 8"}
+{"kind":"window","i":63,"windowKind":"edges","id":"GRCh38#0#chrY:10544001-10564001","wide":"10528544-10583271","belowBp":334,"lit":["HG00438#2"],"record":"centromere edge chrY:10544039"}
+{"kind":"window","i":64,"windowKind":"uniform","id":"GRCh38#0#chr12:58029263-58129263","wide":"57994082-58225364","belowBp":1000,"lit":["HG01099#2"],"record":null}
+{"kind":"window","i":65,"windowKind":"vcf","id":"GRCh38#0#chr8:205330-255330","wide":"172175-301335","belowBp":50,"lit":["HG01074#1"],"record":"chr8:204537 ref 829 bp, edge inside"}
+{"kind":"window","i":66,"windowKind":"pieces","id":"GRCh38#0#chr5:76446187-76546187","wide":"76374950-76581652","belowBp":1000,"lit":["NA18505#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":67,"windowKind":"edges","id":"GRCh38#0#chr7:102532384-102552384","wide":"102526453-102567349","belowBp":50,"lit":["HG01252#1"],"record":"segdup edge chr7:102551312"}
+{"kind":"window","i":68,"windowKind":"uniform","id":"GRCh38#0#chr13:76961636-76981636","wide":"76955506-76997715","belowBp":334,"lit":["HG01969#1"],"record":null}
+{"kind":"window","i":69,"windowKind":"vcf","id":"GRCh38#0#chr10:85644226-85744226","wide":"85578205-85796295","belowBp":1000,"lit":["NA19036#2"],"record":"chr10:85744382 ref 1358 bp, edge before"}
+{"kind":"window","i":70,"windowKind":"pieces","id":"GRCh38#0#chr14:103348247-103368247","wide":"103335025-103385227","belowBp":50,"lit":["NA18508#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 10"}
+{"kind":"window","i":71,"windowKind":"edges","id":"GRCh38#0#chrY:22088375-22188375","wide":"22006801-22283918","belowBp":50,"lit":["HG04115#1"],"record":"segdup edge chrY:22188172"}
+{"kind":"window","i":72,"windowKind":"uniform","id":"GRCh38#0#chr11:114974216-115074216","wide":"114916277-115138361","belowBp":1000,"lit":["HG01361#1"],"record":null}
+{"kind":"window","i":73,"windowKind":"vcf","id":"GRCh38#0#chr9:88518897-88568897","wide":"88471039-88618679","belowBp":50,"lit":["NA20809#2"],"record":"chr9:88515662 ref 3472 bp, edge inside"}
+{"kind":"window","i":74,"windowKind":"pieces","id":"GRCh38#0#chr19:50328270-50378270","wide":"50284157-50426304","belowBp":1000,"lit":["NA21110#2"],"record":"2 haplotypes in pieces, 0 nowhere ends, try 9"}
+{"kind":"window","i":75,"windowKind":"edges","id":"GRCh38#0#chrY:56643955-56693955","wide":"56613325-56710442","belowBp":1000,"lit":["NA18982#1"],"record":"segdup edge chrY:56693053"}
+{"kind":"window","i":76,"windowKind":"uniform","id":"GRCh38#0#chr4:189705349-189755349","wide":"189659378-189802253","belowBp":334,"lit":["HG04184#1"],"record":null}
+{"kind":"window","i":77,"windowKind":"vcf","id":"GRCh38#0#chr10:777769-827769","wide":"763377-859176","belowBp":1000,"lit":["HG02886#2"],"record":"chr10:827712 ref 1 bp, edge after"}
+{"kind":"window","i":78,"windowKind":"pieces","id":"GRCh38#0#chr7:73076774-73126774","wide":"73039054-73171202","belowBp":334,"lit":["HG01943#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 6"}
+{"kind":"window","i":79,"windowKind":"edges","id":"GRCh38#0#chr5:70719268-70769268","wide":"70671901-70815767","belowBp":334,"lit":["HG03369#2"],"record":"segdup edge chr5:70770921"}
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr5:82807212-82827212","wide":"82801088-82843657","belowBp":334,"lit":["HG02647#1"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chr11:105544387-105564387","wide":"105528680-105576538","belowBp":1000,"lit":["NA19391#1"],"record":"chr11:105542609 ref 3220 bp, edge inside"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chr15:78391945-78491945","wide":"78335401-78570546","belowBp":50,"lit":["HG02109#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":3,"windowKind":"edges","id":"GRCh38#0#chr10:41591527-41611527","wide":"41573581-41625572","belowBp":1000,"lit":["NA18940#2"],"record":"centromere edge chr10:41593521"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"GRCh38#0#chr3:14059367-14109367","wide":"14032906-14141777","belowBp":1000,"lit":["HG02273#1"],"record":null}
+{"kind":"window","i":5,"windowKind":"vcf","id":"GRCh38#0#chr2:89860618-89960618","wide":"89785773-90013540","belowBp":1000,"lit":["HG03942#2"],"record":"chr2:89960734 ref 61761 bp, edge before"}
+{"kind":"window","i":6,"windowKind":"pieces","id":"GRCh38#0#chr22:17489045-17589045","wide":"17423530-17635790","belowBp":334,"lit":["HG03017#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 4"}
+{"kind":"window","i":7,"windowKind":"edges","id":"GRCh38#0#chr2:94090121-94190121","wide":"93993675-94263352","belowBp":1000,"lit":["NA18620#2"],"record":"centromere edge chr2:94090557"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"GRCh38#0#chr1:38495521-38545521","wide":"38457119-38587043","belowBp":334,"lit":["NA21106#2"],"record":null}
+{"kind":"window","i":9,"windowKind":"vcf","id":"GRCh38#0#chrX:154123856-154223856","wide":"154037840-154272563","belowBp":334,"lit":["NA20805#1"],"record":"chrX:154223739 ref 2 bp, edge after"}
+{"kind":"window","i":10,"windowKind":"pieces","id":"GRCh38#0#chr18:11312325-11362325","wide":"11276161-11395350","belowBp":50,"lit":["NA19391#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":11,"windowKind":"edges","id":"GRCh38#0#chr2:113574113-113594113","wide":"113555771-113599549","belowBp":1000,"lit":["HG00544#1"],"record":"segdup edge chr2:113572720"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"GRCh38#0#chr15:53326734-53426734","wide":"53288268-53452121","belowBp":50,"lit":["HG03669#2"],"record":null}
+{"kind":"window","i":13,"windowKind":"vcf","id":"GRCh38#0#chr4:1148185-1248185","wide":"1108736-1282776","belowBp":334,"lit":["HG03804#2"],"record":"chr4:1148047 ref 2 bp, edge after"}
+{"kind":"window","i":14,"windowKind":"pieces","id":"GRCh38#0#chr3:63116063-63216063","wide":"63019758-63248138","belowBp":1000,"lit":["HG01150#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":15,"windowKind":"edges","id":"GRCh38#0#chrX:149602854-149652854","wide":"149579928-149690519","belowBp":50,"lit":["HG02572#2"],"record":"segdup edge chrX:149652864"}
+{"kind":"window","i":16,"windowKind":"uniform","id":"GRCh38#0#chr6:76753570-76803570","wide":"76727227-76853171","belowBp":50,"lit":["HG00544#1"],"record":null}
+{"kind":"window","i":17,"windowKind":"vcf","id":"GRCh38#0#chr12:37247519-37347519","wide":"37193595-37377354","belowBp":334,"lit":["HG01784#2"],"record":"chr12:37345611 ref 2200 bp, edge inside"}
+{"kind":"window","i":18,"windowKind":"pieces","id":"GRCh38#0#chr9:40248851-40348851","wide":"40199578-40394866","belowBp":50,"lit":["NA18620#1"],"record":"315 haplotypes in pieces, 9 nowhere ends, try 4"}
+{"kind":"window","i":19,"windowKind":"edges","id":"GRCh38#0#chr9:60778298-60828298","wide":"60754159-60862008","belowBp":50,"lit":["HG03270#1"],"record":"segdup edge chr9:60829521"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr7:156755727-156775727","wide":"156746024-156782000","belowBp":50,"lit":["HG02622#1"],"record":null}
+{"kind":"window","i":21,"windowKind":"vcf","id":"GRCh38#0#chr4:184812850-184862850","wide":"184776716-184907980","belowBp":1000,"lit":["HG03369#2"],"record":"chr4:184858903 ref 3840 bp, edge after"}
+{"kind":"window","i":22,"windowKind":"pieces","id":"GRCh38#0#chr19:3537375-3557375","wide":"3529323-3572598","belowBp":334,"lit":["NA20809#1"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":23,"windowKind":"edges","id":"GRCh38#0#chr4:9327516-9347516","wide":"9319020-9359531","belowBp":334,"lit":["NA18982#1"],"record":"segdup edge chr4:9346644"}
+{"kind":"window","i":24,"windowKind":"uniform","id":"GRCh38#0#chr6:144348926-144368926","wide":"144340431-144387350","belowBp":1000,"lit":["HG04160#1"],"record":null}
+{"kind":"window","i":25,"windowKind":"vcf","id":"GRCh38#0#chr5:151755571-151775571","wide":"151742395-151788531","belowBp":334,"lit":["HG00320#2"],"record":"chr5:151775586 ref 1 bp, edge before"}
+{"kind":"window","i":26,"windowKind":"pieces","id":"GRCh38#0#chr18:41360137-41410137","wide":"41341735-41425541","belowBp":334,"lit":["HG00232#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 9"}
+{"kind":"window","i":27,"windowKind":"edges","id":"GRCh38#0#chr1:223989600-224009600","wide":"223973025-224020685","belowBp":1000,"lit":["HG02559#2"],"record":"segdup edge chr1:223991128"}
+{"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chrY:37164696-37264696","wide":"37079247-37348644","belowBp":1000,"lit":["NA18747#1"],"record":null}
+{"kind":"window","i":29,"windowKind":"vcf","id":"GRCh38#0#chr2:3884109-3934109","wide":"3861247-3975365","belowBp":1000,"lit":["HG02178#2"],"record":"chr2:3884054 ref 1 bp, edge after"}
+{"kind":"window","i":30,"windowKind":"pieces","id":"GRCh38#0#chr1:109542291-109562291","wide":"109525768-109578091","belowBp":1000,"lit":["HG02735#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":31,"windowKind":"edges","id":"GRCh38#0#chr17:38003349-38023349","wide":"37991453-38037475","belowBp":334,"lit":["HG03471#2"],"record":"segdup edge chr17:38002253"}
+{"kind":"window","i":32,"windowKind":"uniform","id":"GRCh38#0#chr12:43568793-43668793","wide":"43518485-43747596","belowBp":50,"lit":["HG01928#2"],"record":null}
+{"kind":"window","i":33,"windowKind":"vcf","id":"GRCh38#0#chr8:7635290-7685290","wide":"7622403-7702744","belowBp":50,"lit":["HG02486#1"],"record":"chr8:7685289 ref 3 bp, edge inside"}
+{"kind":"window","i":34,"windowKind":"pieces","id":"GRCh38#0#chr4:68254768-68354768","wide":"68208430-68400203","belowBp":50,"lit":["HG00099#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":35,"windowKind":"edges","id":"GRCh38#0#chr15:23313134-23333134","wide":"23306034-23341172","belowBp":334,"lit":["HG02886#2"],"record":"segdup edge chr15:23311344"}
+{"kind":"window","i":36,"windowKind":"uniform","id":"GRCh38#0#chr12:19474941-19524941","wide":"19460819-19540427","belowBp":50,"lit":["HG02280#2"],"record":null}
+{"kind":"window","i":37,"windowKind":"vcf","id":"GRCh38#0#chr7:55743044-55763044","wide":"55735452-55769214","belowBp":1000,"lit":["HG02083#2"],"record":"chr7:55763041 ref 7 bp, edge inside"}
+{"kind":"window","i":38,"windowKind":"pieces","id":"GRCh38#0#chr2:58907548-58927548","wide":"58889326-58941202","belowBp":50,"lit":["HG00621#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 6"}
+{"kind":"window","i":39,"windowKind":"edges","id":"GRCh38#0#chr2:242108220-242193529","wide":"242039932-242193529","belowBp":1000,"lit":["HG02280#2"],"record":"segdup edge chr2:242107433"}
+{"kind":"window","i":40,"windowKind":"uniform","id":"GRCh38#0#chr1:37116893-37216893","wide":"37052072-37308086","belowBp":334,"lit":["HG02451#2"],"record":null}
+{"kind":"window","i":41,"windowKind":"vcf","id":"GRCh38#0#chr2:208098676-208118676","wide":"208090885-208124277","belowBp":334,"lit":["HG00344#2"],"record":"chr2:208098597 ref 1 bp, edge after"}
+{"kind":"window","i":42,"windowKind":"pieces","id":"GRCh38#0#chr6:69356851-69406851","wide":"69324115-69436626","belowBp":334,"lit":["NA18983#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 5"}
+{"kind":"window","i":43,"windowKind":"edges","id":"GRCh38#0#chr5:181404988-181454988","wide":"181359406-181503581","belowBp":1000,"lit":["HG02630#1"],"record":"segdup edge chr5:181403596"}
+{"kind":"window","i":44,"windowKind":"uniform","id":"GRCh38#0#chr3:69493235-69513235","wide":"69485916-69520500","belowBp":334,"lit":["HG03521#1"],"record":null}
+{"kind":"window","i":45,"windowKind":"vcf","id":"GRCh38#0#chr7:128594622-128694622","wide":"128544929-128727889","belowBp":334,"lit":["NA19159#1"],"record":"chr7:128593076 ref 1528 bp, edge after"}
+{"kind":"window","i":46,"windowKind":"pieces","id":"GRCh38#0#chr18:47012912-47062912","wide":"46965595-47080295","belowBp":334,"lit":["HG03098#1"],"record":"2 haplotypes in pieces, 4 nowhere ends, try 3"}
+{"kind":"window","i":47,"windowKind":"edges","id":"GRCh38#0#chr9:68279908-68379908","wide":"68232201-68479141","belowBp":50,"lit":["NA20346#2"],"record":"segdup edge chr9:68380846"}
+{"kind":"window","i":48,"windowKind":"uniform","id":"GRCh38#0#chr11:13611313-13711313","wide":"13548243-13751433","belowBp":50,"lit":["HG01099#1"],"record":null}
+{"kind":"window","i":49,"windowKind":"vcf","id":"GRCh38#0#chr16:32099294-32199294","wide":"32048350-32255547","belowBp":1000,"lit":["HG01109#2"],"record":"chr16:32099295 ref 1 bp, edge inside"}
+{"kind":"window","i":50,"windowKind":"pieces","id":"GRCh38#0#chr5:50874405-50974405","wide":"50778958-51054538","belowBp":334,"lit":["HG03486#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":51,"windowKind":"edges","id":"GRCh38#0#chr13:15898198-15998198","wide":"15818627-16023477","belowBp":334,"lit":["HG02132#2"],"record":"centromere edge chr13:16000000"}
+{"kind":"window","i":52,"windowKind":"uniform","id":"GRCh38#0#chr5:25690140-25740140","wide":"25652058-25770599","belowBp":334,"lit":["HG02178#1"],"record":null}
+{"kind":"window","i":53,"windowKind":"vcf","id":"GRCh38#0#chr1:89448484-89498484","wide":"89429354-89526716","belowBp":50,"lit":["HG03017#2"],"record":"chr1:89498427 ref 1 bp, edge after"}
+{"kind":"window","i":54,"windowKind":"pieces","id":"GRCh38#0#chr15:96929187-97029187","wide":"96891955-97084177","belowBp":1000,"lit":["NA18747#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":55,"windowKind":"edges","id":"GRCh38#0#chr21:10864166-10964166","wide":"10826180-11030432","belowBp":1000,"lit":["HG04184#2"],"record":"centromere edge chr21:10864560"}
+{"kind":"window","i":56,"windowKind":"uniform","id":"GRCh38#0#chr4:63730064-63830064","wide":"63666751-63907904","belowBp":1000,"lit":["HG00321#2"],"record":null}
+{"kind":"window","i":57,"windowKind":"vcf","id":"GRCh38#0#chr3:83814569-83834569","wide":"83803170-83843653","belowBp":1000,"lit":["HG00126#2"],"record":"chr3:83810734 ref 3753 bp, edge after"}
+{"kind":"window","i":58,"windowKind":"pieces","id":"GRCh38#0#chr21:36302632-36352632","wide":"36284032-36392135","belowBp":334,"lit":["HG02004#2"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":59,"windowKind":"edges","id":"GRCh38#0#chr9:60810481-60830481","wide":"60799967-60837860","belowBp":334,"lit":["HG00323#2"],"record":"segdup edge chr9:60829521"}
+{"kind":"window","i":60,"windowKind":"uniform","id":"GRCh38#0#chr8:143716517-143736517","wide":"143706043-143744448","belowBp":334,"lit":["HG01943#1"],"record":null}
+{"kind":"window","i":61,"windowKind":"vcf","id":"GRCh38#0#chr2:231324941-231424941","wide":"231275853-231465742","belowBp":334,"lit":["HG01123#1"],"record":"chr2:231324942 ref 1 bp, edge inside"}
+{"kind":"window","i":62,"windowKind":"pieces","id":"GRCh38#0#chr9:36617378-36717378","wide":"36536527-36788479","belowBp":50,"lit":["NA18952#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 1"}
+{"kind":"window","i":63,"windowKind":"edges","id":"GRCh38#0#chr6:59810096-59830096","wide":"59797862-59841740","belowBp":50,"lit":["HG03225#1"],"record":"centromere edge chr6:59829934"}
+{"kind":"window","i":64,"windowKind":"uniform","id":"GRCh38#0#chr4:90292913-90342913","wide":"90272481-90357899","belowBp":1000,"lit":["NA20905#2"],"record":null}
+{"kind":"window","i":65,"windowKind":"vcf","id":"GRCh38#0#chr6:50435769-50535769","wide":"50383658-50600390","belowBp":334,"lit":["HG03470#2"],"record":"chr6:50535754 ref 1 bp, edge after"}
+{"kind":"window","i":66,"windowKind":"pieces","id":"GRCh38#0#chr10:99022932-99122932","wide":"98930979-99169417","belowBp":50,"lit":["HG00146#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":67,"windowKind":"edges","id":"GRCh38#0#chrX:149633908-149653908","wide":"149625283-149662042","belowBp":334,"lit":["HG01969#2"],"record":"segdup edge chrX:149652864"}
+{"kind":"window","i":68,"windowKind":"uniform","id":"GRCh38#0#chr18:72824941-72844941","wide":"72808575-72855661","belowBp":50,"lit":["HG03453#2"],"record":null}
+{"kind":"window","i":69,"windowKind":"vcf","id":"GRCh38#0#chr4:90411508-90461508","wide":"90390950-90495957","belowBp":50,"lit":["HG02841#2"],"record":"chr4:90404102 ref 7211 bp, edge after"}
+{"kind":"window","i":70,"windowKind":"pieces","id":"GRCh38#0#chr1:202147623-202247623","wide":"202053991-202317711","belowBp":1000,"lit":["HG02027#2"],"record":"2 haplotypes in pieces, 0 nowhere ends, try 4"}
+{"kind":"window","i":71,"windowKind":"edges","id":"GRCh38#0#chr4:118432769-118452769","wide":"118420285-118467929","belowBp":1000,"lit":["HG01969#2"],"record":"segdup edge chr4:118431509"}
+{"kind":"window","i":72,"windowKind":"uniform","id":"GRCh38#0#chr21:2761637-2861637","wide":"2702828-2945992","belowBp":1000,"lit":["HG03471#2"],"record":null}
+{"kind":"window","i":73,"windowKind":"vcf","id":"GRCh38#0#chr4:145527962-145577962","wide":"145490487-145612685","belowBp":1000,"lit":["HG04157#1"],"record":"chr4:145526563 ref 1355 bp, edge after"}
+{"kind":"window","i":74,"windowKind":"pieces","id":"GRCh38#0#chr15:21474653-21574653","wide":"21445616-21611998","belowBp":1000,"lit":["NA18948#1"],"record":"6 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":75,"windowKind":"edges","id":"GRCh38#0#chr16:14954634-15054634","wide":"14914404-15143779","belowBp":50,"lit":["NA21106#2"],"record":"segdup edge chr16:14954790"}
+{"kind":"window","i":76,"windowKind":"uniform","id":"GRCh38#0#chrY:52457453-52477453","wide":"52446190-52492641","belowBp":334,"lit":["HG00738#1"],"record":null}
+{"kind":"window","i":77,"windowKind":"vcf","id":"GRCh38#0#chrX:249985-299985","wide":"213710-314385","belowBp":334,"lit":["HG02615#2"],"record":"chrX:250065 ref 869 bp, edge before"}
+{"kind":"window","i":78,"windowKind":"pieces","id":"GRCh38#0#chr1:48072871-48092871","wide":"48056022-48105506","belowBp":1000,"lit":["HG03239#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":79,"windowKind":"edges","id":"GRCh38#0#chr3:90721549-90771549","wide":"90700983-90788446","belowBp":50,"lit":["HG00597#1"],"record":"centromere edge chr3:90772458"}
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr9:30673233-30693233","wide":"30667005-30701743","belowBp":334,"lit":["HG00344#1"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chrX:84681755-84781755","wide":"84601818-84872446","belowBp":334,"lit":["NA18505#2"],"record":"chrX:84681895 ref 1648 bp, edge before"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chr17:22395309-22495309","wide":"22313893-22559877","belowBp":334,"lit":["HG02559#1"],"record":"1 haplotypes in pieces, 2 nowhere ends, try 3"}
+{"kind":"window","i":3,"windowKind":"edges","id":"GRCh38#0#chr9:60779463-60829463","wide":"60763387-60872236","belowBp":334,"lit":["HG02015#2"],"record":"segdup edge chr9:60829521"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"GRCh38#0#chr22:31685789-31705789","wide":"31676615-31719141","belowBp":50,"lit":["NA20809#1"],"record":null}
+{"kind":"window","i":5,"windowKind":"vcf","id":"GRCh38#0#chr7:157729977-157749977","wide":"157717497-157755990","belowBp":1000,"lit":["NA20809#2"],"record":"chr7:157749851 ref 57 bp, edge after"}
+{"kind":"window","i":6,"windowKind":"pieces","id":"GRCh38#0#chr2:1310179-1410179","wide":"1267210-1473034","belowBp":1000,"lit":["NA19043#1"],"record":"1 haplotypes in pieces, 2 nowhere ends, try 4"}
+{"kind":"window","i":7,"windowKind":"edges","id":"GRCh38#0#chr14:18630463-18680463","wide":"18594950-18703496","belowBp":1000,"lit":["NA18620#2"],"record":"segdup edge chr14:18680621"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"GRCh38#0#chr15:78775422-78875422","wide":"78736830-78974292","belowBp":334,"lit":["NA21102#1"],"record":null}
+{"kind":"window","i":9,"windowKind":"vcf","id":"GRCh38#0#chr9:110189360-110209360","wide":"110182651-110224408","belowBp":50,"lit":["NA19776#1"],"record":"chr9:110189386 ref 1 bp, edge before"}
+{"kind":"window","i":10,"windowKind":"pieces","id":"GRCh38#0#chrX:54673049-54773049","wide":"54619350-54848307","belowBp":1000,"lit":["HG01433#2"],"record":"2 haplotypes in pieces, 4 nowhere ends, try 1"}
+{"kind":"window","i":11,"windowKind":"edges","id":"GRCh38#0#chr5:46436820-46486820","wide":"46389197-46526009","belowBp":50,"lit":["HG03710#2"],"record":"centromere edge chr5:46485900"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"GRCh38#0#chr8:40885235-40905235","wide":"40869182-40915873","belowBp":1000,"lit":["NA20129#2"],"record":null}
+{"kind":"window","i":13,"windowKind":"vcf","id":"GRCh38#0#chr1:84036402-84136402","wide":"84007704-84213173","belowBp":50,"lit":["NA19700#2"],"record":"chr1:84136321 ref 1 bp, edge after"}
+{"kind":"window","i":14,"windowKind":"pieces","id":"GRCh38#0#chrX:52137458-52237458","wide":"52106242-52319173","belowBp":50,"lit":["NA18970#2"],"record":"3 haplotypes in pieces, 4 nowhere ends, try 3"}
+{"kind":"window","i":15,"windowKind":"edges","id":"GRCh38#0#chr1:223990940-224040940","wide":"223945996-224069555","belowBp":1000,"lit":["NA18747#2"],"record":"segdup edge chr1:223991128"}
+{"kind":"window","i":16,"windowKind":"uniform","id":"GRCh38#0#chr7:55078968-55178968","wide":"55018753-55245045","belowBp":334,"lit":["HG02300#2"],"record":null}
+{"kind":"window","i":17,"windowKind":"vcf","id":"GRCh38#0#chr17:26617101-26667101","wide":"26599442-26707781","belowBp":1000,"lit":["HG03225#2"],"record":"chr17:26667219 ref 2561 bp, edge before"}
+{"kind":"window","i":18,"windowKind":"pieces","id":"GRCh38#0#chr21:18503499-18553499","wide":"18464093-18572047","belowBp":1000,"lit":["HG03540#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 7"}
+{"kind":"window","i":19,"windowKind":"edges","id":"GRCh38#0#chr21:5842621-5892621","wide":"5808117-5906537","belowBp":50,"lit":["NA20752#1"],"record":"segdup edge chr21:5894170"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr5:159085913-159185913","wide":"158994320-159257649","belowBp":1000,"lit":["HG06807#1"],"record":null}
+{"kind":"window","i":21,"windowKind":"vcf","id":"GRCh38#0#chr6:147696124-147796124","wide":"147632427-147879045","belowBp":334,"lit":["NA19338#2"],"record":"chr6:147796102 ref 13 bp, edge after"}
+{"kind":"window","i":22,"windowKind":"pieces","id":"GRCh38#0#chr5:34945418-35045418","wide":"34906657-35112989","belowBp":50,"lit":["HG02056#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 2"}
+{"kind":"window","i":23,"windowKind":"edges","id":"GRCh38#0#chr16:38267040-38367040","wide":"38211730-38402424","belowBp":1000,"lit":["HG03669#2"],"record":"centromere edge chr16:38265669"}
+{"kind":"window","i":24,"windowKind":"uniform","id":"GRCh38#0#chr20:52243327-52343327","wide":"52166286-52408778","belowBp":1000,"lit":["NA18505#2"],"record":null}
+{"kind":"window","i":25,"windowKind":"vcf","id":"GRCh38#0#chr1:70774779-70794779","wide":"70764784-70804220","belowBp":50,"lit":["HG02698#2"],"record":"chr1:70771680 ref 2958 bp, edge after"}
+{"kind":"window","i":26,"windowKind":"pieces","id":"GRCh38#0#chr18:75119599-75219599","wide":"75076206-75298853","belowBp":334,"lit":["NA21106#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 1"}
+{"kind":"window","i":27,"windowKind":"edges","id":"GRCh38#0#chr5:181301866-181401866","wide":"181268869-181483915","belowBp":50,"lit":["NA18522#2"],"record":"segdup edge chr5:181403596"}
+{"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chr14:26988076-27038076","wide":"26962686-27077151","belowBp":1000,"lit":["HG00609#2"],"record":null}
+{"kind":"window","i":29,"windowKind":"vcf","id":"GRCh38#0#chr2:127869660-127919660","wide":"127834777-127951543","belowBp":334,"lit":["NA19338#1"],"record":"chr2:127912532 ref 6939 bp, edge after"}
+{"kind":"window","i":30,"windowKind":"pieces","id":"GRCh38#0#chr22:29060944-29110944","wide":"29022464-29160925","belowBp":1000,"lit":["HG00329#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 7"}
+{"kind":"window","i":31,"windowKind":"edges","id":"GRCh38#0#chrY:10544097-10644097","wide":"10450308-10705856","belowBp":334,"lit":["NA20850#2"],"record":"centromere edge chrY:10544039"}
+{"kind":"window","i":32,"windowKind":"uniform","id":"GRCh38#0#chr6:59623777-59673777","wide":"59596441-59710921","belowBp":50,"lit":["HG03521#1"],"record":null}
+{"kind":"window","i":33,"windowKind":"vcf","id":"GRCh38#0#chrY:11572837-11592837","wide":"11554384-11611376","belowBp":50,"lit":["HG00097#1"],"record":"chrY:11572838 ref 1 bp, edge inside"}
+{"kind":"window","i":34,"windowKind":"pieces","id":"GRCh38#0#chr3:7445375-7495375","wide":"7409145-7539391","belowBp":1000,"lit":["NA18971#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 7"}
+{"kind":"window","i":35,"windowKind":"edges","id":"GRCh38#0#chr15:16981930-17081930","wide":"16911176-17164590","belowBp":50,"lit":["HG02735#2"],"record":"centromere edge chr15:17083673"}
+{"kind":"window","i":36,"windowKind":"uniform","id":"GRCh38#0#chr9:19619686-19719686","wide":"19543350-19771485","belowBp":334,"lit":["NA18565#1"],"record":null}
+{"kind":"window","i":37,"windowKind":"vcf","id":"GRCh38#0#chr17:35334126-35354126","wide":"35318459-35360689","belowBp":334,"lit":["NA21093#1"],"record":"chr17:35334146 ref 1 bp, edge before"}
+{"kind":"window","i":38,"windowKind":"pieces","id":"GRCh38#0#chr5:128377165-128477165","wide":"128280993-128547676","belowBp":1000,"lit":["HG01123#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 6"}
+{"kind":"window","i":39,"windowKind":"edges","id":"GRCh38#0#chr7:76522896-76622896","wide":"76437812-76714651","belowBp":50,"lit":["NA20850#1"],"record":"segdup edge chr7:76521580"}
+{"kind":"window","i":40,"windowKind":"uniform","id":"GRCh38#0#chr2:62621475-62671475","wide":"62605403-62687994","belowBp":1000,"lit":["NA18620#2"],"record":null}
+{"kind":"window","i":41,"windowKind":"vcf","id":"GRCh38#0#chr18:71673026-71693026","wide":"71665983-71707815","belowBp":50,"lit":["NA18906#1"],"record":"chr18:71693124 ref 2538 bp, edge before"}
+{"kind":"window","i":42,"windowKind":"pieces","id":"GRCh38#0#chr13:62784579-62884579","wide":"62703143-62915053","belowBp":1000,"lit":["HG01071#2"],"record":"2 haplotypes in pieces, 1 nowhere ends, try 1"}
+{"kind":"window","i":43,"windowKind":"edges","id":"GRCh38#0#chr15:17084598-17184598","wide":"17024739-17273025","belowBp":50,"lit":["HG04228#1"],"record":"centromere edge chr15:17083673"}
+{"kind":"window","i":44,"windowKind":"uniform","id":"GRCh38#0#chr1:163255691-163305691","wide":"163210769-163346189","belowBp":1000,"lit":["HG00232#1"],"record":null}
+{"kind":"window","i":45,"windowKind":"vcf","id":"GRCh38#0#chr12:34243971-34263971","wide":"34235717-34279919","belowBp":1000,"lit":["NA18952#2"],"record":"chr12:34263972 ref 1 bp, edge inside"}
+{"kind":"window","i":46,"windowKind":"pieces","id":"GRCh38#0#chr15:21339710-21439710","wide":"21268415-21484787","belowBp":334,"lit":["HG01975#2"],"record":"6 haplotypes in pieces, 0 nowhere ends, try 10"}
+{"kind":"window","i":47,"windowKind":"edges","id":"GRCh38#0#chr19:24497383-24597383","wide":"24430441-24670038","belowBp":50,"lit":["HG02451#2"],"record":"centromere edge chr19:24498980"}
+{"kind":"window","i":48,"windowKind":"uniform","id":"GRCh38#0#chr12:47535294-47585294","wide":"47521734-47632095","belowBp":50,"lit":["HG00408#1"],"record":null}
+{"kind":"window","i":49,"windowKind":"vcf","id":"GRCh38#0#chr18:79016295-79036295","wide":"79001355-79047973","belowBp":1000,"lit":["NA18971#1"],"record":"chr18:79036204 ref 30 bp, edge after"}
+{"kind":"window","i":50,"windowKind":"pieces","id":"GRCh38#0#chrX:116501984-116521984","wide":"116487026-116528958","belowBp":1000,"lit":["HG00741#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 4"}
+{"kind":"window","i":51,"windowKind":"edges","id":"GRCh38#0#chr6:59810654-59830654","wide":"59798392-59845116","belowBp":50,"lit":["HG00235#1"],"record":"centromere edge chr6:59829934"}
+{"kind":"window","i":52,"windowKind":"uniform","id":"GRCh38#0#chr9:61888821-61988821","wide":"61834748-62081648","belowBp":334,"lit":["HG02717#1"],"record":null}
+{"kind":"window","i":53,"windowKind":"vcf","id":"GRCh38#0#chr15:30679084-30779084","wide":"30579382-30828408","belowBp":334,"lit":["HG03470#1"],"record":"chr15:30679102 ref 3558 bp, edge before"}
+{"kind":"window","i":54,"windowKind":"pieces","id":"GRCh38#0#chr1:237580653-237600653","wide":"237568136-237611550","belowBp":50,"lit":["HG02129#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":55,"windowKind":"edges","id":"GRCh38#0#chr2:242008877-242108877","wide":"241972690-242193529","belowBp":50,"lit":["HG01784#2"],"record":"segdup edge chr2:242107433"}
+{"kind":"window","i":56,"windowKind":"uniform","id":"GRCh38#0#chr11:123595327-123645327","wide":"123549286-123659621","belowBp":334,"lit":["NA18948#2"],"record":null}
+{"kind":"window","i":57,"windowKind":"vcf","id":"GRCh38#0#chr11:32076774-32126774","wide":"32038324-32147505","belowBp":1000,"lit":["HG02630#2"],"record":"chr11:32095697 ref 44763 bp, edge inside"}
+{"kind":"window","i":58,"windowKind":"pieces","id":"GRCh38#0#chr5:97704271-97804271","wide":"97617457-97901020","belowBp":50,"lit":["HG02583#1"],"record":"3 haplotypes in pieces, 1 nowhere ends, try 12"}
+{"kind":"window","i":59,"windowKind":"edges","id":"GRCh38#0#chr22:12718199-12818199","wide":"12635903-12896269","belowBp":50,"lit":["HG02273#1"],"record":"segdup edge chr22:12818136"}
+{"kind":"window","i":60,"windowKind":"uniform","id":"GRCh38#0#chr12:122573978-122623978","wide":"122528886-122667689","belowBp":50,"lit":["HG02698#2"],"record":null}
+{"kind":"window","i":61,"windowKind":"vcf","id":"GRCh38#0#chr6:156238701-156338701","wide":"156195736-156401586","belowBp":50,"lit":["HG03583#2"],"record":"chr6:156338527 ref 1 bp, edge after"}
+{"kind":"window","i":62,"windowKind":"pieces","id":"GRCh38#0#chrX:53124631-53174631","wide":"53080267-53209517","belowBp":1000,"lit":["HG02109#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 7"}
+{"kind":"window","i":63,"windowKind":"edges","id":"GRCh38#0#chr7:76583817-76603817","wide":"76576725-76609462","belowBp":334,"lit":["HG03516#1"],"record":"segdup edge chr7:76602289"}
+{"kind":"window","i":64,"windowKind":"uniform","id":"GRCh38#0#chr1:202862789-202912789","wide":"202845673-202942283","belowBp":334,"lit":["HG02178#1"],"record":null}
+{"kind":"window","i":65,"windowKind":"vcf","id":"GRCh38#0#chr18:20796717-20896717","wide":"20751104-20952420","belowBp":50,"lit":["HG02922#1"],"record":"chr18:20614650 ref 321170 bp, edge inside"}
+{"kind":"window","i":66,"windowKind":"pieces","id":"GRCh38#0#chr19:27781791-27801791","wide":"27768892-27818935","belowBp":50,"lit":["NA19391#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 9"}
+{"kind":"window","i":67,"windowKind":"edges","id":"GRCh38#0#chr1:223891538-223991538","wide":"223825558-224021567","belowBp":334,"lit":["HG01786#2"],"record":"segdup edge chr1:223991128"}
+{"kind":"window","i":68,"windowKind":"uniform","id":"GRCh38#0#chr5:112595913-112645913","wide":"112561840-112660923","belowBp":50,"lit":["NA19185#1"],"record":null}
+{"kind":"window","i":69,"windowKind":"vcf","id":"GRCh38#0#chr7:157846582-157866582","wide":"157831676-157876936","belowBp":50,"lit":["HG03471#1"],"record":"chr7:157862088 ref 5052 bp, edge inside"}
+{"kind":"window","i":70,"windowKind":"pieces","id":"GRCh38#0#chr5:95161995-95211995","wide":"95123484-95227439","belowBp":1000,"lit":["NA18960#1"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":71,"windowKind":"edges","id":"GRCh38#0#chr17:22795426-22815426","wide":"22784437-22830361","belowBp":334,"lit":["HG01346#2"],"record":"centromere edge chr17:22813679"}
+{"kind":"window","i":72,"windowKind":"uniform","id":"GRCh38#0#chr10:88281339-88301339","wide":"88263414-88307785","belowBp":334,"lit":["HG02523#1"],"record":null}
+{"kind":"window","i":73,"windowKind":"vcf","id":"GRCh38#0#chr7:113129319-113229319","wide":"113043780-113256891","belowBp":1000,"lit":["HG03710#2"],"record":"chr7:113226085 ref 3227 bp, edge after"}
+{"kind":"window","i":74,"windowKind":"pieces","id":"GRCh38#0#chr10:31224278-31274278","wide":"31194838-31290108","belowBp":50,"lit":["NA19087#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 4"}
+{"kind":"window","i":75,"windowKind":"edges","id":"GRCh38#0#chr22:12718855-12818855","wide":"12633056-12890068","belowBp":334,"lit":["NA20346#1"],"record":"segdup edge chr22:12818136"}
+{"kind":"window","i":76,"windowKind":"uniform","id":"GRCh38#0#chr13:43756373-43806373","wide":"43731041-43829473","belowBp":1000,"lit":["NA21093#2"],"record":null}
+{"kind":"window","i":77,"windowKind":"vcf","id":"GRCh38#0#chr3:181903373-181923373","wide":"181884590-181934378","belowBp":334,"lit":["HG01175#1"],"record":"chr3:181902274 ref 1055 bp, edge after"}
+{"kind":"window","i":78,"windowKind":"pieces","id":"GRCh38#0#chr14:106579010-106679010","wide":"106518302-106732856","belowBp":50,"lit":["HG04187#1"],"record":"26 haplotypes in pieces, 15 nowhere ends, try 7"}
+{"kind":"window","i":79,"windowKind":"edges","id":"GRCh38#0#chr6:59781021-59831021","wide":"59759039-59862401","belowBp":1000,"lit":["HG02698#2"],"record":"centromere edge chr6:59829934"}
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr5:39873417-39973417","wide":"39801679-40004802","belowBp":334,"lit":["HG04187#1"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chr2:74352171-74452171","wide":"74277629-74478208","belowBp":334,"lit":["HG01969#1"],"record":"chr2:74450005 ref 2122 bp, edge after"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chr13:97031807-97051807","wide":"97022052-97062920","belowBp":1000,"lit":["HG01891#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 5"}
+{"kind":"window","i":3,"windowKind":"edges","id":"GRCh38#0#chrX:149551733-149651733","wide":"149460822-149715099","belowBp":1000,"lit":["HG03669#2"],"record":"segdup edge chrX:149652864"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"GRCh38#0#chr11:77999719-78049719","wide":"77975400-78091427","belowBp":334,"lit":["HG00099#1"],"record":null}
+{"kind":"window","i":5,"windowKind":"vcf","id":"GRCh38#0#chr9:107392348-107492348","wide":"107354206-107579873","belowBp":50,"lit":["NA21309#2"],"record":"chr9:107392420 ref 1259 bp, edge before"}
+{"kind":"window","i":6,"windowKind":"pieces","id":"GRCh38#0#chr1:188796985-188846985","wide":"188772701-188884263","belowBp":50,"lit":["HG00350#1"],"record":"3 haplotypes in pieces, 2 nowhere ends, try 1"}
+{"kind":"window","i":7,"windowKind":"edges","id":"GRCh38#0#chr10:41573620-41593620","wide":"41567877-41609641","belowBp":1000,"lit":["HG01940#2"],"record":"centromere edge chr10:41593521"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"GRCh38#0#chr22:42949197-43049197","wide":"42880780-43145933","belowBp":1000,"lit":["HG02965#2"],"record":null}
+{"kind":"window","i":9,"windowKind":"vcf","id":"GRCh38#0#chr10:87338970-87358970","wide":"87322467-87366049","belowBp":50,"lit":["HG02015#1"],"record":"chr10:87236597 ref 193357 bp, edge inside"}
+{"kind":"window","i":10,"windowKind":"pieces","id":"GRCh38#0#chr7:65714774-65764774","wide":"65698614-65788168","belowBp":1000,"lit":["HG02015#1"],"record":"150 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":11,"windowKind":"edges","id":"GRCh38#0#chr8:45858242-45878242","wide":"45839266-45892328","belowBp":50,"lit":["HG02083#1"],"record":"centromere edge chr8:45877265"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"GRCh38#0#chr19:24687248-24707248","wide":"24668481-24716917","belowBp":1000,"lit":["HG00280#2"],"record":null}
+{"kind":"window","i":13,"windowKind":"vcf","id":"GRCh38#0#chr7:61814476-61914476","wide":"61744740-61947044","belowBp":334,"lit":["HG03742#1"],"record":"chr7:61813776 ref 1371 bp, edge inside"}
+{"kind":"window","i":14,"windowKind":"pieces","id":"GRCh38#0#chr14:25648825-25748825","wide":"25604827-25847675","belowBp":334,"lit":["HG02523#1"],"record":"1 haplotypes in pieces, 2 nowhere ends, try 1"}
+{"kind":"window","i":15,"windowKind":"edges","id":"GRCh38#0#chr11:51026503-51076503","wide":"51013278-51094428","belowBp":334,"lit":["HG02040#1"],"record":"centromere edge chr11:51078348"}
+{"kind":"window","i":16,"windowKind":"uniform","id":"GRCh38#0#chr4:112830816-112930816","wide":"112740672-113013820","belowBp":50,"lit":["HG00321#1"],"record":null}
+{"kind":"window","i":17,"windowKind":"vcf","id":"GRCh38#0#chr11:134851758-134951758","wide":"134823596-135035049","belowBp":334,"lit":["HG01940#2"],"record":"chr11:134851691 ref 301 bp, edge inside"}
+{"kind":"window","i":18,"windowKind":"pieces","id":"GRCh38#0#chr4:108193130-108243130","wide":"108173158-108259620","belowBp":334,"lit":["HG02698#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 7"}
+{"kind":"window","i":19,"windowKind":"edges","id":"GRCh38#0#chr14:18681057-18731057","wide":"18654153-18762326","belowBp":334,"lit":["HG01496#2"],"record":"segdup edge chr14:18680621"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr2:160092675-160142675","wide":"160066718-160164371","belowBp":1000,"lit":["HG00323#1"],"record":null}
+{"kind":"window","i":21,"windowKind":"vcf","id":"GRCh38#0#chr17:60287357-60307357","wide":"60281146-60320112","belowBp":334,"lit":["HG00658#1"],"record":"chr17:60304328 ref 3005 bp, edge after"}
+{"kind":"window","i":22,"windowKind":"pieces","id":"GRCh38#0#chr20:28502317-28552317","wide":"28477871-28589447","belowBp":1000,"lit":["HG01884#2"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":23,"windowKind":"edges","id":"GRCh38#0#chr16:14932805-14952805","wide":"14920362-14970601","belowBp":1000,"lit":["HG02723#1"],"record":"segdup edge chr16:14954790"}
+{"kind":"window","i":24,"windowKind":"uniform","id":"GRCh38#0#chr4:20722134-20742134","wide":"20709593-20754774","belowBp":334,"lit":["HG03579#1"],"record":null}
+{"kind":"window","i":25,"windowKind":"vcf","id":"GRCh38#0#chr19:27347414-27447414","wide":"27311019-27499432","belowBp":1000,"lit":["NA20752#2"],"record":"chr19:27346441 ref 1737 bp, edge inside"}
+{"kind":"window","i":26,"windowKind":"pieces","id":"GRCh38#0#chr8:3087160-3137160","wide":"3046105-3162139","belowBp":1000,"lit":["HG03927#1"],"record":"2 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":27,"windowKind":"edges","id":"GRCh38#0#chr14:18580984-18680984","wide":"18522456-18710983","belowBp":1000,"lit":["HG03139#1"],"record":"segdup edge chr14:18680621"}
+{"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chr7:95129061-95149061","wide":"95118491-95163264","belowBp":334,"lit":["HG02135#2"],"record":null}
+{"kind":"window","i":29,"windowKind":"vcf","id":"GRCh38#0#chr11:83941242-83961242","wide":"83930463-83977852","belowBp":334,"lit":["HG01255#2"],"record":"chr11:83941321 ref 1 bp, edge before"}
+{"kind":"window","i":30,"windowKind":"pieces","id":"GRCh38#0#chr20:6141599-6161599","wide":"6136526-6170943","belowBp":1000,"lit":["HG02280#2"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 6"}
+{"kind":"window","i":31,"windowKind":"edges","id":"GRCh38#0#chr6:59828062-59928062","wide":"59758687-59994022","belowBp":334,"lit":["HG01358#2"],"record":"centromere edge chr6:59829934"}
+{"kind":"window","i":32,"windowKind":"uniform","id":"GRCh38#0#chr15:38837272-38937272","wide":"38765178-38987349","belowBp":50,"lit":["HG01361#2"],"record":null}
+{"kind":"window","i":33,"windowKind":"vcf","id":"GRCh38#0#chr18:79836864-79886864","wide":"79791737-79909010","belowBp":334,"lit":["HG03195#1"],"record":"chr18:79885832 ref 882 bp, edge after"}
+{"kind":"window","i":34,"windowKind":"pieces","id":"GRCh38#0#chr1:231998567-232098567","wide":"231944939-232160991","belowBp":1000,"lit":["HG01346#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":35,"windowKind":"edges","id":"GRCh38#0#chr21:5897090-5917090","wide":"5886729-5922973","belowBp":1000,"lit":["HG03688#2"],"record":"segdup edge chr21:5916593"}
+{"kind":"window","i":36,"windowKind":"uniform","id":"GRCh38#0#chr7:82756139-82856139","wide":"82692806-82908605","belowBp":334,"lit":["NA18747#1"],"record":null}
+{"kind":"window","i":37,"windowKind":"vcf","id":"GRCh38#0#chr9:37569124-37669124","wide":"37535980-37756474","belowBp":1000,"lit":["HG03816#1"],"record":"chr9:37569093 ref 1 bp, edge after"}
+{"kind":"window","i":38,"windowKind":"pieces","id":"GRCh38#0#chr9:130787450-130807450","wide":"130777189-130818446","belowBp":334,"lit":["HG02602#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 12"}
+{"kind":"window","i":39,"windowKind":"edges","id":"GRCh38#0#chr7:76519714-76539714","wide":"76510361-76551065","belowBp":50,"lit":["HG02280#1"],"record":"segdup edge chr7:76521580"}
+{"kind":"window","i":40,"windowKind":"uniform","id":"GRCh38#0#chr22:19209979-19309979","wide":"19118091-19398441","belowBp":1000,"lit":["HG02698#2"],"record":null}
+{"kind":"window","i":41,"windowKind":"vcf","id":"GRCh38#0#chr21:16460084-16480084","wide":"16452658-16489319","belowBp":50,"lit":["HG01192#1"],"record":"chr21:16480282 ref 3 bp, edge before"}
+{"kind":"window","i":42,"windowKind":"pieces","id":"GRCh38#0#chr5:93929728-94029728","wide":"93847109-94108218","belowBp":50,"lit":["HG03041#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 4"}
+{"kind":"window","i":43,"windowKind":"edges","id":"GRCh38#0#chr4:9246814-9346814","wide":"9203288-9422847","belowBp":1000,"lit":["HG02559#2"],"record":"segdup edge chr4:9346644"}
+{"kind":"window","i":44,"windowKind":"uniform","id":"GRCh38#0#chr2:96537802-96637802","wide":"96472879-96712725","belowBp":334,"lit":["HG02145#1"],"record":null}
+{"kind":"window","i":45,"windowKind":"vcf","id":"GRCh38#0#chr19:8073652-8173652","wide":"8043513-8262614","belowBp":50,"lit":["HG03050#1"],"record":"chr19:8173727 ref 2112 bp, edge before"}
+{"kind":"window","i":46,"windowKind":"pieces","id":"GRCh38#0#chr7:48405136-48505136","wide":"48376711-48567436","belowBp":334,"lit":["HG03239#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":47,"windowKind":"edges","id":"GRCh38#0#chr15:22518872-22618872","wide":"22458931-22692350","belowBp":1000,"lit":["NA18565#2"],"record":"segdup edge chr15:22619605"}
+{"kind":"window","i":48,"windowKind":"uniform","id":"GRCh38#0#chr2:147989883-148089883","wide":"147890515-148167396","belowBp":1000,"lit":["NA20850#2"],"record":null}
+{"kind":"window","i":49,"windowKind":"vcf","id":"GRCh38#0#chr19:4794178-4814178","wide":"4783398-4825866","belowBp":1000,"lit":["HG03130#2"],"record":"chr19:4808032 ref 6017 bp, edge after"}
+{"kind":"window","i":50,"windowKind":"pieces","id":"GRCh38#0#chr10:8651459-8671459","wide":"8632990-8687402","belowBp":50,"lit":["HG00329#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":51,"windowKind":"edges","id":"GRCh38#0#chr7:76471582-76521582","wide":"76456365-76547342","belowBp":334,"lit":["HG01123#1"],"record":"segdup edge chr7:76521580"}
+{"kind":"window","i":52,"windowKind":"uniform","id":"GRCh38#0#chr5:86267113-86367113","wide":"86208910-86393946","belowBp":334,"lit":["NA18948#2"],"record":null}
+{"kind":"window","i":53,"windowKind":"vcf","id":"GRCh38#0#chr18:4376495-4396495","wide":"4370100-4407962","belowBp":50,"lit":["HG02717#1"],"record":"chr18:4395843 ref 1784 bp, edge inside"}
+{"kind":"window","i":54,"windowKind":"pieces","id":"GRCh38#0#chr2:83727822-83827822","wide":"83678550-83905600","belowBp":334,"lit":["NA18945#1"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 1"}
+{"kind":"window","i":55,"windowKind":"edges","id":"GRCh38#0#chr1:108382011-108482011","wide":"108314845-108544164","belowBp":50,"lit":["NA18948#2"],"record":"segdup edge chr1:108383726"}
+{"kind":"window","i":56,"windowKind":"uniform","id":"GRCh38#0#chr15:44400827-44420827","wide":"44394627-44439683","belowBp":50,"lit":["NA20762#1"],"record":null}
+{"kind":"window","i":57,"windowKind":"vcf","id":"GRCh38#0#chr18:15550337-15600337","wide":"15532844-15629864","belowBp":334,"lit":["HG02922#2"],"record":"chr18:15550148 ref 1 bp, edge after"}
+{"kind":"window","i":58,"windowKind":"pieces","id":"GRCh38#0#chr12:89812657-89832657","wide":"89805336-89852392","belowBp":334,"lit":["HG00140#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":59,"windowKind":"edges","id":"GRCh38#0#chr2:94089915-94189915","wide":"94062053-94281689","belowBp":50,"lit":["HG02738#1"],"record":"centromere edge chr2:94090557"}
+{"kind":"window","i":60,"windowKind":"uniform","id":"GRCh38#0#chr5:160198602-160298602","wide":"160160718-160335586","belowBp":1000,"lit":["HG02132#2"],"record":null}
+{"kind":"window","i":61,"windowKind":"vcf","id":"GRCh38#0#chr5:3276573-3326573","wide":"3244889-3358066","belowBp":50,"lit":["HG00706#1"],"record":"chr5:3275154 ref 1286 bp, edge after"}
+{"kind":"window","i":62,"windowKind":"pieces","id":"GRCh38#0#chr17:26848696-26948696","wide":"26766940-26986879","belowBp":50,"lit":["NA18879#1"],"record":"21 haplotypes in pieces, 6 nowhere ends, try 3"}
+{"kind":"window","i":63,"windowKind":"edges","id":"GRCh38#0#chrX:58606968-58706968","wide":"58563917-58785434","belowBp":1000,"lit":["HG00097#1"],"record":"centromere edge chrX:58605579"}
+{"kind":"window","i":64,"windowKind":"uniform","id":"GRCh38#0#chr9:66809133-66859133","wide":"66766765-66893033","belowBp":50,"lit":["HG00133#2"],"record":null}
+{"kind":"window","i":65,"windowKind":"vcf","id":"GRCh38#0#chr11:63068988-63168988","wide":"62999601-63196095","belowBp":1000,"lit":["HG02717#2"],"record":"chr11:63068993 ref 7827 bp, edge before"}
+{"kind":"window","i":66,"windowKind":"pieces","id":"GRCh38#0#chr10:7666093-7686093","wide":"7652068-7705120","belowBp":1000,"lit":["HG01891#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":67,"windowKind":"edges","id":"GRCh38#0#chrY:22087785-22187785","wide":"22059902-22260525","belowBp":1000,"lit":["HG04199#1"],"record":"segdup edge chrY:22188172"}
+{"kind":"window","i":68,"windowKind":"uniform","id":"GRCh38#0#chr18:79845392-79865392","wide":"79832925-79871773","belowBp":1000,"lit":["HG02451#1"],"record":null}
+{"kind":"window","i":69,"windowKind":"vcf","id":"GRCh38#0#chr14:20008235-20108235","wide":"19959021-20166397","belowBp":50,"lit":["NA18974#1"],"record":"chr14:20008097 ref 276 bp, edge inside"}
+{"kind":"window","i":70,"windowKind":"pieces","id":"GRCh38#0#chr1:56048208-56148208","wide":"55993743-56246801","belowBp":1000,"lit":["HG01071#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 7"}
+{"kind":"window","i":71,"windowKind":"edges","id":"GRCh38#0#chr9:43370780-43390780","wide":"43352548-43402632","belowBp":1000,"lit":["HG01258#2"],"record":"centromere edge chr9:43389635"}
+{"kind":"window","i":72,"windowKind":"uniform","id":"GRCh38#0#chr4:129116361-129216361","wide":"129036530-129293499","belowBp":50,"lit":["HG02074#2"],"record":null}
+{"kind":"window","i":73,"windowKind":"vcf","id":"GRCh38#0#chr14:92053087-92153087","wide":"91986968-92207468","belowBp":1000,"lit":["NA19682#2"],"record":"chr14:92153076 ref 1 bp, edge after"}
+{"kind":"window","i":74,"windowKind":"pieces","id":"GRCh38#0#chr5:1295392-1395392","wide":"1263727-1457754","belowBp":50,"lit":["HG00673#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 11"}
+{"kind":"window","i":75,"windowKind":"edges","id":"GRCh38#0#chr17:38002223-38022223","wide":"37994745-38036547","belowBp":50,"lit":["HG02922#1"],"record":"segdup edge chr17:38002253"}
+{"kind":"window","i":76,"windowKind":"uniform","id":"GRCh38#0#chr3:8711588-8761588","wide":"8677467-8804364","belowBp":50,"lit":["HG03579#1"],"record":null}
+{"kind":"window","i":77,"windowKind":"vcf","id":"GRCh38#0#chr15:32471485-32491485","wide":"32461265-32499260","belowBp":334,"lit":["HG02148#1"],"record":"chr15:32471290 ref 1672 bp, edge inside"}
+{"kind":"window","i":78,"windowKind":"pieces","id":"GRCh38#0#chrX:155592528-155692528","wide":"155499465-155761965","belowBp":1000,"lit":["HG02178#2"],"record":"4 haplotypes in pieces, 3 nowhere ends, try 3"}
+{"kind":"window","i":79,"windowKind":"edges","id":"GRCh38#0#chr11:51079307-51129307","wide":"51045954-51168223","belowBp":50,"lit":["HG02055#1"],"record":"centromere edge chr11:51078348"}
+{"kind":"window","i":0,"windowKind":"uniform","id":"GRCh38#0#chr21:30963462-30983462","wide":"30955430-30996594","belowBp":50,"lit":["HG00097#2"],"record":null}
+{"kind":"window","i":1,"windowKind":"vcf","id":"GRCh38#0#chr9:66065212-66165212","wide":"66038536-66194078","belowBp":334,"lit":["NA18940#1"],"record":"chr9:66061584 ref 3587 bp, edge after"}
+{"kind":"window","i":2,"windowKind":"pieces","id":"GRCh38#0#chrX:34039984-34139984","wide":"33973539-34180388","belowBp":50,"lit":["HG01243#2"],"record":"2 haplotypes in pieces, 1 nowhere ends, try 5"}
+{"kind":"window","i":3,"windowKind":"edges","id":"GRCh38#0#chr15:17033293-17083293","wide":"16987588-17117215","belowBp":1000,"lit":["HG04160#2"],"record":"centromere edge chr15:17083673"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"GRCh38#0#chr3:168962512-168982512","wide":"168945357-168990577","belowBp":334,"lit":["HG02083#1"],"record":null}
+{"kind":"window","i":5,"windowKind":"vcf","id":"GRCh38#0#chr4:96502159-96522159","wide":"96492620-96531115","belowBp":334,"lit":["HG00423#1"],"record":"chr4:96502160 ref 1 bp, edge inside"}
+{"kind":"window","i":6,"windowKind":"pieces","id":"GRCh38#0#chr6:46530999-46550999","wide":"46518106-46561035","belowBp":334,"lit":["HG01071#1"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":7,"windowKind":"edges","id":"GRCh38#0#chr5:181402361-181452361","wide":"181362051-181492204","belowBp":50,"lit":["HG03521#1"],"record":"segdup edge chr5:181403596"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"GRCh38#0#chr1:105075289-105175289","wide":"104988527-105262664","belowBp":1000,"lit":["HG02155#2"],"record":null}
+{"kind":"window","i":9,"windowKind":"vcf","id":"GRCh38#0#chr5:26661900-26761900","wide":"26585267-26794044","belowBp":334,"lit":["HG00408#1"],"record":"chr5:26661361 ref 1394 bp, edge inside"}
+{"kind":"window","i":10,"windowKind":"pieces","id":"GRCh38#0#chrX:92965585-93015585","wide":"92924779-93038825","belowBp":50,"lit":["HG02155#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":11,"windowKind":"edges","id":"GRCh38#0#chr7:76603164-76703164","wide":"76559295-76793214","belowBp":50,"lit":["HG00639#2"],"record":"segdup edge chr7:76602289"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"GRCh38#0#chr5:173812173-173862173","wide":"173796630-173908876","belowBp":334,"lit":["HG02717#1"],"record":null}
+{"kind":"window","i":13,"windowKind":"vcf","id":"GRCh38#0#chr2:180832401-180882401","wide":"180806711-180913861","belowBp":334,"lit":["NA20503#1"],"record":"chr2:180832021 ref 1616 bp, edge inside"}
+{"kind":"window","i":14,"windowKind":"pieces","id":"GRCh38#0#chr2:228509036-228609036","wide":"228425993-228636616","belowBp":334,"lit":["HG02257#1"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 1"}
+{"kind":"window","i":15,"windowKind":"edges","id":"GRCh38#0#chr5:46465629-46485629","wide":"46460245-46491002","belowBp":334,"lit":["NA18620#2"],"record":"centromere edge chr5:46485900"}
+{"kind":"window","i":16,"windowKind":"uniform","id":"GRCh38#0#chr12:129943350-129993350","wide":"129920239-130022285","belowBp":334,"lit":["HG01934#2"],"record":null}
+{"kind":"window","i":17,"windowKind":"vcf","id":"GRCh38#0#chr19:42704449-42754449","wide":"42681737-42800662","belowBp":50,"lit":["HG03050#2"],"record":"chr19:42729158 ref 25211 bp, edge after"}
+{"kind":"window","i":18,"windowKind":"pieces","id":"GRCh38#0#chr1:223299921-223349921","wide":"223264600-223396967","belowBp":50,"lit":["HG02300#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 1"}
+{"kind":"window","i":19,"windowKind":"edges","id":"GRCh38#0#chr2:93989984-94089984","wide":"93918429-94153904","belowBp":50,"lit":["HG02155#1"],"record":"centromere edge chr2:94090557"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr9:107356668-107456668","wide":"107318166-107508395","belowBp":1000,"lit":["HG03874#1"],"record":null}
+{"kind":"window","i":21,"windowKind":"vcf","id":"GRCh38#0#chr13:64078172-64178172","wide":"64034422-64270943","belowBp":334,"lit":["HG02132#1"],"record":"chr13:64174933 ref 16029 bp, edge inside"}
+{"kind":"window","i":22,"windowKind":"pieces","id":"GRCh38#0#chr2:234379955-234429955","wide":"234330477-234465978","belowBp":1000,"lit":["HG00128#1"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 6"}
+{"kind":"window","i":23,"windowKind":"edges","id":"GRCh38#0#chr22:12817189-12867189","wide":"12793359-12910347","belowBp":334,"lit":["HG01099#2"],"record":"segdup edge chr22:12818136"}
+{"kind":"window","i":24,"windowKind":"uniform","id":"GRCh38#0#chr1:195825030-195845030","wide":"195816657-195863377","belowBp":50,"lit":["HG00639#1"],"record":null}
+{"kind":"window","i":25,"windowKind":"vcf","id":"GRCh38#0#chr3:128661331-128711331","wide":"128623591-128756362","belowBp":1000,"lit":["HG02148#1"],"record":"chr3:128711458 ref 5529 bp, edge before"}
+{"kind":"window","i":26,"windowKind":"pieces","id":"GRCh38#0#chr19:15225249-15325249","wide":"15170599-15384676","belowBp":334,"lit":["NA20805#1"],"record":"2 haplotypes in pieces, 1 nowhere ends, try 2"}
+{"kind":"window","i":27,"windowKind":"edges","id":"GRCh38#0#chr15:23213108-23313108","wide":"23177593-23351619","belowBp":50,"lit":["HG005#1"],"record":"segdup edge chr15:23311344"}
+{"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chrY:42817331-42867331","wide":"42800104-42891580","belowBp":1000,"lit":["HG00140#2"],"record":null}
+{"kind":"window","i":29,"windowKind":"vcf","id":"GRCh38#0#chr2:49109588-49159588","wide":"49060117-49203857","belowBp":50,"lit":["HG03017#1"],"record":"chr2:49159525 ref 1 bp, edge after"}
+{"kind":"window","i":30,"windowKind":"pieces","id":"GRCh38#0#chr4:48595986-48695986","wide":"48497688-48793386","belowBp":50,"lit":["NA20827#2"],"record":"3 haplotypes in pieces, 0 nowhere ends, try 2"}
+{"kind":"window","i":31,"windowKind":"edges","id":"GRCh38#0#chr11:50979821-51079821","wide":"50904875-51107777","belowBp":334,"lit":["HG00133#1"],"record":"centromere edge chr11:51078348"}
+{"kind":"window","i":32,"windowKind":"uniform","id":"GRCh38#0#chr8:120192654-120242654","wide":"120147165-120280207","belowBp":50,"lit":["HG00280#2"],"record":null}
+{"kind":"window","i":33,"windowKind":"vcf","id":"GRCh38#0#chr15:42557655-42607655","wide":"42532189-42649647","belowBp":334,"lit":["NA18952#2"],"record":"chr15:42557404 ref 121 bp, edge after"}
+{"kind":"window","i":34,"windowKind":"pieces","id":"GRCh38#0#chr2:88631765-88731765","wide":"88554276-88817606","belowBp":334,"lit":["HG02155#2"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 2"}
+{"kind":"window","i":35,"windowKind":"edges","id":"GRCh38#0#chr21:10864001-10914001","wide":"10844606-10963454","belowBp":1000,"lit":["NA18983#2"],"record":"centromere edge chr21:10864560"}
+{"kind":"window","i":36,"windowKind":"uniform","id":"GRCh38#0#chr6:111348141-111448141","wide":"111312959-111547626","belowBp":50,"lit":["NA18970#2"],"record":null}
+{"kind":"window","i":37,"windowKind":"vcf","id":"GRCh38#0#chrX:62638785-62658785","wide":"62629978-62676186","belowBp":1000,"lit":["HG02922#1"],"record":"chrX:62636870 ref 1864 bp, edge after"}
+{"kind":"window","i":38,"windowKind":"pieces","id":"GRCh38#0#chr10:47383076-47483076","wide":"47341864-47540908","belowBp":50,"lit":["HG00344#2"],"record":"17 haplotypes in pieces, 1 nowhere ends, try 2"}
+{"kind":"window","i":39,"windowKind":"edges","id":"GRCh38#0#chr22:10833154-10853154","wide":"10821666-10863992","belowBp":334,"lit":["HG02027#1"],"record":"segdup edge chr22:10834643"}
+{"kind":"window","i":40,"windowKind":"uniform","id":"GRCh38#0#chr1:204615433-204635433","wide":"204610425-204644753","belowBp":334,"lit":["NA20346#2"],"record":null}
+{"kind":"window","i":41,"windowKind":"vcf","id":"GRCh38#0#chr2:107267521-107287521","wide":"107260760-107305680","belowBp":50,"lit":["NA21309#1"],"record":"chr2:107282727 ref 4639 bp, edge after"}
+{"kind":"window","i":42,"windowKind":"pieces","id":"GRCh38#0#chr3:196179907-196229907","wide":"196134530-196261581","belowBp":334,"lit":["NA18943#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":43,"windowKind":"edges","id":"GRCh38#0#chr19:24498106-24518106","wide":"24491492-24527146","belowBp":1000,"lit":["NA18570#2"],"record":"centromere edge chr19:24498980"}
+{"kind":"window","i":44,"windowKind":"uniform","id":"GRCh38#0#chr9:99358953-99458953","wide":"99286006-99548055","belowBp":50,"lit":["HG02129#2"],"record":null}
+{"kind":"window","i":45,"windowKind":"vcf","id":"GRCh38#0#chr7:158029065-158049065","wide":"158012938-158055362","belowBp":1000,"lit":["HG02056#2"],"record":"chr7:158049036 ref 41 bp, edge inside"}
+{"kind":"window","i":46,"windowKind":"pieces","id":"GRCh38#0#chr6:13769480-13789480","wide":"13762498-13802685","belowBp":50,"lit":["HG00321#1"],"record":"2 haplotypes in pieces, 2 nowhere ends, try 2"}
+{"kind":"window","i":47,"windowKind":"edges","id":"GRCh38#0#chr1:223889247-223989247","wide":"223796975-224024167","belowBp":334,"lit":["HG01952#2"],"record":"segdup edge chr1:223991128"}
+{"kind":"window","i":48,"windowKind":"uniform","id":"GRCh38#0#chr14:5846530-5946530","wide":"5746891-6008513","belowBp":50,"lit":["NA18940#1"],"record":null}
+{"kind":"window","i":49,"windowKind":"vcf","id":"GRCh38#0#chr2:143759944-143859944","wide":"143696748-143944561","belowBp":334,"lit":["HG01978#2"],"record":"chr2:143756885 ref 2975 bp, edge after"}
+{"kind":"window","i":50,"windowKind":"pieces","id":"GRCh38#0#chr11:40220589-40320589","wide":"40140549-40417938","belowBp":50,"lit":["HG03831#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 5"}
+{"kind":"window","i":51,"windowKind":"edges","id":"GRCh38#0#chr9:68281207-68381207","wide":"68222808-68424455","belowBp":50,"lit":["NA18608#1"],"record":"segdup edge chr9:68380846"}
+{"kind":"window","i":52,"windowKind":"uniform","id":"GRCh38#0#chr14:25748389-25848389","wide":"25663745-25925135","belowBp":334,"lit":["HG04199#1"],"record":null}
+{"kind":"window","i":53,"windowKind":"vcf","id":"GRCh38#0#chr10:125344620-125444620","wide":"125271816-125520533","belowBp":334,"lit":["HG02280#2"],"record":"chr10:125343891 ref 1003 bp, edge inside"}
+{"kind":"window","i":54,"windowKind":"pieces","id":"GRCh38#0#chr12:117281826-117381826","wide":"117240826-117473922","belowBp":50,"lit":["HG00344#2"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":55,"windowKind":"edges","id":"GRCh38#0#chr11:51079885-51129885","wide":"51051542-51149234","belowBp":1000,"lit":["NA18943#2"],"record":"centromere edge chr11:51078348"}
+{"kind":"window","i":56,"windowKind":"uniform","id":"GRCh38#0#chr17:26536179-26556179","wide":"26523881-26566783","belowBp":334,"lit":["HG00438#1"],"record":null}
+{"kind":"window","i":57,"windowKind":"vcf","id":"GRCh38#0#chr2:64275430-64375430","wide":"64204641-64446216","belowBp":1000,"lit":["HG02602#1"],"record":"chr2:64375622 ref 533 bp, edge before"}
+{"kind":"window","i":58,"windowKind":"pieces","id":"GRCh38#0#chr12:32881758-32981758","wide":"32839344-33078423","belowBp":1000,"lit":["HG02071#2"],"record":"1 haplotypes in pieces, 1 nowhere ends, try 6"}
+{"kind":"window","i":59,"windowKind":"edges","id":"GRCh38#0#chr2:94091031-94111031","wide":"94074922-94129478","belowBp":1000,"lit":["HG03270#1"],"record":"centromere edge chr2:94090557"}
+{"kind":"window","i":60,"windowKind":"uniform","id":"GRCh38#0#chr10:71138518-71158518","wide":"71121183-71177986","belowBp":50,"lit":["HG03270#1"],"record":null}
+{"kind":"window","i":61,"windowKind":"vcf","id":"GRCh38#0#chr3:2494733-2514733","wide":"2477033-2528624","belowBp":334,"lit":["HG03098#2"],"record":"chr3:2494557 ref 1 bp, edge after"}
+{"kind":"window","i":62,"windowKind":"pieces","id":"GRCh38#0#chr14:6946605-6966605","wide":"6930956-6976936","belowBp":334,"lit":["HG04204#2"],"record":"no window in pieces found in 12 tries"}
+{"kind":"window","i":63,"windowKind":"edges","id":"GRCh38#0#chr4:118432614-118482614","wide":"118417311-118505965","belowBp":1000,"lit":["NA18505#2"],"record":"segdup edge chr4:118431509"}
+{"kind":"window","i":64,"windowKind":"uniform","id":"GRCh38#0#chr9:85063458-85163458","wide":"85013178-85259873","belowBp":50,"lit":["HG02132#2"],"record":null}
+{"kind":"window","i":65,"windowKind":"vcf","id":"GRCh38#0#chr3:67959957-67979957","wide":"67952060-67995026","belowBp":1000,"lit":["NA18974#2"],"record":"chr3:67959150 ref 1275 bp, edge inside"}
+{"kind":"window","i":66,"windowKind":"pieces","id":"GRCh38#0#chr19:24350296-24450296","wide":"24259106-24537625","belowBp":50,"lit":["HG00408#2"],"record":"0 haplotypes in pieces, 14 nowhere ends, try 4"}
+{"kind":"window","i":67,"windowKind":"edges","id":"GRCh38#0#chr12:37086412-37186412","wide":"37018832-37256621","belowBp":50,"lit":["HG04199#1"],"record":"centromere edge chr12:37185252"}
+{"kind":"window","i":68,"windowKind":"uniform","id":"GRCh38#0#chr11:98329153-98379153","wide":"98291056-98399835","belowBp":50,"lit":["HG00350#1"],"record":null}
+{"kind":"window","i":69,"windowKind":"vcf","id":"GRCh38#0#chr1:30374142-30474142","wide":"30318807-30510313","belowBp":334,"lit":["NA19036#1"],"record":"chr1:30374143 ref 1 bp, edge inside"}
+{"kind":"window","i":70,"windowKind":"pieces","id":"GRCh38#0#chr2:219086464-219186464","wide":"219019801-219255279","belowBp":1000,"lit":["NA18747#2"],"record":"1 haplotypes in pieces, 0 nowhere ends, try 3"}
+{"kind":"window","i":71,"windowKind":"edges","id":"GRCh38#0#chr1:122025087-122075087","wide":"121989969-122105379","belowBp":50,"lit":["NA20827#1"],"record":"centromere edge chr1:122026459"}
+{"kind":"window","i":72,"windowKind":"uniform","id":"GRCh38#0#chr1:55092641-55112641","wide":"55079348-55122950","belowBp":334,"lit":["NA18967#2"],"record":null}
+{"kind":"window","i":73,"windowKind":"vcf","id":"GRCh38#0#chr6:103565026-103585026","wide":"103547602-103590539","belowBp":334,"lit":["HG02178#1"],"record":"chr6:103565198 ref 1 bp, edge before"}
+{"kind":"window","i":74,"windowKind":"pieces","id":"GRCh38#0#chr17:27882295-27902295","wide":"27870341-27914916","belowBp":334,"lit":["NA18944#2"],"record":"3 haplotypes in pieces, 1 nowhere ends, try 12"}
+{"kind":"window","i":75,"windowKind":"edges","id":"GRCh38#0#chr15:23309349-23409349","wide":"23270727-23473094","belowBp":1000,"lit":["HG03270#2"],"record":"segdup edge chr15:23311344"}
+{"kind":"window","i":76,"windowKind":"uniform","id":"GRCh38#0#chr10:123461578-123511578","wide":"123437653-123557982","belowBp":334,"lit":["HG01943#2"],"record":null}
+{"kind":"window","i":77,"windowKind":"vcf","id":"GRCh38#0#chr19:12104224-12204224","wide":"12019706-12233749","belowBp":1000,"lit":["HG02514#1"],"record":"chr19:12098759 ref 5452 bp, edge after"}
+{"kind":"window","i":78,"windowKind":"pieces","id":"GRCh38#0#chr22:18707622-18807622","wide":"18648047-18833753","belowBp":1000,"lit":["HG00140#1"],"record":"142 haplotypes in pieces, 0 nowhere ends, try 5"}
+{"kind":"window","i":79,"windowKind":"edges","id":"GRCh38#0#chr9:61149070-61169070","wide":"61137871-61184734","belowBp":1000,"lit":["HG00140#2"],"record":"segdup edge chr9:61150391"}
