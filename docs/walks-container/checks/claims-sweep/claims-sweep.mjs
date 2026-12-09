@@ -18,8 +18,7 @@
 //   EDGES      windows-all.tsv: segmental duplication and centromere edges
 //   TEMPLATES  known templates (default templates.tsv beside this script)
 //   DEEP       context of the deeper read (default 10000)
-//   PLANT      new-string: print one string no host prints; past-edge: a
-//              jb2hubs row states a change from 1 bp before the window
+//   PLANT      new-string: print one string no host prints
 //   WINDOWS    jsonl whose window rows (id, wide, belowBp, lit) are read in
 //              their order in place of sampled ones
 //   SHARES     on: the website writes shares (labels.shares.show), which no
@@ -39,8 +38,8 @@ import { fileURLToPath } from 'node:url'
 import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
-import { Refused, compareForms, headlineCarriers, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
-import { familyOfPart, pageTruth } from './hubsTruth.mjs'
+import { Refused, compareForms, headlineCarriers, headlineShare, hubs, leftOutRow, referenceRule } from './hubs.mjs'
+import { familyOfPart, limitTruth, pageTruth } from './hubsTruth.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -586,11 +585,15 @@ const pageStrings = async (route, id, w, read) => {
         if (env.BOUNDS) for (const h of held) if (h.bounds) put({ kind: 'bounds', id, part: h.c.part, text: h.c.text, bounds: h.bounds, there: h.there })
         routeTally(route).claims += held.length
         record(route, id, 'page', `the page for ${w.refName}:${w.start}-${w.end}, read ${read.window.start}-${read.window.end}`, held)
+      } else {
+        const held = limitTruth(shown.strings, w)
+        unverdicted(id, shown.strings, held)
+        record(route, id, 'page', `the page for ${w.refName}:${w.start}-${w.end}, refused`, held)
       }
     }
   }
 }
-const selfChecks = read => [...pastEdge(read), ...ownSizes(read), ...rangeEnds(read), ...labelHovers(read), ...referenceRule(read), ...headlineShare(read), ...headlineCarriers(read), ...leftOutRow(read)]
+const selfChecks = read => [...referenceRule(read), ...headlineShare(read), ...headlineCarriers(read), ...leftOutRow(read)]
 const hubRoute = async (route, id, w, sequence) => {
   const t = routeTally(route)
   const read = await formsOf(w)
@@ -601,8 +604,7 @@ const hubRoute = async (route, id, w, sequence) => {
     if (read.thrown) lost(route, id, 'window', read.refusal)
     return
   }
-  const change = read.claims.find(c => c.kind === 'change')
-  const base = plant === 'past-edge' && change ? { ...read, claims: read.claims.map(c => (c === change ? { ...c, span: [read.window.start - 1, c.span[1]] } : c)) } : read
+  const base = read
   t.read++
   if (route === 'graph') {
     const g = await attempt(H.graph(w, base.haplotypes))

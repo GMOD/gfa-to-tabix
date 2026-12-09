@@ -26,19 +26,13 @@
 //                loose, its walks outside its crossing runs overlap the
 //                window; strict, they also cover a site whole (or the window
 //                has no site)
-// The page groups haplotypes by rules of its own, so each count is held
-// between two readings of the departures. Strict: a haplotype is surely in a
-// row where it is placed strictly, makes each of the row's changes at the
-// sizes the row's hovers state (as one joined run, one departure, or every
-// departure over the mark's site summed, as the page sums a site up to 1 kb
-// wide), has no change of its own the row does not mark, walks every stretch
-// most placed haplotypes walk, and no other row could hold it even loosely.
-// Loose: it may be in a row where it is placed loosely and makes the row's
-// changes within 1 kb more of their marks; and where the count column says
-// "haplotypes" and not "haplotypes with exactly these", a change of its own
-// that no row marks anywhere (a site most do not walk, which the page does
-// not mark) does not keep it out. Every count the page states must lie
-// between the two.
+// Where the page draws a map, each row is held exactly (rowsTruth): its
+// members, as the page's own data gives them (hubsPage.mjs), are one group of
+// haplotypes whose lists, written here by writtenLists from the walk file,
+// are identical, and its name is that list; the reference row is the empty
+// list less those left out, "in no row above" the rest. Where no map is drawn,
+// the reading sentence's counts are held between the strict and loose
+// readings of the haplotypes above.
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
@@ -99,6 +93,7 @@ const runsOf = departures => {
   }
   return runs
 }
+export const runsOfDepartures = departures => runsOf(departures)
 const summed = ds => ds.map(piece).reduce((s, p) => ({ refStart: Math.min(s.refStart, p.refStart), refEnd: Math.max(s.refEnd, p.refEnd), ref: s.ref + p.ref, alt: s.alt + p.alt, delta: s.delta + p.delta, inverted: s.inverted + p.inverted, repeated: s.repeated + p.repeated }), { refStart: Infinity, refEnd: -Infinity, ref: 0, alt: 0, delta: 0, inverted: 0, repeated: 0 })
 
 const covers = (spans, a, b) => spans.some(([s, e]) => s <= a && e >= b)
@@ -201,9 +196,119 @@ export function haplotypeFacts(read) {
   return { all, facts, inWindow, floor, window: read.window, rareState, unwalked }
 }
 
-const apartIn = (a, b) => a.some((x, i) => (x === 'made' && b[i] === 'none') || (x === 'none' && b[i] === 'made'))
-// how many of these haplotypes surely lie in different forms
-const surelyDistinct = haplotypes => haplotypes.reduce((chosen, f) => (chosen.every(g => apartIn(f.signature, g.signature)) ? [...chosen, f] : chosen), []).length
+// What a walk row of the page is, by this file's own reading of the walk file
+// (nothing of the page's code), for the exact member check:
+//   joined       departures that change GRCh38's length, turn it or walk it
+//                again, with a side of 50 bp or more, joined where one starts
+//                under 50 bp past the last (runsOf)
+//   a change     a joined run inside the window whose net length or turned
+//                stretch reaches the floor; in a run inside that does not,
+//                each departure with a side of the floor or 1 kb, whichever is
+//                more; and a run touching the window that runs past one of its
+//                edges with a side at the floor
+//   written      sizes to two significant figures ("54 kb", "2.6 kb", "260
+//                bp"); a deletion or an insertion only where one side is 0 bp,
+//                else "A replaced by B"; a run that turns under the floor in
+//                net, its stretch's "inversion"; a run past an edge "change
+//                running past this window"
+//   places       each change's stretch within the window, a point taking 1 bp,
+//                overlapping ones of every placed haplotype merged
+//   not aligned  a place the haplotype's covered stretches do not span whole
+//   a list       its changes at each place in place order, words sorted within
+//                a place; a place it does not cover is "not aligned" there
+//   an allele    a change, not one past an edge, whose every member's own
+//                change lies within 1 kb of a cited allele, gains or loses as
+//                it does and differs from its size by at most a tenth, reads
+//                as the allele's name; lists then identical are one group
+//   placed       as gfa-tabix's structuralForms places them (the reader's, not
+//                the page's)
+//   left out     a haplotype with an empty list whose walks leave a stretch
+//                more than half the placed haplotypes walk
+const PAST = 'change running past this window'
+const twoFigures = n => {
+  const r = Number(n.toPrecision(2))
+  return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : `${r} bp`
+}
+const wordsOf = c => (c.past ? PAST : c.inv ? `${twoFigures(c.refEnd - c.refStart)} inversion` : c.ref === 0 ? `${twoFigures(c.alt)} insertion` : c.alt === 0 ? `${twoFigures(c.ref)} deletion` : `${twoFigures(c.ref)} replaced by ${twoFigures(c.alt)}`)
+
+// the cited alleles a change is, by name, as the page's list orders them
+const alleleOf = (c, alleles) => {
+  const delta = c.alt - c.ref
+  const size = Math.abs(delta)
+  return alleles.flatMap(a => a.drawn.filter(d => !c.inv && !c.past && a.start - 1000 <= c.refEnd && c.refStart <= a.end + 1000 && d.gain === delta > 0 && Math.abs(d.bp - size) <= 0.1 * Math.max(d.bp, size)).map(d => d.label)).at(0)
+}
+
+export function writtenLists(read, runsOf, alleles = []) {
+  const win = read.window
+  const floor = read.floorBp
+  const placed = [...read.reader.placed]
+  const own = placed.map(h => {
+    const runs = runsOf(read.departures.get(h) ?? []).filter(r => r.refEnd >= win.start && r.refStart <= win.end)
+    const changes = runs.flatMap(r =>
+      r.refStart < win.start || r.refEnd > win.end
+        ? Math.max(r.ref, r.alt) >= floor
+          ? [{ refStart: r.refStart, refEnd: r.refEnd, ref: r.ref, alt: r.alt, inv: false, past: true }]
+          : []
+        : Math.abs(r.delta) >= floor || r.inverted >= floor
+          ? [{ refStart: r.refStart, refEnd: r.refEnd, ref: r.ref, alt: r.alt, inv: Math.abs(r.delta) < floor, past: false }]
+          : r.parts.filter(d => Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floor, 1000)).map(d => ({ refStart: d.refStart, refEnd: d.refEnd, ref: d.refEnd - d.refStart, alt: d.altLength, inv: false, past: false })),
+    )
+    return { h, changes, covered: read.covered.get(h) ?? [] }
+  })
+  const clip = c => [Math.max(c.refStart, win.start), Math.min(Math.max(c.refEnd, c.refStart + 1), win.end)]
+  const places = []
+  for (const [a, b] of own.flatMap(x => x.changes.map(clip)).sort((p, q) => p[0] - q[0])) {
+    const last = places.at(-1)
+    if (last && a < last[1]) last[1] = Math.max(last[1], b)
+    else places.push([a, b])
+  }
+  const lists = own.map(x => {
+    const items = places.flatMap(([a, b], site) => {
+      const walks = x.covered.some(([p, q]) => p <= a && q >= b)
+      const here = x.changes.filter(c => {
+        const [s, e] = clip(c)
+        return s < b && a < e
+      })
+      return walks ? here.map(c => ({ site, words: wordsOf(c), change: c })).sort((p, q) => p.words.localeCompare(q.words)) : [{ site, words: 'not aligned' }]
+    })
+    return { h: x.h, items, covered: x.covered }
+  })
+  const byWords = new Map()
+  for (const l of lists) {
+    const key = l.items.map(i => `${i.site}:${i.words}`).join('|')
+    byWords.set(key, [...(byWords.get(key) ?? []), l])
+  }
+  // an item reads as an allele where every member's own change there is it
+  const named = [...byWords.values()].map(ls => {
+    const items = ls[0].items.map((item, k) => {
+      const labels = ls.map(l => (l.items[k].change ? alleleOf(l.items[k].change, alleles) : undefined))
+      return { ...item, words: labels[0] !== undefined && labels.every(x => x === labels[0]) ? labels[0] : item.words, allele: labels.every(x => x !== undefined && x === labels[0]) }
+    })
+    const order = items.map((item, k) => ({ item, k })).sort((p, q) => p.item.site - q.item.site || p.item.words.localeCompare(q.item.words))
+    return { ls, items: order.map(o => o.item), at: order.map(o => o.k) }
+  })
+  const groups = new Map()
+  for (const g of named) {
+    const key = g.items.map(i => `${i.site}:${i.words}`).join('|')
+    const held = groups.get(key)
+    groups.set(key, held ? { ...held, members: [...held.members, ...g.ls.map(l => ({ l, at: g.at }))] } : { key, items: g.items, members: g.ls.map(l => ({ l, at: g.at })) })
+  }
+  // the most placed haplotypes walk: stretches between their covered ends
+  // where more than half of them have a walk
+  const cuts = [...new Set([win.start, win.end, ...lists.flatMap(l => l.covered.flat())])].filter(x => x >= win.start && x <= win.end).sort((a, b) => a - b)
+  const most = cuts.slice(0, -1).flatMap((a, i) => (2 * lists.filter(l => l.covered.some(([s, e]) => s <= a && e >= cuts[i + 1])).length > lists.length ? [[a, cuts[i + 1]]] : []))
+  const holes = covered => {
+    const gaps = []
+    let at = win.start
+    for (const [a, b] of covered.toSorted((x, y) => x[0] - y[0])) {
+      if (a > at && at < win.end) gaps.push([at, Math.min(a, win.end)])
+      at = Math.max(at, b)
+    }
+    return at < win.end ? [...gaps, [at, win.end]] : gaps
+  }
+  const leftOut = new Set(lists.filter(l => l.items.length === 0 && holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b))).map(l => l.h))
+  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, placed, minCarriers: read.reader.minCarriers }
+}
 
 // the page as rows: each row of the map with its hovers, count and share, the
 // rows that count the rest, the count column's name, and the sentences
@@ -229,11 +334,12 @@ export function pageModel(strings) {
     } else if (tag === 'span.ui-lane-name' && !attr) {
       if (open && open.name === undefined) {
         open.name = s.text
+        open.nameRaw = s.raw ?? s.text
         open.src.push(s)
       } else rest.push((open = { rest: true, name: s.text, src: [s] }))
     } else if (tag.startsWith('span.ui-mark.') && attr === 'title' && open?.marks) {
       const look = tag.slice('span.ui-mark.'.length)
-      open.marks.push({ kind: CHANGE_LOOKS.has(look) ? 'change' : look, title: s.text, at: s.at })
+      open.marks.push({ kind: CHANGE_LOOKS.has(look) ? 'change' : look, title: s.text, raw: s.raw ?? s.text, at: s.at })
     } else if (tag === 'span.ui-lane-count' && open) {
       open.count = s.text
       open.countS = s
@@ -264,49 +370,6 @@ const near = (c, span, slack) => !span || (c.refStart <= span[1] + slack && span
 // loose, 1 kb more
 const slackOf = (c, loose) => STRUCTURAL_BP + Math.max(Math.abs(c.delta), c.ref, c.alt) / 10 + (loose ? PLACED_SLACK_BP : 0)
 
-// the ways a haplotype's own departures may make a change the page marks:
-// one joined run, one departure, or every departure over the mark's site
-// summed, the site as drawn or, loose, 50 bp either side
-const readings = (f, span, loose) => [
-  ...f.inside,
-  ...f.departures.map(piece),
-  ...(span && span[1] - span[0] <= STATED_SIDE_BP ? [0, ...(loose ? [STRUCTURAL_BP] : [])].map(slack => summed(f.departures.filter(d => near(d, span, slack)))) : []),
-]
-
-export const makes = (f, said, span, loose) => readings(f, span, loose).some(c => near(c, span, slackOf(c, loose)) && madeAs(c, said))
-
-// whether a haplotype walks a site the row marks not aligned: its walks
-// outside its crossing runs cover the whole site, within the window, as drawn
-// to a bp either way
-const walks = (f, [a, b], window, loose) => {
-  const [from, to] = [Math.max(Math.round(a), window.start), Math.min(Math.round(b), window.end)]
-  return loose ? covers(f.calledSpans, from - 1, to + 1) : covers(f.calledSpans, Math.min(from + 1, to), Math.max(to - 1, from))
-}
-
-// a haplotype a row may hold: it makes each of the row's changes at the
-// sizes its hovers state, does not walk a site the row marks not aligned, has
-// changes by each mark the row says are too rare to name that fewer than 1%
-// make together there, and no change of its own the row does not mark;
-// loose, where the count column does not say "exactly", one no row marks, or
-// a rare one where the row says it groups versions not identical in structure
-export const holds = (f, row, page, window, loose) => {
-  const changes = row.marks.filter(m => m.kind === 'change').map(m => ({ said: changeSaid(m.title), span: spanOf(m, window) }))
-  const unaligned = row.marks.filter(m => m.kind === 'uncalled').map(m => spanOf(m, window))
-  const rarer = row.marks.filter(m => m.kind === 'rarer').map(m => spanOf(m, window))
-  const own = f.changes.filter(c => !changes.some(m => (loose ? near(c, m.span, slackOf(c, true)) : (near(c, m.span, slackOf(c, false)) && madeAs(c, m.said)) || (near(c, m.span, 0) && makes(f, m.said, m.span, false)))))
-  const at = span => own.filter(c => near(c, span, Math.max(PLACED_SLACK_BP, c.ref, c.alt)))
-  const unmarked = c => !page.marks.some(span => near(c, span, slackOf(c, true)))
-  return (
-    (loose ? f.loose : f.strict) &&
-    changes.every(m => m.said && makes(f, m.said, m.span, loose)) &&
-    unaligned.every(span => !span || !walks(f, span, window, loose)) &&
-    (loose
-      ? (rarer.length === 0 || (own.length > 0 && (page.rareState(f, own, true) || own.some(c => f.rare.includes(c))))) &&
-        (rarer.length > 0 || own.every(c => (!page.exact && unmarked(c)) || (/ versions grouped here/.test(row.about) && (f.rare.includes(c) || page.rareState(f, [c], true)))))
-      : rarer.every(span => page.rareState(f, at(span), false)) && own.every(c => rarer.some(span => at(span).includes(c))) && (unaligned.length > 0 || !f.holed))
-  )
-}
-
 // a haplotype of GRCh38's structure here, or each of whose changes gains or
 // loses under the floor: no change of its own, strict, or, loose, only those
 // under the floor in net length or that no row marks where the count column
@@ -325,6 +388,164 @@ const shareRange = ([nlo, nhi], [mlo, mhi]) => {
 }
 const shareBetween = (text, counts, of) => between(shareOf(text), shareRange(counts, of))
 const shareBounds = (text, counts, of) => [shareOf(text), ...shareRange(counts, of)]
+
+
+// the ruler's decimals of a megabase for a window, as its ticks are written
+const TICK_STEPS = [1000, 2000, 5000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000]
+const rulerDigits = span => ((TICK_STEPS.find(s => span / s <= 6) ?? 1_000_000) >= 10_000 ? 2 : 3)
+
+// a token of a row's name: the change's words, and where it lies where the
+// name says so ("82 kb insertion at 161.61 Mb", "at 161.51–161.59 Mb", "change
+// running past the window's start")
+const tokenOf = token => {
+  const at = /^(.*) at ([\d.]+)(?:–([\d.]+))? Mb$/.exec(token)
+  const edge = /^change running past the window's (start|end)$/.exec(token)
+  return edge ? { words: PAST, edge: edge[1] } : at ? { words: at[1], at: [Number(at[2]), Number(at[3] ?? at[2])] } : { words: token }
+}
+const tokensOf = name => {
+  const more = /^(.*) \+(\d+) more$/.exec(name)
+  return { listed: (more ? more[1] : name).split(', ').map(tokenOf), more: more ? Number(more[2]) : 0 }
+}
+
+// the members' own changes at a group's item, each member's own
+const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
+
+// a name is a group's words where each listed token is a distinct item's,
+// "+N more" counts the rest, and where a token says where, each member's own
+// change lies there
+function nameHolds(name, group, win, digits) {
+  const { listed, more } = tokensOf(name)
+  const used = new Set()
+  const fits = listed.every(t => {
+    const k = group.items.findIndex((item, i) => !used.has(i) && item.words === t.words && placeHolds(t, group, i, win, digits))
+    if (k >= 0) used.add(k)
+    return k >= 0
+  })
+  return fits && listed.length + more === group.items.length
+}
+function placeHolds(t, group, k, win, digits) {
+  const own = ownAt(group, k)
+  return t.edge
+    ? own.every(i => i.change && (t.edge === 'start' ? i.change.refStart < win.start : i.change.refEnd > win.end))
+    : t.at
+      ? own.every(i => {
+          const x = Number(((i.change ? i.change.refStart : group.places[i.site][0]) / 1e6).toFixed(digits))
+          return x >= t.at[0] && x <= t.at[1]
+        })
+      : true
+}
+
+// a mark's hover: its members' own sizes, one three-figure size where all
+// agree, else the least and the most
+function hoverHolds(title, own) {
+  const said = changeSaid(title)
+  const sides = own.map(i => i.change)
+  const span = xs => [written(xs.reduce((a, b) => Math.min(a, b), Infinity)), written(xs.reduce((a, b) => Math.max(a, b), -Infinity))]
+  const same = (r, xs) => !!r && r[0] === span(xs)[0] && r[1] === span(xs)[1]
+  return (
+    !!said &&
+    sides.every(Boolean) &&
+    (said.kind === 'replaced'
+      ? same(said.ref, sides.map(c => c.ref)) && same(said.alt, sides.map(c => c.alt))
+      : said.kind === 'deletion'
+        ? same(said.size, sides.map(c => c.ref))
+        : said.kind === 'insertion'
+          ? same(said.size, sides.map(c => c.alt))
+          : said.kind === 'inversion'
+            ? same(said.size, sides.map(c => c.refEnd - c.refStart))
+            : false)
+  )
+}
+
+// every row of a drawn map held to the walk file's lists exactly: each row
+// is one group, member for member, named by its words; the reference row the
+// empty list less those left out; "in no row above" the rest; no group not
+// drawn larger than a row drawn; no two rows of one name
+function rowsTruth(model, shown, read, check) {
+  const rows = shown.rows ?? []
+  const L = writtenLists(read, runsOf, shown.alleles ?? [])
+  const win = read.window
+  const digits = rulerDigits(win.end - win.start)
+  const groups = L.groups.map(g => ({ ...g, places: L.places }))
+  const bySet = new Map(groups.map(g => [g.haplotypes.join(','), g]))
+  const placed = L.placed.length
+  const empty = groups.find(g => g.key === '')
+  const reference = (empty?.haplotypes ?? []).filter(h => !L.leftOut.has(h))
+  const drawnGroups = []
+  check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
+  model.rows.forEach((r, i) => {
+    const data = rows[i]
+    const members = (data?.members ?? []).toSorted()
+    const src = r.src
+    const m = /, ([\d,]+) of ([\d,]+) haplotypes(?:, (\S+) among them)?/.exec(r.about ?? '')
+    const n = m ? number(m[1]) : Number.NaN
+    const name = r.name ?? ''
+    if (i === 0) {
+      const same = members.length === reference.length && members.every((h, k) => h === reference.toSorted()[k])
+      check('row-members', r.about, 'reference', same, [`${reference.length} with no change at the floor and not left out; the page's row holds ${members.length}${same ? '' : `: ${members.filter(h => !reference.includes(h)).slice(0, 3).join(', ')} not among them, ${reference.filter(h => !members.includes(h)).slice(0, 3).join(', ')} left out`}`], undefined, src)
+      check('row-count', r.about, 'reference', n === reference.length && (r.count === undefined || number(r.count) === n), [`${reference.length}`], [n, reference.length, reference.length], r.countS ? [r.countS] : [])
+    } else {
+      const g = bySet.get(members.join(','))
+      if (g) drawnGroups.push(g)
+      const near = g ? undefined : groups.map(x => ({ x, both: x.haplotypes.filter(h => members.includes(h)).length })).sort((a, b) => b.both - a.both)[0]?.x
+      check('row-members', r.about, name, !!g && g.key !== '', g ? [`${g.haplotypes.length} make ${g.items.map(x => x.words).join(', ')}`] : [`no list is the row's ${members.length}; nearest ${near?.items.map(x => x.words).join(', ') || 'none'} (${near?.haplotypes.length}), apart: ${members.filter(h => !near?.haplotypes.includes(h)).slice(0, 3).join(', ')} | ${(near?.haplotypes ?? []).filter(h => !members.includes(h)).slice(0, 3).join(', ')}`], undefined, src)
+      check('row-name', name, name, !!g && nameHolds(r.nameRaw ?? name, g, win, digits), [g ? `its list: ${g.items.map(x => x.words).join(', ')}` : 'no list'], undefined, src)
+      check('row-count', r.about, name, n === members.length && (r.count === undefined || number(r.count) === n), [`${members.length} members`], [n, members.length, members.length], r.countS ? [r.countS] : [])
+      // each hover of a change states its members' own sizes; an allele's
+      // name holds each member's own change at the allele
+      for (const [k, mark] of r.marks.entries()) {
+        const dm = data?.marks?.[k]
+        const kk = g ? g.items.findIndex(x => dm && x.change !== undefined && g.places[x.site][0] <= Math.max(dm.start, win.start) && Math.max(dm.start, win.start) < g.places[x.site][1] && (x.words === dm.state || x.allele)) : -1
+        const own = g && kk >= 0 ? ownAt(g, kk) : []
+        if (mark.kind === 'change' && dm?.state !== PAST) {
+          const allele = /^(.+) \(([^()]*)\)$/.exec(mark.raw)
+          check('row-sizes', mark.title, name, kk >= 0 && hoverHolds(allele ? allele[2] : mark.raw, own), [`${own.length} own changes: ${own.slice(0, 3).map(i => `${i.change?.ref}>${i.change?.alt}`).join(', ')}`])
+          if (allele) check('row-allele', mark.title, name, kk >= 0 && g.items[kk].allele && g.items[kk].words === allele[1], [`${own.length} own changes${g?.items[kk]?.allele ? ` each ${g.items[kk].words}` : ', not each the allele'}`])
+        }
+      }
+    }
+    check('row-of', r.about, name, !!m && number(m[2]) === placed, [`${placed} placed`], m && [number(m[2]), placed, placed])
+    if (m?.[3]) check('row-member', r.about, m[3], members.includes(m[3]), [`${m[3]} ${members.includes(m[3]) ? 'is' : 'is not'} among the row's`])
+    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, name, r.share === percent(members.length, placed), [`${members.length} of ${placed}`], undefined, [r.shareS])
+  })
+  const names = model.rows.slice(1).map(r => r.nameRaw)
+  for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
+  const smallest = drawnGroups.reduce((n, g) => Math.min(n, g.haplotypes.length), Infinity)
+  const larger = groups.filter(g => g.key !== '' && !drawnGroups.includes(g) && g.haplotypes.length > smallest)
+  check('rows-drawn', `${model.rows.length - 1} rows drawn`, 'rows', larger.length === 0, larger.length === 0 ? ['no list not drawn has more haplotypes than a row drawn'] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
+  const inRows = reference.length + drawnGroups.reduce((n, g) => n + g.haplotypes.length, 0)
+  const rest = placed - inRows - L.leftOut.size
+  for (const r of model.rest) {
+    const n = r.count === undefined ? undefined : number(r.count)
+    if (r.name === 'in no row above') {
+      check('other', `${r.name}: ${r.count}`, 'other', n === rest, [`${placed} placed less ${inRows} in rows and ${L.leftOut.size} left out`], [n, rest, rest], r.src)
+      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', r.share === percent(rest, placed), [`${rest} of ${placed}`], undefined, r.src)
+    } else if (/^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(r.name ?? '')) {
+      check('left-out', `${r.name}: ${r.count}`, 'left-out', n === L.leftOut.size && r.name === 'aligned to only part of this window', [`${L.leftOut.size} with no change whose walks leave a stretch most walk`], [n, L.leftOut.size, L.leftOut.size], r.src)
+      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', r.share === percent(L.leftOut.size, placed), [`${L.leftOut.size} of ${placed}`], undefined, r.src)
+      const said = words => Number(new RegExp(`(\\d+) [^,]*${words}`).exec(r.title ?? '')?.[1] ?? 0)
+      check('left-out-partly', r.title, 'partly', said('aligned to only part') === L.leftOut.size && said('running past this window') === 0 && said('inside this window') === 0, [`${L.leftOut.size} aligned to only part`], undefined, r.src)
+    }
+  }
+  if (!model.rest.some(r => r.name === 'in no row above')) check('other', 'no "in no row above"', 'other', rest === 0, [`${rest} in no row`])
+  return { placed, reference: reference.length, leftOut: L.leftOut.size }
+}
+
+// the page's own limit on a window it reads no rows of: "A window over 150
+// kb opens in JBrowse only" where the window asked is wider than that
+export function limitTruth(strings, asked) {
+  const verdict = (part, s, ok) => ({ c: { surface: 'page', part, text: s.text, h: 'region' }, verdict: ok ? 'same' : 'differs', there: [`asked ${asked.start}-${asked.end}`], family: 'pageRegion', on: [s] })
+  const region = /[\w.-]+:([\d,]+)-([\d,]+)/
+  return strings.flatMap(s => {
+    const said = /^A window over ([\d.]+) (bp|kb|Mb) opens in JBrowse only\.$/.exec(s.raw ?? s.text)
+    const named = (s.place === 'h2' || s.place === 'p[aria-live]') && region.exec(s.raw ?? s.text)
+    return said
+      ? [verdict('region-wide', s, asked.end - asked.start > Number(said[1]) * UNITS[said[2]])]
+      : named
+        ? [verdict('region', s, number(named[1]) - 1 === asked.start && number(named[2]) === asked.end)]
+        : []
+  })
+}
 
 // every number the page states for a read, held to the walk file
 // which of templates.tsv's page checks a part is
@@ -345,7 +566,8 @@ export function pageTruth(strings, read, shown = {}) {
   const t = haplotypeFacts(read)
   const { all, facts, inWindow, floor, window } = t
   const model = pageModel(strings)
-  const page = { ...model, marks: model.rows.flatMap(r => r.marks.filter(m => m.kind !== 'rarer').map(m => spanOf(m, window))), rareState: t.rareState }
+  // the sentence's bounds are for a window drawn with no map: no row marks
+  const page = { ...model, marks: [], rareState: t.rareState }
   const out = []
   // `bounds`: the number the text states and the least and most the walk
   // file allows it, for the looseness tally
@@ -355,24 +577,12 @@ export function pageTruth(strings, read, shown = {}) {
   const held = (n, range) => [n, range[0], range[1]]
   const count = pred => inWindow.filter(pred).length
   const placed = [count(f => f.strict), count(f => f.loose)]
-  const isReference = r => r.marks.length === 0
-  const rowMay = (r, loose) => f => (isReference(r) ? referenceLike(f, page, floor, loose) && !f.pastEdge && (loose ? !f.holed : !f.holey) : holds(f, r, page, window, loose))
-  const rowMust = r => f => rowMay(r, false)(f) && page.rows.every(o => o === r || !rowMay(o, true)(f))
-  const inSomeRow = (rows, may) => f => rows.some(r => may(r)(f))
-  const marked = page.rows.filter(r => !isReference(r))
-  // left out: no change of its own at the floor and in no marked row, with a
+  // left out where no map is drawn: no change of its own at the floor, with a
   // change running past the window at the floor (past) or else not walking a
-  // stretch most walk (partly); the page's grouping alone decides which with
-  // a change of their own it leaves out (inside), so those bound it from above
-  const apart = (loose, why) => f =>
-    referenceLike(f, page, floor, loose) && (loose ? !inSomeRow(marked, rowMust)(f) : !inSomeRow(marked, r => rowMay(r, true))(f)) && (why === 'past' ? f.pastEdge : !f.pastEdge && (loose ? f.holey : f.holed))
-  const insideMay = f => f.loose && !inSomeRow(page.rows, rowMust)(f) && f.changes.some(c => big(c, floor))
-  // surely left out for a change inside: placed strictly, walking every
-  // stretch most walk, each change of its own reaching the floor at a place
-  // most do not walk, and in no marked row even loosely. A change most walk
-  // past makes a site: made by fewer than 1%, its maker goes to "in no row
-  // above" or a row's other-change mark, not left out
-  const insideSure = f => f.strict && !f.holey && f.changes.length > 0 && f.changes.every(c => big(c, floor) && t.unwalked(c)) && !inSomeRow(marked, r => rowMay(r, true))(f)
+  // stretch most walk (partly), or a change inside the window (inside)
+  const apart = (loose, why) => f => referenceLike(f, page, floor, loose) && (why === 'past' ? f.pastEdge : !f.pastEdge && (loose ? f.holey : f.holed))
+  const insideMay = f => f.loose && f.changes.some(c => big(c, floor))
+  const insideSure = f => f.strict && !f.holey && f.changes.length > 0 && f.changes.every(c => big(c, floor) && t.unwalked(c))
   const leftLo = f => apart(false, 'past')(f) || apart(false, 'partly')(f) || insideSure(f)
   const leftHi = f => apart(true, 'past')(f) || apart(true, 'partly')(f) || insideMay(f)
   const past = [count(apart(false, 'past')), count(apart(true, 'past'))]
@@ -380,42 +590,8 @@ export function pageTruth(strings, read, shown = {}) {
   const inside = [count(insideSure), count(insideMay)]
   const leftOut = [count(leftLo), count(leftHi)]
   const shares = `${placed[0]}–${placed[1]} of ${all.length} placed`
-  for (const r of page.rows) {
-    // a list of the row's changes ending "+N more" names N besides those it
-    // lists, of the row's marks
-    const moreHolds = (list, text) => {
-      const more = / \+(\d+) more$/.exec(list)
-      const listed = list.replace(/ \+\d+ more$/, '').split(', ').length
-      if (more) check('row-more', text, r.name, listed + Number(more[1]) === r.marks.length, [`${r.marks.length} marks, ${listed} listed`])
-    }
-    const range = [count(rowMust(r)), count(rowMay(r, true))]
-    const there = [`${range[0]}–${range[1]} hold its changes, ${shares} (floor ${floor} bp)`]
-    // the row's hover, and the same words its button speaks
-    for (const about of [r.about, ...(r.spoken === undefined ? [] : [r.spoken])]) {
-      const m = /, ([\d,]+) of ([\d,]+) haplotypes(?:, (\S+) among them)?(?:, ([\d,]+) versions grouped here)?/.exec(about)
-      const n = m ? number(m[1]) : Number.NaN
-      check('row-count', about, r.name, between(n, range) && (r.count === undefined || number(r.count) === n), there, held(n, range), r.countS ? [r.countS] : [])
-      check('row-of', about, r.name, !!m && between(number(m[2]), placed), [shares], m && held(number(m[2]), placed))
-      const f = m?.[3] ? facts.get(m[3]) : undefined
-      if (m?.[3]) check('row-member', about, m[3], !!f && rowMay(r, true)(f), [`${m[3]}: ${f?.changes.map(c => `${c.ref}>${c.alt}@${c.refStart}`).join(' ') || 'no change'}`])
-      // the changes the row's name and its hover list, as {hap}'s own walk
-      // makes them
-      const listed = about.replace(/, [\d,]+ of [\d,]+ haplotypes.*$/, '').split(/: |, /)
-      const tokens = [...listed, ...r.marks.filter(k => k.kind === 'change').map(k => k.title)].map(text => text.replace(/ \+\d+ more$/, '')).filter(changeSaid)
-      const markOf = token => r.marks.find(k => k.title === token || k.title.endsWith(`(${token})`))
-      for (const token of f ? tokens : []) check('row-sizes', token, m[3], makes(f, changeSaid(token), markOf(token) && spanOf(markOf(token), window), true), [`${m[3]}'s own: ${f.changes.map(c => `${c.ref}>${c.alt}`).join(', ')}`])
-      for (const said of about.replace(/, [\d,]+ of [\d,]+ haplotypes.*$/, '').split(': ')) moreHolds(said, about)
-      if (m?.[4]) {
-        const structures = new Set(inWindow.filter(rowMay(r, true)).map(f => f.changes.map(c => `${c.refStart}:${c.ref}>${c.alt}`).sort().join(' ')))
-        const versions = [surelyDistinct(inWindow.filter(rowMust(r))), structures.size]
-        check('row-versions', about, r.name, number(m[4]) >= 2 && between(number(m[4]), versions), [`${versions[0]} surely apart among the ${range[0]} it surely holds, ${versions[1]} structures among the ${range[1]} it may hold`], held(number(m[4]), versions))
-      }
-    }
-    if (r.name !== undefined) moreHolds(r.name, r.name)
-    // no two rows have the same written name
-    if (r.name !== undefined) check('row-name', r.name, r.name, page.rows.filter(o => o.name === r.name).length === 1, [`${page.rows.filter(o => o.name === r.name).length} rows of this name`])
-    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, r.name, shareBetween(r.share, range, placed), there, shareBounds(r.share, range, placed), [r.shareS])
-  }
+  // where a map is drawn: each row held exactly to the walk file's lists
+  const map = model.rows.length > 0 ? rowsTruth(model, shown, read, check) : undefined
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures
   const floorSaid = floor >= 1e6 ? `${Number((floor / 1e6).toPrecision(2))} Mb` : floor >= 1000 ? `${Number((floor / 1000).toPrecision(2))} kb` : `${floor} bp`
@@ -431,26 +607,7 @@ export function pageTruth(strings, read, shown = {}) {
     check('ruler', text, 'ruler', drawn !== undefined && drawn >= window.start && drawn <= window.end && Math.abs(Number(text) * 1e6 - drawn) <= slack, [`drawn at ${drawn === undefined ? 'no place' : Math.round(drawn)} of ${window.start}-${window.end}`], drawn !== undefined && [Number(text) * 1e6, drawn - slack, drawn + slack])
   }
   for (const r of model.rest) {
-    const n = r.count === undefined ? undefined : number(r.count)
-    if (r.name === 'in no row above') {
-      // exactly those placed, as each row's "of M" says, less the rows'
-      // counts and the left-out row's, each held to the walk file above
-      const of = [...new Set(page.rows.map(o => /, [\d,]+ of ([\d,]+) haplotypes/.exec(o.about)?.[1]).filter(Boolean).map(number))]
-      const leftOutCount = model.rest.filter(o => /^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(o.name ?? '')).reduce((k, o) => k + number(o.count ?? 0), 0)
-      const rest = of.length === 1 ? of[0] - page.rows.reduce((k, o) => k + number(o.count ?? 0), 0) - leftOutCount : Number.NaN
-      const there = [`${of.join(' or ')} placed less the rows' ${page.rows.reduce((k, o) => k + number(o.count ?? 0), 0)} and ${leftOutCount} left out: ${rest}`]
-      check('other', `${r.name}: ${r.count}`, 'other', n === rest, there, [n, rest, rest], r.src)
-      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', r.share === percent(rest, of[0]), there, [shareOf(r.share), shareOf(percent(rest, of[0])), shareOf(percent(rest, of[0]))], r.src)
-    } else if (/^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(r.name ?? '')) {
-      const there = [`${leftOut[0]}–${leftOut[1]} left out: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}`]
-      check('left-out', `${r.name}: ${r.count}`, 'left-out', n !== undefined && between(n, leftOut), there, n !== undefined && held(n, leftOut), r.src)
-      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', shareBetween(r.share, leftOut, placed), there, shareBounds(r.share, leftOut, placed), r.src)
-      const reasons = (r.title ?? '').replace(/^Not split into rows: /, '').split('. ')[0].split(/, | and /)
-      const said = words => Number(/^(\d+) /.exec(reasons.find(p => words.test(p)) ?? '')?.[1] ?? 0)
-      check('left-out-past', r.title, 'past', between(said(/running past this window/), past), there, held(said(/running past this window/), past), r.src)
-      check('left-out-partly', r.title, 'partly', between(said(/aligned to only part/), partly), there, held(said(/aligned to only part/), partly), r.src)
-      check('left-out-inside', r.title, 'inside', between(said(/inside this window/), inside), there, held(said(/inside this window/), inside), r.src)
-    } else if (/ (?:with no call|not read whole) here$/.test(r.name ?? '')) {
+    if (/ (?:with no call|not read whole) here$/.test(r.name ?? '')) {
       const crossing = / not read whole here$/.test(r.name)
       const unplaced = [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
       const there = [`${unplaced[0]}–${unplaced[1]} of ${all.length}, ${shares}`]
@@ -468,8 +625,8 @@ export function pageTruth(strings, read, shown = {}) {
     return m && { start: number(m[1]) - 1, end: number(m[2].replace(/,$/, '')) }
   }
   const isWindow = (r, w) => !!r && !!w && r.start === w.start && r.end === w.end
-  const regions = [...strings.filter(s => s.place === 'h2' || (s.place === 'img@alt' && /^Graph of /.test(s.text))).map(s => s.text), ...model.live.slice(0, 1).filter(t => /^[\w.-]+:[\d,]+-[\d,]+\.$/.test(t))]
-  for (const text of regions) check('region', text, 'region', isWindow(regionOf(text), window), [`read ${window.start}-${window.end}`])
+  const regions = [...strings.filter(s => s.place === 'h2' || s.place === 'span.ui-sub' || (s.place === 'img@alt' && /^Graph of /.test(s.text))).map(s => s.text), ...model.live.slice(0, 1).filter(t => /^[\w.-]+:[\d,]+-[\d,]+\.$/.test(t))]
+  for (const text of regions.filter(regionOf)) check('region', text, 'region', isWindow(regionOf(text), window), [`read ${window.start}-${window.end}`])
   const asked = read.asked
   // every departure, of any size, joined where one starts under 50 bp past
   // the last: a run of small ones may cross the edge
@@ -486,8 +643,7 @@ export function pageTruth(strings, read, shown = {}) {
   const sentences = [...new Set([...model.live.slice(1), ...model.hints])]
   // the haplotypes of GRCh38's structure, as the reference row would hold
   // them whether or not the page draws one
-  const refRow = page.rows.find(isReference) ?? { marks: [] }
-  const refCount = [count(rowMust(refRow)), count(rowMay(refRow, true))]
+
   // a rare change of its own, or a combination of changes fewer than 1%
   // share: "a structure here that fewer than 1% share", where the sentence
   // gives no reason of the floor
@@ -515,8 +671,8 @@ export function pageTruth(strings, read, shown = {}) {
     const setApart = oneReason ? [one, [`${one} ${stated ? 'has a change inside this window' : oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : undefined
     const noCall = /^The graph has no call for ([\d,]+)\.$/.exec(text)
     const notWhole = /^([\d,]+) (?:is|are) not read whole here\.$/.exec(text)
-    if (headShare || none) check('headline-share', text, 'headline', none ? refCount[0] === 0 : shareBetween(headShare[1], refCount, placed), [`${refCount[0]}–${refCount[1]} with GRCh38's structure, ${shares}`], none ? held(0, refCount) : shareBounds(headShare[1], refCount, placed))
-    if (headApart) check('headline-left-out', text, 'headline', shareBetween(headApart[1], leftOut, placed), [`${leftOut[0]}–${leftOut[1]} left out, ${shares}`], shareBounds(headApart[1], leftOut, placed))
+    if ((headShare || none) && map) check('headline-share', text, 'headline', none ? map.reference === 0 : headShare[1].toLowerCase() === (map.reference < map.placed / 100 ? 'under 1%' : percent(map.reference, map.placed)).toLowerCase(), [`${map.reference} in the reference row of ${map.placed} placed`])
+    if (headApart && map) check('headline-left-out', text, 'headline', headApart[1] === percent(map.leftOut, map.placed), [`${map.leftOut} left out of ${map.placed} placed`])
     if (everyone || some || sharing) {
       // the sentence's haplotypes each make no change at the floor: every
       // placed haplotype that makes one is among those it sets apart

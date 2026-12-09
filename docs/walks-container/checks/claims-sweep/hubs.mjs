@@ -34,7 +34,10 @@ export async function hubs(dir, walksPath) {
       : walkForms.formsOfWalks((read.haplotypes = await file.getFormsForRange(w.refName, w.start, w.end)), { start: w.start, end: w.end })
     // the window as the reader answered it, not the page's forms.widened
     const window = read.start === undefined ? (forms.widened ?? { start: w.start, end: w.end }) : { start: read.start, end: read.end }
-    return { forms, window, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
+    // who gfa-tabix places, as the reader's own structuralForms says
+    const placing = gt.structuralForms(read.haplotypes, { window, exclude: ['CHM13'] })
+    const reader = { placed: new Set(placing.forms.flatMap(f => f.members)), minCarriers: placing.minCarriers }
+    return { forms, window, reader, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
   }
 
   const NAMED_BY_SIDES = new Set(['deletion', 'insertion', 'replacement'])
@@ -67,7 +70,7 @@ export async function hubs(dir, walksPath) {
 
   const forms = async w => {
     if (windows.isWide(w)) throw new Refused(`the page reads no rows past ${windows.MAX_DETAIL_WINDOW_BP} bp`)
-    const { forms: result, window, asked, departures, covered } = await readForms(w)
+    const { forms: result, window, asked, departures, covered, reader } = await readForms(w)
     const panel = panels.structuralPanel(result, { windowBp: window.end - window.start, exact: true })
     const shownOf = new Map()
     const claims = []
@@ -87,7 +90,8 @@ export async function hubs(dir, walksPath) {
         }
       }
     }
-    const counts = (panel?.changes ?? []).filter(c => marks.isChange(c.mark)).map(c => ({ span: [c.mark.refStart, c.mark.refEnd], mark: c.mark.kind, sides: [c.mark.refLength, c.mark.altLength], name: panels.nameChange(panel, c.mark), carriers: c.carriers }))
+    // the page states no change's count of carriers: each row's members are held exactly (hubsTruth.mjs)
+    const counts = []
     const said = panel ? [prose.headline(panel, 'GRCh38')] : []
     const reference = panel?.rows.find(r => r.marks.length === 0)
     const leadSaid = /^(?:Largest common|Commonest) change: (.*), in (Under 1%|\d+%) of haplotypes aligned there\./.exec(said[0] ?? '')
@@ -107,6 +111,7 @@ export async function hubs(dir, walksPath) {
     const leftOut = (result.leftOut ?? []).map(l => (typeof l === 'string' ? { haplotype: l, why: 'past' } : l))
     return {
       window,
+      reader,
       walkForms: result,
       claims,
       counts,
@@ -149,13 +154,6 @@ export async function hubs(dir, walksPath) {
 // a read the page refuses by its own stated limit, which the sweep expects
 export class Refused extends Error {}
 
-// a change stated past the window the page read is a claim about bp it did
-// not read
-export const pastEdge = read =>
-  read.claims
-    .filter(c => c.kind === 'change')
-    .map(c => ({ c: { surface: 'row', part: 'past-edge', text: c.text, h: c.h }, verdict: c.span[0] >= read.window.start && c.span[1] <= read.window.end ? 'same' : 'differs', there: [`read ${read.window.start}-${read.window.end}, change ${c.span[0]}-${c.span[1]}`] }))
-
 const UNITS = { bp: 1, kb: 1e3, Mb: 1e6 }
 const written = n => Number(n.toPrecision(3))
 // "29.6–31.3 kb", "950 bp–1.2 kb" or "1.2 kb" as the least and most it says
@@ -189,31 +187,6 @@ const rangesMeet = (a, b) => {
   const [x, y] = [sidesSaid(a), sidesSaid(b)]
   return !!x && !!y && ['ref', 'alt', 'insertion', 'deletion'].every(k => (x[k] === undefined) === (y[k] === undefined) && (x[k] === undefined || meet(x[k], y[k])))
 }
-
-// a row's change, as its hover names it, held to each of the row's haplotypes:
-// the sides its own departures at the change's site sum to lie in the range
-// the hover states
-export const ownSizes = read =>
-  read.claims
-    .filter(c => c.kind === 'change' && c.own !== undefined && inside(c.span, read.window, read.window))
-    .map(c => {
-      const said = sidesSaid(c.plain)
-      return { c: { surface: 'row', part: 'size', text: c.plain, h: c.h }, verdict: c.own.some(own => holds(said, own)) ? 'same' : 'differs', there: c.own.map(own => `${c.h}'s own: ${own.ref} bp replaced by ${own.alt} bp`) }
-    })
-
-// each end of a row's stated range is some member's own size: a range wider
-// than its members, true of each of them, still states a size none has
-export const rangeEnds = read =>
-  read.ranges
-    .filter(r => r.own !== undefined)
-    .map(r => {
-      const said = sidesSaid(r.text)
-      const held = r.own.map(options => options.filter(own => holds(said, own)))
-      const sizes = side => held.flatMap(options => options.map(own => written(side === 'deletion' || side === 'ref' ? own.ref : own.alt)))
-      const ends = said ? Object.entries(said).filter(([, range]) => range) : []
-      const met = held.every(options => options.length > 0) && ends.length > 0 && ends.every(([side, [low, high]]) => sizes(side).includes(low) && sizes(side).includes(high))
-      return { c: { surface: 'row', part: 'size-ends', text: r.text, h: r.mark }, verdict: met ? 'same' : 'differs', there: ends.map(([side]) => `${side}: ${[...new Set(sizes(side))].sort((a, b) => a - b).slice(0, 6).join(', ')}`) }
-    })
 
 // the headline's share of haplotypes in the reference row, as the row counts
 // them over the same haplotypes
@@ -285,18 +258,6 @@ export const leftOutRow = read => {
   const pastEdge = read.pastEdgeRow.map(h => ({ c: { surface: 'row', part: 'past-edge-row', text: 'not read whole here', h }, verdict: joinedAll(read.departures.get(h) ?? []).some(r => r.refEnd >= start && r.refStart <= end && (r.refStart < start || r.refEnd > end)) ? 'same' : 'differs', there: [] }))
   return [...members, ...counted, ...named, ...pastEdge]
 }
-
-const STATE_WORDS = new Set(['not aligned', 'another change', 'another route'])
-// each change a row's label names, in the words of that change's hover: the
-// label's head, and its second change where it names two
-export const labelHovers = read =>
-  read.labels.flatMap(({ label, hovers }) =>
-    label
-      .replace(/ \+\d+ more$/, '')
-      .split(', ')
-      .filter(named => !STATE_WORDS.has(named))
-      .map(named => ({ c: { surface: 'row', part: 'label-hover', text: named, h: label }, verdict: hovers.some(t => t === named || t.startsWith(`${named} (`)) ? 'same' : 'differs', there: hovers.slice(0, 3) })),
-  )
 
 // The reference rule: a haplotype the page counts as the reference's
 // structure, or as having no change at the floor or over it, makes no joined

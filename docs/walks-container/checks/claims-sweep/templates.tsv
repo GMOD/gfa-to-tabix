@@ -40,8 +40,7 @@
 #                   annotation's own length, and the gene within the drawn window and the cut's context
 #   pageAbridged    "{n} haplotypes are only partly loaded here" counts the haplotypes the fold lists, which
 #                   the page's own read of the walk file abridged
-# Left at none, as nothing in the walk file holds them (the gate fails where one is seen):
-#   [p.ui-hint] A window over {bp} opens in JBrowse only: the page's own limit
+#   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -233,9 +232,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] {change} +{n} more: {change} +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] {change} +{n} more: {change}, not aligned +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] {change}, another change, {n} of {n} haplotypes, {hap} among them, {n} versions grouped here, not identical in structure	hubs-row-title	yes	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] {change}, another change, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] {change}, {n} of {n} haplotypes, {hap} among them, {n} versions grouped here, not identical in structure	hubs-row-title	yes	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [div.ui-lane@title] A change running past this window gets no row here, since its far end lies outside it	hubs-left-out	yes	truth:leftOutRow	
 [div.ui-lane@title] No call for {n} of {n} haplotypes in this window; shares are of the other {n}	hubs-count-rows	yes	truth:pageCounts	
@@ -253,7 +249,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] longer sequence here	hubs-legend	yes	none	
 [li] not aligned, or another route	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
-[p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	none	
+[p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] In the graph's {n} haplotypes here, each change gains or loses under {bp}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] In {n} of the {n} haplotypes the graph calls here, each change gains or loses under {bp}.	hubs-reading	yes	truth:pageSentences,pageFloor	
@@ -279,9 +275,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name@title] not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {change} +{n} more: {change} +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {change} +{n} more: {change}, not aligned +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {change}, another change, {n} of {n} haplotypes, {hap} among them, {n} versions grouped here, not identical in structure	hubs-row-title	yes	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {change}, another change, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {change}, {n} of {n} haplotypes, {hap} among them, {n} versions grouped here, not identical in structure	hubs-row-title	yes	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] Each change gains or loses under {bp}	hubs-row-name	no	truth:referenceRule,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] GRCh38's structure	hubs-row-name	no	truth:referenceRule	checkPangenomeGraphs
@@ -291,15 +284,14 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name] not aligned	hubs-row-name	no	truth:pageRows	
 [span.ui-lane-name] not split into rows	hubs-left-out	no	truth:leftOutRow	
 [span.ui-lane-name] {change} +{n} more	hubs-row-name	no	truth:pageRows	
-[span.ui-lane-name] {change}, another change	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {n} not read whole here	hubs-left-out	yes	truth:leftOutRow,pageCounts	
 [span.ui-lane-name] {n} with no call here	hubs-count-rows	yes	truth:pageCounts	
 [span.ui-lane-share] {p}%	hubs-count	no	truth:pageRows,pageCounts	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.uncalled@title] Not aligned here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
@@ -314,12 +306,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] skips {ref} sequence	bc-hover-skip,bc-skip-keys	no	none	
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene}	hubs-graph-genes	no	none	
-[span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} insertion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} deletion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.duplication@title] {bp} duplication	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.duplication@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.inversion@title] {bp} inversion	hubs-mark-hover	no	truth:pageRows	
@@ -342,7 +334,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
 [span.ui-lane-name] in no row above	hubs-count-rows	no	none	
-[li] another change, not named	hubs-legend	no	none	
 [p.ui-hint] In {n} of the graph's {n} haplotypes here, each change gains or loses under {bp}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] {n} of the graph's {n} haplotypes share GRCh38's structure here.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] {n} of the graph's {n} haplotypes share one structure here, which differs from GRCh38 at {n} sites.	hubs-reading	yes	truth:pageSentences	
@@ -409,7 +400,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
-[span.ui-mark.rarer@title] Another change here that this row does not name	hubs-mark-hover	yes	none	
 [p.ui-hint] The other, {hap}, has a {change}.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other, {hap}, has an {change}.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other, {hap}, has a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
@@ -430,3 +420,58 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] The other haplotype is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other, {hap}, has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other haplotype has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[button.ui-lane@aria-label] {change} +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change} +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] change running past this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] change running past this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] change running past this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] change running past this window	hubs-mark-hover	no	none	checkPangenomeGraphs
+[span.ui-mark.replacement@title] change running past this window	hubs-mark-hover	no	none	checkPangenomeGraphs
+[button.ui-lane@aria-label] change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] change running past the window's end	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change} at {bp}, change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change} at {bp}, change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change} at {bp}, change running past the window's end	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, change running past this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, change running past this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, change running past this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] change running past the window's start, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] change running past the window's start, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] change running past the window's start	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] change running past this window +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] change running past this window +{n} more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] change running past this window +{n} more	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change} at {bp}, change running past the window's start, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change} at {bp}, change running past the window's start, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change} at {bp}, change running past the window's start	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[p.ui-error] The graph could not be cut here.	hubs-answer	no	none	
+[button.ui-lane@aria-label] change running past this window, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] change running past this window, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] change running past this window, {change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[p[aria-live]] {title}.	hubs-answer	no	none	
+[span.ui-sub] {example about}	hubs-answer	no	none	
+[h2] {title}	hubs-answer	no	none	
+[span.ui-gene-label] {gene}	hubs-answer	no	none	
+[button.ui-lane@aria-label] {allele}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {allele}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {allele}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {allele} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {allele change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {allele change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {allele change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {allele change} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change} at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change} at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change} at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[p[aria-live]] {gene}.	hubs-answer	no	none	
+[h2] {gene}	hubs-answer	no	none	
+[span.ui-sub] {example about}, {range}	hubs-answer	no	truth:pageRegion	
+[p.ui-hint] Haplotypes' changes at {gene} run past {range} so the map reads on to where they end.	hubs-answer	yes	truth:pageRegion	
+[button.ui-lane@aria-label] {allele change}, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {allele change}, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {allele change}, {change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {allele change} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[div.ui-lane@title] Not split into rows: {n} are aligned to only part of this window	hubs-row-title	no	truth:leftOutRow,pageRows	checkPangenomeGraphs

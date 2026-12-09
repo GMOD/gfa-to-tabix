@@ -239,7 +239,12 @@ export async function hubsPage(dir, walksPath) {
     const image = drawing.data?.image
     const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
     const named = naming(answer, contig, m.countedChanges)
+    // each row's members and marks as the page holds them, which no string
+    // shows, for the member check
+    const panel = answer.reading?.panel
     return {
+      rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })),
+      alleles: answer.alleles ?? [],
       drawn: !!drawing.data,
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
