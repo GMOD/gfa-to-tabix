@@ -240,6 +240,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] longer sequence here	hubs-legend	yes	none	
 [li] not aligned, or another route	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
+[li] replaced by about as much sequence	hubs-legend	no	none	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] The graph's {n} haplotypes here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
@@ -281,6 +282,16 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: a deletion at {n}–{n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: a deletion at {n}–{n}, insertions between {n} and {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: deletions starting between {n} and {n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: deletions starting between {n} and {n}, insertions between {n} and {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before this window: a deletion at {n}–{n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window: a deletion at {n}–{n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.uncalled@title] Not aligned here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	

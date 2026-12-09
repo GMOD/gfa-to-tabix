@@ -120,6 +120,7 @@ if [ -n "$hubs" ]; then
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
   gstm1=GRCh38#0#chr1:109680000-109715000
+  c4=GRCh38#0#chr6:31980000-32050000
   # chr2:242.0 Mb shifted right: HG01943#2's 92 kb deletion and seven haplotypes' 180 kb change run past the window's
   # start, past the bound
   chr2right=GRCh38#0#chr2:242058877-242158877
@@ -205,10 +206,17 @@ if [ -n "$hubs" ]; then
   caseplant nowalked nowalked row-members
   # the first row exactly the haplotypes with no change of the floor or more
   page netonly netonly "$chr2pieces" first-row
-  page wholeonly-row wholeonly "$gstm1" row-name
+  # its name reads as the pair does, "18 kb replaced by 18 kb"; its hover has no pair's two places
+  page wholeonly-row wholeonly "$gstm1" row-sizes
   page wholeonly-card wholeonly "$gstm1" allele-carriers
   caseplant samelength samelength first-row
   caseplant halffloor halffloor row-change
+  # a deletion and an insertion written alike under 50 bp apart are one change, drawn as the outline as is every
+  # replacement whose two written sizes are equal, and nothing else
+  page oldrule oldrule "$fcgr" row-name
+  page farpair farpair "$c4" row-name
+  page evenlook evenlook "$chr1" row-look
+  page swapmember swapmember "$gstm1" row-members
   # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
   caseplant apartnet apartnet reading-apart
 else

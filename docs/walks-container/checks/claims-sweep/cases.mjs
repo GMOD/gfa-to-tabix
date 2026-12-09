@@ -14,7 +14,7 @@ const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gf
 
 const change = (refStart, refEnd, altLength) => ({ refStart, refEnd, altLength, invertedBp: 0, repeatedBp: 0 })
 const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) => Array.from({ length: n }, (_, i) => ({ haplotype: `${prefix}${i}#1`, covered, departures }))
-const look = m => (m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
+const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
 const STATE_TITLES = { uncalled: 'Not aligned here' }
 
 async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) {
@@ -135,6 +135,16 @@ const CASES = [
   // a lone replacement once read "has a 2 kb replaced by 500 bp"
   { name: 'one set apart for a replacement', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(461, 'REF'), ...many(1, 'C', [change(20_000, 22_000, 500)])], says: 'The other, C0#1, has 2 kb replaced by 500 bp.' },
   // 600 bp deletions, under the floor: in the first row, no row of their own
+  // a deletion and an insertion written alike under 50 bp apart are one change, its hover to the bp with both places;
+  // the card counts each by its two
+  { name: "a deletion and a like copy 20 bp past it as one change, the card counting both", window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: 'Here, the deletion alone: 30 of the 200 haplotypes (15%); the deletion with an insertion of a copy beside it: 20 of the 200 haplotypes (10%).' },
+  { name: 'a pair across the window\'s start, written with its edge', window: { start: 40_000, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: '18 kb replaced by 18 kb, starting before this window' },
+  // members whose pairs lie at different places say where each lies, least to most
+  { name: 'pairs at two places in one row', window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(20, 'P', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)]), ...many(10, 'Q', [change(30_010, 48_455, 0), change(48_480, 48_480, 18_450)])], says: ': deletions starting between 30,000 and 30,010, insertions between 48,465 and 48,480' },
+  // of two insertions written alike, the nearer pairs, and each change pairs once
+  { name: 'two deletions and two insertions of one size in one run', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'TWO', [change(4000, 6000, 0), change(6010, 6010, 2000), change(6030, 6030, 2000), change(6050, 8050, 0)])], says: '2,000 bp replaced by 2,000 bp: a deletion at 4,000–6,000, an insertion at 6,010' },
+  // a deletion and an insertion written apart stay two, though within a tenth
+  { name: 'a 1.5 kb deletion and a 1.6 kb insertion beside it', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'TWO', [change(5000, 6480, 0), change(6500, 6500, 1640)])], says: '1.6 kb insertion, 1.5 kb deletion' },
   { name: 'a deletion under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
 ]
 let reds = 0

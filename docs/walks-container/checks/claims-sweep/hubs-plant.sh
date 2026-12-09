@@ -76,11 +76,18 @@
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
-#   wholeonly     a run netting under the floor written whole, never as its pieces: GSTM1's 82 read "18 kb replaced by
-#                 18 kb", the card counting them as no carrier of its deletion
+#   wholeonly     a run netting under the floor written whole, never as its pieces: GSTM1's 82 read as their whole run,
+#                 its hover without the deletion's and insertion's places, the card counting them as no carrier
 #   samelength    a stretch replaced by one as long never listed, whatever its length
 #   halffloor     a run listed where a side of it reaches half the floor: a row of 600 bp deletions at a 1 kb floor
 # and, the reading sentence:
+#   oldrule       a deletion and an insertion paired by the old rule, within a tenth of each other and under twice the
+#                 deletion's length apart: FCGR's 1.5 kb deletion and 1.6 kb insertion read as one change
+#   farpair       a deletion and an insertion written alike paired under the deletion's length apart: C4's 33 kb module
+#                 deleted 12 kb from its inserted copy reads "33 kb replaced by 33 kb"
+#   evenlook      every replacement drawn as the outline, its two written sizes equal or not
+#   swapmember    the first member of each row with a pair swapped for HG01346#1, whose own change at GSTM1 is the
+#                 insertion alone
 #   apartnet      a haplotype in no row set apart for a change inside the window only where it nets or turns 1 kb,
 #                 so 1.5 kb replaced by 1.4 kb is "a structure here that fewer than 1% share"
 set -eu
@@ -173,7 +180,7 @@ case $fault in
     plant "$p/pangenomeWalkForms.ts" "        ? ', ending after this window'" "        ? ', starting before this window'"
     plant "$p/pangenomeWalkForms.ts" "', ending after this window!'" "', ending after this window'"
     ;;
-  hoverwide) plant "$p/pangenomePanels.ts" '        const spread = unionSpread(r.over[k] ?? [])' '        const exact = unionSpread(r.over[k] ?? [])
+  hoverwide) plant "$p/pangenomePanels.ts" '        const spread = unionSpread(over)' '        const exact = unionSpread(over)
         const spread = exact && {
           refLength: [Math.floor(exact.refLength[0] / 2), exact.refLength[1]] as const,
           altLength: [Math.floor(exact.altLength[0] / 2), exact.altLength[1]] as const,
@@ -204,6 +211,20 @@ case $fault in
   samelength) plant "$p/pangenomeWalkForms.ts" 'runs.concat(sameLengthRuns(h.departures)),' 'runs,' ;;
   halffloor) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.max(sides.refLength, sides.altLength) < floorBp / 2' ;;
   apartnet) plant "$p/pangenomeWalkForms.ts" 'i.change && !i.change.before && !i.change.after ? [i.change] : [],' 'i.change && !i.change.before && !i.change.after && (i.change.inverted || Math.abs(i.change.altLength - i.change.refLength) >= 1000) ? [i.change] : [],' ;;
+  oldrule) plant "$p/pangenomeWalkForms.ts" '            twoFigures(insertion.altLength) ===
+              twoFigures(deletion.refLength) &&
+            gapOf(deletion, insertion) < STRUCTURAL_BP,' '            Math.abs(insertion.altLength - deletion.refLength) <=
+              0.1 * Math.max(insertion.altLength, deletion.refLength) &&
+            gapOf(deletion, insertion) < 2 * deletion.refLength,' ;;
+  farpair) plant "$p/pangenomeWalkForms.ts" '            gapOf(deletion, insertion) < STRUCTURAL_BP,' '            gapOf(deletion, insertion) < deletion.refLength,' ;;
+  evenlook) plant "$p/pangenomePanels.ts" '    : twoFigures(m.refLength) === twoFigures(m.altLength))' '    : true)' ;;
+  swapmember) plant "$p/pangenomeWalkForms.ts" '      members: members.map(m => m.haplotype),' "      members: members
+        .map(m => m.haplotype)
+        .map((h, k) =>
+          k === 0 && members.some(m => m.items.some(i => i.change?.pair))
+            ? 'HG01346#1'
+            : h,
+        )," ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

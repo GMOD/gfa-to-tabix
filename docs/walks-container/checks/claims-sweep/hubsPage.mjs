@@ -150,7 +150,8 @@ const VOID = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link'
 const INLINE = new Set(['strong', 'em', 'b', 'i', 'code', 'tspan'])
 const ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder']
 const attributesOf = text => Object.fromEntries([...text.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, decode(v ?? '')]))
-const classOf = c => (c.startsWith('ui-mark ') ? c.split(' ').slice(0, 2) : c.split(' ').slice(0, 1)).join('.')
+// a mark by its kind, and the outline ("replacement even") apart
+const classOf = c => (c.startsWith('ui-mark ') ? c.split(' ').filter((x, i) => i < 2 || x === 'even') : c.split(' ').slice(0, 1)).join('.')
 // where an element is drawn, in percent of its track: a mark's left and width,
 // a ruler tick's left
 const drawnAt = style => {

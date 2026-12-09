@@ -246,6 +246,31 @@ const twoFigures = n => {
   return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : r >= 100 ? `~${r} bp` : `${r} bp`
 }
 const edgeWords = c => (c.before && c.after ? ', starting before and ending after this window' : c.before ? ', starting before this window' : c.after ? ', ending after this window' : '')
+// a deletion and an insertion among a haplotype's listed changes, read whole,
+// written alike to two figures and under 50 bp apart are one change over the
+// stretch from the first to the last of them, the closest two first and each
+// change in one such at most; `pair` keeps the two
+const apart = (deletion, insertion) => (insertion.refStart < deletion.refStart ? deletion.refStart - insertion.refStart : Math.max(0, insertion.refStart - deletion.refEnd))
+export function paired(changes) {
+  const whole = changes.filter(c => c.whole && !c.inv)
+  const options = whole
+    .filter(d => d.ref > 0 && d.alt === 0)
+    .flatMap(d => whole.filter(i => i.ref === 0 && i.alt > 0 && twoFigures(i.alt) === twoFigures(d.ref) && apart(d, i) < STRUCTURAL_BP).map(i => ({ d, i, gap: apart(d, i) })))
+    .sort((a, b) => a.gap - b.gap || a.d.refStart - b.d.refStart || a.i.refStart - b.i.refStart)
+  const taken = new Set()
+  const pairs = []
+  for (const { d, i } of options) {
+    if (!taken.has(d) && !taken.has(i)) {
+      taken.add(d)
+      taken.add(i)
+      pairs.push({ refStart: Math.min(d.refStart, i.refStart), refEnd: Math.max(d.refEnd, i.refStart), ref: d.ref, alt: i.alt, inv: false, before: d.before || i.before, after: d.after || i.after, whole: true, wideRead: d.wideRead || i.wideRead, pair: [d, i] })
+    }
+  }
+  return [...changes.filter(c => !taken.has(c)), ...pairs]
+}
+// a change's own pieces, leftmost first: a pair's deletion and insertion, else
+// itself; a pair lies at the place of its first
+const piecesOf = c => (c.pair ?? [c]).toSorted((a, b) => a.refStart - b.refStart)
 const wordsOf = c => `${c.inv ? `${twoFigures(c.refEnd - c.refStart)} inversion` : c.ref === 0 ? `${twoFigures(c.alt)} insertion` : c.alt === 0 ? `${twoFigures(c.ref)} deletion` : `${twoFigures(c.ref)} replaced by ${twoFigures(c.alt)}`}${edgeWords(c)}`
 
 // joined as gfa-tabix documents it: small with small, the rest with the rest
@@ -317,7 +342,7 @@ export function writtenLists(read, alleles = []) {
         const whole = !r.alone && (r.refStart < win.start || r.refEnd > win.end) ? wholeRun(read, h, r) : { run: r, wideRead: false }
         return whole ? changesOf(whole.run, whole.wideRead) : [{ refStart: r.refStart, refEnd: r.refEnd, whole: false }]
       })
-    return { h, changes, covered }
+    return { h, changes: paired(changes), covered }
   })
   const notWhole = own.filter(x => x.changes.some(c => !c.whole)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
@@ -326,7 +351,7 @@ export function writtenLists(read, alleles = []) {
     return [s, Math.max(s + 1, Math.min(Math.max(c.refEnd, c.refStart + 1), win.end))]
   }
   const places = []
-  for (const [a, b] of kept.flatMap(x => x.changes.map(clip)).sort((p, q) => p[0] - q[0])) {
+  for (const [a, b] of kept.flatMap(x => x.changes.flatMap(c => piecesOf(c).map(clip))).sort((p, q) => p[0] - q[0])) {
     const last = places.at(-1)
     if (last && a < last[1]) last[1] = Math.max(last[1], b)
     else places.push([a, b])
@@ -335,7 +360,7 @@ export function writtenLists(read, alleles = []) {
     const items = places.flatMap(([a, b], site) => {
       const walks = x.covered.some(([p, q]) => p <= a && q >= b)
       const here = x.changes.filter(c => {
-        const [s, e] = clip(c)
+        const [s, e] = clip(piecesOf(c)[0])
         return s < b && a < e
       })
       return walks ? here.map(c => ({ site, words: wordsOf(c), change: c })).sort((p, q) => p.words.localeCompare(q.words)) : [{ site, words: 'not aligned' }]
@@ -409,7 +434,7 @@ export function pageModel(strings) {
       } else rest.push((open = { rest: true, name: s.text, src: [s] }))
     } else if (tag.startsWith('span.ui-mark.') && attr === 'title' && open?.marks) {
       const look = tag.slice('span.ui-mark.'.length)
-      open.marks.push({ kind: CHANGE_LOOKS.has(look) ? 'change' : look, look: look.replace(/\.(?:gain|loss)$/, ''), title: s.text, raw: s.raw ?? s.text, at: s.at, src: s })
+      open.marks.push({ kind: CHANGE_LOOKS.has(look.split('.')[0]) ? 'change' : look, look: look.replace(/\.(?:gain|loss)$/, ''), title: s.text, raw: s.raw ?? s.text, at: s.at, src: s })
     } else if (tag === 'span.ui-lane-count' && open) {
       open.count = s.text
       open.countS = s
@@ -506,6 +531,33 @@ function placeHolds(t, group, k, win, digits) {
   return !t.at || starts.every(x => said(x) >= t.at[0] && said(x) <= t.at[1])
 }
 
+// an outline's hover: its members' own sizes to the bp on both sides, one
+// where all agree, else the least and the most, the edges it runs past, and
+// for pairs where each of its two lies: "18,445 bp replaced by 18,440–18,463
+// bp: a deletion at 109,683,912–109,702,357, an insertion at 109,702,377"
+const bpOf = xs => {
+  const [lo, hi] = [xs.reduce((a, b) => Math.min(a, b), Infinity), xs.reduce((a, b) => Math.max(a, b), -Infinity)].map(n => n.toLocaleString('en-US'))
+  return lo === hi ? `${lo} bp` : `${lo}–${hi} bp`
+}
+const atOrBetween = (one, many, xs) => {
+  const [lo, hi] = [xs.reduce((a, b) => Math.min(a, b), Infinity), xs.reduce((a, b) => Math.max(a, b), -Infinity)].map(n => n.toLocaleString('en-US'))
+  return lo === hi ? `${one} at ${lo}` : `${many} between ${lo} and ${hi}`
+}
+const pairWordsOf = sides => {
+  const pairs = sides.flatMap(c => (c.pair ? [c.pair] : []))
+  if (pairs.length === 0) return ''
+  const [[d0]] = pairs
+  const one = pairs.every(([d]) => d.refStart === d0.refStart && d.refEnd === d0.refEnd)
+  const deletion = one ? `a deletion at ${d0.refStart.toLocaleString('en-US')}–${d0.refEnd.toLocaleString('en-US')}` : atOrBetween('a deletion starting', 'deletions starting', pairs.map(([d]) => d.refStart))
+  return `: ${deletion}, ${atOrBetween('an insertion', 'insertions', pairs.map(([, i]) => i.refStart))}`
+}
+function outlineHolds(title, own) {
+  const sides = own.map(i => i.change)
+  if (!sides.every(Boolean) || sides.length === 0) return false
+  const said = `${bpOf(sides.map(c => c.ref))} replaced by ${bpOf(sides.map(c => c.alt))}${edgeWords(sides[0])}${pairWordsOf(sides)}`
+  return title === said && sides.every(c => edgeWords(c) === edgeWords(sides[0]) && !!c.pair === !!sides[0].pair)
+}
+
 // a mark's hover: its members' own sizes, one three-figure size where all
 // agree, else the least and the most, and the edges a change runs past
 function hoverHolds(title, own) {
@@ -531,8 +583,9 @@ function hoverHolds(title, own) {
   )
 }
 
-// the look a change is drawn with: its kind by its sides
-const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : 'replacement')
+// the look a change is drawn with: its kind by its sides, a replacement whose
+// two sides are written alike the outline
+const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : twoFigures(c.ref) === twoFigures(c.alt) ? 'replacement.even' : 'replacement')
 
 // every row of a drawn map held to the walk file's lists exactly: each row
 // is one group, member for member, named by its words; the reference row the
@@ -605,7 +658,7 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
         const own = g && kk >= 0 ? ownAt(g, kk) : []
         if (mark.kind === 'change') {
           const allele = /^(.+) \(([^()]*)\)$/.exec(mark.raw)
-          check('row-sizes', mark.title, name, kk >= 0 && hoverHolds(allele ? allele[2] : mark.raw, own) && own.every(i => !(i.change.before || i.change.after) || i.change.wideRead), [`${own.length} own changes: ${own.slice(0, 3).map(i => `${i.change?.ref}>${i.change?.alt}`).join(', ')}`])
+          check('row-sizes', mark.title, name, kk >= 0 && (mark.look === 'replacement.even' && !allele ? outlineHolds(mark.raw, own) : hoverHolds(allele ? allele[2] : mark.raw, own)) && own.every(i => !(i.change.before || i.change.after) || i.change.wideRead), [`${own.length} own changes: ${own.slice(0, 3).map(i => `${i.change?.ref}>${i.change?.alt}`).join(', ')}`])
           check('row-look', `${mark.look}: ${mark.title}`, name, kk >= 0 && own.every(i => i.change && lookOf(i.change) === mark.look), [`drawn ${mark.look}; own ${own.slice(0, 3).map(i => i.change && lookOf(i.change)).join(', ')}`], undefined, mark.src ? [mark.src] : [])
           if (allele) check('row-allele', mark.title, name, kk >= 0 && g.items[kk].allele && g.items[kk].words === allele[1], [`${own.length} own changes${g?.items[kk]?.allele ? ` each ${g.items[kk].words}` : ', not each the allele'}`])
         }
@@ -654,7 +707,7 @@ function carrierSets(allele, L) {
   const counted = [...allele.drawn, ...(allele.told ?? [])]
   const sets = new Map()
   for (const l of L.lists) {
-    const made = counted.flatMap((d, i) => (l.items.some(it => it.change && isAllele(it.change, allele, d)) ? [i] : []))
+    const made = counted.flatMap((d, i) => (l.items.some(it => it.change && piecesOf(it.change).some(c => isAllele(c, allele, d))) ? [i] : []))
     if (made.length > 0) sets.set(made.join(','), [...(sets.get(made.join(',')) ?? []), l.h])
   }
   return new Map(
