@@ -129,6 +129,13 @@ const CASES = [
   // a stretch replaced by one as long, 1.2 kb for 1.2 kb: the page once listed none, and named a row of them "No
   // change of 1 kb or more"
   { name: 'a stretch replaced by one as long', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(6, 'SWAP', [change(5000, 6200, 1200)]), ...many(5, 'SHORT', [change(7000, 7900, 900)]), ...many(20, 'DEL', [change(20_000, 22_000, 0)])], says: '1.2 kb replaced by 1.2 kb' },
+  // the review's case: the reading sentence once set apart 1 for a change of 1 kb or more and 1, whose 1.5 kb replaced
+  // by 1.4 kb is as much a change of 1 kb or more, as having "a structure here that fewer than 1% share"
+  { name: 'two set apart for changes of 1 kb or more, one netting under it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(460, 'REF'), ...many(1, 'DEL', [change(20_000, 22_880, 0)]), ...many(1, 'REPL', [change(30_000, 31_500, 1400)])], says: 'The other 2 have a change of 1 kb or more inside this window.' },
+  // a lone replacement once read "has a 2 kb replaced by 500 bp"
+  { name: 'one set apart for a replacement', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(461, 'REF'), ...many(1, 'C', [change(20_000, 22_000, 500)])], says: 'The other, C0#1, has 2 kb replaced by 500 bp.' },
+  // 600 bp deletions, under the floor: in the first row, no row of their own
+  { name: 'a deletion under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
 ]
 let reds = 0
 for (const c of CASES) {

@@ -79,6 +79,10 @@
 #   wholeonly     a run netting under the floor written whole, never as its pieces: GSTM1's 82 read "18 kb replaced by
 #                 18 kb", the card counting them as no carrier of its deletion
 #   samelength    a stretch replaced by one as long never listed, whatever its length
+#   halffloor     a run listed where a side of it reaches half the floor: a row of 600 bp deletions at a 1 kb floor
+# and, the reading sentence:
+#   apartnet      a haplotype in no row set apart for a change inside the window only where it nets or turns 1 kb,
+#                 so 1.5 kb replaced by 1.4 kb is "a structure here that fewer than 1% share"
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -128,8 +132,8 @@ case $fault in
   readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
   readnotwhole) plant "$p/pangenomeProse.ts" '      n: unread,' '      n: unread + 1,' ;;
   readnamed) plant "$p/pangenomeProse.ts" 'The other, ${one.haplotype}, ' 'The other, ${reading.matrixRows.order[0]}, ' ;;
-  readkind) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"')}' ;;
-  readsize) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace(/^[\d.]+/, n => String(2 * Number(n)))}' ;;
+  readkind) plant "$p/pangenomeProse.ts" 'hasChange(one.change)' 'hasChange(one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"'))' ;;
+  readsize) plant "$p/pangenomeProse.ts" 'hasChange(one.change)' 'hasChange(one.change.replace(/^[\d.]+/, n => String(2 * Number(n))))' ;;
   abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here' ;;
   genelength) plant "$p/pangenomeGraphLayout.worker.ts" '        exons: [{ start, end }],' '        exons: [{ start: start - 5000, end }],
         ...{ start: start - 5000 },' ;;
@@ -198,6 +202,8 @@ case $fault in
   netonly) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.abs(run.delta) < floorBp && run.invertedBp < floorBp' ;;
   wholeonly) plant "$p/pangenomeWalkForms.ts" 'stated.length === 0' 'stated.length >= 0' ;;
   samelength) plant "$p/pangenomeWalkForms.ts" 'runs.concat(sameLengthRuns(h.departures)),' 'runs,' ;;
+  halffloor) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.max(sides.refLength, sides.altLength) < floorBp / 2' ;;
+  apartnet) plant "$p/pangenomeWalkForms.ts" 'i.change && !i.change.before && !i.change.after ? [i.change] : [],' 'i.change && !i.change.before && !i.change.after && (i.change.inverted || Math.abs(i.change.altLength - i.change.refLength) >= 1000) ? [i.change] : [],' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

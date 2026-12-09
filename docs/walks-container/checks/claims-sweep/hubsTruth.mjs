@@ -755,10 +755,11 @@ export function pageTruth(strings, read, shown = {}) {
   const placed = [count(f => f.strict && !unreadWhole.has(f.h)) + unreadWhole.size, count(f => f.loose && !unreadWhole.has(f.h)) + unreadWhole.size]
   // left out where no map is drawn: no change of its own at the floor, with a
   // change running past the window at the floor (past) or else not walking a
-  // stretch most walk (partly), or a change inside the window (inside)
+  // stretch most walk (partly), or a change of the floor or more inside the
+  // window, whatever it nets (inside)
   const apart = (loose, why) => f => !unreadWhole.has(f.h) && referenceLike(f, page, floor, loose) && (why === 'past' ? f.pastEdge : !f.pastEdge && (loose ? f.holey : f.holed))
-  const insideMay = f => !unreadWhole.has(f.h) && f.loose && f.changes.some(c => big(c, floor))
-  const insideSure = f => !unreadWhole.has(f.h) && f.strict && !f.holey && f.changes.length > 0 && f.changes.every(c => big(c, floor) && t.unwalked(c))
+  const insideMay = f => !unreadWhole.has(f.h) && f.loose && f.changes.some(c => reaches(c, floor))
+  const insideSure = f => !unreadWhole.has(f.h) && f.strict && !f.holey && f.changes.length > 0 && f.changes.every(c => reaches(c, floor) && t.unwalked(c))
   const leftLo = f => apart(false, 'past')(f) || apart(false, 'partly')(f) || insideSure(f)
   const leftHi = f => apart(true, 'past')(f) || apart(true, 'partly')(f) || insideMay(f)
   const past = [count(apart(false, 'past')), count(apart(true, 'past'))]
@@ -825,7 +826,9 @@ export function pageTruth(strings, read, shown = {}) {
   for (const f of inWindow.filter(f => f.strict)) combos.set(combination(f), (combos.get(combination(f)) ?? 0) + 1)
   const rareSure = f => f.strict && f.rareLoose.some(c => big(c, floor))
   const rareMay = f => f.loose && (f.rare.length > 0 || (f.changes.length > 0 && (combos.get(combination(f)) ?? 0) < all.length / 100))
-  const rareApart = [count(f => rareSure(f) && !leftHi(f)), count(f => rareMay(f) && !leftLo(f))]
+  // one with a change of the floor or more inside the window is set apart for
+  // it, never for a structure too few share
+  const rareApart = [count(f => rareSure(f) && !leftHi(f)), count(f => rareMay(f) && !leftLo(f) && !insideMay(f))]
   const rareStated = sentences.some(text => / a structure here that fewer than 1% share\.$/.test(text))
   for (const text of sentences) {
     const headShare = /^(?:In )?([Uu]nder 1%|\d+%) of haplotypes here/.exec(text)
@@ -838,7 +841,7 @@ export function pageTruth(strings, read, shown = {}) {
     // "The other 3 have …", "The other haplotype has …", "The other,
     // HG04115#2, has …", where "has a 2.88 kb deletion" is a change inside
     const oneReason = /^The other(?: ([\d,]+)| haplotype|, ([^,]+),) ((?:has|have|is|are) .+)\.$/.exec(text)
-    const stated = oneReason && changeSaid(/^has an? (.+)$/.exec(oneReason[3])?.[1] ?? '')
+    const stated = oneReason && changeSaid(/^has (?:an? )?(.+)$/.exec(oneReason[3])?.[1] ?? '')
     const one = oneReason && (oneReason[1] ?? '1')
     const reasons = /^Of the other ([\d,]+), (.+)\.$/.exec(text)
     const setApart = oneReason ? [one, [`${one} ${stated ? 'has a change inside this window' : oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : undefined
@@ -868,7 +871,7 @@ export function pageTruth(strings, read, shown = {}) {
       const f = name === undefined ? undefined : facts.get(name)
       const why = oneReason?.[3] ?? ''
       if (name !== undefined)
-        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => big(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => big(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
+        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => reaches(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => reaches(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
     }
     if (noCall) check('reading-no-call', text, 'reading', number(noCall[1]) === all.length - denom, [`${all.length - denom} with no call`], [number(noCall[1]), all.length - denom, all.length - denom])
     if (notWhole) check('reading-not-whole', text, 'reading', number(notWhole[1]) === unreadWhole.size, [`${unreadWhole.size} not read whole`], [number(notWhole[1]), unreadWhole.size, unreadWhole.size])

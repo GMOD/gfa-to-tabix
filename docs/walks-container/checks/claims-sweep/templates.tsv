@@ -567,3 +567,5 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name] {allele change}, {change}, starting before this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	

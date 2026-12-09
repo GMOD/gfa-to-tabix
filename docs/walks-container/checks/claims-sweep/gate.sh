@@ -208,6 +208,9 @@ if [ -n "$hubs" ]; then
   page wholeonly-row wholeonly "$gstm1" row-name
   page wholeonly-card wholeonly "$gstm1" allele-carriers
   caseplant samelength samelength first-row
+  caseplant halffloor halffloor row-change
+  # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
+  caseplant apartnet apartnet reading-apart
 else
   plain
 fi
