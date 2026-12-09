@@ -38,7 +38,7 @@
 #                   walk file has no departure to hold it to
 #   pageGenes       "{gene} · {n} of {bp}", bandage-core's note of how much of a gene the drawing holds: the
 #                   annotation's own length, and the gene within the drawn window and the cut's context
-#   pageAbridged    "{n} haplotypes are only partly loaded here: …" counts the haplotypes the fold lists, which
+#   pageAbridged    "{n} haplotypes are only partly loaded here" counts the haplotypes the fold lists, which
 #                   the page's own read of the walk file abridged
 # Left at none, as nothing in the walk file holds them (the gate fails where one is seen):
 #   [p.ui-hint] A window over {bp} opens in JBrowse only: the page's own limit
@@ -405,8 +405,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the other {n}, {n} is aligned to only part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} are aligned to only part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
-[summary] {n} haplotype is only partly loaded here: some stretches that leave the reference are drawn by their length alone	hubs-graph	yes	consistency:pageAbridged	
-[summary] {n} haplotypes are only partly loaded here: some stretches that leave the reference are drawn by their length alone	hubs-graph	yes	consistency:pageAbridged	
+[summary] {n} haplotype is only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
+[summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
 [span.ui-mark.rarer@title] Another change here that this row does not name	hubs-mark-hover	yes	none	
