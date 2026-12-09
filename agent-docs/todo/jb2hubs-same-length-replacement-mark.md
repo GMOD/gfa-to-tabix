@@ -18,3 +18,7 @@ metadata:
   unchecked)
 - Staged picture of the cut mark: session scratchpad
   `truth-fixes-now/mixed-mark-staged.png`, also on the 9 December results page
+- 9 December, bases checked: chr1:146.95 Mb's replacing alleles align to the
+  replaced stretch at 98.8-99.8%, so the proposed key "different sequence,
+  same length" is false there; a key that claims only size is in
+  `jb2hubs-equal-size-pairs.md` ("replaced by about as much sequence")
