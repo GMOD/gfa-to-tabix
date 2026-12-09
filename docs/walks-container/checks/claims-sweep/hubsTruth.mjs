@@ -355,9 +355,7 @@ export function writtenLists(read, alleles = []) {
     return at < win.end ? [...gaps, [at, win.end]] : gaps
   }
   const leftOut = new Set(lists.filter(l => l.items.length === 0 && holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b))).map(l => l.h))
-  // each placed haplotype's own changes, for the allele card's count
-  const carriers = (allele, d) => lists.filter(l => l.items.some(i => i.change && isAllele(i.change, allele, d))).map(l => l.h)
-  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers, carriers }
+  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
 // the page as rows: each row of the map with its hovers, count and share, the
@@ -592,23 +590,39 @@ function rowsTruth(model, shown, read, check, L) {
   return { placed, reference: reference.length, leftOut: L.leftOut.size }
 }
 
-// the allele card: "Here, {change}: N of the M haplotypes (p%)" counts each
-// placed haplotype whose own change is that allele's change, in a row or not
+// the allele card: "Here, {changes}: N of the M haplotypes (p%); …" counts
+// each placed haplotype once, by the set of the allele's changes its own walk
+// makes ("the deletion alone", "the deletion with an insertion of a copy
+// beside it"), in a row or not
+const listed = names => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
 function allelesTruth(strings, shown, L, check) {
-  const changes = (shown.alleles ?? []).flatMap(a => [...a.drawn, ...(a.told ?? [])].map(d => ({ a, d })))
+  for (const s of strings.filter(x => x.place === 'p.ui-allele' && /^Here, /.test(x.raw ?? x.text))) {
+    const parts = [...(s.raw ?? s.text).matchAll(/(?:Here, |; )([^:;]+): ([\d,]+) of the ([\d,]+) haplotypes \(([^)]+)\)/g)]
+    const allele = (shown.alleles ?? []).find(a => parts.some(([, label]) => [...a.drawn, ...(a.told ?? [])].some(d => label === d.label || label.startsWith(`${d.label} `))))
+    const counted = allele ? [...allele.drawn, ...(allele.told ?? [])] : []
+    const sets = new Map()
+    for (const l of L.lists) {
+      const made = counted.flatMap((d, i) => (l.items.some(it => it.change && isAllele(it.change, allele, d)) ? [i] : []))
+      if (made.length > 0) sets.set(made.join(','), [...(sets.get(made.join(',')) ?? []), l.h])
+    }
+    const said = new Map(
+      [...sets].map(([key, hs]) => {
+        const [first, ...rest] = key.split(',').map(i => counted[Number(i)].label)
+        return [rest.length > 0 ? `${first} with ${listed(rest)}` : counted.length > 1 ? `${first} alone` : first, hs.length]
+      }),
+    )
+    for (const [, label, n, of, p] of parts) {
+      const count = said.get(label) ?? Number.NaN
+      check('allele-carriers', s.text, label, number(n) === count && number(of) === L.placed.length && p === percent(count, L.placed.length), [`${Number.isNaN(count) ? 'no' : count} placed haplotypes whose own changes are ${label}, of ${L.placed.length}`], [number(n), count, count], [s])
+    }
+    check('allele-carriers', s.text, 'every set', parts.length === said.size, [`${said.size} sets of the allele's changes made, ${parts.length} stated`], undefined, [s])
+  }
   // the card's words are the allele's own entry: its name, what it is, the
   // papers that found it
   const entries = (shown.alleles ?? []).flatMap(a => [a.name, a.about, a.inPanel, ...a.citations.map(c => c.label)])
   for (const s of strings.filter(x => (x.place === 'p.ui-allele' && !/^Here, /.test(x.raw ?? x.text)) || x.place === 'a')) {
     if (entries.some(e => e.includes((s.raw ?? s.text).replace(/\.$/, '')))) check('allele-text', s.text, 'allele', true, ['in the allele entry'], undefined, [s])
     else if (s.place === 'p.ui-allele') check('allele-text', s.text, 'allele', false, ['in no cited allele entry'], undefined, [s])
-  }
-  for (const s of strings.filter(x => x.place === 'p.ui-allele' && /^Here, /.test(x.raw ?? x.text))) {
-    for (const [, label, n, of, p] of (s.raw ?? s.text).matchAll(/(?:Here, |; )([^:;]+): ([\d,]+) of the ([\d,]+) haplotypes \(([^)]+)\)/g)) {
-      const change = changes.find(c => c.d.label === label)
-      const count = change ? L.carriers(change.a, change.d).length : Number.NaN
-      check('allele-carriers', s.text, label, number(n) === count && number(of) === L.placed.length && p === percent(count, L.placed.length), [`${count} placed haplotypes whose own change is ${label}, of ${L.placed.length}`], [number(n), count, count], [s])
-    }
   }
 }
 

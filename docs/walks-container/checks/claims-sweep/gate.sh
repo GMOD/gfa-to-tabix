@@ -101,6 +101,7 @@ if [ -n "$hubs" ]; then
   cfh=GRCh38#0#chr1:196740000-196850000
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
+  gstm1=GRCh38#0#chr1:109680000-109715000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   plant tooltip tooltip forms off "$chr4" unlisted
@@ -160,6 +161,7 @@ if [ -n "$hubs" ]; then
   page allelehover allelehover "$cyp2d6" row-sizes
   page allelecount allelecount "$cfh" allele-carriers
   page alleletext alleletext "$cfh" allele-text
+  page allelejoint allelejoint "$gstm1" allele-carriers
   plant smallpieces smallpieces forms off "$chr22half" 'forms|page|page:row-members' 'forms|page|page:row-reference-marks'
 else
   plain

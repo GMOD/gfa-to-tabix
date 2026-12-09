@@ -501,7 +501,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] {n}, PNAS	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with no copy lack the glutathione transferase activity on trans-stilbene oxide that the gene encodes.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Here, {allele change}: {n} of the {n} haplotypes ({p}%); {allele change}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
 [a] Sprenger et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Pharmacogenetics	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A {change} of {title}, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
@@ -525,3 +524,4 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name] not aligned at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [p[aria-live]] The {n} haplotypes the graph calls here share GRCh38's structure.	hubs-answer	yes	truth:pageSentences	
 [p.ui-hint] The {n} haplotypes the graph calls here share GRCh38's structure.	hubs-answer	yes	truth:pageSentences	
+[p.ui-allele] Here, {allele change} alone: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs

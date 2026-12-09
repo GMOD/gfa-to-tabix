@@ -60,6 +60,8 @@
 #   allelehover   a cited allele's hover states twice the sizes its haplotypes make
 #   allelecount   the allele card counts one more carrier than make the allele's change
 #   alleletext    the allele card says of the allele what its entry does not
+#   allelejoint   the allele card counts a haplotype under its first change whatever else of the allele it makes: GSTM1's
+#                 82 with an insertion of a copy beside the deletion counted as "the deletion alone"
 #   smallpieces   pieces under 50 bp on both sides never join, so a repeat's change split small vanishes
 set -eu
 dir=$1
@@ -160,6 +162,7 @@ case $fault in
           : sizes' ;;
   allelecount) plant "$p/pangenomeProse.ts" '`${members.size} of the ${panel.placed} haplotypes (${percent(members.size, panel.placed)})`' '`${members.size + 1} of the ${panel.placed} haplotypes (${percent(members.size + 1, panel.placed)})`' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
+  allelejoint) plant "$p/pangenomeProse.ts" "    const key = sorted.join(',')" "    const key = sorted.slice(0, 1).join(',')" ;;
   smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
