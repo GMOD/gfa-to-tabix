@@ -190,16 +190,16 @@ export function textsOf(markup, prefix = '') {
 }
 
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// a string's names as the kinds they are; an allele card's words are its
+// entry's, whatever the page is titled, so the title names nothing there
 const naming = (answer, contig, countedChanges) => {
-  const pairs = [
-    ...answer.genes.map(g => [g.symbol, '{gene}']),
-    ...answer.alleles.flatMap(a => [[a.name, '{allele}'], [a.about, '{allele about}'], ...a.citations.map(c => [c.label, '{citation}']), ...countedChanges(a).map(c => [c.label, '{allele change}'])]),
-    ...(answer.title ? [[answer.title, '{title}']] : []),
-    ...(answer.example?.description ? [[answer.example.description, '{example about}']] : []),
-  ].filter(([name]) => name)
-  const sorted = pairs.toSorted((a, b) => b[0].length - a[0].length)
-  return text =>
-    sorted
+  const allele = answer.alleles.flatMap(a => [[a.name, '{allele}'], [a.about, '{allele about}'], ...a.citations.map(c => [c.label, '{citation}']), ...countedChanges(a).map(c => [c.label, '{allele change}'])])
+  const titled = [...(answer.title ? [[answer.title, '{title}']] : []), ...(answer.example?.description ? [[answer.example.description, '{example about}']] : [])]
+  const genes = answer.genes.map(g => [g.symbol, '{gene}'])
+  const by = pairs => pairs.filter(([name]) => name).toSorted((a, b) => b[0].length - a[0].length)
+  const [inCard, elsewhere] = [by([...genes, ...allele]), by([...genes, ...allele, ...titled])]
+  return (text, place) =>
+    (place === 'p.ui-allele' ? inCard : elsewhere)
       .reduce((t, [name, as]) => t.replace(new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`, 'g'), as), text)
       .replace(new RegExp(`(?<!(?:GRCh38|CHM13|hg38|T2T-CHM13) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
 }
@@ -248,7 +248,7 @@ export async function hubsPage(dir, walksPath) {
       drawn: !!drawing.data,
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
-      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: named(text) }))),
+      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: named(text, s.place) }))),
     }
   }
 }

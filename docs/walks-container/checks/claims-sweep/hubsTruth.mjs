@@ -202,11 +202,13 @@ export function haplotypeFacts(read) {
 //                each departure with a side of the floor or 1 kb, whichever is
 //                more; and a run touching the window that runs past one of its
 //                edges with a side at the floor
-//   read whole   a change running past an edge is read whole where the
-//                haplotype's walk runs on 50 bp past its far end; its sides
-//                are those of its run in a second, wider read of the walk file
-//                over its whole extent (read.wide). A haplotype with one not
-//                read whole is in no row: it is not read whole here
+//   read whole   a run past an edge is read whole where the haplotype's walk
+//                runs on 50 bp past its far end, in the window's read or in a
+//                second, wider read of the walk file over every run past an
+//                edge (read.wide), there only where the run that read joins
+//                spans at most EDGE_READ_BP with 50 bp either side; its sides
+//                are those of its run in the wider read. A haplotype with one
+//                not read whole is in no row: it is not read whole here
 //   written      sizes to two significant figures ("54 kb", "2.6 kb"), a
 //                rounded three-digit bp size marked "~" ("~570 bp"); a
 //                deletion or an insertion only where one side is 0 bp, else "A
@@ -254,14 +256,31 @@ export const joinedOf = departures => {
 }
 const touchesWin = (r, win) => (r.refStart === r.refEnd ? r.refStart >= win.start && r.refStart <= win.end : r.refEnd > win.start && r.refStart < win.end)
 
-// whether a haplotype's own change is an allele's change d: of its kind, at
-// its place, of its size within a tenth, inside the window
+// whether a haplotype's own change, read whole, is an allele's change d: of
+// its kind, of its size within a tenth, and within 1 kb of the place d is
+// stated at, else of the allele's span
 const isAllele = (c, a, d) => {
   const size = d.gain ? c.alt : c.ref
-  return !c.inv && !c.before && !c.after && (d.gain ? c.ref === 0 : c.alt === 0) && a.start - 1000 <= c.refEnd && c.refStart <= a.end + 1000 && Math.abs(d.bp - size) <= 0.1 * Math.max(d.bp, size)
+  const near = d.at === undefined ? a.start - 1000 <= c.refEnd && c.refStart <= a.end + 1000 : Math.abs(c.refStart - d.at) <= 1000 && Math.abs(c.refEnd - d.at) <= 1000
+  return !c.inv && (d.gain ? c.ref === 0 : c.alt === 0) && near && Math.abs(d.bp - size) <= 0.1 * Math.max(d.bp, size)
 }
-// the cited allele a haplotype's own change is, by name, in the page's order
-const alleleOf = (c, alleles) => alleles.flatMap(a => a.drawn.filter(d => isAllele(c, a, d)).map(d => d.label)).at(0)
+// the cited allele a haplotype's own change inside the window is, by name, in
+// the page's order: a row naming it says nothing of the window's edges
+const alleleOf = (c, alleles) => (c.before || c.after ? undefined : alleles.flatMap(a => a.drawn.filter(d => isAllele(c, a, d)).map(d => d.label)).at(0))
+
+// the longest a run past an edge may span, 50 bp either side, for the page to
+// read it again: half its widest window, 150 kb
+export const EDGE_READ_BP = 75_000
+const spansAtMost = r => r.refEnd + STRUCTURAL_BP - Math.max(0, r.refStart - STRUCTURAL_BP) <= EDGE_READ_BP
+const walkedPast = (r, covered, win) =>
+  (r.refStart >= win.start || covered.some(([a, b]) => a <= r.refStart - STRUCTURAL_BP && b >= r.refStart)) && (r.refEnd <= win.end || covered.some(([a, b]) => a <= r.refEnd && b >= r.refEnd + STRUCTURAL_BP))
+// a run past an edge as read whole: in the window's read, else as the wider
+// read joins it where that spans at most EDGE_READ_BP; undefined where neither
+export function wholeRun(read, h, r) {
+  const win = read.window
+  const wide = spansAtMost(r) ? joinedOf(read.wide?.get(h) ?? []).find(w => w.refStart <= r.refStart && w.refEnd >= r.refEnd && spansAtMost(w) && walkedPast(w, read.wideCovered?.get(h) ?? [], win)) : undefined
+  return walkedPast(r, read.covered.get(h) ?? [], win) ? r : wide
+}
 
 export function writtenLists(read, alleles = []) {
   const win = read.window
@@ -276,7 +295,7 @@ export function writtenLists(read, alleles = []) {
         const sides = { refStart: r.refStart, refEnd: r.refEnd, ref: r.ref, alt: r.alt, inv: Math.abs(r.delta) < floor && r.inverted >= floor, before, after }
         return before || after
           ? Math.max(r.ref, r.alt) >= floor
-            ? [{ ...sides, whole: (!before || covered.some(([a, b]) => a <= r.refStart - STRUCTURAL_BP && b >= r.refStart)) && (!after || covered.some(([a, b]) => a <= r.refEnd && b >= r.refEnd + STRUCTURAL_BP)) }]
+            ? [{ ...sides, whole: wholeRun(read, h, r) !== undefined }]
             : []
           : Math.abs(r.delta) >= floor || r.inverted >= floor
             ? [{ ...sides, whole: true }]
@@ -285,15 +304,12 @@ export function writtenLists(read, alleles = []) {
       // a change past an edge, sized by its run in the wider read
       .map(c => {
         const wide = c.before || c.after ? joinedOf(read.wide?.get(h) ?? []).find(r => r.refStart <= c.refStart && r.refEnd >= c.refEnd) : undefined
-        return wide ? { ...c, refStart: wide.refStart, refEnd: wide.refEnd, ref: wide.ref, alt: wide.alt, wideRead: true } : c
+        return wide ? { ...c, refStart: wide.refStart, refEnd: wide.refEnd, ref: wide.ref, alt: wide.alt, inv: Math.abs(wide.delta) < floor && wide.inverted >= floor, wideRead: true } : c
       })
     return { h, changes, covered }
   })
   // every run past an edge, a change or under the floor, must be read whole
-  const unreadEdge = h => {
-    const covered = read.covered.get(h) ?? []
-    return joinedOf(read.departures.get(h) ?? []).some(r => touchesWin(r, win) && ((r.refStart < win.start && !covered.some(([a, b]) => a <= r.refStart - STRUCTURAL_BP && b >= r.refStart)) || (r.refEnd > win.end && !covered.some(([a, b]) => a <= r.refEnd && b >= r.refEnd + STRUCTURAL_BP))))
-  }
+  const unreadEdge = h => joinedOf(read.departures.get(h) ?? []).some(r => touchesWin(r, win) && (r.refStart < win.start || r.refEnd > win.end) && wholeRun(read, h, r) === undefined)
   const notWhole = own.filter(x => x.changes.some(c => !c.whole) || unreadEdge(x.h)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
   const clip = c => {
@@ -601,32 +617,50 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
 // makes ("the deletion alone", "the deletion with an insertion of a copy
 // beside it"), in a row or not
 const listed = names => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
-function allelesTruth(strings, shown, L, check, denom) {
-  for (const s of strings.filter(x => x.place === 'p.ui-allele' && /^Here, /.test(x.raw ?? x.text))) {
+// each set of an allele's counted changes some placed haplotype's own changes
+// make, named as the card names it, with how many make exactly it
+function carrierSets(allele, L) {
+  const counted = [...allele.drawn, ...(allele.told ?? [])]
+  const sets = new Map()
+  for (const l of L.lists) {
+    const made = counted.flatMap((d, i) => (l.items.some(it => it.change && isAllele(it.change, allele, d)) ? [i] : []))
+    if (made.length > 0) sets.set(made.join(','), [...(sets.get(made.join(',')) ?? []), l.h])
+  }
+  return new Map(
+    [...sets].map(([key, hs]) => {
+      const [first, ...rest] = key.split(',').map(i => counted[Number(i)].label)
+      return [rest.length > 0 ? `${first} with ${listed(rest)}` : counted.length > 1 ? `${first} alone` : first, hs.length]
+    }),
+  )
+}
+const UNREAD_CARD = 'Not every haplotype is read whole in this window, so its carriers are not counted here.'
+// `unread`: those not read whole here, any of whom could carry an allele, so
+// a card states a count only where there are none
+function allelesTruth(strings, shown, L, check, denom, unread) {
+  const alleles = shown.alleles ?? []
+  const cards = strings.filter(x => x.place === 'p.ui-allele')
+  const here = cards.filter(x => /^Here, /.test(x.raw ?? x.text))
+  for (const s of here) {
     const parts = [...(s.raw ?? s.text).matchAll(/(?:Here, |; )([^:;]+): ([\d,]+) of the ([\d,]+) haplotypes \(([^)]+)\)/g)]
-    const allele = (shown.alleles ?? []).find(a => parts.some(([, label]) => [...a.drawn, ...(a.told ?? [])].some(d => label === d.label || label.startsWith(`${d.label} `))))
-    const counted = allele ? [...allele.drawn, ...(allele.told ?? [])] : []
-    const sets = new Map()
-    for (const l of L.lists) {
-      const made = counted.flatMap((d, i) => (l.items.some(it => it.change && isAllele(it.change, allele, d)) ? [i] : []))
-      if (made.length > 0) sets.set(made.join(','), [...(sets.get(made.join(',')) ?? []), l.h])
-    }
-    const said = new Map(
-      [...sets].map(([key, hs]) => {
-        const [first, ...rest] = key.split(',').map(i => counted[Number(i)].label)
-        return [rest.length > 0 ? `${first} with ${listed(rest)}` : counted.length > 1 ? `${first} alone` : first, hs.length]
-      }),
-    )
+    const allele = alleles.find(a => parts.some(([, label]) => [...a.drawn, ...(a.told ?? [])].some(d => label === d.label || label.startsWith(`${d.label} `))))
+    const said = allele ? carrierSets(allele, L) : new Map()
     for (const [, label, n, of, p] of parts) {
       const count = said.get(label) ?? Number.NaN
-      check('allele-carriers', s.text, label, number(n) === count && number(of) === denom && p === percent(count, denom), [`${Number.isNaN(count) ? 'no' : count} placed haplotypes whose own changes are ${label}, of ${denom}`], [number(n), count, count], [s])
+      check('allele-carriers', s.text, label, unread === 0 && number(n) === count && number(of) === denom && p === percent(count, denom), [`${Number.isNaN(count) ? 'no' : count} placed haplotypes whose own changes are ${label}, of ${denom}; ${unread} not read whole here`], [number(n), count, count], [s])
     }
     check('allele-carriers', s.text, 'every set', parts.length === said.size, [`${said.size} sets of the allele's changes made, ${parts.length} stated`], undefined, [s])
   }
+  // a card counts carriers where every haplotype is read whole and some carry
+  // it, and else says it counts none only where some are not read whole
+  const carried = alleles.filter(a => carrierSets(a, L).size > 0)
+  const unreadSaid = cards.filter(x => (x.raw ?? x.text) === UNREAD_CARD)
+  if (alleles.length > 0) {
+    check('allele-unread', 'allele cards', 'counted', unread > 0 ? here.length === 0 && unreadSaid.length === alleles.length : unreadSaid.length === 0 && here.length === carried.length, [`${alleles.length} cards, ${carried.length} with carriers, ${unread} not read whole here; ${here.length} counts and ${unreadSaid.length} "not counted" stated`], undefined, cards)
+  }
   // the card's words are the allele's own entry: its name, what it is, the
   // papers that found it
-  const entries = (shown.alleles ?? []).flatMap(a => [a.name, a.about, a.inPanel, ...a.citations.map(c => c.label)])
-  for (const s of strings.filter(x => (x.place === 'p.ui-allele' && !/^Here, /.test(x.raw ?? x.text)) || x.place === 'a')) {
+  const entries = alleles.flatMap(a => [a.name, a.about, ...a.citations.map(c => c.label)])
+  for (const s of strings.filter(x => (x.place === 'p.ui-allele' && !/^Here, /.test(x.raw ?? x.text) && (x.raw ?? x.text) !== UNREAD_CARD) || x.place === 'a')) {
     if (entries.some(e => e.includes((s.raw ?? s.text).replace(/\.$/, '')))) check('allele-text', s.text, 'allele', true, ['in the allele entry'], undefined, [s])
     else if (s.place === 'p.ui-allele') check('allele-text', s.text, 'allele', false, ['in no cited allele entry'], undefined, [s])
   }
@@ -651,7 +685,7 @@ export function limitTruth(strings, asked) {
 // every number the page states for a read, held to the walk file
 // which of templates.tsv's page checks a part is
 const FAMILY = [
-  [/^(?:row|other|left-out|no-call|not-read-whole|allele-carriers)/, 'pageRows'],
+  [/^(?:row|other|left-out|no-call|not-read-whole|allele-carriers|allele-unread)/, 'pageRows'],
   [/^allele-text/, 'pageAlleles'],
   [/^(?:headline|reading)/, 'pageSentences'],
   [/^floor$/, 'pageFloor'],
@@ -703,7 +737,7 @@ export function pageTruth(strings, read, shown = {}) {
   const shares = `${placed[0]}–${placed[1]} of ${all.length} placed`
   // where a map is drawn: each row held exactly to the walk file's lists
   const map = model.rows.length > 0 ? rowsTruth(model, shown, read, check, L, denom, unreadWhole, all.length) : undefined
-  allelesTruth(strings, shown, L, check, denom)
+  allelesTruth(strings, shown, L, check, denom, unreadWhole.size)
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures
   const floorSaid = floor >= 1e6 ? `${Number((floor / 1e6).toPrecision(2))} Mb` : floor >= 1000 ? `${Number((floor / 1000).toPrecision(2))} kb` : `${floor} bp`

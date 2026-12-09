@@ -471,13 +471,14 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] A deletion of {gene} and {gene} on a common {gene} haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have neither protein in their serum.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here, {allele}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
+[p.ui-allele] Not every haplotype is read whole in this window, so its carriers are not counted here.	hubs-allele	yes	truth:pageRows	
 [a] {citation}	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of the whole {gene} gene inside the Rhesus boxes that flank it; two copies make a person RhD negative.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Wagner and Flegel put the haplotype carrying it at about {p}% in people of European descent.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here, {allele change}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
 [a] Maeda et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nature	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] {example about}'s Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Haptoglobin's Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] GRCh38 is Hp2, so a haplotype drawn with a {change} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
 [a] Gaedigk et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Am J Hum Genet	hubs-allele	no	consistency:pageAlleles	
@@ -499,9 +500,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] People with no copy lack the glutathione transferase activity on trans-stilbene oxide that the gene encodes.	hubs-allele	no	consistency:pageAlleles	
 [a] Sprenger et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Pharmacogenetics	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} of {title}, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {change} of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have no glutathione transferase theta activity.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds {title} only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
 [button.ui-lane@aria-label] {bp} replaced by ~{bp}, ~{change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {bp} replaced by ~{bp}, ~{change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {bp} replaced by ~{bp}, ~{change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
@@ -533,3 +534,40 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[button.ui-lane@aria-label] {change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, ending after this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] ~{change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] ~{change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] ~{change}, ending after this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, ending after this window, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, ending after this window, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, ending after this window, {change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, starting before this window, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, starting before this window, {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, starting before this window, {change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} has a change of {bp} or more inside this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} has a change of {bp} or more inside this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[button.ui-lane@aria-label] {bp} replaced by ~{bp} at {bp}, not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {bp} replaced by ~{bp} at {bp}, not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {bp} replaced by ~{bp} at {bp}, not aligned at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}, not aligned at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {bp} replaced by ~{bp} at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {bp} replaced by ~{bp} at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {bp} replaced by ~{bp} at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, starting before this window, {change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, starting before this window, {change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, starting before this window, {change}, ending after this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, ending after this window, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, ending after this window, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, ending after this window, {change}, starting before this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[button.ui-lane@aria-label] {allele change}, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {allele change}, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {allele change}, {change}, starting before this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs

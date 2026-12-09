@@ -64,6 +64,14 @@
 #                 82 with an insertion of a copy beside the deletion counted as "the deletion alone"
 #   smallpieces   pieces under 50 bp on both sides never join, so a repeat's change split small vanishes
 #   olddenominator shares of those placed alone, as the page had them, leaving out those not read whole
+#   edgenarrow    a change past the window's edge that a second read holds whole sized as the window's read has it
+#   edgebound     runs past an edge read again up to 300 kb, not the page's 75 kb, so a haplotype whose change runs
+#                 148 kb past chr2:242.06 Mb's start is put in a row
+#   inpanel       the allele card falls back to its entry's own count where it counts none: "In this panel: 229 of
+#                 the 462 haplotypes." on UGT2B17's read shifted left
+#   unreadcard    the allele card counts no carriers wherever it reads, saying some are not read whole
+#   cardpast      the allele card leaves out carriers whose change runs past the window's edge, read whole
+#   copyanywhere  an insertion of an allele's size anywhere in its span counted as its copy beside the deletion
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -169,6 +177,15 @@ case $fault in
           result.pastEdge.length,' '        placed: result.forms.reduce((n, f) => n + f.members.length, 0),' ;;
   smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
+  edgenarrow) plant "$p/pangenomeWalkForms.ts" '          run: w,' '          run,' ;;
+  edgebound) plant "$p/pangenomeWalkForms.ts" 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP / 2' 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP * 2' ;;
+  inpanel) plant "$p/pangenomeProse.ts" "      ? 'Not every haplotype is read whole in this window, so its carriers are not counted here.'" '      ? `In this panel: ${allele.inPanel}.`' ;;
+  unreadcard) plant "$p/PangenomeRegionBox.tsx" 'notReadWhole={reading?.pastEdge ?? 0}' 'notReadWhole={(reading?.pastEdge ?? 0) + 1}' ;;
+  cardpast) plant "$p/pangenomeKnownAlleles.ts" '    (d.gain ? o.refLength === 0 : o.altLength === 0) &&' '    !o.past &&
+    (d.gain ? o.refLength === 0 : o.altLength === 0) &&' ;;
+  copyanywhere) plant "$p/pangenomeKnownAlleles.ts" '  d.at === undefined
+    ?' '  true
+    ?' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

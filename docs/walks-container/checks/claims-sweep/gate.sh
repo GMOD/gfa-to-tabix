@@ -83,6 +83,18 @@ plant() {
   echo "plant $name: exit $got, red on ${hit:-none of $*}$( [ -n "$keys" ] && echo " (reds: $(tr '\n' ' ' <<< "$keys"))")"
   [ "$got" = 1 ] && [ -n "$hit" ] || planted=0
 }
+# <name> <fault> <check>: a plant the hand-built cases (cases.mjs) must go red on, on that check
+caseplant() {
+  local name=$1 fault=$2 key=$3 dir=$work/plant-$1 got=0 hit=
+  mkdir -p "$dir"
+  cp -a "$hubs/src" "$dir/src"
+  ln -s "$hubs/node_modules" "$dir/node_modules"
+  bash "$here/hubs-plant.sh" "$dir" "$fault" > /dev/null
+  node "$here/cases.mjs" "$dir" > "$work/plant-$name.log" 2>&1 || got=$?
+  grep -q "^  red $key " "$work/plant-$name.log" && hit=$key
+  echo "plant $name: exit $got, red on ${hit:-none of $key} in cases.mjs"
+  [ "$got" = 1 ] && [ -n "$hit" ] || planted=0
+}
 plain() {
   local got=0
   head -1 "$here/gate-windows.jsonl" > "$work/plant-window.jsonl"
@@ -108,6 +120,11 @@ if [ -n "$hubs" ]; then
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
   gstm1=GRCh38#0#chr1:109680000-109715000
+  # chr2:242.0 Mb shifted right: HG01943#2's 92 kb deletion and seven haplotypes' 180 kb change run past the window's
+  # start, past the bound
+  chr2right=GRCh38#0#chr2:242058877-242158877
+  # UGT2B17 shifted left: the 229 with its deletion not read whole here
+  ugt2b17left=GRCh38#0#chr4:68462500-68612500
   # where pieces under 50 bp left unjoined would put a haplotype gfa-tabix marks in the reference row
   pieces=GRCh38#0#chr5:145584982-145604982
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
@@ -171,8 +188,16 @@ if [ -n "$hubs" ]; then
   page alleletext alleletext "$cfh" allele-text
   page allelejoint allelejoint "$gstm1" allele-carriers
   page smallpieces smallpieces "$pieces" row-reference-marks
-  # chr7:73.08 Mb holds 386 not read whole: shares of the placed alone read 26 of 69 as 38%
+  # chr7:73.08 Mb holds 5 not read whole, and 377 in its 28 kb deletion's row: 84% of the placed alone, 83% of all
   page olddenominator olddenominator "$chr7" row-share
+  # a change past an edge read whole by the page's second read, within its bound and sized as that read joins it
+  caseplant edgenarrow edgenarrow row-name
+  plant edgebound edgebound forms off "$chr2right" 'forms|page|page:row-members' 'forms|page|page:rows-drawn' 'forms|page|page:not-read-whole'
+  # the allele card counts only this read's haplotypes, and none where some are not read whole
+  page inpanel inpanel "$ugt2b17left" allele-text
+  page unreadcard unreadcard "$gstm1" allele-unread
+  caseplant cardpast cardpast allele-unread
+  caseplant copyanywhere copyanywhere allele-carriers
 else
   plain
 fi
