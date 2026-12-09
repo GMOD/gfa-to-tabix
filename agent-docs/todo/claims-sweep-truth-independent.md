@@ -30,3 +30,15 @@ metadata:
   `row-versions` (2 held between 0 and 33, no haplotype surely in the row) are
   near-vacuous; both need the page's grouping, which only a truth of forms
   could bound
+- 9 December: a first VCF truth for one window, chr1:146,949,995-146,999,994,
+  in `~/src/walks8-evidence/vcf-truth-20261209/` (python and numpy only;
+  `ada:~/work/vcf-truth/` holds the slice of
+  `/mnt/sdb/cdiesh/vcfcheck/vcf/hprc-v2.1-mc-grch38.raw.vcf.gz`). It gives
+  57 for "5.63 kb replaced by 13.5 kb, 2.61 kb replaced by 2.61 kb" as the
+  page does, split 42 + 15 as before and after the fix, if GRCh38 node
+  6785691 is 1-4 bp (the VCF holds no node lengths; the graph's S line
+  settles it). Planted genotype changes move the count
+- Open from it: "Each change gains or loses under 1 kb" is 46 on the page and
+  47 in the VCF; the page's 4 "not read whole here" have no VCF site crossing
+  a window edge (the VCF calls 457 where the page places 453); naming the
+  haplotypes needs the page's members per row dumped for the window
