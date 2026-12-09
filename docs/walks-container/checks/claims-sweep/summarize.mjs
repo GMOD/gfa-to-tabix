@@ -84,5 +84,6 @@ const report = {
   surprises,
   windowScoped: [...windowDiffs].map(([key, f]) => ({ key, differs: f.edge + f.inside, of: checked.get(key), templates: [...f.templates].slice(0, 3) })),
   unlisted: [...unlisted].map(([template, u]) => ({ template, ...u })),
+  unjudged: rows.filter(r => r.kind === 'unjudged').map(({ kind, ...u }) => u),
 }
 console.log(JSON.stringify(report, null, 1))

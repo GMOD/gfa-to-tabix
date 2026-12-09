@@ -6,12 +6,10 @@
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
-# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68, and on
-# ed904f4 (truth-fixes-now) on the page's rows split below their written sizes (row-count, row-share at chr1:146.95
-# Mb) and the two gene-length templates nothing holds (agent-docs/todo/claims-sweep-jb2hubs-strings-listed.md). The
-# plants rowsplit and rarecompared put back the two false claims found on f4d3698; rarecompared is red on ed904f4,
-# where the page sets the rare deletion apart, and rowsplit proves its check once the rows are fixed. The sweep prints
-# each truth check's looseness.
+# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68 and f4d3698
+# and passes on truth-fixes-now 146d2ad. The plants rowsplit and rarecompared put back the two false claims found on
+# f4d3698 (rows split below their written sizes at chr1:146.95 Mb, a 2.88 kb deletion counted under 1 kb at chr5:117.45
+# Mb). The sweep prints each truth check's looseness.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -51,7 +49,7 @@ status=0
 JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
-reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length)'; }
+reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
 window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null}\n' "$1" "${1##*:}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
@@ -118,7 +116,6 @@ if [ -n "$hubs" ]; then
   page rowsizes rowsizes "$chr4" row-sizes
   page rowmore rowmore "$chr1half" row-more
   page rowversions rowversions "$chr4" row-versions
-  page rarershare rarershare "$chr4" rarer-share
   page othercount othercount "$chr4" other
   page othershare othershare "$chr1half" other-share
   page leftoutcount leftoutcount "$chr7" left-out
@@ -137,13 +134,17 @@ if [ -n "$hubs" ]; then
   page readapart saidpast "$chr7half" reading-apart
   page readnocall readnocall "$chr7half" reading-no-call
   page readnotwhole readnotwhole "$chr7half" reading-not-whole
-  page readrarer readrarer "$chr5vcf" reading-rarer
+  page readnamed readnamed "$chr5vcf" reading-named
   page rarereason rarereason "$chr5vcf" reading-apart
   page floor floor "$chr1half" floor
   page ruler ruler "$chr4" ruler
   page saidpartly saidpartly "$chr7" left-out-partly
   page widenedfrom widenedfrom GRCh38#0#chr5:170804221-170844221 region-widened
-  page rowsplit rowsplit GRCh38#0#chr1:146949994-146999994 row-count
+  chr1=GRCh38#0#chr1:146949994-146999994
+  page rowsplit unmerged "$chr1" row-count
+  page rowname halved "$chr1" row-name
+  plant abridgedcount abridgedcount forms off "$chr1" 'forms|page|page:abridged'
+  plant genelength genelength forms off "$chr1" 'forms|page|page:gene-coverage'
   page rarecompared rarecompared "$chr5vcf" reading-under
 else
   plain

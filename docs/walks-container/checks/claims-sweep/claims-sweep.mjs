@@ -40,7 +40,7 @@ import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
 import { Refused, compareForms, headlineCarriers, headlineShare, hubs, labelHovers, leftOutRow, ownSizes, pastEdge, rangeEnds, referenceRule } from './hubs.mjs'
-import { pageTruth } from './hubsTruth.mjs'
+import { familyOfPart, pageTruth } from './hubsTruth.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -458,6 +458,26 @@ const bump = (table, family, verdict) => {
 }
 const examples = new Map()
 const unlisted = new Map()
+// a page string whose template says a page check holds it, where that check
+// gave no verdict on it: a check that stopped reading its text fails the
+// sweep. pageRows and pageCounts are one check here, as a count or share
+// template is shared by the rows and the rows that count the rest
+const PAGE_FAMILY = { pageRows: 'pageRows', pageCounts: 'pageRows', pageSentences: 'pageSentences', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged' }
+const unjudged = new Map()
+const unverdicted = (id, strings, held) => {
+  for (const s of strings) {
+    const t = pageTemplate(s.place, template(s.text))
+    const checks = numbered(t) ? (known.get(t)?.holds ?? '').split(':')[1]?.split(',') ?? [] : []
+    for (const family of new Set(checks.flatMap(c => (PAGE_FAMILY[c] ? [PAGE_FAMILY[c]] : [])))) {
+      if (!held.some(h => familyOfPart(h.c.part) === family && h.on.includes(s))) {
+        const key = `${t}\t${family}`
+        const u = unjudged.get(key) ?? { template: t, check: family, count: 0, example: { id, text: s.text } }
+        u.count++
+        unjudged.set(key, u)
+      }
+    }
+  }
+}
 const seen = new Map()
 const note = (key, row) => {
   const list = examples.get(key) ?? []
@@ -560,8 +580,9 @@ const pageStrings = async (route, id, w, read) => {
       routeTally(route).drawn = (routeTally(route).drawn ?? 0) + (shown.drawn ? 1 : 0)
       listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
       if (!read.refusal) {
-        const held = pageTruth(shown.strings, read)
+        const held = pageTruth(shown.strings, read, shown)
         for (const h of held) if (h.bounds) (looseness[h.c.part] ??= []).push(h.bounds)
+        unverdicted(id, shown.strings, held)
         if (env.BOUNDS) for (const h of held) if (h.bounds) put({ kind: 'bounds', id, part: h.c.part, text: h.c.text, bounds: h.bounds, there: h.there })
         routeTally(route).claims += held.length
         record(route, id, 'page', `the page for ${w.refName}:${w.start}-${w.end}, read ${read.window.start}-${read.window.end}`, held)
@@ -727,6 +748,7 @@ for (const [route, t] of Object.entries(tally.routes)) {
 }
 for (const [key, rows] of examples) put({ kind: 'examples', key, rows })
 for (const [t, u] of unlisted) put({ kind: 'unlisted', template: t, ...u })
+for (const u of unjudged.values()) put({ kind: 'unjudged', ...u })
 writeFileSync(`${outFile}.templates`, [...seen.entries()].sort().map(([t, n]) => `${t}\t${n}`).join('\n') + '\n')
 const expected = readExpected()
 const unexpected = (route, table) =>
@@ -764,11 +786,12 @@ const holding = { seen: byStatus([...seen.keys()].filter(t => known.has(t))), li
 // templates.tsv says why that is enough
 const heldByNothing = [...seen.keys()].filter(t => t.startsWith('[') && numbered(t) && known.has(t) && !['truth-checked', 'consistency-only'].includes(statusOf(known.get(t).holds)))
 put({ kind: 'holds', ...holding, heldByNothing })
-const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
+const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
 for (const l of loose) console.log(`looseness ${l.part}: ${l.claims} claims, ${l.exact} exact, (most - least) / stated median ${l.median}, max ${l.max}`)
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
 for (const t of heldByNothing) console.log(`held by nothing: ${t}`)
-console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
+for (const u of unjudged.values()) console.log(`no verdict from ${u.check}: ${u.template} (${u.count}, e.g. ${u.example.id}: ${u.example.text})`)
+console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

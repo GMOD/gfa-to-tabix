@@ -46,6 +46,12 @@ const STATED_SIDE_BP = 1000
 const PLACED_SLACK_BP = 1000
 
 const UNITS = { bp: 1, kb: 1e3, Mb: 1e6 }
+// the reference the page's graph cuts past each end of its window, and the
+// longest node of the HPRC graphs (vg chop 1024)
+const CUT_CONTEXT_BP = 1000
+const NODE_BP = 1024
+// an amount as bandage-core's gene note writes it: "57.9 kb"
+const amount = bp => (bp >= 999_500 ? `${+(bp / 1e6).toFixed(1)} Mb` : bp >= 999.5 ? `${+(bp / 1e3).toFixed(1)} kb` : `${bp} bp`)
 const written = n => Number(n.toPrecision(3))
 const number = text => Number(String(text).replaceAll(',', ''))
 
@@ -212,21 +218,30 @@ export function pageModel(strings) {
     const attr = /@(.*)$/.exec(s.place)?.[1]
     if (tag === 'button.ui-lane' && attr === 'aria-label') spoken = s.text
     else if (tag === 'span.ui-lane-name' && attr === 'title') {
-      open = { about: s.text, spoken, marks: [] }
+      open = { about: s.text, spoken, marks: [], src: [s] }
       spoken = undefined
       rows.push(open)
     } else if (tag === 'div.ui-lane' && attr === 'title') {
-      if (open?.rest && open.name === undefined) open.title = `${open.title}. ${s.text}`
-      else rest.push((open = { rest: true, title: s.text }))
+      if (open?.rest && open.name === undefined) {
+        open.title = `${open.title}. ${s.text}`
+        open.src.push(s)
+      } else rest.push((open = { rest: true, title: s.text, src: [s] }))
     } else if (tag === 'span.ui-lane-name' && !attr) {
-      if (open && open.name === undefined) open.name = s.text
-      else rest.push((open = { rest: true, name: s.text }))
+      if (open && open.name === undefined) {
+        open.name = s.text
+        open.src.push(s)
+      } else rest.push((open = { rest: true, name: s.text, src: [s] }))
     } else if (tag.startsWith('span.ui-mark.') && attr === 'title' && open?.marks) {
       const look = tag.slice('span.ui-mark.'.length)
       open.marks.push({ kind: CHANGE_LOOKS.has(look) ? 'change' : look, title: s.text, at: s.at })
-    } else if (tag === 'span.ui-lane-count' && open) open.count = s.text
-    else if (tag === 'span.ui-lane-share' && open) {
+    } else if (tag === 'span.ui-lane-count' && open) {
+      open.count = s.text
+      open.countS = s
+      open.src.push(s)
+    } else if (tag === 'span.ui-lane-share' && open) {
       open.share = s.text
+      open.shareS = s
+      open.src.push(s)
       open = undefined
     } else if (tag === 'span.ui-lane-name' || tag === 'span.ui-tick' || tag === 'span') open = undefined
   }
@@ -312,7 +327,21 @@ const shareBetween = (text, counts, of) => between(shareOf(text), shareRange(cou
 const shareBounds = (text, counts, of) => [shareOf(text), ...shareRange(counts, of)]
 
 // every number the page states for a read, held to the walk file
-export function pageTruth(strings, read) {
+// which of templates.tsv's page checks a part is
+const FAMILY = [
+  [/^(?:row|other|left-out|no-call|not-read-whole)/, 'pageRows'],
+  [/^(?:headline|reading)/, 'pageSentences'],
+  [/^floor$/, 'pageFloor'],
+  [/^ruler$/, 'pageRuler'],
+  [/^region/, 'pageRegion'],
+  [/^gene/, 'pageGenes'],
+  [/^abridged/, 'pageAbridged'],
+]
+export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
+
+// every number the page states for a read, held to the walk file; `shown`
+// is the rest of what the page drew: its genes and the region it drew
+export function pageTruth(strings, read, shown = {}) {
   const t = haplotypeFacts(read)
   const { all, facts, inWindow, floor, window } = t
   const model = pageModel(strings)
@@ -320,7 +349,9 @@ export function pageTruth(strings, read) {
   const out = []
   // `bounds`: the number the text states and the least and most the walk
   // file allows it, for the looseness tally
-  const check = (part, text, h, ok, there, bounds) => out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, ...(bounds ? { bounds } : {}) })
+  // `on`: the page's strings it judged, those whose text it is and any named
+  const check = (part, text, h, ok, there, bounds, on = []) =>
+    out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, family: familyOfPart(part), on: [...strings.filter(s => s.text === text), ...on], ...(bounds ? { bounds } : {}) })
   const held = (n, range) => [n, range[0], range[1]]
   const count = pred => inWindow.filter(pred).length
   const placed = [count(f => f.strict), count(f => f.loose)]
@@ -339,8 +370,8 @@ export function pageTruth(strings, read) {
   // surely left out for a change inside: placed strictly, walking every
   // stretch most walk, each change of its own reaching the floor at a place
   // most do not walk, and in no marked row even loosely. A change most walk
-  // past makes a site: made by fewer than 1%, its maker goes to "other
-  // combinations" or a row's rarer mark, not left out
+  // past makes a site: made by fewer than 1%, its maker goes to "in no row
+  // above" or a row's other-change mark, not left out
   const insideSure = f => f.strict && !f.holey && f.changes.length > 0 && f.changes.every(c => big(c, floor) && t.unwalked(c)) && !inSomeRow(marked, r => rowMay(r, true))(f)
   const leftLo = f => apart(false, 'past')(f) || apart(false, 'partly')(f) || insideSure(f)
   const leftHi = f => apart(true, 'past')(f) || apart(true, 'partly')(f) || insideMay(f)
@@ -363,7 +394,7 @@ export function pageTruth(strings, read) {
     for (const about of [r.about, ...(r.spoken === undefined ? [] : [r.spoken])]) {
       const m = /, ([\d,]+) of ([\d,]+) haplotypes(?:, (\S+) among them)?(?:, ([\d,]+) versions grouped here)?/.exec(about)
       const n = m ? number(m[1]) : Number.NaN
-      check('row-count', about, r.name, between(n, range) && (r.count === undefined || number(r.count) === n), there, held(n, range))
+      check('row-count', about, r.name, between(n, range) && (r.count === undefined || number(r.count) === n), there, held(n, range), r.countS ? [r.countS] : [])
       check('row-of', about, r.name, !!m && between(number(m[2]), placed), [shares], m && held(number(m[2]), placed))
       const f = m?.[3] ? facts.get(m[3]) : undefined
       if (m?.[3]) check('row-member', about, m[3], !!f && rowMay(r, true)(f), [`${m[3]}: ${f?.changes.map(c => `${c.ref}>${c.alt}@${c.refStart}`).join(' ') || 'no change'}`])
@@ -380,29 +411,17 @@ export function pageTruth(strings, read) {
         check('row-versions', about, r.name, number(m[4]) >= 2 && between(number(m[4]), versions), [`${versions[0]} surely apart among the ${range[0]} it surely holds, ${versions[1]} structures among the ${range[1]} it may hold`], held(number(m[4]), versions))
       }
     }
-    // a rarer mark: a haplotype the row may hold, the one it names where it
-    // names one, makes changes by the mark that fewer than 1% make together
-    const named = r.about && /, [\d,]+ of [\d,]+ haplotypes, (\S+) among them/.exec(r.about)?.[1]
-    for (const rarer of r.marks.filter(k => k.kind === 'rarer')) {
-      const p = Number(/fewer than (\d+)% carry/.exec(rarer.title)?.[1])
-      const span = spanOf(rarer, window)
-      const by = f => f.changes.filter(c => near(c, span, Math.max(PLACED_SLACK_BP, c.ref, c.alt)))
-      const carriers = (named ? [facts.get(named)].filter(Boolean) : inWindow).filter(f => rowMay(r, true)(f) && (page.rareState(f, by(f), true) || by(f).some(c => f.rare.includes(c))))
-      check('rarer-share', rarer.title, named || r.name, p === 1 && carriers.length > 0, [`${named || `none of the ${range[1]} it may hold`}: changes by the mark ${carriers.length > 0 ? '' : 'not '}made together by fewer than 1% of ${all.length}`])
-    }
     if (r.name !== undefined) moreHolds(r.name, r.name)
-    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, r.name, shareBetween(r.share, range, placed), there, shareBounds(r.share, range, placed))
-  }
-  // the key's rarer mark: drawn where a row has one, at the share the rows'
-  // rarer marks are held to
-  for (const text of model.legend.filter(t => /^a change under \d+% carry$/.test(t))) {
-    check('rarer-share', text, 'key', number(/(\d+)%/.exec(text)[1]) === 1 && page.rows.some(r => r.marks.some(k => k.kind === 'rarer')), [])
+    // no two rows have the same written name
+    if (r.name !== undefined) check('row-name', r.name, r.name, page.rows.filter(o => o.name === r.name).length === 1, [`${page.rows.filter(o => o.name === r.name).length} rows of this name`])
+    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, r.name, shareBetween(r.share, range, placed), there, shareBounds(r.share, range, placed), [r.shareS])
   }
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures
   const floorSaid = floor >= 1e6 ? `${Number((floor / 1e6).toPrecision(2))} Mb` : floor >= 1000 ? `${Number((floor / 1000).toPrecision(2))} kb` : `${floor} bp`
-  for (const text of [...page.rows.map(r => r.about), ...model.rest.flatMap(r => [r.name ?? '', r.title ?? '']), ...model.live, ...model.hints]) {
-    for (const m of text.matchAll(/\b(?:under|of) ([\d.]+ (?:bp|kb|Mb))(?: or more)?\b/g)) if (/under|or more/.test(m[0])) check('floor', text, 'floor', m[1] === floorSaid, [`floor ${floorSaid}`], [floor, floor, floor])
+  const floorTexts = [...page.rows.flatMap(r => [{ text: r.about }, ...(r.name === undefined ? [] : [{ text: r.name }])]), ...model.rest.flatMap(r => [{ text: r.name ?? '', on: r.src }, { text: r.title ?? '', on: r.src }]), ...model.live.map(text => ({ text })), ...model.hints.map(text => ({ text }))]
+  for (const { text, on } of floorTexts) {
+    for (const m of text.matchAll(/\b(?:under|of) ([\d.]+ (?:bp|kb|Mb))(?: or more)?\b/g)) if (/under|or more/.test(m[0])) check('floor', text, 'floor', m[1] === floorSaid, [`floor ${floorSaid}`], [floor, floor, floor], on)
   }
   // each ruler tick, in Mb, is the base where it is drawn across the window
   // the read spans, to the figures it writes
@@ -413,28 +432,32 @@ export function pageTruth(strings, read) {
   }
   for (const r of model.rest) {
     const n = r.count === undefined ? undefined : number(r.count)
-    if (r.name === 'other combinations') {
-      const range = [count(f => f.strict && !inSomeRow(page.rows, o => rowMay(o, true))(f) && !leftHi(f)), count(f => f.loose && !inSomeRow(page.rows, rowMust)(f) && !leftLo(f))]
-      const there = [`${range[0]}–${range[1]} placed in no row above and not left out`]
-      check('other', `${r.name}: ${r.count}`, 'other', n !== undefined && between(n, range), there, n !== undefined && held(n, range))
-      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', shareBetween(r.share, range, placed), there, shareBounds(r.share, range, placed))
+    if (r.name === 'in no row above') {
+      // exactly those placed, as each row's "of M" says, less the rows'
+      // counts and the left-out row's, each held to the walk file above
+      const of = [...new Set(page.rows.map(o => /, [\d,]+ of ([\d,]+) haplotypes/.exec(o.about)?.[1]).filter(Boolean).map(number))]
+      const leftOutCount = model.rest.filter(o => /^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(o.name ?? '')).reduce((k, o) => k + number(o.count ?? 0), 0)
+      const rest = of.length === 1 ? of[0] - page.rows.reduce((k, o) => k + number(o.count ?? 0), 0) - leftOutCount : Number.NaN
+      const there = [`${of.join(' or ')} placed less the rows' ${page.rows.reduce((k, o) => k + number(o.count ?? 0), 0)} and ${leftOutCount} left out: ${rest}`]
+      check('other', `${r.name}: ${r.count}`, 'other', n === rest, there, [n, rest, rest], r.src)
+      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', r.share === percent(rest, of[0]), there, [shareOf(r.share), shareOf(percent(rest, of[0])), shareOf(percent(rest, of[0]))], r.src)
     } else if (/^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(r.name ?? '')) {
       const there = [`${leftOut[0]}–${leftOut[1]} left out: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}`]
-      check('left-out', `${r.name}: ${r.count}`, 'left-out', n !== undefined && between(n, leftOut), there, n !== undefined && held(n, leftOut))
-      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', shareBetween(r.share, leftOut, placed), there, shareBounds(r.share, leftOut, placed))
+      check('left-out', `${r.name}: ${r.count}`, 'left-out', n !== undefined && between(n, leftOut), there, n !== undefined && held(n, leftOut), r.src)
+      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', shareBetween(r.share, leftOut, placed), there, shareBounds(r.share, leftOut, placed), r.src)
       const reasons = (r.title ?? '').replace(/^Not split into rows: /, '').split('. ')[0].split(/, | and /)
       const said = words => Number(/^(\d+) /.exec(reasons.find(p => words.test(p)) ?? '')?.[1] ?? 0)
-      check('left-out-past', r.title, 'past', between(said(/running past this window/), past), there, held(said(/running past this window/), past))
-      check('left-out-partly', r.title, 'partly', between(said(/aligned to only part/), partly), there, held(said(/aligned to only part/), partly))
-      check('left-out-inside', r.title, 'inside', between(said(/inside this window/), inside), there, held(said(/inside this window/), inside))
+      check('left-out-past', r.title, 'past', between(said(/running past this window/), past), there, held(said(/running past this window/), past), r.src)
+      check('left-out-partly', r.title, 'partly', between(said(/aligned to only part/), partly), there, held(said(/aligned to only part/), partly), r.src)
+      check('left-out-inside', r.title, 'inside', between(said(/inside this window/), inside), there, held(said(/inside this window/), inside), r.src)
     } else if (/ (?:with no call|not read whole) here$/.test(r.name ?? '')) {
       const crossing = / not read whole here$/.test(r.name)
       const unplaced = [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
       const there = [`${unplaced[0]}–${unplaced[1]} of ${all.length}, ${shares}`]
       const part = crossing ? 'not-read-whole' : 'no-call'
-      check(part, r.name, part, between(number(r.name.split(' ')[0]), unplaced), there, held(number(r.name.split(' ')[0]), unplaced))
+      check(part, r.name, part, between(number(r.name.split(' ')[0]), unplaced), there, held(number(r.name.split(' ')[0]), unplaced), r.src)
       const m = /^(?:No call for )?([\d,]+) of ([\d,]+) haplotypes .*shares are of the other ([\d,]+)$/.exec(r.title ?? '')
-      check(`${part}-title`, r.title ?? '', part, !!m && between(number(m[1]), unplaced) && number(m[2]) === all.length && between(number(m[3]), placed), there, m && held(number(m[1]), unplaced))
+      check(`${part}-title`, r.title ?? '', part, !!m && between(number(m[1]), unplaced) && number(m[2]) === all.length && between(number(m[3]), placed), there, m && held(number(m[1]), unplaced), r.src)
     }
   }
   // the region the page names is the window the reader read; where it says
@@ -466,46 +489,78 @@ export function pageTruth(strings, read) {
   const refRow = page.rows.find(isReference) ?? { marks: [] }
   const refCount = [count(rowMust(refRow)), count(rowMay(refRow, true))]
   // a rare change of its own, or a combination of changes fewer than 1%
-  // share, which the page also counts as carrying something rarer; set apart
-  // for it where the sentence gives no reason of the floor
+  // share: "a structure here that fewer than 1% share", where the sentence
+  // gives no reason of the floor
   const combination = f => f.changes.map(c => `${Math.sign(c.delta)}:${written(Math.abs(c.delta))}`).sort().join(' ')
   const combos = new Map()
   for (const f of inWindow.filter(f => f.strict)) combos.set(combination(f), (combos.get(combination(f)) ?? 0) + 1)
   const rareSure = f => f.strict && f.rareLoose.some(c => big(c, floor))
   const rareMay = f => f.loose && (f.rare.length > 0 || (f.changes.length > 0 && (combos.get(combination(f)) ?? 0) < all.length / 100))
-  const rarer = [count(rareSure), count(rareMay)]
   const rareApart = [count(f => rareSure(f) && !leftHi(f)), count(f => rareMay(f) && !leftLo(f))]
+  const rareStated = sentences.some(text => / a structure here that fewer than 1% share\.$/.test(text))
   for (const text of sentences) {
     const headShare = /^(?:In )?([Uu]nder 1%|\d+%) of haplotypes here/.exec(text)
     const none = /^(?:In no|No) haplotype here/.test(text)
     const headApart = /^(\d+%|<1%) (?:have a change of|are not split into rows|are aligned to only part)/.exec(text)
     const everyone = /^In the graph's ([\d,]+) haplotypes here, each change gains or loses under/.exec(text) ?? /^The graph's ([\d,]+) haplotypes share GRCh38's structure here/.exec(text)
-    const some = /^In ([\d,]+) of the ([\d,]+) haplotypes the graph calls here, each change gains or loses under/.exec(text)
-    const setApart = /^The other ([\d,]+) (?:is|are) set apart: (.*)\.$/.exec(text)
+    const some = /^In ([\d,]+) of the ([\d,]+) haplotypes the graph calls here, each change gains or loses under/.exec(text) ?? /^In ([\d,]+) of the graph's ([\d,]+) haplotypes here, each change gains or loses under/.exec(text)
+    const sharing = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here share /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes share /.exec(text)
+    const ofAll = /^(?:In )?[\d,]+ of the graph's /.test(text)
+    const oneReason = /^The other ([\d,]+)(?:, ([^,]+),)? ((?:has|have|is|are) .+)\.$/.exec(text)
+    const reasons = /^Of the other ([\d,]+), (.+)\.$/.exec(text)
+    const setApart = oneReason ? [oneReason[1], [`${oneReason[1]} ${oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : undefined
     const noCall = /^The graph has no call for ([\d,]+)\.$/.exec(text)
     const notWhole = /^([\d,]+) (?:is|are) not read whole here\.$/.exec(text)
-    const rarerSaid = /^([\d,]+) haplotypes? also carr(?:y|ies) something rarer\.$/.exec(text)
     if (headShare || none) check('headline-share', text, 'headline', none ? refCount[0] === 0 : shareBetween(headShare[1], refCount, placed), [`${refCount[0]}–${refCount[1]} with GRCh38's structure, ${shares}`], none ? held(0, refCount) : shareBounds(headShare[1], refCount, placed))
     if (headApart) check('headline-left-out', text, 'headline', shareBetween(headApart[1], leftOut, placed), [`${leftOut[0]}–${leftOut[1]} left out, ${shares}`], shareBounds(headApart[1], leftOut, placed))
-    if (everyone || some) {
+    if (everyone || some || sharing) {
       // the sentence's haplotypes each make no change at the floor: every
       // placed haplotype that makes one is among those it sets apart
-      const shown = everyone ? [number(everyone[1]), number(everyone[1])] : [number(some[1]), number(some[2])]
+      const shown = everyone ? [number(everyone[1]), number(everyone[1])] : (some ?? sharing).slice(1, 3).map(number)
       const making = inWindow.filter(f => f.strict && f.changes.some(c => Math.abs(c.delta) >= floor))
-      check('reading-placed', text, 'reading', between(shown[1], placed) && (!everyone || shown[1] === all.length), [shares], held(shown[1], placed))
-      check('reading-compared', text, 'reading', everyone ? leftOut[0] === 0 : between(shown[1] - shown[0], leftOut), [`${leftOut[0]}–${leftOut[1]} set apart`], held(shown[1] - shown[0], leftOut))
-      check('reading-under', text, 'reading', making.length <= shown[1] - shown[0], [`${making.length} placed make a change of ${floor} bp or more`, ...making.slice(0, 3).map(f => `${f.h}: ${f.changes.filter(c => Math.abs(c.delta) >= floor).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ')}`)])
+      check('reading-placed', text, 'reading', between(shown[1], placed) && (!(everyone || ofAll) || shown[1] === all.length), [shares], held(shown[1], placed))
+      const apartRange = [leftOut[0], leftOut[1] + (rareStated ? rareApart[1] : 0)]
+      check('reading-compared', text, 'reading', everyone ? leftOut[0] === 0 : between(shown[1] - shown[0], apartRange), [`${apartRange[0]}–${apartRange[1]} set apart`], held(shown[1] - shown[0], apartRange))
+      if (!sharing) check('reading-under', text, 'reading', making.length <= shown[1] - shown[0], [`${making.length} placed make a change of ${floor} bp or more`, ...making.slice(0, 3).map(f => `${f.h}: ${f.changes.filter(c => Math.abs(c.delta) >= floor).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ')}`)])
     }
     if (setApart) {
-      const parts = setApart[2].split(/, | and /)
-      const said = words => Number(/^(\d+) /.exec(parts.find(p => words.test(p)) ?? '')?.[1] ?? 0)
+      const [total, parts] = setApart
+      const said = words => Number(/^([\d,]+) /.exec(parts.find(p => words.test(p)) ?? '')?.[1]?.replaceAll(',', '') ?? 0)
       const rare = said(/ a structure here that fewer than 1% share$/)
-      check('reading-apart', text, 'reading', between(number(setApart[1]) - rare, leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(setApart[1]) - rare, leftOut))
+      const sum = parts.reduce((k, p) => k + number(/^([\d,]+) /.exec(p)?.[1] ?? Number.NaN), 0)
+      check('reading-apart', text, 'reading', sum === number(total) && between(number(total) - rare, leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(total) - rare, leftOut))
+      // the one it names is set apart for the reason it gives
+      const name = oneReason?.[2]
+      const f = name === undefined ? undefined : facts.get(name)
+      const why = oneReason?.[3] ?? ''
+      if (name !== undefined)
+        check('reading-named', text, name, number(total) === 1 && !!f && (/running past/.test(why) ? f.pastEdge : / inside this window$/.test(why) ? f.changes.some(c => big(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
     }
     const unplacedOf = crossing => [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
     if (noCall) check('reading-no-call', text, 'reading', between(number(noCall[1]), unplacedOf(false)), [`${unplacedOf(false).join('–')}`], held(number(noCall[1]), unplacedOf(false)))
     if (notWhole) check('reading-not-whole', text, 'reading', between(number(notWhole[1]), unplacedOf(true)), [`${unplacedOf(true).join('–')}`], held(number(notWhole[1]), unplacedOf(true)))
-    if (rarerSaid) check('reading-rarer', text, 'reading', between(number(rarerSaid[1]), rarer), [`${rarer[0]}–${rarer[1]} carry a change or combination fewer than 1% make`], held(number(rarerSaid[1]), rarer))
+  }
+  // a gene the drawing holds only part of says how much of it: the stretch
+  // the drawn reference walks, at least the gene within the window drawn and
+  // at most within the cut's 1 kb either side and a node of up to 1,024 bp
+  // past that, of the annotation's own length, both as bandage-core writes
+  // an amount
+  const drawn = shown.drawnRegion
+  for (const s of strings.filter(x => x.place === 'svg text' && / · [\d.]+(?: (?:bp|kb|Mb))? of [\d.]+ (?:bp|kb|Mb)$/.test(x.raw ?? ''))) {
+    const m = /^(.+) · ([\d.]+)(?: (bp|kb|Mb))? of ([\d.]+) (bp|kb|Mb)$/.exec(s.raw)
+    const gene = (shown.genes ?? []).find(g => g.symbol === m[1])
+    const unit = UNITS[m[3] ?? m[5]]
+    const heldBp = Number(m[2]) * unit
+    const overlap = (a, b) => (gene ? Math.max(0, Math.min(gene.end, b) - Math.max(gene.start, a)) : Number.NaN)
+    const reach = CUT_CONTEXT_BP + NODE_BP
+    const span = drawn ? [overlap(drawn.start, drawn.end) - unit / 20, overlap(drawn.start - reach, drawn.end + reach) + unit / 20] : [Number.NaN, Number.NaN]
+    check('gene-coverage', s.text, m[1], !!gene && amount(gene.end - gene.start) === `${m[4]} ${m[5]}` && between(heldBp, span), [gene ? `${m[1]} ${gene.start}-${gene.end}, ${amount(gene.end - gene.start)}; drawn ${drawn?.start}-${drawn?.end}` : `no gene ${m[1]} on the page`], [heldBp, ...span])
+  }
+  // the abridged fold counts the haplotypes it lists
+  for (const s of strings.filter(x => x.place === 'summary' && / drawn here with some of (?:its|their) off-reference sequence /.test(x.text))) {
+    const chips = strings.filter(x => x.place === 'button.ui-chip-btn').length
+    const n = number(/^([\d,]+) /.exec(s.text)?.[1] ?? Number.NaN)
+    check('abridged', s.text, 'abridged', n === chips, [`${chips} haplotypes listed`], [n, chips, chips])
   }
   return out
 }

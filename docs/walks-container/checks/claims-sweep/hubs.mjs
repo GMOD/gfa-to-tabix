@@ -286,7 +286,7 @@ export const leftOutRow = read => {
   return [...members, ...counted, ...named, ...pastEdge]
 }
 
-const STATE_WORDS = new Set(['not aligned', 'rarer change', 'another route'])
+const STATE_WORDS = new Set(['not aligned', 'other change', 'another route'])
 // each change a row's label names, in the words of that change's hover: the
 // label's head, and its second change where it names two
 export const labelHovers = read =>

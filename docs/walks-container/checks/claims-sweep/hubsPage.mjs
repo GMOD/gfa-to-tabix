@@ -238,6 +238,11 @@ export async function hubsPage(dir, walksPath) {
     const image = drawing.data?.image
     const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
     const named = naming(answer, contig, m.countedChanges)
-    return { drawn: !!drawing.data, strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, text: named(text) }))) }
+    return {
+      drawn: !!drawing.data,
+      genes: answer.genes ?? [],
+      drawnRegion: drawing.data?.region,
+      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: named(text) }))),
+    }
   }
 }

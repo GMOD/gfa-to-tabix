@@ -23,9 +23,8 @@
 #   rowsizes      each row's stated sizes doubled
 #   rowmore       each row's "+N more" one more than it leaves unlisted
 #   rowversions   a row of one form says "1 versions grouped here"
-#   rarershare    each site where a form makes a common change also marked as a change fewer than 1% carry
-#   othercount    "other combinations" one more than it holds
-#   othershare    "other combinations" a share of the haplotypes with no call
+#   othercount    "in no row above" one more than it holds
+#   othershare    "in no row above" a share of the haplotypes with no call
 #   leftoutcount  the left-out row's count doubled
 #   leftoutshare  the left-out row a share of the haplotypes split into rows
 #   saidpast      the left-out reasons say as many run past the window as have a change inside it
@@ -40,16 +39,20 @@
 #   readall       the reading sentence counts those it sets apart among those it compares
 #   readnocall    "The graph has no call for N" one more
 #   readnotwhole  "N are not read whole here" one more
-#   readrarer     "N haplotypes also carry something rarer" three more, said even where every rare carrier is set apart
 #   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
 #   ruler         each ruler tick 1 Mb on
 #   saidpartly    the left-out reasons say one more is aligned to only part of the window, where none is too
 #   widenedfrom   "changes run past {range}" names the window read, not the window asked
 #   rarereason    the reading sentence sets five apart as having "a structure here that fewer than 1% share", whatever
 #                 the window holds
+#   readnamed     the reading sentence names the first haplotype it compares as the one it sets apart
+#   abridgedcount the abridged fold counts one more haplotype than it lists
+#   genelength    the graph pins each gene 5 kb longer than the annotation has it
+#   unmerged      rows that read alike are not merged: at chr1:146.95 Mb "5.63 kb replaced by 13.5 kb, 2.61 kb
+#                 replaced by 2.61 kb" holds 42 where 57 make both
+#   halved        each row of twice the fewest a row needs split in two rows of one name
 # and the two false claims found on the live page (jb2hubs f4d3698), to put back once it is fixed:
-#   rowsplit      rows split by each change's exact key, so haplotypes whose changes the labels write alike fall
-#                 in rows apart (chr1:146.95 Mb: "5.63 kb replaced by 13.5 kb, 2.61 kb replaced by 2.61 kb" counted
+#   rowsplit      as unmerged (chr1:146.95 Mb: "5.63 kb replaced by 13.5 kb, 2.61 kb replaced by 2.61 kb" counted
 #                 42 where 57-59 make both)
 #   rarecompared  the reading sentence sets apart only the reference form's haplotypes, so the other form's are
 #                 counted among those whose every change is under the floor (chr5:117.45 Mb: HG04115#2's 2.88 kb
@@ -98,13 +101,12 @@ case $fault in
   rowsizes) plant "$p/pangenomePanels.ts" 'const sides = ranges.map(([least, most]) => spacedRange(least, most))' 'const sides = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
   rowmore) plant "$p/pangenomePanels.ts" '? `${head} +${rest.length}${more}`' '? `${head} +${rest.length + 1}${more}`' ;;
   rowversions) plant "$p/PangenomeMap.tsx" '...(row.forms > 1' '...(row.forms > 0' ;;
-  rarershare) plant "$p/pangenomeWalkForms.ts" ': state === RARER_STATE' ': state !== REFERENCE_STATE' ;;
   othercount) plant "$p/PangenomeMap.tsx" 'count={aligned - shown}' 'count={aligned - shown + 1}' ;;
   othershare) plant "$p/PangenomeMap.tsx" 'share={percent(aligned - shown, aligned)}' 'share={percent(aligned - shown, unplaced)}' ;;
   leftoutcount) plant "$p/PangenomeMap.tsx" 'count={leftOut}' 'count={2 * leftOut}' ;;
   leftoutshare) plant "$p/PangenomeMap.tsx" 'share={percent(leftOut, aligned)}' 'share={percent(leftOut, aligned - leftOut)}' ;;
-  saidpast) plant "$p/pangenomeProse.ts" '`${past} ${has(past, '"'"'has'"'"')} a change of ${bp(floorBp)} or more running past this window`' '`${inside} ${has(inside, '"'"'has'"'"')} a change of ${bp(floorBp)} or more running past this window`' ;;
-  saidinside) plant "$p/pangenomeProse.ts" '`${inside} ${has(inside, '"'"'has'"'"')} a change of ${bp(floorBp)} or more inside this window`' '`${past} ${has(past, '"'"'has'"'"')} a change of ${bp(floorBp)} or more inside this window`' ;;
+  saidpast) plant "$p/pangenomeProse.ts" '      n: past,' '      n: inside,' ;;
+  saidinside) plant "$p/pangenomeProse.ts" '      n: inside,' '      n: past,' ;;
   nocallcount) plant "$p/PangenomeMap.tsx" 'name={`${uncalled} with no call here`}' 'name={`${uncalled + 1} with no call here`}' ;;
   nocalltotal) plant "$p/PangenomeMap.tsx" 'title={`No call for ${uncalled} of ${total} haplotypes' 'title={`No call for ${uncalled} of ${aligned} haplotypes' ;;
   notwholecount) plant "$p/PangenomeMap.tsx" 'name={`${pastEdge} not read whole here`}' 'name={`${pastEdge + 1} not read whole here`}' ;;
@@ -115,16 +117,17 @@ case $fault in
   readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
   readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
   readnotwhole) plant "$p/pangenomeProse.ts" '`${reading.pastEdge.toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' '`${(reading.pastEdge + 1).toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' ;;
-  readrarer) plant "$p/pangenomeProse.ts" '  const rarer =' '  reading = { ...reading, rareCarriers: reading.rareCarriers + 3 }
-  const rarer =' ;;
+  readnamed) plant "$p/pangenomeProse.ts" '${other}, ${apartNames[0]}, ' '${other}, ${reading.matrixRows.order[0]}, ' ;;
+  abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are drawn here' '${data.abridged.length + 1} haplotypes are drawn here' ;;
+  genelength) plant "$p/pangenomeGraphLayout.worker.ts" '        exons: [{ start, end }],' '        exons: [{ start: start - 5000, end }],
+        ...{ start: start - 5000 },' ;;
+  halved) plant "$p/pangenomePanels.ts" '  const rows = mergeWritten(grouped)' '  const rows = mergeWritten(grouped).flatMap(r => r.marks.length > 0 && r.shares >= 2 * minCarriers ? [{ ...r, members: r.members.slice(0, r.shares >> 1), shares: r.shares >> 1 }, { ...r, members: r.members.slice(r.shares >> 1), shares: r.shares - (r.shares >> 1) }] : [r])' ;;
+  unmerged | rowsplit) plant "$p/pangenomePanels.ts" '  const rows = mergeWritten(grouped)' '  const rows = grouped.toSorted((a, b) => b.shares - a.shares)' ;;
   floor) plant "$p/pangenomeProse.ts" '? `Each change gains or loses under ${bp(panel.floorBp ?? 0)}`' '? `Each change gains or loses under ${bp(2 * (panel.floorBp ?? 0))}`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
-  saidpartly) plant "$p/pangenomeProse.ts" '    ...(partly > 0
-      ? [`${partly} ${has(partly, '"'"'is'"'"')} aligned to only part of this window`]' '    ...(partly + 1 > 0
-      ? [`${partly + 1} ${has(partly + 1, '"'"'is'"'"')} aligned to only part of this window`]' ;;
+  saidpartly) plant "$p/pangenomeProse.ts" '      n: partly,' '      n: partly + 1,' ;;
   widenedfrom) plant "$p/PangenomeRegionBox.tsx" 'past {formatRegion(answer.widenedFrom)}, so' 'past {formatRegion(answer.region)}, so' ;;
-  rowsplit) plant "$p/pangenomePanels.ts" 'alleleNames[changeKey(m)] ?? alike.get(changeKey(m)) ?? changeKey(m),' 'alleleNames[changeKey(m)] ?? changeKey(m),' ;;
-  rarereason) plant "$p/pangenomeProse.ts" 'const rare = underFloor ? 0 : reading.rareCarriers' 'const rare = 5' ;;
+  rarereason) plant "$p/pangenomeProse.ts" 'const rare = underFloor ? [] : reading.rareCarriers' 'const rare = ['"'"'A#1'"'"', '"'"'B#1'"'"', '"'"'C#1'"'"', '"'"'D#1'"'"', '"'"'E#1'"'"']' ;;
   rarecompared) plant "$p/pangenomeAnswer.ts" 'const leftOut = [...(forms.leftOut ?? []), ...(forms.otherLeftOut ?? [])]' 'const leftOut = [...(forms.leftOut ?? [])]' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
