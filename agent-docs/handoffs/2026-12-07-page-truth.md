@@ -1,47 +1,50 @@
 ---
 name: 2026-12-07-page-truth
-description: Truth checks for every number jb2hubs' pangenome page prints (gfa-to-tabix branch hubs-truth) found two false claims on the live page; jb2hubs branch truth-fixes fixes them with before/after shots for the owner, then the page deploys and hubs-truth lands with the gate green, no expected-red rows.
+description: Truth checks for every number jb2hubs' pangenome page prints (gfa-to-tabix branch hubs-truth) found false claims on the live page; after two Fable reviews on 9 December the page fix (jb2hubs branch truth-fixes-now) regroups rows that read alike and stops claiming a frequency for the "rarer" mark, so chr1 no longer waits on a library release; the gfa-tabix pooling fix (graph-walks branch rare-states) continues on its own merits.
 ---
 
 # Every printed number held to the walk file
 
 - gfa-to-tabix branch `hubs-truth` (worktree `.claude/worktrees/hubs-truth`):
-  `hubsTruth.mjs` holds the page's numbers to each haplotype's departures;
-  44 of 50 number templates on the gate windows truth-checked; the gate fails
-  on a number template no check holds. Being tightened (one-sided checks,
-  looseness tally, plants for the two real bugs) by a subagent
-- Red on jb2hubs main f4d3698, confirmed in code and by an Opus vibe check:
-  - chr5:117,449,724-117,499,723: "In the graph's 462 haplotypes here, each
-    change gains or loses under 1 kb" while HG04115#2 deletes 2,877 bp;
-    `compared` in `readingSentence` counts rare-state carriers
+  `hubsTruth.mjs` holds the page's numbers to each haplotype's departures; the
+  gate fails on a number template no check holds
+- Red on jb2hubs main f4d3698:
+  - chr5:117,449,724-117,499,723: "each change gains or loses under 1 kb" of
+    462 while HG04115#2 deletes 2,877 bp
   - chr1:146,949,995-146,999,994: a row says 42 where 57 make its written
-    changes; forms split by net size to two figures; "other combinations"
-    hover says "no row above has"
-  - unheld: gene lengths (annotation), abridged-walk chip numbers
-- jb2hubs branch `truth-fixes` (worktree `~/src/jb2hubs/.claude/worktrees/truth-fixes`):
-  a subagent fixes both and the chips, with before/after shots in the session
-  scratchpad `truth-fixes/` and a manifest
+    changes (rows split by a net size the name never shows)
+  - unheld: gene lengths, abridged-walk chip numbers
+- jb2hubs' deploy runs the claims gate from gfa-to-tabix main
+  (`scripts/claimsGate.sh`), which fails on unlisted strings: the page and the
+  sweep that lists its strings land together
 
-## State, evening of 7 December
+## Decided 9 December, after a design review and a user-view review (Fable)
 
-- hubs-truth 6b7615d: tightened (two-sided checks, looseness tally, 47
-  plants); "other combinations" and "N versions" stay near-vacuous; chr22
-  50.78 Mb reading-sentence counts untriaged (page 200 vs truth 202-208)
-- truth-fixes (69d9a2f, 415eddc) fixed chr5 and chr1 but merging chr1's rows
-  exposed six haplotypes (≥1%) under a "rarer change" hover; root cause is
-  gfa-tabix keying states by net size to two figures
-- Split: `truth-fixes-now` (chr5 sentence, hover, chips) to ship after the
-  owner sees shots; graph-walks branch `rare-states` plans the root fix, then
-  the page's row grouping follows
+- chr1 is fixed on the page, not by waiting on gfa-tabix: rows with the same
+  written name are one row; the "rarer change" mark becomes "other change"
+  with no frequency claim (the library's rule is over the haplotypes left
+  `~`, the hover's "fewer than 1% carry" was over everyone and stays
+  unprovable); "other combinations" becomes "in no row above"; "also carry
+  something rarer" and gene lengths in hovers go; the abridged fold gets its
+  count back in plain words
+- Dropping a number only to stop the gate asking is not a fix: a claim is
+  held, or removed with its element
+- The checker ties `holds` to verdicts a check produced, so a regex that
+  stops matching is red
+- graph-walks `rare-states` (07b1e98 and after): rare states that agree pool
+  into one state; reviewer's changes taken (rule enforced in
+  `formContradictions`, promotion on the relative term only, total tie order,
+  promoted haplotypes leave `rareCarriers`). A release waits on the consumer
+  gates and is not needed for the page's truth
 
 ## Next
 
-- Before/after artifact page to the owner (visible changes); land and deploy
-  jb2hubs as the 7 December rollouts did (lint.yml on ada, ff main,
-  `pnpm run deploy` on ada, live bundle check, check-pangenome-graphs)
-- Then land `hubs-truth` with `gate-ada.sh --hubs` green on the new main;
-  no expected-red rows (a claim false on screen gets none)
-- Gene lengths: hold to the annotation or drop, owner's call if not clear
-- Leftovers in todo/: `claims-sweep-jb2hubs-strings-listed.md`,
-  `claims-sweep-truth-independent.md` (VCF truth), `claims-gate-windows-and-plants.md`,
-  `jb2hubs-carrier-slack.md`
+- Gate green on the new page with no expected-red rows, then: before/after
+  page to the owner, land `hubs-truth` and `truth-fixes-now` together,
+  `pnpm run deploy` on ada, live bundle check
+- Untriaged reds on plant windows (chr22:50.78 Mb, chr2:242.0 Mb,
+  chr7:73.08 Mb) against the new page
+- Leftovers in todo/: `claims-sweep-loose-checks.md`,
+  `claims-sweep-unseen-page-states.md`, `claims-sweep-jb2hubs-strings-listed.md`,
+  `claims-sweep-truth-independent.md` (VCF truth),
+  `claims-gate-windows-and-plants.md`, `jb2hubs-carrier-slack.md`
