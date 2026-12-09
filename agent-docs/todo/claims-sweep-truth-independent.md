@@ -42,3 +42,17 @@ metadata:
   47 in the VCF; the page's 4 "not read whole here" have no VCF site crossing
   a window edge (the VCF calls 457 where the page places 453); naming the
   haplotypes needs the page's members per row dumped for the window
+- 9 December, the same check over the 12 featured loci, chr7:73.08 Mb and
+  chr2:242.0 Mb (`vcfrows.py`, `compare.py` in the evidence folder;
+  `ada:~/work/vcf-truth/featured/refined/compare.txt`): of 74 rows the VCF
+  supports 56 exactly by named members, puts 6 off by one haplotype, contradicts
+  none and cannot decide 12; every allele card count matches (GSTM1's
+  deletion alone 306 against 305). A planted swap of two haplotypes at
+  UGT2B17 left the counts alone and was named
+- Undecided rows need node lengths the VCF lacks (C4 "23 bp replaced by
+  26 kb", PGA "11 bp replaced by 19 kb", two chr1 rows), or lie inside one
+  top-level site (chr7 2.43 Mb, chr2 209 kb): cut the window from
+  `hprc-v2.1-mc-grch38.gbz` with `vg chunk` for the S lines
+- The six off by one are filed in `jb2hubs-haplotypes-left-out-of-rows.md`
+- Its rules restate the page's rule from the brief, so it tests whether the
+  page reads the graph as vg does, not whether the graph is right
