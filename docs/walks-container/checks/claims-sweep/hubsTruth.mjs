@@ -506,9 +506,13 @@ export function pageTruth(strings, read, shown = {}) {
     const some = /^In ([\d,]+) of the ([\d,]+) haplotypes the graph calls here, each change gains or loses under/.exec(text) ?? /^In ([\d,]+) of the graph's ([\d,]+) haplotypes here, each change gains or loses under/.exec(text)
     const sharing = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here share /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes share /.exec(text)
     const ofAll = /^(?:In )?[\d,]+ of the graph's /.test(text)
-    const oneReason = /^The other ([\d,]+)(?:, ([^,]+),)? ((?:has|have|is|are) .+)\.$/.exec(text)
+    // "The other 3 have …", "The other haplotype has …", "The other,
+    // HG04115#2, has …", where "has a 2.88 kb deletion" is a change inside
+    const oneReason = /^The other(?: ([\d,]+)| haplotype|, ([^,]+),) ((?:has|have|is|are) .+)\.$/.exec(text)
+    const stated = oneReason && changeSaid(/^has an? (.+)$/.exec(oneReason[3])?.[1] ?? '')
+    const one = oneReason && (oneReason[1] ?? '1')
     const reasons = /^Of the other ([\d,]+), (.+)\.$/.exec(text)
-    const setApart = oneReason ? [oneReason[1], [`${oneReason[1]} ${oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : undefined
+    const setApart = oneReason ? [one, [`${one} ${stated ? 'has a change inside this window' : oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : undefined
     const noCall = /^The graph has no call for ([\d,]+)\.$/.exec(text)
     const notWhole = /^([\d,]+) (?:is|are) not read whole here\.$/.exec(text)
     if (headShare || none) check('headline-share', text, 'headline', none ? refCount[0] === 0 : shareBetween(headShare[1], refCount, placed), [`${refCount[0]}–${refCount[1]} with GRCh38's structure, ${shares}`], none ? held(0, refCount) : shareBounds(headShare[1], refCount, placed))
@@ -534,7 +538,7 @@ export function pageTruth(strings, read, shown = {}) {
       const f = name === undefined ? undefined : facts.get(name)
       const why = oneReason?.[3] ?? ''
       if (name !== undefined)
-        check('reading-named', text, name, number(total) === 1 && !!f && (/running past/.test(why) ? f.pastEdge : / inside this window$/.test(why) ? f.changes.some(c => big(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
+        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => big(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / inside this window$/.test(why) ? f.changes.some(c => big(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
     }
     const unplacedOf = crossing => [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
     if (noCall) check('reading-no-call', text, 'reading', between(number(noCall[1]), unplacedOf(false)), [`${unplacedOf(false).join('–')}`], held(number(noCall[1]), unplacedOf(false)))
@@ -557,7 +561,7 @@ export function pageTruth(strings, read, shown = {}) {
     check('gene-coverage', s.text, m[1], !!gene && amount(gene.end - gene.start) === `${m[4]} ${m[5]}` && between(heldBp, span), [gene ? `${m[1]} ${gene.start}-${gene.end}, ${amount(gene.end - gene.start)}; drawn ${drawn?.start}-${drawn?.end}` : `no gene ${m[1]} on the page`], [heldBp, ...span])
   }
   // the abridged fold counts the haplotypes it lists
-  for (const s of strings.filter(x => x.place === 'summary' && / drawn here with some of (?:its|their) off-reference sequence /.test(x.text))) {
+  for (const s of strings.filter(x => x.place === 'summary' && /^[\d,]+ haplotypes? (?:is|are) only partly loaded here: /.test(x.text))) {
     const chips = strings.filter(x => x.place === 'button.ui-chip-btn').length
     const n = number(/^([\d,]+) /.exec(s.text)?.[1] ?? Number.NaN)
     check('abridged', s.text, 'abridged', n === chips, [`${chips} haplotypes listed`], [n, chips, chips])

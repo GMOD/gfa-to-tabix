@@ -46,6 +46,8 @@
 #   rarereason    the reading sentence sets five apart as having "a structure here that fewer than 1% share", whatever
 #                 the window holds
 #   readnamed     the reading sentence names the first haplotype it compares as the one it sets apart
+#   readkind      the one haplotype set apart for a change is said to insert what it deletes
+#   readsize      the one haplotype set apart for a change is said to change twice the size it does
 #   abridgedcount the abridged fold counts one more haplotype than it lists
 #   genelength    the graph pins each gene 5 kb longer than the annotation has it
 #   unmerged      rows that read alike are not merged: at chr1:146.95 Mb "5.63 kb replaced by 13.5 kb, 2.61 kb
@@ -85,8 +87,11 @@ case $fault in
     ;;
   throw) plant "$p/pangenomeWalkForms.ts" '  const asked = { start: region.start, end: region.end }' '  if (region.end - region.start > 30_000) throw new Error("planted: no read past 30 kb")
   const asked = { start: region.start, end: region.end }' ;;
-  insideaspast) plant "$p/pangenomeWalkForms.ts" "    ? 'inside'" "    ? 'past'" ;;
-  partlyaspast) plant "$p/pangenomeWalkForms.ts" "        ? 'partly'" "        ? 'past'" ;;
+  insideaspast)
+    plant "$p/pangenomeWalkForms.ts" "      ? { why: 'inside', change: sidesOf(only.parts) }" "      ? { why: 'past' }"
+    plant "$p/pangenomeWalkForms.ts" "      : { why: 'inside' }" "      : { why: 'past' }"
+    ;;
+  partlyaspast) plant "$p/pangenomeWalkForms.ts" "        ? { why: 'partly' }" "        ? { why: 'past' }" ;;
   partlyname) plant "$p/pangenomeProse.ts" '    ? `change of ${bp(floorBp)} or more, not split out`' '    ? `change of ${bp(floorBp)} or more, not split out`
     : true
     ? `change of ${bp(floorBp)} or more, not split out`' ;;
@@ -117,8 +122,10 @@ case $fault in
   readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
   readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
   readnotwhole) plant "$p/pangenomeProse.ts" '`${reading.pastEdge.toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' '`${(reading.pastEdge + 1).toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' ;;
-  readnamed) plant "$p/pangenomeProse.ts" '${other}, ${apartNames[0]}, ' '${other}, ${reading.matrixRows.order[0]}, ' ;;
-  abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are drawn here' '${data.abridged.length + 1} haplotypes are drawn here' ;;
+  readnamed) plant "$p/pangenomeProse.ts" 'The other, ${one.haplotype}, ' 'The other, ${reading.matrixRows.order[0]}, ' ;;
+  readkind) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"')}' ;;
+  readsize) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace(/^[\d.]+/, n => String(2 * Number(n)))}' ;;
+  abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here' ;;
   genelength) plant "$p/pangenomeGraphLayout.worker.ts" '        exons: [{ start, end }],' '        exons: [{ start: start - 5000, end }],
         ...{ start: start - 5000 },' ;;
   halved) plant "$p/pangenomePanels.ts" '  const rows = mergeWritten(grouped)' '  const rows = mergeWritten(grouped).flatMap(r => r.marks.length > 0 && r.shares >= 2 * minCarriers ? [{ ...r, members: r.members.slice(0, r.shares >> 1), shares: r.shares >> 1 }, { ...r, members: r.members.slice(r.shares >> 1), shares: r.shares - (r.shares >> 1) }] : [r])' ;;

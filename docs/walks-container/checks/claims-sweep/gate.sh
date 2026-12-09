@@ -7,7 +7,7 @@
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68 and f4d3698
-# and passes on truth-fixes-now 146d2ad. The plants rowsplit and rarecompared put back the two false claims found on
+# and passes on truth-fixes-now 446a0be. The plants rowsplit and rarecompared put back the two false claims found on
 # f4d3698 (rows split below their written sizes at chr1:146.95 Mb, a 2.88 kb deletion counted under 1 kb at chr5:117.45
 # Mb). The sweep prints each truth check's looseness.
 set -eu
@@ -135,6 +135,8 @@ if [ -n "$hubs" ]; then
   page readnocall readnocall "$chr7half" reading-no-call
   page readnotwhole readnotwhole "$chr7half" reading-not-whole
   page readnamed readnamed "$chr5vcf" reading-named
+  page readkind readkind "$chr5vcf" reading-named
+  page readsize readsize "$chr5vcf" reading-named
   page rarereason rarereason "$chr5vcf" reading-apart
   page floor floor "$chr1half" floor
   page ruler ruler "$chr4" ruler
