@@ -1,50 +1,24 @@
 ---
 name: 2026-12-07-page-truth
-description: Truth checks for every number jb2hubs' pangenome page prints (gfa-to-tabix branch hubs-truth) found false claims on the live page; after two Fable reviews on 9 December the page fix (jb2hubs branch truth-fixes-now) regroups rows that read alike and stops claiming a frequency for the "rarer" mark, so chr1 no longer waits on a library release; the gfa-tabix pooling fix (graph-walks branch rare-states) continues on its own merits.
+description: The page-truth fixes are live (jb2hubs 0df6dc8, release 20261209T152245Z) and the claims sweep that holds every number on the gate windows is on gfa-to-tabix main; two agents' work is still out, the triage of rows that undercount on windows outside the gate (jb2hubs branch row-holders) and a raw-VCF check of the chr1 row counts.
 ---
 
-# Every printed number held to the walk file
+# Every printed number held to the walk file: what is still out
 
-- gfa-to-tabix branch `hubs-truth` (worktree `.claude/worktrees/hubs-truth`):
-  `hubsTruth.mjs` holds the page's numbers to each haplotype's departures; the
-  gate fails on a number template no check holds
-- Red on jb2hubs main f4d3698:
-  - chr5:117,449,724-117,499,723: "each change gains or loses under 1 kb" of
-    462 while HG04115#2 deletes 2,877 bp
-  - chr1:146,949,995-146,999,994: a row says 42 where 57 make its written
-    changes (rows split by a net size the name never shows)
-  - unheld: gene lengths, abridged-walk chip numbers
-- jb2hubs' deploy runs the claims gate from gfa-to-tabix main
-  (`scripts/claimsGate.sh`), which fails on unlisted strings: the page and the
-  sweep that lists its strings land together
-
-## Decided 9 December, after a design review and a user-view review (Fable)
-
-- chr1 is fixed on the page, not by waiting on gfa-tabix: rows with the same
-  written name are one row; the "rarer change" mark becomes "other change"
-  with no frequency claim (the library's rule is over the haplotypes left
-  `~`, the hover's "fewer than 1% carry" was over everyone and stays
-  unprovable); "other combinations" becomes "in no row above"; "also carry
-  something rarer" and gene lengths in hovers go; the abridged fold gets its
-  count back in plain words
-- Dropping a number only to stop the gate asking is not a fix: a claim is
-  held, or removed with its element
-- The checker ties `holds` to verdicts a check produced, so a regex that
-  stops matching is red
-- graph-walks `rare-states` (07b1e98 and after): rare states that agree pool
-  into one state; reviewer's changes taken (rule enforced in
-  `formContradictions`, promotion on the relative term only, total tie order,
-  promoted haplotypes leave `rareCarriers`). A release waits on the consumer
-  gates and is not needed for the page's truth
-
-## Next
-
-- Gate green on the new page with no expected-red rows, then: before/after
-  page to the owner, land `hubs-truth` and `truth-fixes-now` together,
-  `pnpm run deploy` on ada, live bundle check
-- Untriaged reds on plant windows (chr22:50.78 Mb, chr2:242.0 Mb,
-  chr7:73.08 Mb) against the new page
-- Leftovers in todo/: `claims-sweep-loose-checks.md`,
-  `claims-sweep-unseen-page-states.md`, `claims-sweep-jb2hubs-strings-listed.md`,
-  `claims-sweep-truth-independent.md` (VCF truth),
-  `claims-gate-windows-and-plants.md`, `jb2hubs-carrier-slack.md`
+- Live: rows with the same written name are one row, "another change" states
+  no frequency, the reading sentence names the haplotype and change it sets
+  apart; results page https://claude.ai/artifact/9Tju4WfWsAejgkNeXoXCNr
+  (published from the `~/.claude2` config)
+- Row undercounts on chr22:50.78 Mb, chr7:73.08 Mb and chr2:242.0 Mb
+  (`todo/claims-sweep-jb2hubs-strings-listed.md`): an agent classifies each
+  as page or checker fault and fixes the page on jb2hubs branch `row-holders`
+  (worktree `~/src/jb2hubs/.claude/worktrees/row-holders`, from
+  truth-fixes-now); checker changes it recommends are not yet made
+- Raw-VCF check of chr1:146,949,995-146,999,994's rows: script in the session
+  scratchpad `vcf-truth-agent/` and `ada:~/work/vcf-truth/`; file its result
+  under `todo/claims-sweep-truth-independent.md`
+- Worktrees to remove once those two are in: gfa-to-tabix
+  `.claude/worktrees/hubs-truth` (landed), jb2hubs `truth-fixes-now` (landed)
+  and `truth-fixes` (superseded, look before deleting)
+- A new mark needs the owner's eyes before it ships:
+  `todo/jb2hubs-same-length-replacement-mark.md`
