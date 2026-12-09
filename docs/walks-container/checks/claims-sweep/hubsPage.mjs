@@ -18,7 +18,7 @@
 // rendered: a clicked row, the loading states ("Reading…", "Cutting … of the
 // graph…", "Redrawing…"), the box's error line, a drawing's timeout, and the
 // callset sidecar's answer where the walk forms are past their budget.
-import { createReadStream, existsSync, mkdtempSync, readdirSync, statSync } from 'node:fs'
+import { createReadStream, existsSync, mkdtempSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
@@ -40,7 +40,8 @@ const STUBBED = [
 ]
 
 const esbuildIn = dir => {
-  const pnpm = [join(dir, 'node_modules/.pnpm'), join(dir, '../node_modules/.pnpm')].flatMap(p => {
+  const linked = existsSync(join(dir, 'node_modules')) ? [join(realpathSync(join(dir, 'node_modules')), '../../node_modules/.pnpm')] : []
+  const pnpm = [join(dir, 'node_modules/.pnpm'), join(dir, '../node_modules/.pnpm'), ...linked].flatMap(p => {
     const found = existsSync(p) ? readdirSync(p).find(n => n.startsWith('esbuild@')) : undefined
     return found ? [join(p, found, 'node_modules/esbuild/package.json')] : []
   })
