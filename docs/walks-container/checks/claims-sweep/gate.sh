@@ -7,11 +7,11 @@
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs 793e0c68, and on
-# f4d3698 on the page's rows split below their written sizes (row-count, row-share at chr1:146.95 Mb), its reading
-# sentence's rare large change (reading-under at chr5:117.45 Mb) and four templates nothing holds
-# (agent-docs/todo/claims-sweep-jb2hubs-strings-listed.md). The plants rowsplit and rarecompared put those two false
-# claims back; on f4d3698 they are red on their own checks only because those checks are already red there, so they
-# prove the checks once the page is fixed. The sweep prints each truth check's looseness.
+# ed904f4 (truth-fixes-now) on the page's rows split below their written sizes (row-count, row-share at chr1:146.95
+# Mb) and the two gene-length templates nothing holds (agent-docs/todo/claims-sweep-jb2hubs-strings-listed.md). The
+# plants rowsplit and rarecompared put back the two false claims found on f4d3698; rarecompared is red on ed904f4,
+# where the page sets the rare deletion apart, and rowsplit proves its check once the rows are fixed. The sweep prints
+# each truth check's looseness.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -138,6 +138,7 @@ if [ -n "$hubs" ]; then
   page readnocall readnocall "$chr7half" reading-no-call
   page readnotwhole readnotwhole "$chr7half" reading-not-whole
   page readrarer readrarer "$chr5vcf" reading-rarer
+  page rarereason rarereason "$chr5vcf" reading-apart
   page floor floor "$chr1half" floor
   page ruler ruler "$chr4" ruler
   page saidpartly saidpartly "$chr7" left-out-partly

@@ -465,6 +465,16 @@ export function pageTruth(strings, read) {
   // them whether or not the page draws one
   const refRow = page.rows.find(isReference) ?? { marks: [] }
   const refCount = [count(rowMust(refRow)), count(rowMay(refRow, true))]
+  // a rare change of its own, or a combination of changes fewer than 1%
+  // share, which the page also counts as carrying something rarer; set apart
+  // for it where the sentence gives no reason of the floor
+  const combination = f => f.changes.map(c => `${Math.sign(c.delta)}:${written(Math.abs(c.delta))}`).sort().join(' ')
+  const combos = new Map()
+  for (const f of inWindow.filter(f => f.strict)) combos.set(combination(f), (combos.get(combination(f)) ?? 0) + 1)
+  const rareSure = f => f.strict && f.rareLoose.some(c => big(c, floor))
+  const rareMay = f => f.loose && (f.rare.length > 0 || (f.changes.length > 0 && (combos.get(combination(f)) ?? 0) < all.length / 100))
+  const rarer = [count(rareSure), count(rareMay)]
+  const rareApart = [count(f => rareSure(f) && !leftHi(f)), count(f => rareMay(f) && !leftLo(f))]
   for (const text of sentences) {
     const headShare = /^(?:In )?([Uu]nder 1%|\d+%) of haplotypes here/.exec(text)
     const none = /^(?:In no|No) haplotype here/.test(text)
@@ -474,7 +484,7 @@ export function pageTruth(strings, read) {
     const setApart = /^The other ([\d,]+) (?:is|are) set apart: (.*)\.$/.exec(text)
     const noCall = /^The graph has no call for ([\d,]+)\.$/.exec(text)
     const notWhole = /^([\d,]+) (?:is|are) not read whole here\.$/.exec(text)
-    const rarer = /^([\d,]+) haplotypes? also carr(?:y|ies) something rarer\.$/.exec(text)
+    const rarerSaid = /^([\d,]+) haplotypes? also carr(?:y|ies) something rarer\.$/.exec(text)
     if (headShare || none) check('headline-share', text, 'headline', none ? refCount[0] === 0 : shareBetween(headShare[1], refCount, placed), [`${refCount[0]}–${refCount[1]} with GRCh38's structure, ${shares}`], none ? held(0, refCount) : shareBounds(headShare[1], refCount, placed))
     if (headApart) check('headline-left-out', text, 'headline', shareBetween(headApart[1], leftOut, placed), [`${leftOut[0]}–${leftOut[1]} left out, ${shares}`], shareBounds(headApart[1], leftOut, placed))
     if (everyone || some) {
@@ -489,20 +499,13 @@ export function pageTruth(strings, read) {
     if (setApart) {
       const parts = setApart[2].split(/, | and /)
       const said = words => Number(/^(\d+) /.exec(parts.find(p => words.test(p)) ?? '')?.[1] ?? 0)
-      check('reading-apart', text, 'reading', between(number(setApart[1]), leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}`], held(number(setApart[1]), leftOut))
+      const rare = said(/ a structure here that fewer than 1% share$/)
+      check('reading-apart', text, 'reading', between(number(setApart[1]) - rare, leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(setApart[1]) - rare, leftOut))
     }
     const unplacedOf = crossing => [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length, all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length]
     if (noCall) check('reading-no-call', text, 'reading', between(number(noCall[1]), unplacedOf(false)), [`${unplacedOf(false).join('–')}`], held(number(noCall[1]), unplacedOf(false)))
     if (notWhole) check('reading-not-whole', text, 'reading', between(number(notWhole[1]), unplacedOf(true)), [`${unplacedOf(true).join('–')}`], held(number(notWhole[1]), unplacedOf(true)))
-    if (rarer) {
-      // a rare change of its own, or a combination of changes fewer than 1%
-      // share, which the page also counts as carrying something rarer
-      const combination = f => f.changes.map(c => `${Math.sign(c.delta)}:${written(Math.abs(c.delta))}`).sort().join(' ')
-      const combos = new Map()
-      for (const f of inWindow.filter(f => f.strict)) combos.set(combination(f), (combos.get(combination(f)) ?? 0) + 1)
-      const range = [count(f => f.strict && f.rareLoose.some(c => big(c, floor))), count(f => f.loose && (f.rare.length > 0 || (f.changes.length > 0 && (combos.get(combination(f)) ?? 0) < all.length / 100)))]
-      check('reading-rarer', text, 'reading', between(number(rarer[1]), range), [`${range[0]}–${range[1]} carry a change or combination fewer than 1% make`], held(number(rarer[1]), range))
-    }
+    if (rarerSaid) check('reading-rarer', text, 'reading', between(number(rarerSaid[1]), rarer), [`${rarer[0]}–${rarer[1]} carry a change or combination fewer than 1% make`], held(number(rarerSaid[1]), rarer))
   }
   return out
 }

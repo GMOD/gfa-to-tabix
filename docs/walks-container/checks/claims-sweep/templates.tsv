@@ -34,8 +34,6 @@
 #                   walk file has no departure to hold it to
 # Left at none, as nothing in the walk file holds them (the gate fails where one is seen):
 #   [span.ui-gene@title] {gene}, {bp} and [svg text] {gene} · {n} of {bp}: lengths from the gene annotation
-#   [button.ui-chip-btn] {hap}: {n} steps, {bp} not loaded and [summary] {n} haplotypes are abridged here: the
-#   drawing's cut, by the reader's step budget
 #   [p.ui-hint] A window over {bp} opens in JBrowse only: the page's own limit
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
@@ -223,7 +221,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 {hap} and {n} others stay length only to make room for the haplotypes read in full. Read fewer haplotypes in full to read them.	gt13-missed	yes
 [a.ui-btn] Open in JBrowse ↗	hubs-answer	no	none	
 [button.ui-chip-btn@title] Read this walk in full	hubs-graph	no	none	
-[button.ui-chip-btn] {hap}: {n} k steps, {bp} not loaded	hubs-graph	no	none	
 [button.ui-lane@aria-label] Each change gains or loses under {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [button.ui-lane@aria-label] GRCh38's structure, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] not aligned +{n} more: not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
@@ -235,7 +232,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] {change}, {n} of {n} haplotypes, {hap} among them, {n} versions grouped here, not identical in structure	hubs-row-title	yes	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] {change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [div.ui-lane@title] A change running past this window gets no row here, since its far end lies outside it	hubs-left-out	yes	truth:leftOutRow	
-[div.ui-lane@title] Haplotypes whose changes here are a combination no row above has	hubs-count-rows	yes	none	
 [div.ui-lane@title] No call for {n} of {n} haplotypes in this window; shares are of the other {n}	hubs-count-rows	yes	truth:pageCounts	
 [div.ui-lane@title] Not split into rows: {n} have a change of {bp} or more running past this window and {n} have a change of {bp} or more inside this window.	hubs-left-out	yes	truth:leftOutRow,pageCounts,pageFloor	
 [div.ui-lane@title] Not split into rows: {n} have a change of {bp} or more running past this window and {n} is aligned to only part of this window.	hubs-left-out	yes	truth:leftOutRow,pageCounts,pageFloor	
@@ -318,7 +314,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
 [span] haplotypes with exactly these	hubs-count	no	none	checkPangenomeGraphs
 [span] haplotypes	hubs-count	no	none	checkPangenomeGraphs
-[summary] {n} haplotypes are abridged here, drawn without the nodes of their runs off the reference	hubs-graph	yes	none	
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
@@ -328,8 +323,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] skips {ref} sequence	bc-hover-skip,bc-skip-keys	no	none	
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	none	
 [svg text] {gene}	hubs-graph-genes	no	none	
-[button.ui-chip-btn] {hap}: {n} steps, {bp} not loaded	hubs-graph	no	none	
-[summary] {n} haplotype is abridged here, drawn without the nodes of its runs off the reference	hubs-graph	yes	none	
 [span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}	hubs-mark-hover	no	truth:ownSizes,rangeEnds,pastEdge,pageRows	checkPangenomeGraphs
@@ -359,3 +352,15 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [div.ui-lane@title] Not split into rows: {n} have a change of {bp} or more inside this window	hubs-left-out	yes	truth:leftOutRow,pageCounts,pageFloor	
 [p[aria-live]] The other {n} are set apart: {n} have a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other {n} are set apart: {n} have a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] The other {n} is set apart: {n} has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] The other {n} is set apart: {n} has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] The other {n} are set apart: {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] The other {n} are set apart: {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] The other {n} is set apart: {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The other {n} is set apart: {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] The other {n} are set apart: {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The other {n} are set apart: {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[div.ui-lane@title] Haplotypes not counted in a row above	hubs-count-rows	no	none	
+[summary] A haplotype is abridged here, drawn without the nodes of its runs off the reference	hubs-graph	yes	none	
+[summary] Some haplotypes are abridged here, drawn without the nodes of their runs off the reference	hubs-graph	yes	none	
+[button.ui-chip-btn] {hap}: not loaded in full	hubs-graph	no	none	

@@ -40,17 +40,20 @@
 #   readall       the reading sentence counts those it sets apart among those it compares
 #   readnocall    "The graph has no call for N" one more
 #   readnotwhole  "N are not read whole here" one more
-#   readrarer     "N haplotypes also carry something rarer" two more
+#   readrarer     "N haplotypes also carry something rarer" three more, said even where every rare carrier is set apart
 #   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
 #   ruler         each ruler tick 1 Mb on
 #   saidpartly    the left-out reasons say one more is aligned to only part of the window, where none is too
 #   widenedfrom   "changes run past {range}" names the window read, not the window asked
+#   rarereason    the reading sentence sets five apart as having "a structure here that fewer than 1% share", whatever
+#                 the window holds
 # and the two false claims found on the live page (jb2hubs f4d3698), to put back once it is fixed:
 #   rowsplit      rows split by each change's exact key, so haplotypes whose changes the labels write alike fall
 #                 in rows apart (chr1:146.95 Mb: "5.63 kb replaced by 13.5 kb, 2.61 kb replaced by 2.61 kb" counted
 #                 42 where 57-59 make both)
-#   rarecompared  the reading sentence told of no rare carrier, so they are counted among the haplotypes whose
-#                 every change is under the floor (chr5:117.45 Mb: a 2.88 kb deletion among "the graph's 462")
+#   rarecompared  the reading sentence sets apart only the reference form's haplotypes, so the other form's are
+#                 counted among those whose every change is under the floor (chr5:117.45 Mb: HG04115#2's 2.88 kb
+#                 deletion among "the graph's 462", told only as "1 haplotype also carries something rarer")
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -112,7 +115,8 @@ case $fault in
   readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
   readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
   readnotwhole) plant "$p/pangenomeProse.ts" '`${reading.pastEdge.toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' '`${(reading.pastEdge + 1).toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' ;;
-  readrarer) plant "$p/pangenomeProse.ts" "\${count(reading.rareCarriers, 'haplotype')}" "\${count(reading.rareCarriers + 2, 'haplotype')}" ;;
+  readrarer) plant "$p/pangenomeProse.ts" '  const rarer =' '  reading = { ...reading, rareCarriers: reading.rareCarriers + 3 }
+  const rarer =' ;;
   floor) plant "$p/pangenomeProse.ts" '? `Each change gains or loses under ${bp(panel.floorBp ?? 0)}`' '? `Each change gains or loses under ${bp(2 * (panel.floorBp ?? 0))}`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
   saidpartly) plant "$p/pangenomeProse.ts" '    ...(partly > 0
@@ -120,8 +124,8 @@ case $fault in
       ? [`${partly + 1} ${has(partly + 1, '"'"'is'"'"')} aligned to only part of this window`]' ;;
   widenedfrom) plant "$p/PangenomeRegionBox.tsx" 'past {formatRegion(answer.widenedFrom)}, so' 'past {formatRegion(answer.region)}, so' ;;
   rowsplit) plant "$p/pangenomePanels.ts" 'alleleNames[changeKey(m)] ?? alike.get(changeKey(m)) ?? changeKey(m),' 'alleleNames[changeKey(m)] ?? changeKey(m),' ;;
-  rarecompared) plant "$p/pangenomeProse.ts" '  const { past, inside, partly } = reading.leftOut' '  reading = { ...reading, rareCarriers: 0 }
-  const { past, inside, partly } = reading.leftOut' ;;
+  rarereason) plant "$p/pangenomeProse.ts" 'const rare = underFloor ? 0 : reading.rareCarriers' 'const rare = 5' ;;
+  rarecompared) plant "$p/pangenomeAnswer.ts" 'const leftOut = [...(forms.leftOut ?? []), ...(forms.otherLeftOut ?? [])]' 'const leftOut = [...(forms.leftOut ?? [])]' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"
