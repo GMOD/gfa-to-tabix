@@ -81,7 +81,7 @@ walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {node}	host-hover-node	no
 {n}	host-hover-node	no
 {n} haplotype: {walk}	bc-thread-line	no
-{n} haplotype: {walk}, one of its {n} pieces here	bc-thread-line	yes
+{n} haplotype: {walk}, {n} pieces here	bc-thread-line	yes
 {n} haplotypes	bc-thread-label	no
 {n} haplotypes, about {bp} folded away in each	gf-variation	no
 {n} haplotypes, nothing folded away	gf-variation	no
@@ -109,7 +109,7 @@ walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {range} ({bp})	bc-walk-range	no
 {sample}	bc-thread-label	no
 {walk}	bc-thread-label	no
-{walk}, one of its {n} pieces here	bc-thread-label	yes
+{walk}, {n} pieces here	bc-thread-label	yes
 {ref}, to {n} (rank {n})	host-hover-folded	no
 {ref}, from {n} (rank {n})	host-hover-folded	no
 {ref} (rank {n})	host-hover-folded	no
@@ -148,7 +148,7 @@ Edge: {bp} → {ref}, past the left edge	bc-hover-edge	no
 Edge: {ref}, past the left edge → {bp}	bc-hover-edge	no
 Edge: {ref}, past the right edge → {bp}	bc-hover-edge	no
 Edge: {bp} → {ref}, past the right edge	bc-hover-edge	no
-{hap}, one of its {n} pieces here	bc-thread-label	yes
+{hap}, {n} pieces here	bc-thread-label	yes
 Link thickness	bc-width-keys	no
 Node thickness	bc-width-keys	no
 {ref}, up to {n}; starts left of the view	host-hover-folded	no
@@ -172,7 +172,7 @@ a length beside a line: how much sequence off {ref} its haplotypes carry; a rang
 {bp}, between {ref}:{n} and {n}	bc26-between	no
 {bp}–{bp}, between {ref}:{n} and {n}	bc26-between	no
 deletion of {bp} from {ref}	bc26-deletion-hover	no
-not on {ref}'s path: sequence not compared	bc26-site-off	no
+not on {ref}	bc26-site-off	no
 deletion from {ref}	bc26-deletion-key	no
 continues outside the region	bc26-line-end	yes
 Thickness	bc-width-keys	no
