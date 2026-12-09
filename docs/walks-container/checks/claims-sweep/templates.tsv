@@ -295,6 +295,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span] haplotypes with exactly these	hubs-count	no	none	checkPangenomeGraphs
 [span] haplotypes	hubs-count	no	none	checkPangenomeGraphs
 [summary] {n} haplotypes are abridged here, drawn without the nodes of their runs off the reference	hubs-graph	yes	none	
+[svg text] continues outside the region	bc26-line-end	no	none	
+[svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] leads to sequence outside the loaded region	bc26-line-end	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
