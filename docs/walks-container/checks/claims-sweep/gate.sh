@@ -47,6 +47,12 @@ routes=runs,cut,website
 started=$(date +%s)
 status=0
 JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
+# with --hubs, hand-built haplotypes that must hold (cases.mjs): pages the checker once called false and false
+# pages the page once printed
+if [ -n "$hubs" ]; then
+  node "$here/cases.mjs" "$hubs" > "$work/cases.log" 2>&1 || status=1
+  sed 's/^/cases: /' "$work/cases.log"
+fi
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
@@ -102,6 +108,8 @@ if [ -n "$hubs" ]; then
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
   gstm1=GRCh38#0#chr1:109680000-109715000
+  # where pieces under 50 bp left unjoined would put a haplotype gfa-tabix marks in the reference row
+  pieces=GRCh38#0#chr5:145584982-145604982
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   plant tooltip tooltip forms off "$chr4" unlisted
@@ -134,7 +142,7 @@ if [ -n "$hubs" ]; then
   page readapart saidpast "$chr5vcf" reading-apart
   page readnocall readnocall "$chr22" reading-no-call
   # chr2:242.0 Mb's half-width read, which the gate sweeps above, draws no map and says some are not read whole
-  page readnotwhole readnotwhole GRCh38#0#chr2:242033877-242083877 reading-not-whole
+  page readnotwhole readnotwhole GRCh38#0#chr2:242033877-242083877 reading-apart
   page readnamed readnamed "$chr5vcf" reading-named
   page readkind readkind "$chr5vcf" reading-named
   page readsize readsize "$chr5vcf" reading-named
@@ -162,7 +170,9 @@ if [ -n "$hubs" ]; then
   page allelecount allelecount "$cfh" allele-carriers
   page alleletext alleletext "$cfh" allele-text
   page allelejoint allelejoint "$gstm1" allele-carriers
-  plant smallpieces smallpieces forms off "$chr22half" 'forms|page|page:row-members' 'forms|page|page:row-reference-marks'
+  page smallpieces smallpieces "$pieces" row-reference-marks
+  # chr7:73.08 Mb holds 386 not read whole: shares of the placed alone read 26 of 69 as 38%
+  page olddenominator olddenominator "$chr7" row-share
 else
   plain
 fi

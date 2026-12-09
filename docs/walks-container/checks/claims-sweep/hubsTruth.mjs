@@ -82,17 +82,9 @@ const madeAs = (c, said) =>
 
 const structural = d => d.altLength !== d.refEnd - d.refStart || d.invertedBp > 0 || d.repeatedBp > 0
 const piece = d => ({ refStart: d.refStart, refEnd: d.refEnd, ref: d.refEnd - d.refStart, alt: d.altLength, delta: d.altLength - (d.refEnd - d.refStart), inverted: d.invertedBp, repeated: d.repeatedBp, parts: [d] })
-const runsOf = departures => {
-  const runs = []
-  for (const d of departures.filter(d => structural(d) && Math.max(d.refEnd - d.refStart, d.altLength) >= STRUCTURAL_BP)) {
-    const last = runs.at(-1)
-    const p = piece(d)
-    if (last && d.refStart - last.refEnd < STRUCTURAL_BP) {
-      Object.assign(last, { refEnd: Math.max(last.refEnd, p.refEnd), ref: last.ref + p.ref, alt: last.alt + p.alt, delta: last.delta + p.delta, inverted: last.inverted + p.inverted, repeated: last.repeated + p.repeated, parts: [...last.parts, d] })
-    } else runs.push(p)
-  }
-  return runs
-}
+// its runs as gfa-tabix documents joinDepartures (joinedOf below): a piece
+// under 50 bp on both sides joins only another such
+const runsOf = departures => joinedOf(departures).map(r => ({ ...r, repeated: r.parts.reduce((n, d) => n + d.repeatedBp, 0) }))
 export const runsOfDepartures = departures => runsOf(departures)
 const summed = ds => ds.map(piece).reduce((s, p) => ({ refStart: Math.min(s.refStart, p.refStart), refEnd: Math.max(s.refEnd, p.refEnd), ref: s.ref + p.ref, alt: s.alt + p.alt, delta: s.delta + p.delta, inverted: s.inverted + p.inverted, repeated: s.repeated + p.repeated }), { refStart: Infinity, refEnd: -Infinity, ref: 0, alt: 0, delta: 0, inverted: 0, repeated: 0 })
 
@@ -297,7 +289,12 @@ export function writtenLists(read, alleles = []) {
       })
     return { h, changes, covered }
   })
-  const notWhole = own.filter(x => x.changes.some(c => !c.whole)).map(x => x.h)
+  // every run past an edge, a change or under the floor, must be read whole
+  const unreadEdge = h => {
+    const covered = read.covered.get(h) ?? []
+    return joinedOf(read.departures.get(h) ?? []).some(r => touchesWin(r, win) && ((r.refStart < win.start && !covered.some(([a, b]) => a <= r.refStart - STRUCTURAL_BP && b >= r.refStart)) || (r.refEnd > win.end && !covered.some(([a, b]) => a <= r.refEnd && b >= r.refEnd + STRUCTURAL_BP))))
+  }
+  const notWhole = own.filter(x => x.changes.some(c => !c.whole) || unreadEdge(x.h)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
   const clip = c => {
     const s = Math.min(Math.max(c.refStart, win.start), win.end - 1)
@@ -517,13 +514,13 @@ const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt ===
 // empty list less those left out; "in no row above" the rest; no group not
 // drawn larger than a row drawn; no two rows of one name; no haplotype of the
 // reference row with a mark gfa-tabix's haplotypeMarks finds at the floor
-function rowsTruth(model, shown, read, check, L) {
+function rowsTruth(model, shown, read, check, L, denom, unread, total) {
   const rows = shown.rows ?? []
   const win = read.window
   const digits = rulerDigits(win.end - win.start)
   const groups = L.groups.map(g => ({ ...g, places: L.places }))
   const bySet = new Map(groups.map(g => [g.haplotypes.join(','), g]))
-  const placed = L.placed.length
+  const placed = denom
   const empty = groups.find(g => g.key === '')
   const reference = (empty?.haplotypes ?? []).filter(h => !L.leftOut.has(h))
   const drawnGroups = []
@@ -553,7 +550,11 @@ function rowsTruth(model, shown, read, check, L) {
       for (const [k, mark] of r.marks.entries()) {
         const dm = data?.marks?.[k]
         const at = dm && Math.min(Math.max(dm.start, win.start), win.end - 1)
-        const kk = g && dm ? g.items.findIndex(x => x.change !== undefined && g.places[x.site][0] <= at && at < g.places[x.site][1] && (x.words === dm.state || x.allele)) : -1
+        // of items alike at one place (chr7:73.03 Mb wide: two 28 kb
+        // deletions), the one whose own changes start nearest the mark
+        const candidates = g && dm ? g.items.flatMap((x, i) => (x.change !== undefined && g.places[x.site][0] <= at && at < g.places[x.site][1] && (x.words === dm.state || x.allele) ? [i] : [])) : []
+        const offset = i => ownAt(g, i).reduce((n, o) => n + Math.abs((o?.change?.refStart ?? Infinity) - dm.start), 0)
+        const kk = candidates.reduce((best, i) => (best < 0 || offset(i) < offset(best) ? i : best), -1)
         const own = g && kk >= 0 ? ownAt(g, kk) : []
         if (mark.kind === 'change') {
           const allele = /^(.+) \(([^()]*)\)$/.exec(mark.raw)
@@ -573,12 +574,17 @@ function rowsTruth(model, shown, read, check, L) {
   const larger = groups.filter(g => g.key !== '' && !drawnGroups.includes(g) && g.haplotypes.length > smallest)
   check('rows-drawn', `${model.rows.length - 1} rows drawn`, 'rows', larger.length === 0 && model.rows.length - 1 >= Math.min(groups.filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers).length, 7), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${groups.filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers).length} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
   const inRows = reference.length + drawnGroups.reduce((n, g) => n + g.haplotypes.length, 0)
-  const rest = placed - inRows - L.leftOut.size
+  const rest = placed - inRows - L.leftOut.size - unread.size
   for (const r of model.rest) {
     const n = r.count === undefined ? undefined : number(r.count)
     if (r.name === 'in no row above') {
-      check('other', `${r.name}: ${r.count}`, 'other', n === rest, [`${placed} placed less ${inRows} in rows and ${L.leftOut.size} left out`], [n, rest, rest], r.src)
+      check('other', `${r.name}: ${r.count}`, 'other', n === rest, [`${placed} placed or not read whole less ${inRows} in rows, ${L.leftOut.size} left out and ${unread.size} not read whole`], [n, rest, rest], r.src)
       if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', r.share === percent(rest, placed), [`${rest} of ${placed}`], undefined, r.src)
+    } else if (r.name === 'not read whole here') {
+      check('not-read-whole', `${r.name}: ${r.count}`, 'not-read-whole', n === unread.size, [`${unread.size} with a run past an edge the read stops short of`], [n, unread.size, unread.size], r.src)
+      if (r.share !== undefined) check('not-read-whole-share', `${r.name}: ${r.share}`, 'not-read-whole', r.share === percent(unread.size, placed), [`${unread.size} of ${placed}`], undefined, r.src)
+      const m = /^([\d,]+) of ([\d,]+) haplotypes have a change reaching beyond the window's edge that was not read whole$/.exec(r.title ?? '')
+      check('not-read-whole-title', r.title ?? '', 'not-read-whole', !!m && number(m[1]) === unread.size && number(m[2]) === total, [`${unread.size} of ${total}`], m && [number(m[1]), unread.size, unread.size], r.src)
     } else if (/^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(r.name ?? '')) {
       check('left-out', `${r.name}: ${r.count}`, 'left-out', n === L.leftOut.size && r.name === 'aligned to only part of this window', [`${L.leftOut.size} with no change whose walks leave a stretch most walk`], [n, L.leftOut.size, L.leftOut.size], r.src)
       if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', r.share === percent(L.leftOut.size, placed), [`${L.leftOut.size} of ${placed}`], undefined, r.src)
@@ -595,7 +601,7 @@ function rowsTruth(model, shown, read, check, L) {
 // makes ("the deletion alone", "the deletion with an insertion of a copy
 // beside it"), in a row or not
 const listed = names => (names.length <= 2 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
-function allelesTruth(strings, shown, L, check) {
+function allelesTruth(strings, shown, L, check, denom) {
   for (const s of strings.filter(x => x.place === 'p.ui-allele' && /^Here, /.test(x.raw ?? x.text))) {
     const parts = [...(s.raw ?? s.text).matchAll(/(?:Here, |; )([^:;]+): ([\d,]+) of the ([\d,]+) haplotypes \(([^)]+)\)/g)]
     const allele = (shown.alleles ?? []).find(a => parts.some(([, label]) => [...a.drawn, ...(a.told ?? [])].some(d => label === d.label || label.startsWith(`${d.label} `))))
@@ -613,7 +619,7 @@ function allelesTruth(strings, shown, L, check) {
     )
     for (const [, label, n, of, p] of parts) {
       const count = said.get(label) ?? Number.NaN
-      check('allele-carriers', s.text, label, number(n) === count && number(of) === L.placed.length && p === percent(count, L.placed.length), [`${Number.isNaN(count) ? 'no' : count} placed haplotypes whose own changes are ${label}, of ${L.placed.length}`], [number(n), count, count], [s])
+      check('allele-carriers', s.text, label, number(n) === count && number(of) === denom && p === percent(count, denom), [`${Number.isNaN(count) ? 'no' : count} placed haplotypes whose own changes are ${label}, of ${denom}`], [number(n), count, count], [s])
     }
     check('allele-carriers', s.text, 'every set', parts.length === said.size, [`${said.size} sets of the allele's changes made, ${parts.length} stated`], undefined, [s])
   }
@@ -675,8 +681,13 @@ export function pageTruth(strings, read, shown = {}) {
   // those with a change running past the window not read whole are counted
   // as not read whole, not placed
   const L = writtenLists(read, shown.alleles ?? [])
-  const unreadWhole = new Set(L.notWhole)
-  const placed = [count(f => f.strict && !unreadWhole.has(f.h)), count(f => f.loose && !unreadWhole.has(f.h))]
+  // those not read whole: a run past an edge of the window the read stops
+  // short of, by the lists' own test, or gfa-tabix's unplaced with a change
+  // past an edge; shares are of them and those placed, which leaves out only
+  // those with no call
+  const unreadWhole = new Set([...L.notWhole, ...(read.reader.pastEdge ?? [])])
+  const denom = L.placed.length + unreadWhole.size
+  const placed = [count(f => f.strict && !unreadWhole.has(f.h)) + unreadWhole.size, count(f => f.loose && !unreadWhole.has(f.h)) + unreadWhole.size]
   // left out where no map is drawn: no change of its own at the floor, with a
   // change running past the window at the floor (past) or else not walking a
   // stretch most walk (partly), or a change inside the window (inside)
@@ -691,8 +702,8 @@ export function pageTruth(strings, read, shown = {}) {
   const leftOut = [count(leftLo), count(leftHi)]
   const shares = `${placed[0]}–${placed[1]} of ${all.length} placed`
   // where a map is drawn: each row held exactly to the walk file's lists
-  const map = model.rows.length > 0 ? rowsTruth(model, shown, read, check, L) : undefined
-  allelesTruth(strings, shown, L, check)
+  const map = model.rows.length > 0 ? rowsTruth(model, shown, read, check, L, denom, unreadWhole, all.length) : undefined
+  allelesTruth(strings, shown, L, check, denom)
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures
   const floorSaid = floor >= 1e6 ? `${Number((floor / 1e6).toPrecision(2))} Mb` : floor >= 1000 ? `${Number((floor / 1000).toPrecision(2))} kb` : `${floor} bp`
@@ -707,16 +718,12 @@ export function pageTruth(strings, read, shown = {}) {
     const slack = 0.5 * 10 ** (6 - (text.split('.')[1]?.length ?? 0)) + 1
     check('ruler', text, 'ruler', drawn !== undefined && drawn >= window.start && drawn <= window.end && Math.abs(Number(text) * 1e6 - drawn) <= slack, [`drawn at ${drawn === undefined ? 'no place' : Math.round(drawn)} of ${window.start}-${window.end}`], drawn !== undefined && [Number(text) * 1e6, drawn - slack, drawn + slack])
   }
-  for (const r of model.rest) {
-    if (/ (?:with no call|not read whole) here$/.test(r.name ?? '')) {
-      const crossing = / not read whole here$/.test(r.name)
-      const unplaced = [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length + (crossing ? unreadWhole.size : 0), all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length + (crossing ? unreadWhole.size : 0)]
-      const there = [`${unplaced[0]}–${unplaced[1]} of ${all.length}, ${shares}`]
-      const part = crossing ? 'not-read-whole' : 'no-call'
-      check(part, r.name, part, between(number(r.name.split(' ')[0]), unplaced), there, held(number(r.name.split(' ')[0]), unplaced), r.src)
-      const m = /^(?:No call for )?([\d,]+) of ([\d,]+) haplotypes .*shares are of the other ([\d,]+)$/.exec(r.title ?? '')
-      check(`${part}-title`, r.title ?? '', part, !!m && between(number(m[1]), unplaced) && number(m[2]) === all.length && between(number(m[3]), placed), there, m && held(number(m[1]), unplaced), r.src)
-    }
+  for (const r of model.rest.filter(x => / with no call here$/.test(x.name ?? ''))) {
+    const noCall = all.length - denom
+    const there = [`${noCall} of ${all.length} with no call; ${denom} placed or not read whole`]
+    check('no-call', r.name, 'no-call', number(r.name.split(' ')[0]) === noCall, there, [number(r.name.split(' ')[0]), noCall, noCall], r.src)
+    const m = /^No call for ([\d,]+) of ([\d,]+) haplotypes .*shares are of the other ([\d,]+)$/.exec(r.title ?? '')
+    check('no-call-title', r.title ?? '', 'no-call', !!m && number(m[1]) === noCall && number(m[2]) === all.length && number(m[3]) === denom, there, m && [number(m[3]), denom, denom], r.src)
   }
   // the region the page names is the window the reader read; where it says
   // haplotypes' changes run past a region, that is the window asked, the
@@ -780,7 +787,7 @@ export function pageTruth(strings, read, shown = {}) {
       const shown = everyone ? [number(everyone[1]), number(everyone[1])] : (some ?? sharing).slice(1, 3).map(number)
       const making = L.lists.filter(l => l.items.some(i => i.change && !i.change.before && !i.change.after && (i.change.inv || Math.abs(i.change.alt - i.change.ref) >= floor))).map(l => ({ h: l.h, changes: l.items.flatMap(i => (i.change ? [{ ...i.change, delta: i.change.alt - i.change.ref }] : [])) }))
       check('reading-placed', text, 'reading', between(shown[1], placed) && (!(everyone || ofAll) || shown[1] === all.length), [shares], held(shown[1], placed))
-      const apartRange = [leftOut[0], leftOut[1] + (rareStated ? rareApart[1] : 0)]
+      const apartRange = [leftOut[0] + unreadWhole.size, leftOut[1] + unreadWhole.size + (rareStated ? rareApart[1] : 0)]
       check('reading-compared', text, 'reading', everyone ? leftOut[0] === 0 : between(shown[1] - shown[0], apartRange), [`${apartRange[0]}–${apartRange[1]} set apart`], held(shown[1] - shown[0], apartRange))
       check('reading-under', text, 'reading', making.length <= shown[1] - shown[0], [`${making.length} placed make a change of ${floor} bp or more`, ...making.slice(0, 3).map(f => `${f.h}: ${f.changes.filter(c => Math.abs(c.delta) >= floor).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ')}`)])
     }
@@ -788,18 +795,18 @@ export function pageTruth(strings, read, shown = {}) {
       const [total, parts] = setApart
       const said = words => Number(/^([\d,]+) /.exec(parts.find(p => words.test(p)) ?? '')?.[1]?.replaceAll(',', '') ?? 0)
       const rare = said(/ a structure here that fewer than 1% share$/)
+      const unreadSaid = said(/ not read whole here$/)
       const sum = parts.reduce((k, p) => k + number(/^([\d,]+) /.exec(p)?.[1] ?? Number.NaN), 0)
-      check('reading-apart', text, 'reading', sum === number(total) && between(number(total) - rare, leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(total) - rare, leftOut))
+      check('reading-apart', text, 'reading', sum === number(total) && unreadSaid === unreadWhole.size && between(number(total) - rare - unreadSaid, leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(total) - rare, leftOut))
       // the one it names is set apart for the reason it gives
       const name = oneReason?.[2]
       const f = name === undefined ? undefined : facts.get(name)
       const why = oneReason?.[3] ?? ''
       if (name !== undefined)
-        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => big(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / inside this window$/.test(why) ? f.changes.some(c => big(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
+        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => big(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => big(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
     }
-    const unplacedOf = crossing => [all.filter(h => !facts.get(h).loose && facts.get(h).crossing.length > 0 === crossing).length + (crossing ? unreadWhole.size : 0), all.filter(h => !facts.get(h).strict && facts.get(h).crossing.length > 0 === crossing).length + (crossing ? unreadWhole.size : 0)]
-    if (noCall) check('reading-no-call', text, 'reading', between(number(noCall[1]), unplacedOf(false)), [`${unplacedOf(false).join('–')}`], held(number(noCall[1]), unplacedOf(false)))
-    if (notWhole) check('reading-not-whole', text, 'reading', between(number(notWhole[1]), unplacedOf(true)), [`${unplacedOf(true).join('–')}`], held(number(notWhole[1]), unplacedOf(true)))
+    if (noCall) check('reading-no-call', text, 'reading', number(noCall[1]) === all.length - denom, [`${all.length - denom} with no call`], [number(noCall[1]), all.length - denom, all.length - denom])
+    if (notWhole) check('reading-not-whole', text, 'reading', number(notWhole[1]) === unreadWhole.size, [`${unreadWhole.size} not read whole`], [number(notWhole[1]), unreadWhole.size, unreadWhole.size])
   }
   // a gene the drawing holds only part of says how much of it: the stretch
   // the drawn reference walks, at least the gene within the window drawn and

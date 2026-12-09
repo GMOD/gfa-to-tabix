@@ -22,14 +22,14 @@
 #   saidinside    the left-out reasons say as many have a change inside the window as run past it
 #   nocallcount   "N with no call here" one more
 #   nocalltotal   "No call for N of M" counts M as those placed
-#   notwholecount "N not read whole here" one more
+#   notwholecount the "not read whole here" row's count one more
 #   notwholetitle "N of M haplotypes have no call ... not read whole" counts those with no call too
 #   headshare     the headline's share of GRCh38's structure of those in rows
 #   headleftout   the headline's left-out share doubled
 #   readplaced    the reading sentence counts every haplotype as called
 #   readall       the reading sentence counts those it sets apart among those it compares
 #   readnocall    "The graph has no call for N" one more
-#   readnotwhole  "N are not read whole here" one more
+#   readnotwhole  the reading sentence sets apart one more as not read whole here
 #   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
 #   ruler         each ruler tick 1 Mb on
 #   saidpartly    the left-out reasons say one more is aligned to only part of the window, where none is too
@@ -63,6 +63,7 @@
 #   allelejoint   the allele card counts a haplotype under its first change whatever else of the allele it makes: GSTM1's
 #                 82 with an insertion of a copy beside the deletion counted as "the deletion alone"
 #   smallpieces   pieces under 50 bp on both sides never join, so a repeat's change split small vanishes
+#   olddenominator shares of those placed alone, as the page had them, leaving out those not read whole
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -103,14 +104,14 @@ case $fault in
   saidinside) plant "$p/pangenomeProse.ts" '      n: inside,' '      n: past,' ;;
   nocallcount) plant "$p/PangenomeMap.tsx" 'name={`${uncalled} with no call here`}' 'name={`${uncalled + 1} with no call here`}' ;;
   nocalltotal) plant "$p/PangenomeMap.tsx" 'title={`No call for ${uncalled} of ${total} haplotypes' 'title={`No call for ${uncalled} of ${aligned} haplotypes' ;;
-  notwholecount) plant "$p/PangenomeMap.tsx" 'name={`${pastEdge} not read whole here`}' 'name={`${pastEdge + 1} not read whole here`}' ;;
+  notwholecount) plant "$p/PangenomeMap.tsx" 'count={pastEdge}' 'count={pastEdge + 1}' ;;
   notwholetitle) plant "$p/PangenomeMap.tsx" 'title={`${pastEdge} of ${total} haplotypes' 'title={`${pastEdge + uncalled} of ${total} haplotypes' ;;
   headshare) plant "$p/pangenomeProse.ts" ': percent(panel.reference, panel.placed)' ': percent(panel.reference, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
   headleftout) plant "$p/pangenomeProse.ts" '`${percent(panel.leftOut, panel.placed)} ${leftOutSaid(' '`${percent(2 * panel.leftOut, panel.placed)} ${leftOutSaid(' ;;
   readplaced) plant "$p/pangenomeProse.ts" 'const called = reading.haplotypes - unaligned' 'const called = reading.haplotypes' ;;
   readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
   readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
-  readnotwhole) plant "$p/pangenomeProse.ts" '`${reading.pastEdge.toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' '`${(reading.pastEdge + 1).toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' ;;
+  readnotwhole) plant "$p/pangenomeProse.ts" '      n: unread,' '      n: unread + 1,' ;;
   readnamed) plant "$p/pangenomeProse.ts" 'The other, ${one.haplotype}, ' 'The other, ${reading.matrixRows.order[0]}, ' ;;
   readkind) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"')}' ;;
   readsize) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace(/^[\d.]+/, n => String(2 * Number(n)))}' ;;
@@ -163,6 +164,9 @@ case $fault in
   allelecount) plant "$p/pangenomeProse.ts" '`${members.size} of the ${panel.placed} haplotypes (${percent(members.size, panel.placed)})`' '`${members.size + 1} of the ${panel.placed} haplotypes (${percent(members.size + 1, panel.placed)})`' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
   allelejoint) plant "$p/pangenomeProse.ts" "    const key = sorted.join(',')" "    const key = sorted.slice(0, 1).join(',')" ;;
+  olddenominator) plant "$p/pangenomePanels.ts" '        placed:
+          result.forms.reduce((n, f) => n + f.members.length, 0) +
+          result.pastEdge.length,' '        placed: result.forms.reduce((n, f) => n + f.members.length, 0),' ;;
   smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;

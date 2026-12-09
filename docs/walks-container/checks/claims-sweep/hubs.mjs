@@ -37,7 +37,7 @@ export async function hubs(dir, walksPath) {
     const window = read.start === undefined ? (forms.widened ?? { start: w.start, end: w.end }) : { start: read.start, end: read.end }
     // who gfa-tabix places, as the reader's own structuralForms says
     const placing = gt.structuralForms(read.haplotypes, { window, exclude: ['CHM13'] })
-    const reader = { placed: new Set(placing.forms.flatMap(f => f.members)), minCarriers: placing.minCarriers }
+    const reader = { placed: new Set(placing.forms.flatMap(f => f.members)), pastEdge: placing.pastEdge, minCarriers: placing.minCarriers }
     return { forms, window, reader, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
   }
 
