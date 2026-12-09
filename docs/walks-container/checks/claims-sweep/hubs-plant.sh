@@ -30,7 +30,7 @@
 #   readall       the reading sentence counts those it sets apart among those it compares
 #   readnocall    "The graph has no call for N" one more
 #   readnotwhole  the reading sentence sets apart one more as not read whole here
-#   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
+#   floor         the reference row's floor doubled: "No change of 2 kb or more" at 1 kb
 #   ruler         each ruler tick 1 Mb on
 #   saidpartly    the left-out reasons say one more is aligned to only part of the window, where none is too
 #   widenedfrom   "changes run past {range}" names the window read, not the window asked
@@ -73,6 +73,12 @@
 #   cardpast      the allele card leaves out carriers whose change runs past the window's edge, read whole
 #   copyanywhere  an insertion of an allele's size anywhere in its span counted as its copy beside the deletion
 #   nowalked      a run the second read joins taken as read whole though its walk stops short of 50 bp past its end
+# and, each a first row that is not exactly the haplotypes with no change of the floor or more:
+#   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
+#                 pieces each under it back in "No change of 1 kb or more"
+#   wholeonly     a run netting under the floor written whole, never as its pieces: GSTM1's 82 read "18 kb replaced by
+#                 18 kb", the card counting them as no carrier of its deletion
+#   samelength    a stretch replaced by one as long never listed, whatever its length
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -127,11 +133,12 @@ case $fault in
   abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here' ;;
   genelength) plant "$p/pangenomeGraphLayout.worker.ts" '        exons: [{ start, end }],' '        exons: [{ start: start - 5000, end }],
         ...{ start: start - 5000 },' ;;
-  floor) plant "$p/pangenomeProse.ts" '? `Each change gains or loses under ${bp(panel.floorBp ?? 0)}`' '? `Each change gains or loses under ${bp(2 * (panel.floorBp ?? 0))}`' ;;
+  floor) plant "$p/pangenomeProse.ts" ': `No change of ${bp(panel.floorBp)} or more`' ': `No change of ${bp(2 * panel.floorBp)} or more`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
   saidpartly) plant "$p/pangenomeProse.ts" '      n: partly,' '      n: partly + 1,' ;;
   widenedfrom) plant "$p/PangenomeRegionBox.tsx" 'past {formatRegion(answer.widenedFrom)}, so' 'past {formatRegion(answer.region)}, so' ;;
-  rarereason) plant "$p/pangenomeProse.ts" 'const rare = underFloor ? [] : reading.rareCarriers' 'const rare = ['"'"'A#1'"'"', '"'"'B#1'"'"', '"'"'C#1'"'"', '"'"'D#1'"'"', '"'"'E#1'"'"']' ;;
+  rarereason) plant "$p/pangenomeProse.ts" '  const { floorBp, rareCarriers } = reading' "  const { floorBp } = reading
+  const rareCarriers = ['A#1', 'B#1', 'C#1', 'D#1', 'E#1']" ;;
   rarecompared) plant "$p/pangenomeAnswer.ts" 'const leftOut = [...(forms.leftOut ?? []), ...(forms.otherLeftOut ?? [])]' 'const leftOut = [...(forms.leftOut ?? [])]' ;;
   rowmore) plant "$p/pangenomePanels.ts" '  n === 1 ? '"'"' and 1 more change'"'"' : ` and ${n} more changes`' '  n === 0 ? '"'"' and 1 more change'"'"' : ` and ${n + 1} more changes`' ;;
   moved) plant "$p/pangenomePanels.ts" '      members: r.members,' '      members:
@@ -188,6 +195,9 @@ case $fault in
     ?' '  true
     ?' ;;
   nowalked) plant "$p/pangenomeWalkForms.ts" '          whole: bounded(w) && readWholeIn(w, h.covered, window),' '          whole: bounded(w),' ;;
+  netonly) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.abs(run.delta) < floorBp && run.invertedBp < floorBp' ;;
+  wholeonly) plant "$p/pangenomeWalkForms.ts" 'stated.length === 0' 'stated.length >= 0' ;;
+  samelength) plant "$p/pangenomeWalkForms.ts" 'runs.concat(sameLengthRuns(h.departures)),' 'runs,' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

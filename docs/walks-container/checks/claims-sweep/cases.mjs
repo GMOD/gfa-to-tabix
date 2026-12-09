@@ -28,7 +28,7 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
   const out = []
   const say = (place, text) => text && out.push({ place, text: String(text), raw: String(text) })
   if (panel) {
-    say('span', prose.countHeading(panel))
+    say('span', 'haplotypes')
     for (const row of panel.rows) {
       const label = row.label || prose.referenceRowLabel(panel, 'GRCh38')
       say('span.ui-lane-name@title', [label, `${row.shares} of ${panel.placed} haplotypes`, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
@@ -126,6 +126,9 @@ const CASES = [
   { name: '380 with a 28 kb deletion starting 20 kb before the window, not read whole', window: { start: 20_000, end: 120_000 }, haplotypes: [...many(380, 'PAST', [change(0, 28_000, 0)], [[10_000, 200_000]]), ...many(26, 'REF', [], [[10_000, 200_000]]), ...many(35, 'INS', [change(60_000, 60_000, 28_000)], [[10_000, 200_000]])], says: '26 of 441 haplotypes' },
   // the page once dropped every row here for a name the ruler could not tell apart, and called the rest GRCh38's
   { name: 'two 200 bp insertions 300 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5000, 200)]), ...many(40, 'B', [change(5300, 5300, 200)]), ...many(1, 'S', [change(9000, 9300, 0)])], says: '~200 bp insertion at 5,300' },
+  // a stretch replaced by one as long, 1.2 kb for 1.2 kb: the page once listed none, and named a row of them "No
+  // change of 1 kb or more"
+  { name: 'a stretch replaced by one as long', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(6, 'SWAP', [change(5000, 6200, 1200)]), ...many(5, 'SHORT', [change(7000, 7900, 900)]), ...many(20, 'DEL', [change(20_000, 22_000, 0)])], says: '1.2 kb replaced by 1.2 kb' },
 ]
 let reds = 0
 for (const c of CASES) {

@@ -101,6 +101,17 @@ const merged = spans =>
       return out
     }, [])
 const big = (c, floor) => Math.abs(c.delta) >= floor || c.inverted >= floor
+// a change of the floor or more: a side of it at the floor
+const reaches = (c, floor) => Math.max(c.ref, c.alt) >= floor
+// a departure of the reference's length joins no run: a run of its own
+const sameLength = departures => departures.filter(d => !structural(d)).map(d => ({ ...piece(d), alone: true }))
+// a run's changes as the page lists them: none where no side of it reaches
+// the floor, the run where it nets or turns the floor, else each of `pieces`
+// with a side of the floor or 1 kb, whichever is more, or the run where none
+const listedOf = (r, floor, pieces) => {
+  const stated = pieces.filter(d => Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floor, STATED_SIDE_BP))
+  return !reaches(r, floor) ? [] : big(r, floor) || stated.length === 0 ? [r] : stated.map(piece)
+}
 
 // every haplotype of the read, as the walk file makes it
 export function haplotypeFacts(read) {
@@ -110,10 +121,10 @@ export function haplotypeFacts(read) {
   const facts = new Map(
     all.map(h => {
       const departures = read.departures.get(h) ?? []
-      const touching = runsOf(departures).filter(r => r.refEnd >= start && r.refStart <= end)
+      const touching = [...runsOf(departures), ...sameLength(departures)].filter(r => r.refEnd >= start && r.refStart <= end)
       const crossing = touching.filter(r => r.refStart < start || r.refEnd > end)
       const inside = touching.filter(r => !crossing.includes(r))
-      const changes = inside.flatMap(r => (big(r, floor) ? [r] : r.parts.filter(d => Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floor, STATED_SIDE_BP)).map(piece)))
+      const changes = inside.flatMap(r => listedOf(r, floor, r.parts))
       const covered = read.covered.get(h) ?? []
       const calledSpans = less(covered, crossing)
       return [h, { h, departures: departures.filter(d => structural(d) && d.refStart >= start && d.refEnd <= end), inside, changes, crossing, pastEdge: crossing.some(r => r.ref >= floor || r.alt >= floor), covered, calledSpans, inWindow: overlapBp(calledSpans, start, end) > 0 }]
@@ -292,22 +303,18 @@ export function wholeRun(read, h, r) {
 export function writtenLists(read, alleles = []) {
   const win = read.window
   const floor = read.floorBp
-  // a run's changes, wherever the window cuts it: the run where it nets or
-  // turns the floor, else each departure touching the window with a side of
-  // the floor or 1 kb, whichever is more; each says which edges it runs past
+  // a run's changes, wherever the window cuts it, as listedOf() has them, its
+  // pieces those touching the window; each says which edges it runs past
   const changesOf = (r, wideRead) =>
-    Math.abs(r.delta) >= floor || r.inverted >= floor
-      ? [{ refStart: r.refStart, refEnd: r.refEnd, ref: r.ref, alt: r.alt, inv: Math.abs(r.delta) < floor && r.inverted >= floor, before: r.refStart < win.start, after: r.refEnd > win.end, whole: true, wideRead }]
-      : r.parts
-          .filter(d => touchesWin(d, win) && Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floor, 1000))
-          .map(d => ({ refStart: d.refStart, refEnd: d.refEnd, ref: d.refEnd - d.refStart, alt: d.altLength, inv: false, before: d.refStart < win.start, after: d.refEnd > win.end, whole: true, wideRead }))
+    listedOf(r, floor, r.parts.filter(d => touchesWin(d, win))).map(c => ({ refStart: c.refStart, refEnd: c.refEnd, ref: c.ref, alt: c.alt, inv: c === r && Math.abs(r.delta) < floor && r.inverted >= floor, before: c.refStart < win.start, after: c.refEnd > win.end, whole: true, wideRead }))
   const own = [...read.reader.placed].map(h => {
     const covered = read.covered.get(h) ?? []
     // every run past an edge, a change or under the floor, must be read whole
-    const changes = joinedOf(read.departures.get(h) ?? [])
+    const departures = read.departures.get(h) ?? []
+    const changes = [...joinedOf(departures), ...sameLength(departures)]
       .filter(r => touchesWin(r, win))
       .flatMap(r => {
-        const whole = r.refStart < win.start || r.refEnd > win.end ? wholeRun(read, h, r) : { run: r, wideRead: false }
+        const whole = !r.alone && (r.refStart < win.start || r.refEnd > win.end) ? wholeRun(read, h, r) : { run: r, wideRead: false }
         return whole ? changesOf(whole.run, whole.wideRead) : [{ refStart: r.refStart, refEnd: r.refEnd, whole: false }]
       })
     return { h, changes, covered }
@@ -418,7 +425,7 @@ export function pageModel(strings) {
   return {
     rows: rows.filter(r => r.about),
     rest: rest.filter(r => r.name !== 'Genes'),
-    exact: said('span').includes('haplotypes with exactly these'),
+    exact: strings.some(s => /^No change of [\d.]+ (?:bp|kb|Mb) or more$| (?:have|has) no change of [\d.]+ (?:bp|kb|Mb) or more\.$|^Every haplotype read in full here has a change of /.test(s.text)),
     live: said('p[aria-live]'),
     hints: said('p.ui-hint'),
     legend: said('li'),
@@ -438,7 +445,7 @@ const slackOf = (c, loose) => STRUCTURAL_BP + Math.max(Math.abs(c.delta), c.ref,
 // under the floor in net length or that no row marks where the count column
 // does not say "exactly"
 const referenceLike = (f, page, floor, loose) =>
-  loose ? f.loose && f.changes.every(c => !big(c, floor) || (!page.exact && !page.marks.some(span => near(c, span, slackOf(c, true))))) : f.strict && f.changes.length === 0
+  loose ? f.loose && f.changes.every(c => !reaches(c, floor) || (!page.exact && !page.marks.some(span => near(c, span, slackOf(c, true))))) : f.strict && f.changes.length === 0
 
 // the page's share: a nonzero share under 1% reads "<1%", the headline's
 // "Under 1%"
@@ -542,6 +549,20 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
   const empty = groups.find(g => g.key === '')
   const reference = (empty?.haplotypes ?? []).filter(h => !L.leftOut.has(h))
   const drawnGroups = []
+  // a haplotype's own changes of the floor or more touching the window, read
+  // off its departures: each joined run, as a second read holds it whole past
+  // an edge, and each departure of the reference's length, with a side at the
+  // floor; and whether its walk covers every place a change lies and each
+  // stretch most placed haplotypes walk
+  const floor = read.floorBp
+  const reaching = h => {
+    const departures = read.departures.get(h) ?? []
+    const runs = joinedOf(departures)
+      .filter(r => touchesWin(r, win))
+      .map(r => (r.refStart < win.start || r.refEnd > win.end ? (wholeRun(read, h, r)?.run ?? r) : r))
+    return [...runs, ...sameLength(departures).filter(r => touchesWin(r, win))].filter(r => reaches(r, floor))
+  }
+  const walksPlaces = h => L.places.every(([a, b]) => covers(read.covered.get(h) ?? [], a, b))
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
   model.rows.forEach((r, i) => {
     const data = rows[i]
@@ -553,10 +574,18 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
     if (i === 0) {
       const same = members.length === reference.length && members.every((h, k) => h === reference.toSorted()[k])
       check('row-members', r.about, 'reference', same, [`${reference.length} with no change at the floor and not left out; the page's row holds ${members.length}${same ? '' : `: ${members.filter(h => !reference.includes(h)).slice(0, 3).join(', ')} not among them, ${reference.filter(h => !members.includes(h)).slice(0, 3).join(', ')} left out`}`], undefined, src)
+      // the first row: each member placed, read whole, aligned throughout and
+      // with no change of the floor or more
+      const wrong = members.filter(h => !read.reader.placed.has(h) || L.notWhole.includes(h) || L.leftOut.has(h) || !walksPlaces(h) || reaching(h).length > 0)
+      check('first-row', r.about, 'reference', wrong.length === 0, [`${wrong.length} of its ${members.length} not placed, not read whole, not aligned throughout or with a change of ${floor} bp or more${wrong.length ? `: ${wrong.slice(0, 3).map(h => `${h} ${reaching(h).slice(0, 1).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join('') || 'unaligned'}`).join(', ')}` : ''}`], undefined, src)
       const marked = members.filter(h => read.reader.marked?.has(h))
       check('row-reference-marks', r.about, 'reference', marked.length === 0, [`${marked.length} with a mark of gfa-tabix's haplotypeMarks at the floor${marked.length ? `: ${marked.slice(0, 3).join(', ')}` : ''}`], undefined, src)
       check('row-count', r.about, 'reference', n === reference.length && (r.count === undefined || number(r.count) === n), [`${reference.length}`], [n, reference.length, reference.length], r.countS ? [r.countS] : [])
     } else {
+      // a drawn row's every member has a change of the floor or more, or is not
+      // aligned at some place
+      const bare = members.filter(h => reaching(h).length === 0 && walksPlaces(h))
+      check('row-change', r.about, name, bare.length === 0, [`${bare.length} of its ${members.length} with no change of ${floor} bp or more, aligned at every place${bare.length ? `: ${bare.slice(0, 3).join(', ')}` : ''}`], undefined, src)
       const g = bySet.get(members.join(','))
       if (g) drawnGroups.push(g)
       const near = g ? undefined : groups.map(x => ({ x, both: x.haplotypes.filter(h => members.includes(h)).length })).sort((a, b) => b.both - a.both)[0]?.x
@@ -800,10 +829,10 @@ export function pageTruth(strings, read, shown = {}) {
   const rareStated = sentences.some(text => / a structure here that fewer than 1% share\.$/.test(text))
   for (const text of sentences) {
     const headShare = /^(?:In )?([Uu]nder 1%|\d+%) of haplotypes here/.exec(text)
-    const none = /^(?:In no|No) haplotype here/.test(text)
+    const none = /^No haplotype here |^Every haplotype read in full here has a change of /.test(text)
     const headApart = /(?:^|\. )(\d+%|<1%) (?:have a change of|are not split into rows|are aligned to only part)/.exec(text)
-    const everyone = /^In the graph's ([\d,]+) haplotypes here, each change gains or loses under/.exec(text) ?? /^The graph's ([\d,]+) haplotypes share GRCh38's structure here/.exec(text)
-    const some = /^In ([\d,]+) of the ([\d,]+) haplotypes the graph calls here, each change gains or loses under/.exec(text) ?? /^In ([\d,]+) of the graph's ([\d,]+) haplotypes here, each change gains or loses under/.exec(text)
+    const everyone = /^The graph's ([\d,]+) haplotypes here have no change of /.exec(text) ?? /^The graph's ([\d,]+) haplotypes share GRCh38's structure here/.exec(text)
+    const some = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here (?:have|has) no change of /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes here (?:have|has) no change of /.exec(text) ?? /^The (([\d,]+)) haplotypes the graph calls here have no change of /.exec(text)
     const sharing = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here share /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes share /.exec(text) ?? /^The (([\d,]+)) haplotypes the graph calls here share /.exec(text)
     const ofAll = /^(?:In )?[\d,]+ of the graph's /.test(text)
     // "The other 3 have …", "The other haplotype has …", "The other,
@@ -818,14 +847,14 @@ export function pageTruth(strings, read, shown = {}) {
     if ((headShare || none) && map) check('headline-share', text, 'headline', none ? map.reference === 0 : headShare[1].toLowerCase() === (map.reference < map.placed / 100 ? 'under 1%' : percent(map.reference, map.placed)).toLowerCase(), [`${map.reference} in the reference row of ${map.placed} placed`])
     if (headApart && map) check('headline-left-out', text, 'headline', headApart[1] === percent(map.leftOut, map.placed), [`${map.leftOut} left out of ${map.placed} placed`])
     if (everyone || some || sharing) {
-      // the sentence's haplotypes each make no change at the floor: every
-      // placed haplotype that makes one is among those it sets apart
+      // the sentence's haplotypes each make no change of the floor or more:
+      // every placed haplotype that makes one is among those it sets apart
       const shown = everyone ? [number(everyone[1]), number(everyone[1])] : (some ?? sharing).slice(1, 3).map(number)
-      const making = L.lists.filter(l => l.items.some(i => i.change && !i.change.before && !i.change.after && (i.change.inv || Math.abs(i.change.alt - i.change.ref) >= floor))).map(l => ({ h: l.h, changes: l.items.flatMap(i => (i.change ? [{ ...i.change, delta: i.change.alt - i.change.ref }] : [])) }))
+      const making = L.lists.filter(l => l.items.some(i => i.change && reaches(i.change, floor))).map(l => ({ h: l.h, changes: l.items.flatMap(i => (i.change ? [i.change] : [])) }))
       check('reading-placed', text, 'reading', between(shown[1], placed) && (!(everyone || ofAll) || shown[1] === all.length), [shares], held(shown[1], placed))
       const apartRange = [leftOut[0] + unreadWhole.size, leftOut[1] + unreadWhole.size + (rareStated ? rareApart[1] : 0)]
       check('reading-compared', text, 'reading', everyone ? leftOut[0] === 0 : between(shown[1] - shown[0], apartRange), [`${apartRange[0]}–${apartRange[1]} set apart`], held(shown[1] - shown[0], apartRange))
-      check('reading-under', text, 'reading', making.length <= shown[1] - shown[0], [`${making.length} placed make a change of ${floor} bp or more`, ...making.slice(0, 3).map(f => `${f.h}: ${f.changes.filter(c => Math.abs(c.delta) >= floor).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ')}`)])
+      check('reading-under', text, 'reading', making.length <= shown[1] - shown[0], [`${making.length} placed make a change of ${floor} bp or more`, ...making.slice(0, 3).map(f => `${f.h}: ${f.changes.filter(c => reaches(c, floor)).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ')}`)])
     }
     if (setApart) {
       const [total, parts] = setApart

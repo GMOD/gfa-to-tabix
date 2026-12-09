@@ -127,6 +127,8 @@ if [ -n "$hubs" ]; then
   ugt2b17left=GRCh38#0#chr4:68462500-68612500
   # where pieces under 50 bp left unjoined would put a haplotype gfa-tabix marks in the reference row
   pieces=GRCh38#0#chr5:145584982-145604982
+  # chr2:242.03 Mb: 8 haplotypes replace 1 kb by 58 bp in pieces each under 1 kb
+  chr2pieces=GRCh38#0#chr2:242033877-242133877
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   plant tooltip tooltip forms off "$chr4" unlisted
@@ -158,8 +160,9 @@ if [ -n "$hubs" ]; then
   page readall-under readall "$chr5vcf" reading-under
   page readapart saidpast "$chr5vcf" reading-apart
   page readnocall readnocall "$chr22" reading-no-call
-  # chr2:242.0 Mb's half-width read, which the gate sweeps above, draws no map and says some are not read whole
-  page readnotwhole readnotwhole GRCh38#0#chr2:242033877-242083877 reading-apart
+  # chr2:242.06 Mb's half-width read, which the gate sweeps above, draws no map and says 8 are not read whole (the
+  # read 25 kb left of it now draws a row of 8 that replace 1 kb by 58 bp)
+  page readnotwhole readnotwhole GRCh38#0#chr2:242058877-242108877 reading-apart
   page readnamed readnamed "$chr5vcf" reading-named
   page readkind readkind "$chr5vcf" reading-named
   page readsize readsize "$chr5vcf" reading-named
@@ -200,6 +203,11 @@ if [ -n "$hubs" ]; then
   caseplant copyanywhere copyanywhere allele-carriers
   # the second read's run is read whole only where its walk runs 50 bp past both its ends
   caseplant nowalked nowalked row-members
+  # the first row exactly the haplotypes with no change of the floor or more
+  page netonly netonly "$chr2pieces" first-row
+  page wholeonly-row wholeonly "$gstm1" row-name
+  page wholeonly-card wholeonly "$gstm1" allele-carriers
+  caseplant samelength samelength first-row
 else
   plain
 fi
