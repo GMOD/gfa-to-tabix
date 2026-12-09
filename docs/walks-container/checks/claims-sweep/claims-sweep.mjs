@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url'
 import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from './expected.mjs'
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
-import { Refused, compareForms, headlineCarriers, headlineShare, hubs, leftOutRow, referenceRule } from './hubs.mjs'
+import { Refused, hubs } from './hubs.mjs'
 import { familyOfPart, limitTruth, pageTruth } from './hubsTruth.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
@@ -593,7 +593,6 @@ const pageStrings = async (route, id, w, read) => {
     }
   }
 }
-const selfChecks = read => [...referenceRule(read), ...headlineShare(read), ...headlineCarriers(read), ...leftOutRow(read)]
 const hubRoute = async (route, id, w, sequence) => {
   const t = routeTally(route)
   const read = await formsOf(w)
@@ -615,20 +614,12 @@ const hubRoute = async (route, id, w, sequence) => {
     t.claims += g.claims.length
     record(route, id, 'fold', `folded under ${g.belowBp} bp`, [foldScope(g.claims, g.belowBp)])
   } else {
-    t.claims += base.claims.length + base.counts.length
-    record(route, id, 'self', `read ${base.window.start}-${base.window.end}`, selfChecks(base))
     for (const { name, win } of zoom ? zoomWindows(w, z => clampWindow(sequence, z.start, z.end)) : []) {
       const z = await formsOf(win)
       await pageStrings(route, id, win, z)
       t.zoomExpected = (t.zoomExpected ?? 0) + (win.end - win.start > H.maxBp ? 0 : 1)
       if (z.refusal) refusedZoom(route, id, name, z)
-      else {
-        t.zoomReads = (t.zoomReads ?? 0) + 1
-        const against = `${win.refName}:${win.start}-${win.end}, read ${z.window.start}-${z.window.end}`
-        record(route, id, 'self', `read ${z.window.start}-${z.window.end}`, selfChecks(z))
-        record(route, id, name, against, compareForms(z, base))
-        record(route, id, `${name}~`, against, compareForms(base, z))
-      }
+      else t.zoomReads = (t.zoomReads ?? 0) + 1
     }
   }
 }

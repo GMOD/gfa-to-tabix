@@ -13,7 +13,7 @@
 #   rowshare      each row's share of the haplotypes in rows, not of those placed
 #   rowmember     each row says the reference row's haplotype is "among them"
 #   rowsizes      each row's stated sizes doubled
-#   rowmore       each row's "+N more" one more than it leaves unlisted
+#   rowmore       each row's "and N more changes" one more than it leaves unlisted
 #   othercount    "in no row above" one more than it holds
 #   othershare    "in no row above" a share of the haplotypes with no call
 #   leftoutcount  the left-out row's count doubled
@@ -29,6 +29,7 @@
 #   readplaced    the reading sentence counts every haplotype as called
 #   readall       the reading sentence counts those it sets apart among those it compares
 #   readnocall    "The graph has no call for N" one more
+#   readnotwhole  "N are not read whole here" one more
 #   floor         the reference row's floor doubled: "Each change gains or loses under 2 kb" at 1 kb
 #   ruler         each ruler tick 1 Mb on
 #   saidpartly    the left-out reasons say one more is aligned to only part of the window, where none is too
@@ -43,11 +44,23 @@
 #   rarecompared  the reading sentence sets apart only the reference row's haplotypes, so those in no row are
 #                 counted among those whose every change is under the floor (chr5:117.45 Mb: HG04115#2's 2.88 kb
 #                 deletion among "the graph's 462")
-# and, each a row that is not exactly the haplotypes whose own changes read as its name:
+# and, each a row that is not exactly the haplotypes whose own changes read as its name, or a word of the map
+# that the walk file does not hold:
 #   moved         one haplotype of the second row drawn shown in the first
-#   figure        the first row's name a figure off ("27 kb insertion" for "28 kb insertion")
+#   figure        the first row's name a figure off ("160 bp deletion" for "~260 bp deletion")
 #   allele        every change named for the window's first cited allele, whether or not its haplotypes make it
 #   noplace       two rows of one name left so, without the places that tell them apart
+#   rowdrawn      the map draws one row fewer than the page holds
+#   rowsdrawn     the largest row with a change left undrawn
+#   region        the heading names a window one base off the one read
+#   regionwide    "A window over 300 kb opens in JBrowse only" where the page's limit is 150 kb
+#   placewords    each change's place in a name 20 kb on from where its haplotypes make it
+#   edgewords     a change running past the window's start said to end after it, and the other way
+#   hoverwide     each change's hover states its least sizes halved
+#   allelehover   a cited allele's hover states twice the sizes its haplotypes make
+#   allelecount   the allele card counts one more carrier than make the allele's change
+#   alleletext    the allele card says of the allele what its entry does not
+#   smallpieces   pieces under 50 bp on both sides never join, so a repeat's change split small vanishes
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -80,7 +93,6 @@ case $fault in
   rowshare) plant "$p/PangenomeMap.tsx" 'percent(row.shares, panel.placed)' 'percent(row.shares, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
   rowmember) plant "$p/PangenomeMap.tsx" '`${row.haplotype} among them`' '`${panel.rows[0]?.haplotype ?? row.haplotype} among them`' ;;
   rowsizes) plant "$p/pangenomePanels.ts" 'const sides = ranges.map(([least, most]) => spacedRange(least, most))' 'const sides = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
-  rowmore) plant "$p/pangenomePanels.ts" '? `${head} +${rest.length}${more}`' '? `${head} +${rest.length + 1}${more}`' ;;
   othercount) plant "$p/PangenomeMap.tsx" 'count={aligned - shown}' 'count={aligned - shown + 1}' ;;
   othershare) plant "$p/PangenomeMap.tsx" 'share={percent(aligned - shown, aligned)}' 'share={percent(aligned - shown, unplaced)}' ;;
   leftoutcount) plant "$p/PangenomeMap.tsx" 'count={leftOut}' 'count={2 * leftOut}' ;;
@@ -96,6 +108,7 @@ case $fault in
   readplaced) plant "$p/pangenomeProse.ts" 'const called = reading.haplotypes - unaligned' 'const called = reading.haplotypes' ;;
   readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
   readnocall) plant "$p/pangenomeProse.ts" '`The ${whose} has no call for ${uncalled.toLocaleString('"'"'en-US'"'"')}.`' '`The ${whose} has no call for ${(uncalled + 1).toLocaleString('"'"'en-US'"'"')}.`' ;;
+  readnotwhole) plant "$p/pangenomeProse.ts" '`${reading.pastEdge.toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' '`${(reading.pastEdge + 1).toLocaleString('"'"'en-US'"'"')} ${has(reading.pastEdge, '"'"'is'"'"')} not read whole here.`' ;;
   readnamed) plant "$p/pangenomeProse.ts" 'The other, ${one.haplotype}, ' 'The other, ${reading.matrixRows.order[0]}, ' ;;
   readkind) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"')}' ;;
   readsize) plant "$p/pangenomeProse.ts" '${article(one.change)} ${one.change}' '${article(one.change)} ${one.change.replace(/^[\d.]+/, n => String(2 * Number(n)))}' ;;
@@ -108,22 +121,47 @@ case $fault in
   widenedfrom) plant "$p/PangenomeRegionBox.tsx" 'past {formatRegion(answer.widenedFrom)}, so' 'past {formatRegion(answer.region)}, so' ;;
   rarereason) plant "$p/pangenomeProse.ts" 'const rare = underFloor ? [] : reading.rareCarriers' 'const rare = ['"'"'A#1'"'"', '"'"'B#1'"'"', '"'"'C#1'"'"', '"'"'D#1'"'"', '"'"'E#1'"'"']' ;;
   rarecompared) plant "$p/pangenomeAnswer.ts" 'const leftOut = [...(forms.leftOut ?? []), ...(forms.otherLeftOut ?? [])]' 'const leftOut = [...(forms.leftOut ?? [])]' ;;
-  moved) plant "$p/pangenomePanels.ts" '            members: r.members,' '            members:
-              i === 0
-                ? r.members.concat((drawn[1]?.members ?? []).slice(0, 1))
-                : i === 1
-                  ? r.members.slice(1)
-                  : r.members,' ;;
+  rowmore) plant "$p/pangenomePanels.ts" '  n === 1 ? '"'"' and 1 more change'"'"' : ` and ${n} more changes`' '  n === 0 ? '"'"' and 1 more change'"'"' : ` and ${n + 1} more changes`' ;;
+  moved) plant "$p/pangenomePanels.ts" '      members: r.members,' '      members:
+        i === 0
+          ? r.members.concat((drawn[1]?.members ?? []).slice(0, 1))
+          : i === 1
+            ? r.members.slice(1)
+            : r.members,' ;;
   figure) plant "$p/pangenomePanels.ts" "    const label = names[i] ?? ''" "    const label =
       i === 0
         ? (names[i] ?? '').replace(/\\d/, d => String((Number(d) + 9) % 10))
         : (names[i] ?? '')" ;;
-  allele) plant "$p/pangenomePanels.ts" '  return first && found.every(f => f?.drawn.label === first.drawn.label)' '  const [cited] = alleles
-  return change && cited?.drawn[0] ? { allele: cited, drawn: cited.drawn[0] } : undefined' ;;
-  noplace)
-    plant "$p/pangenomePanels.ts" "    repeated(fullNames)(fullNames[i] ?? '') ? placed(r) : (fullNames[i] ?? '')," "    repeated(fullNames)(fullNames[i] ?? '') ? (fullNames[i] ?? '') : (fullNames[i] ?? ''),"
-    plant "$p/pangenomePanels.ts" '    return repeated(names)(label)' '    return label === undefined'
+  allele) plant "$p/pangenomePanels.ts" '  return first && found.every(f => f?.drawn.label === first.drawn.label)
+    ? first
+    : undefined' '  const [cited] = alleles
+  return cited?.drawn[0] && owners.length > 0
+    ? { allele: cited, drawn: cited.drawn[0] }
+    : undefined' ;;
+  noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
+  rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
+  rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
+    others.length < completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
+  region) plant "$p/PangenomeRegionBox.tsx" "{answer.title ?? located}{' '}" "{answer.title ?? located.replace(/,(\\d{3})-/, (_, d) => \`,\${String(Number(d) + 1).padStart(3, '0')}-\`)}{' '}" ;;
+  regionwide) plant "$p/PangenomeRegionBox.tsx" 'A window over {MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over {MAX_DETAIL_WINDOW_BP / 500} kb' ;;
+  placewords) plant "$p/pangenomePanels.ts" '(m.owners ?? []).map(o => o.start)' '(m.owners ?? []).map(o => o.start + 20_000)' ;;
+  edgewords)
+    plant "$p/pangenomeWalkForms.ts" "      ? ', starting before this window'" "      ? ', ending after this window!'"
+    plant "$p/pangenomeWalkForms.ts" "        ? ', ending after this window'" "        ? ', starting before this window'"
+    plant "$p/pangenomeWalkForms.ts" "', ending after this window!'" "', ending after this window'"
     ;;
+  hoverwide) plant "$p/pangenomePanels.ts" '        const spread = unionSpread(r.over[k] ?? [])' '        const exact = unionSpread(r.over[k] ?? [])
+        const spread = exact && {
+          refLength: [Math.floor(exact.refLength[0] / 2), exact.refLength[1]] as const,
+          altLength: [Math.floor(exact.altLength[0] / 2), exact.altLength[1]] as const,
+        }' ;;
+  allelehover) plant "$p/pangenomePanels.ts" '        return cited(r)(m) ? `${wordOf(r)(m)} (${sizes})` : sizes' '        return cited(r)(m)
+          ? `${wordOf(r)(m)} (${sizes.replace(/^[\d.]+/, n => String(2 * Number(n)))})`
+          : sizes' ;;
+  allelecount) plant "$p/pangenomeProse.ts" '`${members.size} of the ${panel.placed} haplotypes (${percent(members.size, panel.placed)})`' '`${members.size + 1} of the ${panel.placed} haplotypes (${percent(members.size + 1, panel.placed)})`' ;;
+  alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
+  smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
+    .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

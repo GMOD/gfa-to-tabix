@@ -41,8 +41,8 @@ export function readTemplates(text) {
   )
 }
 
-const TRUTH_CHECKS = new Set(['ownSizes', 'rangeEnds', 'pastEdge', 'referenceRule', 'leftOutRow', 'headlineCarriers', 'siteLengths', 'shares', 'hollowBp', 'pageRows', 'pageCounts', 'pageSentences', 'pageFloor', 'pageRuler', 'pageRegion'])
-const CONSISTENCY_CHECKS = new Set(['labelHovers', 'compareForms', 'headlineShare', 'foldScope', 'zoom', 'pageGenes', 'pageAbridged'])
+const TRUTH_CHECKS = new Set(['siteLengths', 'shares', 'hollowBp', 'pageRows', 'pageCounts', 'pageSentences', 'pageFloor', 'pageRuler', 'pageRegion'])
+const CONSISTENCY_CHECKS = new Set(['foldScope', 'zoom', 'pageGenes', 'pageAbridged', 'pageAlleles'])
 export const statusOf = holds => {
   const [kind, checks = ''] = holds.split(':')
   const named = checks.split(',').filter(Boolean)

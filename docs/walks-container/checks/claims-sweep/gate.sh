@@ -89,30 +89,33 @@ plain() {
 chr4=GRCh38#0#chr4:100317555-100337555
 chr7=GRCh38#0#chr7:73076774-73126774
 if [ -n "$hubs" ]; then
+  # every window a plant runs on is swept unplanted above, from gate-windows.jsonl
   chr22=GRCh38#0#chr22:50778468-50818468
+  chr22half=GRCh38#0#chr22:50788468-50808468
   chr1half=GRCh38#0#chr1:146962494-146987494
-  chr7half=GRCh38#0#chr7:73089274-73114274
   chr5vcf=GRCh38#0#chr5:117449723-117499723
   chr1=GRCh38#0#chr1:146949994-146999994
   chr2=GRCh38#0#chr2:242008877-242108877
-  cyp2d6=GRCh38#0#chr22:42120000-42140000
-  # a map with haplotypes left out of the reference row for a stretch most walk
   chr8=GRCh38#0#chr8:205330-255330
+  chr5wide=GRCh38#0#chr5:170804221-170844221
+  cfh=GRCh38#0#chr1:196740000-196850000
+  cyp2d6=GRCh38#0#chr22:42120000-42140000
+  fcgr=GRCh38#0#chr1:161495000-161640000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
-  plant ref98row ref98row forms off "$chr8" 'forms|self|row:reference-rule' 'forms|page|page:row-members'
-  plant ref98head ref98head forms off "$chr8" 'forms|self|row:headline-share'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
-  plant partlyaspast partlyaspast forms off "$chr8" 'forms|self|row:left-out' 'forms|page|page:left-out'
-  plant partlyname partlyname forms off "$chr8" 'forms|self|row:left-out-name' 'forms|page|page:left-out'
   plant tooltip tooltip forms off "$chr4" unlisted
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
   page() { plant "$1" "$2" forms off "$3" "forms|page|page:$4"; }
+  page ref98row ref98row "$chr8" row-members
+  page ref98head ref98head "$chr8" headline-share
+  page partlyaspast partlyaspast "$chr8" left-out
+  page partlyname partlyname "$chr8" left-out
   page rowcount rowcount "$chr4" row-count
   page rowof rowof "$chr1half" row-of
   page rowshare rowshare "$chr1half" row-share
   page rowmember rowmember "$chr4" row-member
   page rowsizes rowsizes "$chr4" row-sizes
-  page rowmore rowmore "$chr1half" row-name
+  page rowmore rowmore "$chr1" row-name
   page othercount othercount "$chr4" other
   page othershare othershare "$chr1half" other-share
   page leftoutcount leftoutcount "$chr8" left-out
@@ -129,6 +132,8 @@ if [ -n "$hubs" ]; then
   page readall-under readall "$chr5vcf" reading-under
   page readapart saidpast "$chr5vcf" reading-apart
   page readnocall readnocall "$chr22" reading-no-call
+  # chr2:242.0 Mb's half-width read, which the gate sweeps above, draws no map and says some are not read whole
+  page readnotwhole readnotwhole GRCh38#0#chr2:242033877-242083877 reading-not-whole
   page readnamed readnamed "$chr5vcf" reading-named
   page readkind readkind "$chr5vcf" reading-named
   page readsize readsize "$chr5vcf" reading-named
@@ -136,7 +141,7 @@ if [ -n "$hubs" ]; then
   page floor floor "$chr1half" floor
   page ruler ruler "$chr4" ruler
   page saidpartly saidpartly "$chr8" left-out-partly
-  page widenedfrom widenedfrom GRCh38#0#chr5:170804221-170844221 region-widened
+  page widenedfrom widenedfrom "$chr5wide" region-widened
   plant abridgedcount abridgedcount forms off "$chr1" 'forms|page|page:abridged'
   plant genelength genelength forms off "$chr1" 'forms|page|page:gene-coverage'
   page rarecompared rarecompared "$chr5vcf" reading-under
@@ -144,7 +149,18 @@ if [ -n "$hubs" ]; then
   page moved moved "$chr1" row-members
   page figure figure "$chr4" row-name
   page allele allele "$cyp2d6" row-allele
-  page noplace noplace "$chr1half" row-unique
+  page noplace noplace "$fcgr" row-unique
+  page rowdrawn rowdrawn "$chr4" row-drawn
+  page rowsdrawn rowsdrawn "$chr1" rows-drawn
+  page region region "$chr4" region
+  plant regionwide regionwide forms on "$chr2" 'forms|page|page:region-wide'
+  page placewords placewords "$fcgr" row-name
+  page edgewords edgewords "$chr2" row-name
+  page hoverwide hoverwide "$chr4" row-sizes
+  page allelehover allelehover "$cyp2d6" row-sizes
+  page allelecount allelecount "$cfh" allele-carriers
+  page alleletext alleletext "$cfh" allele-text
+  plant smallpieces smallpieces forms off "$chr22half" 'forms|page|page:row-members' 'forms|page|page:row-reference-marks'
 else
   plain
 fi
