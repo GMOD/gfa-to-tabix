@@ -72,6 +72,7 @@
 #   unreadcard    the allele card counts no carriers wherever it reads, saying some are not read whole
 #   cardpast      the allele card leaves out carriers whose change runs past the window's edge, read whole
 #   copyanywhere  an insertion of an allele's size anywhere in its span counted as its copy beside the deletion
+#   nowalked      a run the second read joins taken as read whole though its walk stops short of 50 bp past its end
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -179,13 +180,14 @@ case $fault in
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
   edgenarrow) plant "$p/pangenomeWalkForms.ts" '          run: w,' '          run,' ;;
   edgebound) plant "$p/pangenomeWalkForms.ts" 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP / 2' 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP * 2' ;;
-  inpanel) plant "$p/pangenomeProse.ts" "      ? 'Not every haplotype is read whole in this window, so its carriers are not counted here.'" '      ? `In this panel: ${allele.inPanel}.`' ;;
+  inpanel) plant "$p/pangenomeProse.ts" "      ? 'Not every haplotype is read whole in this window, so no total of its carriers is given here.'" '      ? `In this panel: ${allele.inPanel}.`' ;;
   unreadcard) plant "$p/PangenomeRegionBox.tsx" 'notReadWhole={reading?.pastEdge ?? 0}' 'notReadWhole={(reading?.pastEdge ?? 0) + 1}' ;;
   cardpast) plant "$p/pangenomeKnownAlleles.ts" '    (d.gain ? o.refLength === 0 : o.altLength === 0) &&' '    !o.past &&
     (d.gain ? o.refLength === 0 : o.altLength === 0) &&' ;;
   copyanywhere) plant "$p/pangenomeKnownAlleles.ts" '  d.at === undefined
     ?' '  true
     ?' ;;
+  nowalked) plant "$p/pangenomeWalkForms.ts" '          whole: bounded(w) && readWholeIn(w, h.covered, window),' '          whole: bounded(w),' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

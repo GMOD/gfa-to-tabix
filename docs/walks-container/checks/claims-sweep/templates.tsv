@@ -471,7 +471,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] A deletion of {gene} and {gene} on a common {gene} haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have neither protein in their serum.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here, {allele}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
-[p.ui-allele] Not every haplotype is read whole in this window, so its carriers are not counted here.	hubs-allele	yes	truth:pageRows	
+[p.ui-allele] Not every haplotype is read whole in this window, so no total of its carriers is given here.	hubs-allele	yes	truth:pageRows	
 [a] {citation}	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of the whole {gene} gene inside the Rhesus boxes that flank it; two copies make a person RhD negative.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Wagner and Flegel put the haplotype carrying it at about {p}% in people of European descent.	hubs-allele	no	consistency:pageAlleles	

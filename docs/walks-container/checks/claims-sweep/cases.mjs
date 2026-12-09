@@ -92,8 +92,27 @@ const NULL = { id: 'null', name: 'X deletion', chrom: 'c', start: 30_000, end: 4
 const NEAR = [[9000, 61_000]]
 const WIDE = [[7490, 37_590]]
 const EDGE_DELETION = change(8540, 36_540, 0)
+const AROUND = [[9000, 61_000]]
+const ALL = { start: 10_000, end: 60_000 }
+const FAR_ALLELE = { ...NULL, start: 130_000, end: 148_445, drawn: [{ gain: false, bp: 18_445, label: 'X deletion' }], told: [] }
 
 const CASES = [
+  // a 5 bp deletion across the start, its second read also holding a 300 bp insertion joined to the 2 kb deletion after
+  // it: the page took that larger run, of the other size class, for the 5 bp one and stated the 2 kb deletion twice
+  { name: 'a small run across the edge spanned by a large one in the second read', window: ALL, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'X', [change(9998, 10_003, 0), change(10_020, 12_020, 0)], [[9998, 61_000]])], wide: [...many(100, 'REF', [], AROUND), ...many(30, 'X', [change(9980, 9980, 300), change(9998, 10_003, 0), change(10_020, 12_020, 0)], AROUND)], says: '2 kb deletion, 30 of 130 haplotypes' },
+  // its mirror: 5 kb replacing 15 bp across the start, small indels 40 bp apart either side of it
+  { name: 'a large run across the edge spanned by a small one in the second read', window: ALL, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'INS', [change(9990, 10_005, 5000), change(10_020, 10_025, 0)], [[9990, 61_000]])], wide: [...many(100, 'REF', [], AROUND), ...many(30, 'INS', [change(9975, 9980, 0), change(9990, 10_005, 5000), change(10_020, 10_025, 0)], AROUND)], says: '15 bp replaced by 5 kb, starting before this window' },
+  // a 700 bp deletion across the start, under the floor, that the second read joins to 770 bp more 30 bp out: the
+  // checker held the floor to the window's run and called this true row false
+  { name: 'a run across the edge reaching the floor as the second read joins it', window: ALL, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'G', [change(9500, 10_200, 0)], [[9500, 61_000]])], wide: [...many(100, 'REF', [], [[8000, 61_000]]), ...many(30, 'G', [change(8700, 9470, 0), change(9500, 10_200, 0)], [[8000, 61_000]])], says: '1.5 kb deletion, starting before this window' },
+  // the second read joins a piece 30 bp out that its walk does not run 50 bp past: not read whole
+  { name: 'a run the second read joins on past what its walk covers', window: ALL, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'PAST', [EDGE_DELETION], NEAR)], wide: [...many(100, 'REF', [], WIDE), ...many(30, 'PAST', [change(8000, 8510, 0), EDGE_DELETION], [[8000, 37_590]])], says: 'not read whole here' },
+  // GSTM1 at chr1:109.69 Mb: a deletion and the copy beside it, joined and netting under the floor, read "18 kb replaced
+  // by 18 kb, starting before this window" where the allele's own window reads them as two, and the card dropped them
+  { name: 'a run past the edge netting under the floor, read as its parts', window: { start: 40_000, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_505, 48_505, 18_447)])], alleles: [NULL], says: 'Here, the deletion alone: 30 of the 200 haplotypes (15%); the deletion with an insertion of a copy beside it: 20 of the 200 haplotypes (10%).' },
+  // 40 carriers wholly inside, in a row of their own, while 25 others run past the bound: the card said their carriers
+  // "are not counted here" beside the row counting them
+  { name: 'carriers in a row while others are not read whole', window: { start: 110_000, end: 200_000 }, haplotypes: [...many(150, 'REF'), ...many(40, 'DEL', [change(130_000, 148_445, 0)]), ...many(25, 'FAR', [change(10_000, 112_000, 0)], [[10_000, 200_000]])], alleles: [FAR_ALLELE], says: 'Not every haplotype is read whole in this window, so no total of its carriers is given here.' },
   // chr7:73.08 Mb: a 28 kb deletion starting 1.5 kb before the window, past what the window's read reaches, put 386 of
   // 462 among those not read whole; a second read over it holds it whole, and sizes it as it joins there
   { name: 'a 28 kb deletion starting before the window, read whole by a second read, 20 joined to 1 kb more there', window: { start: 10_000, end: 60_000 }, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'PAST', [EDGE_DELETION], NEAR), ...many(20, 'MORE', [EDGE_DELETION], NEAR)], wide: [...many(100, 'REF', [], WIDE), ...many(30, 'PAST', [EDGE_DELETION], WIDE), ...many(20, 'MORE', [change(7600, 8520, 0), EDGE_DELETION], WIDE)], says: '29 kb deletion, starting before this window' },

@@ -198,6 +198,8 @@ if [ -n "$hubs" ]; then
   page unreadcard unreadcard "$gstm1" allele-unread
   caseplant cardpast cardpast allele-unread
   caseplant copyanywhere copyanywhere allele-carriers
+  # the second read's run is read whole only where its walk runs 50 bp past both its ends
+  caseplant nowalked nowalked row-members
 else
   plain
 fi

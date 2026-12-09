@@ -197,18 +197,19 @@ export function haplotypeFacts(read) {
 //                small pieces adds up
 //   touching     a run covering some of the window, or a point in it; one that
 //                ends where the window starts does not touch it
-//   a change     a joined run inside the window whose net length or turned
-//                stretch reaches the floor; in a run inside that does not,
-//                each departure with a side of the floor or 1 kb, whichever is
-//                more; and a run touching the window that runs past one of its
-//                edges with a side at the floor
+//   a change     a joined run touching the window, read whole, whose net
+//                length or turned stretch reaches the floor; in one that does
+//                not, each departure touching the window with a side of the
+//                floor or 1 kb, whichever is more, so a run reads the same
+//                wherever the window cuts it
 //   read whole   a run past an edge is read whole where the haplotype's walk
 //                runs on 50 bp past its far end, in the window's read or in a
 //                second, wider read of the walk file over every run past an
 //                edge (read.wide), there only where the run that read joins
-//                spans at most EDGE_READ_BP with 50 bp either side; its sides
-//                are those of its run in the wider read. A haplotype with one
-//                not read whole is in no row: it is not read whole here
+//                spans at most EDGE_READ_BP with 50 bp either side; it is then
+//                that run, the one holding its departures, floor and sides. A
+//                haplotype with one not read whole is in no row: it is not
+//                read whole here
 //   written      sizes to two significant figures ("54 kb", "2.6 kb"), a
 //                rounded three-digit bp size marked "~" ("~570 bp"); a
 //                deletion or an insertion only where one side is 0 bp, else "A
@@ -274,43 +275,44 @@ export const EDGE_READ_BP = 75_000
 const spansAtMost = r => r.refEnd + STRUCTURAL_BP - Math.max(0, r.refStart - STRUCTURAL_BP) <= EDGE_READ_BP
 const walkedPast = (r, covered, win) =>
   (r.refStart >= win.start || covered.some(([a, b]) => a <= r.refStart - STRUCTURAL_BP && b >= r.refStart)) && (r.refEnd <= win.end || covered.some(([a, b]) => a <= r.refEnd && b >= r.refEnd + STRUCTURAL_BP))
-// a run past an edge as read whole: in the window's read, else as the wider
+const sameDeparture = (a, b) => a.refStart === b.refStart && a.refEnd === b.refEnd && a.altLength === b.altLength && a.invertedBp === b.invertedBp && a.repeatedBp === b.repeatedBp
+// the wider read's run that is a run of the window's read holds each of its
+// departures: a run of the other size class may span it and be another
+const heldIn = (w, r) => r.parts.every(d => w.parts.some(p => sameDeparture(p, d)))
+// a run past an edge as read whole, with whether the wider read gave it: in
+// the window's read, sized by the wider read's run of it, else as the wider
 // read joins it where that spans at most EDGE_READ_BP; undefined where neither
 export function wholeRun(read, h, r) {
   const win = read.window
-  const wide = spansAtMost(r) ? joinedOf(read.wide?.get(h) ?? []).find(w => w.refStart <= r.refStart && w.refEnd >= r.refEnd && spansAtMost(w) && walkedPast(w, read.wideCovered?.get(h) ?? [], win)) : undefined
-  return walkedPast(r, read.covered.get(h) ?? [], win) ? r : wide
+  const wide = joinedOf(read.wide?.get(h) ?? []).filter(w => heldIn(w, r))
+  const walked = wide.find(w => spansAtMost(w) && walkedPast(w, read.wideCovered?.get(h) ?? [], win))
+  return walkedPast(r, read.covered.get(h) ?? [], win) ? (wide.length > 0 ? { run: wide[0], wideRead: true } : { run: r, wideRead: false }) : walked ? { run: walked, wideRead: true } : undefined
 }
 
 export function writtenLists(read, alleles = []) {
   const win = read.window
   const floor = read.floorBp
+  // a run's changes, wherever the window cuts it: the run where it nets or
+  // turns the floor, else each departure touching the window with a side of
+  // the floor or 1 kb, whichever is more; each says which edges it runs past
+  const changesOf = (r, wideRead) =>
+    Math.abs(r.delta) >= floor || r.inverted >= floor
+      ? [{ refStart: r.refStart, refEnd: r.refEnd, ref: r.ref, alt: r.alt, inv: Math.abs(r.delta) < floor && r.inverted >= floor, before: r.refStart < win.start, after: r.refEnd > win.end, whole: true, wideRead }]
+      : r.parts
+          .filter(d => touchesWin(d, win) && Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floor, 1000))
+          .map(d => ({ refStart: d.refStart, refEnd: d.refEnd, ref: d.refEnd - d.refStart, alt: d.altLength, inv: false, before: d.refStart < win.start, after: d.refEnd > win.end, whole: true, wideRead }))
   const own = [...read.reader.placed].map(h => {
     const covered = read.covered.get(h) ?? []
+    // every run past an edge, a change or under the floor, must be read whole
     const changes = joinedOf(read.departures.get(h) ?? [])
       .filter(r => touchesWin(r, win))
       .flatMap(r => {
-        const before = r.refStart < win.start
-        const after = r.refEnd > win.end
-        const sides = { refStart: r.refStart, refEnd: r.refEnd, ref: r.ref, alt: r.alt, inv: Math.abs(r.delta) < floor && r.inverted >= floor, before, after }
-        return before || after
-          ? Math.max(r.ref, r.alt) >= floor
-            ? [{ ...sides, whole: wholeRun(read, h, r) !== undefined }]
-            : []
-          : Math.abs(r.delta) >= floor || r.inverted >= floor
-            ? [{ ...sides, whole: true }]
-            : r.parts.filter(d => Math.max(d.refEnd - d.refStart, d.altLength) >= Math.max(floor, 1000)).map(d => ({ refStart: d.refStart, refEnd: d.refEnd, ref: d.refEnd - d.refStart, alt: d.altLength, inv: false, before: false, after: false, whole: true }))
-      })
-      // a change past an edge, sized by its run in the wider read
-      .map(c => {
-        const wide = c.before || c.after ? joinedOf(read.wide?.get(h) ?? []).find(r => r.refStart <= c.refStart && r.refEnd >= c.refEnd) : undefined
-        return wide ? { ...c, refStart: wide.refStart, refEnd: wide.refEnd, ref: wide.ref, alt: wide.alt, inv: Math.abs(wide.delta) < floor && wide.inverted >= floor, wideRead: true } : c
+        const whole = r.refStart < win.start || r.refEnd > win.end ? wholeRun(read, h, r) : { run: r, wideRead: false }
+        return whole ? changesOf(whole.run, whole.wideRead) : [{ refStart: r.refStart, refEnd: r.refEnd, whole: false }]
       })
     return { h, changes, covered }
   })
-  // every run past an edge, a change or under the floor, must be read whole
-  const unreadEdge = h => joinedOf(read.departures.get(h) ?? []).some(r => touchesWin(r, win) && (r.refStart < win.start || r.refEnd > win.end) && wholeRun(read, h, r) === undefined)
-  const notWhole = own.filter(x => x.changes.some(c => !c.whole) || unreadEdge(x.h)).map(x => x.h)
+  const notWhole = own.filter(x => x.changes.some(c => !c.whole)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
   const clip = c => {
     const s = Math.min(Math.max(c.refStart, win.start), win.end - 1)
@@ -633,7 +635,7 @@ function carrierSets(allele, L) {
     }),
   )
 }
-const UNREAD_CARD = 'Not every haplotype is read whole in this window, so its carriers are not counted here.'
+const UNREAD_CARD = 'Not every haplotype is read whole in this window, so no total of its carriers is given here.'
 // `unread`: those not read whole here, any of whom could carry an allele, so
 // a card states a count only where there are none
 function allelesTruth(strings, shown, L, check, denom, unread) {
