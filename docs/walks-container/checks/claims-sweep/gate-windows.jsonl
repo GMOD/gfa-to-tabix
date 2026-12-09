@@ -18,3 +18,5 @@
 {"kind":"window","i":17,"windowKind":"uniform","id":"GRCh38#0#chr2:242033877-242133877","wide":"242033877-242133877","belowBp":50,"lit":[],"record":null}
 {"kind":"window","i":18,"windowKind":"uniform","id":"GRCh38#0#chr6:31980000-32050000","wide":"31980000-32050000","belowBp":50,"lit":[],"record":"a window a plant runs on, swept unplanted"}
 {"kind":"window","i":19,"windowKind":"uniform","id":"GRCh38#0#chr1:109690000-109835000","wide":"109690000-109835000","belowBp":50,"lit":[],"record":"GSTM1 shifted: its deletion and copy beside it, one change, starting before the window"}
+{"kind":"window","i":20,"windowKind":"uniform","id":"GRCh38#0#chr1:109550000-109695000","wide":"109550000-109695000","belowBp":50,"lit":[],"record":"GSTM1 read from a window whose end cuts its deletion"}
+{"kind":"window","i":21,"windowKind":"uniform","id":"GRCh38#0#chr1:109702365-109850000","wide":"109702365-109850000","belowBp":50,"lit":[],"record":"GSTM1 read from a window starting past its deletion, by its copy beside it"}

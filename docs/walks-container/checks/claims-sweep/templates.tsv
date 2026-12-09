@@ -240,7 +240,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] longer sequence here	hubs-legend	yes	none	
 [li] not aligned, or another route	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
-[li] replaced by about as much sequence	hubs-legend	no	none	
+[li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] The graph's {n} haplotypes here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	

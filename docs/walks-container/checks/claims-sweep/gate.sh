@@ -121,6 +121,9 @@ if [ -n "$hubs" ]; then
   fcgr=GRCh38#0#chr1:161495000-161640000
   gstm1=GRCh38#0#chr1:109680000-109715000
   c4=GRCh38#0#chr6:31980000-32050000
+  # GSTM1 read from a window whose end cuts its deletion and one starting past it
+  gstm1end=GRCh38#0#chr1:109550000-109695000
+  gstm1past=GRCh38#0#chr1:109702365-109850000
   # chr2:242.0 Mb shifted right: HG01943#2's 92 kb deletion and seven haplotypes' 180 kb change run past the window's
   # start, past the bound
   chr2right=GRCh38#0#chr2:242058877-242158877
@@ -213,10 +216,17 @@ if [ -n "$hubs" ]; then
   caseplant halffloor halffloor row-change
   # a deletion and an insertion written alike under 50 bp apart are one change, drawn as the outline as is every
   # replacement whose two written sizes are equal, and nothing else
-  page oldrule oldrule "$fcgr" row-name
+  # FCGR's 1.5 kb deletion and 1.6 kb insertion lie in two runs, which no pair joins; the old rule shows on one run
+  caseplant oldrule oldrule row-name
   page farpair farpair "$c4" row-name
   page evenlook evenlook "$chr1" row-look
   page swapmember swapmember "$gstm1" row-members
+  page keyalways keyalways "$chr4" row-key-outline
+  page windowfirst windowfirst "$gstm1past" row-name
+  page zerobased zerobased "$gstm1" row-sizes
+  caseplant nobetween nobetween row-name
+  caseplant zeroname zeroname row-name
+  caseplant pairmixed pairmixed row-sizes
   # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
   caseplant apartnet apartnet reading-apart
 else

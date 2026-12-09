@@ -82,12 +82,19 @@
 #   halffloor     a run listed where a side of it reaches half the floor: a row of 600 bp deletions at a 1 kb floor
 # and, the reading sentence:
 #   oldrule       a deletion and an insertion paired by the old rule, within a tenth of each other and under twice the
-#                 deletion's length apart: FCGR's 1.5 kb deletion and 1.6 kb insertion read as one change
-#   farpair       a deletion and an insertion written alike paired under the deletion's length apart: C4's 33 kb module
-#                 deleted 12 kb from its inserted copy reads "33 kb replaced by 33 kb"
+#                 deletion's length apart: a 1.5 kb deletion and a 1.6 kb insertion 20 bp on read as one change
+#   farpair       a deletion and an insertion written alike paired under the deletion's length apart, runs joined
+#                 across 15 kb: C4's 33 kb module deleted 12 kb from its inserted copy reads "33 kb replaced by 33 kb"
 #   evenlook      every replacement drawn as the outline, its two written sizes equal or not
 #   swapmember    the first member of each row with a pair swapped for HG01346#1, whose own change at GSTM1 is the
 #                 insertion alone
+#   keyalways     the outline's key line on every map, an outline drawn or not
+#   windowfirst   a run's departures paired only where they touch the window: at chr1:109,702,366 GSTM1's 82 read
+#                 "18 kb insertion", pooled with the 2 whose copy is alone
+#   nobetween     a pair made though another departure of the run lies between its two
+#   zerobased     a pair's deletion placed by its 0-based start, one base before the page's 1-based regions
+#   zeroname      a stretch in a row's name placed by its 0-based start
+#   pairmixed     a row's pair places stated for every member, single replacements among them
 #   apartnet      a haplotype in no row set apart for a change inside the window only where it nets or turns 1 kb,
 #                 so 1.5 kb replaced by 1.4 kb is "a structure here that fewer than 1% share"
 set -eu
@@ -174,7 +181,7 @@ case $fault in
     others.length < completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
   region) plant "$p/PangenomeRegionBox.tsx" "{answer.title ?? located}{' '}" "{answer.title ?? located.replace(/,(\\d{3})-/, (_, d) => \`,\${String(Number(d) + 1).padStart(3, '0')}-\`)}{' '}" ;;
   regionwide) plant "$p/PangenomeRegionBox.tsx" 'A window over {MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over {MAX_DETAIL_WINDOW_BP / 500} kb' ;;
-  placewords) plant "$p/pangenomePanels.ts" '(m.owners ?? []).map(o => o.start)' '(m.owners ?? []).map(o => o.start + 20_000)' ;;
+  placewords) plant "$p/pangenomePanels.ts" '(m.owners ?? []).map(o => firstBase(o.start, o.end))' '(m.owners ?? []).map(o => firstBase(o.start, o.end) + 20_000)' ;;
   edgewords)
     plant "$p/pangenomeWalkForms.ts" "      ? ', starting before this window'" "      ? ', ending after this window!'"
     plant "$p/pangenomeWalkForms.ts" "        ? ', ending after this window'" "        ? ', starting before this window'"
@@ -212,11 +219,14 @@ case $fault in
   halffloor) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.max(sides.refLength, sides.altLength) < floorBp / 2' ;;
   apartnet) plant "$p/pangenomeWalkForms.ts" 'i.change && !i.change.before && !i.change.after ? [i.change] : [],' 'i.change && !i.change.before && !i.change.after && (i.change.inverted || Math.abs(i.change.altLength - i.change.refLength) >= 1000) ? [i.change] : [],' ;;
   oldrule) plant "$p/pangenomeWalkForms.ts" '            twoFigures(insertion.altLength) ===
-              twoFigures(deletion.refLength) &&
-            gapOf(deletion, insertion) < STRUCTURAL_BP,' '            Math.abs(insertion.altLength - deletion.refLength) <=
-              0.1 * Math.max(insertion.altLength, deletion.refLength) &&
-            gapOf(deletion, insertion) < 2 * deletion.refLength,' ;;
-  farpair) plant "$p/pangenomeWalkForms.ts" '            gapOf(deletion, insertion) < STRUCTURAL_BP,' '            gapOf(deletion, insertion) < deletion.refLength,' ;;
+              twoFigures(departureLength(deletion)) &&
+            gapOf(deletion, insertion) < STRUCTURAL_BP &&' '            Math.abs(insertion.altLength - departureLength(deletion)) <=
+              0.1 * Math.max(insertion.altLength, departureLength(deletion)) &&
+            gapOf(deletion, insertion) < 2 * departureLength(deletion) &&' ;;
+  farpair)
+    plant "$p/pangenomeWalkForms.ts" '    if (last && d.refStart - last.refEnd < STRUCTURAL_BP) {' '    if (last && d.refStart - last.refEnd < 15_000) {'
+    plant "$p/pangenomeWalkForms.ts" '            gapOf(deletion, insertion) < STRUCTURAL_BP &&' '            gapOf(deletion, insertion) < departureLength(deletion) &&'
+    ;;
   evenlook) plant "$p/pangenomePanels.ts" '    : twoFigures(m.refLength) === twoFigures(m.altLength))' '    : true)' ;;
   swapmember) plant "$p/pangenomeWalkForms.ts" '      members: members.map(m => m.haplotype),' "      members: members
         .map(m => m.haplotype)
@@ -225,6 +235,15 @@ case $fault in
             ? 'HG01346#1'
             : h,
         )," ;;
+  keyalways) plant "$p/PangenomeMap.tsx" 'LEGEND.filter(l => drawn.has(l.look))' "LEGEND.filter(l => drawn.has(l.look) || l.look === 'replacement even')" ;;
+  windowfirst) plant "$p/pangenomeWalkForms.ts" '          d =>
+            Math.max(departureLength(d), d.altLength) >=' '          d =>
+            touches(d, window) &&
+            Math.max(departureLength(d), d.altLength) >=' ;;
+  nobetween) plant "$p/pangenomeWalkForms.ts" '            parts.every(' '            [deletion].every(' ;;
+  zerobased) plant "$p/pangenomePanels.ts" 'basePairs(start.start + 1)' 'basePairs(start.start)' ;;
+  zeroname) plant "$p/pangenomePanels.ts" '  start === end ? start : start + 1' '  start === end ? start : start' ;;
+  pairmixed) plant "$p/pangenomePanels.ts" 'pairs.length > 0 && pairs.length === owners.length' 'pairs.length > 0' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

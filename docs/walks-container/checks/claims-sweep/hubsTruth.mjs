@@ -125,9 +125,10 @@ export function haplotypeFacts(read) {
       const crossing = touching.filter(r => r.refStart < start || r.refEnd > end)
       const inside = touching.filter(r => !crossing.includes(r))
       const changes = inside.flatMap(r => listedOf(r, floor, r.parts))
+      const said = inside.flatMap(r => pairedRun(r, floor))
       const covered = read.covered.get(h) ?? []
       const calledSpans = less(covered, crossing)
-      return [h, { h, departures: departures.filter(d => structural(d) && d.refStart >= start && d.refEnd <= end), inside, changes, crossing, pastEdge: crossing.some(r => r.ref >= floor || r.alt >= floor), covered, calledSpans, inWindow: overlapBp(calledSpans, start, end) > 0 }]
+      return [h, { h, departures: departures.filter(d => structural(d) && d.refStart >= start && d.refEnd <= end), inside, changes, said, crossing, pastEdge: crossing.some(r => r.ref >= floor || r.alt >= floor), covered, calledSpans, inWindow: overlapBp(calledSpans, start, end) > 0 }]
     }),
   )
   const inWindow = [...facts.values()].filter(f => f.inWindow)
@@ -246,27 +247,35 @@ const twoFigures = n => {
   return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : r >= 100 ? `~${r} bp` : `${r} bp`
 }
 const edgeWords = c => (c.before && c.after ? ', starting before and ending after this window' : c.before ? ', starting before this window' : c.after ? ', ending after this window' : '')
-// a deletion and an insertion among a haplotype's listed changes, read whole,
-// written alike to two figures and under 50 bp apart are one change over the
-// stretch from the first to the last of them, the closest two first and each
-// change in one such at most; `pair` keeps the two
+// a deletion and an insertion among a run's listed pieces, written alike to
+// two figures and under 50 bp apart, with no other departure of the run in the
+// stretch from the first to the last of them, are one change over that
+// stretch, the closest two first and each piece in one such at most; `pair`
+// keeps the two
 const apart = (deletion, insertion) => (insertion.refStart < deletion.refStart ? deletion.refStart - insertion.refStart : Math.max(0, insertion.refStart - deletion.refEnd))
-export function paired(changes) {
-  const whole = changes.filter(c => c.whole && !c.inv)
-  const options = whole
+const liesIn = (d, s, e) => (d.refStart === d.refEnd ? d.refStart >= s && d.refStart <= e : d.refStart < e && d.refEnd > s)
+function pairsOver(pieces, parts) {
+  const options = pieces
     .filter(d => d.ref > 0 && d.alt === 0)
-    .flatMap(d => whole.filter(i => i.ref === 0 && i.alt > 0 && twoFigures(i.alt) === twoFigures(d.ref) && apart(d, i) < STRUCTURAL_BP).map(i => ({ d, i, gap: apart(d, i) })))
+    .flatMap(d => pieces.filter(i => i.ref === 0 && i.alt > 0).map(i => ({ d, i, gap: apart(d, i), s: Math.min(d.refStart, i.refStart), e: Math.max(d.refEnd, i.refStart) })))
+    .filter(o => twoFigures(o.i.alt) === twoFigures(o.d.ref) && o.gap < STRUCTURAL_BP && parts.every(p => o.d.parts.includes(p) || o.i.parts.includes(p) || !liesIn(p, o.s, o.e)))
     .sort((a, b) => a.gap - b.gap || a.d.refStart - b.d.refStart || a.i.refStart - b.i.refStart)
   const taken = new Set()
   const pairs = []
-  for (const { d, i } of options) {
+  for (const { d, i, s, e } of options) {
     if (!taken.has(d) && !taken.has(i)) {
       taken.add(d)
       taken.add(i)
-      pairs.push({ refStart: Math.min(d.refStart, i.refStart), refEnd: Math.max(d.refEnd, i.refStart), ref: d.ref, alt: i.alt, inv: false, before: d.before || i.before, after: d.after || i.after, whole: true, wideRead: d.wideRead || i.wideRead, pair: [d, i] })
+      pairs.push({ refStart: s, refEnd: e, ref: d.ref, alt: i.alt, delta: i.alt - d.ref, inverted: 0, repeated: 0, parts: [...d.parts, ...i.parts], pair: [d, i] })
     }
   }
-  return [...changes.filter(c => !taken.has(c)), ...pairs]
+  return [...pieces.filter(c => !taken.has(c)), ...pairs]
+}
+// a run's changes as the page states them, over all its pieces: listedOf()'s,
+// its pieces paired
+const pairedRun = (r, floor) => {
+  const listed = listedOf(r, floor, r.parts)
+  return listed.includes(r) ? listed : pairsOver(listed, r.parts)
 }
 // a change's own pieces, leftmost first: a pair's deletion and insertion, else
 // itself; a pair lies at the place of its first
@@ -330,8 +339,12 @@ export function writtenLists(read, alleles = []) {
   const floor = read.floorBp
   // a run's changes, wherever the window cuts it, as listedOf() has them, its
   // pieces those touching the window; each says which edges it runs past
-  const changesOf = (r, wideRead) =>
-    listedOf(r, floor, r.parts.filter(d => touchesWin(d, win))).map(c => ({ refStart: c.refStart, refEnd: c.refEnd, ref: c.ref, alt: c.alt, inv: c === r && Math.abs(r.delta) < floor && r.inverted >= floor, before: c.refStart < win.start, after: c.refEnd > win.end, whole: true, wideRead }))
+  // paired over the whole run first, a pair kept where either of its two does
+  const changesOf = (r, wideRead) => {
+    const all = pairedRun(r, floor)
+    const here = all.filter(c => c === r || (c.pair ?? [c]).some(p => touchesWin(p, win)))
+    return (here.length > 0 || all.length === 0 ? here : [r]).map(c => ({ refStart: c.refStart, refEnd: c.refEnd, ref: c.ref, alt: c.alt, inv: c === r && Math.abs(r.delta) < floor && r.inverted >= floor, before: c.refStart < win.start, after: c.refEnd > win.end, whole: true, wideRead, ...(c.pair ? { pair: c.pair } : {}) }))
+  }
   const own = [...read.reader.placed].map(h => {
     const covered = read.covered.get(h) ?? []
     // every run past an edge, a change or under the floor, must be read whole
@@ -342,7 +355,7 @@ export function writtenLists(read, alleles = []) {
         const whole = !r.alone && (r.refStart < win.start || r.refEnd > win.end) ? wholeRun(read, h, r) : { run: r, wideRead: false }
         return whole ? changesOf(whole.run, whole.wideRead) : [{ refStart: r.refStart, refEnd: r.refEnd, whole: false }]
       })
-    return { h, changes: paired(changes), covered }
+    return { h, changes, covered }
   })
   const notWhole = own.filter(x => x.changes.some(c => !c.whole)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
@@ -525,16 +538,20 @@ function nameHolds(name, group, win, digits) {
   const listedChanges = [...used].filter(i => group.items[i].change).length
   return fits && (changes === 0 ? listed.length > 0 : listedChanges + more === changes)
 }
+// a place as the page writes regions, 1-based: a stretch by its first base, an
+// insertion by the base it follows
+const firstBase = (s, e) => (s === e ? s : s + 1)
 function placeHolds(t, group, k, win, digits) {
-  const starts = ownAt(group, k).map(i => (i.change ? i.change.refStart : group.places[i.site][0]))
+  const starts = ownAt(group, k).map(i => (i.change ? firstBase(i.change.refStart, i.change.refEnd) : firstBase(group.places[i.site][0], group.places[i.site][1])))
   const said = x => (t.unit === 'Mb' ? Number((x / 1e6).toFixed(digits)) : x)
   return !t.at || starts.every(x => said(x) >= t.at[0] && said(x) <= t.at[1])
 }
 
 // an outline's hover: its members' own sizes to the bp on both sides, one
 // where all agree, else the least and the most, the edges it runs past, and
-// for pairs where each of its two lies: "18,445 bp replaced by 18,440–18,463
-// bp: a deletion at 109,683,912–109,702,357, an insertion at 109,702,377"
+// where every member makes a pair, where each of its two lies, 1-based:
+// "18,445 bp replaced by 18,440–18,463 bp: a deletion at
+// 109,683,913–109,702,357, an insertion at 109,702,377"
 const bpOf = xs => {
   const [lo, hi] = [xs.reduce((a, b) => Math.min(a, b), Infinity), xs.reduce((a, b) => Math.max(a, b), -Infinity)].map(n => n.toLocaleString('en-US'))
   return lo === hi ? `${lo} bp` : `${lo}–${hi} bp`
@@ -545,17 +562,17 @@ const atOrBetween = (one, many, xs) => {
 }
 const pairWordsOf = sides => {
   const pairs = sides.flatMap(c => (c.pair ? [c.pair] : []))
-  if (pairs.length === 0) return ''
+  if (pairs.length === 0 || pairs.length < sides.length) return ''
   const [[d0]] = pairs
   const one = pairs.every(([d]) => d.refStart === d0.refStart && d.refEnd === d0.refEnd)
-  const deletion = one ? `a deletion at ${d0.refStart.toLocaleString('en-US')}–${d0.refEnd.toLocaleString('en-US')}` : atOrBetween('a deletion starting', 'deletions starting', pairs.map(([d]) => d.refStart))
+  const deletion = one ? `a deletion at ${(d0.refStart + 1).toLocaleString('en-US')}–${d0.refEnd.toLocaleString('en-US')}` : atOrBetween('a deletion starting', 'deletions starting', pairs.map(([d]) => d.refStart + 1))
   return `: ${deletion}, ${atOrBetween('an insertion', 'insertions', pairs.map(([, i]) => i.refStart))}`
 }
 function outlineHolds(title, own) {
   const sides = own.map(i => i.change)
   if (!sides.every(Boolean) || sides.length === 0) return false
   const said = `${bpOf(sides.map(c => c.ref))} replaced by ${bpOf(sides.map(c => c.alt))}${edgeWords(sides[0])}${pairWordsOf(sides)}`
-  return title === said && sides.every(c => edgeWords(c) === edgeWords(sides[0]) && !!c.pair === !!sides[0].pair)
+  return title === said && sides.every(c => edgeWords(c) === edgeWords(sides[0]))
 }
 
 // a mark's hover: its members' own sizes, one three-figure size where all
@@ -583,6 +600,7 @@ function hoverHolds(title, own) {
   )
 }
 
+const OUTLINE_KEY = 'about the same length here, sequence not compared'
 // the look a change is drawn with: its kind by its sides, a replacement whose
 // two sides are written alike the outline
 const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : twoFigures(c.ref) === twoFigures(c.alt) ? 'replacement.even' : 'replacement')
@@ -668,6 +686,10 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
     if (m?.[3]) check('row-member', r.about, m[3], members.includes(m[3]), [`${m[3]} ${members.includes(m[3]) ? 'is' : 'is not'} among the row's`])
     if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, name, r.share === percent(members.length, placed), [`${members.length} of ${placed}`], undefined, [r.shareS])
   })
+  // the outline's key line where an outline is drawn, and only there
+  const outlined = model.rows.some(r => r.marks.some(m => m.look === 'replacement.even'))
+  const keyed = model.legend.includes(OUTLINE_KEY)
+  if (outlined || keyed) check('row-key-outline', OUTLINE_KEY, 'key', outlined === keyed, [`${outlined ? 'an' : 'no'} outline drawn, its key line ${keyed ? 'shown' : 'not shown'}`])
   const names = model.rows.slice(1).map(r => r.nameRaw)
   for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
   const smallest = drawnGroups.reduce((n, g) => Math.min(n, g.haplotypes.length), Infinity)
@@ -924,7 +946,7 @@ export function pageTruth(strings, read, shown = {}) {
       const f = name === undefined ? undefined : facts.get(name)
       const why = oneReason?.[3] ?? ''
       if (name !== undefined)
-        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => reaches(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => reaches(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
+        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.said.some(c => reaches(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => reaches(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
     }
     if (noCall) check('reading-no-call', text, 'reading', number(noCall[1]) === all.length - denom, [`${all.length - denom} with no call`], [number(noCall[1]), all.length - denom, all.length - denom])
     if (notWhole) check('reading-not-whole', text, 'reading', number(notWhole[1]) === unreadWhole.size, [`${unreadWhole.size} not read whole`], [number(notWhole[1]), unreadWhole.size, unreadWhole.size])
