@@ -300,10 +300,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
-[svg text] leads to sequence outside the loaded region	bc26-line-end	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	
-[svg text] skips {ref} sequence	bc-hover-skip,bc-skip-keys	no	none	
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene}	hubs-graph-genes	no	none	
 [svg text] {gene} …	hubs-graph-genes	no	none	
