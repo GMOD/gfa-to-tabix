@@ -1,0 +1,4 @@
+# the readers the gate holds are ours, released the day the gate moves to them
+minimumReleaseAgeExclude:
+  - '@jbrowse/*'
+  - '@gmod/gfa-tabix'

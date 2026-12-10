@@ -1,7 +1,7 @@
 package	version	source
-@jbrowse/bandage-core	28.0.1	npm; plugin main and panbandage main ask for ^28.0.0 on 2026-12-09
+@jbrowse/bandage-core	28.0.2	npm; plugin 11.5.0, panbandage main and jb2hubs main ask for ^28.0.2 on 2026-12-09
 @gmod/gfa-tabix	13.4.0	npm
-@jbrowse/graph-fold	4.0.0	npm; what bandage-core 28.0.1's ^4.0.0 resolves to
-jbrowse-plugin-graphgenomeviewer	main	git ba477bde; the hover printed.mjs rebuilds from core's functions
-BandageJS (panbandage)	main	git 18394fb6; the cut, fold step and figure the website route rebuilds
-jb2hubs	core-28	git 53ab2f17 (main d450750b, on bandage-core 21.0.1, is red: its graph prints "skips {ref} sequence" and "leads to sequence outside the loaded region", which the list no longer holds); website/src read by hubs.mjs (hubs-stack.sh) on @gmod/gfa-tabix 13.4.0 and bandage-core 28.0.1, as its lockfile has them
+@jbrowse/graph-fold	4.0.0	npm; what bandage-core 28.0.2's ^4.0.0 resolves to
+jbrowse-plugin-graphgenomeviewer	main	git c25f3385 (11.5.0); the hover printed.mjs rebuilds from core's functions
+BandageJS (panbandage)	main	git 6d713c82; the cut, fold step and figure the website route rebuilds
+jb2hubs	main	git ca3f13d0, deployed as release 20261210T032140Z; website/src read by hubs.mjs (hubs-stack.sh) on @gmod/gfa-tabix 13.4.0 and bandage-core 28.0.2, as its lockfile has them
