@@ -35,6 +35,9 @@
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
 const PLACED_SLACK_BP = 1000
+// a map draws every row besides the reference's where there are at most this
+// many lists of the fewest carriers or more, else the commonest 7
+const COMPLETE_ROWS = 10
 
 const UNITS = { bp: 1, kb: 1e3, Mb: 1e6 }
 // the reference the page's graph cuts past each end of its window, and the
@@ -223,9 +226,8 @@ export function haplotypeFacts(read) {
 //                every placed haplotype merged
 //   not aligned  a place the haplotype's covered spans do not span whole
 //   a spot       of the changes of every placed haplotype at one place
-//                written alike, left to right, the first one's start, and a
-//                new spot at each that starts 50 bp or more past the end of
-//                those before it
+//                written alike, those whose starts and whose ends all lie
+//                under 50 bp apart, the stretch of the first of them by start
 //   a list       its changes at each place in place order, words then spot
 //                sorted within a place, two alike at different spots apart; a
 //                place it does not cover is "not aligned" there
@@ -337,25 +339,26 @@ export function writtenLists(read, alleles = []) {
     c => `${siteOf(c)}:${wordsOf(c)}`,
   )
   for (const cs of alike.values()) {
-    let spot = 0
-    let end = -Infinity
-    for (const c of cs.toSorted((p, q) => p.refStart - q.refStart)) {
-      if (c.refStart - end >= STRUCTURAL_BP) [spot, end] = [c.refStart, c.refEnd]
-      else end = Math.max(end, c.refEnd)
-      spots.set(c, spot)
+    const held = []
+    for (const c of cs.toSorted((p, q) => p.refStart - q.refStart || p.refEnd - q.refEnd)) {
+      const near = held.find(h => c.refStart - h.spot[0] < STRUCTURAL_BP && c.refEnd - h.least < STRUCTURAL_BP && h.most - c.refEnd < STRUCTURAL_BP)
+      if (near) [near.least, near.most] = [Math.min(near.least, c.refEnd), Math.max(near.most, c.refEnd)]
+      else held.push({ spot: [c.refStart, c.refEnd], least: c.refEnd, most: c.refEnd })
+      spots.set(c, (near ?? held.at(-1)).spot)
     }
   }
+  const bySpot = (p, q) => p.spot[0] - q.spot[0] || p.spot[1] - q.spot[1]
   const lists = kept.map(x => {
     const items = places.flatMap(([a, b], site) => {
       const walks = x.covered.some(([p, q]) => p <= a && q >= b)
       const here = x.changes.filter(c => siteOf(c) === site)
-      return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || p.spot - q.spot) : [{ site, words: 'not aligned', spot: a }]
+      return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: 'not aligned', spot: [a, b] }]
     })
     return { h: x.h, items, covered: x.covered }
   })
   const byWords = new Map()
   for (const l of lists) {
-    const key = l.items.map(i => `${i.site}:${i.words}@${i.spot}`).join('|')
+    const key = l.items.map(i => `${i.site}:${i.words}@${i.spot.join('-')}`).join('|')
     byWords.set(key, [...(byWords.get(key) ?? []), l])
   }
   // an item reads as an allele where every member's own change there is it
@@ -365,12 +368,12 @@ export function writtenLists(read, alleles = []) {
       const allele = labels[0] !== undefined && labels.every(x => x === labels[0])
       return { ...item, words: allele ? labels[0] : item.words, allele }
     })
-    const order = items.map((item, k) => ({ item, k })).sort((p, q) => p.item.site - q.item.site || p.item.words.localeCompare(q.item.words) || p.item.spot - q.item.spot)
+    const order = items.map((item, k) => ({ item, k })).sort((p, q) => p.item.site - q.item.site || p.item.words.localeCompare(q.item.words) || bySpot(p.item, q.item))
     return { ls, items: order.map(o => o.item), at: order.map(o => o.k) }
   })
   const groups = new Map()
   for (const g of named) {
-    const key = g.items.map(i => `${i.site}:${i.words}@${i.spot}`).join('|')
+    const key = g.items.map(i => `${i.site}:${i.words}@${i.spot.join('-')}`).join('|')
     const held = groups.get(key)
     groups.set(key, held ? { ...held, members: [...held.members, ...g.ls.map(l => ({ l, at: g.at }))] } : { key, items: g.items, members: g.ls.map(l => ({ l, at: g.at })) })
   }
@@ -567,10 +570,11 @@ const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt ===
 // every row of a drawn map held to the walk file's lists exactly: each row
 // is one group, member for member, named by its words; the reference row the
 // empty list less those left out; "in no row above" the rest; no group not
-// drawn larger than a row drawn; no two rows of one name; no haplotype of the
-// reference row with a mark gfa-tabix's haplotypeMarks finds at the floor;
-// each mark drawn under 50 bp from each member's own change written as it
-const gapBp = (c, m) => Math.max(0, c.refStart - m.end, m.start - c.refEnd)
+// drawn larger than a row drawn, and every one drawn where there are at most
+// COMPLETE_ROWS; no two rows of one name; no haplotype of the reference row
+// with a mark gfa-tabix's haplotypeMarks finds at the floor; each mark drawn with its start and end under 50 bp from those of each
+// member's own change written as it
+const nearBp = (c, m) => Math.abs(c.refStart - m.start) < STRUCTURAL_BP && Math.abs(c.refEnd - m.end) < STRUCTURAL_BP
 function rowsTruth(model, shown, read, check, L, denom, unread, total) {
   const rows = shown.rows ?? []
   const listOf = new Map(L.lists.map(l => [l.h, l]))
@@ -640,8 +644,8 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
           const allele = /^(.+) \(([^()]*)\)$/.exec(mark.raw)
           check('row-sizes', mark.title, name, kk >= 0 && (mark.look === 'replacement.even' && !allele ? outlineHolds(mark.raw, own) : hoverHolds(allele ? allele[2] : mark.raw, own)) && own.every(i => !(i.change.before || i.change.after) || i.change.wideRead), [`${own.length} own changes: ${own.slice(0, 3).map(i => `${i.change?.ref}>${i.change?.alt}`).join(', ')}`])
           check('row-look', `${mark.look}: ${mark.title}`, name, kk >= 0 && own.every(i => i.change && lookOf(i.change) === mark.look), [`drawn ${mark.look}; own ${own.slice(0, 3).map(i => i.change && lookOf(i.change)).join(', ')}`], undefined, mark.src ? [mark.src] : [])
-          const far = members.filter(h => !dm || !(listOf.get(h)?.items ?? []).some(x => x.change && x.words === dm.state && gapBp(x.change, dm) < STRUCTURAL_BP))
-          check('row-place', mark.title, name, !!dm && far.length === 0, [`${far.length} of its ${members.length} with no own change written "${dm?.state}" under 50 bp from ${dm?.start}–${dm?.end}${far.length ? `: ${far.slice(0, 3).map(h => `${h} at ${(listOf.get(h)?.items ?? []).filter(x => x.change && x.words === dm?.state).map(x => x.change.refStart).join(', ') || 'none'}`).join('; ')}` : ''}`])
+          const far = members.filter(h => !dm || !(listOf.get(h)?.items ?? []).some(x => x.change && x.words === dm.state && nearBp(x.change, dm)))
+          check('row-place', mark.title, name, !!dm && far.length === 0, [`${far.length} of its ${members.length} with no own change written "${dm?.state}" starting and ending under 50 bp from ${dm?.start}–${dm?.end}${far.length ? `: ${far.slice(0, 3).map(h => `${h} at ${(listOf.get(h)?.items ?? []).filter(x => x.change && x.words === dm?.state).map(x => x.change.refStart).join(', ') || 'none'}`).join('; ')}` : ''}`])
           if (allele) check('row-allele', mark.title, name, kk >= 0 && g.items[kk].allele && g.items[kk].words === allele[1], [`${own.length} own changes${g?.items[kk]?.allele ? ` each ${g.items[kk].words}` : ', not each the allele'}`])
         }
       }
@@ -658,7 +662,7 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
   for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
   const smallest = drawnGroups.reduce((n, g) => Math.min(n, g.haplotypes.length), Infinity)
   const larger = groups.filter(g => g.key !== '' && !drawnGroups.includes(g) && g.haplotypes.length > smallest)
-  check('rows-drawn', `${model.rows.length - 1} rows drawn`, 'rows', larger.length === 0 && model.rows.length - 1 >= Math.min(groups.filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers).length, 7), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${groups.filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers).length} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
+  check('rows-drawn', `${model.rows.length - 1} rows drawn`, 'rows', larger.length === 0 && model.rows.length - 1 >= (common => (common <= COMPLETE_ROWS ? common : 7))(groups.filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers).length), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${groups.filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers).length} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
   const inRows = reference.length + drawnGroups.reduce((n, g) => n + g.haplotypes.length, 0)
   const rest = placed - inRows - L.leftOut.size - unread.size
   for (const r of model.rest) {
@@ -699,7 +703,7 @@ function carrierSets(allele, L) {
   return new Map(
     [...sets].map(([key, hs]) => {
       const [first, ...rest] = key.split(',').map(i => counted[Number(i)].label)
-      return [rest.length > 0 ? `${first} with ${listed(rest)}` : counted.length > 1 ? `${first} alone` : first, hs.length]
+      return [rest.length > 0 ? `${first} with ${listed(rest)}` : counted.length > 1 ? (counted[Number(key.split(',')[0])].without ?? `${first} alone`) : first, hs.length]
     }),
   )
 }

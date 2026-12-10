@@ -86,6 +86,11 @@
 #   zeroname      a stretch in a row's name placed by its 0-based start
 #   oneplace      alike changes at one place one item wherever they lie: CYP2D6's 4 inserting 14 kb at 42,134,095 in the
 #                 row of 38 inserting it 8 kb to the left, drawn at their start
+#   runningend    alike changes at one place one item while each starts under 50 bp past the end of those before it:
+#                 deletions of two overlapping tandem copies share a row and its mark
+#   capcliff      a map of exactly COMPLETE_PANEL_SIZE rows draws only the commonest 7: PGA's 38 kb deletion row hidden
+#   cardalone     the allele card says "alone" of a set its haplotypes' runs join to other departures, not the allele's
+#                 own words: GSTM1's "the deletion alone"
 #   cardparts     the allele card counts each owner by its whole change, not its departures: GSTM1's 82 whose one change
 #                 is the deletion and a copy beside it counted as no carrier
 # and, the reading sentence:
@@ -172,7 +177,7 @@ case $fault in
   noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
-    others.length < completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
+    others.length <= completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
   region) plant "$p/PangenomeRegionBox.tsx" "{answer.title ?? located}{' '}" "{answer.title ?? located.replace(/,(\\d{3})-/, (_, d) => \`,\${String(Number(d) + 1).padStart(3, '0')}-\`)}{' '}" ;;
   regionwide) plant "$p/PangenomeRegionBox.tsx" 'A window over {MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over {MAX_DETAIL_WINDOW_BP / 500} kb' ;;
   placewords) plant "$p/pangenomePanels.ts" '(m.owners ?? []).map(o => firstBase(o.start, o.end))' '(m.owners ?? []).map(o => firstBase(o.start, o.end) + 20_000)' ;;
@@ -224,7 +229,12 @@ case $fault in
         )," ;;
   keyalways) plant "$p/PangenomeMap.tsx" 'LEGEND.filter(l => drawn.has(l.look))' "LEGEND.filter(l => drawn.has(l.look) || l.look === 'replacement even')" ;;
   zeroname) plant "$p/pangenomePanels.ts" '  start === end ? start : start + 1' '  start === end ? start : start' ;;
-  oneplace) plant "$p/pangenomeWalkForms.ts" 'key: items.map(i => `${i.site}:${i.words}@${i.spot}`).join('"'|'"'),' 'key: items.map(i => `${i.site}:${i.words}`).join('"'|'"'),' ;;
+  oneplace) plant "$p/pangenomeWalkForms.ts" '.map(i => `${i.site}:${i.words}@${i.spot.start}-${i.spot.end}`)' '.map(i => `${i.site}:${i.words}`)' ;;
+  runningend) plant "$p/pangenomeWalkForms.ts" '          c.refStart - h.spot.start < STRUCTURAL_BP &&
+          c.refEnd - h.ends.start < STRUCTURAL_BP &&
+          h.ends.end - c.refEnd < STRUCTURAL_BP,' '          c.refStart - h.ends.end < STRUCTURAL_BP,' ;;
+  capcliff) plant "$p/pangenomePanels.ts" 'others.length <= completeSize ? others' 'others.length < completeSize ? others' ;;
+  cardalone) plant "$p/pangenomeProse.ts" '(counted[indices[0] ?? 0]?.without ?? `${first} alone`)' '`${first} alone`' ;;
   cardparts) plant "$p/pangenomeMarks.ts" 'export const ownParts = (o: Owner) =>' 'export const ownParts = (o: Owner) => [o]
 export const ownDepartures = (o: Owner) =>' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;

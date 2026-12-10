@@ -286,12 +286,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: a deletion at {n}–{n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: a deletion at {n}–{n}, insertions between {n} and {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: deletions starting between {n} and {n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement.even@title] {bp} replaced by {bp}: deletions starting between {n} and {n}, insertions between {n} and {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before this window: a deletion at {n}–{n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window: a deletion at {n}–{n}, an insertion at {n}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.uncalled@title] Not aligned here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
@@ -411,6 +405,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] {change} at {bp}, change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {change} at {bp}, change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {change} at {bp}, change running past the window's end	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {change}, starting before this window at {n}–{n}, {change} at {n}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {change}, starting before this window at {n}–{n}, {change} at {n}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {change}, starting before this window at {n}–{n}, {change} at {n}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] change running past the window's start, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] change running past the window's start, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] change running past the window's start	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
@@ -527,7 +524,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] not aligned at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[p.ui-allele] Here, {allele change} alone: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
+[p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
 [div.ui-lane@title] {n} of {n} haplotypes have a change reaching beyond the window's edge that was not read whole	hubs-count-rows	yes	truth:pageCounts	
 [span.ui-lane-name] not read whole here	hubs-count-rows	yes	none	
 [p.ui-hint] The other {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	

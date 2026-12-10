@@ -89,7 +89,7 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
 }
 
 // an allele like GSTM1's: an 18 kb deletion, and an 18 kb insertion of a copy at its end
-const NULL = { id: 'null', name: 'X deletion', chrom: 'c', start: 30_000, end: 48_445, about: '', inPanel: '', drawn: [], told: [{ gain: false, bp: 18_445, label: 'the deletion' }, { gain: true, bp: 18_447, label: 'an insertion of a copy beside it', at: 48_505 }], citations: [] }
+const NULL = { id: 'null', name: 'X deletion', chrom: 'c', start: 30_000, end: 48_445, about: '', inPanel: '', drawn: [], told: [{ gain: false, bp: 18_445, label: 'the deletion', without: 'the deletion without a copy beside it' }, { gain: true, bp: 18_447, label: 'an insertion of a copy beside it', at: 48_505 }], citations: [] }
 const NEAR = [[9000, 61_000]]
 const WIDE = [[7490, 37_590]]
 const EDGE_DELETION = change(8540, 36_540, 0)
@@ -110,7 +110,7 @@ const CASES = [
   { name: 'a run the second read joins on past what its walk covers', window: ALL, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'PAST', [EDGE_DELETION], NEAR)], wide: [...many(100, 'REF', [], WIDE), ...many(30, 'PAST', [change(8000, 8510, 0), EDGE_DELETION], [[8000, 37_590]])], says: 'not read whole here' },
   // GSTM1 at chr1:109.69 Mb: a deletion and the copy beside it, joined and netting under the floor, read "18 kb replaced
   // by 18 kb, starting before this window" where the allele's own window reads them as two, and the card dropped them
-  { name: 'a run past the edge netting under the floor, read as its parts', window: { start: 40_000, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_505, 48_505, 18_447)])], alleles: [NULL], says: 'Here, the deletion alone: 30 of the 200 haplotypes (15%); the deletion with an insertion of a copy beside it: 20 of the 200 haplotypes (10%).' },
+  { name: 'a run past the edge netting under the floor, read as its parts', window: { start: 40_000, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_505, 48_505, 18_447)])], alleles: [NULL], says: 'Here, the deletion without a copy beside it: 30 of the 200 haplotypes (15%); the deletion with an insertion of a copy beside it: 20 of the 200 haplotypes (10%).' },
   // 40 carriers wholly inside, in a row of their own, while 25 others run past the bound: the card said their carriers
   // "are not counted here" beside the row counting them
   { name: 'carriers in a row while others are not read whole', window: { start: 110_000, end: 200_000 }, haplotypes: [...many(150, 'REF'), ...many(40, 'DEL', [change(130_000, 148_445, 0)]), ...many(25, 'FAR', [change(10_000, 112_000, 0)], [[10_000, 200_000]])], alleles: [FAR_ALLELE], says: 'Not every haplotype is read whole in this window, so no total of its carriers is given here.' },
@@ -118,7 +118,7 @@ const CASES = [
   // 462 among those not read whole; a second read over it holds it whole, and sizes it as it joins there
   { name: 'a 28 kb deletion starting before the window, read whole by a second read, 20 joined to 1 kb more there', window: { start: 10_000, end: 60_000 }, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'PAST', [EDGE_DELETION], NEAR), ...many(20, 'MORE', [EDGE_DELETION], NEAR)], wide: [...many(100, 'REF', [], WIDE), ...many(30, 'PAST', [EDGE_DELETION], WIDE), ...many(20, 'MORE', [change(7600, 8520, 0), EDGE_DELETION], WIDE)], says: '29 kb deletion, starting before this window' },
   // a carrier whose deletion starts 200 bp before the window, read whole, is the allele's
-  { name: 'carriers of an allele whose deletion starts before the window, read whole', window: { start: 30_200, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(40, 'NULL', [change(30_000, 48_445, 0)])], alleles: [NULL], says: 'Here, the deletion alone: 40 of the 190 haplotypes (21%).' },
+  { name: 'carriers of an allele whose deletion starts before the window, read whole', window: { start: 30_200, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(40, 'NULL', [change(30_000, 48_445, 0)])], alleles: [NULL], says: 'Here, the deletion without a copy beside it: 40 of the 190 haplotypes (21%).' },
   // GSTM1: an insertion of the copy's size was "an insertion of a copy beside it" wherever in the allele's span it lay
   { name: "an insertion of the allele's size away from the place its entry states", window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(20, 'COPY', [change(48_505, 48_505, 18_447)]), ...many(10, 'ELSEWHERE', [change(35_000, 35_000, 18_447)])], alleles: [NULL], says: 'Here, an insertion of a copy beside it alone: 20 of the 180 haplotypes (11%).' },
   // the checker once read two 30 bp insertions 20 bp apart as no change, and called this true sentence false
@@ -138,7 +138,7 @@ const CASES = [
   // 600 bp deletions, under the floor: in the first row, no row of their own
   // a deletion and an insertion under 50 bp apart are one run, one change of its summed sides; the card counts each by
   // its two departures
-  { name: "a deletion and a like copy 20 bp past it as one change, the card counting both", window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: 'Here, the deletion alone: 30 of the 200 haplotypes (15%); the deletion with an insertion of a copy beside it: 20 of the 200 haplotypes (10%).' },
+  { name: "a deletion and a like copy 20 bp past it as one change, the card counting both", window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: 'Here, the deletion without a copy beside it: 30 of the 200 haplotypes (15%); the deletion with an insertion of a copy beside it: 20 of the 200 haplotypes (10%).' },
   { name: 'a joined run across the window\'s start, written with its edge', window: { start: 40_000, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: '18 kb replaced by 18 kb, starting before this window' },
   // GSTM1's departures read in three windows: its own, one whose end cuts the deletion (chr1:109,550,001-109,695,000)
   // and one starting past it (chr1:109,702,366-109,850,000); the 82's deletion and copy are one change in each
@@ -154,6 +154,10 @@ const CASES = [
   // the one set apart named by its joined run
   { name: 'one set apart with a deletion and its copy beside it', window: { start: 0, end: 100_000 }, haplotypes: [...many(461, 'REF'), ...many(1, 'C', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], says: 'The other, C0#1, has 18.4 kb replaced by 18.4 kb.' },
   // two ~300 bp deletions the ruler cannot tell apart, named to the bp by their first bases
+  // two tandem copies, each deleted by some, the stretches overlapping by 2 kb: once one row and one mark
+  { name: 'deletions of two overlapping tandem copies', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'FIRST', [change(1000, 20_000, 0)]), ...many(20, 'SECOND', [change(18_000, 37_000, 0)]), ...many(10, 'NEAR', [change(1030, 20_040, 0)])], says: '19 kb deletion at 0.02 Mb' },
+  // ten rows besides the reference's, few enough to draw them all: PGA's ten once drew 7
+  { name: 'ten rows, all drawn', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...Array.from({ length: 10 }, (_, k) => many(5 + k, `R${k}_`, [change(1000 + 1500 * k, 1000 + 1500 * k, 1000)])).flat()], says: '1 kb insertion at 0.001 Mb' },
   { name: 'two ~300 bp deletions 50 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5300, 0)]), ...many(40, 'B', [change(5350, 5650, 0)])], says: '~300 bp deletion at 5,001' },
   { name: 'a deletion under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
 ]

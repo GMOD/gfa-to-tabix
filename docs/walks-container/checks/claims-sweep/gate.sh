@@ -6,9 +6,10 @@
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
-# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main d20d237, on
+# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left) and
-# allele-carriers at GSTM1, and passes on its truth-1210 5ec56bb, whose rows are each exactly the haplotypes whose
+# at chr7:73.08 Mb (40 of a row of 210 whose 28 kb deletions start or end 50 bp or more from its mark), and on
+# allele-carriers at GSTM1, and passes on its truth-1210 4c0f734, whose rows are each exactly the haplotypes whose
 # own changes read as the row's name; the plants moved, figure, allele and noplace break that, and the gate holds it at
 # chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78 Mb at half width, three windows whose rows once counted short. The
 # sweep prints each truth check's looseness.
@@ -218,8 +219,13 @@ if [ -n "$hubs" ]; then
   page keyalways keyalways "$chr4" row-key-outline
   caseplant zeroname zeroname row-name
   page oneplace oneplace "$cyp2d6" row-place
+  caseplant runningend runningend row-place
+  # every row drawn where there are at most COMPLETE_PANEL_SIZE
+  caseplant capcliff capcliff rows-drawn
   # the allele card counts each owner by its departures: GSTM1's 82 under the deletion with its copy
   page cardparts cardparts "$gstm1" allele-carriers
+  # GSTM1's card names a set by the allele's own words for it, never "alone" where runs join more
+  page cardalone cardalone "$gstm1" allele-carriers
   # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
   caseplant apartnet apartnet reading-apart
 else
