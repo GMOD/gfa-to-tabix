@@ -50,8 +50,9 @@ account), `vcfcheck.ts` (the check), `results.tsv` (every row),
 
 `docs/walks-container/checks/vcf-nightly/` holds what users run to the same
 raw VCF every night. It exists because @gmod/gfa-tabix 13.4.0 (fixed in
-13.4.1) left 426 of 463 haplotypes at chr16:34.55 Mb with nothing covered,
-and no check read the published reader against the VCF.
+13.4.1) left 426 of 463 haplotypes at chr16:34.55 Mb with nothing covered
+and read 409 at chr2:92.04 Mb as a deletion of the whole window, and no
+check read the published reader against the VCF.
 
 - **What it reads:** the latest @gmod/gfa-tabix on npm, `getFormsForRange`
   (what the plugin's forms track calls) over each window of `windows.tsv`
@@ -65,27 +66,31 @@ and no check read the published reader against the VCF.
   the bases REF and ALT share at either end. Each call is agree, missing,
   wrong-haplotype, different, reader-empty or reader-partial
   (`vcf-nightly.mjs`'s header defines them)
-- **Windows:** 389: the 209 of 2026-11-14, the 157 other random windows of
+- **Windows:** 390: the 209 of 2026-11-14, the 157 other random windows of
   the 2026-12-10 plugin audit, jb2hubs' 15 loci and the windows where
-  13.4.0 and 13.4.1 differ (chr16:34.55, chr15:20.60, chr10:53.26 and five
-  on chr2). 150,361 records and 66.8 million calls in about 200 s on ada
+  13.4.0 and 13.4.1 differ (chr16:34.55, chr15:20.60, chr10:53.26 and six
+  on chr2, among them chr2:92,038,145-92,088,145). 151,360 records and
+  66.9 million calls in about 200 s on ada
 - **Green means:** no window, haplotype and class has more calls than
   `expected.tsv` lists, and each window's records and agreeing calls match
   it exactly. `expected.tsv` is 13.4.1's `calls.tsv`; copy a run's
   `calls.tsv` over it when a release changes calls on purpose
-- **What 13.4.1 does not agree on:** 349,439 reader-empty calls, the reader
+- **What 13.4.1 does not agree on:** 764,024 reader-empty calls, the reader
   covering none of a record the VCF calls: whole windows of haplotypes
-  whose covered stretches miss it (chr2:91.82 Mb, 419
-  haplotypes; chr14:105.69 Mb, 98; chr9:41.20 Mb, 64; chr20's centromere
-  end, 46; chr15:20.60 Mb, 24). The reader does not say why it makes no
-  call there (`todo/graph-walks-name-no-call-causes.md`). 979 different
-  calls, on five haplotypes at chr14:105.69 and chr22:20.34 Mb, where the
+  whose covered stretches miss it (chr2:92.04 Mb, 415
+  haplotypes; chr2:91.82 Mb, 419; chr14:105.69 Mb, 98; chr9:41.20 Mb,
+  64; chr20's centromere end, 46; chr15:20.60 Mb, 24). At chr2:92.04 Mb each is a path whose
+  second chain jumps from 91.57 to 94.50 Mb over the window, which 13.4.1
+  reads as a second visit with no call; elsewhere the reader does not say
+  why it makes no call (`todo/graph-walks-name-no-call-causes.md`).
+  979 different calls, on five haplotypes at chr14:105.69 and chr22:20.34 Mb, where the
   reader lists the same departure twice and the VCF calls it once. 29
   reader-partial, 17 of them at chr14:105.69 Mb
 - **Proof it fails when broken:** `plants.sh` plants each of `plant.sh`'s
   faults in 13.4.1's build and holds each to go red on its own class; on
-  2026-12-10 every one did: reader@13.4.0 on reader-empty (423 haplotypes
-  at chr16:34.55 Mb, and at chr15:20.60, chr9's centromere start,
+  2026-12-10 every one did: reader@13.4.0 on different (409 haplotypes at
+  chr2:92.04 Mb, read as a deletion of the window) and on reader-empty
+  (423 at chr16:34.55 Mb, and at chr15:20.60, chr9's centromere start,
   chr22:20.34 and chr2:12.50 Mb), dropwalks on reader-empty, shift and
   netoff and jump on different, swap on wrong-haplotype, dropsv on missing,
   and a VCF that is not there on every window's record count; 13.4.1

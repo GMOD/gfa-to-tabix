@@ -1,7 +1,8 @@
 #!/bin/bash
 # plant.sh <stack dir> <fault> [version]: installs @gmod/gfa-tabix at [version] (default the latest on npm) into
 # <stack dir> with copied files, so a patch touches no shared store, and plants one fault in its esm build:
-#   reader@<version>  that release unpatched: reader@13.4.0 leaves 426 haplotypes at chr16:34.55 Mb with nothing
+#   reader@<version>  that release unpatched: reader@13.4.0 reads 409 haplotypes at chr2:92.04 Mb as a deletion of
+#                     the whole window and leaves 426 at chr16:34.55 Mb with nothing
 #                     covered (fixed in 13.4.1)
 #   dropwalks   every seventh haplotype getFormsForRange returns has nothing covered and no departure
 #   shift       every departure 1 bp right of where it lies
