@@ -7,7 +7,7 @@ metadata:
 
 # Placement on nodes the reference passes more than once
 
-The live thread is `../../handoffs/2026-11-22-pggb-place-by-chain.md`: the
+The proposal is `place-by-chain-spike.md`: the
 place-by-chain proposal, how it differs from what was tried, its spike and
 its bar. What a reader cannot say of the other passes is
 `reference-other-passes.md`, and what other tools do is
@@ -93,6 +93,6 @@ every node once.
 
 ## What it waits on
 
-- A go or no go on the place-by-chain spike (`../../handoffs/2026-11-22-synthesis.md`, "Place by chain")
+- A go or no go on the place-by-chain spike (`place-by-chain-spike.md`)
 - The scores rerun with `agree.py`'s faults fixed
 - Under ADR 0011, someone asking for pggb walk tracks to be hosted

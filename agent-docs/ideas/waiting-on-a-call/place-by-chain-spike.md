@@ -1,22 +1,21 @@
 ---
-name: 2026-11-22-pggb-place-by-chain
-description: The owner asked whether pggb graphs need a different approach. One cause runs through every hard pggb case, the reference passing nodes more than once, and a laptop session proposes that the walk writer place each haplotype by a co-linear chain against the reference, built from the graph alone. The rule, how it differs from what was tried, what is measured and what is not, and the spike to run. Nothing is built, and the owner has not said go.
+name: place-by-chain-spike
+description: Proposal of 2026-11-22 that the walk writer place each haplotype by a co-linear chain against the reference, built from the graph alone, for graphs whose reference passes nodes more than once (pggb). The rule, how it differs from what was tried, what is measured and what is not, and the spike to run. Nothing is built; it waits on the owner's go, taken up when someone asks for pggb walk tracks.
+metadata:
+  repo: gfa-to-tabix
 ---
 
 # pggb: place haplotypes by a chain, 2026-11-22
 
 The owner asked whether reference-free graphs need a different way of
 thinking, or pre-processing. This file holds the answer given and the one
-proposal in it that no other file has. Delete it when the spike below has
-run and its result is filed.
+proposal in it that no other file has. The placement question as a whole is
+`pggb-placement-rule.md`.
 
 ## State
 
 - **Nothing is built or measured.** No branch, and no commit to any code.
 - **The owner has not said go.** They asked for this to be written down.
-- The sessions named `gfa-to-tabix-64` and `gfa-to-tabix-d8` were to be told
-  and could not be reached. This file is how they learn of it.
-- It asks no session to change what it is doing.
 
 ## The one cause
 
@@ -51,7 +50,7 @@ run and its result is filed.
 - **`odgi untangle`** votes per segment with no continuity. **The wfmash
   alignments** HPRC ships overlap in the same repeats: 73.5% of chrY's
   lifted blocks overlap another block of the same contig. Both are from
-  `../ideas/waiting-on-a-call/pggb-placement-rule.md`.
+  `pggb-placement-rule.md`.
 - **Reader rules that judge from a window's cut** which far links are
   real. In a cut they look like a Minigraph-Cactus deletion spanning the
   window (the todo above, "A rule over the cut alone cannot fix it").
@@ -133,7 +132,7 @@ before the first build and pick by it.
 - **More runs off the reference will hold a node the reference passes
   elsewhere,** the case where a loaded and an unloaded cut differ today
   (`docs/walks-container/pggbY/notes.md`, and
-  `../todo/pggb-chry-cut-differences-untraced.md`).
+  `../../todo/pggb-chry-cut-differences-untraced.md`).
 
 ## Standing against the frozen format
 
@@ -144,13 +143,13 @@ before the first build and pick by it.
 - No hosted walk file changes: none has a revisited node.
 - `verify7.py` holds a file with revisited nodes to today's policy and
   would fail one written this way, where `spec8.py` passes it
-  (`../todo/checkers-hold-a-file-to-the-format-alone.md`).
+  (`../../todo/checkers-hold-a-file-to-the-format-alone.md`).
 - A file does not name its placement rule. A `#walks` tag for it is an
   addition to the format, to be raised on its own.
 
 ## The spike
 
-- **Where:** ada, beside the queue session and in none of its checkouts.
+- **Where:** ada, in a checkout of its own.
   The graph was at `~/work/arb-format-opus/in/pggbY.gfa` on 2026-11-12;
   check that it still is. pggb chr22's GFA was gone from ada on
   2026-11-06.
@@ -158,7 +157,7 @@ before the first build and pick by it.
   projection, on pggb chrY first: departure records and rows, rows per
   64 kb window, the bytes of a 1 kb window with its attach fetches, build
   time, and `walks-truth.py rebuild` on the file.
-- **The bar,** as `../ideas/waiting-on-a-number/odgi-jaccard-placement.md`
+- **The bar,** as `../waiting-on-a-number/odgi-jaccard-placement.md`
   writes it for the Jaccard candidate and
   taken unchanged: agreement with Minigraph-Cactus's placement within 5
   points of the alignment-guided projection's in every stratum and below

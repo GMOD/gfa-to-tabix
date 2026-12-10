@@ -33,4 +33,4 @@ the GFA in `scripts/walks-truth.py rebuild`.
 ## What it waits on
 
 pggb placement work starting, or a pggb walk file to be hosted
-(`pggb-placement-rule.md`, `../../handoffs/2026-11-22-pggb-place-by-chain.md`).
+(`pggb-placement-rule.md`, `place-by-chain-spike.md`).

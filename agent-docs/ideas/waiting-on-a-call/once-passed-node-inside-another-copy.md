@@ -46,4 +46,4 @@ metadata:
 A call, when a pggb walk file is to be hosted. It sits beside the
 placement question (`pggb-placement-rule.md`), and the place-by-chain
 proposal, which drops once-passed anchors that lie off a contig's chain,
-bears on it (`../../handoffs/2026-11-22-pggb-place-by-chain.md`).
+bears on it (`place-by-chain-spike.md`).

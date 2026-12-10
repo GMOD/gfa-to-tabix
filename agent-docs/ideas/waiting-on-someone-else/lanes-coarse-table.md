@@ -38,7 +38,7 @@ Measured 2026-11-22 on the hosted HPRC format 8 walk file with the plugin at
 
 ## Why it waits
 
-- The overview-tier study in `handoffs/2026-11-21-ada-next.md` already
+- The overview-tier study, `../waiting-on-a-call/walk-file-overview-tier.md`, already
   weighs per-haplotype runs at a coarser tile, which may hold the same
   blocks.
 - The table adds a side file, and how to pair one with a walk file is not

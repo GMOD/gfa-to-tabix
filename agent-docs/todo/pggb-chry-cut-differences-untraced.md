@@ -26,5 +26,5 @@ measured 2026-11-12 and 11-13.
   28.84 Mb window's cause is not known
 - The place-by-chain proposal would put more runs off the reference
   through nodes the reference passes elsewhere
-  (`../handoffs/2026-11-22-pggb-place-by-chain.md`), so a trace here
+  (`../ideas/waiting-on-a-call/place-by-chain-spike.md`), so a trace here
   bears on it

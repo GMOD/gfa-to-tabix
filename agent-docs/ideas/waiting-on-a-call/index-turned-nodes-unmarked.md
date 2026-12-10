@@ -23,4 +23,4 @@ Before any reader draws walks over index nodes, either:
 - have the reader orient by the walk file's `ref` rows
 
 The revisited-reference study reads the index against walk files more
-widely (`../../handoffs/2026-11-22-revisited-reference-study.md`).
+widely (`git show 16374b2:agent-docs/handoffs/2026-11-22-revisited-reference-study.md`).

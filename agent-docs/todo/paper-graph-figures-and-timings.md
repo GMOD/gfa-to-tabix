@@ -78,8 +78,35 @@ anew from `approve/` and `compare/` there.
 
 ## The pggb re-measurement is set up and not run
 
-`handoffs/2026-11-22-laptop-takeover.md`, "Left unfinished", has the branch,
-the built index and the command.
+Nothing is timed; ada was under load on 2026-11-22 and the agent stopped.
+
+- **Scripts:** jb2bench branch `pggb-drawn-clock`, d28834f, in
+  `~/src/jb2bench-pggb-drawn`, unpushed, its message saying the run is
+  partial. `index.sh` indexes with `gfa-to-tabix build` (`LAYOUT=anchored`
+  for the bare command), `trace.sh` loads the plugin from its versioned URL
+  and records time to loaded and time to drawn, and
+  `scripts/pggb/reference-steps.mjs` counts how much of each window's
+  reference the drawing holds.
+- **The index:** ada,
+  `~/work/scratch/graph-repro-2026-11-22/data/pggb/contig/`, the anchored
+  one beside it. A quiet build took 1 min 57 s at 10 GB.
+- **To run,** on ada at a 1-minute load under about 8, with the branch's
+  scripts copied into the run copy and the plugin set to the current
+  release: `cd ~/work/scratch/graph-repro-2026-11-22 && export
+  PATH=~/.local/node/bin:$PATH && PLUGIN=<version> LAYOUT=contig
+  scripts/pggb/trace.sh && PLUGIN=<version> LAYOUT=anchored
+  scripts/pggb/trace.sh && LAYOUT=contig nice -n 10 scripts/pggb/index.sh
+  && LAYOUT=anchored nice -n 10 scripts/pggb/index.sh`. Then commit the
+  rows, fast-forward jb2bench main and push.
+- **To check against:** on plugin 10.6.0 the 17.12 Mb window drew 114
+  nodes and 155 links from the `build` index and held all 71 of its
+  reference steps; the 21.92 Mb window held 153 of 1,075.
+- The revisited-reference study's advice: time the walk file too, on
+  seeded windows of each kind, since this times the index. The owner's
+  note asked for a spread over many windows and called the number "not
+  super critical".
+- The record of 2026-11-22 is
+  `git show 16374b2:agent-docs/handoffs/2026-11-22-laptop-takeover.md`.
 
 ## A spread on ordinary windows, 2026-11-22
 

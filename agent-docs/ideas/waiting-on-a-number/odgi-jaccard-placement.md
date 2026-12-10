@@ -37,7 +37,7 @@ For it to replace nearest pass as the writer's rule on pggb graphs:
 - build time stays within twice nearest pass's
 
 The place-by-chain spike takes the same bar unchanged
-(`../../handoffs/2026-11-22-pggb-place-by-chain.md`, "The bar").
+(`../waiting-on-a-call/place-by-chain-spike.md`, "The bar").
 
 ## When
 

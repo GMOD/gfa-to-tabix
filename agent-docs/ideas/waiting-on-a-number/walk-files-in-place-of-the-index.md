@@ -48,8 +48,8 @@ per graph ([docs/placement/](../../../docs/placement/)).
 - **Haplotypes jumping between repeat copies:** now the placement question,
   `../waiting-on-a-call/pggb-placement-rule.md`
 - **Zoomed out:** the coarse tier, alleles and bubbles exist only for the
-  index. Still so: the overview-tier study for walk files is queued in
-  `../../handoffs/2026-11-21-ada-next.md`, and
+  index. Still so: the overview-tier study for walk files is is
+  `../waiting-on-a-call/walk-file-overview-tier.md`, and
   `../waiting-on-someone-else/lanes-coarse-table.md` waits on it
 - **Carriers:** a walk-drawn graph coloured no node by its samples, so the
   hosted `ecoli_pggb_carriage` track had no walk-file source. Not

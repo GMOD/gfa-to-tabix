@@ -7,7 +7,7 @@ metadata:
 
 # Should the graph-truth changes reach the rGFA track?
 
-The graph-track fixes (`../handoffs/2026-11-23-hosted-audit.md`, bandage-core
+The graph-track fixes (`git show 618f1ec^:agent-docs/handoffs/2026-11-23-hosted-audit.md`, bandage-core
 branch `graph-truth`) apply three changes only where the graph has walks:
 
 - skips drawn at their walk count's width, not 2.2 times the connector;

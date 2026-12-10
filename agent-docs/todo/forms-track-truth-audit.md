@@ -7,7 +7,7 @@ metadata:
 
 # Audit the structural-forms track against the truth
 
-The 23 November audit (`../handoffs/2026-11-23-hosted-audit.md`) shot the
+The 23 November audit (`git show 618f1ec^:agent-docs/handoffs/2026-11-23-hosted-audit.md`) shot the
 graph track, walk rows and lanes, and not the forms track
 (`GfaWalksFormsAdapter`, graph-walks `structuralForms`).
 

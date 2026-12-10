@@ -37,7 +37,7 @@ metadata:
 - The revisited-reference study found that an index of such a graph
   cannot say whether the reference takes a link, and a reviewer there
   recommends `revisited:i:N` on the index's header
-  (`../../handoffs/2026-11-22-revisited-reference-study.md`). An index
+  (`git show 16374b2:agent-docs/handoffs/2026-11-22-revisited-reference-study.md`). An index
   header stating the count of revisited nodes, and passes in the index,
   are index-format changes; the dense-chain todo above has the numbers
   for them, and neither is proposed
@@ -51,5 +51,5 @@ metadata:
 ## What it waits on
 
 The study's ticks and its format question
-(`../../handoffs/2026-11-22-revisited-reference-study.md`), and the
+(`git show 16374b2:agent-docs/handoffs/2026-11-22-revisited-reference-study.md`), and the
 measurement above.
