@@ -35,6 +35,9 @@
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
 const PLACED_SLACK_BP = 1000
+// one change's breakpoints jitter between assemblies: truvari bench matches
+// calls whose starts and ends lie within its default refdist, 500 bp
+const SAME_CHANGE_BP = 500
 // a map draws every row besides the reference's where there are at most this
 // many lists of the fewest carriers or more, else the commonest 7
 const COMPLETE_ROWS = 10
@@ -227,7 +230,8 @@ export function haplotypeFacts(read) {
 //   not aligned  a place the haplotype's covered spans do not span whole
 //   a spot       of the changes of every placed haplotype at one place
 //                written alike, those whose starts and whose ends all lie
-//                under 50 bp apart, the stretch of the first of them by start
+//                within SAME_CHANGE_BP, the stretch of the first of them by
+//                start
 //   a list       its changes at each place in place order, words then spot
 //                sorted within a place, two alike at different spots apart; a
 //                place it does not cover is "not aligned" there
@@ -341,7 +345,7 @@ export function writtenLists(read, alleles = []) {
   for (const cs of alike.values()) {
     const held = []
     for (const c of cs.toSorted((p, q) => p.refStart - q.refStart || p.refEnd - q.refEnd)) {
-      const near = held.find(h => c.refStart - h.spot[0] < STRUCTURAL_BP && c.refEnd - h.least < STRUCTURAL_BP && h.most - c.refEnd < STRUCTURAL_BP)
+      const near = held.find(h => c.refStart - h.spot[0] <= SAME_CHANGE_BP && c.refEnd - h.least <= SAME_CHANGE_BP && h.most - c.refEnd <= SAME_CHANGE_BP)
       if (near) [near.least, near.most] = [Math.min(near.least, c.refEnd), Math.max(near.most, c.refEnd)]
       else held.push({ spot: [c.refStart, c.refEnd], least: c.refEnd, most: c.refEnd })
       spots.set(c, (near ?? held.at(-1)).spot)
@@ -572,9 +576,10 @@ const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt ===
 // empty list less those left out; "in no row above" the rest; no group not
 // drawn larger than a row drawn, and every one drawn where there are at most
 // COMPLETE_ROWS; no two rows of one name; no haplotype of the reference row
-// with a mark gfa-tabix's haplotypeMarks finds at the floor; each mark drawn with its start and end under 50 bp from those of each
-// member's own change written as it
-const nearBp = (c, m) => Math.abs(c.refStart - m.start) < STRUCTURAL_BP && Math.abs(c.refEnd - m.end) < STRUCTURAL_BP
+// with a mark gfa-tabix's haplotypeMarks finds at the floor; each mark drawn
+// with its start and end within SAME_CHANGE_BP of those of each member's own
+// change written as it
+const nearBp = (c, m) => Math.abs(c.refStart - m.start) <= SAME_CHANGE_BP && Math.abs(c.refEnd - m.end) <= SAME_CHANGE_BP
 function rowsTruth(model, shown, read, check, L, denom, unread, total) {
   const rows = shown.rows ?? []
   const listOf = new Map(L.lists.map(l => [l.h, l]))
@@ -645,7 +650,7 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
           check('row-sizes', mark.title, name, kk >= 0 && (mark.look === 'replacement.even' && !allele ? outlineHolds(mark.raw, own) : hoverHolds(allele ? allele[2] : mark.raw, own)) && own.every(i => !(i.change.before || i.change.after) || i.change.wideRead), [`${own.length} own changes: ${own.slice(0, 3).map(i => `${i.change?.ref}>${i.change?.alt}`).join(', ')}`])
           check('row-look', `${mark.look}: ${mark.title}`, name, kk >= 0 && own.every(i => i.change && lookOf(i.change) === mark.look), [`drawn ${mark.look}; own ${own.slice(0, 3).map(i => i.change && lookOf(i.change)).join(', ')}`], undefined, mark.src ? [mark.src] : [])
           const far = members.filter(h => !dm || !(listOf.get(h)?.items ?? []).some(x => x.change && x.words === dm.state && nearBp(x.change, dm)))
-          check('row-place', mark.title, name, !!dm && far.length === 0, [`${far.length} of its ${members.length} with no own change written "${dm?.state}" starting and ending under 50 bp from ${dm?.start}–${dm?.end}${far.length ? `: ${far.slice(0, 3).map(h => `${h} at ${(listOf.get(h)?.items ?? []).filter(x => x.change && x.words === dm?.state).map(x => x.change.refStart).join(', ') || 'none'}`).join('; ')}` : ''}`])
+          check('row-place', mark.title, name, !!dm && far.length === 0, [`${far.length} of its ${members.length} with no own change written "${dm?.state}" starting and ending within 500 bp of ${dm?.start}–${dm?.end}${far.length ? `: ${far.slice(0, 3).map(h => `${h} at ${(listOf.get(h)?.items ?? []).filter(x => x.change && x.words === dm?.state).map(x => x.change.refStart).join(', ') || 'none'}`).join('; ')}` : ''}`])
           if (allele) check('row-allele', mark.title, name, kk >= 0 && g.items[kk].allele && g.items[kk].words === allele[1], [`${own.length} own changes${g?.items[kk]?.allele ? ` each ${g.items[kk].words}` : ', not each the allele'}`])
         }
       }

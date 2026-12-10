@@ -84,10 +84,12 @@
 #                 change at GSTM1 is the insertion alone
 #   keyalways     the outline's key line on every map, an outline drawn or not
 #   zeroname      a stretch in a row's name placed by its 0-based start
+#   jitter50      alike changes at one place one item only where starts and ends lie under 50 bp apart: chr7:73.05 Mb's
+#                 one 28 kb deletion, its start jittering up to 190 bp, four rows
 #   oneplace      alike changes at one place one item wherever they lie: CYP2D6's 4 inserting 14 kb at 42,134,095 in the
 #                 row of 38 inserting it 8 kb to the left, drawn at their start
-#   runningend    alike changes at one place one item while each starts under 50 bp past the end of those before it:
-#                 deletions of two overlapping tandem copies share a row and its mark
+#   runningend    alike changes at one place one item while each starts under 50 bp past the end of those before it,
+#                 not where starts and ends lie within 500 bp: deletions of two overlapping tandem copies share a row
 #   capcliff      a map of exactly COMPLETE_PANEL_SIZE rows draws only the commonest 7: PGA's 38 kb deletion row hidden
 #   cardalone     the allele card says "alone" of a set its haplotypes' runs join to other departures, not the allele's
 #                 own words: GSTM1's "the deletion alone"
@@ -230,9 +232,10 @@ case $fault in
   keyalways) plant "$p/PangenomeMap.tsx" 'LEGEND.filter(l => drawn.has(l.look))' "LEGEND.filter(l => drawn.has(l.look) || l.look === 'replacement even')" ;;
   zeroname) plant "$p/pangenomePanels.ts" '  start === end ? start : start + 1' '  start === end ? start : start' ;;
   oneplace) plant "$p/pangenomeWalkForms.ts" '.map(i => `${i.site}:${i.words}@${i.spot.start}-${i.spot.end}`)' '.map(i => `${i.site}:${i.words}`)' ;;
-  runningend) plant "$p/pangenomeWalkForms.ts" '          c.refStart - h.spot.start < STRUCTURAL_BP &&
-          c.refEnd - h.ends.start < STRUCTURAL_BP &&
-          h.ends.end - c.refEnd < STRUCTURAL_BP,' '          c.refStart - h.ends.end < STRUCTURAL_BP,' ;;
+  runningend) plant "$p/pangenomeWalkForms.ts" '          c.refStart - h.spot.start <= SAME_CHANGE_BP &&
+          c.refEnd - h.ends.start <= SAME_CHANGE_BP &&
+          h.ends.end - c.refEnd <= SAME_CHANGE_BP,' '          c.refStart - h.ends.end < STRUCTURAL_BP,' ;;
+  jitter50) plant "$p/pangenomeWalkForms.ts" 'const SAME_CHANGE_BP = 500' 'const SAME_CHANGE_BP = 49' ;;
   capcliff) plant "$p/pangenomePanels.ts" 'others.length <= completeSize ? others' 'others.length < completeSize ? others' ;;
   cardalone) plant "$p/pangenomeProse.ts" '(counted[indices[0] ?? 0]?.without ?? `${first} alone`)' '`${first} alone`' ;;
   cardparts) plant "$p/pangenomeMarks.ts" 'export const ownParts = (o: Owner) =>' 'export const ownParts = (o: Owner) => [o]

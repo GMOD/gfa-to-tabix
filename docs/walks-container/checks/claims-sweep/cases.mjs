@@ -156,6 +156,9 @@ const CASES = [
   // two ~300 bp deletions the ruler cannot tell apart, named to the bp by their first bases
   // two tandem copies, each deleted by some, the stretches overlapping by 2 kb: once one row and one mark
   { name: 'deletions of two overlapping tandem copies', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'FIRST', [change(1000, 20_000, 0)]), ...many(20, 'SECOND', [change(18_000, 37_000, 0)]), ...many(10, 'NEAR', [change(1030, 20_040, 0)])], says: '19 kb deletion at 0.02 Mb' },
+  // one deletion whose start jitters by 190 bp between assemblies, as chr7:73.05 Mb's 28 kb in a segmental duplication:
+  // once two rows told apart by their starts
+  { name: 'one deletion with jittering breakpoints', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'HERE', [change(1000, 20_000, 0)]), ...many(20, 'JITTER', [change(1190, 20_190, 0)])], says: '19 kb deletion, 50 of 150 haplotypes' },
   // ten rows besides the reference's, few enough to draw them all: PGA's ten once drew 7
   { name: 'ten rows, all drawn', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...Array.from({ length: 10 }, (_, k) => many(5 + k, `R${k}_`, [change(1000 + 1500 * k, 1000 + 1500 * k, 1000)])).flat()], says: '1 kb insertion at 0.001 Mb' },
   { name: 'two ~300 bp deletions 50 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5300, 0)]), ...many(40, 'B', [change(5350, 5650, 0)])], says: '~300 bp deletion at 5,001' },
