@@ -6,10 +6,12 @@
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
-# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 70d29ca and passes on
-# rows-as-written, whose rows are each exactly the haplotypes whose own changes read as the row's name; the plants
-# moved, figure, allele and noplace break that, and the gate holds it at chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78
-# Mb at half width, three windows whose rows once counted short. The sweep prints each truth check's looseness.
+# check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main d20d237, on
+# row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left) and
+# allele-carriers at GSTM1, and passes on its truth-1210 5ec56bb, whose rows are each exactly the haplotypes whose
+# own changes read as the row's name; the plants moved, figure, allele and noplace break that, and the gate holds it at
+# chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78 Mb at half width, three windows whose rows once counted short. The
+# sweep prints each truth check's looseness.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -120,10 +122,8 @@ if [ -n "$hubs" ]; then
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
   gstm1=GRCh38#0#chr1:109680000-109715000
-  c4=GRCh38#0#chr6:31980000-32050000
-  # GSTM1 read from a window whose end cuts its deletion and one starting past it
+  # GSTM1 read from a window whose end cuts its deletion
   gstm1end=GRCh38#0#chr1:109550000-109695000
-  gstm1past=GRCh38#0#chr1:109702365-109850000
   # chr2:242.0 Mb shifted right: HG01943#2's 92 kb deletion and seven haplotypes' 180 kb change run past the window's
   # start, past the bound
   chr2right=GRCh38#0#chr2:242058877-242158877
@@ -209,24 +209,17 @@ if [ -n "$hubs" ]; then
   caseplant nowalked nowalked row-members
   # the first row exactly the haplotypes with no change of the floor or more
   page netonly netonly "$chr2pieces" first-row
-  # its name reads as the pair does, "18 kb replaced by 18 kb"; its hover has no pair's two places
-  page wholeonly-row wholeonly "$gstm1" row-sizes
-  page wholeonly-card wholeonly "$gstm1" allele-carriers
   caseplant samelength samelength first-row
   caseplant halffloor halffloor row-change
-  # a deletion and an insertion written alike under 50 bp apart are one change, drawn as the outline as is every
-  # replacement whose two written sizes are equal, and nothing else
-  # FCGR's 1.5 kb deletion and 1.6 kb insertion lie in two runs, which no pair joins; the old rule shows on one run
-  caseplant oldrule oldrule row-name
-  page farpair farpair "$c4" row-name
+  # a joined run is one change of its summed sides, drawn as the outline where its two written sizes are equal, and
+  # alike changes at one place are apart where 50 bp or more lies between them, each drawn where its members make it
   page evenlook evenlook "$chr1" row-look
   page swapmember swapmember "$gstm1" row-members
   page keyalways keyalways "$chr4" row-key-outline
-  page windowfirst windowfirst "$gstm1past" row-name
-  page zerobased zerobased "$gstm1" row-sizes
-  caseplant nobetween nobetween row-name
   caseplant zeroname zeroname row-name
-  caseplant pairmixed pairmixed row-sizes
+  page oneplace oneplace "$cyp2d6" row-place
+  # the allele card counts each owner by its departures: GSTM1's 82 under the deletion with its copy
+  page cardparts cardparts "$gstm1" allele-carriers
   # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
   caseplant apartnet apartnet reading-apart
 else

@@ -76,25 +76,19 @@
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
-#   wholeonly     a run netting under the floor written whole, never as its pieces: GSTM1's 82 read as their whole run,
-#                 its hover without the deletion's and insertion's places, the card counting them as no carrier
 #   samelength    a stretch replaced by one as long never listed, whatever its length
 #   halffloor     a run listed where a side of it reaches half the floor: a row of 600 bp deletions at a 1 kb floor
-# and, the reading sentence:
-#   oldrule       a deletion and an insertion paired by the old rule, within a tenth of each other and under twice the
-#                 deletion's length apart: a 1.5 kb deletion and a 1.6 kb insertion 20 bp on read as one change
-#   farpair       a deletion and an insertion written alike paired under the deletion's length apart, runs joined
-#                 across 15 kb: C4's 33 kb module deleted 12 kb from its inserted copy reads "33 kb replaced by 33 kb"
+# and, a joined run one change of its summed sides, alike changes at one place apart where 50 bp or more lies between:
 #   evenlook      every replacement drawn as the outline, its two written sizes equal or not
-#   swapmember    the first member of each row with a pair swapped for HG01346#1, whose own change at GSTM1 is the
-#                 insertion alone
+#   swapmember    the first member of each row whose change joins several departures swapped for HG01346#1, whose own
+#                 change at GSTM1 is the insertion alone
 #   keyalways     the outline's key line on every map, an outline drawn or not
-#   windowfirst   a run's departures paired only where they touch the window: at chr1:109,702,366 GSTM1's 82 read
-#                 "18 kb insertion", pooled with the 2 whose copy is alone
-#   nobetween     a pair made though another departure of the run lies between its two
-#   zerobased     a pair's deletion placed by its 0-based start, one base before the page's 1-based regions
 #   zeroname      a stretch in a row's name placed by its 0-based start
-#   pairmixed     a row's pair places stated for every member, single replacements among them
+#   oneplace      alike changes at one place one item wherever they lie: CYP2D6's 4 inserting 14 kb at 42,134,095 in the
+#                 row of 38 inserting it 8 kb to the left, drawn at their start
+#   cardparts     the allele card counts each owner by its whole change, not its departures: GSTM1's 82 whose one change
+#                 is the deletion and a copy beside it counted as no carrier
+# and, the reading sentence:
 #   apartnet      a haplotype in no row set apart for a change inside the window only where it nets or turns 1 kb,
 #                 so 1.5 kb replaced by 1.4 kb is "a structure here that fewer than 1% share"
 set -eu
@@ -214,36 +208,25 @@ case $fault in
     ?' ;;
   nowalked) plant "$p/pangenomeWalkForms.ts" '          whole: bounded(w) && readWholeIn(w, h.covered, window),' '          whole: bounded(w),' ;;
   netonly) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.abs(run.delta) < floorBp && run.invertedBp < floorBp' ;;
-  wholeonly) plant "$p/pangenomeWalkForms.ts" 'stated.length === 0' 'stated.length >= 0' ;;
   samelength) plant "$p/pangenomeWalkForms.ts" 'runs.concat(sameLengthRuns(h.departures)),' 'runs,' ;;
   halffloor) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.max(sides.refLength, sides.altLength) < floorBp / 2' ;;
   apartnet) plant "$p/pangenomeWalkForms.ts" 'i.change && !i.change.before && !i.change.after ? [i.change] : [],' 'i.change && !i.change.before && !i.change.after && (i.change.inverted || Math.abs(i.change.altLength - i.change.refLength) >= 1000) ? [i.change] : [],' ;;
-  oldrule) plant "$p/pangenomeWalkForms.ts" '            twoFigures(insertion.altLength) ===
-              twoFigures(departureLength(deletion)) &&
-            gapOf(deletion, insertion) < STRUCTURAL_BP &&' '            Math.abs(insertion.altLength - departureLength(deletion)) <=
-              0.1 * Math.max(insertion.altLength, departureLength(deletion)) &&
-            gapOf(deletion, insertion) < 2 * departureLength(deletion) &&' ;;
-  farpair)
-    plant "$p/pangenomeWalkForms.ts" '    if (last && d.refStart - last.refEnd < STRUCTURAL_BP) {' '    if (last && d.refStart - last.refEnd < 15_000) {'
-    plant "$p/pangenomeWalkForms.ts" '            gapOf(deletion, insertion) < STRUCTURAL_BP &&' '            gapOf(deletion, insertion) < departureLength(deletion) &&'
-    ;;
   evenlook) plant "$p/pangenomePanels.ts" '    : twoFigures(m.refLength) === twoFigures(m.altLength))' '    : true)' ;;
   swapmember) plant "$p/pangenomeWalkForms.ts" '      members: members.map(m => m.haplotype),' "      members: members
         .map(m => m.haplotype)
         .map((h, k) =>
-          k === 0 && members.some(m => m.items.some(i => i.change?.pair))
+          k === 0 &&
+          members.some(m =>
+            m.items.some(i => i.change && i.change.parts.length > 1),
+          )
             ? 'HG01346#1'
             : h,
         )," ;;
   keyalways) plant "$p/PangenomeMap.tsx" 'LEGEND.filter(l => drawn.has(l.look))' "LEGEND.filter(l => drawn.has(l.look) || l.look === 'replacement even')" ;;
-  windowfirst) plant "$p/pangenomeWalkForms.ts" '          d =>
-            Math.max(departureLength(d), d.altLength) >=' '          d =>
-            touches(d, window) &&
-            Math.max(departureLength(d), d.altLength) >=' ;;
-  nobetween) plant "$p/pangenomeWalkForms.ts" '            parts.every(' '            [deletion].every(' ;;
-  zerobased) plant "$p/pangenomePanels.ts" 'basePairs(start.start + 1)' 'basePairs(start.start)' ;;
   zeroname) plant "$p/pangenomePanels.ts" '  start === end ? start : start + 1' '  start === end ? start : start' ;;
-  pairmixed) plant "$p/pangenomePanels.ts" 'pairs.length > 0 && pairs.length === owners.length' 'pairs.length > 0' ;;
+  oneplace) plant "$p/pangenomeWalkForms.ts" 'key: items.map(i => `${i.site}:${i.words}@${i.spot}`).join('"'|'"'),' 'key: items.map(i => `${i.site}:${i.words}`).join('"'|'"'),' ;;
+  cardparts) plant "$p/pangenomeMarks.ts" 'export const ownParts = (o: Owner) =>' 'export const ownParts = (o: Owner) => [o]
+export const ownDepartures = (o: Owner) =>' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"
