@@ -1,6 +1,6 @@
 package	version	source
 @jbrowse/bandage-core	28.0.1	npm; plugin main and panbandage main ask for ^28.0.0 on 2026-12-09
-@gmod/gfa-tabix	13.3.0	npm
+@gmod/gfa-tabix	13.4.0	npm
 @jbrowse/graph-fold	4.0.0	npm; what bandage-core 28.0.1's ^4.0.0 resolves to
 jbrowse-plugin-graphgenomeviewer	main	git ba477bde; the hover printed.mjs rebuilds from core's functions
 BandageJS (panbandage)	main	git 18394fb6; the cut, fold step and figure the website route rebuilds
