@@ -1,7 +1,7 @@
 package	version	source
-@jbrowse/bandage-core	27.2.0	npm; what plugin main and panbandage main lock on 2026-12-07 (plugin 11.2.0 on npm takes ^27.1.0)
+@jbrowse/bandage-core	28.0.1	npm; plugin main and panbandage main ask for ^28.0.0 on 2026-12-09
 @gmod/gfa-tabix	13.3.0	npm
-@jbrowse/graph-fold	2.0.0	npm; what the plugin's and panbandage's lockfiles resolve bandage-core's ^2.0.0 to
-jbrowse-plugin-graphgenomeviewer	main	git f27254db; the hover printed.mjs rebuilds from core's functions
-BandageJS (panbandage)	main	git 258e4d1f; the cut, fold step and figure the website route rebuilds
+@jbrowse/graph-fold	4.0.0	npm; what bandage-core 28.0.1's ^4.0.0 resolves to
+jbrowse-plugin-graphgenomeviewer	main	git ba477bde; the hover printed.mjs rebuilds from core's functions
+BandageJS (panbandage)	main	git 18394fb6; the cut, fold step and figure the website route rebuilds
 jb2hubs	main	git 7eb787fd (793e0c68 before it is red); website/src read by hubs.mjs (hubs-stack.sh) on @gmod/gfa-tabix 13.3.0 and bandage-core 21.0.1, as its lockfile has them

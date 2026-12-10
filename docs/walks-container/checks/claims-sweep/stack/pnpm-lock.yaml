@@ -12,11 +12,11 @@ importers:
         specifier: 13.3.0
         version: 13.3.0
       '@jbrowse/bandage-core':
-        specifier: 27.2.0
-        version: 27.2.0
+        specifier: 28.0.1
+        version: 28.0.1
       '@jbrowse/graph-fold':
-        specifier: 2.0.0
-        version: 2.0.0
+        specifier: 4.0.0
+        version: 4.0.0
 
 packages:
 
@@ -40,17 +40,17 @@ packages:
   '@gmod/tabix@3.13.1':
     resolution: {integrity: sha512-usyBxD1EQ/wfIzeT/wQsqJBT6aGZwgaIFG94lBYFhWdK+csHjQU7t9i/iIjDSCIcZFTFiQ1TFp3McCMf4aH/4A==}
 
-  '@jbrowse/bandage-core@27.2.0':
-    resolution: {integrity: sha512-6iLinqcFed9Dp3aN2F8scg9i23Zq22Hnf8Ist2+LqLMTuFCtNMcViNmy9e3keFfzb8Rpyx3nnP/7mC1Acn8ZrA==}
+  '@jbrowse/bandage-core@28.0.1':
+    resolution: {integrity: sha512-GHWkrAsNafQ5X2zY3jWDhyg2TIcr+iw8R/OizPJ1y0D72c43IxrR5tcnPAqR0by96F4miEIecYidAm8aEJjnfg==}
     engines: {node: '>=20'}
     hasBin: true
 
-  '@jbrowse/graph-fmmm-layout@1.0.2':
-    resolution: {integrity: sha512-/wIO50DsK87me7qTlo1D6h65Onjk2LMxaWSP19jk220kJp8bic8hL6ITz1+NTi+CttKm0CyzNWJ/eDwgSayGJw==}
+  '@jbrowse/graph-fmmm-layout@1.1.0':
+    resolution: {integrity: sha512-lCrMFwpqBmolL0Tb/WDNuyvMNAUx5nUINCYdhcQUFNOZHxMEZiqIZ+XI3vVmMMu0uZxBzwnEkN/LkvWuBfBvDA==}
     engines: {node: '>=20'}
 
-  '@jbrowse/graph-fold@2.0.0':
-    resolution: {integrity: sha512-mEp4hWam8LPgLiOyj5bvw4mnJqeNXAoFb+Ch1No2Gp9FSCQInsSFycwGqHn3XDSFPdY7xZKUj1BHgzKbdZzOhg==}
+  '@jbrowse/graph-fold@4.0.0':
+    resolution: {integrity: sha512-MXHWVE0O+Seey8k/F7A/K2R+rK6qz4iNnsrpjHQVZIh/PD9DuxHYKfdJ4TSGytmjizPw87x1roFDIj2W25rROg==}
 
   '@jbrowse/graph-stress-layout@1.1.0':
     resolution: {integrity: sha512-qP/VqpFViuCs1XUaXZdvbmfisCdl7Ti4MRn+7G2TqEgRLtQ0ZWkcMnkXqo049+qbiYE2ggFdYTLkwTYlAxYnIQ==}
@@ -60,8 +60,8 @@ packages:
     resolution: {integrity: sha512-zToC0THd94TGr4cWMp9eOCRB8eeN004ncajZzVOoM8WEWV90YMTX5SX9zY6Nk1hhY7ASKWnfOmguXt7SoXaLzw==}
     engines: {node: '>=22'}
 
-  '@jbrowse/tubemap-core@4.0.0':
-    resolution: {integrity: sha512-gnxJgki6HTA9AEBaDRhuLT205mzMhNhlEAZIARbsj8IEen7bgLKIywR4T14po9qZC0L9kLJMMMi1wb5i4k48/Q==}
+  '@jbrowse/tubemap-core@6.3.0':
+    resolution: {integrity: sha512-y/SnZCA4VpG9hJkBQNNbqtTKKAN/UO+1iROkDQpLlD9RBZAfE0Bv3wFDowRPN+pu6/zVDtoFCclNNl1o446c0w==}
 
   generic-filehandle2@2.7.1:
     resolution: {integrity: sha512-hz3T5fzPiZy3geYrGVqeEo17USv+dGmz8uore4PvsLnm/xDZos/RTYZqy1URirdyn0feto8HrV1xt/7ODrmmhQ==}
@@ -97,26 +97,26 @@ snapshots:
       '@jbrowse/quick-lru': 8.0.0
       generic-filehandle2: 2.7.1
 
-  '@jbrowse/bandage-core@27.2.0':
+  '@jbrowse/bandage-core@28.0.1':
     dependencies:
       '@gmod/gbz-base': 7.4.1
       '@gmod/gfa': 1.1.0
       '@gmod/gfa-tabix': 13.3.0
       '@gmod/tabix': 3.13.1
-      '@jbrowse/graph-fmmm-layout': 1.0.2
-      '@jbrowse/graph-fold': 2.0.0
+      '@jbrowse/graph-fmmm-layout': 1.1.0
+      '@jbrowse/graph-fold': 4.0.0
       '@jbrowse/graph-stress-layout': 1.1.0
-      '@jbrowse/tubemap-core': 4.0.0
+      '@jbrowse/tubemap-core': 6.3.0
 
-  '@jbrowse/graph-fmmm-layout@1.0.2': {}
+  '@jbrowse/graph-fmmm-layout@1.1.0': {}
 
-  '@jbrowse/graph-fold@2.0.0': {}
+  '@jbrowse/graph-fold@4.0.0': {}
 
   '@jbrowse/graph-stress-layout@1.1.0': {}
 
   '@jbrowse/quick-lru@8.0.0': {}
 
-  '@jbrowse/tubemap-core@4.0.0': {}
+  '@jbrowse/tubemap-core@6.3.0': {}
 
   generic-filehandle2@2.7.1: {}
 
