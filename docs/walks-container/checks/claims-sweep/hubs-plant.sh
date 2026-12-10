@@ -40,7 +40,8 @@
 #   readkind      the one haplotype set apart for a change is said to insert what it deletes
 #   readsize      the one haplotype set apart for a change is said to change twice the size it does
 #   abridgedcount the abridged fold counts one more haplotype than it lists
-#   genelength    the graph pins each gene 5 kb longer than the annotation has it
+#   genelength    the graph pins each gene clipped to the window, so a gene the window holds part of is
+#                 labelled as whole
 #   rarecompared  the reading sentence sets apart only the reference row's haplotypes, so those in no row are
 #                 counted among those whose every change is under the floor (chr5:117.45 Mb: HG04115#2's 2.88 kb
 #                 deletion among "the graph's 462")
@@ -150,8 +151,7 @@ case $fault in
   readkind) plant "$p/pangenomeProse.ts" 'hasChange(one.change)' 'hasChange(one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"'))' ;;
   readsize) plant "$p/pangenomeProse.ts" 'hasChange(one.change)' 'hasChange(one.change.replace(/^[\d.]+/, n => String(2 * Number(n))))' ;;
   abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here' ;;
-  genelength) plant "$p/pangenomeGraphLayout.worker.ts" '        exons: [{ start, end }],' '        exons: [{ start: start - 5000, end }],
-        ...{ start: start - 5000 },' ;;
+  genelength) plant "$p/pangenomeGraphLayout.worker.ts" '    genes: pinned(genes, graph.referencePath),' '    genes: pinned(genes.map(g => ({ ...g, start: Math.max(g.start, region.start), end: Math.min(g.end, region.end) })), graph.referencePath),' ;;
   floor) plant "$p/pangenomeProse.ts" ': `No change of ${bp(panel.floorBp)} or more`' ': `No change of ${bp(2 * panel.floorBp)} or more`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
   saidpartly) plant "$p/pangenomeProse.ts" '      n: partly,' '      n: partly + 1,' ;;

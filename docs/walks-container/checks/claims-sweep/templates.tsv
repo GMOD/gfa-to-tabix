@@ -37,8 +37,9 @@
 #                   count of anything in the walk file; foldScope holds it to the fold the drawing made
 #   pageAlleles     a cited allele's card, held to the allele's own entry in the dataset (its name, what it is,
 #                   the papers that found it); its count of carriers is pageRows'
-#   pageGenes       "{gene} · {n} of {bp}", bandage-core's note of how much of a gene the drawing holds: the
-#                   annotation's own length, and the gene within the drawn window and the cut's context
+#   pageGenes       "{gene} (part shown)" and "{gene}", bandage-core's label of a gene the drawing holds under 98%
+#                   of or whole: the annotation's own length, and the gene within the drawn window and the cut's
+#                   context; "{gene} · {n} of {bp}", how much, from bandage-core before 28.4.0
 #   pageAbridged    "{n} haplotypes are only partly loaded here" counts the haplotypes the fold lists, which
 #                   the page's own read of the walk file abridged
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
@@ -297,8 +298,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	
+[svg text] {gene} (part shown)	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
-[svg text] {gene}	hubs-graph-genes	no	none	
+[svg text] {gene}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} …	hubs-graph-genes	no	none	
 [span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs

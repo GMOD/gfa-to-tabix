@@ -924,12 +924,27 @@ export function pageTruth(strings, read, shown = {}) {
     if (noCall) check('reading-no-call', text, 'reading', number(noCall[1]) === all.length - denom, [`${all.length - denom} with no call`], [number(noCall[1]), all.length - denom, all.length - denom])
     if (notWhole) check('reading-not-whole', text, 'reading', number(notWhole[1]) === unreadWhole.size, [`${unreadWhole.size} not read whole`], [number(notWhole[1]), unreadWhole.size, unreadWhole.size])
   }
-  // a gene the drawing holds only part of says how much of it: the stretch
-  // the drawn reference walks, at least the gene within the window drawn and
-  // at most within the cut's 1 kb either side and a node of up to 1,024 bp
-  // past that, of the annotation's own length, both as bandage-core writes
-  // an amount
+  // a gene the drawing holds under 98% of is labelled "{gene} (part shown)", and
+  // one it holds whole by its name alone: what it holds is the stretch the
+  // drawn reference walks, at least the gene within the window drawn and at
+  // most within the cut's 1 kb either side and a node of up to 1,024 bp past
+  // that
   const drawn = shown.drawnRegion
+  const WHOLE = 0.98
+  const symbols = new Set((shown.genes ?? []).map(g => g.symbol))
+  for (const s of strings.filter(x => x.place === 'svg text' && (/ \(part shown\)$/.test(x.raw ?? '') || symbols.has(x.raw)))) {
+    const partial = s.raw.endsWith(' (part shown)')
+    const name = partial ? s.raw.slice(0, -' (part shown)'.length) : s.raw
+    const gene = (shown.genes ?? []).find(g => g.symbol === name)
+    const length = gene ? gene.end - gene.start : Number.NaN
+    const overlap = (a, b) => (gene ? Math.max(0, Math.min(gene.end, b) - Math.max(gene.start, a)) : Number.NaN)
+    const reach = CUT_CONTEXT_BP + NODE_BP
+    const span = drawn ? [overlap(drawn.start, drawn.end), overlap(drawn.start - reach, drawn.end + reach)] : [Number.NaN, Number.NaN]
+    const ok = !!gene && (partial ? span[0] < WHOLE * length : span[1] >= WHOLE * length)
+    check('gene-coverage', s.text, name, ok, [gene ? `${name} ${gene.start}-${gene.end}, ${amount(length)}; drawn ${drawn?.start}-${drawn?.end} holds ${span[0]}–${span[1]} bp` : `no gene ${name} on the page`], [partial ? 0 : 1, span[0] / length >= WHOLE ? 1 : 0, span[1] / length >= WHOLE ? 1 : 0])
+  }
+  // bandage-core before 28.4.0 labels a gene it holds part of with how much,
+  // "{gene} · 35 of 132.8 kb", both amounts as it writes one
   for (const s of strings.filter(x => x.place === 'svg text' && / · [\d.]+(?: (?:bp|kb|Mb))? of [\d.]+ (?:bp|kb|Mb)$/.test(x.raw ?? ''))) {
     const m = /^(.+) · ([\d.]+)(?: (bp|kb|Mb))? of ([\d.]+) (bp|kb|Mb)$/.exec(s.raw)
     const gene = (shown.genes ?? []).find(g => g.symbol === m[1])
