@@ -10,9 +10,10 @@
 # own per-haplotype data; consistency:<checks>, where they only compare it to the page's other strings, to the same
 # claim in another read or to the page's own settings; or none. A template takes the weakest of its numbers'.
 # "outside the sweep": jb2hubs' scripts/checkPangenomeGraphs.mjs, run by hand in a browser on HPRC's examples,
-# holds the row counts and the count column to the walk file, the sizes and deletion/insertion words of row names,
-# the cited-allele box's counts and the reference row's route. The plugin's and panbandage's rows have no holds
-# column yet: the sweep counts them as unassessed.
+# holds the row counts and the count column to the walk file, the sizes and deletion/insertion words of row names
+# and the reference row's route; the claims gate's allele-carriers check (hubsTruth.mjs, run by gate.sh) holds the
+# cited-allele box's counts. The plugin's and panbandage's rows have no holds column yet: the sweep counts them as
+# unassessed.
 # The page's truth checks (hubsTruth.mjs): pageRows, each row's count, share, "of M", "{hap} among them", sizes,
 # "+N more", versions, and that no two rows have the same written name; pageCounts, "in no row above" (exactly the
 # rows' "of M" less their counts and the left-out row's), the left-out row, "with no call here" and "not read whole
@@ -475,12 +476,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] {allele}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common {gene} haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have neither protein in their serum.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Here, {allele}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
+[p.ui-allele] Here, {allele}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
 [p.ui-allele] Not every haplotype is read whole in this window, so no total of its carriers is given here.	hubs-allele	yes	truth:pageRows	
 [a] {citation}	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of the whole {gene} gene inside the Rhesus boxes that flank it; two copies make a person RhD negative.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Wagner and Flegel put the haplotype carrying it at about {p}% in people of European descent.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Here, {allele change}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
+[p.ui-allele] Here, {allele change}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
 [a] Maeda et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nature	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Haptoglobin's Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
@@ -524,7 +525,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] not aligned at {bp}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] not aligned at {bp}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	checkPangenomeGraphs
+[p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
 [div.ui-lane@title] {n} of {n} haplotypes have a change reaching beyond the window's edge that was not read whole	hubs-count-rows	yes	truth:pageCounts	
 [span.ui-lane-name] not read whole here	hubs-count-rows	yes	none	
 [p.ui-hint] The other {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
