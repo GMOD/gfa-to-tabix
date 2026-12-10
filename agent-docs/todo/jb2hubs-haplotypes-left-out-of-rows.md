@@ -34,3 +34,5 @@ metadata:
   what settles each is the haplotype's path pieces around the window in the
   GBZ
 - Placement still comes from gfa-tabix (`jb2hubs-no-call-through-widened-site.md`)
+- Rechecked 10 December on @gmod/gfa-tabix 13.4.1 with jb2hubs truth-1210:
+  all six are still out of their rows, as above
