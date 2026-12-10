@@ -1,6 +1,6 @@
 ---
 name: 2026-12-07-page-truth
-description: jb2hubs' walk pages draw exact rows held by member to the walk file, on bandage-core 28.0.1 and @gmod/gfa-tabix 13.4.0 (jb2hubs 66837d0, release 20261210T020255Z); every consumer of the walks stack is on the latest packages; what is out is the follow-ups filed in todo/ and one held dependency in ggbandage.
+description: jb2hubs' walk pages draw exact rows held by member to the walk file, on bandage-core 28.0.2 and @gmod/gfa-tabix 13.4.0 (jb2hubs ca3f13d0, release 20261210T032140Z); every consumer of the walks stack is on the latest packages; what is out is the follow-ups filed in todo/.
 ---
 
 # The page-truth thread: what is still out
@@ -8,20 +8,24 @@ description: jb2hubs' walk pages draw exact rows held by member to the walk file
 - Live on jb2hubs (six releases, 9-10 December): text fixes, exact rows, a
   second read for changes crossing the window's edge, the first row "No
   change of 1 kb or more", a grey outline for a stretch of about the same
-  length, and the move to bandage-core 28.0.1 and gfa-tabix 13.4.0. The
-  deploy gate sweeps 22 windows from gfa-to-tabix main
+  length, the move to bandage-core 28.0.1 and gfa-tabix 13.4.0, then 28.0.2
+  with the site's packages at their latest. The deploy gate sweeps 22
+  windows from gfa-to-tabix main
 - Results pages (published from the `~/.claude2` config):
+  https://claude.ai/artifact/RKXCj6ogRxLvkytYU4H5AF (reshoot on the latest
+  packages, the RHD linear-layout fix),
   https://claude.ai/artifact/WFLjCAn986fPaDVsKMQuJR (drawings on core 28),
   https://claude.ai/artifact/Pbymk97WwBXsXDvv8cXAQx (the outline mark),
   https://claude.ai/artifact/BJU5YBhv9Dc2k3Y1aBzqWa (exact rows, every
   locus), https://claude.ai/artifact/9Tju4WfWsAejgkNeXoXCNr (the first fixes)
-- @gmod/gfa-tabix 13.4.0 is released; the plugin, BandageJS (demo
-  redeployed), bandage-core main and ggbandage are on it and on bandage-core
-  28.0.1; gfa-to-tabix's gate stack too
-- Held: ggbandage keeps @jbrowse/graph-fmmm-layout at 1.0.2 by an override
-  from 29 November; 1.1.0 moves nodes in some R figures and nobody has seen
-  them. tubemap-core 6.0 to 6.3 changed how the tube map draws in the plugin
-  and the demo, with no before and after pictures taken
+- Released 9-10 December: graph-fmmm-layout 1.1.1 (natural sort in the
+  linear layout, RHD left to right again), bandage-core 28.0.2 and plugin
+  11.5.0 (JBrowse hosts at 5.0.0-beta.25, tubemap-core 6.3.0), rehosted at
+  jbrowse.org. BandageJS (demo redeployed), ggbandage, ggtubemap, haplotubemap
+  (Pages redeployed), graph-walks, graph-fold, graph-stress-layout and
+  gfa-to-tabix's crates and gate stack are on their latest. Every figure was
+  reshot against the previous release; only the tube map's back-to-front
+  walks and RHD's linear layout draw differently
 - The owner's concern that the rows are ad hoc variant calling: outside
   references are the raw-VCF comparison (56 of 74 rows by named members,
   none contradicted; `todo/claims-sweep-truth-independent.md`,
