@@ -1,11 +1,11 @@
 ---
-name: ada-leftovers-from-november
-description: Scratch the November handoffs left on ada - two stale until loops, the cattle trial's 4.1 GB Cactus job store, a copy of a hosted file, and the closed ada session's run folders. Removal needs the owner's word; look inside first.
+name: leftovers-from-finished-threads
+description: Scratch left behind by finished threads: on ada, two stale until loops, the cattle trial's 4.1 GB Cactus job store, a copy of a hosted file, and the closed ada session's run folders; and two rejected or superseded jb2hubs branches with unmerged commits. Removal needs the owner's word; look inside first.
 metadata:
-  repo: none (ada housekeeping)
+  repo: none (ada and jb2hubs housekeeping)
 ---
 
-# ada scratch from November
+# Scratch from finished threads
 
 Each was harmless when filed; none has been looked at since 2026-11-30.
 Look inside before deleting, and get the owner's word (memory
@@ -22,3 +22,10 @@ Look inside before deleting, and get the owner's word (memory
 - `~/work/handoff-1121/`: the closed "walks" session's clones and run
   folders. `plugin-nogbz` is the start of `gbz-base-removal.md`; keep it
   until that lands.
+
+## Worktrees left by the page-truth thread (December)
+
+The merged, clean ones were removed on 2026-12-09. Two jb2hubs branches
+carry commits main lacks, so they wait on a look and the owner's word:
+`.claude/worktrees/row-holders` (rejected, 2 commits) and `truth-fixes`
+(superseded, 2 commits).

@@ -56,3 +56,7 @@ metadata:
 - The six off by one are filed in `jb2hubs-haplotypes-left-out-of-rows.md`
 - Its rules restate the page's rule from the brief, so it tests whether the
   page reads the graph as vg does, not whether the graph is right
+- Assembly-based calls on shared samples (HGSVC) are the next outside source
+  after the raw VCF (56 of 74 rows by named members, none contradicted) and
+  `../reference/jb2hubs-allele-frequencies-vs-callsets.md`, for the owner's
+  concern that the page's rows are ad hoc variant calls
