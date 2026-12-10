@@ -1,6 +1,6 @@
 ---
 name: walks-against-vcf
-description: The format 8 GRCh38 walk file, read through graph-walks, compared on 2026-11-14 with HPRC's raw vg deconstruct VCF over 209 windows and all 463 haplotypes - every called allele agrees, none missing, on the wrong haplotype or different; where the script, the rows and the broken-file runs are.
+description: The format 8 GRCh38 walk file, read through graph-walks, compared on 2026-11-14 with HPRC's raw vg deconstruct VCF over 209 windows and all 463 haplotypes - every called allele agrees, none missing, on the wrong haplotype or different; where the script, the rows and the broken-file runs are; and the nightly check on ada (from 2026-12-10) that holds the latest published @gmod/gfa-tabix's getFormsForRange to the same VCF.
 ---
 
 # The walks against HPRC's raw VCF, 2026-11-14
@@ -45,3 +45,54 @@ account), `vcfcheck.ts` (the check), `results.tsv` (every row),
   4 of 5, the fifth holding that sample homozygous
 - `SUMMARY.txt` also compares the release's pgbi and wave VCFs, and lists
   wave's left-shift defects
+
+# Nightly: the published reader against the raw VCF, from 2026-12-10
+
+`docs/walks-container/checks/vcf-nightly/` holds what users run to the same
+raw VCF every night. It exists because @gmod/gfa-tabix 13.4.0 (fixed in
+13.4.1) left 426 of 463 haplotypes at chr16:34.55 Mb with nothing covered,
+and no check read the published reader against the VCF.
+
+- **What it reads:** the latest @gmod/gfa-tabix on npm, `getFormsForRange`
+  (what the plugin's forms track calls) over each window of `windows.tsv`
+  widened to the top-level records over it, on ada's copy of the hosted
+  `hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz`
+- **What it holds the reader to:** every haplotype's genotype at every
+  top-level (LV=0) record of 200 kb or less, by the record's AT. Allele 0
+  means no departure over the record; an ALT means departures inside the
+  record that net its length change, and an ALT sharing no interior node
+  with REF means one departure of the ALT's exact span and length, less
+  the bases REF and ALT share at either end. Each call is agree, missing,
+  wrong-haplotype, different, reader-empty or reader-partial
+  (`vcf-nightly.mjs`'s header defines them)
+- **Windows:** 389: the 209 of 2026-11-14, the 157 other random windows of
+  the 2026-12-10 plugin audit, jb2hubs' 15 loci and the windows where
+  13.4.0 and 13.4.1 differ (chr16:34.55, chr15:20.60, chr10:53.26 and five
+  on chr2). 150,361 records and 66.8 million calls in about 200 s on ada
+- **Green means:** no window, haplotype and class has more calls than
+  `expected.tsv` lists, and each window's records and agreeing calls match
+  it exactly. `expected.tsv` is 13.4.1's `calls.tsv`; copy a run's
+  `calls.tsv` over it when a release changes calls on purpose
+- **What 13.4.1 does not agree on:** 349,439 reader-empty calls, the reader
+  covering none of a record the VCF calls: whole windows of haplotypes
+  whose covered stretches miss it (chr2:91.82 Mb, 419
+  haplotypes; chr14:105.69 Mb, 98; chr9:41.20 Mb, 64; chr20's centromere
+  end, 46; chr15:20.60 Mb, 24). The reader does not say why it makes no
+  call there (`todo/graph-walks-name-no-call-causes.md`). 979 different
+  calls, on five haplotypes at chr14:105.69 and chr22:20.34 Mb, where the
+  reader lists the same departure twice and the VCF calls it once. 29
+  reader-partial, 17 of them at chr14:105.69 Mb
+- **Proof it fails when broken:** `plants.sh` plants each of `plant.sh`'s
+  faults in 13.4.1's build and holds each to go red on its own class; on
+  2026-12-10 every one did: reader@13.4.0 on reader-empty (423 haplotypes
+  at chr16:34.55 Mb, and at chr15:20.60, chr9's centromere start,
+  chr22:20.34 and chr2:12.50 Mb), dropwalks on reader-empty, shift and
+  netoff and jump on different, swap on wrong-haplotype, dropsv on missing,
+  and a VCF that is not there on every window's record count; 13.4.1
+  unpatched stays green
+- **On ada:** `scheduled.sh` from a clone at
+  `~/work/vcf-nightly/gfa-to-tabix`, by `vcf-nightly.timer` nightly at
+  02:30; results in `~/work/vcf-nightly/scheduled/<stamp>/` (`status`,
+  `summary.txt`, `calls.tsv`, `rows.tsv.gz`); a failure goes to the
+  journal (tag `vcf-nightly`) and to `~/work/vcf-nightly/FAILED`
+

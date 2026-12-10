@@ -1,0 +1,10 @@
+# ada: ~/.config/systemd/user/vcf-nightly.timer, with vcf-nightly.service beside it; the VCF check nightly
+[Unit]
+Description=The published @gmod/gfa-tabix held to HPRC's raw VCF (nightly)
+
+[Timer]
+OnCalendar=*-*-* 02:30
+Persistent=true
+
+[Install]
+WantedBy=timers.target

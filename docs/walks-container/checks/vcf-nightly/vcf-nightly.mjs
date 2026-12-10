@@ -1,0 +1,342 @@
+// vcf-nightly.mjs <stack dir> <windows.tsv> <out dir>: every haplotype's call at every top-level (LV=0) record of
+// HPRC's raw vg-deconstruct VCF, read from the record's allele traversals (AT) and phased genotypes, held to what
+// <stack dir>'s @gmod/gfa-tabix getFormsForRange returns for that haplotype over the record. WALKS and VCF name the
+// files. Writes rows.tsv (every call that does not agree), counts.tsv (per window and class) and summary.txt.
+// calls.tsv counts the rows per window, haplotype and class, and per window (haplotype *) the records held and the
+// calls that agree. With EXPECTED=<a calls.tsv>, exits 1 where a row count is above the one it lists (or it lists
+// none), or a window's records or agreeing calls differ from it at all, so a VCF or walk file read short cannot
+// pass; row counts below it are listed, not red.
+//
+// A record's span is [POS-1, POS-1+len(REF)) less its padding base, which vg deconstruct adds where an allele's
+// traversal has no interior node or the alleles' lengths differ, all of them starting with one base. A departure
+// belongs to the record whose span it lies in, a tandem copy to the one its junction lies in. Each call is one of:
+//   agree            allele 0 with no departure over the span; or an ALT whose departures lie in the span and net
+//                    its length change, and for an ALT sharing no interior node with REF, one departure: the
+//                    span and the ALT's length, less the first and last bases REF and ALT share there
+//   missing          an ALT with no departure over the span
+//   wrong-haplotype  the call fits the sample's other haplotype's allele and the other haplotype's call fits this
+//                    one's
+//   different        anything else: a departure crossing the span's edge, a net length change other than the
+//                    ALT's, a departure where the call is allele 0, or an exact ALT placed or sized otherwise
+//   reader-empty     the VCF calls the haplotype but the reader covers none of the span
+//   reader-partial   the reader covers some of the span, not all
+//   not-in-reader    the VCF calls a haplotype the reader does not return
+// Calls the VCF leaves '.', samples it lists in the record's CONFLICT, records over MAXSPAN (200 kb) and records
+// whose line is too long to hold are counted apart and held to nothing.
+import { spawn } from 'node:child_process'
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { createInterface } from 'node:readline'
+
+const [stack, windowsFile, out] = process.argv.slice(2)
+const WALKS = process.env.WALKS
+const VCF = process.env.VCF
+const EXPECTED = process.env.EXPECTED
+const MAXSPAN = Number(process.env.MAXSPAN ?? 200_000)
+const MAX_LINE = 400_000_000
+const BAD = ['not-in-reader', 'missing', 'wrong-haplotype', 'different', 'reader-empty', 'reader-partial']
+
+const gfaTabix = await import(`${stack}/node_modules/@gmod/gfa-tabix/esm/index.js`)
+const file = new gfaTabix.WalkFile({ walksPath: WALKS })
+const header = await file.getHeader()
+const readerHaplotypes = new Set(header.haplotypes)
+
+const STEP = /[<>][^<>,]+/g
+
+function vcfLines(region) {
+  const script = `tabix "$1" "$2" | LC_ALL=C awk -v max=${MAX_LINE} '{ if (length($0) > max) print "#SKIP\\t" $1 "\\t" $2; else print }'`
+  const child = spawn('sh', ['-c', script, 'sh', VCF, region], { stdio: ['ignore', 'pipe', 'inherit'] })
+  return createInterface({ input: child.stdout, crlfDelay: Infinity })
+}
+
+async function samplesOf() {
+  const child = spawn('tabix', ['-H', VCF], { stdio: ['ignore', 'pipe', 'inherit'] })
+  let last = ''
+  for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) {
+    last = line
+  }
+  return last.split('\t').slice(9)
+}
+
+function parseRecord(line) {
+  const f = line.split('\t')
+  const info = new Map(
+    f[7].split(';').map(kv => {
+      const i = kv.indexOf('=')
+      return i < 0 ? [kv, ''] : [kv.slice(0, i), kv.slice(i + 1)]
+    }),
+  )
+  const alleles = [f[3], ...f[4].split(',')]
+  const at = (info.get('AT') ?? '').split(',').map(p => p.match(STEP) ?? [])
+  const pad =
+    at.some(p => p.length === 2) ||
+    (alleles.some(a => a.length !== alleles[0].length) && alleles.every(a => a[0] === alleles[0][0]))
+      ? 1
+      : 0
+  const start = Number(f[1]) - 1
+  return {
+    pos: Number(f[1]),
+    id: f[2],
+    lv: Number(info.get('LV') ?? 0),
+    alleles,
+    at,
+    pad,
+    lo: start + pad,
+    hi: start + f[3].length,
+    conflict: new Set((info.get('CONFLICT') ?? '').split(',')),
+    gts: f.slice(9),
+  }
+}
+
+async function recordsOf(w) {
+  const records = []
+  const counts = { tooLong: 0, overSpan: 0, nested: 0, atArity: 0 }
+  for await (const line of vcfLines(`${w.chrom}:${w.start}-${w.end}`)) {
+    if (line.startsWith('#SKIP')) {
+      counts.tooLong++
+    } else {
+      const r = parseRecord(line)
+      if (r.lv !== 0) {
+        counts.nested++
+      } else if (r.hi - r.lo > MAXSPAN) {
+        counts.overSpan++
+      } else if (r.at.length !== r.alleles.length || r.at.some(p => p.length < 2)) {
+        counts.atArity++
+      } else {
+        records.push(r)
+      }
+    }
+  }
+  return { records, counts }
+}
+
+const interiorIds = path => new Set(path.slice(1, -1).map(s => s.slice(1)))
+
+// a tandem copy is a point at its junction: the R it walks again is walked once more, as the VCF calls it
+const spanOf = d => [Math.min(d.refStart, d.refEnd), Math.max(d.refStart, d.refEnd)]
+
+function indexHaplotype(h) {
+  const deps = h.departures.map(d => ({ d, span: spanOf(d) })).sort((a, b) => a.span[0] - b.span[0])
+  const widest = deps.reduce((m, x) => Math.max(m, x.span[1] - x.span[0]), 0)
+  return { covered: h.covered, deps, widest }
+}
+
+function overlapping(hx, lo, hi) {
+  const from = hx.deps.findIndex(x => x.span[0] >= lo - hx.widest)
+  const over = ([a, b]) => (a === b ? a >= lo && a <= hi : a < hi && b > lo)
+  return from < 0 ? [] : hx.deps.slice(from).filter(x => x.span[0] <= hi && over(x.span))
+}
+
+function coverage(hx, r) {
+  const start = r.lo - r.pad
+  return hx.covered.some(([a, b]) => a <= start && b >= r.hi)
+    ? 'full'
+    : hx.covered.some(([a, b]) => a < r.hi && b > start)
+      ? 'partial'
+      : 'none'
+}
+
+function fits(r, allele, deps) {
+  const inside = deps.every(x => x.span[0] >= r.lo && x.span[1] <= r.hi)
+  const net = deps.reduce((s, x) => s + x.d.altLength - (x.d.refEnd - x.d.refStart), 0)
+  const ref = r.at[0]
+  const alt = r.at[allele]
+  const refIds = interiorIds(ref)
+  const simple = [...interiorIds(alt)].every(id => !refIds.has(id))
+  return allele === 0
+    ? deps.length === 0
+    : inside &&
+        deps.length > 0 &&
+        net === r.alleles[allele].length - r.alleles[0].length &&
+        (!simple || (deps.length === 1 && trimmedAlike(r, allele, deps[0].d)))
+}
+
+// one departure for the ALT's interior with as many of its first and last bases left out as REF's interior
+// shares there
+function trimmedAlike(r, allele, d) {
+  const ref = r.alleles[0].slice(r.pad)
+  const alt = r.alleles[allele].slice(r.pad)
+  const head = d.refStart - r.lo
+  const tail = r.hi - d.refEnd
+  return (
+    head >= 0 &&
+    tail >= 0 &&
+    d.altLength === alt.length - head - tail &&
+    ref.slice(0, head) === alt.slice(0, head) &&
+    ref.slice(ref.length - tail) === alt.slice(alt.length - tail)
+  )
+}
+
+function describe(deps) {
+  return deps.length === 0
+    ? 'no departure'
+    : deps
+        .slice(0, 4)
+        .map(({ d }) => `${d.refStart}-${d.refEnd}:${d.altLength}${d.repeatedBp ? `+rep${d.repeatedBp}` : ''}${d.invertedBp ? `+inv${d.invertedBp}` : ''}`)
+        .join(' ') + (deps.length > 4 ? ` (+${deps.length - 4})` : '')
+}
+
+const samples = await samplesOf()
+const haplotypeName = (sample, phase) =>
+  phase === 0 && !readerHaplotypes.has(`${sample}#1`) && readerHaplotypes.has(`${sample}#0`)
+    ? `${sample}#0`
+    : `${sample}#${phase + 1}`
+
+const windows = readFileSync(windowsFile, 'utf8')
+  .trim()
+  .split('\n')
+  .filter(l => l !== '' && !l.startsWith('#'))
+  .map(l => {
+    const [id, kind, chrom, start, end] = l.split('\t')
+    return { id, kind, chrom, start: Number(start), end: Number(end) }
+  })
+
+const countRows = []
+const totals = new Map()
+const tally = new Map()
+const bump = (counts, k, n = 1) => counts.set(k, (counts.get(k) ?? 0) + n)
+writeFileSync(`${out}/rows.tsv`, 'window\tchrom\tpos\tid\thaplotype\tallele\tclass\tdetail\n')
+const t0 = Date.now()
+
+for (const w of windows) {
+  const tw = Date.now()
+  const rows = []
+  const emit = (r, haplotype, allele, cls, detail) => {
+    bump(tally, `${w.id}\t${haplotype}\t${cls}`)
+    rows.push(`${w.id}\t${w.chrom}\t${r?.pos ?? ''}\t${r?.id ?? ''}\t${haplotype}\t${allele}\t${cls}\t${detail}\n`)
+  }
+  const counts = new Map()
+  const { records, counts: skipped } = await recordsOf(w)
+  for (const [k, v] of Object.entries(skipped)) {
+    bump(counts, `vcf.${k}`, v)
+  }
+  const readStart = records.reduce((m, r) => Math.min(m, r.lo - r.pad), w.start - 1) - 100
+  const readEnd = records.reduce((m, r) => Math.max(m, r.hi), w.end) + 100
+  const read = await file
+    .getFormsForRange(w.chrom, Math.max(0, readStart), readEnd, {
+      byteBudget: Infinity,
+      departureByteBudget: Infinity,
+    })
+    .catch(e => String(e))
+  if (typeof read === 'string') {
+    bump(counts, 'read-error')
+    emit(undefined, '', '', 'read-error', read.replaceAll(/\s+/g, ' ').slice(0, 300))
+  } else {
+    const byHaplotype = new Map(read.map(h => [h.haplotype, indexHaplotype(h)]))
+    for (const r of records) {
+      bump(counts, 'records')
+      const calls = new Map()
+      samples.forEach((sample, si) => {
+        const phases = r.gts[si].split(':')[0].split(/[|/]/)
+        phases.forEach((a, p) => calls.set(haplotypeName(sample, p), { sample, allele: a === '.' ? -1 : Number(a) }))
+      })
+      const depsOf = new Map()
+      const overlap = hap => {
+        const hx = byHaplotype.get(hap)
+        if (!depsOf.has(hap)) {
+          depsOf.set(hap, hx ? overlapping(hx, r.lo, r.hi) : [])
+        }
+        return depsOf.get(hap)
+      }
+      for (const [hap, { sample, allele }] of calls) {
+        const hx = byHaplotype.get(hap)
+        const cls =
+          allele < 0
+            ? 'vcf-nocall'
+            : r.conflict.has(sample)
+              ? 'vcf-conflict'
+              : !hx
+                ? 'not-in-reader'
+                : coverage(hx, r) === 'none'
+                  ? 'reader-empty'
+                  : coverage(hx, r) === 'partial'
+                    ? 'reader-partial'
+                    : fits(r, allele, overlap(hap))
+                      ? 'agree'
+                      : (() => {
+                          const deps = overlap(hap)
+                          const sib = `${sample}#${hap.endsWith('#1') ? 2 : 1}`
+                          const sibCall = calls.get(sib)
+                          const swapped =
+                            sibCall !== undefined &&
+                            sibCall.allele >= 0 &&
+                            sibCall.allele !== allele &&
+                            byHaplotype.has(sib) &&
+                            fits(r, sibCall.allele, deps) &&
+                            fits(r, allele, overlap(sib))
+                          return swapped
+                            ? 'wrong-haplotype'
+                            : allele > 0 && deps.length === 0
+                              ? 'missing'
+                              : 'different'
+                        })()
+        bump(counts, cls)
+        if (BAD.includes(cls)) {
+          const deps = hx ? overlap(hap) : []
+          const detail =
+            cls === 'reader-empty' || cls === 'reader-partial'
+              ? `span ${r.lo - r.pad}-${r.hi}; covered ${hx.covered.map(c => c.join('-')).join(' ') || 'none'}`
+              : `span ${r.lo}-${r.hi} alleles ${r.alleles.map(a => a.length).join(',')}; reader ${describe(deps)}`
+          emit(r, hap, allele, cls, detail)
+        }
+      }
+    }
+  }
+  appendFileSync(`${out}/rows.tsv`, rows.join(''))
+  bump(counts, 'ms', Date.now() - tw)
+  countRows.push([w.id, counts])
+  for (const k of ['records', 'agree']) {
+    tally.set(`${w.id}\t*\t${k}`, counts.get(k) ?? 0)
+  }
+  for (const [k, v] of counts) {
+    bump(totals, k, v)
+  }
+  console.log(w.id, [...counts].map(([k, v]) => `${k}=${v}`).join(' '))
+}
+
+const classes = [...totals.keys()].filter(k => k !== 'ms').sort()
+writeFileSync(
+  `${out}/counts.tsv`,
+  `${['window', ...classes, 'ms'].join('\t')}\n${countRows.map(([id, c]) => [id, ...classes.map(k => c.get(k) ?? 0), c.get('ms') ?? 0].join('\t')).join('\n')}\n`,
+)
+
+writeFileSync(
+  `${out}/calls.tsv`,
+  `window\thaplotype\tclass\tcalls\n${[...tally].map(([k, n]) => `${k}\t${n}`).join('\n')}\n`,
+)
+const expected = new Map(
+  EXPECTED
+    ? readFileSync(EXPECTED, 'utf8')
+        .trim()
+        .split('\n')
+        .slice(1)
+        .map(l => {
+          const f = l.split('\t')
+          return [f.slice(0, 3).join('\t'), Number(f[3])]
+        })
+    : [],
+)
+const whole = k => k.split('\t')[1] === '*'
+const unexpected = EXPECTED
+  ? [...tally].filter(([k, n]) => (whole(k) ? n !== expected.get(k) : n > (expected.get(k) ?? 0)))
+  : []
+const fewer = [...expected].filter(([k, n]) => !whole(k) && (tally.get(k) ?? 0) < n)
+const red = new Map()
+for (const [k, n] of unexpected) {
+  bump(red, k.split('\t')[2], whole(k) ? 1 : n - (expected.get(k) ?? 0))
+}
+const summary = [
+  `reader @gmod/gfa-tabix ${JSON.parse(readFileSync(`${stack}/node_modules/@gmod/gfa-tabix/package.json`, 'utf8')).version}`,
+  `walks ${WALKS}`,
+  `vcf ${VCF}`,
+  `windows ${windows.length}, ${Math.round((Date.now() - t0) / 1000)} s`,
+  ...classes.map(k => `${k}\t${totals.get(k)}`),
+  EXPECTED
+    ? `unexpected calls ${[...red.values()].reduce((a, b) => a + b, 0)} over ${unexpected.length} counts${red.size ? ` (${[...red].map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}`
+    : 'no EXPECTED given',
+  EXPECTED ? `haplotypes with fewer calls than expected ${fewer.length}` : '',
+  ...unexpected.slice(0, 40).map(([k, n]) => `unexpected\t${k}\t${n}, expected ${expected.get(k) ?? 0}`),
+  ...fewer.slice(0, 20).map(([k, n]) => `fewer\t${k}\t${tally.get(k) ?? 0}, expected ${n}`),
+].filter(l => l !== '')
+writeFileSync(`${out}/summary.txt`, `${summary.join('\n')}\n`)
+console.log(summary.slice(0, 60).join('\n'))
+process.exit(unexpected.length > 0 ? 1 : 0)

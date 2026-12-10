@@ -1,0 +1,7 @@
+# ada: ~/.config/systemd/user/vcf-nightly-failed.service, started by vcf-nightly.service when it fails
+[Unit]
+Description=Say that the nightly VCF check failed
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'logger -p user.err -t vcf-nightly "the nightly VCF check failed: $$(ls -d %h/work/vcf-nightly/scheduled/*/ | tail -1)"; echo "$$(date -Is) $$(ls -d %h/work/vcf-nightly/scheduled/*/ | tail -1)" >> %h/work/vcf-nightly/FAILED'

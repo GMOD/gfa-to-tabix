@@ -1,0 +1,13 @@
+# ada: ~/.config/systemd/user/vcf-nightly.service; fails when a haplotype's call disagrees with the raw VCF where
+# expected.tsv does not list it, and then starts vcf-nightly-failed.service, which says so in the journal and in
+# ~/work/vcf-nightly/FAILED
+[Unit]
+Description=The published @gmod/gfa-tabix held to HPRC's raw VCF
+OnFailure=vcf-nightly-failed.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=3h
+ExecStart=/bin/bash %h/work/vcf-nightly/gfa-to-tabix/docs/walks-container/checks/vcf-nightly/scheduled.sh
+MemoryMax=12G
+Nice=10
