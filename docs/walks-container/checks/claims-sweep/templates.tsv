@@ -7,7 +7,8 @@
 # for them (bc29-*).
 # jb2hubs' word for a place a row's haplotypes have no call at is "no call" ("No call here" on its mark); the rows
 # with "not aligned" ("Not aligned here"), its word before, stay until the page on genomes.jbrowse.org and jb2hubs'
-# main both say "no call".
+# main both say "no call". So too its words for a haplotype left out for such a place: "no call at part of this
+# window" ("3 have no call at part of this window"), where it said "aligned to only part of this window".
 # jb2hubs' page (hubsPage.mjs) lists each string as "[place] template", its place the element and attribute it is
 # shown or spoken in, and a row's list of changes as {change} (template.mjs pageTemplate). Its rows have two more
 # columns. "holds": truth:<checks>, where each check named compares every number in the template to the walk file's
@@ -274,6 +275,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Under {p}% of haplotypes here have no change of {bp} or more.	hubs-headline	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Every haplotype read in full here has a change of {bp} or more.	hubs-headline	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] {p}% of haplotypes here have no change of {bp} or more. {p}% are aligned to only part of this window.	hubs-answer	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] {p}% of haplotypes here have no change of {bp} or more. {p}% have no call at part of this window.	hubs-answer	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] The graph has no call for {n}.	hubs-reading	no	truth:pageSentences	
 [p[aria-live]] {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] {p}% are not split into rows.	hubs-headline	no	truth:pageSentences	
@@ -330,9 +332,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] inversion	hubs-legend	no	none	
 [li] realigned: the sequence aligns elsewhere	hubs-legend	no	none	
 [span.ui-lane-name] aligned to only part of this window	hubs-left-out	yes	truth:pageRows	
+[span.ui-lane-name] no call at part of this window	hubs-left-out	yes	truth:pageRows	
 [span.ui-lane-name] {change}, not aligned	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {change}, no call	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [p[aria-live]] {p}% are aligned to only part of this window.	hubs-headline	yes	truth:pageSentences	
+[p[aria-live]] {p}% have no call at part of this window.	hubs-headline	yes	truth:pageSentences	
 [p.ui-hint] {n} is not read whole here.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] {n} is not read whole here.	hubs-reading	yes	truth:pageSentences	
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
@@ -341,59 +345,85 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-hint] The other {n} have a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] The other {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] The other {n} have a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] The other {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] The other {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The other {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} is aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] Of the other {n}, {n} has no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] Of the other {n}, {n} is aligned to only part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] Of the other {n}, {n} has no call at part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] Of the other {n}, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] Of the other {n}, {n} have no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] Of the other {n}, {n} are aligned to only part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] Of the other {n}, {n} have no call at part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more running past this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} has no call at part of this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} is aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] Of the other {n}, {n} has no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} is aligned to only part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] Of the other {n}, {n} has no call at part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] Of the other {n}, {n} have no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} are aligned to only part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] Of the other {n}, {n} have no call at part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [summary] {n} haplotype is only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
@@ -405,7 +435,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-hint] The other, {hap}, has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other haplotype has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other, {hap}, is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] The other, {hap}, has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other haplotype is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] The other haplotype has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other, {hap}, has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other haplotype has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other, {hap}, has a {change}.	hubs-reading	yes	truth:pageSentences	
@@ -415,7 +447,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] The other, {hap}, has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] The other haplotype has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] The other, {hap}, is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The other, {hap}, has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other haplotype is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The other haplotype has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other, {hap}, has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other haplotype has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [button.ui-lane@aria-label] change running past the window's end, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
@@ -462,6 +496,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] {change}, not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] {change}, no call, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [div.ui-lane@title] Not split into rows: {n} are aligned to only part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[div.ui-lane@title] Not split into rows: {n} have no call at part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] ~{change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] ~{change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] ~{change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
@@ -479,6 +514,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name@title] {bp} replaced by ~{bp}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {bp} replaced by ~{bp}, starting before this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [div.ui-lane@title] Not split into rows: {n} is aligned to only part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[div.ui-lane@title] Not split into rows: {n} has no call at part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] ~{change}, ~{change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] ~{change}, ~{change}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] ~{change}, ~{change}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
@@ -561,7 +597,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more inside this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] Of the other {n}, {n} has no call at part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the other {n}, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] Of the other {n}, {n} has no call at part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
 [button.ui-lane@aria-label] {change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {change}, ending after this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {change}, ending after this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
@@ -601,11 +639,15 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name@title] {change}, ending after this window, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {change}, ending after this window, {change}, starting before this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} has no call at part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} is aligned to only part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} has a change of {bp} or more running past this window, {n} has no call at part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [button.ui-lane@aria-label] {allele change}, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {allele change}, {change}, starting before this window, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {allele change}, {change}, starting before this window	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p.ui-hint] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} have no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} are aligned to only part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
+[p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} have no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	

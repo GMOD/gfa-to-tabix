@@ -40,6 +40,9 @@ const PLACED_SLACK_BP = 1000
 const SAME_CHANGE_BP = 500
 // jb2hubs' word for a place a haplotype has no call at
 const NO_CALL = 'no call'
+// its words for one left out for such a place, "no call at part of this
+// window", and its words before them, "aligned to only part of this window"
+const NO_CALL_PART = /(?:no call at|aligned to only) part of this window/
 // a map draws every row besides the reference's where there are at most this
 // many lists of the fewest carriers or more, else the commonest 7
 const COMPLETE_ROWS = 10
@@ -686,11 +689,11 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
       if (r.share !== undefined) check('not-read-whole-share', `${r.name}: ${r.share}`, 'not-read-whole', r.share === percent(unread.size, placed), [`${unread.size} of ${placed}`], undefined, r.src)
       const m = /^([\d,]+) of ([\d,]+) haplotypes have a change reaching beyond the window's edge that was not read whole$/.exec(r.title ?? '')
       check('not-read-whole-title', r.title ?? '', 'not-read-whole', !!m && number(m[1]) === unread.size && number(m[2]) === total, [`${unread.size} of ${total}`], m && [number(m[1]), unread.size, unread.size], r.src)
-    } else if (/^(?:change of .* not split out|not split into rows|aligned to only part of this window)$/.test(r.name ?? '')) {
-      check('left-out', `${r.name}: ${r.count}`, 'left-out', n === L.leftOut.size && r.name === 'aligned to only part of this window', [`${L.leftOut.size} with no change whose walks leave a stretch most walk`], [n, L.leftOut.size, L.leftOut.size], r.src)
+    } else if (/^(?:change of .* not split out|not split into rows|no call at part of this window|aligned to only part of this window)$/.test(r.name ?? '')) {
+      check('left-out', `${r.name}: ${r.count}`, 'left-out', n === L.leftOut.size && NO_CALL_PART.test(r.name), [`${L.leftOut.size} with no change whose walks leave a stretch most walk`], [n, L.leftOut.size, L.leftOut.size], r.src)
       if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', r.share === percent(L.leftOut.size, placed), [`${L.leftOut.size} of ${placed}`], undefined, r.src)
       const said = words => Number(new RegExp(`(\\d+) [^,]*${words}`).exec(r.title ?? '')?.[1] ?? 0)
-      check('left-out-partly', r.title, 'partly', said('aligned to only part') === L.leftOut.size && said('running past this window') === 0 && said('inside this window') === 0, [`${L.leftOut.size} aligned to only part`], undefined, r.src)
+      check('left-out-partly', r.title, 'partly', said(NO_CALL_PART.source) === L.leftOut.size && said('running past this window') === 0 && said('inside this window') === 0, [`${L.leftOut.size} with no call at part of this window`], undefined, r.src)
     }
   }
   if (!model.rest.some(r => r.name === 'in no row above')) check('other', 'no "in no row above"', 'other', rest === 0, [`${rest} in no row`])
@@ -887,7 +890,7 @@ export function pageTruth(strings, read, shown = {}) {
   for (const text of sentences) {
     const headShare = /^(?:In )?([Uu]nder 1%|\d+%) of haplotypes here/.exec(text)
     const none = /^No haplotype here |^Every haplotype read in full here has a change of /.test(text)
-    const headApart = /(?:^|\. )(\d+%|<1%) (?:have a change of|are not split into rows|are aligned to only part)/.exec(text)
+    const headApart = /(?:^|\. )(\d+%|<1%) (?:have a change of|are not split into rows|have no call at part|are aligned to only part)/.exec(text)
     const everyone = /^The graph's ([\d,]+) haplotypes here have no change of /.exec(text) ?? /^The graph's ([\d,]+) haplotypes share GRCh38's structure here/.exec(text)
     const some = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here (?:have|has) no change of /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes here (?:have|has) no change of /.exec(text) ?? /^The (([\d,]+)) haplotypes the graph calls here have no change of /.exec(text)
     const sharing = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here share /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes share /.exec(text) ?? /^The (([\d,]+)) haplotypes the graph calls here share /.exec(text)
@@ -919,13 +922,13 @@ export function pageTruth(strings, read, shown = {}) {
       const rare = said(/ a structure here that fewer than 1% share$/)
       const unreadSaid = said(/ not read whole here$/)
       const sum = parts.reduce((k, p) => k + number(/^([\d,]+) /.exec(p)?.[1] ?? Number.NaN), 0)
-      check('reading-apart', text, 'reading', sum === number(total) && unreadSaid === unreadWhole.size && between(number(total) - rare - unreadSaid, leftOut) && between(said(/running past/), past) && between(said(/only part/), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(total) - rare, leftOut))
+      check('reading-apart', text, 'reading', sum === number(total) && unreadSaid === unreadWhole.size && between(number(total) - rare - unreadSaid, leftOut) && between(said(/running past/), past) && between(said(NO_CALL_PART), partly) && between(said(/inside/), inside) && (rare === 0 || between(rare, rareApart)), [`${leftOut[0]}–${leftOut[1]}: past ${past[0]}–${past[1]}, partly ${partly[0]}–${partly[1]}, inside ${inside[0]}–${inside[1]}; rare and not left out ${rareApart[0]}–${rareApart[1]}`], held(number(total) - rare, leftOut))
       // the one it names is set apart for the reason it gives
       const name = oneReason?.[2]
       const f = name === undefined ? undefined : facts.get(name)
       const why = oneReason?.[3] ?? ''
       if (name !== undefined)
-        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => reaches(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => reaches(c, floor)) : /only part/.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
+        check('reading-named', text, name, number(total) === 1 && !!f && (stated ? f.changes.some(c => reaches(c, floor) && madeAs(c, stated)) : /running past/.test(why) ? f.pastEdge : / not read whole here$/.test(why) ? unreadWhole.has(name) : / inside this window$/.test(why) ? f.changes.some(c => reaches(c, floor)) : NO_CALL_PART.test(why) ? f.holey : / fewer than 1% share$/.test(why) ? rareMay(f) : false), [`${name}: ${f ? `${f.changes.map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join(', ') || 'no change'}${f.pastEdge ? ', a run past the edge' : ''}${f.holey ? ', a stretch most walk unwalked' : ''}` : 'not in the read'}`])
     }
     if (noCall) check('reading-no-call', text, 'reading', number(noCall[1]) === all.length - denom, [`${all.length - denom} with no call`], [number(noCall[1]), all.length - denom, all.length - denom])
     if (notWhole) check('reading-not-whole', text, 'reading', number(notWhole[1]) === unreadWhole.size, [`${unreadWhole.size} not read whole`], [number(notWhole[1]), unreadWhole.size, unreadWhole.size])
