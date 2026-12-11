@@ -24,6 +24,12 @@ Collected on 2026-11-25 from the session handoffs of 2026-10-30 to
   `$pids` is one word there, so kill a list of PIDs through `xargs`
 - ada's `tabix` could not read https on 2026-10-30 (not rechecked): query
   hosted files from the laptop
+- ada's `~/src/gfa-to-tabix` (found 2026-12-11) is a 30 October checkout,
+  d4b3d90, whose origin is `/tmp/g2t.bundle`, which no longer exists, so
+  `git pull` fails there. It lacks the claims gate, so jb2hubs'
+  `scripts/claimsGate.sh` passes over it to `~/work/claims-gate/gfa-to-tabix`,
+  which `gate-ada.sh` fetches from GitHub on every run. Read gfa-to-tabix on
+  ada from that clone, or a fresh one, never from `~/src`
 
 ## The laptop
 
