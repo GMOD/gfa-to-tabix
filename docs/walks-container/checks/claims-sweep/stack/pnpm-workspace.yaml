@@ -2,3 +2,6 @@
 minimumReleaseAgeExclude:
   - '@jbrowse/*'
   - '@gmod/gfa-tabix'
+  - '@gmod/gfa@1.1.0'
+  - '@gmod/tabix@3.13.1'
+  - 'generic-filehandle2@2.7.1'
