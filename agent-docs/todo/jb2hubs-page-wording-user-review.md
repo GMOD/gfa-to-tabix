@@ -18,6 +18,3 @@ metadata:
 - "{n} has a structure here that fewer than 1% share" (reading sentence, no
   floor stated): held between 0 and 1 at chr5, seen on no real window
 - The share in no row is 40% at this window after rows merge by name
-- `pangenomeLinks.ts`: "Here the haplotypes share one structure, so the graph
-  branches only for rarer changes." still says "rarer"; no gate window shows
-  it

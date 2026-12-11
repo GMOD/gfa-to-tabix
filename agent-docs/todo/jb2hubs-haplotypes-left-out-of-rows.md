@@ -1,6 +1,6 @@
 ---
 name: jb2hubs-haplotypes-left-out-of-rows
-description: Six haplotypes that the raw vg-deconstruct VCF calls in full are left out of their rows on jb2hubs' pangenome page (9 December comparison over the featured loci): five the page leaves unplaced or not read whole, and HG005#2 at FCGR, two of whose paths cover the deleted stretch, so the page rightly makes no call there but words it "not aligned"
+description: Six haplotypes that the raw vg-deconstruct VCF calls in full are left out of their rows on jb2hubs' pangenome page (9 December comparison over the featured loci): five the page leaves unplaced or not read whole, and HG005#2 at FCGR, two of whose paths cover the deleted stretch, so the page rightly makes no call there
 metadata:
   repo: jb2hubs
 ---
@@ -13,16 +13,8 @@ metadata:
   paths over the stretch, one deleting the 81 kb and one walking
   161,536,915-161,613,097 of it, so gfa-tabix's `covered` leaves
   161,536,913-161,613,097 out (two copies, no call, as `coveredOnce`
-  documents) and the page reads that place as uncalled. The VCF genotypes one
-  of the two paths. The page's refusal is right; its word for it is not:
-  - The page writes an uncalled place as "not aligned" (`pangenomePanels.ts`
-    STATE_WORDS, the map key's "not aligned, or another route"), which is
-    false for a place two of a haplotype's paths cover. `covered` cannot tell
-    the two apart, so the true word covers both, such as "no call"
-  - Over the 15 featured windows no drawn row shows such a place: FCGR's two
-    and chr1:146.95 Mb's four twice-covered haplotypes are in no drawn row,
-    and no window has a gap no path covers. Change the word with
-    hubsTruth.mjs, which expects it
+  documents) and the page reads that place as uncalled, written "no call"
+  since 2026-12-11. The VCF genotypes one of the two paths.
 - FCGR, "82 kb insertion at 161.61 Mb": HG02273#1 (GT 30|0 at 161,613,097),
   unplaced on the page
 - GSTM1, "18 kb deletion": HG03521#2 (GT 1|1), unplaced; the card reads 305
