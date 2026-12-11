@@ -333,9 +333,9 @@ rand-chr22-2	*	agree	71302
 rand-chr22-3	*	records	289
 rand-chr22-3	*	agree	133807
 rand-chr22-4	HG01175#1	reader-empty	700
-rand-chr22-4	HG03540#1	different	60
+rand-chr22-4	HG03540#1	reader-empty	629
 rand-chr22-4	*	records	1340
-rand-chr22-4	*	agree	548294
+rand-chr22-4	*	agree	547725
 rand-chrX-1	*	records	369
 rand-chrX-1	*	agree	128043
 rand-chrX-2	*	records	496
