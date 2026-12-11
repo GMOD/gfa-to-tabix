@@ -38,6 +38,8 @@ const PLACED_SLACK_BP = 1000
 // one change's breakpoints jitter between assemblies: truvari bench matches
 // calls whose starts and ends lie within its default refdist, 500 bp
 const SAME_CHANGE_BP = 500
+// jb2hubs' word for a place a haplotype has no call at
+const NO_CALL = 'no call'
 // a map draws every row besides the reference's where there are at most this
 // many lists of the fewest carriers or more, else the commonest 7
 const COMPLETE_ROWS = 10
@@ -227,14 +229,16 @@ export function haplotypeFacts(read) {
 //   places       each change's stretch within the window, a point taking 1 bp
 //                (one at the window's end its last base), overlapping ones of
 //                every placed haplotype merged
-//   not aligned  a place the haplotype's covered spans do not span whole
+//   no call      a place the haplotype's covered spans do not span whole:
+//                no path of it covers the place, or two do (gfa-tabix's
+//                `covered` leaves both out)
 //   a spot       of the changes of every placed haplotype at one place
 //                written alike, those whose starts and whose ends all lie
 //                within SAME_CHANGE_BP, the stretch of the first of them by
 //                start
 //   a list       its changes at each place in place order, words then spot
 //                sorted within a place, two alike at different spots apart; a
-//                place it does not cover is "not aligned" there
+//                place it does not cover is "no call" there
 //   an allele    a change inside the window whose every member's own change is
 //                of the allele's kind (a gain only an insertion, a loss only a
 //                deletion), within 1 kb of it and of its size within a tenth,
@@ -356,7 +360,7 @@ export function writtenLists(read, alleles = []) {
     const items = places.flatMap(([a, b], site) => {
       const walks = x.covered.some(([p, q]) => p <= a && q >= b)
       const here = x.changes.filter(c => siteOf(c) === site)
-      return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: 'not aligned', spot: [a, b] }]
+      return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: NO_CALL, spot: [a, b] }]
     })
     return { h: x.h, items, covered: x.covered }
   })
@@ -484,11 +488,13 @@ const rulerDigits = span => ((TICK_STEPS.find(s => span / s <= 6) ?? 1_000_000) 
 
 // a token of a row's name: the change's words, and where it lies where the
 // name says so: "82 kb insertion at 161.61 Mb", "at 161.51–161.59 Mb", "~200
-// bp insertion at 5,000", "not aligned at 50.80 Mb"
+// bp insertion at 5,000", "no call at 50.80 Mb"; the page's word before
+// "no call", "not aligned", read as it
 const tokenOf = token => {
   const mb = /^(.*) at ([\d.]+)(?:–([\d.]+))? Mb$/.exec(token)
   const bp = /^(.*) at ([\d,]+)(?:–([\d,]+))?$/.exec(token)
-  return mb ? { words: mb[1], at: [Number(mb[2]), Number(mb[3] ?? mb[2])], unit: 'Mb' } : bp ? { words: bp[1], at: [number(bp[2]), number(bp[3] ?? bp[2])], unit: 'bp' } : { words: token }
+  const said = words => (words === 'not aligned' ? NO_CALL : words)
+  return mb ? { words: said(mb[1]), at: [Number(mb[2]), Number(mb[3] ?? mb[2])], unit: 'Mb' } : bp ? { words: said(bp[1]), at: [number(bp[2]), number(bp[3] ?? bp[2])], unit: 'bp' } : { words: said(token) }
 }
 // a name's tokens: its changes, comma-separated, a change running past the
 // window keeping its own ", starting before this window", and "and N more
@@ -503,16 +509,16 @@ const tokensOf = name => {
 const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
 
 // a name is a group's words: each listed token a distinct item's, "and N more
-// changes" the rest of its changes, "not aligned" only where it says where;
+// changes" the rest of its changes, "no call" only where it says where;
 // where a token says where, each member's own change starts there (or the
-// place it is not aligned at does), to the ruler's precision or the bp
+// place it has no call at does), to the ruler's precision or the bp
 function nameHolds(name, group, win, digits) {
   const { listed, more } = tokensOf(name)
   const used = new Set()
   const fits = listed.every(t => {
     const k = group.items.findIndex((item, i) => !used.has(i) && item.words === t.words && placeHolds(t, group, i, win, digits))
     if (k >= 0) used.add(k)
-    return k >= 0 && (t.words !== 'not aligned' || !!t.at || !group.items.some(x => x.change))
+    return k >= 0 && (t.words !== NO_CALL || !!t.at || !group.items.some(x => x.change))
   })
   const changes = group.items.filter(x => x.change).length
   const listedChanges = [...used].filter(i => group.items[i].change).length
@@ -616,10 +622,10 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
     if (i === 0) {
       const same = members.length === reference.length && members.every((h, k) => h === reference.toSorted()[k])
       check('row-members', r.about, 'reference', same, [`${reference.length} with no change at the floor and not left out; the page's row holds ${members.length}${same ? '' : `: ${members.filter(h => !reference.includes(h)).slice(0, 3).join(', ')} not among them, ${reference.filter(h => !members.includes(h)).slice(0, 3).join(', ')} left out`}`], undefined, src)
-      // the first row: each member placed, read whole, aligned throughout and
-      // with no change of the floor or more
+      // the first row: each member placed, read whole, with a call throughout
+      // and with no change of the floor or more
       const wrong = members.filter(h => !read.reader.placed.has(h) || L.notWhole.includes(h) || L.leftOut.has(h) || !walksPlaces(h) || reaching(h).length > 0)
-      check('first-row', r.about, 'reference', wrong.length === 0, [`${wrong.length} of its ${members.length} not placed, not read whole, not aligned throughout or with a change of ${floor} bp or more${wrong.length ? `: ${wrong.slice(0, 3).map(h => `${h} ${reaching(h).slice(0, 1).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join('') || 'unaligned'}`).join(', ')}` : ''}`], undefined, src)
+      check('first-row', r.about, 'reference', wrong.length === 0, [`${wrong.length} of its ${members.length} not placed, not read whole, with no call somewhere or with a change of ${floor} bp or more${wrong.length ? `: ${wrong.slice(0, 3).map(h => `${h} ${reaching(h).slice(0, 1).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join('') || 'no call somewhere'}`).join(', ')}` : ''}`], undefined, src)
       const marked = members.filter(h => read.reader.marked?.has(h))
       check('row-reference-marks', r.about, 'reference', marked.length === 0, [`${marked.length} with a mark of gfa-tabix's haplotypeMarks at the floor${marked.length ? `: ${marked.slice(0, 3).join(', ')}` : ''}`], undefined, src)
       check('row-count', r.about, 'reference', n === reference.length && (r.count === undefined || number(r.count) === n), [`${reference.length}`], [n, reference.length, reference.length], r.countS ? [r.countS] : [])

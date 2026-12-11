@@ -15,7 +15,7 @@ const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gf
 const change = (refStart, refEnd, altLength) => ({ refStart, refEnd, altLength, invertedBp: 0, repeatedBp: 0 })
 const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) => Array.from({ length: n }, (_, i) => ({ haplotype: `${prefix}${i}#1`, covered, departures }))
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
-const STATE_TITLES = { uncalled: 'Not aligned here' }
+const STATE_TITLES = { uncalled: 'No call here' }
 
 async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) {
   const walks = {

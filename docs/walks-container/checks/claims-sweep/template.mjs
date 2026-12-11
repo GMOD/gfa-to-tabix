@@ -27,7 +27,7 @@ export function templater(samples) {
 // each is {change}; a change mark's own hover keeps its words
 const CHANGE = /\{bp\}(?:–\{bp\})? (?:deletion|insertion|duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?|\{bp\}(?:–\{bp\})? realigned(?:, \{bp\} (?:shorter|longer))?/g
 export const pageTemplate = (place, t) =>
-  `[${place}] ${place.startsWith('span.ui-mark') ? t : t.replace(CHANGE, '{change}').replace(/(\{change\}|not aligned|rarer change|another route)(?:, \1)+/g, '$1')}`
+  `[${place}] ${place.startsWith('span.ui-mark') ? t : t.replace(CHANGE, '{change}').replace(/(\{change\}|no call|not aligned|rarer change|another route)(?:, \1)+/g, '$1')}`
 
 export function readTemplates(text) {
   return new Map(
