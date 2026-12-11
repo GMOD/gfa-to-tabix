@@ -147,7 +147,13 @@ case $fault in
   nocalltotal) plant "$p/PangenomeMap.tsx" 'title={`No call for ${uncalled} of ${total} haplotypes' 'title={`No call for ${uncalled} of ${aligned} haplotypes' ;;
   notwholecount) plant "$p/PangenomeMap.tsx" 'count={pastEdge}' 'count={pastEdge + 1}' ;;
   notwholetitle) plant "$p/PangenomeMap.tsx" 'title={`${pastEdge} of ${total} haplotypes' 'title={`${pastEdge + uncalled} of ${total} haplotypes' ;;
-  headshare) plant "$p/pangenomeProse.ts" ': percent(panel.reference, panel.placed)' ': percent(panel.reference, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
+  headshare)
+    if grep -qF 'percent(matching, panel.placed)' "$p/pangenomeProse.ts"; then
+      plant "$p/pangenomeProse.ts" ': percent(matching, panel.placed)' ': percent(matching, panel.rows.reduce((n, r) => n + r.shares, 0))'
+    else
+      plant "$p/pangenomeProse.ts" ': percent(panel.reference, panel.placed)' ': percent(panel.reference, panel.rows.reduce((n, r) => n + r.shares, 0))'
+    fi
+    ;;
   headleftout) plant "$p/pangenomeProse.ts" '`${percent(panel.leftOut, panel.placed)} ${leftOutSaid(' '`${percent(2 * panel.leftOut, panel.placed)} ${leftOutSaid(' ;;
   readplaced) plant "$p/pangenomeProse.ts" 'const called = reading.haplotypes - unaligned' 'const called = reading.haplotypes' ;;
   readall) plant "$p/pangenomeProse.ts" 'const compared = called - leftOut' 'const compared = called' ;;
@@ -235,7 +241,11 @@ case $fault in
             ? 'HG01346#1'
             : h,
         )," ;;
-  keyalways) plant "$p/PangenomeMap.tsx" 'LEGEND.filter(l => drawn.has(l.look))' "LEGEND.filter(l => drawn.has(l.look) || l.look === 'replacement even')" ;;
+  keyalways)
+    keyfile=$p/PangenomeMap.tsx
+    [ -f "$p/pangenomeMapLooks.ts" ] && grep -qF 'LEGEND.filter(l => drawn.has(l.look))' "$p/pangenomeMapLooks.ts" && keyfile=$p/pangenomeMapLooks.ts
+    plant "$keyfile" 'LEGEND.filter(l => drawn.has(l.look))' "LEGEND.filter(l => drawn.has(l.look) || l.look === 'replacement even')"
+    ;;
   zeroname) plant "$p/pangenomePanels.ts" '  start === end ? start : start + 1' '  start === end ? start : start' ;;
   oneplace) plant "$p/pangenomeWalkForms.ts" '.map(i => `${i.site}:${i.words}@${i.spot.start}-${i.spot.end}`)' '.map(i => `${i.site}:${i.words}`)' ;;
   runningend) plant "$p/pangenomeWalkForms.ts" '          c.refStart - h.spot.start <= SAME_CHANGE_BP &&
