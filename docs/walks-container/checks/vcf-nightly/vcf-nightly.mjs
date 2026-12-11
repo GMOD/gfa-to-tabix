@@ -114,10 +114,10 @@ const interiorIds = path => new Set(path.slice(1, -1).map(s => s.slice(1)))
 // a tandem copy is a point at its junction: the R it walks again is walked once more, as the VCF calls it
 const spanOf = d => [Math.min(d.refStart, d.refEnd), Math.max(d.refStart, d.refEnd)]
 
-function indexHaplotype(h) {
+function indexHaplotype(h, read) {
   const deps = h.departures.map(d => ({ d, span: spanOf(d) })).sort((a, b) => a.span[0] - b.span[0])
   const widest = deps.reduce((m, x) => Math.max(m, x.span[1] - x.span[0]), 0)
-  return { covered: h.covered, deps, widest }
+  return { covered: h.covered, passedTwice: h.passedTwice ?? [], read, deps, widest }
 }
 
 function overlapping(hx, lo, hi) {
@@ -126,9 +126,26 @@ function overlapping(hx, lo, hi) {
   return from < 0 ? [] : hx.deps.slice(from).filter(x => x.span[0] <= hi && over(x.span))
 }
 
+// @gmod/gfa-tabix's calledOver: R a haplotype passes twice (passedTwice) counts as covered only where it lies wholly
+// inside the span and touches neither edge of the read, as vg deconstruct enters and leaves a site holding a whole copy
+// once; two covered spans that touch join only through such a copy
+function calledOver(hx, start, end) {
+  const pieces = hx.covered
+    .map(span => ({ span, copy: false }))
+    .concat(
+      hx.passedTwice
+        .filter(([lo, hi]) => lo >= start && hi <= end && lo > hx.read.start && hi < hx.read.end)
+        .map(span => ({ span, copy: true })),
+    )
+  const reaches = p =>
+    p.span[1] >= end ||
+    pieces.some(n => n.span[0] === p.span[1] && n.span[1] > p.span[1] && (p.copy || n.copy) && reaches(n))
+  return pieces.some(p => p.span[0] <= start && p.span[1] >= start && reaches(p))
+}
+
 function coverage(hx, r) {
   const start = r.lo - r.pad
-  return hx.covered.some(([a, b]) => a <= start && b >= r.hi)
+  return calledOver(hx, start, r.hi)
     ? 'full'
     : hx.covered.some(([a, b]) => a < r.hi && b > start)
       ? 'partial'
@@ -221,7 +238,8 @@ for (const w of windows) {
     bump(counts, 'read-error')
     emit(undefined, '', '', 'read-error', read.replaceAll(/\s+/g, ' ').slice(0, 300))
   } else {
-    const byHaplotype = new Map(read.map(h => [h.haplotype, indexHaplotype(h)]))
+    const readSpan = { start: Math.max(0, readStart), end: readEnd }
+    const byHaplotype = new Map(read.map(h => [h.haplotype, indexHaplotype(h, readSpan)]))
     for (const r of records) {
       bump(counts, 'records')
       const calls = new Map()
