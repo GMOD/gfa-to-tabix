@@ -21,6 +21,10 @@ hour:
 - A local run of the repo's whole CI job before any tag
 - graph-walks' `pnpm release-check`, with `WALKS=<path or url>`, clean on
   the file to be hosted
+- graph-walks' `preversion` holds its packed tarball to gfa-to-tabix's
+  claims gate and then to the nightly VCF check
+  (`scripts/claims-gate.sh`, `scripts/vcf-gate.sh`;
+  `walks-against-vcf.md` says what to do when a release changes calls)
 - The hosted swap in one pass, after the upload is audited from its URL
 
 ## The drawing gate

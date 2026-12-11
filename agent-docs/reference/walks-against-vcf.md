@@ -1,6 +1,6 @@
 ---
 name: walks-against-vcf
-description: The format 8 GRCh38 walk file, read through graph-walks, compared on 2026-11-14 with HPRC's raw vg deconstruct VCF over 209 windows and all 463 haplotypes - every called allele agrees, none missing, on the wrong haplotype or different; where the script, the rows and the broken-file runs are; and the nightly check on ada (from 2026-12-10) that holds the latest published @gmod/gfa-tabix's getFormsForRange to the same VCF.
+description: The format 8 GRCh38 walk file, read through graph-walks, compared on 2026-11-14 with HPRC's raw vg deconstruct VCF over 209 windows and all 463 haplotypes - every called allele agrees, none missing, on the wrong haplotype or different; where the script, the rows and the broken-file runs are; and the nightly check on ada (from 2026-12-10) that holds the latest published @gmod/gfa-tabix's getFormsForRange to the same VCF, and gates each graph-walks release on a packed tarball (gate-ada.sh).
 ---
 
 # The walks against HPRC's raw VCF, 2026-11-14
@@ -101,3 +101,27 @@ check read the published reader against the VCF.
   `summary.txt`, `calls.tsv`, `rows.tsv.gz`); a failure goes to the
   journal (tag `vcf-nightly`) and to `~/work/vcf-nightly/FAILED`
 
+
+# Before a release: the same check on a packed tarball
+
+`docs/walks-container/checks/vcf-nightly/gate-ada.sh --reader <tgz>`, run
+from the laptop, copies the check and the tarball to ada
+(`~/work/vcf-gate/<stamp>/`), installs @gmod/gfa-tabix from the tarball,
+holds every call to `expected.tsv` as the nightly does, prints the summary
+and exits 1 when red. It warns first where the last scheduled nightly
+failed, and the claims gate's `gate-ada.sh` gives the same warning.
+
+- **When it runs:** graph-walks' `preversion` ends with
+  `scripts/claims-gate.sh`, which packs the package once and, after the
+  claims gate, runs `scripts/vcf-gate.sh` on the same tarball with the
+  check taken from gfa-to-tabix's origin/main
+- **A release that changes calls on purpose** goes red: read the run's
+  `out/rows.tsv.gz` on ada, and where every change is meant, copy its
+  `out/calls.tsv` over `expected.tsv`, push it to main and run the gate
+  again
+- **Proof it fails when broken:** on 2026-12-10, 13.4.1 packed from
+  graph-walks main was green (`unexpected calls 0 over 0 counts`) and
+  13.4.0's npm tarball was red (`unexpected calls 676223 over 908 counts
+  (different 411635, missing 12, agree 9, reader-empty 264567)`), the
+  chr2-92.04 window among the red ones; both runs are in
+  `ada:~/work/vcf-gate-1211/`
