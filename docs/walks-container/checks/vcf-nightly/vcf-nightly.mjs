@@ -126,30 +126,23 @@ function overlapping(hx, lo, hi) {
   return from < 0 ? [] : hx.deps.slice(from).filter(x => x.span[0] <= hi && over(x.span))
 }
 
-// @gmod/gfa-tabix's calledOver: R a haplotype passes twice (passedTwice) counts as covered only where it lies wholly
-// inside the span and touches neither edge of the read, as vg deconstruct enters and leaves a site holding a whole copy
-// once; two covered spans that touch join only through such a copy
-function calledOver(hx, start, end) {
-  const pieces = hx.covered
-    .map(span => ({ span, copy: false }))
-    .concat(
-      hx.passedTwice
-        .filter(([lo, hi]) => lo >= start && hi <= end && lo > hx.read.start && hi < hx.read.end)
-        .map(span => ({ span, copy: true })),
-    )
-  const reaches = p =>
-    p.span[1] >= end ||
-    pieces.some(n => n.span[0] === p.span[1] && n.span[1] > p.span[1] && (p.copy || n.copy) && reaches(n))
-  return pieces.some(p => p.span[0] <= start && p.span[1] >= start && reaches(p))
-}
-
+// As @gmod/gfa-tabix's calledOver: a record is called where `covered` holds it and each stretch of `passedTwice` (R the
+// haplotype passes twice) touching it lies wholly inside it, clear of the read's edges, as vg deconstruct enters and leaves
+// a site holding a whole copy once. A record inside such a stretch is reader-empty and one overlapping it otherwise
+// reader-partial; a reader without passedTwice, 13.4.2 among them, reads as before
 function coverage(hx, r) {
   const start = r.lo - r.pad
-  return calledOver(hx, start, r.hi)
-    ? 'full'
-    : hx.covered.some(([a, b]) => a < r.hi && b > start)
+  const touching = hx.passedTwice.filter(([lo, hi]) => lo < r.hi && hi > start)
+  const heldWhole = ([lo, hi]) => lo >= start && hi <= r.hi && lo > hx.read.start && hi < hx.read.end
+  return touching.some(([lo, hi]) => lo <= start && hi >= r.hi)
+    ? 'none'
+    : !touching.every(heldWhole)
       ? 'partial'
-      : 'none'
+      : hx.covered.some(([a, b]) => a <= start && b >= r.hi)
+        ? 'full'
+        : hx.covered.some(([a, b]) => a < r.hi && b > start)
+          ? 'partial'
+          : 'none'
 }
 
 function fits(r, allele, deps) {
