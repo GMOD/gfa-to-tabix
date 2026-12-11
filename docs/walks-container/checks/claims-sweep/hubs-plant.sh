@@ -113,7 +113,13 @@ fault=$2
 case $fault in
   nocaption) plant "$p/pangenomeProse.ts" 'belowBp > 0 ? `Changes under' 'false ? `Changes under' ;;
   ref98row) plant "$p/pangenomePanels.ts" 'const leftOut = new Set((result.leftOut ?? []).map(l => l.haplotype))' 'const leftOut = new Set<string>()' ;;
-  ref98head) plant "$p/pangenomeProse.ts" ': percent(panel.reference, panel.placed)' ': percent(panel.reference + panel.leftOut, panel.placed)' ;;
+  ref98head)
+    if grep -qF 'percent(matching, panel.placed)' "$p/pangenomeProse.ts"; then
+      plant "$p/pangenomeProse.ts" ': percent(matching, panel.placed)' ': percent(matching + panel.leftOut, panel.placed)'
+    else
+      plant "$p/pangenomeProse.ts" ': percent(panel.reference, panel.placed)' ': percent(panel.reference + panel.leftOut, panel.placed)'
+    fi
+    ;;
   throw) plant "$p/pangenomeWalkForms.ts" '  const asked = { start: region.start, end: region.end }' '  if (region.end - region.start > 30_000) throw new Error("planted: no read past 30 kb")
   const asked = { start: region.start, end: region.end }' ;;
   partlyaspast) plant "$p/pangenomeWalkForms.ts" "walked.some(w => overlaps(h, w)))
