@@ -5,7 +5,7 @@
 # getFormsForRange over windows.tsv and holds every haplotype's call at every top-level record to the raw
 # vg-deconstruct VCF's allele traversals and genotypes (vcf-nightly.mjs), and writes
 # ~/work/vcf-nightly/scheduled/<stamp>/ with status PASS or FAIL beside the summary. Exits 1, failing the unit, on
-# a call that does not agree and that expected.tsv, the rows 13.4.1 gives, does not list.
+# a call that does not agree and that expected.tsv, the rows 13.4.2 gives, does not list.
 set -u
 clone=$HOME/work/vcf-nightly/gfa-to-tabix
 [ -d "$clone" ] || git clone -q https://github.com/GMOD/gfa-to-tabix "$clone"

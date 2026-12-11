@@ -73,18 +73,19 @@ check read the published reader against the VCF.
   66.9 million calls in about 200 s on ada
 - **Green means:** no window, haplotype and class has more calls than
   `expected.tsv` lists, and each window's records and agreeing calls match
-  it exactly. `expected.tsv` is 13.4.1's `calls.tsv`; copy a run's
+  it exactly. `expected.tsv` is 13.4.2's `calls.tsv`; copy a run's
   `calls.tsv` over it when a release changes calls on purpose
-- **What 13.4.1 does not agree on:** 764,024 reader-empty calls, the reader
+- **What 13.4.2 does not agree on:** 762,464 reader-empty calls, the reader
   covering none of a record the VCF calls: whole windows of haplotypes
   whose covered stretches miss it (chr2:92.04 Mb, 415
-  haplotypes; chr2:91.82 Mb, 419; chr14:105.69 Mb, 98; chr9:41.20 Mb,
-  64; chr20's centromere end, 46; chr15:20.60 Mb, 24). At chr2:92.04 Mb each is a path whose
-  second chain jumps from 91.57 to 94.50 Mb over the window, which 13.4.1
+  haplotypes; chr2:91.82 Mb, 419; chr14:105.69 Mb, 102; chr9:41.20 Mb,
+  64; chr20's centromere end, 46; chr15:20.60 Mb, 23). At chr2:92.04 Mb each is a path whose
+  second chain jumps from 91.57 to 94.50 Mb over the window, which 13.4.2
   reads as a second visit with no call; elsewhere the reader does not say
   why it makes no call (`todo/graph-walks-name-no-call-causes.md`).
-  979 different calls, on five haplotypes at chr14:105.69 and chr22:20.34 Mb, where the
-  reader lists the same departure twice and the VCF calls it once. 29
+  60 different calls, on HG03540#1 at chr22:20.34 Mb, where the reader
+  lists the same departure twice and the VCF calls it once
+  (`todo/graph-walks-call-needs-stretch-walked-once.md`). 29
   reader-partial, 17 of them at chr14:105.69 Mb
 - **Proof it fails when broken:** `plants.sh` plants each of `plant.sh`'s
   faults in 13.4.1's build and holds each to go red on its own class; on
