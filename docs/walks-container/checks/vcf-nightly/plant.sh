@@ -1,7 +1,8 @@
 #!/bin/bash
-# plant.sh <stack dir> <fault> [version]: installs @gmod/gfa-tabix at [version] (default the latest on npm) into
-# <stack dir> with copied files, so a patch touches no shared store, and plants one fault in its esm build:
-#   reader@<version>  that release unpatched: reader@13.4.0 reads 409 haplotypes at chr2:92.04 Mb as a deletion of
+# plant.sh <stack dir> <fault> [version]: installs @gmod/gfa-tabix at [version] (default the latest on npm; a path
+# ending in .tgz installs that packed tarball) into <stack dir> with copied files, so a patch touches no shared store,
+# and plants one fault in its esm build:
+#   reader@<version>  that release unpatched (or a tarball, as reader@<path>.tgz): reader@13.4.0 reads 409 haplotypes at chr2:92.04 Mb as a deletion of
 #                     the whole window and leaves 426 at chr16:34.55 Mb with nothing
 #                     covered (fixed in 13.4.1)
 #   dropwalks   every seventh haplotype getFormsForRange returns has nothing covered and no departure
@@ -20,6 +21,7 @@ version=${3:-}
 export PATH=$HOME/.local/node/bin:$PATH
 case $fault in reader@*) version=${fault#reader@} ;; esac
 [ -n "$version" ] || version=$(npm view @gmod/gfa-tabix version)
+case $version in *.tgz) version=file:$(cd "$(dirname "$version")" && pwd)/$(basename "$version") ;; esac
 mkdir -p "$dir"
 printf '{ "private": true, "type": "module", "dependencies": { "@gmod/gfa-tabix": "%s" } }\n' "$version" > "$dir/package.json"
 (cd "$dir" && nice -n 10 npx -y pnpm@10 install --package-import-method copy --store-dir "${STORE:?}" > install.log 2>&1)

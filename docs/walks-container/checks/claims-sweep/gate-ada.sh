@@ -4,7 +4,7 @@
 # copies the tarballs and the jb2hubs website's src and lockfile to ada, where hubs-stack.sh installs the packages
 # the page reads at its lockfile's versions, with the tarballs in place of their packages; run on ada, it reads a
 # --hubs dir with its node_modules in place. A --hubs dir outside a git checkout takes the pnpm-lock.yaml beside it.
-# Prints a warning where the scheduled full sweep last failed.
+# Prints a warning where the scheduled full sweep, or the scheduled VCF nightly (../vcf-nightly), last failed.
 set -eu
 clone='$HOME/work/claims-gate/gfa-to-tabix'
 sweep=docs/walks-container/checks/claims-sweep
@@ -35,6 +35,9 @@ git -C $clone fetch -q origin && git -C $clone checkout -q --detach origin/main
 export STORE=\$HOME/work/walks8-gates/pnpm-store
 last=\$(ls -d \$HOME/work/claims-gate/scheduled/*/ 2>/dev/null | tail -1)
 [ -z \"\$last\" ] || [ \"\$(cat \"\$last/status\" 2>/dev/null)\" != FAIL ] || echo \"warning: the scheduled full sweep in \$last failed\" >&2
+nightly=\$(ls -d \$HOME/work/vcf-nightly/scheduled/*/ 2>/dev/null | tail -1)
+[ -z \"\$nightly\" ] || { [ \"\$(cat \"\$nightly/status\" 2>/dev/null)\" != FAIL ] && ! grep -qF \"\$nightly\" \$HOME/work/vcf-nightly/FAILED 2>/dev/null; } ||
+  echo \"warning: the scheduled VCF nightly in \$nightly failed\" >&2
 ${hubs_dir:+[ -d $hubs_dir/node_modules ] || $tgz_env bash $clone/$sweep/hubs-stack.sh $hubs_dir -}
 bash $clone/$sweep/gate.sh ${args[*]} ${hubs_dir:+--hubs $hubs_dir}"
 }
