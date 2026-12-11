@@ -41,5 +41,7 @@ if [ "$(hostname)" = Ada ]; then
   bash -c "$remote"
 else
   rsync -a --rsync-path="mkdir -p ~/$dir && rsync" "$staged/" "ada:$dir/"
-  ssh ada bash <<< "$remote"
+  ssh ada bash <<< "{
+$remote
+}"
 fi
