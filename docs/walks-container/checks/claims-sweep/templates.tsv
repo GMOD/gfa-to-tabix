@@ -428,6 +428,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
+[p.ui-actions[role=group]@aria-label] Graph layout	hubs-graph	no	none	
+[button.ui-chip-btn] Stress	hubs-graph	no	none	
+[button.ui-chip-btn@title] Force-directed, the reference held straight	hubs-graph	no	none	
+[button.ui-chip-btn] FMMM	hubs-graph	no	none	
+[button.ui-chip-btn@title] Force-directed, Bandage's own layout, settled freely	hubs-graph	no	none	
 [p.ui-hint] The other, {hap}, has a {change}.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other, {hap}, has an {change}.	hubs-reading	yes	truth:pageSentences	
 [p.ui-hint] The other, {hap}, has a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	

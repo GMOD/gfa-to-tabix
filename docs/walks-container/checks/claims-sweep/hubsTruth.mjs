@@ -967,9 +967,9 @@ export function pageTruth(strings, read, shown = {}) {
     const span = drawn ? [overlap(drawn.start, drawn.end) - unit / 20, overlap(drawn.start - reach, drawn.end + reach) + unit / 20] : [Number.NaN, Number.NaN]
     check('gene-coverage', s.text, m[1], !!gene && amount(gene.end - gene.start) === `${m[4]} ${m[5]}` && between(heldBp, span), [gene ? `${m[1]} ${gene.start}-${gene.end}, ${amount(gene.end - gene.start)}; drawn ${drawn?.start}-${drawn?.end}` : `no gene ${m[1]} on the page`], [heldBp, ...span])
   }
-  // the abridged fold counts the haplotypes it lists
+  // the abridged fold counts the haplotypes it lists, each a chip titled to load it in full; the graph's layout chips share the chip class
   for (const s of strings.filter(x => x.place === 'summary' && /^[\d,]+ haplotypes? (?:is|are) only partly loaded here$/.test(x.text))) {
-    const chips = strings.filter(x => x.place === 'button.ui-chip-btn').length
+    const chips = strings.filter(x => x.place === 'button.ui-chip-btn@title' && x.text === 'Load this haplotype in full').length
     const n = number(/^([\d,]+) /.exec(s.text)?.[1] ?? Number.NaN)
     check('abridged', s.text, 'abridged', n === chips, [`${chips} haplotypes listed`], [n, chips, chips])
   }
