@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The consumer-side check of claim C1: @gmod/gfa-tabix 10, the real
+// The consumer-side check of claim C1: @gmod/gfa-tabix 13, the real
 // reader of walk format 8, rebuilds from the walk files the tool writes every path exactly
 // as the GFA states it. Each fixture is built under the option sets of
 // check-walks.sh; each reference sample's file is opened as a WalkFile,
@@ -643,7 +643,7 @@ async function checkFile(
         seq,
         0,
         end,
-        { ...CUT_OPTIONS, expand: () => true },
+        { ...CUT_OPTIONS, unabridged: 'all' },
       )
       counts.fragments += fragments.length
       counts.departures += departures.length
@@ -727,7 +727,7 @@ async function checkFile(
         seq,
         0,
         end,
-        CUT_OPTIONS,
+        { ...CUT_OPTIONS, unabridged: 'none' },
       )
       for (const f of plain.fragments) {
         const placeholders = f.ids.filter(isPlaceholder).length

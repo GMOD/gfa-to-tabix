@@ -1,10 +1,71 @@
+abridgedWalks.test.ts: a cut counts the haplotypes with a hollow stretch and those in it, the reference aside, says which it could read alone and why each is hollow, and lists the walks it read in full
+abridgedWalks.test.ts: a cut lists as unmatched the names that match no walk of the read, not one of a walk drawn exactly or read in full
+abridgedWalks.test.ts: a cut makes one choice of walks however unabridged is given, with no second cut to compare a list with auto
 abridgedWalks.test.ts: a cut of the unabridged twin, or one that expands every walk, lists none
+abridgedWalks.test.ts: a cut over unabridgedNodeLimit only by the marks of its hollow walks reads them in full where they fit, and calls none too large
+abridgedWalks.test.ts: a cut says what unabridged asked for: all, the names of a list or only, and none under auto, none and a replay
+abridgedWalks.test.ts: a cut that keeps proving too large tries a bounded number of times, and its last try reads no walk in full
+abridgedWalks.test.ts: a cut too large with no walk in full throws before it reads a detail unit, whatever unabridged asks
+abridgedWalks.test.ts: a cut whose nodes with no walk in full are surely over unabridgedNodeLimit, before the marks of its hollow walks, reads none in full on its first try
+abridgedWalks.test.ts: a haplotype's total names no stretch, since it sums the read with its context, where a stretch's text gives one stretch
+abridgedWalks.test.ts: a hollow walk is too large under a node limit only where a try read it over the limit, so a walk whose steps keep few nodes offers its load
+abridgedWalks.test.ts: a hover in print says not read, with no action to offer
+abridgedWalks.test.ts: a list reads its walks first, in its order and by sample, haplotype or full name, then fills as auto does
+abridgedWalks.test.ts: a list says which names it missed for their size and which only for room, each with its own advice
+abridgedWalks.test.ts: a missed walk whose sequence could not be read says so with the error, apart from those too large, and with no region advice
+abridgedWalks.test.ts: a name that matches the reference alone is not unmatched, and a cap that is not a number is no cap
+abridgedWalks.test.ts: a named walk that does not fit beside the one named before it leaves every other walk as it would be without it, and is crowded out
+abridgedWalks.test.ts: a named walk wins over the fill at the tiles fetched to attach as at the window
+abridgedWalks.test.ts: a walk a list names that does not fit is missed, not loadable, and the others still fill; a figure refuses it
+abridgedWalks.test.ts: a walk a list names that does not fit leaves room for the next it names
+abridgedWalks.test.ts: a walk a try read alone and found too large is advised a narrower window, and one the walks asked for crowd out the window itself
+abridgedWalks.test.ts: a walk a try read alone over the node limit is too large, under auto as where it is named
+abridgedWalks.test.ts: a walk a try read beside the walks the read took, over the node limit by more than those walks add, is too large
 abridgedWalks.test.ts: a walk counts the placeholders only its departure steps on
-abridgedWalks.test.ts: abridgedText says the bp off the reference not loaded in plain words
+abridgedWalks.test.ts: a walk too large has advice of its own, asked for or not, and no other walk has
+abridgedWalks.test.ts: a walk whose detail unit cannot be read or is not sound stays hollow under auto, which never fails for it, and is a miss where it was asked for
+abridgedWalks.test.ts: a walk whose detail unit cannot be read stays hollow alone, and the cut names it with the error
+abridgedWalks.test.ts: a walk's own advice is never narrower than the advice for the walks missed together
+abridgedWalks.test.ts: a window as wide as the advice, about the middle of the one that missed the walk, reads it
+abridgedWalks.test.ts: advice keeps to a node limit that a try of the read was over
+abridgedWalks.test.ts: an empty list is auto, and the cut reads its units once
+abridgedWalks.test.ts: an empty only is none
+abridgedWalks.test.ts: auto calls no walk loadable that unabridgedNodeLimit refuses where the walk is named, where the nodes of the cut with no walk in full are over it
+abridgedWalks.test.ts: bpReadout reads bp, kb and Mb
+abridgedWalks.test.ts: counts and runs given a cut’s abridged of another region, context, contig, contained or attachBp are refused
+abridgedWalks.test.ts: counts and runs given a cut’s abridged read exactly the walks it read in full
+abridgedWalks.test.ts: counts and runs take unabridged as a cut does, and read in full the walks it reads
+abridgedWalks.test.ts: displacedSince names the haplotypes an earlier cut read in full that a later one leaves hollow
 abridgedWalks.test.ts: each walk of abridged.R with a stretch off the reference the cut did not load, by its bp, and none it draws exactly
+abridgedWalks.test.ts: fragmentBp is the hollow bp on a walk's fragments, 0 for a walk hollow only on a departure; the tables agree, and a runs read has all of it on its runs
+abridgedWalks.test.ts: hollowHaplotypes sums each haplotype’s walks and loads it only where every walk loads
+abridgedWalks.test.ts: loadable is false for every walk missed
+abridgedWalks.test.ts: only reads its walks and no fill, where the same list without only fills
 abridgedWalks.test.ts: over windows of $fixture, a walk counts the bp of each placeholder the cut keeps on its contig once
 abridgedWalks.test.ts: ownends.R lists the walks with a stretch off the reference not loaded on the window, and not those it draws exactly or whose run off it lies past the window, as its twin draws none of them
+abridgedWalks.test.ts: readUnabridged takes a lone auto, all, none, true or false in any case, and else names alone
+abridgedWalks.test.ts: the action and asked-for list strings
+abridgedWalks.test.ts: the advice for one walk and for a region too large is worded by app, as the missed advice is
+abridgedWalks.test.ts: the asked-for list has an entry for all, and removing it reads as many as fit
+abridgedWalks.test.ts: the docs first mention
 abridgedWalks.test.ts: the docs/reads.md example is what ownends.R gives
+abridgedWalks.test.ts: the key, mark, hover and details strings
+abridgedWalks.test.ts: the missed notice lists the names in the order asked, and each of overlapping names
+abridgedWalks.test.ts: the missed notices name one, two or three walks, or the first and how many others, and advise in each app
+abridgedWalks.test.ts: the printed message and note list what stayed length only, with no yet
+abridgedWalks.test.ts: unabridged auto chooses the walks of a tile fetched to attach once it has read the window
+abridgedWalks.test.ts: unabridged auto reads in full a window over part of a tile whose abridged rows state more steps than its budget
+abridgedWalks.test.ts: unabridged auto reads no detail unit of a walk whose stated steps take those it reads over 8 times its step budget, fewest first
+abridgedWalks.test.ts: unabridged auto reads the detail units of as many walks as its byte budget holds, which a cut that names every one holds them to as well
+abridgedWalks.test.ts: unabridged auto reads walks in full one by one, fewest stated steps first and ties in file order, as many as fit, and never fails for it
+abridgedWalks.test.ts: unabridged auto that is too large once it has read its walks in full reads fewer, within the node limit
+abridgedWalks.test.ts: unabridged auto whose caller aborts while it reads a detail unit rejects with the abort and does not cut again
+abridgedWalks.test.ts: unabridged auto within its budgets reads each detail unit once and no blocks unit
+abridgedWalks.test.ts: unabridged reads in full every abridged walk, none, or as many as fit
+abridgedWalks.test.ts: unabridged true reads every walk for certain and reports each haplotype that does not fit, crowded out where it would fit alone
+abridgedWalks.test.ts: unabridgedNodeLimit reads fewer walks in full to keep under it, and returns the cut that reads none over it, where tableNodeLimit refuses that cut
+abridgedWalks.test.ts: unabridgedStepBudget caps the steps the walks read in full add, whatever the step budget, and none at 0
+abridgedWalks.test.ts: unmatchedText says which names match no haplotype and how to name one, from the first walk of the read by name
 attachOnce.test.ts: unattachedRecords finds, record for record, the ones the cut before the fetch found, over every window of %s
 blocksEquality.test.ts: the equality harness finds each tile fetched for %s named by a record that leaves or rejoins on the window, each own run where its blocks row has it, no blocks unit read by an expanding cut, and bytesFor the bytes read
 blocksEquality.test.ts: the equality harness finds no link across two W lines of abut.R that abut, and the one line linked
@@ -23,9 +84,17 @@ cutIndexes.test.ts: the strands of a link order it after its ids, + before -, so
 cutIndexes.test.ts: ties on all three keep the order given, among thousands in runs of a name
 cutPresets.test.ts: a cut of $fixture with the browser preset is a cut with no options, and the figure preset draws the same graph
 cutPresets.test.ts: the figure preset attaches no departure the browser preset leaves without steps
-cutPresets.test.ts: the presets are the ones docs/cutting.md tabulates
-cutPresets.test.ts: the presets keep WALK_CONTEXT and differ only in their budgets
+cutPresets.test.ts: the presets are the ones docs/api.md tabulates
+cutPresets.test.ts: the presets keep WALK_CONTEXT and differ only in their budgets and what a miss does
 cutPresets.test.ts: the presets, each preset and the budgets are frozen, so no caller changes them for another
+departureBases.test.ts: a departure with more own bp than attachBp has no steps and no bases
+departureBases.test.ts: a departure's own bases are not its contig's one base either side
+departureBases.test.ts: a reversed step's node with $what
+departureBases.test.ts: each departure's own bases are its contig's from hapStart for ownBp, a reversed step's reverse-complemented
+departureBases.test.ts: own bases equal a contig stretch of the same bases in either case, and nothing else
+departureBases.test.ts: own steps in a piece the cut did not load have no bases, and reading it in full gives them
+departureBases.test.ts: steps that break between the leave and the rejoin
+departureBases.test.ts: steps whose bp do not sum to the departure's
 formsCheck.test.ts: a change's net agrees to the last figure its key gives it
 formsCheck.test.ts: a member in a form whose change it lacks contradicts it in count
 formsCheck.test.ts: a member shown with a call where its walks leave a gap contradicts it
@@ -50,6 +119,30 @@ gfaTabixFile.test.ts: a cut is byte-identical across calls
 gfaTabixFile.test.ts: a cut refuses a range that is not finite before querying
 gfaTabixFile.test.ts: an anchored cut holds whole without hops what a contig cut hops to
 gfaTabixFile.test.ts: an anchored cut marks the segments of a moved component
+inFull.test.ts: a boolean is all or none, and an unknown string is refused
+inFull.test.ts: a cap on the steps read in full is not applied to a replay
+inFull.test.ts: a cap on the steps read in full leaves the fill the walk that does not fit, and crowds out a named walk where the list names it
+inFull.test.ts: a hollow walk that alone is over the cap on the steps read in full is not loadable
+inFull.test.ts: a lone walk of the fill with no walk asked for beside it is too large, and the fill keeps its cap
+inFull.test.ts: a named walk refused at a later stage for room the fill took earlier has the cut try again with less fill
+inFull.test.ts: a named walk refused at a later stage with no fill to give way is missed
+inFull.test.ts: a replay reads exactly the walks it names, whatever the budgets, and misses none
+inFull.test.ts: a try too large gives way first with the fill, a lone walk of it at a time, then with the named walks after the first, then with the first read alone, and the fill comes back after a named walk gives way
+inFull.test.ts: a value that is no unabridged is refused: only with no list, an object with neither key, and a sameAs that is no abridged
+inFull.test.ts: a walk a try placed in full is crowded only where those placed steps fit the window alone
+inFull.test.ts: a walk a try read beside the walks the read took is too large where that try counted enough more nodes than the read, and is not where it counted fewer
+inFull.test.ts: a walk a try read in full and the read then left beside a walk asked for is crowded, and loadable where none was asked for
+inFull.test.ts: a walk is crowded only where another was read in full beside it
+inFull.test.ts: loadable tests a hollow walk with the walks already named, and crowded with none
+inFull.test.ts: placedSteps bins each kept step by where it lies on the drawn stretch, a step off the reference where the one before it lies, a departure's at its end nearer the middle, and past the stretch as outside
+inFull.test.ts: requested is all under all, the names under a list or only, and none under auto, none and a replay
+inFull.test.ts: sameAs reads a walk at every stage, and a walk the read left past its window at the first stage alone
+inFull.test.ts: sameAs reads its walks alone, and none where it lists none
+inFull.test.ts: the advice for a missed walk keeps to the cap on the steps read in full
+inFull.test.ts: the last try reads no walk in full
+inFull.test.ts: the nodes and node limit of a try over its node limit narrow the advice for a walk it then misses
+inFull.test.ts: undefined, null and an empty list are auto
+inFull.test.ts: unmatched lists the names that match no walk of the read, not one that matches a walk not abridged or read
 refNames.test.ts: a PanSN name resolves under its sample and under its haplotype
 refNames.test.ts: a contig on two haplotypes of a sample resolves on each haplotype and throws on the sample
 refNames.test.ts: a pggb name with no haplotype field resolves under its sample
@@ -75,6 +168,7 @@ rgfaFormat2.test.ts: a %s cut of format 2 holds format 1 cut
 rgfaFormat2.test.ts: a format 2 node row names its carriers from #samples
 rgfaFormat2.test.ts: a format other than 2 is refused
 structuralForms.test.ts: a GSTM1-like window is two forms, and other holds a rare insertion
+structuralForms.test.ts: a change a join apart from the common one at its place is that change
 structuralForms.test.ts: a change at another place in a site is another state, never folded into it
 structuralForms.test.ts: a change deletes or inserts only where one side is 0 bp, and replaces at any ratio
 structuralForms.test.ts: a change every haplotype shares tells none apart, and every form carries it
@@ -82,12 +176,14 @@ structuralForms.test.ts: a change under 50 bp is no mark, a larger one keys on t
 structuralForms.test.ts: a common change is placed where most of its carriers put it
 structuralForms.test.ts: a deletion and an insertion of one size are two changes, whatever the sizes
 structuralForms.test.ts: a deletion with SNPs beside it spans the R it leaves out
+structuralForms.test.ts: a departure running past a window edge states no change and is no call
 structuralForms.test.ts: a duplication gives the bp it walks, and both sides where it leaves R out too
 structuralForms.test.ts: a form marks its changes in R order and says them largest first
 structuralForms.test.ts: a form names a rare bridge once when its carriers' medians differ by site
 structuralForms.test.ts: a form needs 1% of the haplotypes, and at least one
 structuralForms.test.ts: a gain at a site wider than 50 bp replaces it
 structuralForms.test.ts: a haplotype of a form under minCarriers joins a form whose every state fits it, or other
+structuralForms.test.ts: a haplotype of a rare form joins a state standing among the rarer only where it agrees closely
 structuralForms.test.ts: a haplotype placed somewhere is in a form, one placed nowhere is not
 structuralForms.test.ts: a mark at a site the walks do not span whole is no call there
 structuralForms.test.ts: a mark is built from the departures that change length: a SNP beside one neither widens it nor counts on a side, and R walked between two is on neither side
@@ -101,17 +197,22 @@ structuralForms.test.ts: a rare no call is never shown as a call
 structuralForms.test.ts: a rare plain mark from a summed site neither widens it nor merges sites
 structuralForms.test.ts: a rare plain mark states itself at every summed site it overlaps
 structuralForms.test.ts: a rare state folds into a common state its change agrees with, and is rarer where none does
+structuralForms.test.ts: a rarer state stands only with the carrier whose marks it states
 structuralForms.test.ts: a replacement far smaller on one side is still a replacement, both sizes given
 structuralForms.test.ts: a row names every change as large as its largest, one drawn over R first, a replacement by its larger side
+structuralForms.test.ts: a run past a window edge under the floor and read past it counts whole at a summed site
 structuralForms.test.ts: a site most walks do not reach is an edge, left out of the key
 structuralForms.test.ts: a site spans the marks it comes from, and a summed change reaching past it does not widen it
 structuralForms.test.ts: a site wider than 1 kb keeps its changes apart, unsummed
+structuralForms.test.ts: a small run past a window edge and read past it counts in the summed change it is part of
 structuralForms.test.ts: a state is one kind of change, so its name holds for every carrier
+structuralForms.test.ts: a state standing among the rarer states the size nearest the median of those who stand
 structuralForms.test.ts: a step back along R is a duplication, and a deletion beside it stays one
 structuralForms.test.ts: a summed site's change is named by the pieces it sums
 structuralForms.test.ts: a window with no change is one form
 structuralForms.test.ts: an indel under 50 bp on both sides joins no larger change, while such pieces still sum
 structuralForms.test.ts: an inversion moves no length and is a state of its own
+structuralForms.test.ts: carriers of one change keyed apart by rounding make one state together
 structuralForms.test.ts: changes under 50 bp of R apart join, and an indel under 50 bp between them joins neither
 structuralForms.test.ts: describeForm lists every change, largest first
 structuralForms.test.ts: each mark names its site and state, and formStateAt reads a form at any site
@@ -128,9 +229,15 @@ structuralForms.test.ts: markTag says a change in a short token
 structuralForms.test.ts: nested changes are one site, each haplotype stating only its own
 structuralForms.test.ts: one haplotype's mark covering half of two common changes merges neither's place
 structuralForms.test.ts: one size at two places starting together is two states
+structuralForms.test.ts: rare changes stand together only within a tenth, not within the floor
+structuralForms.test.ts: rare changes that agree with no other stay rarer, however many there are
 structuralForms.test.ts: rare marks overlapping no common site make a site of their own
+structuralForms.test.ts: small changes keyed apart make one state together
 structuralForms.test.ts: the auto floor is about 10 px of the window, snapped to a preset
+structuralForms.test.ts: the checker reports a member agreeing with a state standing among the rarer, but not closely
+structuralForms.test.ts: the checker reports a rarer state stated where enough of those stated rarer fit it to stand
 structuralForms.test.ts: the floor applies to a haplotype's net change across a site, not to each piece
+structuralForms.test.ts: the rarer state that stands is the same for every order of the haplotypes
 structuralForms.test.ts: the result is plain data
 structuralForms.test.ts: two marks overlapping by under half of one are not shared
 walkBlocks.test.ts: a block over two abutting ref rows links the step from one to the next, as the walk row does
@@ -147,11 +254,10 @@ walkBlocks.test.ts: a cut that expands a walk holds no link of a piece it does n
 walkBlocks.test.ts: a cut that expands a walk loads its piece between two over the drawn stretch, which lies off it, and of one past its last states the bp, with no blocks unit read
 walkBlocks.test.ts: a cut that expands a walk reads the piece a record attaches steps of, though it has no step on the window
 walkBlocks.test.ts: a cut that expands every walk reads the detail units of the pieces whose span lies over the drawn stretch, no other, and no blocks unit
-walkBlocks.test.ts: a cut that expands some walks reads the blocks unit for the others
 walkBlocks.test.ts: a cut that expands the walks it keeps reads their detail units by their abridged rows
 walkBlocks.test.ts: a cut that leaves a kept piece unloaded reads its tile’s blocks unit, and no detail unit
 walkBlocks.test.ts: a cut whose tile abridges no piece over the window and its context reads no detail unit, and the tile’s blocks unit unless it expands every walk: $read
-walkBlocks.test.ts: a detail row whose steps do not add up to its abridged row’s hapBp is refused
+walkBlocks.test.ts: a detail row whose steps do not add up to its abridged row’s hapBp leaves its walk hollow, a miss where it was asked for, which a figure refuses
 walkBlocks.test.ts: a hairpin that starts and ends on one node at its tile’s start is kept where it steps, both passes and the bp off R between them, cut $start-$end
 walkBlocks.test.ts: a piece in two fragments of a contained cut counts its steps on the first
 walkBlocks.test.ts: a piece that reaches the cut only as placeholders among a record’s own steps is counted on the record, in the cut and in the tables
@@ -170,15 +276,15 @@ walkBlocks.test.ts: a record’s own steps in two pieces of a window’s tile ar
 walkBlocks.test.ts: a sequence with its blocks unit is read
 walkBlocks.test.ts: a step built for an unloaded piece counts towards the step budget as any step does
 walkBlocks.test.ts: a stretch a piece jumps over holds its departure and no step of it
+walkBlocks.test.ts: a table node limit bounds the nodes and placeholders a cut keeps together
 walkBlocks.test.ts: a tile with an abridged row and no blocks unit is refused by a cut that leaves the piece unloaded, and read by one that expands it
 walkBlocks.test.ts: a window over part of a piece keeps that part, and counts the rest as trimmed
-walkBlocks.test.ts: an abridged row that ends elsewhere than the line’s next piece starts is refused, by its hapBp: expand %o
+walkBlocks.test.ts: an abridged row that ends elsewhere than the line’s next piece starts is refused, by its hapBp: unabridged %o
 walkBlocks.test.ts: an abridged row that ends where the line’s next piece starts is read
 walkBlocks.test.ts: an unloaded piece joins the next piece read, the bp off R between them a placeholder its record holds
 walkBlocks.test.ts: each piece of a detail unit holding several is read from its own blocks row
 walkBlocks.test.ts: every walk holding a placeholder in a cut of %s, in its steps, a departure’s or a gap’s, states its unloaded steps
 walkBlocks.test.ts: every window of $fixture is cut at a placeholder limit of the placeholders it keeps, and refused one below: $cuts cuts, $withPlaceholders of them with placeholders
-walkBlocks.test.ts: expand reads the walks under a list of PanSN prefixes as a function naming them would
 walkBlocks.test.ts: own steps beside a leave or rejoin that is no edge of a node of the tile’s reference path are refused
 walkBlocks.test.ts: placeholders do not count towards the node limit, and a cut says how many it returns
 walkBlocks.test.ts: the blocks unit counts against the byte budget, and in the bytes a cut is said to read
@@ -187,12 +293,26 @@ walkBlocks.test.ts: the file as written is read, unexpanded and expanded
 walkBlocks.test.ts: the forms cut covers a window with every haplotype stepping on it, whatever its end steps span
 walkBlocks.test.ts: the placeholder sweep cuts every fixture, and meets placeholders in each
 walkBlocks.test.ts: the steps an unloaded piece leaves out of a block stand as a skipped step, though they hold 0 bp
+walkBlocks.test.ts: unabridged reads the walks under a PanSN prefix as their full names would
 walkBytes.test.ts: a cut that expands every walk reads its detail units, no blocks unit, and else what bytesFor counts but the blocks units, on %s
 walkBytes.test.ts: a cut that keeps fewer walks reads no more than bytesFor, on %s
 walkBytes.test.ts: bytesFor counts a tile past the window’s for a record that leaves or rejoins on the window, and none for one that jumps over it: $window
 walkBytes.test.ts: bytesFor counts the tiles a cut fetches for own steps within attachBp, and no blocks unit of theirs
 walkBytes.test.ts: bytesFor is the bytes a cut that keeps every walk and expands none reads, on %s
 walkBytes.test.ts: bytesFor reads the departure blocks a cut would, and none past the departure budget
+walkCache.test.ts: a cache too small for a cut reads its units again and cuts the same
+walkCache.test.ts: a cut reads the units an overlapping cut before it did not, and no other
+walkCache.test.ts: a cut that aborts rejects alone: a cut reading the same units goes on with the read they share
+walkCache.test.ts: a read every cut waiting on it has left is aborted, and the next cut reads again
+walkCache.test.ts: a read that fails is not kept: the next read of its unit requests it again
+walkCache.test.ts: a second cut of a window reads no unit again and cuts the same, until the cache is cleared
+walkCache.test.ts: a unit no cut reads for cacheIdleTimeoutMs is read again
+walkCache.test.ts: a unit whose bytes fail its checks is not kept: the next read of it requests it again
+walkCache.test.ts: cuts running at once whose units overlap fetch each unit once
+walkCache.test.ts: two files on one cacheBudget weigh their units’ compressed bytes together, and one file’s reads evict the other’s
+walkCache.test.ts: unabridged auto that cuts again reads its tile and departure units once
+walkCache.test.ts: units not held that touch in the file are fetched by one read, around a unit held
+walkCache.test.ts: where the runtime has no setInterval, as R’s V8 has none, the cache keeps to maxCacheBytes
 walkCounts.test.ts: %s states revisited:i:0 and files a step on a reference node away from its pass, which the reader cannot tell: its count there is marked exact, one short
 walkCounts.test.ts: a contained count with context takes the piece before the drawn stretch that a contained cut keeps
 walkCounts.test.ts: a count off the reference is never exact, and one the file holds every haplotype of is
@@ -231,9 +351,11 @@ walkDepartures.test.ts: a departure across a contig's W lines counts the sequenc
 walkDepartures.test.ts: a departure with no step on the window is read from its record alone
 walkDepartures.test.ts: a fragment's ends lie where their pass does, where R passes a node again
 walkDepartures.test.ts: a haplotype's paths join into one list, the reference's are left out
+walkDepartures.test.ts: a point on R where a chain rejoins far ahead does not turn round the stretches it walks
 walkDepartures.test.ts: a skipped stretch of R is a deletion with no ALT
 walkDepartures.test.ts: a step back along R is a tandem copy at the junction
 walkDepartures.test.ts: a stretch of R walked against it is ALT and inverted
+walkDepartures.test.ts: a walk against R that departs and rejoins outside the cut covers what it walks
 walkDepartures.test.ts: a walk along R departs nowhere and covers what it reaches
 walkDepartures.test.ts: a walk along R through a node R holds reversed stays on R
 walkDepartures.test.ts: a walk forward at its flanks reads an inversion over most of the window as inverted
@@ -243,7 +365,9 @@ walkDepartures.test.ts: a walk wholly inside an inversion reads as one stored ba
 walkDepartures.test.ts: chains a departure record's rejoin to an unloaded piece whose first steps lie outside the drawn stretch, and trims a piece reaching past it, as the loaded read does
 walkDepartures.test.ts: keeps to FORMS_STEP_BUDGET steps at least, whatever smaller budget its caller gives
 walkDepartures.test.ts: one flank is enough to tell an inversion from a walk stored back to front
+walkDepartures.test.ts: past maxBp reads the range alone, where a change crossing its edge states nothing
 walkDepartures.test.ts: paths named with no haplotype field are their sample’s, so a forms cut lists the header’s haplotypes and no other
+walkDepartures.test.ts: reads a range no change crosses as getFormsForRange does
 walkDepartures.test.ts: reads an unloaded walk as its loaded one when a piece of it lies in another tile
 walkDepartures.test.ts: reads each haplotype as its walks loaded when a departure covers own steps of an unloaded piece, or a piece runs against R
 walkDepartures.test.ts: reads each haplotype as its walks loaded when an unloaded piece holds its contig's first or last steps
@@ -252,12 +376,16 @@ walkDepartures.test.ts: reads unloaded pieces as the unabridged file gives them
 walkDepartures.test.ts: steps off R between abutting R steps insert at a point
 walkDepartures.test.ts: steps off R in place of a stretch of R replace it
 walkDepartures.test.ts: steps off R past either end of a walk are no departure
+walkDepartures.test.ts: takes no widening from a haplotype it excludes
 walkDepartures.test.ts: throws DepartureReadError past its departure byte budget
 walkDepartures.test.ts: throws RegionTooLargeError past its byte budget
 walkDepartures.test.ts: throws on a contig both haplotypes of a diploid reference sample hold
+walkDepartures.test.ts: widens past a change crossing an edge until each change is read whole
 walkFile.test.ts: %s
 walkFile.test.ts: %s refuses a sequence the file lacks, listing those it holds
 walkFile.test.ts: 2^31 − 1 is read as itself, which is no placeholder
+walkFile.test.ts: a #length line for a sequence the directory does not list gives no length
+walkFile.test.ts: a #length line the table contradicts is refused once the table is read
 walkFile.test.ts: a $kind row of a $unit unit without its last fixed column is a WalkRowError
 walkFile.test.ts: a %s unit holding a row of a kind it does not hold is refused
 walkFile.test.ts: a WalkFile takes exactly one walk file and at most one directory
@@ -300,11 +428,13 @@ walkFile.test.ts: a cut's tables state the pass each step takes, NaN for a step 
 walkFile.test.ts: a departure across a contig's W lines counts the bp the graph lacks as missing
 walkFile.test.ts: a departure computed from steps takes its ends' pass counts from the ref rows
 walkFile.test.ts: a departure inside a piece links its own steps to the steps either side: $links
-walkFile.test.ts: a departure inside one piece gets its own steps where it leaves on the window, and none where it jumps over it, expanded or not: $own
+walkFile.test.ts: a departure inside one piece gets its own steps where it leaves on the window, and none where it jumps over it, read in full or not: $own
 walkFile.test.ts: a departure's steps that lead to its rejoin lie where its walk has them, past the sequence its record is missing
 walkFile.test.ts: a direct jump across the window is a record with nothing of its own
 walkFile.test.ts: a directory and data that disagree are refused by %s
 walkFile.test.ts: a directory line of a later kind is ignored, and a sequence line with a column more is refused
+walkFile.test.ts: a directory's #length lines give the lengths with no table read
+walkFile.test.ts: a file gfa-to-tabix wrote with #length lines gives its lengths with no table read, as its table states them
 walkFile.test.ts: a file past 4 GiB is read at its exact offsets
 walkFile.test.ts: a file that is not a directory is refused
 walkFile.test.ts: a file that states its graph and the lines it leaves out cuts as one that does not
@@ -347,6 +477,7 @@ walkFile.test.ts: a sequence's length and the reference nodes over a window come
 walkFile.test.ts: a step between two on the window states its pass, off the window
 walkFile.test.ts: a step on a second pass over the window departs from that pass
 walkFile.test.ts: a table entry of length 0 is never read: $at
+walkFile.test.ts: a table read again after the read it shared failed reads only its own bytes
 walkFile.test.ts: a table whose entries cover every byte since the header is read, an entry of no bytes among them
 walkFile.test.ts: a table with %s is refused
 walkFile.test.ts: a tag after an abridged row's detail column names no other detail unit
@@ -360,6 +491,7 @@ walkFile.test.ts: a unit of a sequence of 0 bp, stating [0, 0), is read by no wi
 walkFile.test.ts: a walk file whose directory states $walks is refused as format $format, with what to rebuild it with
 walkFile.test.ts: a walk jumping away for eight chunks and back has a record each way
 walkFile.test.ts: a walk leaving the window is cut there, and its record says where it rejoins
+walkFile.test.ts: a walk read in full is read from its detail records as the unabridged file cuts it
 walkFile.test.ts: a walk row takes the passes its :k, @k and start@k name, and the defaults where it names none
 walkFile.test.ts: a walk that leaves at the end of a node the window draws gets its own steps where the window holds the base it leaves from: to $end
 walkFile.test.ts: a walk through a 0 bp segment of the reference departs once over it
@@ -370,7 +502,7 @@ walkFile.test.ts: a window inside a jump finds the jump in the departure read
 walkFile.test.ts: a window of $rows, whose rows state more steps than its cut keeps, is cut with a budget of the $kept it keeps, and refused one below, before decoding where its count reaches it
 walkFile.test.ts: a window over a revisited reference, whose rows name passes by :k, @k and start@k and take its second route, is cut at the 22 steps it keeps and refused before decoding below the 20 its rows keep, as the finished cut refuses it
 walkFile.test.ts: a window over the budget is refused before decoding with fitsBp where its counted steps reach the budget, less the context: $fitsBp
-walkFile.test.ts: a window whose abridged pieces take it over the step budget is left to the finished cut where a walk is expanded under a node limit, a placeholder limit is set, or a blocks row does not add up to its abridged row
+walkFile.test.ts: a window whose abridged pieces take it over the step budget is left to the finished cut where a placeholder limit is set, or a blocks row does not add up to its abridged row, and refused early whatever it asks to read in full
 walkFile.test.ts: a window whose abridged pieces take it over the step budget is refused before decoding, by the steps their blocks rows build, with the tile $tile
 walkFile.test.ts: a window whose blocks unit takes it past the byte budget gets the byte refusal, bytes and all, and one within it the early refusal
 walkFile.test.ts: a window whose records can fetch tiles to attach gets the refusal the finished cut throws, $refusal
@@ -378,8 +510,7 @@ walkFile.test.ts: a window whose records can fetch tiles to attach is left to th
 walkFile.test.ts: aborting an expanding cut stops its detail reads
 walkFile.test.ts: an abridged piece starting where the drawn stretch ends is not cut
 walkFile.test.ts: an abridged row's end takes the pass end@k names, else the one nearest its start
-walkFile.test.ts: an attach fetch reads an abridged piece's own steps where the cut expands the walk, and else holds a placeholder for them: $steps
-walkFile.test.ts: an expanded walk is read from its detail records as the unabridged file cuts it
+walkFile.test.ts: an attach fetch reads an abridged piece's own steps where the cut reads the walk in full, and else holds a placeholder for them: $steps
 walkFile.test.ts: an expanding cut reads the detail units that touch in the file by one read, for the bytes and the tables of a file whose detail units lie apart
 walkFile.test.ts: an unloaded walk cuts to the fragment its loaded one does, a placeholder for its run of own steps, and lists the pieces it did not load
 walkFile.test.ts: an unread stretch beside an abridged piece the cut did not build has no breakpoint there, where its twin built without abridging states one
@@ -387,7 +518,10 @@ walkFile.test.ts: detail records read at once, finishing in reverse, cut as read
 walkFile.test.ts: every window of $fixture, which abridges its walks, is cut at a step budget of the steps it keeps and refused below it as the finished cut refuses it: $cuts cuts, $unloaded of them with an unloaded piece
 walkFile.test.ts: every window of %s that returns a walk's same steps states the same break in each of its records
 walkFile.test.ts: every window of %s, expanding every walk, cuts as %s, its graph built without abridging, does
+walkFile.test.ts: getCutForRange takes haplotypes as getGraphForRange does, and keep wins where both are given
+walkFile.test.ts: getSequenceLengths reads the tables near each other in one request, and getUnits then reads none
 walkFile.test.ts: gfa-to-tabix's entry-dropped file, a table that leaves out its departures unit's entry, is refused
+walkFile.test.ts: gfa-to-tabix's planted file whose #length its table contradicts is refused once the table is read
 walkFile.test.ts: is a WalkRowError a consumer of the package can catch by type
 walkFile.test.ts: is refused in $where: $id
 walkFile.test.ts: keeps its reference position, in whichever order the chunks come
@@ -400,6 +534,7 @@ walkFile.test.ts: referenceNodes gives every pass of the reference over the regi
 walkFile.test.ts: steps either side of a hole in the reference depart nowhere
 walkFile.test.ts: tables takes the departures, so the call without them is a type error
 walkFile.test.ts: tags a reader does not know are ignored on any row and header line
+walkFile.test.ts: the #length line %j is refused
 walkFile.test.ts: the byte budget counts the tiles of the context past the window
 walkFile.test.ts: the header has no graph or lines left out where the walk file states neither
 walkFile.test.ts: the header names the format, the reference, the haplotypes, the tile size, the graph and the lines left out, read from byte 0 and no tile
@@ -481,8 +616,11 @@ walkRuns.test.ts: a stretch never spans a hole, though the walk follows R across
 walkRuns.test.ts: a walk that departs across the whole window holds no fragment, and its departures are listed as departing, computed in its piece or read from a record
 walkRuns.test.ts: each end equals the gap rows beside its fragment
 walkRuns.test.ts: every case is held by some cut
+walkRuns.test.ts: every cut departure row with own bp, none missing and both breakpoints inside the drawn stretch, of a walk with a fragment, is a row of ownRuns
 walkRuns.test.ts: haplotypes keeps their walks beside the reference’s, as getGraphForRange does
 walkRuns.test.ts: no runs read a detail unit, or more bytes than bytesFor says of the window
+walkRuns.test.ts: ownRuns gives a row per run of own bp between two stretches of a fragment and per end that rejoins the reference, where it starts on the contig and where it leaves and rejoins, as the cut's departure table does
+walkRuns.test.ts: ownRuns' rows over the drawn stretch are rows of the cut's departure table, past a lead, another run and a stretch taken against the reference, and a contained cut's rows all lie over it
 walkRuns.test.ts: pieces join into one stretch, and a departure record between them is a run
 walkRuns.test.ts: runDepartures reads where each fragment leaves a stretch along its way and rejoins the next
 walkRuns.test.ts: runs equal the cut read back as runs in every window
