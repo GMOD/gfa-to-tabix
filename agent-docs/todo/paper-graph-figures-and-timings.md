@@ -1,14 +1,23 @@
 ---
 name: paper-graph-figures-and-timings
-description: Plugin 10.5.0 is out; the paper's Figures 2, 5 and S7 are to be re-rendered on it, the pggb chrY windows re-timed, and four waiting text cards filled with the version and the numbers; the paper's pggb timing is the time to load a graph and not to draw it, and dense windows take about 85 s to draw on 10.4.3 against 2.6 s on 9.0.0.
+description: The paper's graph figures and pggb chrY timings were redone on plugin 10.6.0 (figure configs pin it; jb2bench 3dfbcca timed to drawn and 109fcc8 writes the numbers as TeX macros); what the resubmitted text and the four waiting text cards say is not checked here.
 metadata:
   repo: paper, jbrowse-components, jb2bench
 ---
 
 # The paper's graph figures and timings on one plugin release
 
-Plugin 10.5.0 is released (2026-11-22) and the store serves it. The paper
-session that started this ran out of quota the same day; its scratch files are in
+Status, 10 December: jbrowse-components' paper figure configs pin graph
+plugin 10.6.0 (6d84327349), Figure 5b's callout was moved off the arch
+(9cdcb7a82d), and jb2bench holds the pggb chrY run timed to drawn on plugin
+10.6.0 (3dfbcca, 23 November) with the numbers as TeX macros (109fcc8). The
+local `~/src/gpupaper` copy (last commit 21 November) still says "a graph view
+drew 15 in 0.4–1.3 s"; whether the resubmitted text and cards C6, C10, C12c,
+C17b and C17c took the new numbers is not known from here. Below is the
+record the work started from.
+
+The paper session that started this ran out of quota on 22 November; its
+scratch files are in
 `~/src/walks8-evidence/sessions-20261122/paper/`, and its pages are private
 to the `~/.claude` account, so a session under another config publishes
 anew from `approve/` and `compare/` there.
@@ -76,9 +85,10 @@ anew from `approve/` and `compare/` there.
   and writes no store reference since beta.22 resolves one to the store's
   latest.
 
-## The pggb re-measurement is set up and not run
+## The pggb re-measurement
 
-Nothing is timed; ada was under load on 2026-11-22 and the agent stopped.
+Set up on 2026-11-22 and run on 23 November (jb2bench 3dfbcca, plugin
+10.6.0); the steps below are how it was run.
 
 - **Scripts:** jb2bench branch `pggb-drawn-clock`, d28834f, in
   `~/src/jb2bench-pggb-drawn`, unpushed, its message saying the run is

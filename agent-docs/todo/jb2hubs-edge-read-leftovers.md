@@ -12,7 +12,7 @@ metadata:
 - A window ending in the 20 bp between GSTM1's deletion and its copy says
   "the deletion alone: 388"; the checker is green
 - `inPanel` text still goes out in the known-alleles GFF3
-  (`pangenomeKnownAlleles.ts:185`)
+  (`pangenomeKnownAlleles.ts:189`)
 - HG03521#2 at chr1:109,690,001-109,835,000 and chr1:109,545,001-109,690,000:
   its run spans the 18.4 kb deletion but its parts delete 36.9 kb, and its
   second read does not hold it whole, so the card gives no total there

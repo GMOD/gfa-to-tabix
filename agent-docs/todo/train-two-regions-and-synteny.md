@@ -90,7 +90,7 @@ Each test is a check that fails when a break is planted.
 
 **Done** means:
 - every page test above fails on a planted break;
-- no gbz-base in the walk path (plugin main's `walkLanes.ts` still imports it; the branch removes it);
+- no gbz-base in the walk path (plugin main's `src/GfaWalksSyntenyAdapter/` imports none since 4859a252);
 - every visible change shown in a running JBrowse first;
 - HLA and MNS back or declined in writing;
 - walk rows gone.

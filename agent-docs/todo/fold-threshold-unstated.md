@@ -10,12 +10,12 @@ metadata:
 The zoom-invariance gate (`docs/walks-container/checks/claims-sweep/zoom.mjs`,
 `foldScope`) reads every window at its own width, half, double and shifted.
 Each read of the plugin's two fold routes and panbandage's folds under
-`autoFoldBp` (bandage-core `src/graphTransform.ts:28-37`: 10 px over the
+`autoFoldBp` (bandage-core `src/graphTransform.ts:36`: 10 px over the
 drawing's width), and no text in the drawing names that threshold.
 
 - The key states it only in the length-tick row (`siteGroupTickKey`,
   `src/threadKey.ts:28`), and length ticks are off by default.
-- `figureData.ts:1135-1141` writes no `notDrawn` sentence for a thread-folded
+- `figureData.ts:1174-1180` writes no `notDrawn` sentence for a thread-folded
   graph (`graph.threadFold ? '' : tooSmallText(...)`), so a host has nothing
   to show outside the key.
 - The marks are true of the fold, but a 300 bp insertion drawn at 20 kb and

@@ -17,9 +17,8 @@ metadata:
 - **gbz-base versions:** bandage-core locks `@gmod/gbz-base` 7.4.0 and the
   plugin 7.4.1; under a hand-linked setup the plugin's typecheck fails in
   `GbzBaseSyntenyAdapter.ts`. Bump core's
-- **jb2hubs docs:** `reference/PANGENOME_PAGES.md:137` still says "under 8 M
-  steps" and `ideas/ready/gene-lanes-and-threaded-graph.md:35` says the walk
-  file is format 7
+- **jb2hubs docs:** `reference/PANGENOME_PAGES.md:209` still says "under 8 M
+  steps"
 - **jb2hubs fly/chrM:** a launch failure seen on 2026-11-15, to check on main
 - **panbandage `links-between`** (3dac8300): superseded by the `links` setting
   (8af39101); delete the branch

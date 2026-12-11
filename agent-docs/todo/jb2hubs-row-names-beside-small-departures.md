@@ -20,7 +20,10 @@ stated range some member's own size.
 - chr2:64,275,430-64,375,430 and chr4:189,705,349-189,755,349: the same, and
   range ends no member's size.
 
-The page's `sidesAt` (pangenomeWalkForms.ts) sums a site up to 1 kb wide and
-takes one joined run at a wider one, and `rangedName` names a row by the
-spread over its forms; the sweep's `ownSides` reads every length-changing
-departure. Decide which reading a row names, then make both use it.
+Found on jb2hubs main of 7 December, where `sidesAt` summed a site up to 1 kb
+wide and took one joined run at a wider one. jb2hubs b5ee72f (9 December)
+removed `sidesAt` and writes a walk page's rows from each member's own
+changes; `rangedName` still names a row by its spread
+(`pangenomePanels.ts:205`). Rerun the forms route's `row:size` and
+`row:size-ends` on these four windows: if they pass, this todo goes; if not,
+decide which reading a row names and make page and sweep use it.

@@ -1,6 +1,6 @@
 ---
 name: held-layout
-description: The held layout shipped in plugin 10.18.0 on 29 November; what is left is its follow-ups, size inside a hold, chr18, the band at LPA and in the Figure export
+description: The held layout shipped in plugin 10.18.0 on 29 November; what is left is its follow-ups, size inside a hold, chr18, a stale fold after a zoom during a fetch, and gate clauses that cannot fail
 metadata:
   repo: jbrowse-plugin-graphgenomeviewer
 ---
@@ -28,9 +28,7 @@ metadata:
   - A restored session draws the same hash.
   - The worst fetch plus layout is 0.6 s, at KIR.
   - Pictures: `walks8-evidence/sessions-20261130/hold/<series>/`.
-- **Gap found by looking:** under `fit` at chr7 the held drawing doesn't move while the view pans, and nothing marks the part in view, so a pan reads as broken. The same agent was sent to add an in-view mark and re-shoot:
-  - a soft halo behind the in-view reference, never pale, since pale means "not every haplotype this long";
-  - a one-line key entry.
+- **Gap found by looking:** under `fit` at chr7 the held drawing doesn't move while the view pans, and nothing marks the part in view, so a pan reads as broken. An in-view band was built and then removed (plugin 21ab59ec, 29 November): it read as a smudge that needs the key. Framing the part in view is the fix to come (size, below).
 - **Then, for the owner,** a new approval page with checkboxes:
   - the hold on by default (steady but smaller);
   - `fit` or `fixed`.
@@ -51,23 +49,17 @@ metadata:
     - Direction: let zoom inside a hold rescale the held layout with no relayout, and frame the band's part when the drawing outgrows the pane.
     - Prototype it with numbers at chr7 and chr18, against `HOLD_TIMES` 1.5.
   - **chr18 is the weak case.** Half the pane is out-of-view tangle and the in-view ROCK1 stretch is minor (`walks8-evidence/sessions-20261130/hold-mark/frames/chr18-pan-AFTER-step4.png`). See also `reference-hard-to-see-in-tangles.md`.
-  - **The band at LPA** breaks into about eight blobs over the tangle.
-  - **The Figure export** (core `figureSvg`) has no band.
   - **Small:**
     - `foldHolds` compares an unrounded want with a rounded held fold, so folds of 1–3 bp release a level early;
     - each handover in dense regions pays for refused wide fetches;
     - a node-limit change re-centres.
 - **Fresh review of `v10.16.0..v10.18.0`, 29 November (Fable, read-only): nothing needs a patch release.** The build matches the plan's seven steps; its deviations are sound. To fix in the next ordinary release:
-  - **A false band for one layout's duration after a jump to another sequence.** `viewHalo` (`pane/fitViews.ts`) compares the view against `graphRegion`, which `resetCut` sets when the new cut lands, while the pieces still come from the old layout. From chr1:1.0–1.1 Mb to chr2:1.0–1.1 Mb, the old chr1 drawing carries the band and "shaded: in view" until the chr2 layout lands. Keep the region with the held layout and compare against that. The key-truth test flips `setMorphing` by hand, so it misses this interval.
-  - **Pale against the band, not yet looked at.** Core's pale is the ink mixed 60% toward white; the band is about `#c5c5c5` on white. A pale dark-grey stretch inside the view may merge into the band. Shoot one and look.
-  - **Several displayed regions.** `paneWindow` (`host.ts`) extends the widest block's bp across the pane, so pieces past that block's end could be shaded where the view shows another region.
   - **A zoom during a fetch** reads the previous graph in `walksStayWhole`, so it can hold a stale fold until the next move. The same shape existed before the hold.
   - **Checks that cannot fail:**
     - gate clause 6 passes when every zoom step re-folds, and runs zoom-in at chr7 only;
     - clause 2 passes when every settle re-fetches and lays out to the same positions (only the unit `layouts()` count catches it);
     - clause 5 cannot tell a restore from a fresh cut where one cut covers the series, as at KIR;
     - clauses 3 and 4 compare two undefined values as equal;
-    - the band has no gate clause on real data, and its "grey of no hue" test passes at any opacity;
     - `pane-fit-gate` floors were reset to nine tenths of the new output, so it no longer judges the shrink.
 - **Shipped 29 November in plugin 10.18.0** (tag at 507aebd1; jbrowse.org `latest/` serves it; jb2hubs loads `latest/` at runtime, so its pages have it with no redeploy).
   - `shoot-figures --compare` shows every force figure drawing the wider held cut.

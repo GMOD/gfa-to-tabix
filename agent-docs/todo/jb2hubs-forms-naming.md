@@ -1,23 +1,25 @@
 ---
 name: jb2hubs-forms-naming
-description: graph-walks 9.0.0 names changes by 0 bp on a side and has no shift; jb2hubs stays on 8.x, keeps its own 50 bp changeKind, and needs exact lengths in its sidecar before it can follow.
+description: jb2hubs' walk pages name a change by 0 bp on a side, as @gmod/gfa-tabix does, but its callset-sourced pages still keep their own changeKind with 50 bp sides and a sidecar that rounds each change to two figures, so they cannot tell 0 own bp from 446.
 metadata:
   repo: jb2hubs
 ---
 
-# jb2hubs on graph-walks 9
+# Callset pages and the naming rule
 
-graph-walks 9.0.0 and plugin 10.3.0 shipped the naming rule on 2026-11-20:
-deletion only at 0 bp of the haplotype's own, insertion only at 0 bp of the
-reference, anything else a replacement with both sizes; no shift; a
-sub-50 bp departure joins only another such. jb2hubs pins `^8.0.2` and was
-told what it needs (its session, 2026-11-20):
+The naming rule: a deletion only at 0 bp of the haplotype's own, an insertion
+only at 0 bp of the reference, anything else a replacement with both sizes.
+jb2hubs reads walk files with @gmod/gfa-tabix ^13.4.1, and its walk pages
+follow the rule (`sidedName`, `pangenomePanels.ts:117-126`).
 
-- it reads `shiftedBp` and `onlyShifts`, so it won't compile on 9
-- `website/src/pangenome/pangenomeSvStates.ts` keeps its own `changeKind`
-  with the 50 bp sides, and `pairShifts`; its sidecar rounds each state's
-  change to two figures, so it can't tell 0 own bp from 446. Exact lengths
-  in the sidecar mean a sidecar format change and a rebuild
-- `plainName` / `replacedSides` in `pangenomePanels.ts` should print
-  `refLength` and `altLength`
-- `agent-docs/reference/PANGENOME_PAGES.md` documents the 5% and 50 bp rules
+Callset-sourced pages do not:
+
+- `changeKind` (`website/src/pangenome/pangenomeSvStates.ts:50`) calls a state
+  an insertion where its REF is under the structural floor and a deletion
+  where it leaves under the floor, and `pairShifts` (`:242`) pairs a deletion
+  and an insertion of one size as a shift
+- the sidecar rounds each state's change to two figures, so 18,446 bp to 1 bp
+  reads as -18,000 and leaves 446; exact lengths in the sidecar mean a
+  sidecar format change and a rebuild
+- `agent-docs/reference/PANGENOME_PAGES.md` (around lines 276-285) documents
+  the shift and 50 bp rules

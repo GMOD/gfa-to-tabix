@@ -1,6 +1,6 @@
 ---
 name: claims-inventory
-description: List every sentence and mark the fold and the graph readers can show, each with the condition in the data that makes it true and a checker that fails when it is not, run over a randomized genome-wide window sweep against the VCF. Anything without a provable condition is removed. Next after the fold-from-runs release.
+description: List every sentence and mark the fold and the graph readers can show, each with the condition in the data that makes it true and a checker that fails when it is not, run over a randomized genome-wide window sweep against the VCF. Anything without a provable condition is removed. The sweep and its gate run on main; this file records what they hold and what is left.
 metadata:
   repo: gfa-to-tabix
 ---
@@ -9,14 +9,14 @@ metadata:
 
 ## Status, 7 December
 
-- **Zoom invariance:** the sweep reads each window again at half, double and shifted a quarter each way (`zoom.mjs`) and adds jb2hubs' rows and graph (`hubs.mjs`); `gate.sh` is the few-minute subset, `scheduled.sh` with `claims-sweep.service`/`.timer` the weekly full run (not installed). Results: `results-20261207.tsv`. The plugin's and panbandage's text holds; their unstated fold threshold is `fold-threshold-unstated.md`. jb2hubs' rows carried four false claims (a hover naming one member's sizes, carriers leaving out rare forms, an unstated floor, edge-site changes read as the reference), fixed on jb2hubs main a7e75e21, where the full forms route still finds rows named without a member's small departures beside the change and carriers that vary with a read's sites (`results-20261207-forms.tsv`, `jb2hubs-row-names-beside-small-departures.md`, `jb2hubs-headline-names-one-size-counts-all.md`); the sweep also holds each range's ends to a member's own size, the headline's share to the reference row, the reasons of the row of left-out haplotypes ("not read whole here" past the read's edge, "change of 1 kb or more, not split out" inside it; jb2hubs main 7eb787fd) to each haplotype's walk, and fails on a lost read (`expected-lost.tsv`). `gate.sh --hubs` runs from jb2hubs' `presync`, and the reader's and bandage-core's `preversion` run `scripts/claims-gate.sh`, which packs the package and gates the tarball on the plain routes and on jb2hubs main's page (graph-walks 72f6202, bandage-core f66aaed6); a label renamed in bandage-core turned it red, one the gate's three windows never print (the key's "%" line) did not.
+- **Zoom invariance:** the sweep reads each window again at half, double and shifted a quarter each way (`zoom.mjs`) and adds jb2hubs' rows and graph (`hubs.mjs`); `gate.sh` is the few-minute subset, `scheduled.sh` with `claims-sweep.service`/`.timer` the weekly full run (not installed). Results: `results-20261207.tsv`. The plugin's and panbandage's text holds; their unstated fold threshold is `fold-threshold-unstated.md`. jb2hubs' rows carried four false claims (a hover naming one member's sizes, carriers leaving out rare forms, an unstated floor, edge-site changes read as the reference), fixed on jb2hubs main a7e75e21, where the full forms route still finds rows named without a member's small departures beside the change and carriers that vary with a read's sites (`results-20261207-forms.tsv`, `jb2hubs-row-names-beside-small-departures.md`, `jb2hubs-headline-names-one-size-counts-all.md`); the sweep also holds each range's ends to a member's own size, the headline's share to the reference row, the reasons of the row of left-out haplotypes ("not read whole here" past the read's edge, "change of 1 kb or more, not split out" inside it; jb2hubs main 7eb787fd) to each haplotype's walk, and fails on a lost read (`expected-lost.tsv`). `gate.sh --hubs` runs from jb2hubs' `presync`, and the reader's and bandage-core's `preversion` run `scripts/claims-gate.sh`, which packs the package and gates the tarball on the plain routes and on jb2hubs main's page (graph-walks 72f6202, bandage-core f66aaed6); a label renamed in bandage-core turned it red, one the gate's then three windows never print (the key's "%" line) did not.
 
 ## Status, 6 December
 
 - **The 27 November fix order has shipped,** except one guard: hover event lines out (plugin bf918fba, bandage-core 72f47c2), clustering only sites with identical breakpoints (graph-fold 16bd317, 5eb5840), "folded away" reworded (bandage-core 72f47c2, fded165), haplotype counts for depth and width keys and scoped edge nodes (bandage-core 72f47c2). Fold from runs landed on 26 November (graph-walks 10.1.0, bandage-core 14.10.0, plugin 10.13.0).
-- **False on screen:** "{bp} not read across the region" (graph-walks `src/text.ts:110-125`, shown by plugin `hollowWalks.ts:196-198` in the pane menu and `:107-110` in the synteny notes, panbandage `hollow.ts:266,324`). Its bp is the walk's hollow bp over the whole read, the region and 1 kb of context each side: chrY:11,572,838-11,592,837 says 1.1 Mb for HG03225#1 where the region alone reads 1.0 Mb. Fix: drop "across the region" in the reader's text, and the plugin's menu sub-line, which then repeats the title.
+- **"{bp} not read across the region"** was false on screen (its bp summed the read's context too); graph-walks 5785170 (6 December) names no stretch in a hollow total, and neither the plugin nor panbandage prints "across the region" now.
 - **Shares on a folded hollow cut are true:** the guard at bandage-core `graphLabels.ts:281-285` is lost after a fold, but the reader hollows only runs off the reference, so a hollow walk keeps its reference steps; 209 of 209 such shares match the walk rows. graph-fold still exports the dead `variationLabel`, `trackLabel` and `referenceLabel`.
-- **Sweep:** branch `claims-sweep` runs on bandage-core 26.0.3, @gmod/gfa-tabix 13.2.2 and graph-fold 2.2.0, with core 26's strings in `inventory-26.tsv` and its results in `results-20261206.tsv`. Next: the fix above, then wire the sweep into a gate.
+- **Sweep:** on main in `docs/walks-container/checks/claims-sweep/`, reading the published stack (bandage-core 29.0.0 since d6563ef); core 26's strings are in `inventory-26.tsv` and its results of 6 December in `results-20261206.tsv`.
 
 ## Why
 
@@ -42,7 +42,7 @@ Inside the window, the drawings agree with the VCF (774 of 776 HLA carriers, 306
 
 ## Order
 
-After the fold-from-runs release (`fold-from-runs.md`). Plan it with one read-only Fable planner, review the plan with a fresh Fable, then implement with Opus.
+After the fold-from-runs release, which landed on 26 November (its todo: `git show aa82066^:agent-docs/todo/fold-from-runs.md`). Plan it with one read-only Fable planner, review the plan with a fresh Fable, then implement with Opus.
 
 ## Planned and reviewed, 27 November
 
