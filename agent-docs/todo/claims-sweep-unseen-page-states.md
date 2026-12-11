@@ -32,18 +32,11 @@ What it does not reach:
   gate's windows. The template list was built from the gate's and the plants'
   windows; the scheduled full sweep will find more
 - Reds on plant windows outside the gate, against jb2hubs truth-fixes-now (9
-  December), untriaged: chr7:73.08 Mb read at 100 kb and at 50 kb shifted left
-  ("28 kb insertion" 32 and 37 where 35–40 and 40 hold it alone), chr2:242.0
-  Mb (rows below their holders: "13–14 bp replaced by 1.27–2.03 kb" 24 where
-  25 hold it, "332–333 bp replaced by 1.59–1.93 kb" 20 where 22–23 do,
-  shifted left "3.59–3.92 kb replaced by 35–352 bp" 11 where 19 do and
-  "2.29–3.92 kb replaced by 443 bp–2.58 kb" 16 where 18–41 do, shifted right
-  "2.3 kb replaced by 434 bp" 56 where 57 do; "1 bp replaced by 1.01–1.02 kb"
-  names HG01109#2, whose 2.69 kb replaced by 6.39 kb the row does not mark),
-  and chr22:50.78 Mb at half width ("84 bp replaced by 456 bp, other change"
-  11 with "2 versions" where 34–39 hold its changes and 3 are surely apart).
-  jb2hubs b5ee72f has since rewritten rows from each haplotype's own changes;
-  rerun these windows before triaging
+  December): chr7:73.08 Mb at 100 kb and at 50 kb shifted left, chr2:242.0
+  Mb and chr22:50.78 Mb at half width. Their unshifted windows are now gate
+  windows (`gate-windows.jsonl`), green on jb2hubs hubs-1211 6adcadf0 (a0edb13); the shifted
+  reads (git history of this file has the counts) wait on the first
+  scheduled sweep
 - Usefulness: nothing measures the share of haplotypes in no row (47% at
   chr1:146.95 Mb)
 - Datasets: `EXCLUDED = ['CHM13#']` and "GRCh38" are fixed in `hubsTruth.mjs`

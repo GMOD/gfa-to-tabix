@@ -11,11 +11,10 @@ The slack-based carrier count (`stateCarriers`) behind the false headline
 (`jb2hubs-headline-names-one-size-counts-all.md`) left with jb2hubs b5ee72f.
 What is left on jb2hubs main 109e70b4:
 
-- `changesByCarriers` (`pangenomePanels.ts:450-477`) still gives each change
-  its `members`, `carriers` and `similarCarriers` (every carrier of a
-  `similar` change: same kind, within 10%, overlapping). Only its tests read
-  the counts; `PangenomeMap.tsx:323` reads the marks alone. Cut the counts, or
-  rebuild them as exact members, so nothing reads the pooled number again.
+- `changesByCarriers` (`pangenomePanels.ts:450-477`) still computes
+  `similarCarriers` (every carrier of a `similar` change: same kind, within
+  10%, overlapping), read only by its tests: delete it so nothing reads the
+  pooled number again.
 - Known-allele matching takes a change within 1 kb of the allele's place and
   10% of its size (`PLACEMENT_SLACK_BP`, `SIZE_TOLERANCE`,
   `pangenomeKnownAlleles.ts:61-110`).
