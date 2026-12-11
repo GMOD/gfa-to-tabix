@@ -35,6 +35,21 @@ metadata:
   pggb and minigraph graphs get it, and what it costs in bytes and
   requests
 
+## It must not break a reader
+
+The owner's requirement (11 December): an addition only gives readers more,
+and no reader in use breaks on it. Format 8's later-additions rule
+(`docs/walks-format.md#later-additions`, C124, C196) already says so: a
+reader skips a unit kind and ignores a tag, header line or `#` directory
+line it doesn't know, and an addition changes no row's meaning. ADR 0018's
+`#length` line went out that way. The reviews check:
+
+- every reader in use reads through @gmod/gfa-tabix, whose tests skip an
+  unknown unit (`src/walkFile.test.ts`), or proves it skips one itself
+  (`spec8.py`, ggbandage and any other)
+- the new unit moves no tile, table entry or byte offset a reader uses
+- those tests fail on a reader planted to choke on an unknown unit
+
 ## What it waits on
 
 ADR 0011's bar: three fresh Fable reviews asking whether it is needed,
