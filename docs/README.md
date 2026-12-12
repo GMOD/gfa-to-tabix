@@ -22,6 +22,9 @@ In reading order:
   gfa-to-tabix files a step and how it reads path names
 - [Reading walk files](walks-reading.md): the reader programs, hosting and
   how a reader reads a region
+- [Walks from assemblies: two routes](walks-from-assemblies.md): aligning
+  assemblies to a minigraph graph with `from-gaf`, or building with
+  Minigraph-Cactus, and what each gives
 
 ## Other tools
 

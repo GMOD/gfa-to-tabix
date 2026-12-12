@@ -49,7 +49,9 @@ each tile's bytes, so a reader fetches only the tiles over a region
 
 A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
 from each assembly mapped back onto the graph
-([from-gaf](docs/subcommands.md#from-gaf)).
+([from-gaf](docs/subcommands.md#from-gaf)). Building with Minigraph-Cactus
+instead gives base-level walks and a VCF
+([two routes](docs/walks-from-assemblies.md)).
 
 ## Gallery
 
