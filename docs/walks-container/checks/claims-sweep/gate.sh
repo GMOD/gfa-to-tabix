@@ -63,6 +63,11 @@ window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
 # red on one of the keys it targets
 planted=1
+copy_tree() {
+  cp -a "$hubs/src" "$1/src"
+  [ ! -d "$hubs/pangenome-lanes/src" ] || { mkdir -p "$1/pangenome-lanes" && cp -a "$hubs/pangenome-lanes/src" "$1/pangenome-lanes/src"; }
+  ln -s "$hubs/node_modules" "$1/node_modules"
+}
 plant() {
   local name=$1 fault=$2 route=$3 zoom=$4 w=$5
   shift 5
@@ -72,8 +77,7 @@ plant() {
   elif [ "$fault" != none ]; then
     dir=$work/plant-$name
     mkdir -p "$dir"
-    cp -a "$hubs/src" "$dir/src"
-    ln -s "$hubs/node_modules" "$dir/node_modules"
+    copy_tree "$dir"
     bash "$here/hubs-plant.sh" "$dir" "$fault" > /dev/null
   fi
   window "$w" > "$work/plant-$name.windows.jsonl"
@@ -89,8 +93,7 @@ plant() {
 caseplant() {
   local name=$1 fault=$2 key=$3 dir=$work/plant-$1 got=0 hit=
   mkdir -p "$dir"
-  cp -a "$hubs/src" "$dir/src"
-  ln -s "$hubs/node_modules" "$dir/node_modules"
+  copy_tree "$dir"
   bash "$here/hubs-plant.sh" "$dir" "$fault" > /dev/null
   node "$here/cases.mjs" "$dir" > "$work/plant-$name.log" 2>&1 || got=$?
   grep -q "^  red $key " "$work/plant-$name.log" && hit=$key

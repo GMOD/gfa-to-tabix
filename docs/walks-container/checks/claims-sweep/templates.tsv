@@ -237,6 +237,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 {hap} and {n} others are too large to read in full here together, so they stay length only. Zoom in to about {bp} to read them.	gt13-missed	yes
 {hap} and {n} others stay length only to make room for the haplotypes read in full. Read fewer haplotypes in full to read them.	gt13-missed	yes
 [a.ui-btn] Open in JBrowse ↗	hubs-answer	no	none	
+[a] Multiway synteny ↗	hubs-answer	no	none	
+[a@title] One lane per row's haplotype against the reference, the picked row's on top	hubs-answer	no	none	
 [button.ui-lane@aria-label] No change of {bp} or more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [button.ui-lane@aria-label] not aligned, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] no call, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
@@ -426,6 +428,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the other {n}, {n} have no call at part of this window and {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [summary] {n} haplotype is only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
+[summary] One haplotype of each row, aligned to GRCh38	hubs-graph	no	none	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
 [p.ui-actions[role=group]@aria-label] Graph layout	hubs-graph	no	none	

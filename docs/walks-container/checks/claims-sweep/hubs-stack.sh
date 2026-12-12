@@ -14,7 +14,7 @@ mkdir -p "$dir"
 lock() { if [ "$ref" = - ]; then cat "$dir/pnpm-lock.yaml"; else git -C "$repo" show "$ref:pnpm-lock.yaml"; fi; }
 if [ "$ref" != - ]; then
   git -C "$repo" fetch -q origin
-  git -C "$repo" archive "$ref" website/src | tar -x -C "$dir" --strip-components=1
+  git -C "$repo" archive "$ref" website/src website/pangenome-lanes/src | tar -x -C "$dir" --strip-components=1
 fi
 locked() {
   lock | awk -v pkg="'$1':" -v plain="$1:" '
