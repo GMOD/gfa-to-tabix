@@ -66,6 +66,7 @@ planted=1
 copy_tree() {
   cp -a "$hubs/src" "$1/src"
   [ ! -d "$hubs/pangenome-lanes/src" ] || { mkdir -p "$1/pangenome-lanes" && cp -a "$hubs/pangenome-lanes/src" "$1/pangenome-lanes/src"; }
+  [ ! -d "$hubs/hubtools/src" ] || { mkdir -p "$1/hubtools" && cp -a "$hubs/hubtools/src" "$1/hubtools/src"; }
   ln -s "$hubs/node_modules" "$1/node_modules"
 }
 plant() {

@@ -85,6 +85,10 @@ export { renderToStaticMarkup } from 'react-dom/server'`,
       {
         name: 'claims-page-stubs',
         setup(build) {
+          build.onResolve({ filter: /^hubtools\/\w+$/ }, args => {
+            const copied = join(dir, 'hubtools/src', `${args.path.slice('hubtools/'.length)}.ts`)
+            return !/hubPath$/.test(args.path) && existsSync(copied) ? { path: copied } : undefined
+          })
           build.onResolve({ filter: /(swr|useUrlState|pangenomeWalkFormsClient)\.ts$|^hubtools\/hubPath$/ }, args => {
             const stub = STUBBED.find(([pattern]) => pattern.test(args.path))?.[1]
             return stub ? { path: stub, namespace: 'claims-stub' } : undefined

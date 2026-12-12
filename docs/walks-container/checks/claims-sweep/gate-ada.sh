@@ -51,6 +51,9 @@ else
   if [ -n "$hubs" ]; then
     mkdir -p "$staged/hubs"
     cp -a "$hubs/src" "$staged/hubs/src"
+    for tree in pangenome-lanes hubtools; do
+      [ ! -d "$hubs/$tree/src" ] || { mkdir -p "$staged/hubs/$tree" && cp -a "$hubs/$tree/src" "$staged/hubs/$tree/src"; }
+    done
     cp "$lockfile" "$staged/hubs/pnpm-lock.yaml"
   fi
   rsync -a --rsync-path="mkdir -p ~/work/claims-gate/in/$stamp && rsync" "$staged/" "ada:work/claims-gate/in/$stamp/"

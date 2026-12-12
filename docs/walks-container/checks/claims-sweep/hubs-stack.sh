@@ -15,6 +15,7 @@ lock() { if [ "$ref" = - ]; then cat "$dir/pnpm-lock.yaml"; else git -C "$repo" 
 if [ "$ref" != - ]; then
   git -C "$repo" fetch -q origin
   git -C "$repo" archive "$ref" website/src website/pangenome-lanes/src | tar -x -C "$dir" --strip-components=1
+  git -C "$repo" archive "$ref" hubtools/src | tar -x -C "$dir"
 fi
 locked() {
   lock | awk -v pkg="'$1':" -v plain="$1:" '
