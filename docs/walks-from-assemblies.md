@@ -13,13 +13,13 @@ the path each assembly takes. Two routes give one:
 
 ## What each gives
 
-|                              | `from-gaf` on a minigraph graph                                                                   | Minigraph-Cactus                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Variants in the graph        | structural, 50 bp and over (minigraph's `-L`)                                                     | every size, down to SNPs                                                         |
-| An assembly not in the build | gets a walk, but a variant only it carries is not in the graph                                    | must be in the build                                                             |
-| Sequence left out            | node visits of a length unlike the contig, or overlapping one placed already: 0.5% (mouse, below) | sequence the clip step removes: 0.4% for dog chr1, a median 4.1% for fly (below) |
-| Also written                 | nothing else                                                                                      | a VCF with each haplotype's genotype (`--vcf`), a HAL                            |
-| Time measured below          | 4 h for 18 mouse genomes                                                                          | 9 h for 29 fly genomes, 33 min for dog chr1                                      |
+|                              | `from-gaf` on a minigraph graph                                                                   | Minigraph-Cactus                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Variants in the graph        | structural, 50 bp and over (minigraph's `-L`)                                                     | every size, down to SNPs                                                    |
+| An assembly not in the build | gets a walk, but a variant only it carries is not in the graph                                    | must be in the build                                                        |
+| Sequence left out            | node visits of a length unlike the contig, or overlapping one placed already: 0.5% (mouse, below) | sequence the clip step removes: a median 3.6% for dog, 4.1% for fly (below) |
+| Also written                 | nothing else                                                                                      | a VCF with each haplotype's genotype (`--vcf`), a HAL                       |
+| Time measured below          | 4 h for 18 mouse genomes                                                                          | 16 h for 25 dog haplotypes, 9 h for 29 fly genomes                          |
 
 ## Align to the graph you have
 
@@ -58,3 +58,15 @@ gfa-to-tabix out/dog.gfa.gz --walks --refs canFam4 -o dog
   WARNING named.
 - **Dog, chromosome 1:** canFam4 and 25 haplotypes, 33 min, 9.9 GB peak, 0.37%
   left out (the most, 1.2%, from canFam6). `--walks` (5.3.0) took 5 s.
+- **Dog, whole genome:** canFam4 and the same 25 haplotypes, 15 h 52 min, 60
+  GB peak. The median haplotype lost 3.6%, the least 0.15%, the most 4.8%. No
+  WARNING. `--walks` (5.3.0) took 1 min 43 s, and `gfa-to-tabix build` 17 min
+  at 109 GiB peak for 66.8 million nodes.
+
+cactus v4.0.0 aborts in `cactus_consolidated` at `buildReference.c:67`
+(`flower_getAttachedStubEndNumber(flower) % 2 == 0`) on some chromosomes, on
+every retry: dog chr3 did, 12 hours in. It is
+[cactus#2120](https://github.com/ComparativeGenomicsToolkit/cactus/issues/2120),
+fixed by 0a6be744f9 after the release. The dog run went on with `--restart`
+and a `cactus_consolidated` built from v4.0.0 plus that commit, bound over the
+image's own (`--bind <binary>:/home/cactus/bin/cactus_consolidated`).
