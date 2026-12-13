@@ -104,9 +104,7 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
     gfa-tabix takes about as long on most windows, and refuses the few
     windows of millions of steps with a notice to zoom in, though only
     after about as long as cutting them takes
-  - **gbz-base:** we have no timing of it against current walk files. In
-    an earlier test, JBrowse drew windows faster from walk files than from
-    gbz-base
+  - **gbz-base:** we have not timed it against walk files
 - **Requests per window:** after reading the `.idx` file once on opening, a
   browser reads a 64 kb window from a walk file in a few range requests.
   gbz-base with its haplotype index takes tens of round trips. gfaidx,

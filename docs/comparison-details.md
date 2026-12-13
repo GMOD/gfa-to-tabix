@@ -345,17 +345,3 @@ gbz-haplotype-index's `keep` option returns the reference and a few chosen
 haplotypes. A [proof](https://github.com/GMOD/gbz-haplotype-index/blob/main/docs/proof.md)
 shows that it returns every piece of each chosen haplotype's walk, and a
 fuzzer tests it.
-
-We compared format 1 walk files, three per reference, with gbz-base and its
-index directly:
-
-- Drawing the HPRC tutorial's loci in JBrowse on 2026-10-08 took 5 to 7
-  requests and 2.4 to 7.9 s per window from the walk files, and 17 to 57
-  requests and 6.4 to 13.3 s from gbz-base with the index
-- On 60 chr22 windows with eight haplotypes, the walk files and gbz-base
-  returned the same haplotypes and alignments in 56. The other four lie in
-  the 22q11 repeats and the immunoglobulin lambda locus
-- At the ABCA7 VNTR, all 462 walk rows match gbz-base's to the bp
-- The plugin draws the same graph from format 2 walk files as from format 1
-  in 49 of 50 chr22 windows; the 50th, in 22q11, lacks 3,111 nodes off the
-  reference
