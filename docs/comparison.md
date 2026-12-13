@@ -2,8 +2,13 @@
 
 gfa-to-tabix, gbz-base and gfaidx each let a program fetch one region of a
 pangenome graph, with the haplotypes that pass through it, without loading
-the whole graph. They differ in what they take as input and in which
-program reads the result:
+the whole graph. The main difference is where the files are read from.
+gfa-to-tabix is built for a browser reading a static web host by HTTP range
+request, so its formats are laid out to answer a region in a few requests
+and few bytes. gbz-base and gfaidx are built for a local disk: the GBZ-base
+paper recommends a local SSD and measures no remote access, and gfaidx
+reads local files. The three also differ in what they take as input and in
+which program reads the result:
 
 - **gfa-to-tabix** converts a GFA into compressed files on a static web
   host, such as an S3 bucket, from which a viewer in a web browser fetches
@@ -173,6 +178,7 @@ the first sentence applies to walk files too.
 
 |                 | gfa-to-tabix | gbz-base, with gbz-haplotype-index | gfaidx |
 | --------------- | ------------ | ---------------------------------- | ------ |
+| Built to be read from | a static web host, by HTTP range request: a few requests per window after the `.idx` | a local SSD, which its paper recommends; over HTTP, @gmod/gbz-base takes tens of round trips per window | local files, hundreds of byte ranges per window |
 | Read by         | JBrowse's graph plugin, and panbandage for walk files, in a web browser by HTTP range request | @gmod/gbz-base in a web browser by HTTP range request; `gbz-base query`, or `gbz-base-query` from @gmod/gbz-base, on the command line | its command line, C++ library or Python package, on local files; gfaidx-viz's server runs it for a browser |
 | Input           | rGFA, or GFA with P or W lines; walk files need P or W lines and integer node ids | a GBZ | any GFA 1 with at least one L line, with or without paths |
 | Region queries  | a region of a reference genome chosen with `--refs` | a region of a reference or generic path, or a node, with the graph within a given number of bp around it | a region on any path or rGFA sequence, a node and its neighbourhood, a whole path, or the paths through a set of nodes |
