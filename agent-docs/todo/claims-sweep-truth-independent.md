@@ -44,19 +44,29 @@ metadata:
   haplotypes needs the page's members per row dumped for the window
 - 9 December, the same check over the 12 featured loci, chr7:73.08 Mb and
   chr2:242.0 Mb (`vcfrows.py`, `compare.py` in the evidence folder;
-  `ada:~/work/vcf-truth/featured/refined/compare.txt`): of 74 rows the VCF
-  supports 56 exactly by named members, puts 6 off by one haplotype, contradicts
-  none and cannot decide 12; every allele card count matches (GSTM1's
-  deletion alone 306 against 305). A planted swap of two haplotypes at
-  UGT2B17 left the counts alone and was named
-- Undecided rows need node lengths the VCF lacks (C4 "23 bp replaced by
-  26 kb", PGA "11 bp replaced by 19 kb", two chr1 rows), or lie inside one
-  top-level site (chr7 2.43 Mb, chr2 209 kb): cut the window from
+  `ada:~/work/vcf-truth/featured/refined/compare.txt`): `compare.py` tallies
+  74 rows as 56 supported exactly by named members, 8 off by a few, 6
+  contradicted and 4 it cannot decide; every allele card count matches
+  (GSTM1's deletion alone 306 against 305). A planted swap of two haplotypes
+  at UGT2B17 left the counts alone and was named
+- All 6 contradicted rows and 2 of the 8 off by a few are at chr7:73.08 Mb and
+  chr2:242.0 Mb, where the window lies inside one top-level site and
+  `compare.py` holds the page to the haplotype's allele over the whole site
+  ("5 bp replaced by 2.3 Mb"): chr7 "Each change gains or loses under 1 kb"
+  26 on the page against 11, "28 kb insertion" 35 against 0; chr2 "Each
+  change gains or loses under 1 kb" 97 against 0, "330 bp replaced by 1.5 kb"
+  7 against 0. The comparison cannot see inside the site, so these 8 are
+  unsettled, not cleared; the VCF's nested records (LV > 0) or the allele
+  traversals cut to the window would settle them
+  (`../handoffs/grouping-layers-dial-back.md`)
+- The other 6 off by a few are each one haplotype, at the featured loci
+- The 4 undecided rows need node lengths the VCF lacks (C4 "23 bp replaced by
+  26 kb", PGA "11 bp replaced by 19 kb", two chr1 rows): cut the window from
   `hprc-v2.1-mc-grch38.gbz` with `vg chunk` for the S lines
 - The six off by one are filed in `jb2hubs-haplotypes-left-out-of-rows.md`
 - Its rules restate the page's rule from the brief, so it tests whether the
   page reads the graph as vg does, not whether the graph is right
 - Assembly-based calls on shared samples (HGSVC) are the next outside source
-  after the raw VCF (56 of 74 rows by named members, none contradicted) and
+  after the raw VCF (56 of 74 rows by named members) and
   `../reference/jb2hubs-allele-frequencies-vs-callsets.md`, for the owner's
   concern that the page's rows are ad hoc variant calls

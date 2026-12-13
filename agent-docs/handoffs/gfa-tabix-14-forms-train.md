@@ -9,7 +9,7 @@ metadata:
 
 Done on 11 December, in release order:
 
-- jbrowse-components main: `records.labels.carrierShare` (999d000ef3), and "ref"
+- jbrowse-components main: `records.labels.carrierShare` (97648afab4), and "ref"
   for an empty REF. Not released: main's Push is red on
   `products/jbrowse-capture/src/readyChain.test.ts`, another thread's
   (jbrowse/capture rejecting JBrowse v4.3.0). A beta would carry 347 commits

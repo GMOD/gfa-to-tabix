@@ -21,4 +21,4 @@ Found by the 11 December review of graph-walks branch passed-twice.
 - The test oracle (`callsAgainstWalks.test.ts`) checks soundness only, so it
   cannot catch a wrong refusal: give it named positive cases for these
 - Optional snarl endpoints from the writer would settle where a site's ends
-  fall (`../ideas/waiting-on-a-call/snarl-sites-from-the-writer.md`)
+  fall (`../ideas/waiting-on-a-number/snarl-sites-from-the-writer.md`)
