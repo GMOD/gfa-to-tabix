@@ -51,14 +51,32 @@ metadata:
   at UGT2B17 left the counts alone and was named
 - All 6 contradicted rows and 2 of the 8 off by a few are at chr7:73.08 Mb and
   chr2:242.0 Mb, where the window lies inside one top-level site and
-  `compare.py` holds the page to the haplotype's allele over the whole site
-  ("5 bp replaced by 2.3 Mb"): chr7 "Each change gains or loses under 1 kb"
-  26 on the page against 11, "28 kb insertion" 35 against 0; chr2 "Each
-  change gains or loses under 1 kb" 97 against 0, "330 bp replaced by 1.5 kb"
-  7 against 0. The comparison cannot see inside the site, so these 8 are
-  unsettled, not cleared; the VCF's nested records (LV > 0) or the allele
-  traversals cut to the window would settle them
-  (`../handoffs/grouping-layers-dial-back.md`)
+  `compare.py` held the page to the haplotype's allele over the whole site
+  ("5 bp replaced by 2.3 Mb"), which cannot see a change inside the window
+- 13 December, those two windows again, from jb2hubs main 8569f711 and
+  @gmod/gfa-tabix 14.1.0 (`~/src/walks8-evidence/vcf-truth-20261213/`,
+  `ada:~/work/audit-1213/nested/`): each haplotype's allele traversal at the
+  top-level record, cut to the window with node lengths from the graph's S
+  lines (`ada:~/work/paf-vs-minimap2/nodes/node_lengths.tsv.gz`) and joined
+  as the page joins. No member of any row is false at either window. chr7:
+  "28 kb deletion, starting before this window" 338 true and 39 with no
+  top-level call, "28 kb insertion" 33 and 2, the first row 21 and 5; chr2:
+  all eight shown rows true of every member, and 319 of the 320 haplotypes in
+  rows under 5 members, the other (HG03516#1) a "no call" where the VCF calls
+  no change. A planted allele at chr7 and a planted swap at chr2 each turned
+  a named member false
+- The traversals' departures of 50 bp or more equal the reader's for all 406
+  called haplotypes at chr7 and 461 at chr2. The nested records (LV > 0)
+  cannot size these changes: none spans the 28 kb deletion or the insertion
+  point, and vg deconstruct gives '.' at a nested site the parent allele does
+  not pass through
+- Its join and its names restate the page's, so like 9 December it tests that
+  the page reads the graph as vg's traversals do. It is two windows, run by
+  hand: the same method over the nightly's windows would put the rows on the
+  nightly (`atwin.py`, `judge.py` and `dump.ts`, which runs the page's own
+  `walkFileForms`)
+- At chr2:242.0 Mb 320 of the page's placed haplotypes sit in 243 rows of
+  under 5 members, none shown as a row of its own
 - The other 6 off by a few are each one haplotype, at the featured loci
 - The 4 undecided rows need node lengths the VCF lacks (C4 "23 bp replaced by
   26 kb", PGA "11 bp replaced by 19 kb", two chr1 rows): cut the window from
