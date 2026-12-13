@@ -4,14 +4,16 @@ What each subcommand writes:
 
 | Subcommand              | Writes                                                           |
 | ----------------------- | ---------------------------------------------------------------- |
-| [build](#build)         | the index, contig layout, coarse tier, bubbles, manifest and JBrowse config, from one read of the graph |
-| [bubbles](#bubbles)     | a plain GFA's bubbles, from a snarl VCF                          |
-| [fold](#fold)           | the coarse tier: the graph with small variants folded            |
-| [paths](#paths)         | one row per bubble and sample, from `minigraph --call`           |
-| [from-gaf](#from-gaf)   | a minigraph graph's haplotype walks, from each assembly's GAF    |
-| [alleles](#alleles)     | deprecated: one row per allele, anchored on the reference        |
+| [build](#build-every-file-a-jbrowse-graph-track-reads) | the index, contig layout, coarse tier, bubbles, manifest and JBrowse config, from one read of the graph |
+| [bubbles](#bubbles-a-plain-gfas-bubble-file-from-a-snarl-vcf) | a plain GFA's bubbles, from a snarl VCF |
+| [fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference) | the coarse tier: the graph with small variants folded |
+| [paths](#paths-one-row-per-bubble-and-sample-from-minigraph-calls) | one row per bubble and sample, from `minigraph --call` |
+| [from-gaf](#from-gaf-a-gfa-with-w-lines-from-each-assemblys-gaf) | a minigraph graph's haplotype walks, from each assembly's GAF |
+| [alleles](#alleles-deprecated-one-row-per-allele-anchored-on-the-reference) | deprecated: one row per allele, anchored on the reference |
 
-## build
+<a id="build"></a>
+
+## `build`: every file a JBrowse graph track reads
 
 `gfa-to-tabix build` writes everything a JBrowse graph track reads:
 
@@ -24,10 +26,10 @@ gfa-to-tabix build ecoli.gfa.gz --reference K12 --snarls ecoli.snarls.vcf -o eco
 | ---------------------------------- | -------------------------------------------------- |
 | `hprc.graph.bed.gz`                | the fine index, anchored layout                    |
 | `hprc.contig.graph.bed.gz`         | the contig layout                                  |
-| `hprc.fold10000.graph.bed.gz`      | the coarse tier ([fold](#fold))                    |
-| `hprc.bubbles.bed.gz`              | the bubbles ([bubbles](#bubbles))                  |
-| `hprc.graph.json`                  | the [manifest](#the-manifest)                      |
-| `hprc.config.json`                 | the tracks ([JBrowse config](#the-jbrowse-config)) |
+| `hprc.fold10000.graph.bed.gz`      | the coarse tier ([fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference)) |
+| `hprc.bubbles.bed.gz`              | the bubbles ([bubbles](#bubbles-a-plain-gfas-bubble-file-from-a-snarl-vcf)) |
+| `hprc.graph.json`                  | the [manifest](#the-manifest-paths-of-the-files-build-wrote) |
+| `hprc.config.json`                 | the tracks ([JBrowse config](#the-jbrowse-config-build-writes-and-a-graph-track-written-by-hand)) |
 
 `--format 1` writes each of the three indexes as a `.segs.bed.gz` and
 `.links.bed.gz` pair instead. Each `.bed.gz` gets a `.tbi`, or a `.csi` when a
@@ -40,11 +42,11 @@ row lies past the 512 Mb a Tabix index holds. The config then sets
 - `--assembly` sets the JBrowse assembly the tracks sit on. Default the
   graph's reference sample, else `reference`; the config maps it onto the
   sample with `assemblyNameToPanSN`
-- `build` tells an rGFA from a plain GFA as
-  [the index does](index-format.md#how-the-tool-tells-them-apart), and
-  `--snarls` makes it a plain GFA
-- An rGFA's bubbles need `gfatools` on PATH; `build` runs it on the text
-  alongside its own parse
+- `build` tells an rGFA from a plain GFA by the
+  [same rules as the index](index-format.md#how-the-tool-tells-an-rgfa-from-a-plain-gfa),
+  and with `--snarls` it treats the graph as a plain GFA
+- `build` finds an rGFA's bubbles by running `gfatools` from PATH on the GFA
+  text, alongside its own parse of the graph
 - When `gfatools` is missing, exits non-zero or crashes, `build` notes why,
   with the exit status or signal and the end of its stderr, and writes the
   rest with no bubble file
@@ -53,7 +55,9 @@ row lies past the 512 Mb a Tabix index holds. The config then sets
 - `zstd -dc graph.gfa.zst | gfa-to-tabix build - -o graph` reads other
   compression
 
-### The manifest
+<a id="the-manifest"></a>
+
+### The manifest: paths of the files `build` wrote
 
 The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 `null` for one not written, so it works wherever the set is hosted:
@@ -74,18 +78,21 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
   `GRCh38#0#chr1`), `null` when the backbone names have no sample
 - `index`, `contig`, `tier.prefix`: prefixes of `.graph.bed.gz` files, or of
   `.segs.bed.gz` and `.links.bed.gz` pairs where the format is 1
-- `format` gives the format of `index` and `contig`, `tier.format` that of
-  the tier
+- `format` is the format of `index` and `contig`, and `tier.format` is the
+  format of the tier
 
-### The JBrowse config
+<a id="the-jbrowse-config"></a>
+
+### The JBrowse config `build` writes, and a graph track written by hand
 
 `<prefix>.config.json` is ready to merge into a JBrowse config. It loads the
 [graph genome viewer plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
 and holds a graph track and, with a bubble file, two bubble tracks. For a plain
 GFA, `<prefix>.graph.bed.gz` and the tier are in the contig layout and no
-`.contig` file is written, since the anchored layout files a segment under every
-reference position its branch spans, which on pggb's collapsed repeats is
-megabases. A graph track written by hand names the file and its index:
+`.contig` file is written, since in the anchored layout the tool files a
+segment under every reference position its branch spans, which on pggb's
+collapsed repeats is megabases. A graph track written by hand lists the file
+and its index:
 
 ```json
 {
@@ -121,15 +128,20 @@ megabases. A graph track written by hand names the file and its index:
   }
   ```
 
-- `coarse` names the coarse tier ([fold](#fold))
-- Walk files take `walksUri`; see [readers](walks-reading.md#readers)
+- `coarse` names the coarse tier
+  ([fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference))
+- The adapter takes walk files in `walksUri`; see
+  [readers](walks-reading.md#readers-and-hosted-hprc-files)
 
-## bubbles
+<a id="bubbles"></a>
+
+## `bubbles`: a plain GFA's bubble file, from a snarl VCF
 
 `gfa-to-tabix bubbles --snarls <vcf> -o <prefix>` writes
 `<prefix>.bubbles.bed.gz` and its index from a `vg deconstruct` snarl VCF
 (`pggb -V` writes one too). `gfatools bubble` finds no bubbles in a plain GFA,
-so this command gives a plain GFA the file `gfatools` gives an rGFA.
+so for a plain GFA this command writes the file that `gfatools` writes for an
+rGFA.
 
 ```bash
 vg deconstruct -P K12 -a graph.gbz > graph.snarls.vcf
@@ -144,23 +156,25 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 - Columns are `gfatools bubble`'s: chrom, start, end, segments, walks,
   inversion, shortest, longest, three `.`, and the segment ids, the first
   qualified by its reference start (`544433@3943363`)
-- `build` knows which segments it turned forward
-  ([plain GFA](index-format.md#plain-gfa-with-paths)), so a segment
-  the reference reads reversed is no inversion. `bubbles` alone has no graph to
-  say which turned, and takes every `<` as reverse
+- `build` keeps track of the segments it turned forward
+  ([plain GFA](index-format.md#plain-gfa-with-paths)), so a segment the
+  reference reads reversed is no inversion. `bubbles` alone reads no graph, so
+  it cannot tell which segments were turned, and it takes every `<` as reverse
 
-## fold
+<a id="fold"></a>
+
+## `fold`: the coarse tier, with small variants folded into the reference
 
 `gfa-to-tabix fold <graph> --below <bp> -o <prefix>` writes the index of the
-graph with every variant under `bp` folded into the reference: the coarse tier a
-graph track draws once zoomed out past the fine index, so a whole chromosome
-fits.
+graph with every variant under `bp` folded into the reference. A graph track
+draws this coarse tier once the view is zoomed out past the fine index, so a
+whole chromosome fits.
 
 ```bash
 gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 ```
 
-- It keeps the backbone, every allele whose own length or the reference it
+- The fold keeps the backbone, every allele whose own length or the reference it
   replaces reaches `bp`, and the shortest way from each one's ends back to the
   backbone. The reference between kept alleles becomes one segment
 - `--layout` and `--max-component` should match the fine index's, so a tier
@@ -168,25 +182,30 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
   reference, as for the index
 - The graph track folds each cut it draws the same way, at ten of the linear
   view's pixels. A tier folded at N and handed over at N / 10 bp per pixel
-  draws close to what the fine cut drew just below the handover:
-  `coarse: { uri: "hprc.fold10000", aboveBpPerPx: 1000 }` in the track's config
-- The two differ where the way back from a big allele to the backbone runs
-  through part of a small allele in one fold and not the other
+  looks close to the fine cut just below the handover. The track's config
+  sets that handover with
+  `coarse: { uri: "hprc.fold10000", aboveBpPerPx: 1000 }`
+- The tier and the graph track's fold differ where the way back from a big
+  allele to the backbone runs through part of a small allele in one fold and
+  not the other
 - The fold is [bandage-core](https://github.com/GMOD/bandage-core)'s
   `foldVariants`, ported. `scripts/parity-fold.sh` compares the rows with
   `bandage-fold | gfa-to-tabix -` byte for byte, at five sizes and both
   layouts, and CI runs it
 - The fold takes seconds on HPRC release 2.1's whole-genome SV rGFA, which
-  `bandage-fold` cannot read: Node refuses that much text as one string
+  `bandage-fold` cannot read because Node refuses that much text as one string
 
-## paths
+<a id="paths"></a>
+
+## `paths`: one row per bubble and sample, from minigraph calls
 
 `gfa-to-tabix paths -o <prefix> <ref.call.bed> [<sample.call.bed> ...]`
 
-- **In:** the files `minigraph --call` writes, one per sample, the reference's first
+- **In:** the files `minigraph --call` writes, one per sample, with the
+  reference's file first
 - **Out:** `<prefix>.bed.gz` and its index, one row per bubble and sample. A
   multi-row feature display partitioned on `strain` draws a lane per haplotype,
-  each block that haplotype's allele at that bubble
+  and each block is that haplotype's allele at that bubble
 
 ```bash
 for fa in ref.fa s1.fa s2.fa; do
@@ -195,8 +214,9 @@ done
 gfa-to-tabix paths -o graph.paths ref.call.bed s1.call.bed s2.call.bed
 ```
 
-- A file's name without `.call.bed` is its sample. The reference's sample name
-  gives the PanSN prefix (`ref#1#`) that the rows drop from their contigs
+- A file's name without `.call.bed` is its sample. The command drops the
+  PanSN prefix made from the reference's sample name (`ref#1#`) from the
+  rows' contigs
 - minigraph writes one line per bubble, in the same order for every sample; the
   command refuses files of different lengths
 - A bare `.` in a call line is no alignment over the bubble (`nocall`), not a
@@ -220,12 +240,14 @@ track draws with no colour config):
 
 - `alleles` and `nonRef` repeat down a bubble's rows, so one filter on either
   cuts the track to the sites worth looking at
-- At a pure-insertion bubble, `*` is the reference allele, and `delta`
-  classifies it
+- At a pure-insertion bubble, `*` is the reference allele, and the class
+  comes from `delta`
 - The command holds every row in memory, so hundreds of samples over a whole
   genome's bubbles need the memory for all of them
 
-## from-gaf
+<a id="from-gaf"></a>
+
+## `from-gaf`: a GFA with W lines, from each assembly's GAF
 
 `gfa-to-tabix from-gaf <graph.rgfa.gz> <sample.gaf> [...] -o <out.gfa.gz>`
 
@@ -246,25 +268,28 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
 
 - The reference's W lines are each sequence's rank-0 segments in `SO` order; a
   gap between them is an error
-- Each primary alignment gives the nodes it covers whole. A W line starts where
-  the CIGAR places its first node, and the rest follow by node length, so a
-  later node can sit up to 1 kb from where the CIGAR places it
+- The command takes from each primary alignment the nodes it covers whole. A
+  W line starts where the CIGAR places its first node, and the rest follow by
+  node length, so a later node can sit up to 1 kb from where the CIGAR places
+  it
 - A node whose stretch of contig differs from its length by more than 1 kb is
   left out, and a W line ends there, or where the next node starts more than
   1 kb from where it ends
 - A contig's longest stretches are placed first, and a node over one placed
   already, or off the contig, is left out, so a contig's W lines never overlap
-- stderr counts the W lines and the nodes left out
+- The command counts the W lines and the nodes left out on stderr
 
-## alleles
+<a id="alleles"></a>
 
-Deprecated, and gone in the next major version: `build` no longer writes the
-allele inventory.
+## `alleles` (deprecated): one row per allele, anchored on the reference
+
+`alleles` is deprecated and will be removed in the next major version, and
+`build` no longer writes the allele inventory.
 
 - **In:** `<prefix>.graph.bed.gz`, or a format 1 pair, indexed with
   `--layout contig`. The command needs no graph, so a hosted index works
 - **Out:** `<prefix>.alleles.bed.gz` and its index, one row per allele the graph
-  holds, anchored on the reference, with a CIGAR that states its size
+  holds, anchored on the reference, with its size as a CIGAR
 
 ```bash
 gfa-to-tabix hprc.sv.gfa.gz --layout contig -o hprc
@@ -277,13 +302,14 @@ gfa-to-tabix alleles hprc
   an off-backbone one, in whichever direction the L line names them. At a
   branch it follows the first node in segment order on the same contig, else
   the first
-- The walk ends at the first node linked to the backbone of the sequence it
-  left, and writes one allele per such link. It passes links to another
-  sequence's backbone, and leaves out an exit behind the entry, a duplication
+- `alleles` ends the walk at the first node linked to the backbone of the
+  sequence it left, and writes one allele per such link. It passes links to
+  another sequence's backbone, and leaves out an exit behind the entry, since
+  that is a duplication
 - `alleles` writes a route walked from both ends once, with `segments` in the
   direction that sorts first, so neither the order of the L lines nor their
   direction changes the rows
-- A walk that never rejoins the backbone is dropped, and the count goes to
-  stderr
+- `alleles` drops a walk that never rejoins the backbone and prints the count
+  of such walks on stderr
 - Columns: `#chrom start end name score strand thickStart thickEnd itemRgb class
   delta altLen refLen CIGAR discoveryRank firstSeenIn nested segments`

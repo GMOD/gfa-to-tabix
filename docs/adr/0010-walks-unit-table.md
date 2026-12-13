@@ -162,7 +162,7 @@ zcat f.walks.gz | awk -F'\t' '$1=="GRCh38#0#chr22" && $2<20001000 && $3>20000000
 
 ### What a writer guarantees
 
-[walks-format.md](../walks-writer.md#what-the-writer-guarantees) lists the
+[walks-format.md](../walks-writer.md#checks-on-the-tools-files-and-guarantees-beyond-the-format) lists the
 guarantees and says which the build checks and which the tests and the
 file checks do. In short:
 

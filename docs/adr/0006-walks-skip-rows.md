@@ -85,7 +85,7 @@ pggb chrY, built with `--refs GRCh38,CHM13`:
 - **One row under the jump's whole interval:** Tabix returns it for every
   window inside, but files it in a coarse bin, so every query there reads it,
   as with the node and link index's wide intervals
-  ([wide intervals](../index-format.md#wide-intervals))
+  ([wide intervals](../index-format.md#wide-intervals-rows-read-by-every-overlapping-query))
 - **Follow `nx` tags further in the reader:** the window's chunks hold no row of
   the haplotype to follow from
 - **A row per jump:** 76 to 186 times the rows on chrY, for the same chunks

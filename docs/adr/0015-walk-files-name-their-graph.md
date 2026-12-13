@@ -22,7 +22,7 @@
 
 - **The index names its graph and the walk file did not.** The node and
   link index's first line states `graph:Z:`, a hash of the segments
-  ([index format](../index-format.md#what-the-file-holds),
+  ([index format](../index-format.md#the-header-node-rows-and-link-rows),
   [ADR 0007](0007-node-link-format-2.md)). Nothing in a walk file said
   which GFA it came from, so nothing could pair it with an index of the
   same graph or tell that two files of one reference came from different

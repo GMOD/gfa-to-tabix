@@ -1,8 +1,8 @@
 # gfa-to-tabix documentation
 
-The [README](../README.md) says what the tool is and how to run it.
+For what the tool is and how to run it, see the [README](../README.md).
 
-## The node and link index
+## The node and link index, and the subcommands
 
 - [The node and link index](index-format.md): its columns, layouts and
   inputs, and how to pick the reference
@@ -24,12 +24,12 @@ In reading order:
   how a reader reads a region
 - [Walks from assemblies: two routes](walks-from-assemblies.md): aligning
   assemblies to a minigraph graph with `from-gaf`, or building with
-  Minigraph-Cactus, and what each gives
+  Minigraph-Cactus, and how the two routes compare
 
-## Other tools
+## Comparison with gbz-base and gfaidx
 
-- [Comparison with gbz-base and gfaidx](comparison.md): how the three differ
-  and which to pick, with the tables and methods in
+- [Comparison with gbz-base and gfaidx](comparison.md): how gfa-to-tabix,
+  gbz-base and gfaidx differ and which to pick, with the tables and methods in
   [Comparison details](comparison-details.md)
 
 ## Working on gfa-to-tabix

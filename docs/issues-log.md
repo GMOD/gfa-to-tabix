@@ -2091,7 +2091,7 @@ Where the findings have come from so far, and the rule each gives:
   comes back from neither side. 49 lines of the hosted GRCh38 file, all
   between unplaced or unlocalized scaffolds. Source: a hand-made graph
   with two reference sequences, then a count on the hosted file. Fix:
-  none; [What a cut returns](walks-reading.md#what-a-cut-returns),
+  none; [What a cut returns](walks-reading.md#pieces-and-departures-returned-by-a-cut),
   by ADR 0011. Guard: `cross-sequence.py` counts them in any file
 - **2026-11-11, a blinded review (a comma in an assembly name misnumbers
   the carriers).** The node and link index lists a plain GFA's assemblies
@@ -2208,7 +2208,7 @@ Where the findings have come from so far, and the rule each gives:
   a line with no later step and no record inside the drawn stretch ends
   there, which is false of a line that goes on on another sequence of
   the reference. Source: `open-problems.md`.
-  Fix: the page ([What a cut returns](walks-reading.md#what-a-cut-returns)) says what a reader can know, no later step on that
+  Fix: the page ([What a cut returns](walks-reading.md#pieces-and-departures-returned-by-a-cut)) says what a reader can know, no later step on that
   sequence, and that no row tells such a line from one that stops; no
   byte changed. Guard: none
 - **2026-11-12, a proposal and three reviews of how P line names are read

@@ -40,7 +40,7 @@ program reads the result:
   runs gfaidx on a server: a browser asks the server for a region and
   receives that region's GFA
 
-## Which to use
+## Which tool to use: gfa-to-tabix, gbz-base or gfaidx
 
 - Use **gfa-to-tabix** when you start from a GFA and want a browser to show
   the graph and its named haplotypes with the fewest requests and the
@@ -52,8 +52,9 @@ program reads the result:
     and integer node ids, such as Minigraph-Cactus and pggb write
   - You need not run gfa-to-tabix for HPRC v2.1. jbrowse.org hosts walk
     files for its Minigraph-Cactus graphs, where `f8` marks walk format 8.
-    Each has a directory at the same URL plus `.idx`, and a JBrowse track
-    configuration for them is in [Reading walk files](walks-reading.md#readers):
+    The `.idx` file of each is at the same URL plus `.idx`, and a JBrowse
+    track configuration for them is in
+    [Reading walk files](walks-reading.md#readers-and-hosted-hprc-files):
     - GRCh38 coordinates:
       `https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz`
     - CHM13 coordinates:
@@ -81,7 +82,7 @@ program reads the result:
   reference genomes chosen with `--refs` when it writes the walk files, one
   walk file per genome
 
-## What we measured
+## Measurements: time and requests per window, file size and building
 
 We indexed two HPRC chromosomes with gfa-to-tabix and gfaidx: chr22 from
 the v2.1 Minigraph-Cactus graph and chrY from the release 2 pggb graph, with
@@ -98,7 +99,8 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
   - **chrY:** graph-walks is faster in nearly every window. In chrY's
     repeats, gfaidx returns each haplotype from its first to its last
     visit to the window, with everything it visits between distant copies,
-    where a walk file returns only the haplotype's pieces in the window
+    where graph-walks returns from a walk file only the haplotype's pieces
+    in the window
   - **With the options JBrowse's graph plugin and panbandage cut with,**
     graph-walks takes about as long on most windows, and refuses the few
     windows of millions of steps with a notice to zoom in, though only
@@ -118,12 +120,12 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
   GRCh38 and CHM13 walk files, written without bases, are together a third
   of the size of the gbz-base database, which holds the bases, and smaller
   than its haplotype index
-- **Building:** written without `--sequences`, so with no bases, a walk file
-  builds faster than gfaidx's index on both chromosomes, but takes several
-  times gfaidx's memory on chrY. We did not build the gbz-base database,
+- **Building:** without `--sequences`, so with no bases, gfa-to-tabix
+  writes a walk file faster than gfaidx builds its index on both
+  chromosomes, but takes several times gfaidx's memory on chrY. We did not build the gbz-base database,
   which HPRC hosts
 
-## Differences
+## Differences between gfa-to-tabix, gbz-base and gfaidx, feature by feature
 
 |                 | gfa-to-tabix | gbz-base, with gbz-haplotype-index | gfaidx |
 | --------------- | ------------ | ---------------------------------- | ------ |

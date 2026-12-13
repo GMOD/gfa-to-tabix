@@ -9,7 +9,7 @@ metadata:
 
 - The tool writes a link row's two carrier tags under one name, `SB:H:`,
   with values that aren't SAM `H` hex
-  ([What the file holds](../../../docs/index-format.md#what-the-file-holds))
+  ([What the file holds](../../../docs/index-format.md#the-header-node-rows-and-link-rows))
 - Today's readers cope. graph-walks, the only one that parses `SB`, takes
   the two tags by column (`parseGraphRow` in `src/rgfaBed.ts`), and
   bandage-core gets carriers as `SM:Z:` from graph-walks

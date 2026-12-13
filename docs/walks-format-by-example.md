@@ -1,12 +1,11 @@
 # Walk files by example
 
-This page reads one small walk file line by line and accounts for every
-number shown. [Walk files in brief](walks-format-in-brief.md) gives the
-ideas of the format in short, and the
-[specification](walks-format.md) is the authority where this page
-simplifies.
+On this page we read one small walk file line by line and explain every
+number shown. [Walk files in brief](walks-format-in-brief.md) is a short
+summary of the format, and the [specification](walks-format.md) is the
+authority where this page simplifies.
 
-## The example
+## The example graph: a 90 bp reference and four more haplotypes
 
 [walks-example.gfa](figures/walks-example.gfa) has a 90 bp reference of
 nine 10 bp nodes, and four more haplotypes:
@@ -38,7 +37,7 @@ example.GRCh38.walks.gz.idx
 ```
 
 gfa-to-tabix cuts the paths into tiles of 30 bp and names each tile by where
-it starts, counting from 0. This page reads what a viewer fetches to draw
+it starts, counting from 0. We follow what a viewer fetches to draw
 chr1:31-60: tile 30, and the `departures` unit beside it, which is there
 because `HG002#2` goes from node 2 straight to node 8, over the whole tile.
 
@@ -56,18 +55,19 @@ unit and gunzip it without the others. The strip in the figure under
 each as wide as its bytes:
 
 - **The header** names the reference and lists the other haplotypes
-- **A tile** has the paths through one stretch of the reference. A node is
-  never split between two tiles: a tile has the reference steps that start
-  inside it, so its stretch can run past the next cut
+- **A tile** has the paths through one stretch of the reference. Each
+  reference step lies whole in the tile it starts in, so a tile's stretch
+  can run past the next cut
 - **A `departures` unit** has the `departure` rows of one stretch of the
   reference, and is in the file only where there is such a row. `HG002#2`'s
-  row is over all three tiles, so this file has three of these units. Here
-  a stretch is one tile. In a file with long departures some stretches are
-  8, 64 or 512 tiles long, so a region can overlap several of these units
+  row is over all three tiles, so this file has three of these units, each
+  over a stretch of one tile. In a file with long departures some
+  stretches are 8, 64 or 512 tiles long, so a region can overlap several
+  of these units
 - **The table** lists the byte range of every tile and `departures` unit of
   one chromosome
 
-This file's header follows. Its first line, `#walks`, is
+The header of example.GRCh38.walks.gz starts with its `#walks` line of
 [tags](walks-format.md#header), among them the format number and the tile
 length:
 
@@ -82,7 +82,7 @@ length:
 
 ## Reading one region
 
-A viewer starts from the `.idx`, which gives the byte range of the header
+A viewer starts from the `.idx`, which holds the byte range of the header
 and of each chromosome's table, as an offset and a length, and each
 chromosome's length in bp on the `#length` line after it. Its first line
 is the header's `#walks` line with `bytes:i:`, the data file's length,
@@ -95,11 +95,12 @@ GRCh38#0#chr1  898  151
 #length        GRCh38#0#chr1  90
 ```
 
-A viewer finds a region's bytes in two lookups. The small `.idx` says where a
-chromosome's table is in the data file; the table, after that chromosome's
-units, gives the stretch and the byte range of each of them. The viewer reads the `.idx`
-and the table once, when it opens the file, then fetches the units over a
-region, here tile 30 and its departures unit, in one range request.
+A viewer finds a region's bytes in two lookups. The small `.idx` holds the
+byte range of each chromosome's table in the data file, and the table,
+after that chromosome's units, lists the stretch and the byte range of
+each unit. The viewer reads the `.idx` and the table once, when it opens
+the file, then fetches the units over a region, here tile 30 and its
+departures unit, in one range request.
 
 ![example.GRCh38.walks.gz, marked a walk file and not Tabix, drawn as a strip of its units in file order, the width of a unit its size in bytes: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: a box for example.GRCh38.walks.gz.idx, which says where chr1's table is in bytes, points at the table's segment of the strip. That segment opens out below into a table with the columns chr1, unit and bytes, and a row for tile 0, tile 30 and tile 60 and for the departures unit beside them. Step 2: the region chr1:31-60 points into the table and lights its two rows for 31-60, tile 30 and departures. Step 3: those rows point back at tile 30 and its departures unit in the strip, lit and labelled one request with their byte range](figures/walks-read.svg)
 
@@ -116,19 +117,20 @@ the chromosome it shows. The table lists the units of chr1:
 #entry  GRCh38#0#chr1  60  90  departures  .   797  101
 ```
 
-An `#entry` line gives one unit: the stretch of chr1 it covers, its kind,
-its name, and then its byte offset and its length in the `.gz` file. The
-name of a tile is the position it was cut at, and the other units have
+An `#entry` line has, for one unit, the stretch of chr1 it covers, its
+kind, its name, and then its byte offset and its length in the `.gz` file.
+The name of a tile is the position it was cut at, and the other units have
 none.
 
 To draw chr1:31-60, which is 30 to 60 in the file's 0-based coordinates:
 
 - The viewer picks the entries that overlap 30 to 60, which are the `tile`
   and `departures` entries of `30 60`
-- The two units are adjacent in the file, so one request fetches both:
-  from the offset of the first to the end of the second
+- The tile and the `departures` unit are adjacent in the file, so one
+  request fetches both, from the offset of the first to the end of the
+  second
 
-## What the viewer gets
+## The ten lines of tile 30 and its `departures` unit, gunzipped
 
 Gunzipped, the two units are these ten lines:
 
@@ -145,18 +147,19 @@ GRCh38#0#chr1  30  60  walk       HG003#1#chr1   0  30  1  2  8  0
 GRCh38#0#chr1  10  80  departure  HG002#2#chr1   20  0  0  20  +  1  70  +  1  .
 ```
 
-The numbers in these lines are encoded: a step is written as twice its
-node id, and a later number in a list as a difference from the one before.
-The sections below decode each line. Decoded, the tile's rows come to this:
-the `ref` and `route` rows are written once, and each `walk` row points at
-the one its haplotype follows.
+In these lines a step is written as twice its node id, and a later number
+in a list is written as a difference from the one before; the sections
+below decode each line. Decoded, the `ref` row and each detour's `route`
+row appear once in the tile, and each `walk` row points at the row its
+haplotype follows.
 
 ![Tile 30 of example.GRCh38.walks.gz, marked a walk file and not Tabix, chr1:31-60, in two columns. On the left, headed written once: the ref row, drawn as nodes 4, 5 and 6; the nodes row, node 10, 7 bp; route 0, node 4, a dashed link and node 6; and route 1, nodes 4, 10 and 6. On the right, headed a row per haplotype, the walk rows, level with the row they point at and joined to it by an arrow: HG002#1, follows ref; HG003#1, route 0; CHM13#0, route 1. A dashed empty row for HG002#2 says no node in tile 30: see departures, and under the tile sits its departures unit, outlined in HG002#2's colour and naming it](figures/walks-rows.svg)
 
-The last line, the `departure` row, says that `HG002#2` left the reference
-at 20 and rejoins it at 70, with no sequence between leaving and rejoining.
-Its `10 80` is wider than its unit's `30 60`, because a row states its own
-stretch of the reference.
+In the last line, the `departure` row, `HG002#2` leaves the reference at
+20 and rejoins it at 70, with no sequence between leaving and rejoining.
+The row's `10 80` is wider than its unit's `30 60`, because a row's
+`start end` is the stretch of the reference that the row covers, whatever
+unit holds it.
 
 ## The columns every row starts with
 
@@ -181,12 +184,12 @@ region.
   line's steps in one tile, with a step on that tile's reference. A `ref`
   row or a `walk` row is one piece
 
-## How a row writes a step
+## Steps as numbers: twice the node id, plus 1 if reversed
 
-A W line writes a step as `>4` or `<4`, which is node 4 forward or
-reversed. A row writes a step as one number: twice the node id, plus 1 if
-the step is reversed. `>4` is `8` and `<4` is `9`. The specification calls
-this number a handle.
+In a W line a step is `>4` or `<4`, which is node 4 forward or reversed.
+In a row a step is one number, which the specification calls a handle:
+twice the node id, plus 1 if the step is reversed. `>4` is `8` and `<4` is
+`9`.
 
 In a list of steps, each number after the first is a difference from the
 node id before it: twice the difference, plus 1 if the step is reversed.
@@ -213,7 +216,7 @@ GRCh38#0#chr1  30  60  ref  GRCh38#0#chr1  0  30  1  3  8,2,2  10,10,10  .
 |---|---|---|
 | `path` | `GRCh38#0#chr1` | the W line this row is a piece of |
 | `fragStart` | `0` | where that W line starts on its contig, as the W line's start column gives it |
-| `hapOffset` | `30` | the position on the path's contig where this piece starts, counted from the start of the contig. Here it equals `start`, because the row is the reference's own |
+| `hapOffset` | `30` | the position on the path's contig where this piece starts, counted from the start of the contig. Here it equals `start`, because the row is a piece of the reference |
 | `piece` | `1` | the number of this piece along its W line, counted from 0. Piece 0 is in tile 0 |
 | `nsteps` | `3` | the number of steps in the piece |
 | `steps` | `8,2,2` | the steps, `>4 >5 >6` |
@@ -231,7 +234,7 @@ GRCh38#0#chr1  30  60  route  -4  12  -8
 The `nodes` row has two columns, `ids` and `lengths`, for the nodes off
 the reference that the tile's routes visit: node 10 is 7 bp.
 
-- A node has no strand, so the row writes the id itself, `10`, where a step
+- A node has no strand, so the row holds the id itself, `10`, where a step
   on node 10 is `20`
 - With several nodes, each later id is its difference from the one before,
   and the lengths are written as they are: `10,2,1` and `7,4,9` are nodes
@@ -299,8 +302,8 @@ A reader rebuilds the piece from the tile's `ref` and `route` rows:
 - Stop after `nsteps` steps, which counts every step of the piece, on the
   reference or off it
 
-This example's pieces all run forwards. A piece that walks the reference's
-nodes in reverse follows the `ref` row backwards, and
+Every piece in the example runs forwards, but a piece that walks the
+reference's nodes in reverse follows the `ref` row backwards;
 [Decoding a walk row](walks-format.md#decoding-a-walk-row) has the rule in
 full.
 
@@ -336,7 +339,7 @@ GRCh38#0#chr1  70  90  walk  HG002#2#chr1  0  20  1  2  16  .
 `HG002#2` has no `walk` row in tile 30, because a `walk` row needs a step
 on the tile's reference and `HG002#2` has none there. A viewer that read
 tile 30's rows alone would draw chr1:31-60 without it. The `departure` row
-gives where the path went:
+holds where the path went:
 
 ```
 GRCh38#0#chr1  10  80  departure  HG002#2#chr1  20  0  0  20  +  1  70  +  1  .
@@ -346,8 +349,8 @@ The row's `start end`, `10 80`, runs from the start of node 2, the last
 reference node before the path leaves, to the end of node 8, the first after it
 rejoins, and a copy sits in the `departures` unit beside the tiles that stretch
 touches. The copy beside tile 30 comes in the same request, so the viewer draws
-`HG002#2` crossing the region. The row gives positions and no node ids: the ids
-of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
+`HG002#2` crossing the region. The row holds positions and no node ids;
+the ids of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
 
 ![Top: the reference nodes 1 to 9 of GRCh38#0 along chr1, 0 to 90, with chr1:31-60 shaded and nodes 2 and 8 outlined in HG002#2's colour. HG002#2's lane runs to a dot at 20, dashed to a dot at 70, and on. Under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, holding the row's text with 10 80, departure, HG002#2#chr1, 20 and 70 in bold. Lines run from the bar into the three departures units, outlined in HG002#2's colour and naming it, in a row of the file's units under their tiles, a tile and a departures unit under tile 0, tile 30 and tile 60; tile 30 and its departures unit are lit. Bottom: chr1:31-60 drawn twice, nodes 4, 5 and 6 with lanes for HG002#1, HG003#1, HG002#2 and CHM13#0. Headed without the departure row, HG002#2's lane is empty and says no row in tile 30. Headed with the departure row, it is a dashed line across the view, from 20 to 70, and an arrow runs to it from the lit departures unit](figures/walks-departure.svg)
 
@@ -362,12 +365,13 @@ of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
 | `leavePasses` | `1` | how many times the reference passes the node the path leaves from. It is a number in every row, where `passes` can be `.` |
 | `rejoinPos` `rejoinStrand` | `70` `+` | the path rejoins the reference at 70, walking forward along it |
 | `rejoinPasses` | `1` | the same count for the node it rejoins on |
-| `ownTiles` | `.` | the names of the tiles whose `walk` rows have the path's steps between the two positions, with commas between. None here, since `ownBp` is 0 |
+| `ownTiles` | `.` | the names of the tiles whose `walk` rows have the path's steps between the two positions, with commas between. Empty here, since `ownBp` is 0 |
 
-- **Which paths have one:** a path that leaves the reference in one piece
-  and rejoins it in another, nearly always a piece in another tile. A
-  path that follows the reference from one tile into the next has none,
-  and neither has a path that leaves the reference and never rejoins it
+- **Which paths have a `departure` row:** a path that leaves the reference
+  in one piece and rejoins it in another, nearly always a piece in another
+  tile. A path that follows the reference from one tile into the next has
+  none, and neither has a path that leaves the reference and never
+  rejoins it
 - **What a viewer draws:** from this row alone, a viewer of chr1:31-60
   draws `HG002#2` crossing the whole region with no nodes, since it left
   at 20 and rejoins at 70
@@ -381,7 +385,7 @@ of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
 - **A detour inside one tile has no `departure` row,** because the tile's
   `route` and `walk` rows show it, as they show `CHM13#0`'s and `HG003#1`'s
 
-## What a walk file leaves out
+## Left out of a walk file: bases, links no path takes and paths off the reference
 
 - **Bases:** the rows have node ids and lengths. `--sequences` adds the
   bases to the `ref` and `nodes` rows
@@ -395,7 +399,7 @@ of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
 - **Where a path goes on another chromosome:** a path that moves onto
   another sequence of the reference and stays there looks, on the first
   sequence, like a path that stops
-  ([What a cut returns](walks-reading.md#what-a-cut-returns))
+  ([What a cut returns](walks-reading.md#pieces-and-departures-returned-by-a-cut))
 
 ## Cases the example lacks
 

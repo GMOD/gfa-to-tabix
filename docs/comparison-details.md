@@ -18,9 +18,9 @@ tile.
 | Haplotype paths | per 64 kb tile of the reference: the reference's path, each distinct route a haplotype takes off it, and the routes each piece of a haplotype takes | the GBWT, in the node rows | every step of every P and W line, and for each node the lines and steps that visit it |
 | Growth with N haplotypes | distinct routes grow as N^0.36 and the lists of routes each piece takes as N^0.86; [measured on chr22 up to 5,000 synthetic haplotypes](placement/scale-past-464.md), the writer's default abridging makes the file and the table grow faster than the haplotypes | the GBWT grows sublinearly, because haplotypes share runs | the path index stores each step, so it grows with the total steps of all paths |
 | Paralog jumps   | the steps after a jump take the paralog's tile ([details](walks-writer.md#repeats-in-pggb-graphs)); on chr22, fewer than 0.1% of steps, in at most 74 of the 1,130 paths besides GRCh38's, nearly all in 22q11 | reaches those nodes by graph distance | the default `--mode all` keeps each path from its first to its last node on the reference interval, and `--haplotype_gap` cuts the path where more bp than the gap lie between two such nodes |
-| Known limits    | a path that crosses onto another sequence of the reference reads as ending there ([What a cut returns](walks-reading.md#what-a-cut-returns)); where the reference passes a node more than once, a step's position is the writer's choice ([Exact and chosen](walks-format.md#exact-and-chosen)) | none measured here | every region query reads the member of links between communities whole; a 64 kb window in a repeat can write hundreds of MB of GFA, with `--haplotype_gap 10kb` too ([below](#reading-a-64-kb-window)); `.ndx` holds two hashes of each node name in place of the name, so two names with the same hashes would match one entry; P lines with overlaps get no coordinates |
+| Known limits    | a path that crosses onto another sequence of the reference reads as ending there ([What a cut returns](walks-reading.md#pieces-and-departures-returned-by-a-cut)); where the reference passes a node more than once, a step's position is the writer's choice ([Exact and chosen](walks-format.md#exact-and-chosen)) | none measured here | every region query reads the member of links between communities whole; a query for a 64 kb window in a repeat can write hundreds of MB of GFA, with `--haplotype_gap 10kb` too ([below](#reading-a-64-kb-window)); `.ndx` holds two hashes of each node name in place of the name, so two names with the same hashes would match one entry; P lines with overlaps get no coordinates |
 
-## gfa-to-tabix and gfaidx on two graphs
+## gfa-to-tabix and gfaidx on HPRC chr22 and chrY: building, size and reading a window
 
 We indexed two graphs with both tools on one machine, with GRCh38 as the
 reference: HPRC v2.1's Minigraph-Cactus chr22, as `vg convert -f` writes it
@@ -44,7 +44,7 @@ below from that output.
 | pggb chrY | 4.1 M | 7.7 M | 2.84 billion | 1,053 | 544.6 M |
 <!-- /generated -->
 
-### Building
+### Building: time, peak memory and file sizes
 
 <!-- generated:build -->
 | time and peak memory | MC chr22 | pggb chrY |
@@ -82,8 +82,9 @@ below from that output.
   lines and steps that visit it, so its path index is nearly all of its
   bytes. A walk file stores each distinct route through a tile once and the
   routes each piece of a haplotype takes, for one reference
-- **Lines left out:** a walk file leaves out each line that visits no node
-  of its reference: 36 of MC chr22's lines and about half of pggb chrY's
+- **Lines left out:** gfa-to-tabix leaves out of a walk file each line
+  that visits no node of its reference, 36 of MC chr22's lines and about
+  half of pggb chrY's
   ([MC chr22](comparison/results/mc22.gfa-to-tabix.walks.log),
   [pggb chrY](comparison/results/pggbY.gfa-to-tabix.walks.log)). gfaidx
   keeps every line
@@ -105,7 +106,7 @@ windows are spaced evenly along the chromosome.
 
 - **Walk file:** a reader fetches the units that the format's
   [read rule](walks-reading.md#reading-a-window) selects for the window, at
-  the byte ranges the file's unit table gives. These are the tile and the
+  the byte ranges the file's unit table lists. These are the tile and the
   bins of departure records over it, which list where haplotypes leave the
   reference
 - **gfaidx:** `gfaidx get_region --mode all --with_coords` writes the same
@@ -113,8 +114,8 @@ windows are spaced evenly along the chromosome.
   coordinates. We ran it again with `--haplotype_gap 10kb`, which gfaidx's
   README gives for repeats and gfaidx-viz's server adds to every query for
   all haplotypes
-- **Counting gfaidx's reads:** a syscall trace gives each byte range the
-  command reads, and a logging filesystem gives each 4 KB page it touches
+- **Counting gfaidx's reads:** a syscall trace lists each byte range the
+  command reads, and a logging filesystem lists each 4 KB page it touches
   in the three sidecars it memory-maps. A range that every window reads
   counts as read on opening the files
 - **Time:** the median of three runs with the files in the page cache,
@@ -128,14 +129,14 @@ windows are spaced evenly along the chromosome.
   [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js), returns every
   haplotype's path through the window, run in Node with context 0 and no
   limit on the steps returned. We timed it from a new reader, which first
-  reads the file's directory, header and unit table, and again on a reader
+  reads the file's `.idx`, header and unit table, and again on a reader
   already open
 - **Browser preset:** graph-walks' `CUT_PRESETS.browser`, the options
   JBrowse's graph plugin and panbandage cut with, on the walk file without
   bases: every haplotype, 1 kb of context either side of the window, and
   budgets of 4 million steps, 8 MB of walk reads and 2 MB of departure
   reads. It refuses a window over a budget with a notice to zoom in, and the
-  table counts those windows and the time each refusal took. Its bytes and
+  table lists how many windows it refused and the time each refusal took. Its bytes and
   byte ranges are those the reader read for the cut, the `blocks` units
   among them
 - **Over HTTP:** we also read the MC chr22 windows from the whole-genome
@@ -222,20 +223,21 @@ Where gfaidx's bytes come from:
   the bytes are the `.pcx` checkpoints, which a query reads nearly whole
 - **Byte ranges:** a walk reader fetches a few ranges, all of them listed
   in the table it read at open, and a few more with the browser preset,
-  whose context reaches into the tiles either side. gfaidx reads hundreds. A client that
-  joins ranges up to 64 KB apart makes half as many requests on MC chr22 and
-  fetches four times the bytes
+  whose context reaches into the tiles either side, while gfaidx reads
+  hundreds. A client that joins gfaidx's ranges up to 64 KB apart makes
+  half as many requests on MC chr22 and fetches four times the bytes
 - **How gfaidx finds its ranges:** gfaidx makes four lookups, each on the
-  result of the last. The coordinate index gives the window's reference
-  nodes, their postings give the lines and steps through them, the steps
-  give the other nodes, and the nodes give the gzip members to read
+  result of the last. It finds the window's reference nodes in the
+  coordinate index, the lines and steps through them in those nodes'
+  postings, the other nodes in those steps, and then the gzip members to
+  read for those nodes
 - **Repeats in gfaidx:** in pggb chrY's repeats one 64 kb window has gfaidx
   read over 100 MB and write up to half a gigabyte of GFA, because
   `--mode all` returns each haplotype whole from its first to its last visit
   to the window's reference nodes. `--haplotype_gap 10kb` cuts each
-  haplotype where it strays far between those visits: the largest GFA
-  halves and the nodes returned fall to a few times the walk file's, but
-  gfaidx reads about as many bytes
+  haplotype where it strays far between those visits, which halves the
+  largest GFA and brings the nodes returned down to a few times the walk
+  file's, but gfaidx reads about as many bytes
 - **Repeats in a walk file:** a walk reader reads under 2 MB to cut any one
   pggb chrY tile
   ([every window](comparison/results/pggbY.cost.txt)), and more with the
@@ -255,18 +257,19 @@ Where gfaidx's bytes come from:
   jbrowse.org takes about as long as reading from local disk, so the
   reader spends its time decoding, not reading
 - **The slowest windows** for both tools are in repeats and take a few
-  seconds. gfaidx's write hundreds of MB of GFA, with or without
-  `--haplotype_gap 10kb`. The reader's slowest is a pggb chrY window with
+  seconds. In gfaidx's slowest windows it writes hundreds of MB of GFA,
+  with or without `--haplotype_gap 10kb`. The reader's slowest window is a
+  pggb chrY window with
   over 10 million steps, timed with no step budget
 - **With the browser preset** the reader cuts most windows in about the
   time it takes with no context. Where the context reaches into a tile of
   millions of steps, the reader decodes that tile too and takes several
   times as long. It refuses the few windows that hold millions of steps,
   that slowest window among them. A refusal takes about as long as cutting
-  the window would: before it decodes a tile, the reader counts only the
-  steps it will surely keep in tiles that lie inside the window and its
-  context, which leaves out the tiles the context reaches into, and in
-  these windows that count stays under the budget
+  the window would, because before it decodes a tile, the reader counts
+  only the steps it will surely keep in tiles that lie inside the window
+  and its context. That count leaves out the tiles the context reaches
+  into, and in the refused windows it stays under the budget
 - **The content returned:** in windows where the node sets differ, gfaidx's
   GFA has up to a hundred times as many nodes by default, because it
   includes each haplotype's nodes between two distant visits to the window.
@@ -274,12 +277,12 @@ Where gfaidx's bytes come from:
   steps or links; [walks-truth.py](../scripts/walks-truth.py) `rebuild`
   checks a walk file against its GFA step for step
 
-## What gfaidx-viz's views need from a walk file
+## Data each gfaidx-viz view needs, and whether a walk file has it
 
 [gfaidx-viz](https://github.com/fawaz-dabbaghieh/gfaidx-viz) draws the GFA a
 gfaidx server returns for a region, and began as a fork of panbandage's
-earlier wasm engine. The list below gives, for each of its views, what a
-walk-file reader would need and whether the file has it:
+earlier wasm engine. Below, each of its views is listed with what a
+walk-file reader would need for it and whether the file has it:
 
 - **Copy-number track:** for each chosen path, how many times it visits each
   reference node, averaged into bins along the reference. The paths a walk

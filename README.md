@@ -28,16 +28,17 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 ```
 
 - Without a subcommand, `gfa-to-tabix graph.gfa` writes the index alone.
-  [`build`](docs/subcommands.md#build) writes it with the other files a
-  JBrowse graph track reads, a
-  [track config](docs/subcommands.md#the-jbrowse-config) among them
+  [`build`](docs/subcommands.md#build)
+  writes it with the other files a JBrowse graph track reads, a
+  [track config](docs/subcommands.md#the-jbrowse-config)
+  among them
 - ggbandage and panbandage also draw haplotypes from a walk file, which
-  [`--walks`](#haplotype-paths) writes
+  [`--walks`](#haplotype-paths-in-walk-files) writes
 - [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
   binary for Apple silicon, and `cargo install gfa-to-tabix` builds one with
   Rust 1.91 or later
 
-## Haplotype paths
+## Haplotype paths in walk files
 
 ```bash
 vg convert -f chr22.gbz > chr22.gfa
@@ -55,15 +56,15 @@ each tile's bytes, so a reader fetches only the tiles over a region
 
 A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
 from each assembly mapped back onto the graph
-([from-gaf](docs/subcommands.md#from-gaf)). Building with Minigraph-Cactus
-instead gives base-level walks and a VCF
-([two routes](docs/walks-from-assemblies.md)).
+([from-gaf](docs/subcommands.md#from-gaf)).
+A graph built with Minigraph-Cactus instead has base-level walks, and the build
+also writes a VCF ([two routes](docs/walks-from-assemblies.md)).
 
 ## Gallery
 
-Drawn from gfa-to-tabix's files of the HPRC v2.1 graph by the
-[JBrowse graph plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
-and [ggbandage](https://github.com/GMOD/ggbandage).
+The [JBrowse graph plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
+and [ggbandage](https://github.com/GMOD/ggbandage) drew these figures from
+gfa-to-tabix's files of the HPRC v2.1 graph.
 
 <table>
 <tr>
@@ -81,8 +82,8 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
 - [The node and link index](docs/index-format.md): its inputs and columns
 - [Walk files in brief](docs/walks-format-in-brief.md): the walk format on
   one small example
-- [Walk files by example](docs/walks-format-by-example.md): that file, line by
-  line
+- [Walk files by example](docs/walks-format-by-example.md): the brief's
+  example file, line by line
 - [Walk format 8](docs/walks-format.md): the specification
 - [Writing walk files](docs/walks-writer.md): the `--walks` options
 - [Reading walk files](docs/walks-reading.md): readers and hosting

@@ -16,7 +16,7 @@ metadata:
   ([evidence](../../../docs/walks-container/arbA/results/res4/))
 - The attach fetches read whole tiles elsewhere on the chromosome, one per
   record whose leave piece lies outside the window
-  ([Attach fetches](../../../docs/walks-reading.md#attach-fetches)). On
+  ([Attach fetches](../../../docs/walks-reading.md#attach-fetches-reading-a-departure-records-own-steps)). On
   pggb most come from haplotypes hopping between collapsed-repeat copies,
   so every container measured pays them; ADR 0010 leaves it unfixed as a
   record and placement question

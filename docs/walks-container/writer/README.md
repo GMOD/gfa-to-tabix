@@ -189,7 +189,7 @@ copies under `~/work/genome7`:
 - **Paths on more than one reference sequence:** 49 lines of the GRCh38
   file, all between unplaced or unlocalized scaffolds
   (`results/hosted.cross-sequence-grch38.txt`;
-  [What a cut returns](../../walks-reading.md#what-a-cut-returns))
+  [What a cut returns](../../walks-reading.md#pieces-and-departures-returned-by-a-cut))
 - **Paths left out:** the 1,698 W lines with no step on a GRCh38 node hold
   0.0044% of the published GFA's path bp
   (`results/hosted.left-out-grch38.txt`)

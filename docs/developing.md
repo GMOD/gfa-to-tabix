@@ -1,6 +1,6 @@
 # Developing
 
-## Checks
+## Checks: CI on every push, and the window check run by hand
 
 CI runs these on every push:
 
@@ -27,7 +27,7 @@ CI runs these on every push:
   checks on each file, after showing that those checks fail on broken files
 - `scripts/gfa-tabix-rebuild.mjs`: @gmod/gfa-tabix cuts each
   reference sequence of every fixture's walk files whole and must give back
-  every path, placement and departure the GFA states
+  every path, placement and departure that the GFA defines
 - `scripts/parity-fixtures.sh`: the `contig` layout against the JBrowse
   scripts it replaced, byte for byte
 - `scripts/parity-fold.sh`: `fold` against the fold bandage-core runs in the
@@ -40,7 +40,7 @@ isn't in CI, because a run takes over an hour.
 - **The oracle** works out what a window must return from the rules of
   [Reading a window](walks-reading.md#reading-a-window), over tiles
   decoded by the spec-only reader `spec8.py`: the fragments, the
-  departures and their own steps, and the node table a viewer draws from,
+  departures and the steps of each, and the node table a viewer draws from,
   including which pass a node the reference passes more than once is
   placed at
 - **The windows** are every window of each short sequence, and the tile
@@ -49,12 +49,12 @@ isn't in CI, because a run takes over an hour.
   reader mistake makes some file fail
 - **A hosted file:** `window-oracle.py --digest` checks its windows the
   same way
-- **What it has caught:** @jbrowse/graph-walks 7.0.0 and 8.0.0, the
-  library's name before 10, failed it on windows inside a `#hole`, which
-  8.0.1 reads as the rules say (see C135 in
+- **Bugs the window check has caught:** @jbrowse/graph-walks 7.0.0 and
+  8.0.0, the library's name before 10, failed the check on windows inside a
+  `#hole`, which 8.0.1 reads as the rules say (see C135 in
   [claims7.md](departures/claims7.md))
 
-## The JBrowse scripts this tool replaced
+## JBrowse's graph build scripts, and how gfa-to-tabix's output compares
 
 The `contig` layout reproduces `build_rgfa_tabix.sh` and `build_pggb_tabix.sh`
 from the
@@ -83,8 +83,8 @@ JBrowse has since dropped them for this tool.
   back
 - [ADR 0004](adr/0004-abridged-detours.md): moving a tile's costliest pieces
   into detail units
-- [ADR 0005](adr/0005-giant-components.md): a giant component keeps its own
-  coordinates (`--max-component`)
+- [ADR 0005](adr/0005-giant-components.md): the tool files a giant component
+  under its own coordinates (`--max-component`)
 - [ADR 0006](adr/0006-walks-skip-rows.md): marking a haplotype that jumps
   over a window
 - [ADR 0007](adr/0007-node-link-format-2.md): node and link format 2, one file
@@ -98,7 +98,7 @@ JBrowse has since dropped them for this tool.
 - [ADR 0011](adr/0011-format-7-is-frozen.md): walk format 7 is frozen
 - [ADR 0012](adr/0012-abridged-blocks.md): walk format 8, an abridged piece's
   shape in a `blocks` row
-- [ADR 0013](adr/0013-abridged-hapbp.md): the `abridged` row states the
+- [ADR 0013](adr/0013-abridged-hapbp.md): the `abridged` row holds the
   piece's bp on its contig
 - [ADR 0014](adr/0014-p-line-names.md): a P line's name is read from its
   right end
@@ -108,9 +108,9 @@ JBrowse has since dropped them for this tool.
 - [ADR 0017](adr/0017-format-8-tags-numbers-lines-and-names.md): format 8's
   tags, numbers, lines and names
 - [ADR 0018](adr/0018-a-length-line-in-the-directory.md): the directory
-  states each reference sequence's length on a `#length` line
+  holds each reference sequence's length on a `#length` line
 
-## Records
+## Records: agent-docs and the issues log
 
 - `agent-docs/`: work to do and parked proposals, one a file, such as
   pggb's collapsed repeats

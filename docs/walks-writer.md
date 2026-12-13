@@ -2,11 +2,11 @@
 
 How gfa-to-tabix writes [walk format 8](walks-format.md): its options,
 how it reads the GFA and its path names, what to expect on a pggb graph,
-where it files a step, and what it checks. Where a step is filed, what `--stay` keeps together and which
-pieces a tile abridges are this tool's choices: a reader takes positions
-and pieces from the rows and relies on
-[the format's rules](walks-format.md#what-a-reader-relies-on), not on
-this page's rules for them. The reading of a P line's name under
+where it files a step, and what it checks. This tool chooses where a
+step is filed, what `--stay` keeps together and which pieces a tile
+abridges. A reader takes positions and pieces from the rows and relies
+on [the format's rules](walks-format.md#what-a-reader-relies-on) for
+them, not on this page's rules. The reading of a P line's name under
 [Path names](#path-names) is the format's.
 
 ```bash
@@ -36,7 +36,7 @@ chr22.CHM13.walks.gz   chr22.CHM13.walks.gz.idx
 | `--sequences`     | Add the bases of the reference's nodes and of the nodes routes visit, as `SQ:Z:` tags. Refuses a graph with a segment whose sequence is `*`. |
 | `--stay <bp>`     | Keep a piece in its tile across a short stretch elsewhere over nodes the reference passes more than once, each moved to a pass in the tile. Default 311, the `-k 311` minimum match of the HPRC pggb graphs; 0 turns it off. |
 | `--abridge-steps <n>` | Move a tile's costliest paths to its detail units until the rest cost at most n interior steps. Default 1000000; 0 turns it off. |
-| `--abridge-bytes <bytes>` | ...and until the rest hold at most this many bytes of rows, uncompressed, as [Abridging](#abridging) says. Default 3000000; 0 turns it off. |
+| `--abridge-bytes <bytes>` | ...and until the rest hold at most this many bytes of rows, uncompressed, as [Abridging](#abridging-which-pieces-move-to-detail-units) says. Default 3000000; 0 turns it off. |
 
 <!-- C6 C7 C8 C65 -->
 
@@ -47,7 +47,7 @@ line's tags in the order the format page shows them, and `graph` and
 `leftout` from 5.0.0 on
 ([ADR 0015](adr/0015-walk-files-name-their-graph.md)).
 
-## Reading the GFA
+## Reading the GFA: the reference, lines left out and errors
 
 - The tool reads the GFA more than once, so it takes a file path and
   refuses stdin; gzip input works <!-- C105 -->
@@ -102,9 +102,9 @@ The tool stops with an error on:
 ## Path names
 
 [ADR 0014](adr/0014-p-line-names.md) gives the reasons for this reading,
-the vg and odgi runs behind it and the readings turned down. What a
-reader does with a `path` is in the format's
-[Path names](walks-format.md#path-names).
+the vg and odgi runs behind it and the readings turned down. The
+format's [Path names](walks-format.md#path-names) states what a reader
+does with a `path`.
 
 - **A W line's** `path` is its `sample#haplotype#contig` and its
   `fragStart` its start column <!-- C181 -->
@@ -162,13 +162,14 @@ reader does with a `path` is in the format's
   name has three fields. A P line's `path` can have any number of fields:
   pggb copies FASTA record names unchanged, and odgi's and vg's own
   examples include `sample#contig`
-- **A limit: phase blocks.** For haplotypes from a VCF-phased GBWT, vg
-  numbers the phase blocks of a contig 0, 1, 2 and writes that counter in
-  the fourth field of a P line's name and in a W line's start column.
-  Nothing in such a line tells a counter from a start, and the tool reads
-  a start. It refuses the graph where two blocks' stretches then overlap,
-  with a message that says this. A block alone, or blocks that don't
-  collide, are placed at their counter, which is false. The fourth field
+- **Phase-block counters read as starts:** for haplotypes from a
+  VCF-phased GBWT, vg numbers the phase blocks of a contig 0, 1, 2 and
+  writes that counter in the fourth field of a P line's name and in a W
+  line's start column. A counter and a start are written the same way in
+  such a line, so the tool reads the number as a start. The tool refuses
+  the graph where two blocks' stretches then overlap, with a message that
+  says this. The tool places a block alone, or blocks that don't
+  collide, at their counter, which is a false position. The fourth field
   of a haplotype clipped out of a Minigraph-Cactus GBZ is a start, and
   those are the graphs this reading is for
 
@@ -179,10 +180,10 @@ reader does with a `path` is in the format's
   nodes, so the reference path passes those nodes more than once, often
   megabases apart. pggb graphs have many such nodes; Minigraph-Cactus's
   GRCh38 path has none, and no walk row of HPRC v2.1's chr22 needs `@k`
-  or `:k`. <!-- C142 --> Which copy a step takes is the tool's choice: the file states
-  it, and the pass counts on `ref` rows and departure records let a
-  viewer say where a position or a departure is one
-  ([Exact and chosen](walks-format.md#exact-and-chosen))
+  or `:k`. <!-- C142 --> The tool chooses which copy a step takes, and
+  the file states the choice. The pass counts on `ref` rows and departure
+  records let a viewer tell where a position or a departure is such a
+  choice ([Exact and chosen](walks-format.md#exact-and-chosen))
 - **Paralog jumps:** in a segmental duplication, a haplotype can step
   onto the reference nodes of a distant paralog and back. The steps after
   the jump take the paralog's tile, so a window at the haplotype's own
@@ -191,10 +192,11 @@ reader does with a `path` is in the format's
   entirely in low-copy repeats such as 22q11's
 - **Satellite arrays:** pggb gives each haplotype a separate long path
   through thousands of tiny nodes, and the tool files all of it in the
-  tile where the haplotype leaves the reference. [Abridging](#abridging)
-  moves the costliest of these paths to detail units, and a viewer draws
-  each as blocks until the user opens it
-- **What to expect on pggb:** a window shows nearly all haplotypes whose
+  tile where the haplotype leaves the reference.
+  [Abridging](#abridging-which-pieces-move-to-detail-units) moves the
+  costliest of these paths to detail units, and a viewer draws each as
+  blocks until the user opens it
+- **Windows on pggb graphs:** a window shows nearly all haplotypes whose
   sequence aligns there, except in satellites and CHM13's short arm,
   where abridged paths show as blocks until opened
 
@@ -209,22 +211,22 @@ Minigraph-Cactus. "Line" below is a W or P line.
 - **A step on a reference node** takes a pass of the reference over the
   node, its **position**, and the tile holding the pass's start
   <!-- C13 -->
-- **A step on any other node** takes the tile of the last step before it
-  in its line that has a position, on any sequence of the reference, or
-  of the first one after it for steps that lead the line. So a step after
-  a step on another sequence takes that sequence's tile, and a line with
-  no step on the reference has no tile <!-- C14 -->
+- **A step on a node off the reference** takes the tile of the last step
+  before it in its line that has a position, on any sequence of the
+  reference, or of the first one after it for steps that lead the line.
+  So a step after a step on another sequence takes that sequence's tile,
+  and a line with no step on the reference has no tile <!-- C14 -->
 - **On the reference's own lines** a step takes the tile that holds its
   offset, so where the reference passes a node twice each pass lies where
   it is <!-- C15 -->
 - **Which pass:** a node the reference passes once has that pass as its
-  position. For a node it passes more than once, the path's last placed
-  step predicts an offset: the step's own offset plus the bp the path has
-  walked since, in the direction their strands agree on. The step takes
-  the pass on the same reference sequence nearest that offset, the lower
-  offset on a tie, or, when that sequence has none, the node's first
-  pass: the pass of the reference line whose name sorts first in bytes,
-  at its lowest offset <!-- C21 -->
+  position. For a node it passes more than once, the tool predicts an
+  offset from the path's last placed step: that step's own offset plus
+  the bp the path has walked since, in the direction their strands agree
+  on. The step takes the pass on the same reference sequence nearest that
+  offset, the lower offset on a tie, or, when that sequence has none, the
+  node's first pass: the pass of the reference line whose name sorts
+  first in bytes, at its lowest offset <!-- C21 -->
 - Placing starts at the line's first step on a node the reference passes
   once (or on any reference node when there is none) and runs outward in
   both directions <!-- C22 -->
@@ -248,10 +250,10 @@ Minigraph-Cactus. "Line" below is a W or P line.
 - **A node the reference passes once is never route interior,** in any
   file the tool writes, whatever its `revisited`: a route can hold
   another tile's reference nodes, each of them a node the reference
-  passes more than once. <!-- C197 --> A reader can't lean on this past
-  what [the format promises](walks-format.md#what-a-reader-relies-on):
-  the header names no writer, so nothing in a file with revisited nodes
-  says this tool wrote it
+  passes more than once. <!-- C197 --> A reader can rely on this as far
+  as [the format's rules](walks-format.md#what-a-reader-relies-on) state
+  it and no further, because the header names no writer: a file with
+  revisited nodes has no field that identifies this tool as its writer
 - **A reference sample with several haplotypes,** such as `--refs HG002`
   names, makes its haplotypes' lines reference sequences of one file,
   and a node two of them pass counts as passed twice. Another path's step
@@ -266,7 +268,7 @@ Minigraph-Cactus. "Line" below is a W or P line.
   sequence comes first; a record can have both, and so two tiles, the
   leave's first <!-- C86 -->
 
-## Abridging
+## Abridging: which pieces move to detail units
 
 [ADR 0004](adr/0004-abridged-detours.md) gives the reasons and
 measurements. What a file holds for a moved piece is format
@@ -287,7 +289,7 @@ measurements. What a file holds for a moved piece is format
 - The `blocks` unit counts toward neither budget and can be larger than
   its tile
 
-## What the writer guarantees
+## Checks on the tool's files and guarantees beyond the format
 
 The rules of [the format](walks-format.md) are checked on the files the
 tool writes, and [claims7.md](departures/claims7.md) names the check for
@@ -351,11 +353,11 @@ format:
   test writes one whose blocks start past 2^31, 2^32 and 2^40
   <!-- C98 -->
 
-## Scale
+## Scale: memory and time on large graphs
 
-- What the tool holds per node follows the number of segments, not their
-  ids, and with `--sequences` it holds the graph's bases
-  ([timing](walks-container/writer/results/node-ids.mc22.txt))
+- The memory the tool uses for nodes grows with the number of segments,
+  not with their ids, and with `--sequences` the tool also holds the graph's
+  bases ([timing](walks-container/writer/results/node-ids.mc22.txt))
 - Pieces and departure records wait for an external sort in up to 512 MB
   and 128 MB of memory and then in compressed runs in a temporary
   directory beside the output. <!-- C106 --> The sort's merge encodes the

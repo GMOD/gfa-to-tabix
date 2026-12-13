@@ -18,7 +18,7 @@ metadata:
   cannot tell from the file whether they do
 - gfa-to-tabix keeps the rule on every file it writes, pggb chrY among
   them ([whole-file runs](../../../docs/walks-container/accept-5.0.0/whole-file/README.md),
-  [What the writer guarantees](../../../docs/walks-writer.md#what-the-writer-guarantees)),
+  [What the writer guarantees](../../../docs/walks-writer.md#checks-on-the-tools-files-and-guarantees-beyond-the-format)),
   but the header names no writer, so a reader of a file with revisited
   nodes that says "N of M haplotypes step this node" of a once-passed
   node says it on the writer's word

@@ -17,7 +17,7 @@ ones and added nothing
 ## A dropped 0 bp segment states a link the GFA lacks
 
 - The writer drops steps on 0 bp segments
-  ([Reading the GFA](../../../docs/walks-writer.md#reading-the-gfa)), so a
+  ([Reading the GFA](../../../docs/walks-writer.md#reading-the-gfa-the-reference-lines-left-out-and-errors)), so a
   cut of a GFA with `1>2` and `2>3`, 2 of 0 bp, lists the link `1+>3+`,
   which the GFA lacks, and nothing in the file marks that steps were
   dropped ([zero.gfa](../../../docs/walks-container/freeze-review/zero/zero.gfa),

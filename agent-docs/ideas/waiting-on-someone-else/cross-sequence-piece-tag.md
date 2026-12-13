@@ -28,7 +28,7 @@ W  B  1  c     0  32  >1>2>6>3
   which the record can't say, and an attach fetch reads no tile for them
 - The reading page states the limit: a reader can say a line has no later
   step on the sequence, not that it ends there nor where on the reference
-  it goes ([What a cut returns](../../../docs/walks-reading.md#what-a-cut-returns))
+  it goes ([What a cut returns](../../../docs/walks-reading.md#pieces-and-departures-returned-by-a-cut))
 
 ## How often
 

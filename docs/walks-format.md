@@ -64,8 +64,8 @@ Columns are positional, and `seq start end kind` are columns 1 to 4.
 - [Reading walk files](walks-reading.md) covers the reader programs,
   hosting and how a reader reads a window
 
-The first part of the page, up to the [Example](#example), is what a
-file holds and how a reader decodes it. The second part,
+The first part of the page, up to the [Example](#example), describes
+what a file holds and how a reader decodes it. The second part,
 [Rules a valid file keeps](#rules-a-valid-file-keeps), is the fine print:
 limits, orders, the one text a value has, what a reader may rely on and
 what it refuses or ignores.
@@ -223,7 +223,7 @@ The `#walks` line is `#walks` and then tags alone, written
 | `format:i:8` | This format. Required |
 | `tile:i:` | The tile size in bp. Required |
 | `revisited:i:` | How many nodes the reference's paths pass more than once, all its sequences counted. 0 means every position in the file is a fact of the graph ([Exact and chosen](#exact-and-chosen)) |
-| `graph:Z:` | A hash of the GFA's segments, the one the full-resolution [node and link index](index-format.md#what-the-file-holds) of the same GFA states ([Header rules](#header-rules)) |
+| `graph:Z:` | A hash of the GFA's segments, the one the full-resolution [node and link index](index-format.md#the-header-node-rows-and-link-rows) of the same GFA states ([Header rules](#header-rules)) |
 | `leftout:i:` | How many of the GFA's W and P lines with a step visit no node of the reference, and so have no piece in the file |
 | `stay:i:` `abridge:i:` `abridgebytes:i:` | The writer's settings ([options](walks-writer.md#options)); 0 means none. A reader ignores them |
 
@@ -270,7 +270,7 @@ places any line.
 reverse strand: `>4` is `8` and `<4` is `9`. Commas separate the items of
 a list within a column, and an empty list is `.`. A list of handles is
 written as delta tokens: each token is `2 × (id − previous id) + r`, and
-the first token's previous id is 0 unless a row says otherwise.
+the first token's previous id is 0 unless a row states otherwise.
 <!-- C60 --> A difference can be negative, so a reader splits a token `t`
 by rounding down: the difference is `floor(t / 2)` and `r` is
 `t − 2 × floor(t / 2)`. The token `-5` is a difference of −3 on the
@@ -310,8 +310,8 @@ seq start end ref path fragStart hapOffset piece nsteps steps lengths passes [SQ
 - `lengths` lists each step's node length in bp <!-- C146 -->
 - `passes` lists for each step the number of steps on its node in the
   `ref` rows of the whole file, every tile of every sequence counted, or
-  is `.` exactly when every one is 1. <!-- C62 --> So a 1 says that no
-  other `ref` row step of the file is on the node
+  is `.` exactly when every one is 1. <!-- C62 --> A 1 therefore means
+  that no other `ref` row step of the file is on the node
 - **R**, the tile's reference path, is every `ref` row's steps joined in
   `hapOffset` order. <!-- C63 --> Positions in R count from 0, and each
   has its offset on the sequence from its row's `hapOffset` and the
@@ -388,7 +388,7 @@ place in R ([Occurrences in a walk row](#occurrences-in-a-walk-row)).
 
 R's step from position `i` holding handle `h` goes forward when
 `R[i] = h`, to `R[i+1]`, and backward otherwise, to `R[i−1]` flipped.
-Each route below is taken the way round its flip says. <!-- C141 -->
+Each route below is taken the way round its flip states. <!-- C141 -->
 Every handle on R is emitted with its position in R, and so with its
 offset and pass. <!-- C141 -->
 
@@ -478,10 +478,11 @@ This section applies to a tile with `abridged` rows. A reader that
 expands no piece reads the `abridged` rows and, to draw a moved piece,
 the tile's `blocks` unit.
 
-A writer can move pieces out of a tile that would cost a reader too much
-to read whole, as in a satellite array. Which pieces it moves is its
-policy ([Abridging](walks-writer.md#abridging)); what the file then holds
-is format:
+A writer can move pieces out of a tile that would be too large for a
+reader to read whole, as in a satellite array. The writer chooses which
+pieces to move
+([Abridging](walks-writer.md#abridging-which-pieces-move-to-detail-units)),
+and the format fixes what the file then holds:
 
 - The tile keeps its `ref` rows, its other pieces' `nodes`, `route` and
   `walk` rows, encoded without the moved pieces, and an `abridged` row
@@ -585,7 +586,7 @@ detail unit 0.
   before a `-` block, is a jump back
 - A block's stretch is whole steps of R: the positions of R whose
   stretches lie in it, ascending for `+` and descending for `-`, are the
-  piece's steps there, which also says which pass a step is on
+  piece's steps there, which also gives the pass a step is on
 - Two lines of the reference that abut are one stretch to a block. Two
   with a gap between them end it, and a reader takes the `#hole` out
   before it calls the gap a departure
@@ -605,7 +606,7 @@ detail unit 0.
 This section applies unless the header states `revisited:i:0`. A file
 that states it has no `@k` or `:k`, its `passes` columns are `.`, and its
 `leavePasses` and `rejoinPasses` are 1;
-[Exact and chosen](#exact-and-chosen) says what the tag promises. A
+[Exact and chosen](#exact-and-chosen) states what the tag means. A
 reader can leave the rest of this section out for a file that states
 `revisited:i:0`, and for no other: elsewhere a suffix it doesn't parse
 changes where a piece goes. A file that states no `revisited` is format 8
@@ -645,13 +646,13 @@ show as hopping between copies.
   as a fact of the graph, as the Minigraph-Cactus graphs do on their own
   reference <!-- C53 -->
 - Otherwise each `ref` row's `passes` and each record's `leavePasses` and
-  `rejoinPasses` say which steps and ends lie on such nodes.
+  `rejoinPasses` state which steps and ends lie on such nodes.
   <!-- C120 --> A reader states a departure with an end passed more than
   once as a placement choice, not as a jump the haplotype makes
   <!-- C120 -->
-- The file does not promise that a pick is the copy a haplotype came
-  from. For a reference other than the graph's own, build from the graph
-  built on that reference where one exists
+- A pick need not be the copy a haplotype came from. For a reference
+  other than the graph's own, build from the graph built on that
+  reference where one exists
 
 ### A reference that takes two nodes twice
 
@@ -736,7 +737,7 @@ W  D       1  d    0    54   >1>2>3>4>1>2>3>4>5
 
 - R is `>1 >2`, nodes of 6 bp at 0 and 6: tokens `2` and `2` are ids 1
   and 2, forward, and R passes each once, so `passes` is `.` and every
-  record's ends say 1. <!-- C104 --> The tile's extent, and so its `ref`,
+  record's ends give 1. <!-- C104 --> The tile's extent, and so its `ref`,
   `nodes` and `route` rows' `start end`, is R's stretch, 0-12
 - The one route has no entry, interior `13` (id 6 reversed) and exit
   `-9` (id 1 reversed), so it reads `<6 <1`
@@ -853,7 +854,7 @@ writer keeps, a checker tests and a reader refuses or ignores.
   reader doesn't refuse it. <!-- C201 C192 --> A tag left out states
   nothing, which is not the same as stating 0: a file with no `revisited`
   can have revisited nodes or none, and a reader takes from it nothing
-  that 0 promises
+  that a stated 0 means
 - **What `format:i:8` marks:** the units, row kinds and columns of this
   page and its rules, with the orders and names they give. A file that
   breaks one, or holds a row
@@ -865,7 +866,7 @@ writer keeps, a checker tests and a reader refuses or ignores.
   `i`, with a number for a value <!-- C204 -->
 - **`tile`** is from 1 to 2^40, which keeps a departure bin of 512 tiles
   past any coordinate below 2^64 <!-- C205 -->
-- **`bytes`** is the directory's: the data file's `#walks` line carries
+- **`bytes`** is the directory's: the data file's `#walks` line holds
   no `bytes` tag <!-- C211 -->
 - **`stay`, `abridge` and `abridgebytes`** bind no row: a file that
   states `abridge:i:0` and `abridgebytes:i:0` and holds `abridged` rows
@@ -998,12 +999,11 @@ tells the reference's lines from the others by that prefix, so:
 
 ### What a reader relies on
 
-The format is what holds of any file that says `format:i:8`, whoever
-wrote it: the rules of this page, with the orders and names they give,
-which the file checks read off a file
-([claims7.md](departures/claims7.md)). A reader may build on them, and
-on nothing else about how a file was made. The ones a reader leans on
-most:
+The format is the rules of this page, with the orders and names they
+give. They hold of a format 8 file whoever wrote it, and the file checks
+read them off a file ([claims7.md](departures/claims7.md)). A reader may
+rely on these rules, and on nothing else about how a file was made.
+The rules a reader relies on most:
 
 - **Nothing over a window is lost:** a reader rebuilds every piece of
   every path over a window from the tiles whose extents overlap it, an
@@ -1032,12 +1032,11 @@ most:
   haplotypes step such a node. That counts the lines the file holds:
   whether it holds every line of its graph that steps the reference is
   checked against the GFA and is not read off the file <!-- C4 -->
-- **Any other file makes no such promise.** Where `revisited` is above
-  0, or the header states none, a route interior can hold a node the
-  reference passes once, and the tiles over a window can then lack a line
-  that steps it
+- **Where `revisited` is above 0 or absent, a step on a reference node
+  can be off R.** A route interior can then hold a node the reference
+  passes once, and the tiles over a window can lack a line that steps it
   ([ADR 0016](adr/0016-format-8-is-frozen.md#the-ruling-on-c27)).
-  `passes` still says which nodes the reference passes once. A departure
+  `passes` still marks the nodes the reference passes once. A departure
   there can pass over a once-passed node its line steps, so two ends
   passed once do not make its own sequence free of reference nodes
 - **A step is 1 bp or more.** Every length a `ref` or `nodes` row states
@@ -1053,16 +1052,16 @@ most:
   <!-- C16 C163 C168 --> The last piece ends where the line does
   <!-- C168 -->
 
-What a writer chooses, and two writers of format 8 can choose
-differently with no reader the wiser:
+A writer makes the choices below, and two writers of format 8 can make
+them differently with no reader the wiser:
 
 - **Placement:** which pass a step takes where the reference passes its
   node more than once, and so where a line is cut into pieces. The
-  `passes` columns say where a position is such a choice
+  `passes` columns mark where a position is such a choice
 - **Which pieces a tile abridges,** and the order it numbers their
   detail units in. A reader finds a detail unit by the `detail` its
   `abridged` row names
-- **The header's `stay`, `abridge` and `abridgebytes` tags** record
+- **The header's `stay`, `abridge` and `abridgebytes` tags** hold
   gfa-to-tabix's settings for a person reading the file
   ([Writing walk files](walks-writer.md))
 
@@ -1089,9 +1088,9 @@ differently with no reader the wiser:
 A reader need not detect a file that is not format 8. Past this list and
 the header's required tags it may read a file that breaks a rule as if
 it kept it: @gmod/gfa-tabix opens a file that states `tile:i:0`,
-writes a number `0100` or holds a space in a name. What holds a file to
-this page is the file checks, run by whoever writes or hosts it
-([What the writer guarantees](walks-writer.md#what-the-writer-guarantees)).
+writes a number `0100` or holds a space in a name. The file checks, run
+by whoever writes or hosts a file, hold it to this page
+([Checks on the tool's files](walks-writer.md#checks-on-the-tools-files-and-guarantees-beyond-the-format)).
 
 ### Later additions
 
@@ -1103,7 +1102,7 @@ of format 8 reads a file that has them as it reads one that doesn't
   word it doesn't know, which follows the `#walks` line. It ignores a
   directory line that starts with `#` and a word it doesn't know
 - a reader skips a unit of a kind it doesn't know, whatever rows it
-  holds. Its `#entry` carries its sequence and integer
+  holds. Its `#entry` holds its sequence and integer
   `start end offset length` like any other. A later unit of a sequence
   lies before that sequence's table and is listed there <!-- C196 -->, so
   a unit about no sequence is a file of its own
@@ -1116,10 +1115,11 @@ of format 8 reads a file that has them as it reads one that doesn't
   kind it doesn't give in a unit of such a kind, is format 8 still, and
   what it means there is not the format's. A later kind, of unit or of
   row, takes a word that is no kind of unit or row here
-- a file with no unit of a later kind says nothing by lacking it, since
-  it can predate the addition. An addition whose units claim to be
-  complete says in the header what they are complete over, and a reader
-  takes completeness from that statement and from no unit's absence
+- a file with no unit of a later kind states nothing by lacking it,
+  since it can predate the addition. An addition whose units are meant to
+  be complete states in the header what they are complete over, and a
+  reader takes completeness from that statement and from no unit's
+  absence
 - a file added beside a walk file is about that walk file's bytes: the
   same rows compressed again are another file to it
-  ([Hosting](walks-reading.md#hosting))
+  ([Hosting](walks-reading.md#hosting-a-walk-file-on-a-static-web-host))
