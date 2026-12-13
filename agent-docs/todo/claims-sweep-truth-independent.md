@@ -75,6 +75,12 @@ metadata:
   hand: the same method over the nightly's windows would put the rows on the
   nightly (`atwin.py`, `judge.py` and `dump.ts`, which runs the page's own
   `walkFileForms`)
+- A nightly of rows against the VCF by this method was weighed on 13
+  December and not built: the departures the rows are made from are held to
+  the VCF nightly through the page's own read
+  (`../reference/walks-against-vcf.md`), the sweep holds the rows to those
+  departures, and the method restates the page's join and names in a second
+  language. It stays the spot check for a window in doubt
 - At chr2:242.0 Mb 320 of the page's placed haplotypes sit in 243 rows of
   under 5 members, none shown as a row of its own
 - The other 6 off by a few are each one haplotype, at the featured loci

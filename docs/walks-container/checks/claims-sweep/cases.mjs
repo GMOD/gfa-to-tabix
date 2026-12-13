@@ -163,6 +163,9 @@ const CASES = [
   { name: 'ten rows, all drawn', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...Array.from({ length: 10 }, (_, k) => many(5 + k, `R${k}_`, [change(1000 + 1500 * k, 1000 + 1500 * k, 1000)])).flat()], says: '1 kb insertion at 0.001 Mb' },
   { name: 'two ~300 bp deletions 50 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5300, 0)]), ...many(40, 'B', [change(5350, 5650, 0)])], says: '~300 bp deletion at 5,001' },
   { name: 'a deletion under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
+  // chr5:46.41 Mb: the ten read whole walk only the window's start and were their own majority, so the page read
+  // "10 of the 459 haplotypes the graph calls here have no change of 1 kb or more"
+  { name: 'ten read whole that walk only the start of a window the rest run past', window: { start: 0, end: 20_000 }, haplotypes: [...many(10, 'START', [], [[0, 5000]]), ...many(30, 'PAST', [change(15_000, 200_000, 0)], [[0, 20_000]])], says: "Of the graph's 40 haplotypes, 10 have no call at part of this window and 30 are not read whole here." },
 ]
 let reds = 0
 for (const c of CASES) {
