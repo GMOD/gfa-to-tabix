@@ -232,6 +232,11 @@ if [ -n "$hubs" ]; then
   page cardalone cardalone "$gstm1" allele-carriers
   # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
   caseplant apartnet apartnet reading-apart
+  # a place a haplotype passes twice has no call; one with no change is left out for a stretch most placed haplotypes
+  # walk, read whole or not; one whose change lies where it has no call may be set apart for that place, no other
+  caseplant twicecalled twicecalled row-members
+  caseplant leftoutrows leftoutrows row-members
+  caseplant insidepartly insidepartly reading-apart
 else
   plain
 fi

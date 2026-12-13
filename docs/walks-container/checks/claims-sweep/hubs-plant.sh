@@ -99,6 +99,14 @@
 # and, the reading sentence:
 #   apartnet      a haplotype in no row set apart for a change inside the window only where it nets or turns 1 kb,
 #                 so 1.5 kb replaced by 1.4 kb is "a structure here that fewer than 1% share"
+# and, who has a call at a place and who is set apart for having none:
+#   twicecalled   a haplotype has a call wherever one of its walks covers the place, though it passes it twice:
+#                 chr16:14.93 Mb's 64 that walk the window twice read as "No change of 50 bp or more" or by one copy's
+#                 57 bp insertion
+#   leftoutrows   a haplotype with no change is left out only for a stretch most of the rows' own haplotypes walk:
+#                 chr19:24.35 Mb's six that stop 1.3 kb short of the window's end, as all 14 read whole do, in the
+#                 first row
+#   insidepartly  the reading sentence counts those with a change inside the window as having no call at part of it
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -256,6 +264,11 @@ case $fault in
   cardalone) plant "$p/pangenomeProse.ts" '(counted[indices[0] ?? 0]?.without ?? `${first} alone`)' '`${first} alone`' ;;
   cardparts) plant "$p/pangenomeMarks.ts" 'export const ownParts = (o: Owner) =>' 'export const ownParts = (o: Owner) => [o]
 export const ownDepartures = (o: Owner) =>' ;;
+  twicecalled) plant "$p/pangenomeWalkForms.ts" 'return calledOver(h, p.start, p.end, window)' 'return h.covered.some(([a, b]) => a <= p.start && b >= p.end)' ;;
+  leftoutrows) plant "$p/pangenomeWalkForms.ts" 'const walked = [placed, inRows].flatMap(among =>' 'const walked = [inRows, placed].slice(0, 1).flatMap(among =>' ;;
+  insidepartly)
+    plant "$p/pangenomePanels.ts" "  inside: leftOut.filter(l => l.why === 'inside').length," "  inside: 0,"
+    plant "$p/pangenomePanels.ts" "  partly: leftOut.filter(l => l.why === 'partly').length," "  partly: leftOut.filter(l => l.why === 'partly' || l.why === 'inside').length," ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

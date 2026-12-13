@@ -1,6 +1,6 @@
 ---
 name: claims-sweep-first-full-run
-description: The first scheduled full claims sweep (480 windows, 13 December, ada:~/work/claims-gate/scheduled/20261213-0300) failed on 66 jb2hubs page claims and 175 unlisted templates. Triage found two page faults (one fixed in jb2hubs cecedfb4, one filed against the reader's widening) and three places where hubsTruth's truth lags the page's rules; until those are fixed every scheduled sweep is red.
+description: The scheduled full claims sweep (480 windows, ada:~/work/claims-gate/scheduled/) is red on jb2hubs' page. Of the 13 December 11:36 run's page claims, hubsTruth.mjs now holds all but one sentence, "Haplotypes' changes run past {range}" at two windows where a change only abuts the edge (the reader's widening); the unlisted templates are still to list.
 metadata:
   repo: gfa-to-tabix
 ---
@@ -17,11 +17,12 @@ and add nothing to FAIL.
 
 Page faults:
 
-- **"Haplotypes' changes run past {range}…" where none does** (11 ×
-  `page:region-widened`; chr12:405319, chr4:189705349, chr5:97704271,
-  chr20:52243327, chr2:3871609 and zooms of them): the reader's widening, not
-  a crossing change, moved the window
-  (`graph-walks-whole-read-widens-unconfirmed.md`)
+- **"Haplotypes' changes run past {range}…" where none does**
+  (`page:region-widened` at chr20:52243327-52343327 and
+  chr2:3871609-3921609): a deletion ending at the window's first base
+  widened the read (`graph-walks-whole-read-widens-unconfirmed.md`). Red in
+  every sweep until the reader or the page changes; it has no row in
+  `expected-red.tsv`
 - **"N of the M haplotypes the graph calls here have no change" of haplotypes
   with no call over most of the window** (`page:reading-compared`,
   `page:reading-apart` at chr5:46411820 and 46424320): the page judged "a
@@ -31,26 +32,29 @@ Page faults:
   their reasons; `cases.mjs` holds it (red on the page before, with
   reading-compared and reading-apart)
 
-Where the sweep's truth is behind the page:
+Where the sweep's truth was behind the page, each read per haplotype on the
+11:36 run's red windows (`ada:~/work/agent-pagetruth/`) and now held by
+`hubsTruth.mjs`, with a case in `cases.mjs` and a plant in `hubs-plant.sh`
+where one is named:
 
-- **No call.** The page calls a place with gfa-tabix's `calledOver`,
-  `passedTwice` included; `writtenLists` in `hubsTruth.mjs` reads `covered`
-  alone. chr16:14932805-14952805 and its narrow zoom give 22 claims over
-  eight keys (row-members, row-count, row-change, row-name, row-sizes,
-  row-look, rows-drawn, headline-share). Probably also the one or two extra
-  "no call at part" haplotypes at chr1:108.38, chr14, chr3:90.7,
-  chr10:41.70 and chr4:184.8 Mb, unchecked per haplotype
-- **Edge reads.** The page reads each crossing run again 50 bp either side
-  (`edgeReadSpans`) and gives up where that read joins the run further out;
-  `hubs.mjs` makes one wide read 1 kb either side of every crossing run and
-  drops it silently when it fails. not-read-whole and its share and title,
-  `other`, and reading-apart at chr18:15.56 and chr10:41.58 Mb differ by one
-  haplotype each way
-- **Past and inside.** At chr18:20786246-20886246 the page says 20
-  haplotypes have a change running past the window and each of the 13 in
-  dispute has one (a 70 kb run from 20,851,485 to 20,921,479) beside a change
-  inside; `haplotypeFacts` counts "running past" only for a haplotype with no
-  change inside
+- **No call.** A place a haplotype passes twice has no call
+  (`passedTwice`); chr16:14932805-14952805's 64 haplotypes walk the whole
+  window twice (plant `twicecalled`)
+- **Left out.** A haplotype with no change is left out for a stretch most
+  placed haplotypes walk, read whole or not; chr19:24350296-24450296's six
+  stop 1.3 kb short of the window's end, as all 14 read whole do (plant
+  `leftoutrows`)
+- **Set apart for no call.** A haplotype whose only changes lie where it has
+  no call may be counted as having no call at part of the window; chr1:108.38,
+  chr10:41.70, chr4:184.81 and chr14:106.55 Mb (plant `insidepartly`)
+- **Second reads.** `hubs.mjs` makes the second reads the page states, one
+  per edge over the runs the window's read stops short of, in place of one
+  read 1 kb past every crossing run: that read failed where the page's
+  succeeded (chr9:40.27 Mb) and held runs whole that the page's does not
+  (chr17:26.59, chr22:18.71, chr18:15.56, chr10:41.58 Mb)
+- **Tandem copies.** "Changes run past {range}" is true where a tandem
+  copy's copied stretch crosses the asked edge (chr12:405319,
+  chr4:189705349, chr5:97679271)
 
 Smaller:
 

@@ -82,8 +82,9 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
     reader: { placed: placedSet, pastEdge: placing.pastEdge, minCarriers: placing.minCarriers, marked: new Set([...placedSet].filter(h => haplotypeMarks(haplotypes.find(x => x.haplotype === h).departures, { floorBp, window }).length > 0)) },
     departures: new Map(haplotypes.map(h => [h.haplotype, h.departures])),
     covered: new Map(haplotypes.map(h => [h.haplotype, h.covered])),
+    passedTwice: new Map(haplotypes.map(h => [h.haplotype, h.passedTwice ?? []])),
     wide: new Map(wide.map(h => [h.haplotype, h.departures])),
-    wideCovered: new Map(wide.map(h => [h.haplotype, h.covered])),
+    edges: [{ start: -Infinity, end: Infinity, departures: new Map(wide.map(h => [h.haplotype, h.departures])), covered: new Map(wide.map(h => [h.haplotype, h.covered])) }],
   }
   return { strings: out, read, shown, panel }
 }
@@ -166,6 +167,15 @@ const CASES = [
   // chr5:46.41 Mb: the ten read whole walk only the window's start and were their own majority, so the page read
   // "10 of the 459 haplotypes the graph calls here have no change of 1 kb or more"
   { name: 'ten read whole that walk only the start of a window the rest run past', window: { start: 0, end: 20_000 }, haplotypes: [...many(10, 'START', [], [[0, 5000]]), ...many(30, 'PAST', [change(15_000, 200_000, 0)], [[0, 20_000]])], says: "Of the graph's 40 haplotypes, 10 have no call at part of this window and 30 are not read whole here." },
+  // chr16:14.93 Mb: 64 haplotypes walk the window twice, a copy 115 kb or more long, and the checker read the one
+  // covered span of each as a call at every place, so the page's rows of them were "no list"
+  { name: 'a stretch passed twice over a place others change', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'INS', [change(5000, 5000, 200)]), ...many(30, 'FIRST', [change(1000, 1000, 300)]), ...many(20, 'TWICE').map(h => ({ ...h, passedTwice: [[4000, 30_000]] }))], says: 'no call at' },
+  // chr19:24.35 Mb: the 14 read whole all stop 1.3 kb short of the window's end, which the 448 not read whole walk; the
+  // checker judged the six with no change against the 14 alone and counted them as the first row's
+  { name: 'six with no change that stop short of an end those not read whole walk', window: { start: 0, end: 20_000 }, haplotypes: [...many(6, 'SHORT', [], [[-100_000, 18_000]]), ...many(5, 'INS', [change(10_000, 10_000, 2900)], [[-100_000, 18_000]]), ...many(400, 'PAST', [change(19_000, 200_000, 0)], [[-100_000, 20_000]])], says: 'Not split into rows: 6 have no call at part of this window' },
+  // chr1:108.38 Mb: HG00280#1's 14 kb insertion lies in a stretch it has no call over; the page sets it apart for
+  // the place it has no call at, and the checker held that count to those with no change at all
+  { name: 'a change at a place its haplotype has no call over', window: { start: 0, end: 100_000 }, haplotypes: [...many(460, 'REF'), ...many(1, 'DEL', [change(20_000, 22_880, 0)]), ...many(1, 'REPL', [change(30_000, 31_500, 1400)]), ...many(3, 'GAP', [change(50_000, 50_000, 14_000)], [[-100_000, 40_000], [60_000, 10_000_000]])], says: '3 have no call at part of this window' },
 ]
 let reds = 0
 for (const c of CASES) {

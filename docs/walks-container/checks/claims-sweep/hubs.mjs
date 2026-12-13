@@ -1,14 +1,14 @@
 // hubs.mjs: jb2hubs' pangenome page, read from a checkout of its website
 // (src/pangenome and its node_modules), as two routes.
-//   forms  the walk file's read the page made its rows of, with a wider read
-//          over every change running past the window and the haplotypes
+//   forms  the walk file's read the page made its rows of, with second reads
+//          over the changes running past the window and the haplotypes
 //          gfa-tabix's haplotypeMarks marks at the floor, which hubsTruth.mjs
 //          holds the page's rendered strings and rows to
 //   graph  the drawn graph's fold and the caption under it
 // and the page as rendered for each read (hubsPage.mjs), whose every string
 // the forms route lists
 import { hubsPage } from './hubsPage.mjs'
-import { EDGE_READ_BP, joinedOf, wholeRun } from './hubsTruth.mjs'
+import { joinedOf, reachOf, spansAtMost, wholeRun } from './hubsTruth.mjs'
 import { foldScope } from './zoom.mjs'
 
 export async function hubs(dir, walksPath) {
@@ -41,21 +41,41 @@ export async function hubs(dir, walksPath) {
     // who gfa-tabix places, as the reader's own structuralForms says
     const placing = gt.structuralForms(read.haplotypes, { window, exclude: ['CHM13'] })
     const reader = { placed: new Set(placing.forms.flatMap(f => f.members)), pastEdge: placing.pastEdge, minCarriers: placing.minCarriers }
-    return { forms, window, reader, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])) }
+    return { forms, window, reader, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])), passedTwice: new Map(read.haplotypes.map(h => [h.haplotype, h.passedTwice ?? []])) }
   }
 
   const forms = async w => {
     if (windows.isWide(w)) throw new Refused(`the page reads no rows past ${windows.MAX_DETAIL_WINDOW_BP} bp`)
-    const { forms: result, window, asked, departures, covered, reader } = await readForms(w)
+    const { forms: result, window, asked, departures, covered, passedTwice, reader } = await readForms(w)
     const floorBp = autoFloor(window.end - window.start)
-    // every change touching the window that runs past an edge, read again over
-    // its whole extent and 1 kb beyond, to size it by a read of its own: those
-    // the window's read holds whole, and those short enough for the page to
-    // read again (EDGE_READ_BP)
     const crosses = r => r.refEnd > window.start && r.refStart < window.end && (r.refStart < window.start || r.refEnd > window.end)
-    const crossing = [...departures.entries()].flatMap(([h, ds]) => joinedOf(ds).filter(r => crosses(r) && (wholeRun({ window, covered }, h, r) !== undefined || r.refEnd - r.refStart + 100 <= EDGE_READ_BP)))
-    const reach = crossing.reduce((s, r) => ({ start: Math.min(s.start, r.refStart - 1000), end: Math.max(s.end, r.refEnd + 1000) }), { start: window.start, end: window.end })
-    const wideRead = crossing.length === 0 ? undefined : await file.getFormsForRange(w.refName, Math.max(0, reach.start), reach.end).catch(() => undefined)
+    const crossing = [...departures.entries()].flatMap(([h, ds]) => joinedOf(ds).filter(crosses).map(r => ({ h, r, held: wholeRun({ window, covered }, h, r) !== undefined })))
+    // every change running past an edge that the window's read holds whole,
+    // read again over its whole extent and 1 kb beyond, to size it by a read
+    // of its own
+    const held = crossing.filter(c => c.held)
+    const reach = held.reduce((s, { r }) => ({ start: Math.min(s.start, r.refStart - 1000), end: Math.max(s.end, r.refEnd + 1000) }), { start: window.start, end: window.end })
+    const wideRead = held.length === 0 ? undefined : await file.getFormsForRange(w.refName, Math.max(0, reach.start), reach.end).catch(() => undefined)
+    // the second reads the page states it makes, made here by this file's own
+    // rule of them: of the placed haplotypes' runs past an edge that the
+    // window's read stops short of, each short enough to read again
+    // (spansAtMost), one read over those past the window's start and one over
+    // those past its end alone, each from the first of their reaches to the
+    // last, or one read where the two overlap
+    const unread = crossing.filter(c => !c.held && reader.placed.has(c.h) && spansAtMost(c.r)).map(c => c.r)
+    const over = runs => (runs.length === 0 ? [] : [runs.map(reachOf).reduce((s, [a, b]) => ({ start: Math.min(s.start, a), end: Math.max(s.end, b) }), { start: Infinity, end: -Infinity })])
+    const [before, after] = [over(unread.filter(r => r.refStart < window.start)), over(unread.filter(r => r.refStart >= window.start))]
+    const spans = before[0] && after[0] && after[0].start <= before[0].end ? [{ start: before[0].start, end: Math.max(before[0].end, after[0].end) }] : [...before, ...after]
+    const edges = (
+      await Promise.all(
+        spans.map(span =>
+          file
+            .getFormsForRange(w.refName, span.start, span.end)
+            .then(hs => [{ ...span, departures: new Map(hs.map(h => [h.haplotype, h.departures])), covered: new Map(hs.map(h => [h.haplotype, h.covered])) }])
+            .catch(() => []),
+        ),
+      )
+    ).flat()
     const marked = new Set([...reader.placed].filter(h => haplotypeMarks(departures.get(h) ?? [], { floorBp, window }).length > 0))
     return {
       window,
@@ -63,8 +83,9 @@ export async function hubs(dir, walksPath) {
       walkForms: result,
       departures,
       covered,
+      passedTwice,
+      edges,
       wide: wideRead && new Map(wideRead.map(h => [h.haplotype, h.departures])),
-      wideCovered: wideRead && new Map(wideRead.map(h => [h.haplotype, h.covered])),
       floorBp,
       asked,
       haplotypes: result.forms.flatMap(f => f.members),
