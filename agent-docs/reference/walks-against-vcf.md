@@ -1,6 +1,6 @@
 ---
 name: walks-against-vcf
-description: The format 8 GRCh38 walk file, read through graph-walks, compared on 2026-11-14 with HPRC's raw vg deconstruct VCF over 209 windows and all 463 haplotypes - every called allele agrees, none missing, on the wrong haplotype or different; where the script, the rows and the broken-file runs are; and the nightly check on ada (from 2026-12-10) that holds the latest published @gmod/gfa-tabix's getFormsForRange to the same VCF, and gates each graph-walks release on a packed tarball (gate-ada.sh).
+description: The format 8 GRCh38 walk file, read through graph-walks, compared on 2026-11-14 with HPRC's raw vg deconstruct VCF over 209 windows and all 463 haplotypes - every called allele agrees, none missing, on the wrong haplotype or different; where the script, the rows and the broken-file runs are; and the nightly check on ada (from 2026-12-10) that holds the latest published @gmod/gfa-tabix's getFormsForRange to the same VCF, and gates each graph-walks release on a packed tarball (gate-ada.sh). From 2026-12-13 a second nightly pass reads as jb2hubs' page does (getWholeFormsForRange, READ=whole) and holds it to expected-whole.tsv.
 ---
 
 # The walks against HPRC's raw VCF, 2026-11-14
@@ -102,6 +102,34 @@ check read the published reader against the VCF.
   `summary.txt`, `calls.tsv`, `rows.tsv.gz`); a failure goes to the
   journal (tag `vcf-nightly`) and to `~/work/vcf-nightly/FAILED`
 
+# The page's own read, from 2026-12-13
+
+The nightly above calls `getFormsForRange` with unlimited budgets over each
+window widened to its records. jb2hubs' pangenome page calls
+`getWholeFormsForRange` over the window itself, with its 150 kb limit and the
+reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
+`scheduled.sh` runs it as a second pass into `<stamp>/whole/`, held to
+`expected-whole.tsv`.
+
+- **What it holds:** the same calls, at every top-level record the answered
+  window holds whole. A record past the answered window (`vcf.pastRead`), a
+  window wider than the page reads (`window-too-wide`) and a read past a
+  budget (`read-refused`) are counted and held to nothing, since the page
+  draws no rows there
+- **First run, 14.1.0 on ada** (`ada:~/work/audit-1213/whole/out/`): 149,980
+  records, 66,218,750 calls agree, none missing, different or on the wrong
+  haplotype, 761,226 reader-empty, 22 reader-partial, 15 records past the
+  read, one window too wide (L6-amy, 240 kb), no read refused; 1,857 s under
+  load, against the first pass's 209 s
+- **Proof it fails when broken:** over the 15 hubs windows on 14.1.0
+  (`ada:~/work/audit-1213/whole/plants/`), the unpatched reader was green
+  and three of `plant.sh`'s faults red on their own class: shift on missing
+  and different, swap on wrong-haplotype, dropwalks on reader-empty
+- **What it does not hold:** the page's edge reads (`getFormsForRange` over
+  a change crossing the window's edge, default budgets) and everything the
+  page builds from the departures: its rows, names and counts
+  (`../todo/claims-sweep-truth-independent.md`)
+- **Not in the release gate:** `gate-ada.sh` runs the first pass only
 
 # Before a release: the same check on a packed tarball
 

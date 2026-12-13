@@ -5,7 +5,9 @@
 # getFormsForRange over windows.tsv and holds every haplotype's call at every top-level record to the raw
 # vg-deconstruct VCF's allele traversals and genotypes (vcf-nightly.mjs), and writes
 # ~/work/vcf-nightly/scheduled/<stamp>/ with status PASS or FAIL beside the summary. Exits 1, failing the unit, on
-# a call that does not agree and that expected.tsv, the rows 13.4.2 gives, does not list.
+# a call that does not agree and that expected.tsv, the rows 13.4.2 gives, does not list. A second pass reads the
+# same windows as jb2hubs' pangenome page does (READ=whole) into <stamp>/whole/ and holds it to expected-whole.tsv,
+# the rows 14.1.0 gives; either pass red fails the unit.
 set -u
 clone=$HOME/work/vcf-nightly/gfa-to-tabix
 [ -d "$clone" ] || git clone -q https://github.com/GMOD/gfa-to-tabix "$clone"
@@ -24,7 +26,9 @@ bash "$here/plant.sh" "$out/stack" "reader@$reader" > "$out/install.log" 2>&1
 printf 'gfa-tabix\t%s\ngfa-to-tabix\t%s\n' "$reader" "$(git -C "$clone" rev-parse --short HEAD)" > "$out/stack.tsv"
 EXPECTED=$here/expected.tsv bash "$here/run.sh" "$out/stack" "$here/windows.tsv" "$out" > "$out/run.log" 2>&1
 status=$?
-gzip -f "$out/rows.tsv"
-[ $status = 0 ] && echo PASS > "$out/status" || echo FAIL > "$out/status"
-cat "$out/status" "$out/summary.txt"
-exit $status
+READ=whole EXPECTED=$here/expected-whole.tsv bash "$here/run.sh" "$out/stack" "$here/windows.tsv" "$out/whole" > "$out/whole.log" 2>&1
+whole=$?
+gzip -f "$out/rows.tsv" "$out/whole/rows.tsv"
+[ $status = 0 ] && [ $whole = 0 ] && echo PASS > "$out/status" || echo FAIL > "$out/status"
+cat "$out/status" "$out/summary.txt" "$out/whole/summary.txt"
+exit $((status | whole))

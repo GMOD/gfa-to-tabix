@@ -23,6 +23,11 @@
 //   not-in-reader    the VCF calls a haplotype the reader does not return
 // Calls the VCF leaves '.', samples it lists in the record's CONFLICT, records over MAXSPAN (200 kb) and records
 // whose line is too long to hold are counted apart and held to nothing.
+//
+// READ=whole reads as jb2hubs' pangenome page does: getWholeFormsForRange over the window itself with the page's
+// 150 kb limit and the reader's own budgets. Records the answered window does not hold whole are counted
+// vcf.pastRead, a window wider than the page reads window-too-wide and a read past a budget read-refused; each of
+// those is held to nothing, since the page draws no rows there.
 import { spawn } from 'node:child_process'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
@@ -33,6 +38,9 @@ const VCF = process.env.VCF
 const EXPECTED = process.env.EXPECTED
 const MAXSPAN = Number(process.env.MAXSPAN ?? 200_000)
 const MAX_LINE = 400_000_000
+const READ = process.env.READ ?? 'range'
+const PAGE_BP = 150_000
+const PAGE_EXCLUDE = ['CHM13']
 const BAD = ['not-in-reader', 'missing', 'wrong-haplotype', 'different', 'reader-empty', 'reader-partial']
 
 const gfaTabix = await import(`${stack}/node_modules/@gmod/gfa-tabix/esm/index.js`)
@@ -185,6 +193,29 @@ function describe(deps) {
         .join(' ') + (deps.length > 4 ? ` (+${deps.length - 4})` : '')
 }
 
+const refusal = (cls, e) => ({ refused: cls, detail: String(e).replaceAll(/\s+/g, ' ').slice(0, 300) })
+
+const rangeRead = (w, records) => {
+  const span = {
+    start: Math.max(0, records.reduce((m, r) => Math.min(m, r.lo - r.pad), w.start - 1) - 100),
+    end: records.reduce((m, r) => Math.max(m, r.hi), w.end) + 100,
+  }
+  return file
+    .getFormsForRange(w.chrom, span.start, span.end, { byteBudget: Infinity, departureByteBudget: Infinity })
+    .then(haplotypes => ({ span, haplotypes }))
+    .catch(e => refusal('read-error', e))
+}
+
+const pastBudget = e => e instanceof gfaTabix.RegionTooLargeError || e instanceof gfaTabix.DepartureReadError
+
+const pageRead = w =>
+  w.end - w.start > PAGE_BP
+    ? refusal('window-too-wide', `${w.end - w.start} bp`)
+    : file
+        .getWholeFormsForRange(w.chrom, w.start, w.end, { maxBp: PAGE_BP, exclude: PAGE_EXCLUDE })
+        .then(r => ({ span: { start: r.start, end: r.end }, haplotypes: r.haplotypes }))
+        .catch(e => refusal(pastBudget(e) ? 'read-refused' : 'read-error', e))
+
 const samples = await samplesOf()
 const haplotypeName = (sample, phase) =>
   phase === 0 && !readerHaplotypes.has(`${sample}#1`) && readerHaplotypes.has(`${sample}#0`)
@@ -219,21 +250,18 @@ for (const w of windows) {
   for (const [k, v] of Object.entries(skipped)) {
     bump(counts, `vcf.${k}`, v)
   }
-  const readStart = records.reduce((m, r) => Math.min(m, r.lo - r.pad), w.start - 1) - 100
-  const readEnd = records.reduce((m, r) => Math.max(m, r.hi), w.end) + 100
-  const read = await file
-    .getFormsForRange(w.chrom, Math.max(0, readStart), readEnd, {
-      byteBudget: Infinity,
-      departureByteBudget: Infinity,
-    })
-    .catch(e => String(e))
-  if (typeof read === 'string') {
-    bump(counts, 'read-error')
-    emit(undefined, '', '', 'read-error', read.replaceAll(/\s+/g, ' ').slice(0, 300))
+  const read = await (READ === 'whole' ? pageRead(w) : rangeRead(w, records))
+  if (read.refused !== undefined) {
+    bump(counts, read.refused)
+    emit(undefined, '', '', read.refused, read.detail)
   } else {
-    const readSpan = { start: Math.max(0, readStart), end: readEnd }
-    const byHaplotype = new Map(read.map(h => [h.haplotype, indexHaplotype(h, readSpan)]))
-    for (const r of records) {
+    const readSpan = read.span
+    const byHaplotype = new Map(read.haplotypes.map(h => [h.haplotype, indexHaplotype(h, readSpan)]))
+    const held = records.filter(r => r.lo - r.pad >= readSpan.start && r.hi <= readSpan.end)
+    if (held.length < records.length) {
+      bump(counts, 'vcf.pastRead', records.length - held.length)
+    }
+    for (const r of held) {
       bump(counts, 'records')
       const calls = new Map()
       samples.forEach((sample, si) => {
