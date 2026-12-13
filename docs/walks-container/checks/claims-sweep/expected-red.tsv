@@ -24,4 +24,3 @@ runs,cut	bare	plugin-key:hollow-title	any	"{hap}: {bp} too large to read in this
 # A drawing folded under a threshold says nothing of it in the plugin and panbandage, whose threshold grows with the
 # span drawn (bandage-core graphTransform.ts autoFoldBp): every mark over a folded difference is true of the fold,
 # unscoped on the drawing. jb2hubs' graph states its threshold, so it has no row here.
-runs,cut,website	fold	drawing:fold-scope	any	the plugin's and panbandage's drawings do not state the threshold they fold under (agent-docs/todo/fold-threshold-unstated.md); each mark is true of the fold, unscoped. Delete this row when the fix lands
