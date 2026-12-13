@@ -355,6 +355,9 @@ format:
 
 ## Scale: memory and time on large graphs
 
+- A walk file grows about in step with the number of haplotypes, and
+  faster under the default abridge budgets past about 2,000 haplotypes
+  ([measured against gbz-base's slower growth](comparison.md#growth-with-the-number-of-haplotypes-walk-files-grow-about-in-step-with-them-gbz-base-more-slowly))
 - The memory the tool uses for nodes grows with the number of segments,
   not with their ids, and with `--sequences` the tool also holds the graph's
   bases ([timing](walks-container/writer/results/node-ids.mc22.txt))

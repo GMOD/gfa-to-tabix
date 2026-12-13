@@ -336,7 +336,9 @@ haplotypes.
 - gfa-tabix reads a 64 kb chr22 window with every haplotype from the
   hosted GRCh38 file over HTTP in about the time it takes from local disk
   ([above](#reading-a-64-kb-window))
-- The GBZ-base paper (Sirén and Paten, bioRxiv 2026.07.10.737775 v2) gives
+- The GBZ-base paper
+  ([Sirén and Paten 2026](https://doi.org/10.1093/bioinformatics/btag796))
+  gives
   10.7 GiB for gbz-base, 5.7 GiB for the GBZ and 3.35 GiB for an experimental
   GBZ v3 on the CHM13 graph, with bases
 

@@ -67,7 +67,9 @@ program reads the result:
     chromosome
   - each haplotype kept whole where it jumps to a paralog (see the table
     below)
-  - a database that grows far more slowly than the number of haplotypes.
+  - a database that grows far more slowly than the number of haplotypes,
+    where a walk file grows about in step with them
+    ([growth](#growth-with-the-number-of-haplotypes-walk-files-grow-about-in-step-with-them-gbz-base-more-slowly)).
     gbz-haplotype-index, which names the haplotypes, stores a sample every
     `--interval` bp along every path, so it grows with them
 - Use **gfaidx** in a script or pipeline on the machine that holds the
@@ -121,6 +123,40 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
   writes a walk file faster than gfaidx builds its index on both
   chromosomes, but takes several times gfaidx's memory on chrY. We did not build the gbz-base database,
   which HPRC hosts
+
+## Growth with the number of haplotypes: walk files grow about in step with them, gbz-base more slowly
+
+A walk file does not have the sublinear growth of a GBWT. For a cohort of
+thousands of haplotypes, expect gbz-base's database to grow far more slowly
+than a walk file.
+
+- **gbz-base** stores the haplotypes in a GBWT, which run-length encodes
+  the haplotypes that take the same way through a node. A haplotype like
+  those already stored lengthens runs and adds little, so the database
+  grows far more slowly than the number of haplotypes
+  ([Sirén and Paten 2022](https://doi.org/10.1093/bioinformatics/btac656),
+  [2026](https://doi.org/10.1093/bioinformatics/btag796)).
+  gbz-haplotype-index, which names the haplotypes, grows with every path
+- **A walk file** has a `walk` row for every piece of every haplotype. It
+  writes each distinct route once per tile, and the routes grow much more
+  slowly than the haplotypes, but each row's list of the routes it takes
+  grows nearly in step with them
+  ([details](comparison-details.md#storage-paralogs-and-known-limits)).
+  gzip is the only sharing between the rows of similar haplotypes
+- **Measured on chr22 up to 5,000 synthetic haplotypes**
+  ([Walk files past 464 haplotypes](placement/scale-past-464.md)):
+  - with abridging off, the file grew more slowly than the haplotype count
+  - with the writer's default abridge budgets, the file grew faster than
+    the haplotype count from 2,000 haplotypes on, and so did the table a
+    reader fetches when it opens the file. The budgets are fixed numbers of
+    steps and bytes per tile, so with more haplotypes the writer moves
+    paths out of most tiles
+  - a view of four haplotypes over 100 kb read several times the bytes at
+    5,000 haplotypes that it read at 464
+  - the synthetic haplotypes are recombined from the real ones and repeat
+    their rows, so a real cohort would grow faster
+- **Not measured:** walk files of a real cohort larger than HPRC v2.1's 464
+  haplotypes, and gbz-base's own growth, for which we rely on its papers
 
 ## Differences between gfa-to-tabix, gbz-base and gfaidx, feature by feature
 
