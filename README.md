@@ -2,9 +2,9 @@
 
 gfa-to-tabix indexes a pangenome graph by genome coordinate, so a browser can
 fetch any region of it from a static web host without downloading the whole
-graph. It reads a GFA file, an rGFA from minigraph or Minigraph-Cactus or a
-plain GFA with P or W lines, and writes a Tabix node and link index and, with
-`--walks`, walk files holding every haplotype's path. In JavaScript,
+graph. It reads a GFA file, either an rGFA from minigraph or Minigraph-Cactus
+or a plain GFA with P or W lines. It writes a Tabix index of the graph's nodes
+and links and, with `--walks`, walk files holding every haplotype's path. In JavaScript,
 [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads both, as
 [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one static
 binary and needs no bgzip or tabix.
@@ -22,8 +22,8 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 ./gfa-to-tabix build ecoli.gfa.gz --reference K12 -o ecoli
 ```
 
-- `build` writes the index, which @gmod/gfa-tabix reads, and everything else a
-  JBrowse graph track reads, including a
+- [`build`](docs/subcommands.md#build) writes the index and the other files a
+  JBrowse graph track reads: two more indexes, a list of bubbles and a
   [track config](docs/subcommands.md#the-jbrowse-config)
 - ggbandage and panbandage also draw haplotypes from a walk file, which
   [`--walks`](#haplotype-paths) writes

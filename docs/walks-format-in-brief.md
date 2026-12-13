@@ -73,19 +73,23 @@ its tile, so a viewer needs whole tiles. A table after each chromosome's
 tiles gives the bytes of each tile and `departures` unit, and the small text
 file `.idx` says where each table is:
 
-![chr22.GRCh38.walks.gz, marked a walk file and not Tabix, as a strip of its parts in byte order: the header, tile 0, tile 30, tile 60, the table and the end-of-file block. Step 1: a box for chr22.GRCh38.walks.gz.idx says where chr22's table is and points at the table. The table is opened out below it as three rows, a stretch of chr22, the tile and its byte range. Step 2: the region chr22:31-60 points into the table and lights the row of tile 30. Step 3: that row points back at tile 30 in the strip, lit as one request for its byte range](figures/walks-readme.svg)
+![example.GRCh38.walks.gz, marked a walk file and not Tabix, drawn as a strip of its units in file order, the width of a unit its size in bytes: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: a box for example.GRCh38.walks.gz.idx, which says where chr1's table is in bytes, points at the table's segment of the strip. That segment opens out below into a table with the columns chr1, unit and bytes, and a row for tile 0, tile 30 and tile 60 and for the departures unit beside them. Step 2: the region chr1:31-60 points into the table and lights its two rows for 31-60, tile 30 and departures. Step 3: those rows point back at tile 30 and its departures unit in the strip, lit and labelled one request with their byte range](figures/walks-read.svg)
 
 A tile starts and ends on a BGZF block boundary, so a viewer fetches the
 tiles over its region by range request and gunzips them alone, with no
 `.tbi` or `.gzi`. @gmod/gfa-tabix's `WalkFile` does this
 ([how a read works](walks-reading.md#reading-a-window)).
 
-Why not Tabix, when tiles are genomic ranges? It could be, and earlier versions
-were. Getting a tile's rows back together meant filing each row under one
-base at the start of its tile, not under its own position, so a plain `tabix`
-query returned nothing for most regions, and a region cost more bytes and requests than the table does
-([ADR 0010](adr/0010-walks-unit-table.md)). The table is what a CRAM file's
-`.crai` is to its containers.
+Why not Tabix, when tiles are genomic ranges? Earlier versions were Tabix
+files. A reader needs a tile's rows together, so each row was filed under
+the first base of its tile and not under its own position
+([ADR 0010](adr/0010-walks-unit-table.md)):
+
+- A plain `tabix` query returned nothing for most regions
+- A region cost more bytes and more requests than it does with the table
+
+The table is to a walk file's tiles what a `.crai` is to a CRAM file's
+containers.
 
 ## What a walk file leaves out
 

@@ -725,6 +725,15 @@ GRCh38#0#chr  0  18  departure  Q#0#chr       6    6    0  6   +    1    12  +  
 GRCh38#0#chr  0  24  departure  D#1#d         24   0    0  24  +    1    0   +  1  .
 ```
 
+The rows are cut from these W lines, whose nodes 1 to 6 are 6 bp long:
+
+```
+W  GRCh38  0  chr  0    30   >1>2>3>4>5
+W  Q       0  chr  0    30   >1>6>3>4>5
+W  H       1  h    100  133  >1>2>3>7>4>5
+W  D       1  d    0    54   >1>2>3>4>1>2>3>4>5
+```
+
 - R is `>1 >2`, nodes of 6 bp at 0 and 6: tokens `2` and `2` are ids 1
   and 2, forward, and R passes each once, so `passes` is `.` and every
   record's ends say 1. <!-- C104 --> The tile's extent, and so its `ref`,

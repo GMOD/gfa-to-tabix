@@ -9,6 +9,16 @@
   query returns both ([ADR 0007](adr/0007-node-link-format-2.md));
   `--format 1` writes them as two files, as before 2.0
 
+A node off the reference, such as CHM13's s5, has no chr1 coordinate, so the
+tool files its row under the stretch of chr1 its bubble spans: from the start of
+s2, the reference node it leaves, to the end of s4, the one it rejoins. A query
+of chr1:13-18 then returns s5 beside s2. The row keeps s5's own coordinate,
+CHM13 10 to 25, in its later columns. Link rows come back in the same query,
+filed the same way, under an interval that covers what both their nodes reach
+([layouts](#layouts)):
+
+![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
+
 ```bash
 gfa-to-tabix hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc
 gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli
@@ -54,7 +64,7 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 
 | Link row | Meaning |
 |---|---|
-| `seq start end` | the interval the row is filed under |
+| `anchorSeq anchorStart anchorEnd` | the interval the row is filed under |
 | `L` | marks a link row |
 | `srcId± tgtId±` | the two nodes, each with its strand |
 | `srcSeq srcStart srcEnd srcRank` | the source node's coordinate and rank |
@@ -100,15 +110,6 @@ assemblies in `SM:Z:assembly,...` in place of `SB:H:`, and there is no header.
 A reference query has to return the alternate alleles at a locus, though their
 nodes lie off the reference. The tool files each row under an interval chosen
 so that they come back, and `--layout` sets how it chooses.
-
-A node off the reference, such as CHM13's s5, has no chr1 coordinate, so the
-tool files its row under the stretch of chr1 its bubble spans: from the start of
-s2, the reference node it leaves, to the end of s4, the one it rejoins. A query
-of chr1:13-18 then returns s5 beside s2. The row keeps s5's own coordinate,
-CHM13 10 to 25, in its later columns. Link rows come back in the same query,
-filed the same way, under an interval that covers what both their nodes reach:
-
-![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
 
 **`anchored`** (default):
 
