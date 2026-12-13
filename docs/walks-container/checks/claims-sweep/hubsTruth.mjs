@@ -894,22 +894,27 @@ export function pageTruth(strings, read, shown = {}) {
     const everyone = /^The graph's ([\d,]+) haplotypes here have no change of /.exec(text) ?? /^The graph's ([\d,]+) haplotypes share GRCh38's structure here/.exec(text)
     const some = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here (?:have|has) no change of /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes here (?:have|has) no change of /.exec(text) ?? /^The (([\d,]+)) haplotypes the graph calls here have no change of /.exec(text)
     const sharing = /^([\d,]+) of the ([\d,]+) haplotypes the graph calls here share /.exec(text) ?? /^([\d,]+) of the graph's ([\d,]+) haplotypes share /.exec(text) ?? /^The (([\d,]+)) haplotypes the graph calls here share /.exec(text)
-    const ofAll = /^(?:In )?[\d,]+ of the graph's /.test(text)
+    const ofAll = /^(?:In )?[\d,]+ of the graph's /.test(text) || /^(?:Of the|The) graph's [\d,]+ haplotypes?(?:,| (?:has|have|is|are) )/.test(text)
     // "The other 3 have …", "The other haplotype has …", "The other,
     // HG04115#2, has …", where "has a 2.88 kb deletion" is a change inside
     const oneReason = /^The other(?: ([\d,]+)| haplotype|, ([^,]+),) ((?:has|have|is|are) .+)\.$/.exec(text)
     const stated = oneReason && changeSaid(/^has (?:an? )?(.+)$/.exec(oneReason[3])?.[1] ?? '')
     const one = oneReason && (oneReason[1] ?? '1')
     const reasons = /^Of the other ([\d,]+), (.+)\.$/.exec(text)
-    const setApart = oneReason ? [one, [`${one} ${stated ? 'has a change inside this window' : oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : undefined
+    // every called haplotype set apart: "Of the 459 haplotypes the graph calls here, 10 have … and 449 are …", or with
+    // one reason "The graph's 462 haplotypes are not read whole here."
+    const everyReasons = /^Of the ([\d,]+) haplotypes? the graph calls here, (.+)\.$/.exec(text) ?? /^Of the graph's ([\d,]+) haplotypes?, (.+)\.$/.exec(text)
+    const everyOne = /^The ([\d,]+) haplotypes? the graph calls here ((?:has|have|is|are) (?!no change of ).+)\.$/.exec(text) ?? /^The graph's ([\d,]+) haplotypes? ((?:has|have|is|are) (?!no change of ).+)\.$/.exec(text)
+    const every = everyReasons ? [everyReasons[1], everyReasons[2].split(/, | and /)] : everyOne ? [everyOne[1], [`${everyOne[1]} ${everyOne[2]}`]] : undefined
+    const setApart = oneReason ? [one, [`${one} ${stated ? 'has a change inside this window' : oneReason[3]}`]] : reasons ? [reasons[1], reasons[2].split(/, | and /)] : every
     const noCall = /^The graph has no call for ([\d,]+)\.$/.exec(text)
     const notWhole = /^([\d,]+) (?:is|are) not read whole here\.$/.exec(text)
     if ((headShare || none) && map) check('headline-share', text, 'headline', none ? map.reference === 0 : headShare[1].toLowerCase() === (map.reference < map.placed / 100 ? 'under 1%' : percent(map.reference, map.placed)).toLowerCase(), [`${map.reference} in the reference row of ${map.placed} placed`])
     if (headApart && map) check('headline-left-out', text, 'headline', headApart[1] === percent(map.leftOut, map.placed), [`${map.leftOut} left out of ${map.placed} placed`])
-    if (everyone || some || sharing) {
+    if (everyone || some || sharing || every) {
       // the sentence's haplotypes each make no change of the floor or more:
       // every placed haplotype that makes one is among those it sets apart
-      const shown = everyone ? [number(everyone[1]), number(everyone[1])] : (some ?? sharing).slice(1, 3).map(number)
+      const shown = everyone ? [number(everyone[1]), number(everyone[1])] : every ? [0, number(every[0])] : (some ?? sharing).slice(1, 3).map(number)
       const making = L.lists.filter(l => l.items.some(i => i.change && reaches(i.change, floor))).map(l => ({ h: l.h, changes: l.items.flatMap(i => (i.change ? [i.change] : [])) }))
       check('reading-placed', text, 'reading', between(shown[1], placed) && (!(everyone || ofAll) || shown[1] === all.length), [shares], held(shown[1], placed))
       const apartRange = [leftOut[0] + unreadWhole.size, leftOut[1] + unreadWhole.size + (rareStated ? rareApart[1] : 0)]

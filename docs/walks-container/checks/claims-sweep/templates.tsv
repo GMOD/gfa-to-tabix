@@ -666,3 +666,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the other {n}, {n} have a change of {bp} or more inside this window, {n} have no call at part of this window and {n} has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] Of the {n} haplotypes the graph calls here, {n} have no call at part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] The {n} haplotypes the graph calls here are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p.ui-hint] The graph's {n} haplotypes are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] Of the {n} haplotypes the graph calls here, {n} have no call at part of this window and {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The {n} haplotypes the graph calls here are not read whole here.	hubs-reading	yes	truth:pageSentences	
+[p[aria-live]] The graph's {n} haplotypes are not read whole here.	hubs-reading	yes	truth:pageSentences	
