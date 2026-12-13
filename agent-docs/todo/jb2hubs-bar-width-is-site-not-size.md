@@ -11,6 +11,10 @@ metadata:
   change, rounded to two figures in the sidecar
 - A first-time reader read width as size on tomato CSR, Arabidopsis RPS5
   ("6.1 kb longer" over ~4 kb), rice qSW5 and cattle KIT
+- graph-walks' summed structural-forms marks do the same: since 5ce5596 a
+  summed mark's bar spans every piece its label counts, so it is wider than
+  the label's reference length wherever unchanged reference lies between
+  pieces ("repl 7bp->63bp" over 94 bp at HPRC chr1:108,374,700-108,375,000)
 - Decide: a mark whose width states nothing (a fixed-width tick at the
   site, size in the label and hover), or say in the key that a bar spans the
   site. Show before/after first
