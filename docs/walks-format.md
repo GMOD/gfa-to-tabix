@@ -5,21 +5,6 @@ reference genome, so that a reader rebuilds the paths through a region
 from a few range requests to a static web host. This page specifies the
 format: what a file holds, whoever wrote it.
 
-- [Walk files in brief](walks-format-in-brief.md) gives the ideas on one
-  small example, and
-  [Walk files by example](walks-format-by-example.md) reads that example's
-  file line by line
-- [Writing walk files](walks-writer.md) covers gfa-to-tabix: its options,
-  where it places steps, how it reads path names, and its checks
-- [Reading walk files](walks-reading.md) covers the reader programs,
-  hosting and how a reader reads a window
-
-The first part of the page, up to the [Example](#example), is what a
-file holds and how a reader decodes it. The second part,
-[Rules a valid file keeps](#rules-a-valid-file-keeps), is the fine print:
-limits, orders, the one text a value has, what a reader may rely on and
-what it refuses or ignores.
-
 ## The file at a glance
 
 ```
@@ -27,7 +12,7 @@ what it refuses or ignores.
   header                the format, the reference, the haplotypes
   per reference sequence:
     tile                the paths through one stretch of the sequence
-    departures          paths that leave the reference in one row and rejoin in another
+    departures          paths that leave the reference in one piece and rejoin in another
     tile, departures, … along the sequence
     detail, blocks      paths moved out of a tile too large to send whole
     table               where the bytes of the units above are
@@ -66,9 +51,24 @@ the columns that follow:
 | [`walk`](#walk) | `tile`, `detail` | one path through the tile, as the routes it takes | `path fragStart hapOffset piece nsteps startHandle choices` |
 | [`abridged`](#abridged) | `tile` | a stand-in for a walk row moved to a `detail` unit | `path fragStart hapOffset piece nsteps hapBp detail` |
 | [`blocks`](#blocks) | `blocks` | where a moved walk lies on the reference | `path fragStart piece list` |
-| [`departure`](#departure) | `departures` | where a path leaves the reference in one row and rejoins in another | `path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles` |
+| [`departure`](#departure) | `departures` | where a path leaves the reference in one [piece](#terms) and rejoins in another | `path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles` |
 
 Columns are positional, and `seq start end kind` are columns 1 to 4.
+
+- [Walk files in brief](walks-format-in-brief.md) gives the ideas on one
+  small example, and
+  [Walk files by example](walks-format-by-example.md) reads that example's
+  file line by line
+- [Writing walk files](walks-writer.md) covers gfa-to-tabix: its options,
+  where it places steps, how it reads path names, and its checks
+- [Reading walk files](walks-reading.md) covers the reader programs,
+  hosting and how a reader reads a window
+
+The first part of the page, up to the [Example](#example), is what a
+file holds and how a reader decodes it. The second part,
+[Rules a valid file keeps](#rules-a-valid-file-keeps), is the fine print:
+limits, orders, the one text a value has, what a reader may rely on and
+what it refuses or ignores.
 
 ### What a reader needs
 
@@ -107,7 +107,7 @@ Columns are positional, and `seq start end kind` are columns 1 to 4.
   `piece`, and joins consecutive pieces back into one walk
 - **R:** a tile's reference path, its `ref` rows' steps joined in offset
   order. A **position** is an index into R: one pass of the reference
-  over a node. A step is **placed** on a reference sequence where its row
+  over a node. A base's place on a sequence is called its offset. A step is **placed** on a reference sequence where its row
   gives it a position there
 - **Span:** a piece's stretch of its reference sequence, from the first
   base its steps placed on R cover to the last, over all of them

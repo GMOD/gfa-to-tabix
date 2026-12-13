@@ -27,9 +27,10 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 ./gfa-to-tabix build ecoli.gfa.gz --reference K12 -o ecoli
 ```
 
-- [`build`](docs/subcommands.md#build) writes the index and the other files a
-  JBrowse graph track reads: two more indexes, a list of bubbles and a
-  [track config](docs/subcommands.md#the-jbrowse-config)
+- Without a subcommand, `gfa-to-tabix graph.gfa` writes the index alone.
+  [`build`](docs/subcommands.md#build) writes it with the other files a
+  JBrowse graph track reads, a
+  [track config](docs/subcommands.md#the-jbrowse-config) among them
 - ggbandage and panbandage also draw haplotypes from a walk file, which
   [`--walks`](#haplotype-paths) writes
 - [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
@@ -45,8 +46,8 @@ vg convert -f chr22.gbz > chr22.gfa
 
 `--walks` reads a base-level GFA with integer node ids and W or P lines, as `vg
 convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
-walk format 8, gfa-to-tabix's own format, and its small directory,
-`chr22.GRCh38.walks.gz.idx`, beside it.
+walk format 8, gfa-to-tabix's own format, and the small
+`chr22.GRCh38.walks.gz.idx` beside it.
 
 A walk file splits the paths into tiles along the reference, with a table of
 each tile's bytes, so a reader fetches only the tiles over a region

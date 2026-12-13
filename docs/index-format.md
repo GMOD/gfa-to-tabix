@@ -74,7 +74,8 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 - **`graph:Z:`** names the segment set only: two graphs with the same
   segments and different links, paths or reference share it. A walk file
   built from the same GFA states the same `graph:Z:` as the
-  full-resolution index; a tier hashes the graph it was folded to
+  full-resolution index; the index of a graph that [fold](subcommands.md#fold)
+  coarsened hashes the graph it was folded to
   ([Header rules](walks-format.md#header-rules))
 - **`#samples`:** PanSN haplotypes are integers, so a reader splits a
   name at its last dot, whatever dots the sample holds, as in
