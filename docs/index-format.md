@@ -251,8 +251,11 @@ the file has; see
   `P REF#0#chr:100-109` over 9 bp puts its first node at `REF#0#chr` 100,
   and over any other length it is the sequence `REF#0#chr:100-109` from 0
 - **Refused, as `--walks` refuses them:** a P line whose name states an end
-  its steps don't reach or is a suffix alone, and two lines of one sequence
-  that overlap or start at the same base
+  its steps don't reach or is a suffix alone, a W line whose end column is
+  not its start plus its nodes' lengths, and two lines of one sequence that
+  overlap or start at the same base
+- **A W line with no steps** is left out once its end column is checked,
+  as `--walks` leaves it out
 - **Segments no path visits** have no row, nor do their links; the tool
   counts them on stderr
 - **Blunt graphs only:** summing node lengths gives the path coordinate only

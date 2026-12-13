@@ -55,6 +55,11 @@ fn push_u64(out: &mut Vec<u8>, mut n: u64) {
 
 fn node_id(bytes: &[u8]) -> Result<u32, String> {
     match parse_u64(bytes, "node id") {
+        Ok(id) if bytes.len() > 1 && bytes[0] == b'0' => Err(format!(
+            "segment id {} has a leading zero: --walks reads ids as integers and would take it \
+             for {id}, which GFA reads as another name",
+            text(bytes)
+        )),
         Ok(id) if id < u64::from(OFF_REFERENCE) => Ok(id as u32),
         _ => Err(format!(
             "--walks needs integer node ids below 2^31, as vg and Minigraph-Cactus write; {} is not one{}",
@@ -782,11 +787,18 @@ fn first_pass(
                 0 => String::new(),
                 n => format!(" and {n} more"),
             };
-            return Err(format!(
-                "--refs {} matches no path's sample; have: {}{more}",
-                options.refs[reference],
-                shown.join(", ")
-            ));
+            return Err(if have.is_empty() {
+                format!(
+                    "--refs {} matches no path's sample: the GFA has no P or W line with steps",
+                    options.refs[reference]
+                )
+            } else {
+                format!(
+                    "--refs {} matches no path's sample; have: {}{more}",
+                    options.refs[reference],
+                    shown.join(", ")
+                )
+            });
         }
     }
 

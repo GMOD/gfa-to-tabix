@@ -137,8 +137,8 @@ pub fn from_paths(graph: &Graph, reference: Option<&str>) -> Result<Placed, Stri
     if let Some(overlap) = &graph.overlap {
         return Err(format!("{} Or use an rGFA.", blunt_error(overlap)));
     }
-    if let Some(misnamed) = &graph.misnamed {
-        return Err(misnamed.clone());
+    if let Some(misstated) = &graph.misstated {
+        return Err(misstated.clone());
     }
     let paths = &graph.paths;
     if paths.is_empty() && graph.has_tags() {

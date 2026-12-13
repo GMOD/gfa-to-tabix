@@ -2362,3 +2362,17 @@ Where the findings have come from so far, and the rule each gives:
   the writer's unit test and `tests/walks.rs`' `verify` hold the line to
   the table, and `verify7.py` and `spec8.py` fail broken/length-disagrees
   and broken/length-misplaced
+- **2026-12-13, inputs the writer and the index read wrongly or refused
+  without saying why.** `--walks` read segment ids as integers, so `01`
+  and `1` were one node, and it refused a GFA with no paths with an empty
+  `have:` list. The node and link index read no W line end column, so it
+  built a graph `--walks` refuses, and it refused a W line with no steps,
+  which `--walks` skips. Source: the dialect fixtures, whose
+  `expected.tsv` recorded each answer as it stood on 2026-11-25. Fix:
+  `--walks` refuses a segment id with a leading zero, naming the line,
+  and says the GFA has no P or W line with steps; the index checks a W
+  line's end once its segments' lengths are known, and leaves out a W
+  line with no steps after checking its end. Guard: the four fixtures'
+  rows of `expected.tsv`, run by `tests/dialect.rs` and
+  `scripts/check-dialect.sh`; `gfa.rs`' unit tests and `tests/walks.rs`'
+  leading-zero test

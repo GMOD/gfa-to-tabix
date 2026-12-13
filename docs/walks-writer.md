@@ -88,6 +88,8 @@ The tool stops with an error on:
   reference sequence whose last tile ends past it, so no coordinate a
   file states is above 2^53 <!-- C172 -->
 - a node id of 2^31 or more <!-- C126 -->
+- a segment id with a leading zero, such as `01`, which GFA reads as a
+  name other than `1`; the message names the line
 - a W or P line that gives a name that is empty, starts with `#` or
   holds a byte outside 0x21 to 0x7E; the message names the line
   <!-- C95 C200 -->

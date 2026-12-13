@@ -2886,6 +2886,27 @@ fn a_node_id_of_2_to_the_31_is_refused() {
     assert!(built.walks.is_empty());
 }
 
+#[test]
+fn a_segment_id_with_a_leading_zero_is_refused_on_its_line_and_0_is_not() {
+    let built = build_text(
+        "leading-zero",
+        &["S 1 AAAAAA", "W R 0 chr 0 6 >01"],
+        &["--refs", "R"],
+    );
+    assert_eq!(built.output.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&built.output.stderr)
+            .contains("line 2: segment id 01 has a leading zero")
+    );
+    assert!(built.walks.is_empty());
+    let built = build_text(
+        "zero-id",
+        &["S 0 AAAAAA", "W R 0 chr 0 6 >0"],
+        &["--refs", "R"],
+    );
+    assert!(built.output.status.success());
+}
+
 fn dialect_fixture(name: &str) -> String {
     format!(
         "{}/docs/walks-container/dialect/{name}",

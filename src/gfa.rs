@@ -66,6 +66,7 @@ pub struct Path {
     pub written: Vec<u8>,
     pub name: Vec<u8>,
     pub start: u64,
+    pub end: Option<u64>,
     pub steps: Vec<Step>,
     pub walk: bool,
 }
@@ -80,7 +81,7 @@ pub struct Graph {
     pub links: Vec<Link>,
     pub paths: Vec<Path>,
     pub overlap: Option<String>,
-    pub misnamed: Option<String>,
+    pub misstated: Option<String>,
 }
 
 pub fn text(bytes: &[u8]) -> String {
@@ -192,6 +193,19 @@ pub fn read_path_name(name: &[u8], bp: u64) -> Result<(&[u8], u64), String> {
     }
 }
 
+fn ends_where_stated(path: &Path, bp: u64, end: u64) -> Result<(), String> {
+    let reached = path.start.saturating_add(bp);
+    if reached == end {
+        Ok(())
+    } else {
+        Err(format!(
+            "path {} ends at {end}, but its steps from {} end at {reached}",
+            text(&path.name),
+            path.start
+        ))
+    }
+}
+
 // Why two lines of one path can't both stand, the stretch `first` covers
 // starting no later than `second`'s: they share a start or overlap
 pub fn collision(path: &[u8], first: (u64, u64), second: (u64, u64)) -> Option<String> {
@@ -245,33 +259,34 @@ impl Graph {
         }
         let mut seen = HashSet::with_capacity(graph.links.len());
         graph.links.retain(|link| seen.insert(link.key()));
-        graph.name_paths();
+        graph.settle_paths();
         Ok(graph)
     }
 
-    // Reads each P line's name, its steps' lengths now known. A line on a
-    // segment with no length keeps its name: no placement gets past it
-    fn name_paths(&mut self) {
+    fn settle_paths(&mut self) {
         let Graph {
             paths,
             lengths,
-            misnamed,
+            misstated,
             ..
         } = self;
-        for path in paths.iter_mut().filter(|path| !path.walk) {
+        for path in paths.iter_mut() {
             let bp: Option<u64> = path
                 .steps
                 .iter()
                 .map(|step| lengths[step.node() as usize])
                 .sum();
-            match bp.map(|bp| read_path_name(&path.written, bp)) {
-                Some(Ok((name, start))) => (path.name, path.start) = (name.to_vec(), start),
-                Some(Err(e)) => {
-                    misnamed.get_or_insert(format!("line {}: {e}", path.line));
-                }
-                None => {}
+            let settled = match (bp, path.end) {
+                (Some(bp), Some(end)) => ends_where_stated(path, bp, end),
+                (Some(bp), None) => read_path_name(&path.written, bp)
+                    .map(|(name, start)| (path.name, path.start) = (name.to_vec(), start)),
+                (None, _) => Ok(()),
+            };
+            if let Err(e) = settled {
+                misstated.get_or_insert(format!("line {}: {e}", path.line));
             }
         }
+        paths.retain(|path| !path.walk || !path.steps.is_empty());
     }
 
     fn node(&mut self, id: &[u8]) -> u32 {
@@ -395,6 +410,7 @@ impl Graph {
             written: cols[1].to_vec(),
             name: cols[1].to_vec(),
             start: 0,
+            end: None,
             steps,
             walk: false,
         });
@@ -406,7 +422,7 @@ impl Graph {
             return Err("W line with too few fields".into());
         }
         let walk = cols[6];
-        if !matches!(walk.first(), Some(b'<' | b'>')) {
+        if !walk.is_empty() && !matches!(walk.first(), Some(b'<' | b'>')) {
             return Err(format!(
                 "W line walk {} does not start with > or <",
                 text(walk)
@@ -414,6 +430,7 @@ impl Graph {
         }
         let name = [cols[1], cols[2], cols[3]].join(&b'#');
         let start = w_coordinate(cols[4], "W line start")?;
+        let end = w_coordinate(cols[5], "W line end")?;
         let mut steps = Vec::new();
         let mut rest = walk;
         while let Some((&strand, tail)) = rest.split_first() {
@@ -428,6 +445,7 @@ impl Graph {
             written: name.clone(),
             name,
             start,
+            end: Some(end),
             steps,
             walk: true,
         });
@@ -622,7 +640,7 @@ mod tests {
             ]
             .map(|(name, start)| (name.to_string(), start));
             assert_eq!(read, expected);
-            assert_eq!(graph.misnamed, None);
+            assert_eq!(graph.misstated, None);
         }
     }
 
@@ -631,7 +649,7 @@ mod tests {
         let gfa = "S\ta\tACGTAC\nP\tok\ta+\t*\nP\tG#0#chr1[100-900]\ta+\t*\nP\t[5]\ta+\t*\n";
         let graph = Graph::read(gfa.as_bytes()).unwrap();
         assert_eq!(
-            graph.misnamed.as_deref(),
+            graph.misstated.as_deref(),
             Some(
                 "line 3: path G#0#chr1[100-900]: the [start-end] in its name ends at 900, \
                  but its steps from 100 end at 106"
@@ -645,6 +663,38 @@ mod tests {
             .err()
             .unwrap();
         assert!(error.contains("add up past 2^64"), "{error}");
+    }
+
+    #[test]
+    fn the_first_w_line_whose_end_its_steps_miss_is_kept_for_the_placement_to_refuse() {
+        let gfa = "W\tH\t1\tc\t5\t9\t>a\nS\ta\tACGT\nW\tH\t1\tc\t0\t9\t>a\nW\tH\t1\td\t0\t2\t>a\n";
+        let graph = Graph::read(gfa.as_bytes()).unwrap();
+        assert_eq!(
+            graph.misstated.as_deref(),
+            Some("line 3: path H#1#c ends at 9, but its steps from 0 end at 4")
+        );
+    }
+
+    #[test]
+    fn a_w_line_with_no_steps_is_checked_and_left_out() {
+        let graph =
+            Graph::read("S\ta\tA\nW\tH\t1\tc\t3\t3\t\nW\tH\t1\tc\t0\t1\t>a\n".as_bytes()).unwrap();
+        assert_eq!(graph.misstated, None);
+        assert_eq!(graph.paths.len(), 1);
+        let graph = Graph::read("W\tH\t1\tc\t3\t4\t\n".as_bytes()).unwrap();
+        assert_eq!(
+            graph.misstated.as_deref(),
+            Some("line 1: path H#1#c ends at 4, but its steps from 3 end at 3")
+        );
+        assert!(graph.paths.is_empty());
+    }
+
+    #[test]
+    fn a_w_line_end_of_star_is_refused_as_stating_no_offset() {
+        let error = Graph::read("S\t1\tA\nW\tH\t1\tc\t0\t*\t>1\n".as_bytes())
+            .err()
+            .unwrap();
+        assert!(error.contains("line 2: W line end is *"), "{error}");
     }
 
     #[test]
