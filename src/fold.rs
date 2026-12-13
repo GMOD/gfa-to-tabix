@@ -723,6 +723,51 @@ mod tests {
     }
 
     #[test]
+    fn a_tagged_graph_with_walks_folds_as_the_same_graph_anchored_by_its_paths_does() {
+        let tagged = gfa(&[
+            "S 1 * LN:i:8000 SN:Z:ref#0#chr SO:i:0 SR:i:0",
+            "S 4 * LN:i:8000 SN:Z:ref#0#chr SO:i:8000 SR:i:0",
+            "S 3 * LN:i:11000 SN:Z:ref#0#chr SO:i:16000 SR:i:0",
+            "S 2 * LN:i:7000 SN:Z:ref#0#chr SO:i:27000 SR:i:0",
+            "S 5 * LN:i:10000 SN:Z:ref#0#chr SO:i:34000 SR:i:0",
+            "S 6 * LN:i:9000 SN:Z:ref#0#chr SO:i:44000 SR:i:0",
+            "S s * LN:i:40 SN:Z:hap1#1#chr SO:i:16000 SR:i:1",
+            "L 1 + 4 - 0M",
+            "L 4 - 3 - 0M",
+            "L 3 - 2 - 0M",
+            "L 2 - 5 + 0M",
+            "L 5 + 6 + 0M",
+            "L 4 - 2 - 0M",
+            "L 4 - s + 0M",
+            "L s + 3 - 0M",
+            "W ref 0 chr 0 53000 >1<4<3<2>5>6",
+            "W hap0 1 chr 0 42000 >1<4<2>5>6",
+            "W hap1 1 chr 0 53040 >1<4>s<3<2>5>6",
+        ]);
+        let folded = written(
+            &[
+                ("1", 16000, "ref#0#chr", 0, 0),
+                ("3", 11000, "ref#0#chr", 16000, 0),
+                ("2", 26000, "ref#0#chr", 27000, 0),
+            ],
+            &["1 + 3 +", "3 + 2 +", "1 + 2 +"],
+        );
+        assert_eq!(folded_on(&tagged, 5000, None), folded);
+        let untagged: String = tagged
+            .lines()
+            .map(|line| {
+                line.split('\t')
+                    .filter(|field| !field.starts_with("SN:Z:") && !field.starts_with("SO:i:"))
+                    .filter(|field| !field.starts_with("SR:i:"))
+                    .collect::<Vec<_>>()
+                    .join("\t")
+                    + "\n"
+            })
+            .collect();
+        assert_eq!(folded_on(&untagged, 5000, Some("ref#0#chr")), folded);
+    }
+
+    #[test]
     fn a_reversed_step_off_the_reference_keeps_its_allele_whole() {
         let g = gfa(&[
             "S a * LN:i:100",

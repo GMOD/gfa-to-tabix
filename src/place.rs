@@ -84,7 +84,7 @@ pub fn from_tags(graph: &Graph) -> Placed {
     Placed {
         sequences: graph.sequences.to_vec(),
         nodes,
-        flipped: vec![false; graph.node_ids.len()],
+        flipped: reversed_by_their_own_walks(graph),
         from_tags: true,
         assemblies: Vec::new(),
         samples: Vec::new(),
@@ -92,6 +92,38 @@ pub fn from_tags(graph: &Graph) -> Placed {
         summary: "rGFA: coordinates from SN/SO/SR tags".into(),
         notes: Vec::new(),
     }
+}
+
+fn reversed_by_their_own_walks(graph: &Graph) -> Vec<bool> {
+    let mut first = vec![None; graph.node_ids.len()];
+    let mut at_offset = vec![None; graph.node_ids.len()];
+    let named = graph.paths.iter().filter_map(|path| {
+        graph
+            .sequences
+            .get(&path.name)
+            .map(|sequence| (path, sequence))
+    });
+    for (path, sequence) in named {
+        let mut offset = path.start;
+        for step in &path.steps {
+            let node = step.node() as usize;
+            if let Some(placement) = graph.tagged[node]
+                .as_ref()
+                .filter(|placement| placement.sequence == sequence)
+            {
+                first[node].get_or_insert(step.reversed());
+                if placement.start == offset {
+                    at_offset[node].get_or_insert(step.reversed());
+                }
+            }
+            offset = offset.saturating_add(graph.lengths[node].unwrap_or(0));
+        }
+    }
+    at_offset
+        .iter()
+        .zip(&first)
+        .map(|(at_offset, first)| at_offset.or(*first).unwrap_or(false))
+        .collect()
 }
 
 // PanSN identifies an assembly by its first two fields: HG002#1#chr1 -> HG002.1
@@ -518,6 +550,23 @@ mod tests {
     fn an_rgfa_flips_nothing() {
         let graph = Graph::read("S\ta\t*\tLN:i:4\tSN:Z:chr\tSO:i:0\tSR:i:0\n".as_bytes()).unwrap();
         assert_eq!(from_tags(&graph).flipped, [false]);
+    }
+
+    #[test]
+    fn a_tagged_segment_flips_where_the_walk_its_sn_names_reads_it_reversed() {
+        let gfa = "S\ta\t*\tLN:i:4\tSN:Z:R#0#chr\tSO:i:0\tSR:i:0\n\
+                   S\tb\t*\tLN:i:2\tSN:Z:R#0#chr\tSO:i:4\tSR:i:0\n\
+                   S\tc\t*\tLN:i:3\tSN:Z:R#0#chr\tSO:i:9\tSR:i:0\n\
+                   S\td\t*\tLN:i:5\tSN:Z:R#0#chr\tSO:i:11\tSR:i:0\n\
+                   S\tx\t*\tLN:i:3\tSN:Z:H#1#h\tSO:i:4\tSR:i:1\n\
+                   S\ty\t*\tLN:i:3\tSN:Z:elsewhere\tSO:i:0\tSR:i:1\n\
+                   W\tH\t1\th\t0\t20\t<a<x<c>d<y<b\n\
+                   W\tR\t0\tchr\t0\t17\t>a<b<c>c<d\n";
+        let graph = Graph::read(gfa.as_bytes()).unwrap();
+        assert_eq!(
+            from_tags(&graph).flipped,
+            [false, true, false, true, true, false]
+        );
     }
 
     #[test]

@@ -214,6 +214,11 @@ the file has; see
   paths as W lines. gfa-to-tabix reads a reference from a line, so add
   `--rgfa-pline`, which writes that path as a line too, and name it with
   `--reference`, or with `--refs` for walk files
+- **Orientation:** where the line a segment's `SN` names reads the
+  segment reversed, at the pass that starts at its `SO`, or else at its
+  first, the tool turns the segment to read forward, as it turns a plain
+  GFA's. `fold` then folds such a graph as bandage-core's `foldVariants`
+  does
 - Bubbles need `gfatools` on PATH; see [build](subcommands.md#build)
 
 ### Plain GFA with paths

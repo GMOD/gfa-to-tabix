@@ -12,11 +12,13 @@ use flate2::read::MultiGzDecoder;
 
 const BINARY: &str = env!("CARGO_BIN_EXE_gfa-to-tabix");
 
-fn fold(below: &str) -> (bool, String, String) {
-    let dir =
-        std::env::temp_dir().join(format!("gfa-to-tabix-fold-{}-{below}", std::process::id()));
+fn fold(fixture: &str, below: &str) -> (bool, String, String) {
+    let dir = std::env::temp_dir().join(format!(
+        "gfa-to-tabix-fold-{}-{fixture}-{below}",
+        std::process::id()
+    ));
     fs::create_dir_all(&dir).unwrap();
-    let gfa = format!("{}/tests/data/fold.gfa", env!("CARGO_MANIFEST_DIR"));
+    let gfa = format!("{}/tests/data/{fixture}", env!("CARGO_MANIFEST_DIR"));
     let output = Command::new(BINARY)
         .args([
             "fold", &gfa, "--below", below, "--layout", "contig", "--format", "1", "-o",
@@ -39,7 +41,7 @@ fn fold(below: &str) -> (bool, String, String) {
 
 #[test]
 fn small_alleles_and_skips_fold_and_a_big_allele_merges() {
-    let (ok, segs, links) = fold("50");
+    let (ok, segs, links) = fold("fold.gfa", "50");
     assert!(ok);
     assert_eq!(
         segs,
@@ -60,10 +62,22 @@ fn small_alleles_and_skips_fold_and_a_big_allele_merges() {
 
 #[test]
 fn a_small_threshold_keeps_the_small_allele() {
-    let (ok, segs, _) = fold("5");
+    let (ok, segs, _) = fold("fold.gfa", "5");
     assert!(ok);
     assert_eq!(segs.lines().count(), 5);
     assert!(segs.contains("a1\t1"));
+}
+
+#[test]
+fn a_tagged_graph_folds_a_segment_its_reference_walk_reads_reversed_as_bandage_core_does() {
+    let (ok, segs, links) = fold("fold-reversed-reference.gfa", "1000");
+    assert!(ok);
+    assert_eq!(segs, "R#0#chr\t0\t2100\t1\t0\n");
+    assert_eq!(links, "");
+    let (ok, _, links) = fold("fold-reversed-reference.gfa", "50");
+    assert!(ok);
+    assert!(links.contains("1+\t2+") && links.contains("2+\t3+"));
+    assert!(!links.contains("2-"));
 }
 
 #[test]

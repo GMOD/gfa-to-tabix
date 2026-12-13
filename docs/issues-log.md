@@ -2376,3 +2376,18 @@ Where the findings have come from so far, and the rule each gives:
   rows of `expected.tsv`, run by `tests/dialect.rs` and
   `scripts/check-dialect.sh`; `gfa.rs`' unit tests and `tests/walks.rs`'
   leading-zero test
+- **2026-12-13, `fold` read a tagged graph's strands from its tags
+  alone.** bandage-core's `foldVariants` takes a tagged segment's strand
+  from the walk its `SN` names and reads a segment that walk reads
+  reversed forward, so a fine cut folds that way; the port read `SO` and
+  `SR` alone. On a tagged GFA whose reference walk reads a bubble's
+  segment reversed it took the walk's links for a 100 bp skip and kept
+  three segments at 1 kb, where core 30.3.0 folds the reference into
+  one. Source: the fold-reads-walk-strands todo. Fix: the index flips
+  each tagged segment the walk its `SN` names reads reversed, at the pass
+  starting at its `SO` or else its first, as it flips the segments a
+  path places. Guard: `tests/data/fold-reversed-reference.gfa` in
+  `tests/fold.rs`, held to core 30.3.0's rows, and core's test of a
+  tagged graph folding as its path-anchored twin, ported to `fold.rs`.
+  `parity-fold.sh` pins core 10.2.3, from before the change, so the
+  fixture is not among its cases
