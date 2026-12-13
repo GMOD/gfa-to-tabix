@@ -13,6 +13,21 @@ review. Their text, the captured requests' location and the pictures are in
 `~/src/walks8-evidence/sessions-20261122/takeover/` (`fmmm-time-findings.txt`,
 `reviews/fmmm-review.txt`, `fmmm-time/`).
 
+## Parked 2026-12-13: no hosted track reads an anchored pggb index
+
+`anchoredCut` runs only on an index whose header says `layout:Z:anchored`
+(`rgfaCut`, graph-walks `src/gfaTabixFile.ts`), and a track with a walk file
+cuts its fine tier from the walk file. The only hosted pggb graph tracks are
+jbrowse-components' E. coli demo: `ecoli_pggb_walks` names the walk file
+`ecoli_pggb.K12`, and the hosted `ecoli_pggb.graph.bed.gz` and its `fold50`
+tier are `layout:Z:contig`. So the false 15 Mb skips reach no hosted page; they
+appear only in an anchored pggb index built with the bare command, as the
+paper's chrY benchmark was. The prototypes `skips-need-a-vouch` (core) and
+`window-joined-cut` (graph-walks) stay parked: they are hundreds of commits
+behind, and the first review's rule flattens real spanning deletions in the
+anchored HPRC (Minigraph-Cactus) tiers. Rebuild such an index with
+`gfa-to-tabix build`, or give its track a walk file, before reaching for them.
+
 ## What is true
 
 - **Where the nodes are placed.** 13,529 nodes of the cut are placed on the
