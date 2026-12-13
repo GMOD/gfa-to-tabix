@@ -7,10 +7,10 @@ says how to host a file, and then describes
 ## Readers and hosted HPRC files
 <!-- background -->
 
-- [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) 10, and
-  @jbrowse/graph-walks 7 to 9 before its rename, read format 8, with
+- [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) 10 reads
+  format 8, with
   `new WalkFile({ walksUrl })` or
-  `new WalkFile({ walksFilehandle, idxFilehandle })`, and refuse any other
+  `new WalkFile({ walksFilehandle, idxFilehandle })`, and refuses any other
   format. Its docs give the options of a cut
 - A reader takes a link from two consecutive steps of a path, because a
   walk file has no link rows

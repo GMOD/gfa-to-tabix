@@ -66,9 +66,6 @@ JBrowse has since dropped them for this tool.
 - `scripts/parity.sh` runs both from a checkout of that commit and compares the
   rows and the answers htslib's `tabix` gives from each index
 - `bubbles` matches `snarls_to_bubble_bed.py` as of the same commit
-- `alleles` started as a port of `build_rgfa_alleles.sh` and no longer
-  matches it. The script writes different rows when an L line names its
-  nodes in the other direction, and `alleles` writes the same rows for either
 - `build` replaced `build_pangenome_graph.sh`, which read the graph four
   times. `build` parses it once and writes the files concurrently, about
   three times faster on a chr22 SV rGFA

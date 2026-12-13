@@ -43,8 +43,8 @@ chr22.CHM13.walks.gz   chr22.CHM13.walks.gz.idx
 Each option takes at most 2^40, which the tool refuses above.
 <!-- C153 --> The header's `stay`, `abridge` and `abridgebytes` tags
 state the values a file was written with. The tool writes the `#walks`
-line's tags in the order the format page shows them, and `graph` and
-`leftout` from 5.0.0 on
+line's tags in the order the format page shows them, `graph` and
+`leftout` among them
 ([ADR 0015](adr/0015-walk-files-name-their-graph.md)).
 
 ## Reading the GFA: the reference, lines left out and errors
@@ -364,16 +364,3 @@ format:
   tiles on all cores, and the densest tiles set the peak
 - [walks-container/writer/](walks-container/writer/README.md) gives the
   time, peak memory and file sizes of whole chromosomes
-
-## Earlier formats
-<!-- record -->
-
-- gfa-to-tabix 5.0 and later write format 8. 4.x wrote format 7, 3.x
-  format 6 and 1.4 to 2.x format 5; the released readers open format 8
-  alone
-- [ADR 0009](adr/0009-departure-records.md),
-  [ADR 0010](adr/0010-walks-unit-table.md),
-  [ADR 0012](adr/0012-abridged-blocks.md) and
-  [ADR 0013](adr/0013-abridged-hapbp.md) record what each format changed
-  and why
-- `--tile` was `--chunk` in 3.x

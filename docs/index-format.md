@@ -8,7 +8,7 @@
   query returns the nodes and links a browser draws there
 - **One file:** every drawing of a graph needs nodes and links together, so one
   query returns both ([ADR 0007](adr/0007-node-link-format-2.md));
-  `--format 1` writes them as two files, as before 2.0
+  `--format 1` writes them as two files
 
 A node off the reference, such as CHM13's s5, has no chr1 coordinate, so the
 tool files its row under the chr1 interval its bubble spans, from the start of
@@ -106,8 +106,8 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 
 ### Format 1: nodes and links in two files
 
-`--format 1` writes the same rows in two files without the kind column, as
-before 2.0: `<prefix>.segs.bed.gz` holds the node rows and
+`--format 1` writes the same rows in two files without the kind column:
+`<prefix>.segs.bed.gz` holds the node rows and
 `<prefix>.links.bed.gz` holds the link rows, each with a `.tbi`. Rows name
 their assemblies in `SM:Z:assembly,...` in place of `SB:H:`, and there is no
 header.
@@ -145,8 +145,7 @@ so that they come back, and `--layout` sets how it chooses.
   skips a row with an empty interval when the window starts at it; its
   coordinate in the later columns stays exact
 
-**`contig`**: the tool files every node under its own coordinate, as version
-0.1.0 did. A reader has to follow links from the reference onto other contigs,
+**`contig`**: the tool files every node under its own coordinate. A reader has to follow links from the reference onto other contigs,
 one round of queries per step, and the index covers every contig in the graph.
 Use it to browse the graph from a non-reference assembly's coordinates. A
 zero-length node keeps its empty interval, as the JBrowse scripts wrote it, so
@@ -179,8 +178,7 @@ every window over it, more rows than a browser can load.
 - **Raise `--max-component`** to draw a moved bubble whole; every window under the bubble
   then reads all its nodes. `--max-component 50000` draws the third component
   above whole and leaves the two giants moved
-- **`--max-component none`** files every component under the reference, as
-  earlier versions did
+- **`--max-component none`** files every component under the reference
 - **Lower `--max-component`** when windows still load slowly, since a window
   reads about N node rows at most, plus their links
 - `build` and `fold` take the same option and apply it to the coarse tier too
@@ -248,8 +246,8 @@ the file has; see
   names is reference, at rank 0. In a genome whose paths have no PanSN names,
   the tool counts each path as an assembly, so `--reference chr1,chr2` anchors
   on both. A list that names two PanSN assemblies, such as `GRCh38,CHM13` or
-  `HG002#1,HG002#2`, stops with an error. `alleles` drops the assembly from a
-  sequence's name, so both assemblies' `chr1` would get the same name
+  `HG002#1,HG002#2`, stops with an error, because a list names the paths of
+  one genome
 - Without `--reference`, the reference is the one assembly the paths name. A
   graph with more than one stops with an error, since no line in a plain GFA
   marks the reference

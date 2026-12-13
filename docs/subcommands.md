@@ -113,7 +113,7 @@ and its index:
 
 - `assemblyNameToPanSN` maps the JBrowse assembly name to the sample name the
   graph uses, when the two differ
-- When the four files sit side by side under the names the tool gave them, the
+- When the files sit side by side under the names the tool gave them, the
   prefix alone is enough, as in the config `build` writes:
 
   ```json
