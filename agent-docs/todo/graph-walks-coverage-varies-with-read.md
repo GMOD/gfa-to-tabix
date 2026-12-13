@@ -13,8 +13,18 @@ metadata:
   chr16:14,932,805-14,952,805 and at or before 14,928,651 in a wider read
 - HG01993#2 has 18,659,564-18,776,026 outside `covered` in the read of
   chr22:18,707,622-18,807,622 and inside it in a wider read
-- Not diagnosed: whether this is a budget (abridged walks) or a fault. A
-  place in such a gap is called at one zoom and not another
+- Diagnosed 13 December (`ada:~/work/agent-nocall/`), budgets unlimited:
+  - chr16 is a reader fault: HG00232#2 turns outside the narrow read's
+    drawn stretch, so `chainEvents` (`walkDepartures.ts:339-346`, `end ??
+    cur.pos`) closes the open stretch as a point and drops the R walked to
+    the turn on both passes; 1,498 twice-passed haplotype × site pairs (39
+    haplotypes) read as passed once. The comment at line 163 ("the spans
+    agree at every zoom") is false. Fix in progress on graph-walks branch
+    `chain-turn`
+  - chr22 is read extent: the narrow read lacks 1,551 bp of path between
+    HG01993#2's two fragments, so they make two chains and `coveredOnce`
+    drops the overlap; `passedTwice` agrees inside the window, `covered`'s
+    meaning shifts
 - jb2hubs' second reads, one per edge, stop where the second read joins a
   run further out: 23 haplotypes at chr18:15.56 Mb and one at chr17:26.59 Mb
   are "not read whole" that one more read would hold. True as stated, lost
