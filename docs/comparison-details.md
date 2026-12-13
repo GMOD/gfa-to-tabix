@@ -33,8 +33,7 @@ below from that output.
 - gfaidx 2.3.2, the release's Linux x86-64 binary (sha256 60df8bc2efbb41fb), with index_gfa --threads 8
 - gfa-to-tabix 5.0.0 at commit 427efd8
 - 24 cores and 125 GB of memory
-- @gmod/gfa-tabix, as its release @jbrowse/graph-walks 9.1.0 at commit
-  9983c3f, on Node v24.22.1
+- @jbrowse/graph-walks 9.1.0 at commit 9983c3f, on Node v24.22.1
 - each timed window began at a 1-minute load average of at most 2.69 on MC chr22, 2.98 on pggb chrY
 <!-- /generated -->
 

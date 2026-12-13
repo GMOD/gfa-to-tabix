@@ -23,6 +23,11 @@ CI runs these on every push:
   [comparison-details.md](comparison-details.md) match the results in
   [comparison/results](comparison/results). Run it without `--check` to
   rewrite them
+- `docs/comparison/scripts/check-versions.py`: the comparison was measured
+  with the latest minor version of gfa-to-tabix, @gmod/gfa-tabix and gfaidx.
+  [behind.tsv](comparison/results/behind.tsv) lists the lags allowed while a
+  re-measurement is owed, and a new release of a listed tool fails the check
+  again
 - `scripts/check-walks.sh`: builds every walk fixture and runs the release
   checks on each file, after showing that those checks fail on broken files
 - `scripts/gfa-tabix-rebuild.mjs`: @gmod/gfa-tabix cuts each
