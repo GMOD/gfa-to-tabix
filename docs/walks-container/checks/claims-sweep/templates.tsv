@@ -39,7 +39,10 @@
 # drawn window ("here"), not whether the template holds a number: "[li] longer sequence here" and "Narrow it to map
 # its forms here." hold none and are not counted. Consistency alone is enough for four:
 #   foldScope       "Changes under {bp} are left out." states the drawing's own fold threshold, a setting, not a
-#                   count of anything in the walk file; foldScope holds it to the fold the drawing made
+#                   count of anything in the walk file; foldScope holds it to the fold the drawing made. So too
+#                   "{n} sites under {bp} folded, {n} carried by most haplotypes" (bandage-core 30.3.0): its {bp}
+#                   is that threshold, and its counts are graph-fold's own list of the sites it merged
+#                   (mergedSites), a count of the drawing's fold, not of the walk file
 #   pageAlleles     a cited allele's card, held to the allele's own entry in the dataset (its name, what it is,
 #                   the papers that found it); its count of carriers is pageRows'
 #   pageGenes       "{gene} (partly in view)" and "{gene}", bandage-core 29.0.0's label of a gene the drawing holds
@@ -311,6 +314,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
 [span] haplotypes	hubs-count	no	none	checkPangenomeGraphs
+[svg text] {n} sites under {bp} folded, {n} carried by most haplotypes	bc-threadfold-key	no	consistency:foldScope	
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
