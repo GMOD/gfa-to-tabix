@@ -1,6 +1,6 @@
 ---
 name: claims-sweep-first-full-run
-description: The scheduled full claims sweep (480 windows, ada:~/work/claims-gate/scheduled/) is red on jb2hubs' page. Of the 13 December 11:36 run's page claims, hubsTruth.mjs now holds all but one sentence, "Haplotypes' changes run past {range}" at two windows where a change only abuts the edge (the reader's widening); the unlisted templates are still to list.
+description: The scheduled full claims sweep (480 windows, ada:~/work/claims-gate/scheduled/) is red on jb2hubs' page. Of the 13 December 11:36 run's page claims, hubsTruth.mjs now holds all but one sentence, "Haplotypes' changes run past {range}" at two windows where a change only abuts the edge (the reader's widening); the unlisted templates are listed (c31e27c).
 metadata:
   repo: gfa-to-tabix
 ---
@@ -63,17 +63,8 @@ Smaller:
 - `summary.json`'s `failures` lists every red claim, covered by expected-red
   or not; list the uncovered apart
 
-Unlisted templates, 175:
-
-- 123 row names and titles: `~{bp}` sizes, "replaced by ~{bp}", "no call at
-  {bp}" lists, "{change} at {bp}" and edge words that `template.mjs`'s
-  `CHANGE` and its collapse rule miss; normalise them into `{change}` items
-- 47 reading-sentence variants of has/have, is/are and clause subsets of "Of
-  the other …": build the templates from the clauses in place of listing
-  each combination. Two are real slips on the page: "0 of the 1 haplotype
-  the graph calls here have", and a sentence splitter that does not split
-  before "<1%"
-- 5 new strings: jb2hubs' "too tangled to read; the page draws at most {n}"
-  and "The map above lists its haplotypes' changes."; bandage-core 30.2.0's
-  "a thread per pass through a node" and ", thinned to fit"; and "{n} of {n}
-  genes named", a number nothing holds
+Unlisted templates: the sweep reads row names and the reading sentence as
+a small grammar (c31e27c), which lists all 207 strings of the 11:36 run.
+"{n} of {n} genes named" and the too-tangled error carry holds `none`, so a
+full sweep that shows them is red as held by nothing until a truth check
+holds their numbers.
