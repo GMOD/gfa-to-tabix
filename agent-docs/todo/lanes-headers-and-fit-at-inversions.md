@@ -92,4 +92,4 @@ are in `~/src/walks8-evidence/sessions-20261122/takeover/lanesfit/`.
 - The tutorial's part 3 says HG00133.1 "has GRCh38's three AMY1 copies and
   its length"; its lane heads it with a deletion and an insertion.
 - Until the fit is fixed, walk-fed lanes keep today's records against the
-  anchor (`ideas/waiting-on-a-call/lanes-between-two-haplotypes.md`).
+  anchor.

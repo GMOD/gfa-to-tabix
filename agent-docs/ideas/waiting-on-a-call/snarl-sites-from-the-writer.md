@@ -12,7 +12,7 @@ metadata:
 - @gmod/gfa-tabix infers a call's extent from the walk pieces a read
   loaded, so the extent, and the call, can change with zoom: 13.4.0's
   empty windows, the 979 doubled departures fixed in 13.4.2, and HG03540#1's
-  60 at chr22:20.34 Mb (`../../todo/graph-walks-call-needs-stretch-walked-once.md`)
+  60 at chr22:20.34 Mb, fixed in 14.0.0
 - The VCF the nightly gate holds it to (`../../reference/walks-against-vcf.md`)
   defines sites as `vg deconstruct`'s snarls. The 29 November study found
   window-derived regions do not coincide with snarls and move with the

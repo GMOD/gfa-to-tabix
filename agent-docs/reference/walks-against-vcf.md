@@ -84,8 +84,8 @@ check read the published reader against the VCF.
   reads as a second visit with no call; elsewhere the reader does not say
   why it makes no call (`todo/graph-walks-name-no-call-causes.md`).
   60 different calls, on HG03540#1 at chr22:20.34 Mb, where the reader
-  lists the same departure twice and the VCF calls it once
-  (`todo/graph-walks-call-needs-stretch-walked-once.md`). 29
+  lists the same departure twice and the VCF calls it once; 14.0.0 gives
+  that haplotype no call there, so the check reads them as reader-empty. 29
   reader-partial, 17 of them at chr14:105.69 Mb
 - **Proof it fails when broken:** `plants.sh` plants each of `plant.sh`'s
   faults in 13.4.1's build and holds each to go red on its own class; on
