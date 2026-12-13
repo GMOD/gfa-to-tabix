@@ -30,7 +30,7 @@ Each `>4` is a step: node 4, walked forward.
 gfa-to-tabix walks-example.gfa --walks --refs GRCh38 --tile 30 -o example
 ```
 
-The command writes two files, the walk data file and its index:
+The command writes two files, the walk data file and its directory:
 
 ```
 example.GRCh38.walks.gz
@@ -82,7 +82,7 @@ length:
 
 ## Reading one region
 
-A viewer starts from the `.idx`, which gives the byte range of the header
+A viewer starts from the directory, the `.idx` file, which gives the byte range of the header
 and of each chromosome's table, as an offset and a length, and each
 chromosome's length in bp on the `#length` line after it. Its first line
 is the header's `#walks` line with `bytes:i:`, the data file's length,
@@ -95,9 +95,9 @@ GRCh38#0#chr1  898  151
 #length        GRCh38#0#chr1  90
 ```
 
-A viewer finds a region's bytes in two lookups. The small `.idx` says where a
+A viewer finds a region's bytes in two lookups. The small directory says where a
 chromosome's table is in the data file; the table, after that chromosome's
-units, gives the stretch and the byte range of each of them. The viewer reads the `.idx`
+units, gives the stretch and the byte range of each of them. The viewer reads the directory
 and the table once, when it opens the file, then fetches the units over a
 region, here tile 30 and its departures unit, in one range request.
 

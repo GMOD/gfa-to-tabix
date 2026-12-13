@@ -9,6 +9,11 @@ and links and, with `--walks`, walk files holding every haplotype's path. In Jav
 [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one static
 binary and needs no bgzip or tabix.
 
+| Output | Holds | Format | Command |
+|---|---|---|---|
+| `out.graph.bed.gz` and its `.tbi` | the graph's nodes and links, by reference coordinate | Tabix | `gfa-to-tabix graph.gfa -o out` |
+| `out.GRCh38.walks.gz` and its `.idx` | every haplotype's path, in tiles along the reference | walk format 8, not Tabix | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
+
 ## Quick start
 
 ```bash
@@ -40,8 +45,8 @@ vg convert -f chr22.gbz > chr22.gfa
 
 `--walks` reads a base-level GFA with integer node ids and W or P lines, as `vg
 convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
-walk format 8, gfa-to-tabix's own format, and the small
-`chr22.GRCh38.walks.gz.idx` beside it.
+walk format 8, gfa-to-tabix's own format, and its small directory,
+`chr22.GRCh38.walks.gz.idx`, beside it.
 
 A walk file splits the paths into tiles along the reference, with a table of
 each tile's bytes, so a reader fetches only the tiles over a region
@@ -63,9 +68,9 @@ and [ggbandage](https://github.com/GMOD/ggbandage).
 <tr>
 <td width="50%"><a href="https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/tube-maps.md#routes-and-tube-colour"><img src="https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer/main/img/tube_map_c4_routes_by_population.png" width="100%" alt="A tube map of C4 in JBrowse, one tube per route, coloured by superpopulation"></a><br>C4 routes by superpopulation</td>
 <td width="50%"><a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#cyp2d6-deletion-as-a-dashed-edge-past-the-gene"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/cyp2d6_deletion.png" width="100%" alt="The CYP2D6 graph drawn force-directed, with a dashed link crossing from before CYP2D6 to after it"></a><br>CYP2D6 and the link that skips it</td>
-<td width="50%"><a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#core-shell-and-cloud-at-gstm1"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/gstm1_core.png" width="100%" alt="The GSTM1 graph, each node coloured by the share of HPRC haplotypes through it"></a><br>GSTM1's nodes by share of haplotypes</td>
 </tr>
 <tr>
+<td width="50%"><a href="https://github.com/GMOD/ggbandage/blob/main/docs/gallery.md#core-shell-and-cloud-at-gstm1"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/gallery/gstm1_core.png" width="100%" alt="The GSTM1 graph, each node coloured by the share of HPRC haplotypes through it"></a><br>GSTM1's nodes by share of haplotypes</td>
 <td width="50%"><a href="https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/haplotypes.md#facets"><img src="https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer/main/img/force_kiv2_facet.png" width="100%" alt="KIV-2 in a JBrowse graph track, one panel per haplotype showing its own loops"></a><br>KIV-2, a panel per haplotype</td>
 </tr>
 </table>

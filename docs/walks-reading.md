@@ -78,7 +78,7 @@ For a window `[s, e)` with context `c`, the stretch
 - **Decode:** gunzip each unit. <!-- C149 --> Decode a tile's rows from
   `kind` on by [Rows](walks-format.md#rows) and
   [Decoding a walk row](walks-format.md#decoding-a-walk-row). Keep the
-  departure lines overlapping `D` and drop exact duplicates
+  departure rows overlapping `D` and drop exact duplicates
   <!-- C149 -->
 - **The drawn stretch** is `D` widened to whole steps of the reference:
   it runs from the first base to the last of `D` and of every position
@@ -109,7 +109,7 @@ An **attach fetch** is a reader's read of the tiles a departure record's
 piece or rejoin piece the window's read lacks. It takes the record's own
 steps from them and nothing else <!-- C117 -->
 
-- Which records get one is the reader's choice: a record's line gives its
+- Which records get one is the reader's choice: a record's row gives its
   two ends and its `ownBp` without one. @gmod/gfa-tabix makes one
   for a record that leaves or rejoins on `D` with own steps within its
   `attachBp`, and for no other record
@@ -132,7 +132,7 @@ steps from them and nothing else <!-- C117 -->
 
 - Every piece with a step whose position overlaps the drawn stretch, an
   unexpanded abridged piece by its blocks; every departure record whose
-  line overlaps `D`, unfiltered, one in a `#hole` included, each once;
+  row overlaps `D`, unfiltered, one in a `#hole` included, each once;
   and every departure the reader computes between consecutive steps of
   one piece whose extent, from the first base of its end nodes to the
   last as a record's runs, overlaps `D`, one across a `#hole` included.

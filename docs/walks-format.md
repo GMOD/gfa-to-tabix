@@ -112,11 +112,11 @@ Columns are positional, and `seq start end kind` are columns 1 to 4.
 - **Span:** a piece's stretch of its reference sequence, from the first
   base its steps placed on R cover to the last, over all of them
   <!-- C10 -->
-- **Extent:** a unit's `start end`, or a departure line's
+- **Extent:** a unit's `start end`, or a departure row's
 - **Window:** the region of a reference sequence that a reader shows
-- **Departure record, line:** a record is one departure of a path, and
-  its line is its row, which a file holds in one or more `departures`
-  units
+- **Departure record, row:** a record is one departure of a path, and
+  its row is the `departure` row that states it, which a file holds in
+  one or more `departures` units
 - **Directory:** the `.idx` file
 - **Abridged piece:** one a writer moved out of a large tile into a
   `detail` unit, which a reader fetches on request
@@ -162,10 +162,10 @@ The header unit is first, from byte 0, and `#walks` is its first line.
   tiles by extent, never by `floor(base / tile)` <!-- C145 -->
 - **Departure bins:** a `departures` unit holds the records of one bin,
   a stretch of 1, 8, 64 or 512 tiles
-  ([Units and their order](#units-and-their-order)). A record's line is in every bin of its cover, a run
-  of bins end to end over its line's `start end`, and no other, the same text in each,
+  ([Units and their order](#units-and-their-order)). A record's row is in every bin of its cover, a run
+  of bins end to end over its row's `start end`, and no other, the same text in each,
   tags included, and a reader drops exact duplicates. <!-- C88 --> So the `departures` units that overlap a
-  window hold every record whose line overlaps it <!-- C88 -->
+  window hold every record whose row overlaps it <!-- C88 -->
 - **A table** lists each unit of its sequence before it, in file order,
   as `#entry seq start end kind name offset length`: the unit's `#unit`
   columns, then its byte offset and length in the data file, compressed.
@@ -703,7 +703,7 @@ tile. This one has a route with no entry, taken flipped.
 `tests/walks.rs` builds `tests/data/walks-two-refs.gfa` with `--tile 10
 --stay 0` and checks every row. <!-- C104 --> Part of GRCh38's file: the
 directory, part of the tile at 0 (D's and I's walk rows left out) and two
-of the departure bin 0-10's four lines, with the byte offsets and
+of the departure bin 0-10's four rows, with the byte offsets and
 lengths, which depend on the compressor, elided:
 
 ```
@@ -833,8 +833,8 @@ writer keeps, a checker tests and a reader refuses or ignores.
 - **Departure bins** are `tile × 8^L` bp for L from 0 to 3 (64 kb, 512 kb, 4 Mb and 32 Mb at the default tile), each at a multiple of its size. <!-- C43 --> The four sizes are format, and a file with a bin
   of another size is not format 8. A record's cover runs from
   `floor(start / tile) × tile` to `ceil(end / tile) × tile` over its
-  line's `start end`, taking at each point the largest bin aligned there
-  that fits <!-- C43 -->. Within a bin lines are in order of `start`,
+  row's `start end`, taking at each point the largest bin aligned there
+  that fits <!-- C43 -->. Within a bin rows are in order of `start`,
   `end`, then text <!-- C44 -->
 - **Tables:** each entry's length is above 0. <!-- C45 --> A table's
   entries tile the

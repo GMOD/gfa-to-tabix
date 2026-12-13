@@ -824,9 +824,6 @@ def departure_svg(parts):
     return c.svg(width, bottom + 8)
 
 
-TILE = "walks-tile"
-
-
 def built(binary, tmp, gfa, options, prefix):
     """The lines of the files the tool writes for one of the figures' GFAs:
     the walk file's and its directory's, or the node and link index's."""
@@ -841,17 +838,15 @@ def built(binary, tmp, gfa, options, prefix):
     return lines, [line.split("\t") for line in Path(f"{walk_file}.idx").read_text().splitlines()]
 
 
-README_PREFIX, EXAMPLE_PREFIX = "chr22", "example"
+EXAMPLE_PREFIX = "example"
 
 
 def generate(binary):
     with tempfile.TemporaryDirectory() as tmp:
         rows = built(binary, tmp, "overview", [], EXAMPLE_PREFIX)
-        tile = built(binary, tmp, TILE, WALK_OPTIONS, README_PREFIX)
         example = built(binary, tmp, EXAMPLE, WALK_OPTIONS, EXAMPLE_PREFIX)
     parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa", EXAMPLE_PREFIX)
     return misquoted(*example), {
-        "walks-readme": read_svg(walk_parts(*tile, FIGURES / f"{TILE}.gfa", README_PREFIX)),
         EXAMPLE: example_svg(parts),
         "walks-rows": rows_svg(parts),
         "walks-read": read_svg(parts),

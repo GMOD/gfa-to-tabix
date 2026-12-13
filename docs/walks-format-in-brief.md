@@ -24,7 +24,7 @@ Each `>4` is a step: node 4, walked forward.
 gfa-to-tabix walks-example.gfa --walks --refs GRCh38 --tile 30 -o example
 ```
 
-The command writes two files, the walk data file and its index:
+The command writes two files, the walk data file and its directory:
 
 ```
 example.GRCh38.walks.gz
@@ -39,17 +39,16 @@ haplotype is a lane under the reference nodes it follows.
 
 ## The format in short
 
-- **Tiles:** gfa-to-tabix cuts the reference into tiles of a fixed length,
-  30 bp here and 65536 bp by default, and compresses each tile separately,
-  as one unit of the file
-- **The reference, once:** a tile's `ref` row lists the reference's steps
-  through the tile
-- **Each detour, once:** a `route` row is one detour off the reference
-  inside the tile, however many haplotypes take it. Tile 30 has two: from
-  node 4 straight to node 6, and from node 4 through node 10 to node 6
-- **A haplotype as the routes it takes:** a `walk` row is one haplotype's
-  path through the tile: the step it starts on and the routes it takes,
-  with the `ref` row's steps between them. `HG002#1` takes none
+gfa-to-tabix cuts the reference into tiles of a fixed length, 30 bp here
+and 65536 bp by default, and compresses each tile separately, as one unit
+of the file. A tile writes the reference's steps once, as its `ref` row,
+and each detour off the reference once, as a `route` row, however many
+haplotypes take it. A `walk` row is one haplotype's path through the tile,
+as the routes it takes, and the `nodes` row gives the length of each node
+off the reference:
+
+![Tile 30 of example.GRCh38.walks.gz, marked a walk file and not Tabix, chr1:31-60, in two columns. On the left, headed written once: the ref row, drawn as nodes 4, 5 and 6; the nodes row, node 10, 7 bp; route 0, node 4, a dashed link and node 6; and route 1, nodes 4, 10 and 6. On the right, headed a row per haplotype, the walk rows, level with the row they point at and joined to it by an arrow: HG002#1, follows ref; HG003#1, route 0; CHM13#0, route 1. A dashed empty row for HG002#2 says no node in tile 30: see departures, and under the tile sits its departures unit, outlined in HG002#2's colour and naming it](figures/walks-rows.svg)
+
 - **A detour across tiles:** `HG002#2` goes from node 2 straight to node
   8, so it has no step in tile 30 and no `walk` row there. Its
   `departure` row says that it leaves the reference at 20 and rejoins at
@@ -70,8 +69,8 @@ haplotype is a lane under the reference nodes it follows.
 
 A haplotype's `walk` row means nothing without the `ref` and `route` rows of
 its tile, so a viewer needs whole tiles. A table after each chromosome's
-tiles gives the bytes of each tile and `departures` unit, and the small text
-file `.idx` says where each table is:
+tiles gives the bytes of each tile and `departures` unit, and the directory,
+a small text file, says where each table is:
 
 ![example.GRCh38.walks.gz, marked a walk file and not Tabix, drawn as a strip of its units in file order, the width of a unit its size in bytes: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: a box for example.GRCh38.walks.gz.idx, which says where chr1's table is in bytes, points at the table's segment of the strip. That segment opens out below into a table with the columns chr1, unit and bytes, and a row for tile 0, tile 30 and tile 60 and for the departures unit beside them. Step 2: the region chr1:31-60 points into the table and lights its two rows for 31-60, tile 30 and departures. Step 3: those rows point back at tile 30 and its departures unit in the strip, lit and labelled one request with their byte range](figures/walks-read.svg)
 

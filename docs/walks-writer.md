@@ -336,7 +336,7 @@ format:
   every reference sequence <!-- C94 -->. No two units of a kind and
   sequence share a name other than `.` <!-- C136 -->
 - **Extents:** every tile, detail and blocks line lies within its unit's
-  `start end` <!-- C137 -->, and every departure line overlaps each bin
+  `start end` <!-- C137 -->, and every departure row overlaps each bin
   it is in <!-- C89 -->
 - **Records:** each record's `ownTiles` are the tiles holding its own
   steps, in the path's order <!-- C97 -->
