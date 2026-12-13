@@ -111,7 +111,7 @@ the spec's text is the rule. By ruling:
   suffix out of its own text
 - **A start past 2^53 is refused** where a P line's start is settled,
   once its steps are summed, as a W line's is at its column
-  ([Tiles and pieces](../walks-writer.md#where-a-step-is-filed))
+  ([Tiles and pieces](../walks-writer.md#where-a-step-is-filed-its-tile-and-its-pass))
 - **A number** is one to nineteen decimal digits. Text that is no number
   makes no suffix
 - **A stated limit, phase blocks.** The tool can't tell vg's counter from

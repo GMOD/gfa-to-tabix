@@ -138,7 +138,7 @@ Each unit is a whole run of BGZF members, the gzip members of at most
 <!-- C29 -->, so a reader fetches a unit by its byte range and gunzips it
 alone, and `zcat` reads the whole file as text. Fields are separated by
 tabs; the examples on this page align their columns with spaces.
-[Walk files by example](walks-format-by-example.md#reading-one-region)
+[Walk files by example](walks-format-by-example.md#reading-one-region-the-idx-then-the-table-then-one-range-request)
 follows one read of a region through the `.idx` and a table.
 
 The header unit is first, from byte 0, and `#walks` is its first line.
@@ -225,7 +225,7 @@ The `#walks` line is `#walks` and then tags alone, written
 | `revisited:i:` | How many nodes the reference's paths pass more than once, all its sequences counted. 0 means every position in the file is a fact of the graph ([Exact and chosen](#exact-and-chosen)) |
 | `graph:Z:` | A hash of the GFA's segments, the one the full-resolution [node and link index](index-format.md#the-header-node-rows-and-link-rows) of the same GFA states ([Header rules](#header-rules)) |
 | `leftout:i:` | How many of the GFA's W and P lines with a step visit no node of the reference, and so have no piece in the file |
-| `stay:i:` `abridge:i:` `abridgebytes:i:` | The writer's settings ([options](walks-writer.md#options)); 0 means none. A reader ignores them |
+| `stay:i:` `abridge:i:` `abridgebytes:i:` | The writer's settings ([options](walks-writer.md#options-of---walks)); 0 means none. A reader ignores them |
 
 <!-- C50 -->
 

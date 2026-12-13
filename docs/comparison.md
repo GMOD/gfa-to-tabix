@@ -91,18 +91,17 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
 [Comparison details](comparison-details.md).
 
 - **Time per window,** with both tools reading from local disk. The walk
-  reader timed is @jbrowse/graph-walks, the name of @gmod/gfa-tabix before
-  version 10:
-  - **chr22:** gfaidx returns most 64 kb windows faster than graph-walks
+  reader timed is @gmod/gfa-tabix:
+  - **chr22:** gfaidx returns most 64 kb windows faster than gfa-tabix
     reads them from a walk file, the median in about two thirds of
-    graph-walks' time
-  - **chrY:** graph-walks is faster in nearly every window. In chrY's
+    gfa-tabix's time
+  - **chrY:** gfa-tabix is faster in nearly every window. In chrY's
     repeats, gfaidx returns each haplotype from its first to its last
     visit to the window, with everything it visits between distant copies,
-    where graph-walks returns from a walk file only the haplotype's pieces
+    where gfa-tabix returns from a walk file only the haplotype's pieces
     in the window
   - **With the options JBrowse's graph plugin and panbandage cut with,**
-    graph-walks takes about as long on most windows, and refuses the few
+    gfa-tabix takes about as long on most windows, and refuses the few
     windows of millions of steps with a notice to zoom in, though only
     after about as long as cutting them takes
   - **gbz-base:** we have no timing of it against current walk files. In

@@ -49,9 +49,9 @@ isn't in CI, because a run takes over an hour.
   reader mistake makes some file fail
 - **A hosted file:** `window-oracle.py --digest` checks its windows the
   same way
-- **Bugs the window check has caught:** @jbrowse/graph-walks 7.0.0 and
-  8.0.0, the library's name before 10, failed the check on windows inside a
-  `#hole`, which 8.0.1 reads as the rules say (see C135 in
+- **Bugs the window check has caught:** two releases of the reader failed
+  the check on windows inside a `#hole`, which the reader now reads as the
+  rules say (see C135 in
   [claims7.md](departures/claims7.md))
 
 ## JBrowse's graph build scripts, and how gfa-to-tabix's output compares
@@ -70,7 +70,7 @@ JBrowse has since dropped them for this tool.
   times. `build` parses it once and writes the files concurrently, about
   three times faster on a chr22 SV rGFA
 
-## Design decisions
+## Design decisions: the ADRs
 
 - [ADR 0001](adr/0001-step-placement.md): where a walk file files a
   haplotype step

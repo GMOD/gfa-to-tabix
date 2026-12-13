@@ -9,7 +9,6 @@ What each subcommand writes:
 | [fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference) | the coarse tier: the graph with small variants folded |
 | [paths](#paths-one-row-per-bubble-and-sample-from-minigraph-calls) | one row per bubble and sample, from `minigraph --call` |
 | [from-gaf](#from-gaf-a-gfa-with-w-lines-from-each-assemblys-gaf) | a minigraph graph's haplotype walks, from each assembly's GAF |
-| [alleles](#alleles-deprecated-one-row-per-allele-anchored-on-the-reference) | deprecated: one row per allele, anchored on the reference |
 
 <a id="build"></a>
 
@@ -31,9 +30,8 @@ gfa-to-tabix build ecoli.gfa.gz --reference K12 --snarls ecoli.snarls.vcf -o eco
 | `hprc.graph.json`                  | the [manifest](#the-manifest-paths-of-the-files-build-wrote) |
 | `hprc.config.json`                 | the tracks ([JBrowse config](#the-jbrowse-config-build-writes-and-a-graph-track-written-by-hand)) |
 
-`--format 1` writes each of the three indexes as a `.segs.bed.gz` and
-`.links.bed.gz` pair instead. Each `.bed.gz` gets a `.tbi`, or a `.csi` when a
-row lies past the 512 Mb a Tabix index holds. The config then sets
+Each `.bed.gz` gets a `.tbi`, or a `.csi` when a row lies past the 512 Mb a
+Tabix index holds. The config then sets
 `"csi": true` on each track whose files have one.
 
 - `--tier N` folds under N bp: default 10000 for an rGFA, 50 for a plain GFA
@@ -76,8 +74,7 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 
 - `reference`: the PanSN sample of the first reference segment (`GRCh38` from
   `GRCh38#0#chr1`), `null` when the backbone names have no sample
-- `index`, `contig`, `tier.prefix`: prefixes of `.graph.bed.gz` files, or of
-  `.segs.bed.gz` and `.links.bed.gz` pairs where the format is 1
+- `index`, `contig`, `tier.prefix`: prefixes of `.graph.bed.gz` files
 - `format` is the format of `index` and `contig`, and `tier.format` is the
   format of the tier
 
@@ -278,38 +275,3 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
 - A contig's longest stretches are placed first, and a node over one placed
   already, or off the contig, is left out, so a contig's W lines never overlap
 - The command counts the W lines and the nodes left out on stderr
-
-<a id="alleles"></a>
-
-## `alleles` (deprecated): one row per allele, anchored on the reference
-
-`alleles` is deprecated and will be removed in the next major version, and
-`build` no longer writes the allele inventory.
-
-- **In:** `<prefix>.graph.bed.gz`, or a format 1 pair, indexed with
-  `--layout contig`. The command needs no graph, so a hosted index works
-- **Out:** `<prefix>.alleles.bed.gz` and its index, one row per allele the graph
-  holds, anchored on the reference, with its size as a CIGAR
-
-```bash
-gfa-to-tabix hprc.sv.gfa.gz --layout contig -o hprc
-gfa-to-tabix alleles hprc
-```
-
-- A link from a backbone node forward to a later one is a deletion. A link back
-  to an earlier one is a duplication, which the inventory leaves out
-- `alleles` walks off the backbone from each link between a backbone node and
-  an off-backbone one, in whichever direction the L line names them. At a
-  branch it follows the first node in segment order on the same contig, else
-  the first
-- `alleles` ends the walk at the first node linked to the backbone of the
-  sequence it left, and writes one allele per such link. It passes links to
-  another sequence's backbone, and leaves out an exit behind the entry, since
-  that is a duplication
-- `alleles` writes a route walked from both ends once, with `segments` in the
-  direction that sorts first, so neither the order of the L lines nor their
-  direction changes the rows
-- `alleles` drops a walk that never rejoins the backbone and prints the count
-  of such walks on stderr
-- Columns: `#chrom start end name score strand thickStart thickEnd itemRgb class
-  delta altLen refLen CIGAR discoveryRank firstSeenIn nested segments`

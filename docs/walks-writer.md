@@ -27,7 +27,7 @@ chr22.CHM13.walks.gz   chr22.CHM13.walks.gz.idx
 - Lines in `chr22.GRCh38.walks.gz` have GRCh38 coordinates, so a reader
   on GRCh38 reads that file and no other
 
-## Options
+## Options of `--walks`
 
 | Option            | Effect                                                                   |
 | ----------------- | ------------------------------------------------------------------------ |
@@ -200,7 +200,7 @@ does with a `path`.
   sequence aligns there, except in satellites and CHM13's short arm,
   where abridged paths show as blocks until opened
 
-## Where a step is filed
+## Where a step is filed: its tile and its pass
 
 [ADR 0001](adr/0001-step-placement.md) gives the reasons for these rules,
 the alternatives tried and their measurements on pggb and

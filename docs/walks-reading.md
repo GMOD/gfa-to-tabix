@@ -63,7 +63,7 @@ A program reads a window of a walk file in the steps below, as
 @gmod/gfa-tabix does. The terms are the format page's
 ([Terms](walks-format.md#terms)).
 
-[Walk files by example](walks-format-by-example.md#reading-one-region)
+[Walk files by example](walks-format-by-example.md#reading-one-region-the-idx-then-the-table-then-one-range-request)
 follows one read through the `.idx` and a table, with a figure.
 
 For a window `[s, e)` with context `c`, the stretch

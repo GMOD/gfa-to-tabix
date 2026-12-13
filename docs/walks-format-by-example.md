@@ -43,7 +43,7 @@ because `HG002#2` goes from node 2 straight to node 8, over the whole tile.
 
 ![The example's walk file, example.GRCh38.walks.gz, marked a walk file and not Tabix, as three tiles in a row, tile 0, tile 30 and tile 60, each with its region, chr1:1-30, chr1:31-60 and chr1:61-90, and its three reference nodes of GRCh38#0, 1 to 3, 4 to 6 and 7 to 9. Under the nodes the four haplotypes run as lanes on through all three tiles: HG002#1 a solid line, HG003#1 dashed over node 5, HG002#2 dashed from the end of node 2 to the start of node 8, right across tile 30, and CHM13#0 dipping to its own node 10 under node 5. Under each tile hangs its departures unit, outlined in HG002#2's colour and naming it, holding node 2, a dashed link and node 8. Tile 30 and its departures unit are lit yellow under chr1:31-60, labelled fetched to draw chr1:31-60](figures/walks-example.svg)
 
-## The file is a series of units
+## The file is a series of separately compressed units
 
 `zcat example.GRCh38.walks.gz` prints the whole file as tab-separated text,
 in which `.` in a column means empty. The file has a table of byte ranges
@@ -51,7 +51,7 @@ and no Tabix index, so `tabix` doesn't read it.
 
 gfa-to-tabix compresses the file unit by unit, so a viewer can fetch one
 unit and gunzip it without the others. The strip in the figure under
-[Reading one region](#reading-one-region) shows the units in file order,
+[Reading one region](#reading-one-region-the-idx-then-the-table-then-one-range-request) shows the units in file order,
 each as wide as its bytes:
 
 - **The header** names the reference and lists the other haplotypes
@@ -80,7 +80,7 @@ length:
 #haplotype  HG003#1
 ```
 
-## Reading one region
+## Reading one region: the `.idx`, then the table, then one range request
 
 A viewer starts from the `.idx`, which holds the byte range of the header
 and of each chromosome's table, as an offset and a length, and each
@@ -161,7 +161,7 @@ The row's `10 80` is wider than its unit's `30 60`, because a row's
 `start end` is the stretch of the reference that the row covers, whatever
 unit holds it.
 
-## The columns every row starts with
+## Every row starts with `seq start end kind`
 
 Every row starts with the same four columns, `seq start end kind`:
 
@@ -221,7 +221,7 @@ GRCh38#0#chr1  30  60  ref  GRCh38#0#chr1  0  30  1  3  8,2,2  10,10,10  .
 | `nsteps` | `3` | the number of steps in the piece |
 | `steps` | `8,2,2` | the steps, `>4 >5 >6` |
 | `lengths` | `10,10,10` | the length of each step's node in bp, written as it is |
-| `passes` | `.` | how many times the reference passes each node, as a list. `.` stands for a list of ones, as here. A reference passes a node twice only in [a graph that merges repeats](#cases-the-example-lacks) |
+| `passes` | `.` | how many times the reference passes each node, as a list. `.` stands for a list of ones, as here. A reference passes a node twice only in [a graph that merges repeats](#cases-the-example-lacks-and-where-each-is-explained) |
 
 ## `nodes` and `route`: each detour, listed once
 
@@ -401,7 +401,7 @@ the ids of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
   sequence, like a path that stops
   ([What a cut returns](walks-reading.md#pieces-and-departures-returned-by-a-cut))
 
-## Cases the example lacks
+## Cases the example lacks, and where each is explained
 
 - **A path with sequence between leaving and rejoining,** such as an
   insertion that spans a tile edge. `ownBp` is its length, and `ownTiles`

@@ -18,7 +18,7 @@ metadata:
   writer put there
 - The coordinates themselves are settled: since 5.0.0 the writer refuses a
   line that starts or ends past 2^53, and a reference whose last tile
-  does ([Where a step is filed](../../../docs/walks-writer.md#where-a-step-is-filed),
+  does ([Where a step is filed](../../../docs/walks-writer.md#where-a-step-is-filed-its-tile-and-its-pass),
   [line-end-2e53.gfa](../../../docs/walks-container/dialect/line-end-2e53.gfa),
   [line-end-past-2e53.gfa](../../../docs/walks-container/dialect/line-end-past-2e53.gfa))
 

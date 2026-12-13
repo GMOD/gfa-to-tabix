@@ -4,8 +4,8 @@ gfa-to-tabix indexes a pangenome graph by genome coordinate, so a browser can
 fetch any region of it from a static web host without downloading the whole
 graph. It reads a GFA file, either an rGFA from minigraph or Minigraph-Cactus
 or a plain GFA with P or W lines. It writes a Tabix index of the graph's nodes
-and links and, with `--walks`, walk files holding every haplotype's path. In JavaScript,
-[@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads both, as
+and links and, with `--walks`, walk files holding every haplotype's path. In
+JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads both, as
 [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one static
 binary and needs no bgzip or tabix.
 
@@ -14,7 +14,7 @@ binary and needs no bgzip or tabix.
 | `out.graph.bed.gz` and its `.tbi` | the graph's nodes and links, by reference coordinate | Tabix | `gfa-to-tabix graph.gfa -o out` |
 | `out.GRCh38.walks.gz` and its `.idx` | every haplotype's path, in tiles along the reference | walk format 8, not Tabix | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
 
-## Quick start
+## Quick start: download the binary and index a graph
 
 ```bash
 curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-tabix-x86_64-unknown-linux-musl.tar.gz \
@@ -28,10 +28,9 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 ```
 
 - Without a subcommand, `gfa-to-tabix graph.gfa` writes the index alone.
-  [`build`](docs/subcommands.md#build)
-  writes it with the other files a JBrowse graph track reads, a
-  [track config](docs/subcommands.md#the-jbrowse-config)
-  among them
+  [`build`](docs/subcommands.md#build) writes it with the other files a
+  JBrowse graph track reads, a
+  [track config](docs/subcommands.md#the-jbrowse-config) among them
 - ggbandage and panbandage also draw haplotypes from a walk file, which
   [`--walks`](#haplotype-paths-in-walk-files) writes
 - [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
@@ -52,15 +51,14 @@ walk format 8, gfa-to-tabix's own format, and the small
 
 A walk file splits the paths into tiles along the reference, with a table of
 each tile's bytes, so a reader fetches only the tiles over a region
-([walk files in brief](docs/walks-format-in-brief.md#how-a-reader-finds-a-region)).
+([walk files in brief](docs/walks-format-in-brief.md#how-a-reader-fetches-one-region-the-idx-then-a-table-then-the-tiles)).
 
 A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
 from each assembly mapped back onto the graph
-([from-gaf](docs/subcommands.md#from-gaf)).
-A graph built with Minigraph-Cactus instead has base-level walks, and the build
-also writes a VCF ([two routes](docs/walks-from-assemblies.md)).
+([from-gaf](docs/subcommands.md#from-gaf)). A graph built with
+Minigraph-Cactus instead has base-level walks, and the build also writes a VCF ([two routes](docs/walks-from-assemblies.md)).
 
-## Gallery
+## Gallery: HPRC loci drawn from gfa-to-tabix's files
 
 The [JBrowse graph plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
 and [ggbandage](https://github.com/GMOD/ggbandage) drew these figures from
@@ -77,7 +75,7 @@ gfa-to-tabix's files of the HPRC v2.1 graph.
 </tr>
 </table>
 
-## Docs
+## Documentation
 
 - [The node and link index](docs/index-format.md): its inputs and columns
 - [Walk files in brief](docs/walks-format-in-brief.md): the walk format on
@@ -92,7 +90,7 @@ gfa-to-tabix's files of the HPRC v2.1 graph.
 - [Comparison with gbz-base and gfaidx](docs/comparison.md): which to pick
 - [Developing](docs/developing.md): CI and design decisions
 
-## See also
+## Related viewers and guides
 
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   these graphs in JBrowse 2

@@ -33,7 +33,8 @@ below from that output.
 - gfaidx 2.3.2, the release's Linux x86-64 binary (sha256 60df8bc2efbb41fb), with index_gfa --threads 8
 - gfa-to-tabix 5.0.0 at commit 427efd8
 - 24 cores and 125 GB of memory
-- @jbrowse/graph-walks 9.1.0 at commit 9983c3f, on Node v24.22.1
+- @gmod/gfa-tabix, as its release @jbrowse/graph-walks 9.1.0 at commit
+  9983c3f, on Node v24.22.1
 - each timed window began at a 1-minute load average of at most 2.69 on MC chr22, 2.98 on pggb chrY
 <!-- /generated -->
 
@@ -124,14 +125,14 @@ windows are spaced evenly along the chromosome.
   1-minute load average is under 3
   ([window-time.mjs](comparison/scripts/window-time.mjs)). For gfaidx it is
   the whole command, from process start to the GFA on disk
-- **Walk reader time:** @jbrowse/graph-walks, the JavaScript library that
-  reads walk files, since renamed
-  [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js), returns every
+- **Walk reader time:**
+  [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js), the JavaScript
+  library that reads walk files, returns every
   haplotype's path through the window, run in Node with context 0 and no
   limit on the steps returned. We timed it from a new reader, which first
   reads the file's `.idx`, header and unit table, and again on a reader
   already open
-- **Browser preset:** graph-walks' `CUT_PRESETS.browser`, the options
+- **Browser preset:** gfa-tabix's `CUT_PRESETS.browser`, the options
   JBrowse's graph plugin and panbandage cut with, on the walk file without
   bases: every haplotype, 1 kb of context either side of the window, and
   budgets of 4 million steps, 8 MB of walk reads and 2 MB of departure
@@ -333,7 +334,7 @@ haplotypes.
   `walks-truth.py cost` on the
   [GRCh38](comparison/results/genome8.cost-grch38.txt) and
   [CHM13](comparison/results/genome8.cost-chm13.txt) files
-- graph-walks reads a 64 kb chr22 window with every haplotype from the
+- gfa-tabix reads a 64 kb chr22 window with every haplotype from the
   hosted GRCh38 file over HTTP in about the time it takes from local disk
   ([above](#reading-a-64-kb-window))
 - The GBZ-base paper (Sirén and Paten, bioRxiv 2026.07.10.737775 v2) gives

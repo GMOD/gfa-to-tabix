@@ -7,8 +7,7 @@
 - **Filing:** the tool files each row under a reference interval, so one region
   query returns the nodes and links a browser draws there
 - **One file:** every drawing of a graph needs nodes and links together, so one
-  query returns both ([ADR 0007](adr/0007-node-link-format-2.md));
-  `--format 1` writes them as two files
+  query returns both ([ADR 0007](adr/0007-node-link-format-2.md))
 
 A node off the reference, such as CHM13's s5, has no chr1 coordinate, so the
 tool files its row under the chr1 interval its bubble spans, from the start of
@@ -31,7 +30,6 @@ gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli
 | `--reference <name>`   | For a plain GFA: the PanSN sample, assembly or path to use as reference, or a comma-separated list of them. Needed when the paths name more than one assembly. |
 | `-o`, `--out <prefix>` | Output prefix. Default the input name without `.gfa[.gz]`.                              |
 | `--layout <layout>`    | `anchored` (default) or `contig`; see [layouts](#layouts-which-reference-interval-a-row-is-filed-under). |
-| `--format <1\|2>`      | `2` (default) writes the [one file](#the-header-node-rows-and-link-rows); `1` writes [two](#format-1-nodes-and-links-in-two-files), for readers before graph-walks 4.4 and the JBrowse plugin 8.2. |
 | `--max-component <n>`  | Anchored: the tool files a component of more than n nodes under its own coordinates, and a graph track draws it as stubs; `none` files every component under the reference. Default 10000; see [giant components](#giant-components---max-component-filed-under-their-own-coordinates). |
 
 ## The header, node rows and link rows
@@ -103,14 +101,6 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
   on a pggb graph
 - The tool sorts rows by sequence name in byte order, then by start, then
   by the whole line in byte order
-
-### Format 1: nodes and links in two files
-
-`--format 1` writes the same rows in two files without the kind column:
-`<prefix>.segs.bed.gz` holds the node rows and
-`<prefix>.links.bed.gz` holds the link rows, each with a `.tbi`. Rows name
-their assemblies in `SM:Z:assembly,...` in place of `SB:H:`, and there is no
-header.
 
 ## Layouts: which reference interval a row is filed under
 

@@ -66,7 +66,7 @@ off the reference:
 - **One file per reference:** `--refs GRCh38,CHM13` writes a second file,
   with CHM13's positions
 
-## How a reader finds a region
+## How a reader fetches one region: the `.idx`, then a table, then the tiles
 
 A haplotype's `walk` row means nothing without the `ref` and `route` rows of
 its tile, so a viewer needs whole tiles. A table after each chromosome's
@@ -98,14 +98,13 @@ rows in one:
 
 Each of the three either took more bytes or more requests than the table
 does, or returned the wrong rows to a plain `tabix` query. The table is to
-a walk file's tiles what a
-`.crai` is to a CRAM file's containers.
+a walk file's tiles what a `.crai` is to a CRAM file's containers.
 
 ## Left out of a walk file: bases, links no path takes and paths off the reference
 
 - **Bases,** unless `--sequences` adds them
 - **Links that no path takes.** [The node and link index](index-format.md),
-  gfa-to-tabix's other output, has every node and link
+  gfa-to-tabix's other output, holds the graph's nodes and links
 - **Paths with no step on the reference.** gfa-to-tabix prints how many it
   left out
 
