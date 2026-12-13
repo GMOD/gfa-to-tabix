@@ -465,7 +465,7 @@ const PAGE_FAMILY = { pageRows: 'pageRows', pageCounts: 'pageRows', pageSentence
 const unjudged = new Map()
 const unverdicted = (id, strings, held) => {
   for (const s of strings) {
-    const t = pageTemplate(s.place, template(s.text))
+    const t = pageTemplate(s.place, s.text, template)
     const checks = numbered(t) ? (known.get(t)?.holds ?? '').split(':')[1]?.split(',') ?? [] : []
     for (const family of new Set(checks.flatMap(c => (PAGE_FAMILY[c] ? [PAGE_FAMILY[c]] : [])))) {
       if (!held.some(h => familyOfPart(h.c.part) === family && h.on.includes(s))) {
@@ -485,7 +485,7 @@ const note = (key, row) => {
 }
 const listStrings = (route, id, claims) => {
   for (const c of claims) {
-    const t = c.place ? pageTemplate(c.place, template(c.text)) : template(c.text)
+    const t = c.place ? pageTemplate(c.place, c.text, template) : template(c.text)
     seen.set(t, (seen.get(t) ?? 0) + 1)
     if (!known.has(t)) {
       const u = unlisted.get(t) ?? { count: 0, example: { route, id, surface: c.surface, part: c.part, text: c.text } }
