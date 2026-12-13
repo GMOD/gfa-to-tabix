@@ -106,7 +106,9 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
     gfa-tabix takes about as long on most windows, and refuses the few
     windows of millions of steps with a notice to zoom in, though only
     after about as long as cutting them takes
-  - **gbz-base:** we have not timed it against walk files
+  - **gbz-base:** we have not timed it against walk files. Its paper
+    reports queries on a local SSD, which it recommends: milliseconds for
+    intervals of 100 bp and 1 kbp, rising to seconds for 1 Mbp
 - **Requests per window:** after reading the `.idx` file once on opening, a
   browser reads a 64 kb window from a walk file in a few range requests.
   gbz-base with its haplotype index takes tens of round trips. gfaidx,
@@ -128,15 +130,24 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
 
 A walk file does not have the sublinear growth of a GBWT. For a cohort of
 thousands of haplotypes, expect gbz-base's database to grow far more slowly
-than a walk file.
+than a walk file. The GBZ-base paper
+([Sirén and Paten 2026](https://doi.org/10.1093/bioinformatics/btag796))
+says of GFA that "because GFA represents each path explicitly, it scales
+poorly to graphs based on a large number of haplotypes", and of GBZ that it
+"can handle graphs with a large number of haplotypes space-efficiently". A
+walk file also writes each path explicitly, as a list of routes per tile, so
+the first sentence applies to walk files too.
 
 - **gbz-base** stores the haplotypes in a GBWT, which run-length encodes
   the haplotypes that take the same way through a node. A haplotype like
   those already stored lengthens runs and adds little, so the database
   grows far more slowly than the number of haplotypes
-  ([Sirén and Paten 2022](https://doi.org/10.1093/bioinformatics/btac656),
-  [2026](https://doi.org/10.1093/bioinformatics/btag796)).
-  gbz-haplotype-index, which names the haplotypes, grows with every path
+  ([Sirén and Paten 2022](https://doi.org/10.1093/bioinformatics/btac656)).
+  The 2026 paper puts a GBZ-base at almost twice the size of its GBZ.
+  The names and coordinates of the haplotypes are another matter: the paper
+  says a query "cannot identify the other haplotypes or determine their
+  coordinates", and gbz-haplotype-index, which adds them, grows with every
+  path
 - **A walk file** has a `walk` row for every piece of every haplotype. It
   writes each distinct route once per tile, and the routes grow much more
   slowly than the haplotypes, but each row's list of the routes it takes
