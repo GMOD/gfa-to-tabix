@@ -117,6 +117,8 @@ walked against {ref}'s direction by {n} haplotype: {hap}	bc-hover-against	no
 walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {bp}	host-hover-node,bc-length-labels	no
 {bp} · {p}%	bc-shares	no
+{p}% of the {n} haplotypes drawn	bc-shares	yes
+all of the haplotypes drawn	bc-shares	yes
 {hap}	bc-thread-label	no
 {node}	host-hover-node	no
 {n}	host-hover-node	no

@@ -85,15 +85,17 @@ export async function printers(stack) {
 
   // a folded node's hover lines by what each states
   const linePart = line =>
-    /^[\d,]+ haplotypes?$/.test(line)
-      ? 'depth'
-      : /^[\d,]+ bp: [\d,]+ haplotypes?$/.test(line) || /^and [\d,]+ more lengths?$/.test(line)
-        ? 'lengths'
-        : / opposite to /.test(line)
-          ? 'against'
-          : / does: /.test(line)
-            ? 'along'
-            : 'names'
+    / haplotypes drawn$/.test(line)
+      ? 'share'
+      : /^[\d,]+ haplotypes?$/.test(line)
+        ? 'depth'
+        : /^[\d,]+ bp: [\d,]+ haplotypes?$/.test(line) || /^and [\d,]+ more lengths?$/.test(line)
+          ? 'lengths'
+          : / opposite to /.test(line)
+            ? 'against'
+            : / does: /.test(line)
+              ? 'along'
+              : 'names'
 
   // the second line of a hollow node's hover, where a Load can read its walk
   // (plugin hollowWalks.ts hollowHoverAction and loadsHere)
@@ -115,7 +117,7 @@ export async function printers(stack) {
         claim(out, 'hover-node', at, 'site', 'action', hollowAction(node, abridged))
       } else {
         claim(out, 'hover-node', at, 'site', anchored.isBackbone(node) ? 'span' : 'title', folded.foldedNodeTitle(graph, node))
-        for (const line of folded.foldedNodeLines(graph, node)) claim(out, 'hover-node', at, 'site', linePart(line), line)
+        for (const line of folded.foldedNodeLines(graph, node)) claim(out, 'hover-node', at, linePart(line) === 'share' ? 'window' : 'site', linePart(line), line)
       }
     }
     const shown = deletions.deletionDrawing(graph, deletions.deletionEdges(graph), true).shown
@@ -137,6 +139,7 @@ export async function printers(stack) {
       } else {
         claim(out, 'hover-link', at, 'site', 'ends', `Edge: ${said.ends}`)
       }
+      claim(out, 'hover-link', at, 'window', 'share', folded.linkShareText?.(graph, edge))
     })
     return out
   }
