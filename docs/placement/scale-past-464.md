@@ -367,8 +367,9 @@ a tile's step count grows with the haplotypes while the budget stays at
 - Since then the writer checks the stages a recurrence would name, each
   error starting `writer integrity:`: every placed step of a piece lies in
   the tile it is filed under when pushed, and each sort run reads back
-  with its zlib checksum, its row count and its keys in order. The instrumented build's per-row hashes from merge to encoding
-  and its tile dumps were left out. A recurrence only under the musl
+  with its zlib checksum, its row count and its keys in order. The
+  instrumented build's per-row hashes from merge to encoding and its tile
+  dumps were left out. A recurrence only under the musl
   build's jemalloc would argue for musl's own allocator again
 
 ## Proposal for the owner: per-group units

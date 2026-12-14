@@ -991,7 +991,6 @@ impl Chunks {
         self.first[name as usize] + (offset / self.size) as u32
     }
 
-    // The first placed step of `pass` that lies outside tile `chunk`
     fn outside(&self, chunk: u32, pass: &[Visit]) -> Option<usize> {
         pass.iter()
             .position(|v| v.name != NONE && self.of(v.name, v.offset) != chunk)

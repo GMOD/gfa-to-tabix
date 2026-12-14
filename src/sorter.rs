@@ -1,9 +1,7 @@
 // An external sort for rows keyed by an integer, with the row's text as the
 // tiebreak. Rows collect in memory until a budget fills, then a background
 // thread sorts them and writes a compressed run file; `merge` streams the runs
-// back in order, all at once or a row at a time. A run read back must keep
-// its zlib checksum, its row count and its key order, so a run changed on
-// disk or in memory stops the build naming the run.
+// back in order, all at once or a row at a time.
 
 use std::cmp::{Ordering, Reverse};
 use std::collections::BinaryHeap;
@@ -65,8 +63,7 @@ struct Run {
 }
 
 impl Run {
-    // Reads the next row over `key` and `text`, which hold the run's previous
-    // row; false at the end of the run.
+    // Reads the next row into `text`; false at the end of the run.
     fn next(&mut self, key: &mut u32, text: &mut Vec<u8>) -> io::Result<bool> {
         if self.read == self.written {
             match self.reader.read(&mut [0u8; 1])? {
@@ -92,14 +89,15 @@ impl Run {
                 Err(io::Error::other(format!(
                     "writer integrity: the sort run reads key {next} after key {}",
                     *key
-                )))?;
+                )))
+            } else {
+                *key = next;
+                self.reader.read_exact(&mut word).map_err(short)?;
+                text.resize(u32::from_le_bytes(word) as usize, 0);
+                self.reader.read_exact(text).map_err(short)?;
+                self.read += 1;
+                Ok(true)
             }
-            *key = next;
-            self.reader.read_exact(&mut word).map_err(short)?;
-            text.resize(u32::from_le_bytes(word) as usize, 0);
-            self.reader.read_exact(text).map_err(short)?;
-            self.read += 1;
-            Ok(true)
         }
     }
 }
