@@ -111,6 +111,8 @@
 #                 each way read as "Walks this whole stretch twice", as if both ran along GRCh38
 #   threepass     the reader gives a haplotype's first two passes over the window alone, so one that walks it three
 #                 times reads as walking it twice
+#   complexmissing    the page summarizes every window, never saying "This region is too complex for this page to summarize."
+#   complexeverywhere the page says it at every window it reads
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -277,6 +279,8 @@ export const ownDepartures = (o: Owner) =>' ;;
   threepass)
     plant "$p/pangenomeWalkForms.ts" 'over.length === 2 &&' 'over.slice(0, 2).length === 2 &&'
     plant "$p/pangenomeWalkForms.ts" 'over.every(p => p.span[0] <= window.start' 'over.slice(0, 2).every(p => p.span[0] <= window.start' ;;
+  complexmissing) plant "$p/PangenomeRegionBox.tsx" '  const complex = reading?.repeats !== undefined' '  const complex = false' ;;
+  complexeverywhere) plant "$p/pangenomeDuplication.ts" '  return again * 10 > haplotypes.length' '  return again * 10 >= 0' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

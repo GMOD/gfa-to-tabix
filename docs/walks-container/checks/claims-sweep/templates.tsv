@@ -555,3 +555,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-lane@aria-label] Walks this whole stretch twice, {n} of {n} haplotypes, {hap} among them	hubs-row-title	yes	truth:pageRows	
 [span.ui-lane-name@title] Walks this whole stretch twice, {n} of {n} haplotypes, {hap} among them	hubs-row-title	yes	truth:pageRows	
 [span.ui-lane-name] Walks this whole stretch twice	hubs-row-name	yes	truth:pageRows	
+[p.ui-note] This region is too complex for this page to summarize.	hubs-answer	no	truth:pageRegion	
+[p[aria-live]] This region is too complex for this page to summarize.	hubs-reading	no	truth:pageRegion	
+[a] View it in JBrowse ↗	hubs-answer	no	none	

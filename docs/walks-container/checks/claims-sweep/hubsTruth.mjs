@@ -830,7 +830,41 @@ export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 
 // every number the page states for a read, held to the walk file; `shown`
 // is the rest of what the page drew: its genes and the region it drew
+// jb2hubs' words in place of its map and graph at a window it cannot
+// summarize
+export const COMPLEX = 'This region is too complex for this page to summarize.'
+
+// a window the page must not summarize: over a tenth of the haplotypes walk
+// some stretch of the window asked twice or more, by each one's passes counted
+// off its own steps (read.rawPasses, hubs.mjs), never the reader's `passes`
+export function complexOf(read) {
+  const { start, end } = read.asked
+  const haplotypes = [...read.departures.keys()].filter(h => !EXCLUDED.some(p => h.startsWith(p)) && !h.startsWith('GRCh38'))
+  const again = haplotypes.filter(h => {
+    const spans = (read.rawPasses?.get(h) ?? []).map(p => [Math.max(p.lo, start), Math.min(p.hi, end)]).filter(([lo, hi]) => hi > lo).sort((a, b) => a[0] - b[0])
+    let reach = -Infinity
+    return spans.some(([lo, hi]) => {
+      const twice = lo < reach
+      reach = Math.max(reach, hi)
+      return twice
+    })
+  }).length
+  return { complex: again * 10 > haplotypes.length, again, of: haplotypes.length }
+}
+
 export function pageTruth(strings, read, shown = {}) {
+  const verdict = (text, ok, there) => ({ c: { surface: 'page', part: 'region-complex', text, h: 'region' }, verdict: ok ? 'same' : 'differs', there, family: 'pageRegion', on: strings.filter(s => s.text === text) })
+  const { complex, again, of } = complexOf(read)
+  const told = strings.some(s => s.text === COMPLEX)
+  const there = [`${again} of ${of} walk some stretch of ${read.asked.start}-${read.asked.end} twice or more`]
+  if (complex) {
+    const summarized = strings.filter(s => s.text !== COMPLEX && /\d/.test(s.text) && !/^[\w.-]+:[\d,]+-[\d,]+\.?$/.test(s.text) && s.place !== 'h2')
+    return [
+      verdict(COMPLEX, told, there),
+      ...(summarized.length > 0 ? [verdict(summarized[0].text, false, [...there, `the page states ${summarized.length} strings with numbers where it should say only "${COMPLEX}"`])] : []),
+      ...limitTruth(strings, read.asked),
+    ]
+  }
   const t = haplotypeFacts(read)
   const { all, facts, inWindow, floor, window } = t
   const model = pageModel(strings)
@@ -874,6 +908,7 @@ export function pageTruth(strings, read, shown = {}) {
   const leftOut = [count(leftLo), count(leftHi)]
   const shares = `${placed[0]}–${placed[1]} of ${all.length} placed`
   // where a map is drawn: each row held exactly to the walk file's lists
+  if (told) check('region-complex', COMPLEX, 'region', false, [`${again} of ${of} walk some stretch of the window twice or more`])
   const map = model.rows.length > 0 ? rowsTruth(model, shown, read, check, L, denom, unreadWhole, all.length) : undefined
   allelesTruth(strings, shown, L, check, denom, unreadWhole.size)
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
