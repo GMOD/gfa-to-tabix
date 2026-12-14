@@ -12,6 +12,7 @@ const { JB2HUBS: dir, WALKS: walksPath } = process.env
 const gtDir = process.env.GT ?? `${dir}/node_modules/@gmod/gfa-tabix`
 const gt = await import(`${gtDir}/esm/index.js`)
 const { walkFileForms } = await import(`${dir}/src/pangenome/pangenomeWalkForms.ts`)
+const { structuralPanel } = await import(`${dir}/src/pangenome/pangenomePanels.ts`)
 const file = new gt.WalkFile({ walksPath })
 const left = h => h.startsWith('GRCh38#') || h.startsWith('CHM13#') || h === 'GRCh38' || h === 'CHM13'
 
@@ -49,6 +50,14 @@ for (const arg of process.argv.slice(2)) {
       }
     })
     if (wrong > 3) faults.push(`and ${wrong - 3} more stretches`)
+    const rows = structuralPanel(forms)?.rows ?? []
+    for (const row of rows) {
+      const off = row.members.filter(h => {
+        const times = timesOf.get(h) ?? []
+        return times.some(n => n >= 2) || times.every(n => n === 0)
+      })
+      if (off.length > 0) faults.push(`row "${row.label || 'reference'}" holds ${off.length} haplotypes that do not walk the window once, e.g. ${off[0]}`)
+    }
   }
   red += faults.length > 0 ? 1 : 0
   console.log(`${faults.length > 0 ? 'RED  ' : 'green'} ${arg} band ${band ? `${band.stretches.length} stretches` : 'none'}, ${xs.length} stretches checked, twice or more ${again}/${haplotypes.length}`)
