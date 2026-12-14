@@ -132,6 +132,15 @@ reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
   the read: 711 records and 329,193 agree calls in place of 712 and 329,656.
   `expected-whole.tsv` holds the new counts; `expected.tsv` (the first
   pass, widened to the records) is unchanged
+- **14.2.0 changes two windows on purpose, in both passes:** a departure
+  over contig the read did not load (`loaded: false`) states no change, so
+  a record it touches is reader-empty. Each lies inside or beside an
+  inversion whose far end the read does not hold: at rand-chr22-4
+  HG01175#1 is reader-empty on 770 calls in place of 700 and HG03471#2 on
+  622, at chr2-12.50 HG02074#1 on 478, so those windows agree on 547,033
+  and 340,753 calls in place of 547,725 and 341,231 (1,170 calls that
+  agreed). `expected.tsv` and `expected-whole.tsv` hold the new counts; no
+  other count changes
 - **Proof it fails when broken:** over the 15 hubs windows on 14.1.0
   (`ada:~/work/audit-1213/whole/plants/`), the unpatched reader was green
   and three of `plant.sh`'s faults red on their own class: shift on missing
