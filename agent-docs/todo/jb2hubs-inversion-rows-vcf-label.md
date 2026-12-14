@@ -1,0 +1,17 @@
+---
+name: jb2hubs-inversion-rows-vcf-label
+description: jb2hubs dropped every row holding an inversion; bring them back only with a label checked against the VCF (ALT is the reverse complement of REF), GSTT1, RHD and FLNA first.
+metadata:
+  repo: jb2hubs
+---
+
+# Inversion rows back, with a VCF-checked label
+
+The pangenome page drops any form with an inversion (pangenomePanels.ts),
+since its "N kb inversion" label was read from the walks alone. FLNA's page
+is now empty and GSTT1 and RHD lose their inversion rows.
+
+A row may return where the raw VCF record at that place has an ALT that is
+the reverse complement of its REF and the row's haplotypes carry that ALT.
+The label's size comes from that record. Start with GSTT1, RHD and FLNA,
+then add a claims sweep check and a plant that goes red when it is wrong.
