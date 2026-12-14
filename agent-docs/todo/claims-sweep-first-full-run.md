@@ -17,12 +17,6 @@ and add nothing to FAIL.
 
 Page faults:
 
-- **"Haplotypes' changes run past {range}…" where none does**
-  (`page:region-widened` at chr20:52243327-52343327 and
-  chr2:3871609-3921609): a deletion ending at the window's first base
-  widened the read (`graph-walks-whole-read-widens-unconfirmed.md`). Red in
-  every sweep until the reader or the page changes; it has no row in
-  `expected-red.tsv`
 - **"N of the M haplotypes the graph calls here have no change" of haplotypes
   with no call over most of the window** (`page:reading-compared`,
   `page:reading-apart` at chr5:46411820 and 46424320): the page judged "a

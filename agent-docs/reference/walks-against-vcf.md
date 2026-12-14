@@ -121,6 +121,12 @@ reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
   haplotype, 761,226 reader-empty, 22 reader-partial, 15 records past the
   read, one window too wide (L6-amy, 240 kb), no read refused; 1,857 s under
   load, against the first pass's 209 s
+- **14.1.1 changes one window on purpose:** a change that only abuts a
+  window's edge no longer widens the read, so at rand-chr12-2 HG00733#1's
+  1 bp deletion ending at the window's start (chr12:131814208 AT>A) is past
+  the read: 711 records and 329,193 agree calls in place of 712 and 329,656.
+  `expected-whole.tsv` holds the new counts; `expected.tsv` (the first
+  pass, widened to the records) is unchanged
 - **Proof it fails when broken:** over the 15 hubs windows on 14.1.0
   (`ada:~/work/audit-1213/whole/plants/`), the unpatched reader was green
   and three of `plant.sh`'s faults red on their own class: shift on missing
