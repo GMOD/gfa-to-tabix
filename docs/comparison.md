@@ -100,8 +100,8 @@ v2.1 Minigraph-Cactus graph. The tables, methods and scripts are in
 - **Time per window,** with both tools reading from local disk. The walk
   reader timed is @gmod/gfa-tabix:
   - **chr22:** gfaidx returns most 64 kb windows faster than gfa-tabix
-    reads them from a walk file, the median in about half of gfa-tabix's
-    time
+    reads them from a walk file, the median in about three fifths of
+    gfa-tabix's time
   - **chrY:** gfa-tabix is faster in nearly every window. In chrY's
     repeats, gfaidx returns each haplotype from its first to its last
     visit to the window, with everything it visits between distant copies,

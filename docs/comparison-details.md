@@ -33,9 +33,9 @@ below from that output.
 - gfaidx 2.3.2, the release's Linux x86-64 binary (sha256 60df8bc2efbb41fb), with index_gfa --threads 8
 - gfa-to-tabix 5.3.0 at commit 584ec48
 - 20 cores and 125 GB of memory
-- @gmod/gfa-tabix 14.1.0 at commit f8659f2, on Node v24.22.1
+- @gmod/gfa-tabix 14.1.2 at commit 2550531, on Node v24.22.1
 - other users' jobs kept 2.5 to 3.6 cores busy during each build step of a minute or more
-- each timed window began at a 1-minute load average of at most 5.40 on MC chr22, 5.47 on pggb chrY
+- each timed window began at a 1-minute load average of at most 5.21 on MC chr22, 5.61 on pggb chrY
 <!-- /generated -->
 
 <!-- generated:graphs -->
@@ -159,10 +159,10 @@ windows are spaced evenly along the chromosome.
 | bytes read, gaps of up to 64 KB joined |  |  |  | 15 MB (49 MB) | 15 MB (45 MB) |
 | files read | 1 | 1 | 1 | 5 (5) | 5 (5) |
 | windows refused, and the time to refuse from a new reader | 0 | 0 | 1, 125 ms (125 ms) |  |  |
-| time on local disk, reader already open | 245 ms (2.1 s) | 239 ms (2.0 s) | 307 ms (642 ms) |  |  |
-| time on local disk, from a new reader or process | 323 ms (2.1 s) | 254 ms (1.9 s) | 309 ms (601 ms) | 176 ms (1.4 s) | 187 ms (1.2 s) |
-| time over HTTP from jbrowse.org's whole-genome file, from a new reader | 275 ms (2.0 s) |  |  |  |  |
-| time to build the tables a viewer draws from | 117 ms (1.7 s) | 115 ms (1.7 s) | 146 ms (281 ms) |  |  |
+| time on local disk, reader already open | 214 ms (1.9 s) | 212 ms (1.8 s) | 277 ms (572 ms) |  |  |
+| time on local disk, from a new reader or process | 289 ms (1.9 s) | 217 ms (1.7 s) | 280 ms (544 ms) | 175 ms (1.4 s) | 187 ms (1.2 s) |
+| time over HTTP from jbrowse.org's whole-genome file, from a new reader | 240 ms (1.8 s) |  |  |  |  |
+| time to build the tables a viewer draws from | 122 ms (1.6 s) | 118 ms (1.6 s) | 149 ms (284 ms) |  |  |
 | distinct nodes returned | 2,664 (36,550) | 2,664 (36,550) | 2,791 (6,917) | 2,664 (150,088) | 2,664 (103,624) |
 | steps returned | 796,286 (8.7 M) | 796,286 (8.7 M) | 823,465 (2.1 M) |  |  |
 | GFA written |  |  |  | 8.2 MB (111 MB) | 8.2 MB (99 MB) |
@@ -182,17 +182,17 @@ windows are spaced evenly along the chromosome.
 | byte ranges, gaps of up to 64 KB joined |  |  |  | 218 (411) | 218 (325) |
 | bytes read, gaps of up to 64 KB joined |  |  |  | 3.7 MB (140 MB) | 3.5 MB (140 MB) |
 | files read | 1 | 1 | 1 | 5 (5) | 5 (5) |
-| windows refused, and the time to refuse from a new reader | 0 | 0 | 2, 2.4 s (4.0 s) |  |  |
-| time on local disk, reader already open | 80 ms (10.7 s) | 74 ms (10.8 s) | 88 ms (1.9 s) |  |  |
-| time on local disk, from a new reader or process | 96 ms (7.6 s) | 88 ms (7.3 s) | 88 ms (1.9 s) | 240 ms (5.4 s) | 243 ms (3.5 s) |
-| time to build the tables a viewer draws from | 32 ms (4.0 s) | 30 ms (3.9 s) | 35 ms (596 ms) |  |  |
+| windows refused, and the time to refuse from a new reader | 0 | 0 | 2, 2.4 s (4.1 s) |  |  |
+| time on local disk, reader already open | 72 ms (10.8 s) | 67 ms (10.0 s) | 81 ms (1.9 s) |  |  |
+| time on local disk, from a new reader or process | 92 ms (7.2 s) | 79 ms (7.0 s) | 80 ms (1.9 s) | 247 ms (5.4 s) | 242 ms (3.5 s) |
+| time to build the tables a viewer draws from | 30 ms (3.9 s) | 29 ms (3.8 s) | 38 ms (602 ms) |  |  |
 | distinct nodes returned | 686 (7,636) | 686 (7,636) | 692 (7,947) | 1,288 (379,765) | 697 (16,296) |
 | steps returned | 53,184 (10.5 M) | 53,184 (10.5 M) | 52,526 (1.2 M) |  |  |
 | GFA written |  |  |  | 818 KB (530 MB) | 527 KB (274 MB) |
 
 - Against gfaidx: from a new reader, the walk file reader is faster in 39 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 20, and the GFA has more nodes in the other 20
 - Against gfaidx, `--haplotype_gap 10kb`: from a new reader, the walk file reader is faster in 37 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 22, and the GFA has more nodes in the other 18
-- With the browser preset, the walk file reader cuts 38 of the 40 windows and refuses 2. From a new reader it is faster than gfaidx in 37 and than gfaidx, `--haplotype_gap 10kb`, in 33 of them
+- With the browser preset, the walk file reader cuts 38 of the 40 windows and refuses 2. From a new reader it is faster than gfaidx in 37 and than gfaidx, `--haplotype_gap 10kb`, in 34 of them
 <!-- /generated -->
 
 Where gfaidx's bytes come from:
@@ -253,7 +253,7 @@ Where gfaidx's bytes come from:
   reads as many of those units in full as fit its budgets, so its bytes
   include them
 - **Time on MC chr22:** on local disk gfaidx answers most windows faster
-  than the reader, the median in about half of its time. The reader decodes about 800,000 steps for
+  than the reader, the median in about three fifths of its time. The reader decodes about 800,000 steps for
   the median window, those of 464 haplotypes, and its time grows with the
   steps it decodes
 - **Time on pggb chrY:** the reader is faster in nearly every window
