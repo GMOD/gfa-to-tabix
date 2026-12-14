@@ -126,7 +126,7 @@ grep -qF 'mapTotal(panel)' "$p/PangenomeMap.tsx" && base='mapTotal(panel)'
 # the map's count rows: in PangenomeMap.tsx, or since jb2hubs e1c56be in pangenomeProse.ts's countRows
 rows() { if grep -qF "$1" "$p/PangenomeMap.tsx"; then plant "$p/PangenomeMap.tsx" "$1" "$2"; else plant "$p/pangenomeProse.ts" "$3" "$4"; fi; }
 case $fault in
-  nocaption) plant "$p/pangenomeProse.ts" 'belowBp > 0 ? `Changes under' 'false ? `Changes under' ;;
+  nocaption) plant "$p/pangenomeProse.ts" 'belowBp <= 0' 'true' ;;
   ref98row) plant "$p/pangenomePanels.ts" 'const leftOut = new Set((result.leftOut ?? []).map(l => l.haplotype))' 'const leftOut = new Set<string>()' ;;
   ref98head)
     if grep -qF ': percent(matching, total)' "$p/pangenomeProse.ts"; then
