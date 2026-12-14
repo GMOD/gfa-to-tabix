@@ -508,3 +508,44 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {n} sites under {bp} folded	bc-threadfold-key	no	consistency:foldScope	
 {n} sites under {bp} folded	bc-threadfold-key	no
 {n} site under {bp} folded	bc-threadfold-key	no
+# hubs-method: jb2hubs' closed Method fold on each /pangenomes/<id> page, static Astro markup that hubsPage.mjs does not render, so
+# no sweep sees these yet; listed so a sweep that renders the page finds them. Its haplotype counts are held outside the sweep by
+# jb2hubs' check-pangenome-assets, which reads them again from each walk-file or sidecar header.
+[summary] Method	hubs-method	no	none	
+[a] How the graph was built ↗	hubs-method	no	none	
+[dt] Graph	hubs-method	no	none	
+[dd] Minigraph-Cactus release {n} (v2.{n}), built by the Human Pangenome Reference Consortium	hubs-method	no	none	
+[dt] Reference	hubs-method	no	none	
+[dd] GRCh38	hubs-method	no	none	
+[dt] Panel	hubs-method	no	none	
+[dd] {n} phased diploid assemblies from diverse human populations; {n} haplotypes, two per sample	hubs-method	no	none	check-pangenome-assets
+[dt] Forms	hubs-method	no	none	
+[dd] Read from each haplotype's walk through the graph	hubs-method	no	none	
+[dt] Left out	hubs-method	no	none	
+[dd] {sample}, a second reference	hubs-method	no	none	
+[dt] Rows	hubs-method	no	none	
+[dd] A form fewer than {n} haplotypes ({p}%) share has no row of its own	hubs-method	no	none	check-pangenome-assets
+[dt] Terms	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
+[dd] minigraph {n}-r606, built by the JBrowse team	hubs-method	no	none	
+[dd] GRCm39	hubs-method	no	none	
+[dd] {n} assemblies of {n} inbred and wild-derived Mouse Genomes Project strains; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
+[dd] The graph records no paths, so each assembly was mapped back onto it with minigraph --call	hubs-method	no	none	
+[dd] A haplotype is one assembly; no call means it does not align across that site	hubs-method	no	none	
+[dd] minigraph, built by Leonard et al. {n}	hubs-method	no	none	
+[dd] ARS-UCD1.{n}	hubs-method	no	none	
+[dd] Eight taurine and indicine cattle breeds, yak, bison and gaur; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
+[dd] Read from vg deconstruct's calls of each assembly's path through the graph	hubs-method	no	none	
+[dd] TAIR10.{n}, GCF_000001735.{n}	hubs-method	no	none	
+[dd] {n} {n} Genomes Plus Phase {n} accessions; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
+[dd] dm6, GCF_000001215.{n}	hubs-method	no	none	
+[dd] {n} NCBI assemblies: the DSPR founders and Oregon-R, Bloomington marker stocks, three single-fly HiFi strains and Canton S; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
+[dd] AGIS-{n}, GCF_034140825.{n}	hubs-method	no	none	
+[dd] {n} NCBI assemblies: cultivated indica, japonica and aus, weedy and wild rice; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
+[dd] Micro-Tom, GCF_036512215.{n}	hubs-method	no	none	
+[dd] {n} NCBI assemblies: six cultivated lines, their red-fruited wild relatives and seven green-fruited wild species; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
+[dd] Minigraph-Cactus (cactus v4.{n}, patched), built by the JBrowse team	hubs-method	no	none	
+[dd] canFam4	hubs-method	no	none	
+[dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
+[dd] the Greenland wolf mCanLor1, the same wolf as {sample}	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
