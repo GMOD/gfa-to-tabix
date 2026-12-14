@@ -29,13 +29,15 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
   const say = (place, text) => text && out.push({ place, text: String(text), raw: String(text) })
   if (panel) {
     say('span', 'haplotypes')
+    // the base of the map's shares: every haplotype it counts where the page has mapTotal (jb2hubs 85a2bb4)
+    const base = prose.mapTotal ? prose.mapTotal(panel) : panel.placed
     for (const row of panel.rows) {
       const label = row.label || prose.referenceRowLabel(panel, 'GRCh38')
-      say('span.ui-lane-name@title', [label, `${row.shares} of ${panel.placed} haplotypes`, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
+      say('span.ui-lane-name@title', [label, `${row.shares} of ${base} haplotypes`, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
       say('span.ui-lane-name', label)
       row.marks.forEach((m, i) => say(`span.ui-mark.${look(m)}@title`, STATE_TITLES[m.kind] ?? row.titles[i]))
       say('span.ui-lane-count', row.shares)
-      say('span.ui-lane-share', prose.percent(row.shares, panel.placed))
+      say('span.ui-lane-share', prose.percent(row.shares, base))
     }
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')
     const uncalled = panel.unplaced - panel.pastEdge

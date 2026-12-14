@@ -623,6 +623,11 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
   const groups = L.groups.map(g => ({ ...g, places: L.places }))
   const bySet = new Map(groups.map(g => [g.haplotypes.join(','), g]))
   const placed = denom
+  // the base of the map's shares and "of M": those placed or not read whole,
+  // or since jb2hubs 85a2bb4 every haplotype of the read, those with no call
+  // among them; the rows state which, and either is held to the walk file
+  const stated = model.rows.map(r => /, [\d,]+ of ([\d,]+) haplotypes/.exec(r.about ?? '')?.[1]).find(Boolean)
+  const base = stated !== undefined && number(stated) === total ? total : placed
   const empty = groups.find(g => g.key === '')
   const reference = (empty?.haplotypes ?? []).filter(h => !L.leftOut.has(h))
   const drawnGroups = []
@@ -690,9 +695,9 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
         }
       }
     }
-    check('row-of', r.about, name, !!m && number(m[2]) === placed, [`${placed} placed`], m && [number(m[2]), placed, placed])
+    check('row-of', r.about, name, !!m && number(m[2]) === base, [`${placed} placed or not read whole, ${total} in all`], m && [number(m[2]), base, base])
     if (m?.[3]) check('row-member', r.about, m[3], members.includes(m[3]), [`${m[3]} ${members.includes(m[3]) ? 'is' : 'is not'} among the row's`])
-    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, name, r.share === percent(members.length, placed), [`${members.length} of ${placed}`], undefined, [r.shareS])
+    if (r.share !== undefined) check('row-share', `${r.name}: ${r.share}`, name, r.share === percent(members.length, base), [`${members.length} of ${base}`], undefined, [r.shareS])
   })
   // the outline's key line where an outline is drawn, and only there
   const outlined = model.rows.some(r => r.marks.some(m => m.look === 'replacement.even'))
@@ -709,21 +714,21 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
     const n = r.count === undefined ? undefined : number(r.count)
     if (r.name === 'in no row above') {
       check('other', `${r.name}: ${r.count}`, 'other', n === rest, [`${placed} placed or not read whole less ${inRows} in rows, ${L.leftOut.size} left out and ${unread.size} not read whole`], [n, rest, rest], r.src)
-      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', r.share === percent(rest, placed), [`${rest} of ${placed}`], undefined, r.src)
+      if (r.share !== undefined) check('other-share', `${r.name}: ${r.share}`, 'other', r.share === percent(rest, base), [`${rest} of ${base}`], undefined, r.src)
     } else if (r.name === 'not read whole here') {
       check('not-read-whole', `${r.name}: ${r.count}`, 'not-read-whole', n === unread.size, [`${unread.size} with a run past an edge the read stops short of`], [n, unread.size, unread.size], r.src)
-      if (r.share !== undefined) check('not-read-whole-share', `${r.name}: ${r.share}`, 'not-read-whole', r.share === percent(unread.size, placed), [`${unread.size} of ${placed}`], undefined, r.src)
+      if (r.share !== undefined) check('not-read-whole-share', `${r.name}: ${r.share}`, 'not-read-whole', r.share === percent(unread.size, base), [`${unread.size} of ${base}`], undefined, r.src)
       const m = /^([\d,]+) of ([\d,]+) haplotypes have a change reaching beyond the window's edge that was not read whole$/.exec(r.title ?? '')
       check('not-read-whole-title', r.title ?? '', 'not-read-whole', !!m && number(m[1]) === unread.size && number(m[2]) === total, [`${unread.size} of ${total}`], m && [number(m[1]), unread.size, unread.size], r.src)
     } else if (/^(?:change of .* not split out|not split into rows|no call at part of this window|aligned to only part of this window)$/.test(r.name ?? '')) {
       check('left-out', `${r.name}: ${r.count}`, 'left-out', n === L.leftOut.size && NO_CALL_PART.test(r.name), [`${L.leftOut.size} with no change whose walks leave a stretch most walk`], [n, L.leftOut.size, L.leftOut.size], r.src)
-      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', r.share === percent(L.leftOut.size, placed), [`${L.leftOut.size} of ${placed}`], undefined, r.src)
+      if (r.share !== undefined) check('left-out-share', `${r.name}: ${r.share}`, 'left-out', r.share === percent(L.leftOut.size, base), [`${L.leftOut.size} of ${base}`], undefined, r.src)
       const said = words => Number(new RegExp(`(\\d+) [^,]*${words}`).exec(r.title ?? '')?.[1] ?? 0)
       check('left-out-partly', r.title, 'partly', said(NO_CALL_PART.source) === L.leftOut.size && said('running past this window') === 0 && said('inside this window') === 0, [`${L.leftOut.size} with no call at part of this window`], undefined, r.src)
     }
   }
   if (!model.rest.some(r => r.name === 'in no row above')) check('other', 'no "in no row above"', 'other', rest === 0, [`${rest} in no row`])
-  return { placed, reference: reference.length, leftOut: L.leftOut.size }
+  return { placed: base, reference: reference.length, leftOut: L.leftOut.size }
 }
 
 // the allele card: "Here, {changes}: N of the M haplotypes (p%); …" counts
@@ -881,8 +886,9 @@ export function pageTruth(strings, read, shown = {}) {
   for (const r of model.rest.filter(x => /(?:^| )with no call here$/.test(x.name ?? ''))) {
     const said = r.count === undefined ? number(r.name.split(' ')[0]) : number(r.count)
     check('no-call', r.name, 'no-call', said === noCall, noCallThere, [said, noCall, noCall], r.src)
-    const m = /^No call for ([\d,]+) of ([\d,]+) haplotypes .*shares are of the other ([\d,]+)$/.exec(r.title ?? '')
-    check('no-call-title', r.title ?? '', 'no-call', !!m && number(m[1]) === noCall && number(m[2]) === all.length && number(m[3]) === denom, noCallThere, m && [number(m[3]), denom, denom], r.src)
+    const m = /^No call for ([\d,]+) of ([\d,]+) haplotypes in this window(?:; shares are of the other ([\d,]+))?$/.exec(r.title ?? '')
+    check('no-call-title', r.title ?? '', 'no-call', !!m && number(m[1]) === noCall && number(m[2]) === all.length && (m[3] === undefined || number(m[3]) === denom), noCallThere, m && [number(m[1]), noCall, noCall], r.src)
+    if (r.share !== undefined && r.share.trim() !== '') check('no-call-share', `${r.name}: ${r.share}`, 'no-call', r.share === percent(noCall, all.length), [`${noCall} of ${all.length}`], undefined, r.src)
   }
   for (const r of model.rest.filter(x => x.name === 'all haplotypes here')) {
     const said = number(r.count ?? '')
@@ -891,9 +897,9 @@ export function pageTruth(strings, read, shown = {}) {
   // the graph drawn from the haplotypes with a call alone names the map's
   // other two counts
   for (const s of strings.filter(x => (x.place === 'figcaption.ui-hint' || x.place === 'img@alt') && /^Drawn from the /.test(x.text))) {
-    const m = /^Drawn from the ([\d,]+) haplotypes? with a call here, without the ([\d,]+) not read whole here and the ([\d,]+) with no call here: with them, the graph is too large to draw\.$/.exec(s.raw ?? s.text)
+    const m = /^Drawn from the ([\d,]+) haplotypes? with a call here; with all ([\d,]+) the graph is too large to draw\.$/.exec(s.raw ?? s.text)
     const called = denom - unreadWhole.size
-    check('graph-rows-only', s.text, 'graph', !!m && number(m[1]) === called && number(m[2]) === unreadWhole.size && number(m[3]) === noCall, [`${called} with a call, ${unreadWhole.size} not read whole, ${noCall} with no call`], m && [number(m[1]), called, called])
+    check('graph-rows-only', s.text, 'graph', !!m && number(m[1]) === called && number(m[2]) === all.length, [`${called} with a call of ${all.length}`], m && [number(m[1]), called, called])
   }
   // the region the page names is the window the reader read; where it says
   // haplotypes' changes run past a region, that is the window asked, the
@@ -1028,19 +1034,25 @@ export function pageTruth(strings, read, shown = {}) {
     const n = number(/^([\d,]+) /.exec(s.text)?.[1] ?? Number.NaN)
     check('abridged', s.text, 'abridged', n === chips, [`${chips} haplotypes listed`], [n, chips, chips])
   }
-  // and splits them as the map counts the read: its parts add to it, and
-  // none is more than the map's own count of its group
-  for (const s of strings.filter(x => x.place === 'summary' && / drawn by length alone where they leave the reference: /.test(x.text))) {
+  // "drawn in part by length alone", its hover splitting them as the map
+  // counts the read: the parts add to the haplotypes listed, and none is more
+  // than the walk file's count of its group
+  for (const s of strings.filter(x => x.place === 'summary' && /^[\d,]+ haplotypes? (?:is|are) drawn in part by length alone$/.test(x.text))) {
     const chips = strings.filter(x => x.place === 'button.ui-chip-btn@title' && x.text === 'Load this haplotype in full').length
-    const m = /^([\d,]+) haplotypes? (?:is|are) drawn by length alone where they leave the reference: ([\d,]+) with a call here, ([\d,]+) not read whole here and ([\d,]+) with no call here$/.exec(s.text)
-    const [n, called, notWhole, none] = m ? m.slice(1).map(number) : []
+    const n = number(/^([\d,]+) /.exec(s.text)?.[1] ?? Number.NaN)
+    check('abridged', s.text, 'abridged', n === chips, [`${chips} haplotypes listed`], [n, chips, chips])
+  }
+  for (const s of strings.filter(x => x.place === 'summary@title' && / with a call here, [\d,]+ not read whole here and [\d,]+ with no call here$/.test(x.text))) {
+    const chips = strings.filter(x => x.place === 'button.ui-chip-btn@title' && x.text === 'Load this haplotype in full').length
+    const m = /^([\d,]+) with a call here, ([\d,]+) not read whole here and ([\d,]+) with no call here$/.exec(s.text)
+    const [called, notWhole, none] = m ? m.slice(1).map(number) : []
     const most = [denom - unreadWhole.size, unreadWhole.size, all.length - denom]
-    check('abridged', s.text, 'abridged', !!m && n === chips && called + notWhole + none === n && called <= most[0] && notWhole <= most[1] && none <= most[2], [`${chips} haplotypes listed; at most ${most.join(', ')} by group`], m && [n, chips, chips])
+    check('abridged-groups', s.text, 'abridged', !!m && called + notWhole + none === chips && called <= most[0] && notWhole <= most[1] && none <= most[2], [`${chips} haplotypes listed; at most ${most.join(', ')} by group`], m && [called + notWhole + none, chips, chips])
   }
   // the key's long bands, held to the drawing's own fold: its count of their
   // haplotypes, and its least length floored to two figures
-  for (const s of strings.filter(x => x.place === 'svg text' && / or more of their own sequence here, paler where only some do$/.test(x.raw ?? ''))) {
-    const m = /^([\d,]+) haplotypes? carr(?:y|ies) ([\d.]+) (bp|kb|Mb) or more /.exec(s.raw)
+  for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ haplotypes? carr(?:y|ies) [\d.]+ (?:bp|kb|Mb) or more here$/.test(x.raw ?? ''))) {
+    const m = /^([\d,]+) haplotypes? carr(?:y|ies) ([\d.]+) (bp|kb|Mb) or more here$/.exec(s.raw)
     const pale = shown.paleBands
     const said = m ? Number(m[2]) * UNITS[m[3]] : Number.NaN
     const floor = pale ? Math.floor(pale.leastBp / 10 ** Math.max(0, Math.floor(Math.log10(pale.leastBp)) - 1)) * 10 ** Math.max(0, Math.floor(Math.log10(pale.leastBp)) - 1) : Number.NaN

@@ -160,6 +160,7 @@ if [ -n "$hubs" ]; then
   page nocallcount nocallcount "$chr1half" no-call
   page nocalltotal nocalltotal "$chr1half" no-call-title
   page alltotal alltotal "$chr1half" no-call-total
+  page nocallshare nocallshare "$chr1half" no-call-share
   page notwholecount notwholecount "$chr1half" not-read-whole
   page notwholetitle notwholetitle "$chr1half" not-read-whole-title
   page headshare headshare "$chr1half" headline-share
