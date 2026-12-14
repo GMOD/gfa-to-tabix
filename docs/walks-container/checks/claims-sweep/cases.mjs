@@ -33,7 +33,8 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
       const label = row.label || prose.referenceRowLabel(panel, 'GRCh38')
       say('span.ui-lane-name@title', [label, `${row.shares} of ${panel.placed} haplotypes`, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
       say('span.ui-lane-name', label)
-      row.marks.forEach((m, i) => say(`span.ui-mark.${look(m)}@title`, STATE_TITLES[m.kind] ?? row.titles[i]))
+      // the page draws no mark for a row walking the window twice
+      row.marks.forEach((m, i) => m.kind === 'twice' || m.kind === 'twiceInverted' || say(`span.ui-mark.${look(m)}@title`, STATE_TITLES[m.kind] ?? row.titles[i]))
       say('span.ui-lane-count', row.shares)
       say('span.ui-lane-share', prose.percent(row.shares, panel.placed))
     }
