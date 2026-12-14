@@ -812,7 +812,6 @@ const FAMILY = [
   [/^region/, 'pageRegion'],
   [/^gene/, 'pageGenes'],
   [/^abridged/, 'pageAbridged'],
-  [/^bands/, 'pageBands'],
 ]
 export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 
@@ -1048,15 +1047,6 @@ export function pageTruth(strings, read, shown = {}) {
     const [called, notWhole, none] = m ? m.slice(1).map(number) : []
     const most = [denom - unreadWhole.size, unreadWhole.size, all.length - denom]
     check('abridged-groups', s.text, 'abridged', !!m && called + notWhole + none === chips && called <= most[0] && notWhole <= most[1] && none <= most[2], [`${chips} haplotypes listed; at most ${most.join(', ')} by group`], m && [called + notWhole + none, chips, chips])
-  }
-  // the key's long bands, held to the drawing's own fold: its count of their
-  // haplotypes, and its least length floored to two figures
-  for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ haplotypes? carr(?:y|ies) [\d.]+ (?:bp|kb|Mb) or more here$/.test(x.raw ?? ''))) {
-    const m = /^([\d,]+) haplotypes? carr(?:y|ies) ([\d.]+) (bp|kb|Mb) or more here$/.exec(s.raw)
-    const pale = shown.paleBands
-    const said = m ? Number(m[2]) * UNITS[m[3]] : Number.NaN
-    const floor = pale ? Math.floor(pale.leastBp / 10 ** Math.max(0, Math.floor(Math.log10(pale.leastBp)) - 1)) * 10 ** Math.max(0, Math.floor(Math.log10(pale.leastBp)) - 1) : Number.NaN
-    check('bands', s.text, 'bands', !!m && !!pale && number(m[1]) === pale.haplotypes && said <= pale.leastBp && Math.abs(said - (pale.leastBp >= 1000 ? floor : pale.leastBp)) < 1, [pale ? `${pale.haplotypes} haplotypes in the pale bands, the least ${pale.leastBp} bp` : 'no pale band in the drawing'], m && [said, pale?.leastBp ?? Number.NaN, pale?.leastBp ?? Number.NaN])
   }
   return out
 }

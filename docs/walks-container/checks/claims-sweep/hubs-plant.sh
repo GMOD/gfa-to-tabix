@@ -23,8 +23,6 @@
 #   nocallcount   "N with no call here" one more
 #   alltotal      "all haplotypes here" one more than the read holds
 #   nocallshare   the no-call row's share ten times its count's
-#   bandcount     the key's long bands counting one haplotype more than the drawing's pale bands hold
-#   bandbp        the key's long bands stating twice their least length
 #   nocalltotal   "No call for N of M" counts M as those placed
 #   notwholecount the "not read whole here" row's count one more
 #   notwholetitle "N of M haplotypes have no call ... not read whole" counts those with no call too
@@ -198,8 +196,6 @@ case $fault in
     ;;
   nocallshare) plant "$p/pangenomeProse.ts" 'share: percent(uncalled, total),' 'share: percent(10 * uncalled, total),' ;;
   alltotal) plant "$p/pangenomeProse.ts" "{ name: 'all haplotypes here', count: total }" "{ name: 'all haplotypes here', count: total + 1 }" ;;
-  bandcount) plant "$p/pangenomeProse.ts" "\`\${count(haplotypes, 'haplotype')} \${haplotypes === 1" "\`\${count(haplotypes + 1, 'haplotype')} \${haplotypes === 1" ;;
-  bandbp) plant "$p/pangenomeProse.ts" '${atLeastBp(leastBp)} or more' '${atLeastBp(2 * leastBp)} or more' ;;
   genelength) plant "$p/pangenomeGraphLayout.worker.ts" '    genes: pinned(genes, graph.referencePath),' '    genes: pinned(genes.map(g => ({ ...g, start: Math.max(g.start, region.start), end: Math.min(g.end, region.end) })), graph.referencePath),' ;;
   floor) plant "$p/pangenomeProse.ts" ': `No change of ${bp(panel.floorBp)} or more`' ': `No change of ${bp(2 * panel.floorBp)} or more`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;

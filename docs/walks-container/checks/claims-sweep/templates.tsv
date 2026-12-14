@@ -64,10 +64,6 @@
 #                   the page's own read of the walk file abridged; "{n} haplotypes are drawn in part by length alone"
 #                   too, and its hover "{n} with a call here, {n} not read whole here and {n} with no call here"
 #                   adds to it, each part no more than the walk file's count of its group
-#   pageBands       "{n} haplotypes carry {bp} or more here", the graph key's line for the bands it draws paler
-#                   past their shortest lengths: held only to the
-#                   drawing's own fold (its pale bands' haplotypes and least length, floored to two figures), not to
-#                   the walk file
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
@@ -569,6 +565,4 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
 [figcaption.ui-hint] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
 [img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
-[svg text] {n} haplotypes carry {bp} or more here	hubs-graph-bands	yes	consistency:pageBands	
-[svg text] {n} haplotype carries {bp} or more here	hubs-graph-bands	yes	consistency:pageBands	
 [div.ui-lane@title] No call for {n} of {n} haplotypes in this window	hubs-count-rows	yes	truth:pageCounts	

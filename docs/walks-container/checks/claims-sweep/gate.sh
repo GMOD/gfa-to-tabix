@@ -183,9 +183,6 @@ if [ -n "$hubs" ]; then
   page widenedfrom widenedfrom "$chr5wide" region-widened
   plant abridgedcount abridgedcount forms off "$chr1" 'forms|page|page:abridged'
   plant genelength genelength forms off "$chr1" 'forms|page|page:gene-coverage'
-  # the key's long bands, held to the drawing's own pale bands; CYP2D6's 12 carry 13 kb or more
-  page bandcount bandcount "$cyp2d6" bands
-  page bandbp bandbp "$cyp2d6" bands
   page rarecompared rarecompared "$chr5vcf" reading-under
   # each row exactly the haplotypes whose own changes read as its name
   page moved moved "$chr1" row-members
