@@ -461,7 +461,7 @@ const unlisted = new Map()
 // gave no verdict on it: a check that stopped reading its text fails the
 // sweep. pageRows and pageCounts are one check here, as a count or share
 // template is shared by the rows and the rows that count the rest
-const PAGE_FAMILY = { pageRows: 'pageRows', pageCounts: 'pageRows', pageSentences: 'pageSentences', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged' }
+const PAGE_FAMILY = { pageRows: 'pageRows', pageCounts: 'pageRows', pageSentences: 'pageSentences', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged', pageGraph: 'pageGraph' }
 const unjudged = new Map()
 const unverdicted = (id, strings, held) => {
   for (const s of strings) {

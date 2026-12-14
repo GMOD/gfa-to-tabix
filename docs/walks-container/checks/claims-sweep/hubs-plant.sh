@@ -9,8 +9,8 @@
 #   tooltip       a word added to each row's tooltip and spoken label: "N of M haplotypes aligned"
 # and, each a miscount the same at every width, for hubsTruth.mjs's checks of the page's text:
 #   rowcount      each row's count and "N of M" one more than the row holds
-#   rowof         each row's "of M" counts the haplotypes with no call too
-#   rowshare      each row's share of the haplotypes in rows, not of those placed
+#   rowof         each row's "of M" counts those placed or not read whole, not those with no call too
+#   rowshare      each row's share of the haplotypes in rows, not of every haplotype of the read
 #   rowmember     each row says the reference row's haplotype is "among them"
 #   rowsizes      each row's stated sizes doubled
 #   rowmore       each row's "and N more changes" one more than it leaves unlisted
@@ -24,6 +24,7 @@
 #   alltotal      "all haplotypes here" one more than the read holds
 #   nocallshare   the no-call row's share ten times its count's
 #   nocalltotal   "No call for N of M" counts M as those placed
+#   alltotal      "all haplotypes here" one more than the read holds
 #   notwholecount the "not read whole here" row's count one more
 #   notwholetitle "N of M haplotypes have no call ... not read whole" counts those with no call too
 #   headshare     the headline's share of GRCh38's structure of those in rows
@@ -42,6 +43,10 @@
 #   readkind      the one haplotype set apart for a change is said to insert what it deletes
 #   readsize      the one haplotype set apart for a change is said to change twice the size it does
 #   abridgedcount the abridged fold counts one more haplotype than it lists
+#   abridgedgroups the abridged fold's hover counts those with a call among those with no call
+#   graphfloor    the graph's caption says the rows count from twice the read's floor
+#   graphfold     the graph's caption says it leaves out changes under half its threshold
+#   rowsonly      the graph drawn from the placed haplotypes alone, its caption counting one more of them
 #   genelength    the graph pins each gene clipped to the window, so a gene the window holds part of is
 #                 labelled as whole
 #   rarecompared  the reading sentence sets apart only the reference row's haplotypes, so those in no row are
@@ -150,8 +155,8 @@ case $fault in
     plant "$p/PangenomeMap.tsx" "\`\${row.shares} of \${$base} haplotypes\`" "\`\${row.shares + 1} of \${$base} haplotypes\`"
     plant "$p/PangenomeMap.tsx" '{row.shares}</span>' '{row.shares + 1}</span>'
     ;;
-  rowof) plant "$p/PangenomeMap.tsx" "\`\${row.shares} of \${$base} haplotypes\`" "\`\${row.shares} of \${panel.placed + panel.unplaced + 1} haplotypes\`" ;;
-  rowshare) plant "$p/PangenomeMap.tsx" "percent(row.shares, $base)" 'percent(row.shares, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
+  rowof) plant "$p/PangenomeMap.tsx" '`${row.shares} of ${mapTotal(panel)} haplotypes`' '`${row.shares} of ${panel.placed} haplotypes`' ;;
+  rowshare) plant "$p/PangenomeMap.tsx" 'percent(row.shares, mapTotal(panel))' 'percent(row.shares, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
   rowmember) plant "$p/PangenomeMap.tsx" '`${row.haplotype} among them`' '`${panel.rows[0]?.haplotype ?? row.haplotype} among them`' ;;
   rowsizes) plant "$p/pangenomePanels.ts" 'const sides = ranges.map(([least, most]) => spacedRange(least, most))' 'const sides = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
   othercount) rows 'count={aligned - shown}' 'count={aligned - shown + 1}' 'count: other,' 'count: other + 1,' ;;
@@ -196,6 +201,13 @@ case $fault in
     ;;
   nocallshare) plant "$p/pangenomeProse.ts" 'share: percent(uncalled, total),' 'share: percent(10 * uncalled, total),' ;;
   alltotal) plant "$p/pangenomeProse.ts" "{ name: 'all haplotypes here', count: total }" "{ name: 'all haplotypes here', count: total + 1 }" ;;
+  abridgedgroups) plant "$p/pangenomeGraphLayout.ts" 'noCall: haplotypes.length - inCalled - inNotWhole,' 'noCall: haplotypes.length - inNotWhole,' ;;
+  graphfloor) plant "$p/pangenomeProse.ts" 'which the rows count from ${bp(rowsFloorBp)}' 'which the rows count from ${bp(2 * rowsFloorBp)}' ;;
+  graphfold) plant "$p/pangenomeProse.ts" 'The graph leaves out changes under ${bp(belowBp)}, which' 'The graph leaves out changes under ${bp(belowBp / 2)}, which' ;;
+  rowsonly)
+    plant "$p/pangenomeGraphLayout.ts" 'draw(haplotypes).catch((e: unknown) => {' "Promise.reject(Object.assign(new Error('planted'), { regionTooLarge: true })).catch((e: unknown) => {"
+    plant "$p/pangenomeGraphLayout.ts" 'drawn: placed.length,' 'drawn: placed.length + 1,'
+    ;;
   genelength) plant "$p/pangenomeGraphLayout.worker.ts" '    genes: pinned(genes, graph.referencePath),' '    genes: pinned(genes.map(g => ({ ...g, start: Math.max(g.start, region.start), end: Math.min(g.end, region.end) })), graph.referencePath),' ;;
   floor) plant "$p/pangenomeProse.ts" ': `No change of ${bp(panel.floorBp)} or more`' ': `No change of ${bp(2 * panel.floorBp)} or more`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;

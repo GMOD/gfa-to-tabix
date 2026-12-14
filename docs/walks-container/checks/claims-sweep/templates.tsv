@@ -29,11 +29,10 @@
 # unassessed.
 # The page's truth checks (hubsTruth.mjs): pageRows, each row's count, share, "of M", "{hap} among them", sizes,
 # "+N more", versions, and that no two rows have the same written name; pageCounts, "in no row above" (exactly the
-# rows' "of M" less their counts and the left-out row's), the left-out row, "with no call here" and "not read whole
-# here" and their hovers and shares, "all haplotypes here" (every haplotype of the read), and the graph's "Drawn from
-# the {n} haplotypes with a call here; with all {n} the graph is too large to draw."; every share and "of M" of the
-# map and its headline is of the base the rows' "of M" states, those placed or not read whole or, since jb2hubs
-# 85a2bb4, every haplotype of the read; pageSentences, the headline's and the reading sentence's numbers, and the haplotype it
+# haplotypes placed or not read whole less those in rows, left out or not read whole), the left-out row, "with no
+# call here" and "not read whole here" and their hovers, and "all haplotypes here", every haplotype of the read,
+# which the rows above it add to. Every share and "of M" is of all the read's haplotypes, those with no call among
+# them (jb2hubs 26b02b8, ed152d5); pageSentences, the headline's and the reading sentence's numbers, and the haplotype it
 # names held to its own changes; pageFloor, each "under {bp}" and "{bp} or more" the read's floor; pageRuler, each
 # ruler tick the base where it is drawn; pageRegion, each region the page names the window read, and "run past
 # {range}" the window asked. A sweep fails where a page string's number-bearing template names one of these checks
@@ -60,10 +59,13 @@
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
 #                   28.4.0's for under 98%; "{gene} · {n} of {bp}", how much, from bandage-core before 28.4.0
-#   pageAbridged    "{n} haplotypes are only partly loaded here" counts the haplotypes the fold lists, which
-#                   the page's own read of the walk file abridged; "{n} haplotypes are drawn in part by length alone"
-#                   too, and its hover "{n} with a call here, {n} not read whole here and {n} with no call here"
-#                   adds to it, each part no more than the walk file's count of its group
+#   pageAbridged    "{n} haplotypes are drawn in part by length alone" counts the haplotypes the fold lists,
+#                   which the page's own read of the walk file abridged; its hover splits them into those with a
+#                   call here, not read whole and with no call, each held to the walk file
+#   pageGraph       the graph's caption: "The graph leaves out changes under {bp}, which the rows count from
+#                   {bp}." its first size the drawing's own fold threshold, its second the read's floor (pageFloor);
+#                   "Drawn from the {n} haplotypes with a call here; with all {n} …" those placed and read whole,
+#                   and every haplotype of the read
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
@@ -277,14 +279,13 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the {n} haplotypes the graph calls here, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p[aria-live]] Of the graph's {n} haplotypes, {reasons}.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] Of the graph's {n} haplotypes, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[div.ui-lane@title] No call for {n} of {n} haplotypes in this window; shares are of the other {n}	hubs-count-rows	yes	truth:pageCounts	
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
-[figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:foldScope	
-[figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:foldScope	
+[figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
+[figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
 [h2] {range}	hubs-answer	no	truth:pageRegion	
 [img@alt] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
-[img@alt] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:foldScope	
-[img@alt] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:foldScope	
+[img@alt] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
+[img@alt] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
 [img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	truth:pageRegion	
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
 [li] deletion	hubs-legend	no	none	
@@ -327,7 +328,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name@title] No change of {bp} or more, {n} of {n} haplotypes	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] No change of {bp} or more	hubs-row-name	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] Genes	hubs-genes	no	none	
-[span.ui-lane-name] {n} with no call here	hubs-count-rows	yes	truth:pageCounts	
 [span.ui-lane-share] {p}%	hubs-count	no	truth:pageRows,pageCounts	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -385,8 +385,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] The other {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences	
 [p[aria-live]] The other {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
-[summary] {n} haplotype is only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
-[summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [summary] One haplotype of each row	hubs-graph	no	none	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
@@ -473,7 +471,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
-[summary] One haplotype of each row	hubs-graph	no	none	
 [span] ·	hubs-allele	no	none	
 [p.ui-allele] Here, {allele change}: {hap}.	hubs-allele	yes	truth:pageRows	
 [p.ui-allele] Here, {allele change}: {hap} and {hap}.	hubs-allele	yes	truth:pageRows	
@@ -558,15 +555,15 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
 [dd] the Greenland wolf mCanLor1, the same wolf as {sample}	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
-[figcaption.ui-hint] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
-[img@alt] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
-[span.ui-lane-name] with no call here	hubs-count-rows	yes	truth:pageCounts	
-[span.ui-lane-name] all haplotypes here	hubs-count-rows	yes	truth:pageCounts	
-[summary] {n} haplotypes are drawn in part by length alone	hubs-graph	yes	consistency:pageAbridged	
-[summary] {n} haplotype is drawn in part by length alone	hubs-graph	yes	consistency:pageAbridged	
-[summary@title] {n} with a call here, {n} not read whole here and {n} with no call here	hubs-graph	yes	consistency:pageAbridged	
-[figcaption.ui-hint] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
-[img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
-[figcaption.ui-hint] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
-[img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	truth:pageCounts	
 [div.ui-lane@title] No call for {n} of {n} haplotypes in this window	hubs-count-rows	yes	truth:pageCounts	
+[span.ui-lane-name] with no call here	hubs-count-rows	yes	none	
+[span.ui-lane-name] all haplotypes here	hubs-count-rows	yes	none	
+[summary] {n} haplotype is drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
+[summary] {n} haplotypes are drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
+[summary@title] {n} with a call here, {n} not read whole here and {n} with no call here	hubs-graph	yes	consistency:pageAbridged	
+[figcaption.ui-hint] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
+[figcaption.ui-hint] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[figcaption.ui-hint] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[img@alt] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
+[img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	

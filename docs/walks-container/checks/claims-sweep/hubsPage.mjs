@@ -253,6 +253,7 @@ export async function hubsPage(dir, walksPath) {
       drawn: !!drawing.data,
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
+      foldedBelowBp: drawing.data?.foldedBelowBp,
       strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: named(text, s.place) }))),
     }
   }

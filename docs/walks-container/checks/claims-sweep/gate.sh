@@ -158,9 +158,9 @@ if [ -n "$hubs" ]; then
   page leftoutshare leftoutshare "$chr8" left-out-share
   page saidinside saidinside "$chr5vcf" reading-under
   page nocallcount nocallcount "$chr1half" no-call
-  page nocalltotal nocalltotal "$chr1half" no-call-title
-  page alltotal alltotal "$chr1half" no-call-total
   page nocallshare nocallshare "$chr1half" no-call-share
+  page nocalltotal nocalltotal "$chr1half" no-call-title
+  page alltotal alltotal "$chr1half" all-haplotypes
   page notwholecount notwholecount "$chr1half" not-read-whole
   page notwholetitle notwholetitle "$chr1half" not-read-whole-title
   page headshare headshare "$chr1half" headline-share
@@ -183,6 +183,10 @@ if [ -n "$hubs" ]; then
   page widenedfrom widenedfrom "$chr5wide" region-widened
   plant abridgedcount abridgedcount forms off "$chr1" 'forms|page|page:abridged'
   plant genelength genelength forms off "$chr1" 'forms|page|page:gene-coverage'
+  page abridgedgroups abridgedgroups "$chr1" abridged-groups
+  page graphfloor graphfloor "$chr4" floor
+  page graphfold graphfold "$chr4" graph-fold
+  page rowsonly rowsonly "$chr1half" graph-rows-only
   page rarecompared rarecompared "$chr5vcf" reading-under
   # each row exactly the haplotypes whose own changes read as its name
   page moved moved "$chr1" row-members
@@ -201,8 +205,9 @@ if [ -n "$hubs" ]; then
   page alleletext alleletext "$cfh" allele-text
   page allelejoint allelejoint "$gstm1" allele-carriers
   page smallpieces smallpieces "$pieces" row-reference-marks
-  # chr7:73.08 Mb holds 5 not read whole, and 377 in its 28 kb deletion's row: 84% of the placed alone, 83% of all
-  page olddenominator olddenominator "$chr7" row-share
+  # chr7:73.08 Mb holds 5 not read whole, and 377 in its 28 kb deletion's row: without them, every share and "of M"
+  # is of 5 fewer
+  plant olddenominator olddenominator forms off "$chr7" 'forms|page|page:row-share' 'forms|page|page:row-of'
   # a change past an edge read whole by the page's second read, within its bound and sized as that read joins it
   caseplant edgenarrow edgenarrow row-name
   plant edgebound edgebound forms off "$chr2right" 'forms|page|page:row-members' 'forms|page|page:rows-drawn' 'forms|page|page:not-read-whole'
