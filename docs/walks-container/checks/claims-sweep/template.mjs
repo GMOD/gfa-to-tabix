@@ -117,7 +117,7 @@ export function readTemplates(text) {
 }
 
 const TRUTH_CHECKS = new Set(['siteLengths', 'shares', 'hollowBp', 'pageRows', 'pageCounts', 'pageSentences', 'pageFloor', 'pageRuler', 'pageRegion'])
-const CONSISTENCY_CHECKS = new Set(['foldScope', 'zoom', 'pageGenes', 'pageAbridged', 'pageAlleles'])
+const CONSISTENCY_CHECKS = new Set(['foldScope', 'zoom', 'pageGenes', 'pageAbridged', 'pageAlleles', 'pageBands'])
 export const statusOf = holds => {
   const [kind, checks = ''] = holds.split(':')
   const named = checks.split(',').filter(Boolean)

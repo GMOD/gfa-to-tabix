@@ -799,7 +799,7 @@ export function limitTruth(strings, asked) {
 // every number the page states for a read, held to the walk file
 // which of templates.tsv's page checks a part is
 const FAMILY = [
-  [/^(?:row|other|left-out|no-call|not-read-whole|allele-carriers|allele-unread)/, 'pageRows'],
+  [/^(?:row|other|left-out|no-call|not-read-whole|graph-rows|allele-carriers|allele-unread)/, 'pageRows'],
   [/^allele-text/, 'pageAlleles'],
   [/^(?:headline|reading)/, 'pageSentences'],
   [/^floor$/, 'pageFloor'],
@@ -807,6 +807,7 @@ const FAMILY = [
   [/^region/, 'pageRegion'],
   [/^gene/, 'pageGenes'],
   [/^abridged/, 'pageAbridged'],
+  [/^bands/, 'pageBands'],
 ]
 export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 
@@ -872,12 +873,27 @@ export function pageTruth(strings, read, shown = {}) {
     const slack = 0.5 * 10 ** (6 - (text.split('.')[1]?.length ?? 0)) + 1
     check('ruler', text, 'ruler', drawn !== undefined && drawn >= window.start && drawn <= window.end && Math.abs(Number(text) * 1e6 - drawn) <= slack, [`drawn at ${drawn === undefined ? 'no place' : Math.round(drawn)} of ${window.start}-${window.end}`], drawn !== undefined && [Number(text) * 1e6, drawn - slack, drawn + slack])
   }
-  for (const r of model.rest.filter(x => / with no call here$/.test(x.name ?? ''))) {
-    const noCall = all.length - denom
-    const there = [`${noCall} of ${all.length} with no call; ${denom} placed or not read whole`]
-    check('no-call', r.name, 'no-call', number(r.name.split(' ')[0]) === noCall, there, [number(r.name.split(' ')[0]), noCall, noCall], r.src)
+  // the no-call row: its count in its name ("215 with no call here") or, since
+  // the map counts every haplotype of the read, in its count column, and the
+  // row of all of them under it
+  const noCall = all.length - denom
+  const noCallThere = [`${noCall} of ${all.length} with no call; ${denom} placed or not read whole`]
+  for (const r of model.rest.filter(x => /(?:^| )with no call here$/.test(x.name ?? ''))) {
+    const said = r.count === undefined ? number(r.name.split(' ')[0]) : number(r.count)
+    check('no-call', r.name, 'no-call', said === noCall, noCallThere, [said, noCall, noCall], r.src)
     const m = /^No call for ([\d,]+) of ([\d,]+) haplotypes .*shares are of the other ([\d,]+)$/.exec(r.title ?? '')
-    check('no-call-title', r.title ?? '', 'no-call', !!m && number(m[1]) === noCall && number(m[2]) === all.length && number(m[3]) === denom, there, m && [number(m[3]), denom, denom], r.src)
+    check('no-call-title', r.title ?? '', 'no-call', !!m && number(m[1]) === noCall && number(m[2]) === all.length && number(m[3]) === denom, noCallThere, m && [number(m[3]), denom, denom], r.src)
+  }
+  for (const r of model.rest.filter(x => x.name === 'all haplotypes here')) {
+    const said = number(r.count ?? '')
+    check('no-call-total', `${r.name}: ${r.count}`, 'no-call', said === all.length, [`${all.length} haplotypes in the read`], [said, all.length, all.length], r.src)
+  }
+  // the graph drawn from the haplotypes with a call alone names the map's
+  // other two counts
+  for (const s of strings.filter(x => (x.place === 'figcaption.ui-hint' || x.place === 'img@alt') && /^Drawn from the /.test(x.text))) {
+    const m = /^Drawn from the ([\d,]+) haplotypes? with a call here, without the ([\d,]+) not read whole here and the ([\d,]+) with no call here: with them, the graph is too large to draw\.$/.exec(s.raw ?? s.text)
+    const called = denom - unreadWhole.size
+    check('graph-rows-only', s.text, 'graph', !!m && number(m[1]) === called && number(m[2]) === unreadWhole.size && number(m[3]) === noCall, [`${called} with a call, ${unreadWhole.size} not read whole, ${noCall} with no call`], m && [number(m[1]), called, called])
   }
   // the region the page names is the window the reader read; where it says
   // haplotypes' changes run past a region, that is the window asked, the
@@ -1011,6 +1027,24 @@ export function pageTruth(strings, read, shown = {}) {
     const chips = strings.filter(x => x.place === 'button.ui-chip-btn@title' && x.text === 'Load this haplotype in full').length
     const n = number(/^([\d,]+) /.exec(s.text)?.[1] ?? Number.NaN)
     check('abridged', s.text, 'abridged', n === chips, [`${chips} haplotypes listed`], [n, chips, chips])
+  }
+  // and splits them as the map counts the read: its parts add to it, and
+  // none is more than the map's own count of its group
+  for (const s of strings.filter(x => x.place === 'summary' && / drawn by length alone where they leave the reference: /.test(x.text))) {
+    const chips = strings.filter(x => x.place === 'button.ui-chip-btn@title' && x.text === 'Load this haplotype in full').length
+    const m = /^([\d,]+) haplotypes? (?:is|are) drawn by length alone where they leave the reference: ([\d,]+) with a call here, ([\d,]+) not read whole here and ([\d,]+) with no call here$/.exec(s.text)
+    const [n, called, notWhole, none] = m ? m.slice(1).map(number) : []
+    const most = [denom - unreadWhole.size, unreadWhole.size, all.length - denom]
+    check('abridged', s.text, 'abridged', !!m && n === chips && called + notWhole + none === n && called <= most[0] && notWhole <= most[1] && none <= most[2], [`${chips} haplotypes listed; at most ${most.join(', ')} by group`], m && [n, chips, chips])
+  }
+  // the key's long bands, held to the drawing's own fold: its count of their
+  // haplotypes, and its least length floored to two figures
+  for (const s of strings.filter(x => x.place === 'svg text' && / or more of their own sequence here, paler where only some do$/.test(x.raw ?? ''))) {
+    const m = /^([\d,]+) haplotypes? carr(?:y|ies) ([\d.]+) (bp|kb|Mb) or more /.exec(s.raw)
+    const pale = shown.paleBands
+    const said = m ? Number(m[2]) * UNITS[m[3]] : Number.NaN
+    const floor = pale ? Math.floor(pale.leastBp / 10 ** Math.max(0, Math.floor(Math.log10(pale.leastBp)) - 1)) * 10 ** Math.max(0, Math.floor(Math.log10(pale.leastBp)) - 1) : Number.NaN
+    check('bands', s.text, 'bands', !!m && !!pale && number(m[1]) === pale.haplotypes && said <= pale.leastBp && Math.abs(said - (pale.leastBp >= 1000 ? floor : pale.leastBp)) < 1, [pale ? `${pale.haplotypes} haplotypes in the pale bands, the least ${pale.leastBp} bp` : 'no pale band in the drawing'], m && [said, pale?.leastBp ?? Number.NaN, pale?.leastBp ?? Number.NaN])
   }
   return out
 }

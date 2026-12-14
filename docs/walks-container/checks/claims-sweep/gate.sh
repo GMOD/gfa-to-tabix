@@ -159,6 +159,7 @@ if [ -n "$hubs" ]; then
   page saidinside saidinside "$chr5vcf" reading-under
   page nocallcount nocallcount "$chr1half" no-call
   page nocalltotal nocalltotal "$chr1half" no-call-title
+  page alltotal alltotal "$chr1half" no-call-total
   page notwholecount notwholecount "$chr1half" not-read-whole
   page notwholetitle notwholetitle "$chr1half" not-read-whole-title
   page headshare headshare "$chr1half" headline-share
@@ -181,6 +182,9 @@ if [ -n "$hubs" ]; then
   page widenedfrom widenedfrom "$chr5wide" region-widened
   plant abridgedcount abridgedcount forms off "$chr1" 'forms|page|page:abridged'
   plant genelength genelength forms off "$chr1" 'forms|page|page:gene-coverage'
+  # the key's long bands, held to the drawing's own pale bands; CYP2D6's 12 carry 13 kb or more
+  page bandcount bandcount "$cyp2d6" bands
+  page bandbp bandbp "$cyp2d6" bands
   page rarecompared rarecompared "$chr5vcf" reading-under
   # each row exactly the haplotypes whose own changes read as its name
   page moved moved "$chr1" row-members

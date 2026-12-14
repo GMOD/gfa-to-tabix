@@ -21,6 +21,9 @@
 #   saidpast      the left-out reasons say as many run past the window as have a change inside it
 #   saidinside    the left-out reasons say as many have a change inside the window as run past it
 #   nocallcount   "N with no call here" one more
+#   alltotal      "all haplotypes here" one more than the read holds
+#   bandcount     the key's long bands counting one haplotype more than the drawing's pale bands hold
+#   bandbp        the key's long bands stating twice their least length
 #   nocalltotal   "No call for N of M" counts M as those placed
 #   notwholecount the "not read whole here" row's count one more
 #   notwholetitle "N of M haplotypes have no call ... not read whole" counts those with no call too
@@ -118,6 +121,8 @@ plant() {
   test "$(FIND=$to perl -0ne "$count" "$f")" -ge 1
 }
 fault=$2
+# the map's count rows: in PangenomeMap.tsx, or since jb2hubs e1c56be in pangenomeProse.ts's countRows
+rows() { if grep -qF "$1" "$p/PangenomeMap.tsx"; then plant "$p/PangenomeMap.tsx" "$1" "$2"; else plant "$p/pangenomeProse.ts" "$3" "$4"; fi; }
 case $fault in
   nocaption) plant "$p/pangenomeProse.ts" 'belowBp > 0 ? `Changes under' 'false ? `Changes under' ;;
   ref98row) plant "$p/pangenomePanels.ts" 'const leftOut = new Set((result.leftOut ?? []).map(l => l.haplotype))' 'const leftOut = new Set<string>()' ;;
@@ -145,16 +150,16 @@ case $fault in
   rowshare) plant "$p/PangenomeMap.tsx" 'percent(row.shares, panel.placed)' 'percent(row.shares, panel.rows.reduce((n, r) => n + r.shares, 0))' ;;
   rowmember) plant "$p/PangenomeMap.tsx" '`${row.haplotype} among them`' '`${panel.rows[0]?.haplotype ?? row.haplotype} among them`' ;;
   rowsizes) plant "$p/pangenomePanels.ts" 'const sides = ranges.map(([least, most]) => spacedRange(least, most))' 'const sides = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
-  othercount) plant "$p/PangenomeMap.tsx" 'count={aligned - shown}' 'count={aligned - shown + 1}' ;;
-  othershare) plant "$p/PangenomeMap.tsx" 'share={percent(aligned - shown, aligned)}' 'share={percent(aligned - shown, unplaced)}' ;;
-  leftoutcount) plant "$p/PangenomeMap.tsx" 'count={leftOut}' 'count={2 * leftOut}' ;;
-  leftoutshare) plant "$p/PangenomeMap.tsx" 'share={percent(leftOut, aligned)}' 'share={percent(10 * leftOut, aligned)}' ;;
+  othercount) rows 'count={aligned - shown}' 'count={aligned - shown + 1}' 'count: other,' 'count: other + 1,' ;;
+  othershare) rows 'share={percent(aligned - shown, aligned)}' 'share={percent(aligned - shown, unplaced)}' 'share: percent(other, placed),' 'share: percent(other, unplaced),' ;;
+  leftoutcount) rows 'count={leftOut}' 'count={2 * leftOut}' 'count: leftOut,' 'count: 2 * leftOut,' ;;
+  leftoutshare) rows 'share={percent(leftOut, aligned)}' 'share={percent(10 * leftOut, aligned)}' 'share: percent(leftOut, placed),' 'share: percent(10 * leftOut, placed),' ;;
   saidpast) plant "$p/pangenomeProse.ts" '      n: past,' '      n: inside,' ;;
   saidinside) plant "$p/pangenomeProse.ts" '      n: inside,' '      n: past,' ;;
-  nocallcount) plant "$p/PangenomeMap.tsx" 'name={`${uncalled} with no call here`}' 'name={`${uncalled + 1} with no call here`}' ;;
-  nocalltotal) plant "$p/PangenomeMap.tsx" 'title={`No call for ${uncalled} of ${total} haplotypes' 'title={`No call for ${uncalled} of ${aligned} haplotypes' ;;
-  notwholecount) plant "$p/PangenomeMap.tsx" 'count={pastEdge}' 'count={pastEdge + 1}' ;;
-  notwholetitle) plant "$p/PangenomeMap.tsx" 'title={`${pastEdge} of ${total} haplotypes' 'title={`${pastEdge + uncalled} of ${total} haplotypes' ;;
+  nocallcount) rows 'name={`${uncalled} with no call here`}' 'name={`${uncalled + 1} with no call here`}' 'count: uncalled,' 'count: uncalled + 1,' ;;
+  nocalltotal) rows 'title={`No call for ${uncalled} of ${total} haplotypes' 'title={`No call for ${uncalled} of ${aligned} haplotypes' 'title: `No call for ${uncalled} of ${total} haplotypes' 'title: `No call for ${uncalled} of ${placed} haplotypes' ;;
+  notwholecount) rows 'count={pastEdge}' 'count={pastEdge + 1}' 'count: pastEdge,' 'count: pastEdge + 1,' ;;
+  notwholetitle) rows 'title={`${pastEdge} of ${total} haplotypes' 'title={`${pastEdge + uncalled} of ${total} haplotypes' 'title: `${pastEdge} of ${total} haplotypes' 'title: `${pastEdge + uncalled} of ${total} haplotypes' ;;
   headshare)
     if grep -qF 'percent(matching, panel.placed)' "$p/pangenomeProse.ts"; then
       plant "$p/pangenomeProse.ts" ': percent(matching, panel.placed)' ': percent(matching, panel.rows.reduce((n, r) => n + r.shares, 0))'
@@ -170,7 +175,16 @@ case $fault in
   readnamed) plant "$p/pangenomeProse.ts" 'The other, ${one.haplotype}, ' 'The other, ${reading.matrixRows.order[0]}, ' ;;
   readkind) plant "$p/pangenomeProse.ts" 'hasChange(one.change)' 'hasChange(one.change.replace('"'"'deletion'"'"', '"'"'insertion'"'"'))' ;;
   readsize) plant "$p/pangenomeProse.ts" 'hasChange(one.change)' 'hasChange(one.change.replace(/^[\d.]+/, n => String(2 * Number(n))))' ;;
-  abridgedcount) plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here' ;;
+  abridgedcount)
+    if grep -qF 'only partly loaded here' "$p/PangenomeGraph.tsx"; then
+      plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here'
+    else
+      plant "$p/pangenomeProse.ts" '  const n = groups.called + groups.notReadWhole + groups.noCall' '  const n = groups.called + groups.notReadWhole + groups.noCall + 1'
+    fi
+    ;;
+  alltotal) plant "$p/pangenomeProse.ts" "{ name: 'all haplotypes here', count: total }" "{ name: 'all haplotypes here', count: total + 1 }" ;;
+  bandcount) plant "$p/pangenomeProse.ts" "\`\${count(haplotypes, 'haplotype')} \${haplotypes === 1" "\`\${count(haplotypes + 1, 'haplotype')} \${haplotypes === 1" ;;
+  bandbp) plant "$p/pangenomeProse.ts" '${atLeastBp(leastBp)} or more' '${atLeastBp(2 * leastBp)} or more' ;;
   genelength) plant "$p/pangenomeGraphLayout.worker.ts" '    genes: pinned(genes, graph.referencePath),' '    genes: pinned(genes.map(g => ({ ...g, start: Math.max(g.start, region.start), end: Math.min(g.end, region.end) })), graph.referencePath),' ;;
   floor) plant "$p/pangenomeProse.ts" ': `No change of ${bp(panel.floorBp)} or more`' ': `No change of ${bp(2 * panel.floorBp)} or more`' ;;
   ruler) plant "$p/PangenomeMap.tsx" '{(pos / 1e6).toFixed(digits)}' '{(pos / 1e6 + 1).toFixed(digits)}' ;;
