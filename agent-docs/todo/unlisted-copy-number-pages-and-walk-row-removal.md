@@ -37,6 +37,7 @@ Each check fails when a break is planted.
 - **KIR:** the window widened to chr19:54,867,516 (today it ends inside the
   snarl); each row's genes equal that haplotype's CAT file; no paralog name
   we picked
+- **RHD, GSTT1 inversion rows** (listed): a lit row lights no inversion link, `lit-inversion-rows-light-no-links.md`
 - **FLNA:** waits on `jb2hubs-inversion-size-is-span.md`; rows already say
   "N kb inversion" without the owner's tick the plan asked for
 - **HLA, MNS:** relisted or declined in writing; HLA re-measured, since it
