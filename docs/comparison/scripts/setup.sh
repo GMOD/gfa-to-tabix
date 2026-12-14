@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
-# From a checkout, with GRAPH_WALKS=<graph-walks checkout>: sets up ada:~/work/gfaidx-compare for build.sh, windows.sh and times.sh, with this commit's source built in release mode, the gfaidx 2.3.2 release binary, fusepy for pagelog.py, graph-walks with its dependencies and these scripts
+# From a checkout, with GRAPH_WALKS=<@gmod/gfa-tabix checkout>: copies this commit's source and these scripts, and the reader at its latest release tag, to ada:~/work/gfaidx-compare, then starts prepare.sh, build.sh, windows.sh and times.sh there in turn under nohup, logging to run.log. times.sh waits for a quiet machine, so check on it with `ssh ada 'tail -3 ~/work/gfaidx-compare/run.log; ls ~/work/gfaidx-compare/*.done'`
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 commit=$(git rev-parse --short HEAD)
-release=https://github.com/fawaz-dabbaghieh/gfaidx/releases/download/v2.3.2/gfaidx-v2.3.2-linux-x86_64.tar.gz
+tag=$(git -C "$GRAPH_WALKS" describe --tags --abbrev=0)
+reader="$(git -C "$GRAPH_WALKS" show "$tag:package.json" | sed -n 's/^  "version": "\(.*\)",/\1/p') $(git -C "$GRAPH_WALKS" rev-parse --short "$tag^{commit}")"
 git archive --format=tar --prefix=src/ HEAD -- Cargo.toml Cargo.lock src scripts/walks-truth.py \
   docs/walks-container/dialect/p-names.tsv docs/comparison/scripts |
-  ssh ada "set -e; mkdir -p ~/work/gfaidx-compare/dl; cd ~/work/gfaidx-compare; rm -rf src; tar x
-    echo $commit > gfa-to-tabix.commit; cp src/docs/comparison/scripts/* .
-    curl -fsSL -o dl/gfaidx.tar.gz $release; tar xzf dl/gfaidx.tar.gz -C dl
-    python3 -m venv venv; venv/bin/pip install -q fusepy
-    cd src; nice -n 10 cargo build --release -j 8"
-git -C "$GRAPH_WALKS" archive --format=tar --prefix=graph-walks/ HEAD -- package.json pnpm-lock.yaml pnpm-workspace.yaml src tsconfig.json |
-  ssh ada "set -e; export PATH=~/.local/node/bin:\$PATH; cd ~/work/gfaidx-compare; rm -rf graph-walks; tar x
-    echo $(git -C "$GRAPH_WALKS" show HEAD:package.json | sed -n 's/^  "version": "\(.*\)",/\1/p') $(git -C "$GRAPH_WALKS" rev-parse --short HEAD) > graph-walks.commit
-    cd graph-walks; pnpm install --frozen-lockfile --prod"
+  ssh ada "set -e; mkdir -p ~/work/gfaidx-compare; cd ~/work/gfaidx-compare; rm -rf src; tar x
+    echo $commit > gfa-to-tabix.commit; cp src/docs/comparison/scripts/* ."
+git -C "$GRAPH_WALKS" archive --format=tar --prefix=graph-walks/ "$tag" -- package.json pnpm-lock.yaml pnpm-workspace.yaml src tsconfig.json |
+  ssh ada "set -e; cd ~/work/gfaidx-compare; rm -rf graph-walks; tar x; echo $reader > graph-walks.commit
+    nohup bash -c './prepare.sh && ./build.sh && ./windows.sh && ./times.sh' > run.log 2>&1 < /dev/null &"

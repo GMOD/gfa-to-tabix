@@ -1,4 +1,4 @@
-/home/cdiesh/work/blocks/genome-5.0.0/hprc-v2.1-mc-chm13.CHM13.walks.gz: tile 65536; 47579 windows of one tile
+/home/cdiesh/work/gfaidx-compare/genome/hprc-v2.1-mc-chm13-f8.CHM13.walks.gz: tile 65536; 47579 windows of one tile
   walk rows  median          926  p90          928  p99          931  max          1,959
   gz bytes   median       47,246  p90       62,594  p99      167,481  max        586,971
   steps      median    1,629,949  p90    2,165,222  p99    4,105,005  max      7,836,367

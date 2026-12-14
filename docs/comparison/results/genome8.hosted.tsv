@@ -1,0 +1,2 @@
+hprc-v2.1-mc-chm13-f8.CHM13.walks.gz	#walks	format:i:8	tile:i:65536	revisited:i:0	stay:i:311	abridge:i:1000000	abridgebytes:i:3000000	graph:Z:496a04d0071827a0	leftout:i:3312	bytes:i:1784716865	Last-Modified: Sun, 15 Nov 2026 17:34:23 GMT ETag: "d4ca1430f69952c6a43da6a7f77db522-213"
+hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	#walks	format:i:8	tile:i:65536	revisited:i:0	stay:i:311	abridge:i:1000000	abridgebytes:i:3000000	graph:Z:c9aa0d5f6907f27c	leftout:i:1698	bytes:i:1580961534	Last-Modified: Sun, 15 Nov 2026 17:34:05 GMT ETag: "b4265665cf952f1179609fc85150b2b2-189"

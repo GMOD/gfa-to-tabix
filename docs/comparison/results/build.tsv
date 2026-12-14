@@ -1,11 +1,11 @@
-graph	tool	step	seconds	peak_kb	status
-mc22	gfaidx	index_gfa	172.43	822392	0
-mc22	gfaidx	index_coordinates	2.10	140748	0
-mc22	gfa-to-tabix	walks	52.54	1093840	0
-mc22	gfa-to-tabix	walks-sequences	54.00	1521420	0
-mc22	gfa-to-tabix	index	145.28	8159392	0
-pggbY	gfaidx	index_gfa	215.14	928096	0
-pggbY	gfaidx	index_coordinates	5.10	140164	0
-pggbY	gfa-to-tabix	walks	130.32	6983840	0
-pggbY	gfa-to-tabix	walks-sequences	246.74	14229116	0
-pggbY	gfa-to-tabix	index	111.94	7343676	0
+graph	tool	step	seconds	peak_kb	status	other_cores
+mc22	gfaidx	index_gfa	256.35	823736	0	3.40
+mc22	gfaidx	index_coordinates	2.56	141048	0	-1.00
+mc22	gfa-to-tabix	walks	68.16	1260704	0	2.46
+mc22	gfa-to-tabix	walks-sequences	69.95	1338844	0	3.57
+mc22	gfa-to-tabix	index	311.61	8174728	0	3.03
+pggbY	gfaidx	index_gfa	300.82	931256	0	3.08
+pggbY	gfaidx	index_coordinates	6.49	140472	0	14.41
+pggbY	gfa-to-tabix	walks	161.19	6973272	0	2.88
+pggbY	gfa-to-tabix	walks-sequences	181.79	14228096	0	3.11
+pggbY	gfa-to-tabix	index	156.98	7347480	0	3.04

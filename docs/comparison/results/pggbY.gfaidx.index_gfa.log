@@ -1,0 +1,1316 @@
+gfaidx version 2.3.2
+Sun Dec 13 16:55:20 2026: Using temp directory tmp/gfaidx_tmp_31876674899980373
+Sun Dec 13 16:55:20 2026: After temp directory setup (RSS 2.01 MB)
+Sun Dec 13 16:55:20 2026: Generating the edges list
+Sun Dec 13 16:55:20 2026: Reading the GFA file /home/cdiesh/work/gfaidx-compare/in/pggbY.gfa
+Sun Dec 13 16:55:31 2026: Finished generating the edges list in 11.2914 seconds
+Sun Dec 13 16:55:31 2026: The GFA has 7685990 L lines connecting 4122313 nodes
+Sun Dec 13 16:55:32 2026: Node id map stats size=4122313 buckets=5967347 load_factor=0.690812 approx_key_bytes=58.97 MB approx_bucket_bytes=45.53 MB approx_total=120.22 MB
+Sun Dec 13 16:55:32 2026: After edge list generation (RSS 312.58 MB)
+Sun Dec 13 16:55:32 2026: Sorting the edges
+Sun Dec 13 16:55:32 2026: Running command: sort -k1,1 -k2,2 -n --parallel 1 -S 50% -u -T 'tmp/gfaidx_tmp_31876674899980373' -o 'tmp/gfaidx_tmp_31876674899980373/tmp_edgelist_sorted.txt' 'tmp/gfaidx_tmp_31876674899980373/tmp_edgelist.txt'
+Sun Dec 13 16:55:44 2026: Finished sorting the edges in 11.6759 seconds
+Sun Dec 13 16:55:44 2026: After edge list sort (RSS 312.58 MB)
+Sun Dec 13 16:55:44 2026: Saving the graph as a compressed binary to disk to: tmp/gfaidx_tmp_31876674899980373/tmp_binary.bin
+Sun Dec 13 16:55:48 2026: Finished saving the binary graph to disk in 4.27283 seconds
+Sun Dec 13 16:55:48 2026: After binary graph write (RSS 312.58 MB)
+Sun Dec 13 16:55:48 2026: Starting community detection
+Sun Dec 13 16:55:48 2026: level 0: network size: 4122313 nodes, 15253743 edges
+Sun Dec 13 16:56:36 2026: Louvain level 0 local moving finished in 47.317 seconds; nodes moved: yes
+Sun Dec 13 16:56:38 2026: old modularity is -0.00126437 and new modularity is 0.648544
+Sun Dec 13 16:56:38 2026: level 1: network size: 331468 nodes, 1276035 edges
+Sun Dec 13 16:56:44 2026: Louvain level 1 local moving finished in 5.79787 seconds; nodes moved: yes
+Sun Dec 13 16:56:44 2026: old modularity is 0.648544 and new modularity is 0.88128
+Sun Dec 13 16:56:44 2026: level 2: network size: 126334 nodes, 479288 edges
+Sun Dec 13 16:56:45 2026: Louvain level 2 local moving finished in 0.383319 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.88128 and new modularity is 0.915156
+Sun Dec 13 16:56:45 2026: level 3: network size: 48058 nodes, 199258 edges
+Sun Dec 13 16:56:45 2026: Louvain level 3 local moving finished in 0.0749119 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.915156 and new modularity is 0.924104
+Sun Dec 13 16:56:45 2026: level 4: network size: 17804 nodes, 83090 edges
+Sun Dec 13 16:56:45 2026: Louvain level 4 local moving finished in 0.0258195 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.924104 and new modularity is 0.928199
+Sun Dec 13 16:56:45 2026: level 5: network size: 6023 nodes, 26571 edges
+Sun Dec 13 16:56:45 2026: Louvain level 5 local moving finished in 0.00320999 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.928199 and new modularity is 0.929517
+Sun Dec 13 16:56:45 2026: level 6: network size: 2075 nodes, 8505 edges
+Sun Dec 13 16:56:45 2026: Louvain level 6 local moving finished in 0.000558668 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.929517 and new modularity is 0.929817
+Sun Dec 13 16:56:45 2026: level 7: network size: 939 nodes, 4365 edges
+Sun Dec 13 16:56:45 2026: Louvain level 7 local moving finished in 0.000209391 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.929817 and new modularity is 0.92988
+Sun Dec 13 16:56:45 2026: level 8: network size: 607 nodes, 3201 edges
+Sun Dec 13 16:56:45 2026: Louvain level 8 local moving finished in 8.7544e-05 seconds; nodes moved: yes
+Sun Dec 13 16:56:45 2026: old modularity is 0.92988 and new modularity is 0.929886
+Sun Dec 13 16:56:45 2026: level 9: network size: 555 nodes, 3007 edges
+Sun Dec 13 16:56:45 2026: Louvain level 9 local moving finished in 4.6206e-05 seconds; nodes moved: no
+Sun Dec 13 16:56:45 2026: old modularity is 0.929886 and new modularity is 0.929886
+Sun Dec 13 16:56:45 2026: Finished community detection in 57.3091 seconds
+Sun Dec 13 16:56:45 2026: After community detection (RSS 339.50 MB)
+Sun Dec 13 16:56:45 2026: Scanning for singleton nodes
+Sun Dec 13 16:56:53 2026: Added 173 singleton nodes to community 555
+Sun Dec 13 16:56:53 2026: Finished scanning for singleton nodes in 7.70266 seconds
+Sun Dec 13 16:56:53 2026: After singleton scan (RSS 339.38 MB)
+Sun Dec 13 16:56:53 2026: After releasing final graph (RSS 335.51 MB)
+Sun Dec 13 16:56:53 2026: Community refinement disabled because --max_chunk_nodes is 0
+Sun Dec 13 16:56:53 2026: Small-community merging disabled because --min_chunk_nodes is 0
+Sun Dec 13 16:56:53 2026: After small-community merging (RSS 335.51 MB)
+Sun Dec 13 16:56:53 2026: Starting splitting and gzipping
+Sun Dec 13 16:56:53 2026: Starting splitting the GFA into communities
+Sun Dec 13 16:57:15 2026: Starting to compress and add to final file
+Sun Dec 13 16:57:15 2026: Compressing community 0
+Sun Dec 13 16:57:15 2026: Finished community 0 in 0.220938 seconds
+Sun Dec 13 16:57:15 2026: Compressing community 1
+Sun Dec 13 16:57:17 2026: Finished community 1 in 1.28706 seconds
+Sun Dec 13 16:57:17 2026: Compressing community 2
+Sun Dec 13 16:57:18 2026: Finished community 2 in 0.886281 seconds
+Sun Dec 13 16:57:18 2026: Compressing community 3
+Sun Dec 13 16:57:18 2026: Finished community 3 in 0.676865 seconds
+Sun Dec 13 16:57:18 2026: Compressing community 4
+Sun Dec 13 16:57:19 2026: Finished community 4 in 0.397171 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 5
+Sun Dec 13 16:57:19 2026: Finished community 5 in 0.156592 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 6
+Sun Dec 13 16:57:19 2026: Finished community 6 in 0.000858612 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 7
+Sun Dec 13 16:57:19 2026: Finished community 7 in 0.264574 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 8
+Sun Dec 13 16:57:19 2026: Finished community 8 in 0.00096265 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 9
+Sun Dec 13 16:57:19 2026: Finished community 9 in 0.00590565 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 10
+Sun Dec 13 16:57:19 2026: Finished community 10 in 0.010229 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 11
+Sun Dec 13 16:57:19 2026: Finished community 11 in 0.000599277 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 12
+Sun Dec 13 16:57:19 2026: Finished community 12 in 0.000569816 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 13
+Sun Dec 13 16:57:19 2026: Finished community 13 in 0.0415122 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 14
+Sun Dec 13 16:57:19 2026: Finished community 14 in 0.000577057 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 15
+Sun Dec 13 16:57:19 2026: Finished community 15 in 0.00056304 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 16
+Sun Dec 13 16:57:19 2026: Finished community 16 in 0.00702782 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 17
+Sun Dec 13 16:57:19 2026: Finished community 17 in 0.00826852 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 18
+Sun Dec 13 16:57:19 2026: Finished community 18 in 0.00668489 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 19
+Sun Dec 13 16:57:19 2026: Finished community 19 in 0.0107164 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 20
+Sun Dec 13 16:57:19 2026: Finished community 20 in 0.00166023 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 21
+Sun Dec 13 16:57:19 2026: Finished community 21 in 0.000874431 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 22
+Sun Dec 13 16:57:19 2026: Finished community 22 in 0.0606713 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 23
+Sun Dec 13 16:57:19 2026: Finished community 23 in 0.00518008 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 24
+Sun Dec 13 16:57:19 2026: Finished community 24 in 0.0142406 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 25
+Sun Dec 13 16:57:19 2026: Finished community 25 in 0.000834937 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 26
+Sun Dec 13 16:57:19 2026: Finished community 26 in 0.0540895 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 27
+Sun Dec 13 16:57:19 2026: Finished community 27 in 0.107832 seconds
+Sun Dec 13 16:57:19 2026: Compressing community 28
+Sun Dec 13 16:57:20 2026: Finished community 28 in 0.407006 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 29
+Sun Dec 13 16:57:20 2026: Finished community 29 in 0.00893532 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 30
+Sun Dec 13 16:57:20 2026: Finished community 30 in 0.0145795 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 31
+Sun Dec 13 16:57:20 2026: Finished community 31 in 0.00805591 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 32
+Sun Dec 13 16:57:20 2026: Finished community 32 in 0.039938 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 33
+Sun Dec 13 16:57:20 2026: Finished community 33 in 0.00987992 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 34
+Sun Dec 13 16:57:20 2026: Finished community 34 in 0.000713841 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 35
+Sun Dec 13 16:57:20 2026: Finished community 35 in 0.000543377 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 36
+Sun Dec 13 16:57:20 2026: Finished community 36 in 0.105568 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 37
+Sun Dec 13 16:57:20 2026: Finished community 37 in 0.0432465 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 38
+Sun Dec 13 16:57:20 2026: Finished community 38 in 0.000612669 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 39
+Sun Dec 13 16:57:20 2026: Finished community 39 in 0.00055317 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 40
+Sun Dec 13 16:57:20 2026: Finished community 40 in 0.000642419 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 41
+Sun Dec 13 16:57:20 2026: Finished community 41 in 0.0178943 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 42
+Sun Dec 13 16:57:20 2026: Finished community 42 in 0.000622 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 43
+Sun Dec 13 16:57:20 2026: Finished community 43 in 0.0404922 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 44
+Sun Dec 13 16:57:20 2026: Finished community 44 in 0.000595762 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 45
+Sun Dec 13 16:57:20 2026: Finished community 45 in 0.00667238 seconds
+Sun Dec 13 16:57:20 2026: Compressing community 46
+Sun Dec 13 16:57:21 2026: Finished community 46 in 0.836427 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 47
+Sun Dec 13 16:57:21 2026: Finished community 47 in 0.000588526 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 48
+Sun Dec 13 16:57:21 2026: Finished community 48 in 0.00053067 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 49
+Sun Dec 13 16:57:21 2026: Finished community 49 in 0.000895438 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 50
+Sun Dec 13 16:57:21 2026: Finished community 50 in 0.000712694 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 51
+Sun Dec 13 16:57:21 2026: Finished community 51 in 0.000895901 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 52
+Sun Dec 13 16:57:21 2026: Finished community 52 in 0.000979174 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 53
+Sun Dec 13 16:57:21 2026: Finished community 53 in 0.00630624 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 54
+Sun Dec 13 16:57:21 2026: Finished community 54 in 0.0144625 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 55
+Sun Dec 13 16:57:21 2026: Finished community 55 in 0.0341942 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 56
+Sun Dec 13 16:57:21 2026: Finished community 56 in 0.075679 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 57
+Sun Dec 13 16:57:21 2026: Finished community 57 in 0.000605558 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 58
+Sun Dec 13 16:57:21 2026: Finished community 58 in 0.137573 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 59
+Sun Dec 13 16:57:21 2026: Finished community 59 in 0.00130053 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 60
+Sun Dec 13 16:57:21 2026: Finished community 60 in 0.00104773 seconds
+Sun Dec 13 16:57:21 2026: Compressing community 61
+Sun Dec 13 16:57:23 2026: Finished community 61 in 1.34058 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 62
+Sun Dec 13 16:57:23 2026: Finished community 62 in 0.000600991 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 63
+Sun Dec 13 16:57:23 2026: Finished community 63 in 0.00735483 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 64
+Sun Dec 13 16:57:23 2026: Finished community 64 in 0.000600071 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 65
+Sun Dec 13 16:57:23 2026: Finished community 65 in 0.000931165 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 66
+Sun Dec 13 16:57:23 2026: Finished community 66 in 0.00206482 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 67
+Sun Dec 13 16:57:23 2026: Finished community 67 in 0.000636903 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 68
+Sun Dec 13 16:57:23 2026: Finished community 68 in 0.00932585 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 69
+Sun Dec 13 16:57:23 2026: Finished community 69 in 0.000600676 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 70
+Sun Dec 13 16:57:23 2026: Finished community 70 in 0.00687416 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 71
+Sun Dec 13 16:57:23 2026: Finished community 71 in 0.0200607 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 72
+Sun Dec 13 16:57:23 2026: Finished community 72 in 0.000792591 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 73
+Sun Dec 13 16:57:23 2026: Finished community 73 in 0.000565843 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 74
+Sun Dec 13 16:57:23 2026: Finished community 74 in 0.0243561 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 75
+Sun Dec 13 16:57:23 2026: Finished community 75 in 0.000596307 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 76
+Sun Dec 13 16:57:23 2026: Finished community 76 in 0.000525383 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 77
+Sun Dec 13 16:57:23 2026: Finished community 77 in 0.000681483 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 78
+Sun Dec 13 16:57:23 2026: Finished community 78 in 0.000530931 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 79
+Sun Dec 13 16:57:23 2026: Finished community 79 in 0.0138627 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 80
+Sun Dec 13 16:57:23 2026: Finished community 80 in 0.000767076 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 81
+Sun Dec 13 16:57:23 2026: Finished community 81 in 0.00735814 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 82
+Sun Dec 13 16:57:23 2026: Finished community 82 in 0.0716934 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 83
+Sun Dec 13 16:57:23 2026: Finished community 83 in 0.000566074 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 84
+Sun Dec 13 16:57:23 2026: Finished community 84 in 0.000896826 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 85
+Sun Dec 13 16:57:23 2026: Finished community 85 in 0.000649798 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 86
+Sun Dec 13 16:57:23 2026: Finished community 86 in 0.000537349 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 87
+Sun Dec 13 16:57:23 2026: Finished community 87 in 0.00552336 seconds
+Sun Dec 13 16:57:23 2026: Compressing community 88
+Sun Dec 13 16:57:25 2026: Finished community 88 in 1.68176 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 89
+Sun Dec 13 16:57:25 2026: Finished community 89 in 0.000574578 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 90
+Sun Dec 13 16:57:25 2026: Finished community 90 in 0.024409 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 91
+Sun Dec 13 16:57:25 2026: Finished community 91 in 0.000615802 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 92
+Sun Dec 13 16:57:25 2026: Finished community 92 in 0.000628249 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 93
+Sun Dec 13 16:57:25 2026: Finished community 93 in 0.00485348 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 94
+Sun Dec 13 16:57:25 2026: Finished community 94 in 0.00959511 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 95
+Sun Dec 13 16:57:25 2026: Finished community 95 in 0.784962 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 96
+Sun Dec 13 16:57:25 2026: Finished community 96 in 0.00531878 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 97
+Sun Dec 13 16:57:25 2026: Finished community 97 in 0.000859225 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 98
+Sun Dec 13 16:57:25 2026: Finished community 98 in 0.0193744 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 99
+Sun Dec 13 16:57:25 2026: Finished community 99 in 0.000637088 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 100
+Sun Dec 13 16:57:25 2026: Finished community 100 in 0.00107431 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 101
+Sun Dec 13 16:57:25 2026: Finished community 101 in 0.00077302 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 102
+Sun Dec 13 16:57:25 2026: Finished community 102 in 0.000556747 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 103
+Sun Dec 13 16:57:25 2026: Finished community 103 in 0.000517574 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 104
+Sun Dec 13 16:57:25 2026: Finished community 104 in 0.0190051 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 105
+Sun Dec 13 16:57:25 2026: Finished community 105 in 0.00588279 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 106
+Sun Dec 13 16:57:25 2026: Finished community 106 in 0.0816033 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 107
+Sun Dec 13 16:57:25 2026: Finished community 107 in 0.00083914 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 108
+Sun Dec 13 16:57:25 2026: Finished community 108 in 0.000527788 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 109
+Sun Dec 13 16:57:25 2026: Finished community 109 in 0.00717912 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 110
+Sun Dec 13 16:57:25 2026: Finished community 110 in 0.000569594 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 111
+Sun Dec 13 16:57:25 2026: Finished community 111 in 0.0006129 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 112
+Sun Dec 13 16:57:25 2026: Finished community 112 in 0.00378056 seconds
+Sun Dec 13 16:57:25 2026: Compressing community 113
+Sun Dec 13 16:57:26 2026: Finished community 113 in 0.0195168 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 114
+Sun Dec 13 16:57:26 2026: Finished community 114 in 0.0068827 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 115
+Sun Dec 13 16:57:26 2026: Finished community 115 in 0.000616283 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 116
+Sun Dec 13 16:57:26 2026: Finished community 116 in 0.00489564 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 117
+Sun Dec 13 16:57:26 2026: Finished community 117 in 0.00111947 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 118
+Sun Dec 13 16:57:26 2026: Finished community 118 in 0.0241103 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 119
+Sun Dec 13 16:57:26 2026: Finished community 119 in 0.166837 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 120
+Sun Dec 13 16:57:26 2026: Finished community 120 in 0.00820919 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 121
+Sun Dec 13 16:57:26 2026: Finished community 121 in 0.0139619 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 122
+Sun Dec 13 16:57:26 2026: Finished community 122 in 0.0262126 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 123
+Sun Dec 13 16:57:26 2026: Finished community 123 in 0.00077257 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 124
+Sun Dec 13 16:57:26 2026: Finished community 124 in 0.000525844 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 125
+Sun Dec 13 16:57:26 2026: Finished community 125 in 0.00808138 seconds
+Sun Dec 13 16:57:26 2026: Compressing community 126
+Sun Dec 13 16:57:29 2026: Finished community 126 in 3.31075 seconds
+Sun Dec 13 16:57:29 2026: Compressing community 127
+Sun Dec 13 16:57:29 2026: Finished community 127 in 0.014332 seconds
+Sun Dec 13 16:57:29 2026: Compressing community 128
+Sun Dec 13 16:57:29 2026: Finished community 128 in 0.0392384 seconds
+Sun Dec 13 16:57:29 2026: Compressing community 129
+Sun Dec 13 16:57:30 2026: Finished community 129 in 0.676023 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 130
+Sun Dec 13 16:57:30 2026: Finished community 130 in 0.000579171 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 131
+Sun Dec 13 16:57:30 2026: Finished community 131 in 0.000592351 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 132
+Sun Dec 13 16:57:30 2026: Finished community 132 in 0.00706788 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 133
+Sun Dec 13 16:57:30 2026: Finished community 133 in 0.00054328 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 134
+Sun Dec 13 16:57:30 2026: Finished community 134 in 0.000866989 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 135
+Sun Dec 13 16:57:30 2026: Finished community 135 in 0.155202 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 136
+Sun Dec 13 16:57:30 2026: Finished community 136 in 0.00329238 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 137
+Sun Dec 13 16:57:30 2026: Finished community 137 in 0.000645145 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 138
+Sun Dec 13 16:57:30 2026: Finished community 138 in 0.007339 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 139
+Sun Dec 13 16:57:30 2026: Finished community 139 in 0.0085034 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 140
+Sun Dec 13 16:57:30 2026: Finished community 140 in 0.000717557 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 141
+Sun Dec 13 16:57:30 2026: Finished community 141 in 0.098796 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 142
+Sun Dec 13 16:57:30 2026: Finished community 142 in 0.0285953 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 143
+Sun Dec 13 16:57:30 2026: Finished community 143 in 0.00502476 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 144
+Sun Dec 13 16:57:30 2026: Finished community 144 in 0.0273069 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 145
+Sun Dec 13 16:57:30 2026: Finished community 145 in 0.00113801 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 146
+Sun Dec 13 16:57:30 2026: Finished community 146 in 0.000585141 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 147
+Sun Dec 13 16:57:30 2026: Finished community 147 in 0.0151558 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 148
+Sun Dec 13 16:57:30 2026: Finished community 148 in 0.000562131 seconds
+Sun Dec 13 16:57:30 2026: Compressing community 149
+Sun Dec 13 16:57:31 2026: Finished community 149 in 0.385262 seconds
+Sun Dec 13 16:57:31 2026: Compressing community 150
+Sun Dec 13 16:57:31 2026: Finished community 150 in 0.00114185 seconds
+Sun Dec 13 16:57:31 2026: Compressing community 151
+Sun Dec 13 16:57:31 2026: Finished community 151 in 0.0759221 seconds
+Sun Dec 13 16:57:31 2026: Compressing community 152
+Sun Dec 13 16:57:31 2026: Finished community 152 in 0.0292899 seconds
+Sun Dec 13 16:57:31 2026: Compressing community 153
+Sun Dec 13 16:57:32 2026: Finished community 153 in 1.44112 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 154
+Sun Dec 13 16:57:32 2026: Finished community 154 in 0.00057693 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 155
+Sun Dec 13 16:57:32 2026: Finished community 155 in 0.000604726 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 156
+Sun Dec 13 16:57:32 2026: Finished community 156 in 0.0511289 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 157
+Sun Dec 13 16:57:32 2026: Finished community 157 in 0.00449055 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 158
+Sun Dec 13 16:57:32 2026: Finished community 158 in 0.0314186 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 159
+Sun Dec 13 16:57:32 2026: Finished community 159 in 0.000934076 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 160
+Sun Dec 13 16:57:32 2026: Finished community 160 in 0.0113881 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 161
+Sun Dec 13 16:57:32 2026: Finished community 161 in 0.00572775 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 162
+Sun Dec 13 16:57:32 2026: Finished community 162 in 0.0423068 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 163
+Sun Dec 13 16:57:32 2026: Finished community 163 in 0.00821313 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 164
+Sun Dec 13 16:57:32 2026: Finished community 164 in 0.000716588 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 165
+Sun Dec 13 16:57:32 2026: Finished community 165 in 0.101008 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 166
+Sun Dec 13 16:57:32 2026: Finished community 166 in 0.00661677 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 167
+Sun Dec 13 16:57:32 2026: Finished community 167 in 0.000585986 seconds
+Sun Dec 13 16:57:32 2026: Compressing community 168
+Sun Dec 13 16:57:33 2026: Finished community 168 in 0.150243 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 169
+Sun Dec 13 16:57:33 2026: Finished community 169 in 0.000581628 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 170
+Sun Dec 13 16:57:33 2026: Finished community 170 in 0.0474719 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 171
+Sun Dec 13 16:57:33 2026: Finished community 171 in 0.000746889 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 172
+Sun Dec 13 16:57:33 2026: Finished community 172 in 0.00935434 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 173
+Sun Dec 13 16:57:33 2026: Finished community 173 in 0.0078115 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 174
+Sun Dec 13 16:57:33 2026: Finished community 174 in 0.000603654 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 175
+Sun Dec 13 16:57:33 2026: Finished community 175 in 0.000633264 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 176
+Sun Dec 13 16:57:33 2026: Finished community 176 in 0.0761608 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 177
+Sun Dec 13 16:57:33 2026: Finished community 177 in 0.000590797 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 178
+Sun Dec 13 16:57:33 2026: Finished community 178 in 0.000523502 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 179
+Sun Dec 13 16:57:33 2026: Finished community 179 in 0.000646689 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 180
+Sun Dec 13 16:57:33 2026: Finished community 180 in 0.0556739 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 181
+Sun Dec 13 16:57:33 2026: Finished community 181 in 0.000577695 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 182
+Sun Dec 13 16:57:33 2026: Finished community 182 in 0.000931661 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 183
+Sun Dec 13 16:57:33 2026: Finished community 183 in 0.00539881 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 184
+Sun Dec 13 16:57:33 2026: Finished community 184 in 0.222139 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 185
+Sun Dec 13 16:57:33 2026: Finished community 185 in 0.000830202 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 186
+Sun Dec 13 16:57:33 2026: Finished community 186 in 0.000533559 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 187
+Sun Dec 13 16:57:33 2026: Finished community 187 in 0.000841932 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 188
+Sun Dec 13 16:57:33 2026: Finished community 188 in 0.00060969 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 189
+Sun Dec 13 16:57:33 2026: Finished community 189 in 0.000681075 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 190
+Sun Dec 13 16:57:33 2026: Finished community 190 in 0.000814744 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 191
+Sun Dec 13 16:57:33 2026: Finished community 191 in 0.000930866 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 192
+Sun Dec 13 16:57:33 2026: Finished community 192 in 0.411348 seconds
+Sun Dec 13 16:57:33 2026: Compressing community 193
+Sun Dec 13 16:57:37 2026: Finished community 193 in 3.86587 seconds
+Sun Dec 13 16:57:37 2026: Compressing community 194
+Sun Dec 13 16:57:37 2026: Finished community 194 in 0.0104162 seconds
+Sun Dec 13 16:57:37 2026: Compressing community 195
+Sun Dec 13 16:57:37 2026: Finished community 195 in 0.000549516 seconds
+Sun Dec 13 16:57:37 2026: Compressing community 196
+Sun Dec 13 16:57:37 2026: Finished community 196 in 0.0535611 seconds
+Sun Dec 13 16:57:37 2026: Compressing community 197
+Sun Dec 13 16:57:37 2026: Finished community 197 in 0.000925103 seconds
+Sun Dec 13 16:57:37 2026: Compressing community 198
+Sun Dec 13 16:57:41 2026: Finished community 198 in 3.74804 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 199
+Sun Dec 13 16:57:41 2026: Finished community 199 in 0.0613448 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 200
+Sun Dec 13 16:57:41 2026: Finished community 200 in 0.000960847 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 201
+Sun Dec 13 16:57:41 2026: Finished community 201 in 0.00728536 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 202
+Sun Dec 13 16:57:41 2026: Finished community 202 in 0.0202701 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 203
+Sun Dec 13 16:57:41 2026: Finished community 203 in 0.000632149 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 204
+Sun Dec 13 16:57:41 2026: Finished community 204 in 0.000855848 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 205
+Sun Dec 13 16:57:41 2026: Finished community 205 in 0.0333751 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 206
+Sun Dec 13 16:57:41 2026: Finished community 206 in 0.00558037 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 207
+Sun Dec 13 16:57:41 2026: Finished community 207 in 0.0274944 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 208
+Sun Dec 13 16:57:41 2026: Finished community 208 in 0.00655789 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 209
+Sun Dec 13 16:57:41 2026: Finished community 209 in 0.000723819 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 210
+Sun Dec 13 16:57:41 2026: Finished community 210 in 0.000514937 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 211
+Sun Dec 13 16:57:41 2026: Finished community 211 in 0.000549857 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 212
+Sun Dec 13 16:57:41 2026: Finished community 212 in 0.00052069 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 213
+Sun Dec 13 16:57:41 2026: Finished community 213 in 0.039353 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 214
+Sun Dec 13 16:57:41 2026: Finished community 214 in 0.0043603 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 215
+Sun Dec 13 16:57:41 2026: Finished community 215 in 0.00518713 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 216
+Sun Dec 13 16:57:41 2026: Finished community 216 in 0.0165039 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 217
+Sun Dec 13 16:57:41 2026: Finished community 217 in 0.0100491 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 218
+Sun Dec 13 16:57:41 2026: Finished community 218 in 0.00056465 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 219
+Sun Dec 13 16:57:41 2026: Finished community 219 in 0.121773 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 220
+Sun Dec 13 16:57:41 2026: Finished community 220 in 0.000585644 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 221
+Sun Dec 13 16:57:41 2026: Finished community 221 in 0.00982989 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 222
+Sun Dec 13 16:57:41 2026: Finished community 222 in 0.000917534 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 223
+Sun Dec 13 16:57:41 2026: Finished community 223 in 0.00961473 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 224
+Sun Dec 13 16:57:41 2026: Finished community 224 in 0.000598879 seconds
+Sun Dec 13 16:57:41 2026: Compressing community 225
+Sun Dec 13 16:57:42 2026: Finished community 225 in 0.180679 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 226
+Sun Dec 13 16:57:42 2026: Finished community 226 in 0.000611558 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 227
+Sun Dec 13 16:57:42 2026: Finished community 227 in 0.0703509 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 228
+Sun Dec 13 16:57:42 2026: Finished community 228 in 0.000620534 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 229
+Sun Dec 13 16:57:42 2026: Finished community 229 in 0.000728804 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 230
+Sun Dec 13 16:57:42 2026: Finished community 230 in 0.083445 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 231
+Sun Dec 13 16:57:42 2026: Finished community 231 in 0.00237999 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 232
+Sun Dec 13 16:57:42 2026: Finished community 232 in 0.68875 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 233
+Sun Dec 13 16:57:42 2026: Finished community 233 in 0.00061133 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 234
+Sun Dec 13 16:57:42 2026: Finished community 234 in 0.000542354 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 235
+Sun Dec 13 16:57:42 2026: Finished community 235 in 0.000768433 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 236
+Sun Dec 13 16:57:42 2026: Finished community 236 in 0.00399964 seconds
+Sun Dec 13 16:57:42 2026: Compressing community 237
+Sun Dec 13 16:57:43 2026: Finished community 237 in 0.0515235 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 238
+Sun Dec 13 16:57:43 2026: Finished community 238 in 0.0118845 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 239
+Sun Dec 13 16:57:43 2026: Finished community 239 in 0.000591462 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 240
+Sun Dec 13 16:57:43 2026: Finished community 240 in 0.00415725 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 241
+Sun Dec 13 16:57:43 2026: Finished community 241 in 0.00770162 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 242
+Sun Dec 13 16:57:43 2026: Finished community 242 in 0.00588538 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 243
+Sun Dec 13 16:57:43 2026: Finished community 243 in 0.0367554 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 244
+Sun Dec 13 16:57:43 2026: Finished community 244 in 0.000663194 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 245
+Sun Dec 13 16:57:43 2026: Finished community 245 in 0.897983 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 246
+Sun Dec 13 16:57:43 2026: Finished community 246 in 0.00104739 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 247
+Sun Dec 13 16:57:43 2026: Finished community 247 in 0.000579653 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 248
+Sun Dec 13 16:57:43 2026: Finished community 248 in 0.00889406 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 249
+Sun Dec 13 16:57:43 2026: Finished community 249 in 0.00119274 seconds
+Sun Dec 13 16:57:43 2026: Compressing community 250
+Sun Dec 13 16:57:44 2026: Finished community 250 in 0.010255 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 251
+Sun Dec 13 16:57:44 2026: Finished community 251 in 0.0127644 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 252
+Sun Dec 13 16:57:44 2026: Finished community 252 in 0.0308936 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 253
+Sun Dec 13 16:57:44 2026: Finished community 253 in 0.0371419 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 254
+Sun Dec 13 16:57:44 2026: Finished community 254 in 0.00608255 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 255
+Sun Dec 13 16:57:44 2026: Finished community 255 in 0.0099127 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 256
+Sun Dec 13 16:57:44 2026: Finished community 256 in 0.0056999 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 257
+Sun Dec 13 16:57:44 2026: Finished community 257 in 0.000635577 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 258
+Sun Dec 13 16:57:44 2026: Finished community 258 in 0.000600216 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 259
+Sun Dec 13 16:57:44 2026: Finished community 259 in 0.00560054 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 260
+Sun Dec 13 16:57:44 2026: Finished community 260 in 0.00623361 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 261
+Sun Dec 13 16:57:44 2026: Finished community 261 in 0.00617208 seconds
+Sun Dec 13 16:57:44 2026: Compressing community 262
+Sun Dec 13 16:57:51 2026: Finished community 262 in 7.01011 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 263
+Sun Dec 13 16:57:51 2026: Finished community 263 in 0.0484159 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 264
+Sun Dec 13 16:57:51 2026: Finished community 264 in 0.00172213 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 265
+Sun Dec 13 16:57:51 2026: Finished community 265 in 0.000834129 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 266
+Sun Dec 13 16:57:51 2026: Finished community 266 in 0.00710998 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 267
+Sun Dec 13 16:57:51 2026: Finished community 267 in 0.608598 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 268
+Sun Dec 13 16:57:51 2026: Finished community 268 in 0.000586693 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 269
+Sun Dec 13 16:57:51 2026: Finished community 269 in 0.0130791 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 270
+Sun Dec 13 16:57:51 2026: Finished community 270 in 0.00663497 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 271
+Sun Dec 13 16:57:51 2026: Finished community 271 in 0.000914842 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 272
+Sun Dec 13 16:57:51 2026: Finished community 272 in 0.000732778 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 273
+Sun Dec 13 16:57:51 2026: Finished community 273 in 0.00489698 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 274
+Sun Dec 13 16:57:51 2026: Finished community 274 in 0.00508173 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 275
+Sun Dec 13 16:57:51 2026: Finished community 275 in 0.000596794 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 276
+Sun Dec 13 16:57:51 2026: Finished community 276 in 0.000558255 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 277
+Sun Dec 13 16:57:51 2026: Finished community 277 in 0.000766565 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 278
+Sun Dec 13 16:57:51 2026: Finished community 278 in 0.0126123 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 279
+Sun Dec 13 16:57:51 2026: Finished community 279 in 0.000568589 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 280
+Sun Dec 13 16:57:51 2026: Finished community 280 in 0.0204513 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 281
+Sun Dec 13 16:57:51 2026: Finished community 281 in 0.0164453 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 282
+Sun Dec 13 16:57:51 2026: Finished community 282 in 0.000571219 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 283
+Sun Dec 13 16:57:51 2026: Finished community 283 in 0.000535939 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 284
+Sun Dec 13 16:57:51 2026: Finished community 284 in 0.006472 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 285
+Sun Dec 13 16:57:51 2026: Finished community 285 in 0.0160712 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 286
+Sun Dec 13 16:57:51 2026: Finished community 286 in 0.000604445 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 287
+Sun Dec 13 16:57:51 2026: Finished community 287 in 0.0479567 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 288
+Sun Dec 13 16:57:51 2026: Finished community 288 in 0.0360145 seconds
+Sun Dec 13 16:57:51 2026: Compressing community 289
+Sun Dec 13 16:57:52 2026: Finished community 289 in 0.0524824 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 290
+Sun Dec 13 16:57:52 2026: Finished community 290 in 0.0714203 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 291
+Sun Dec 13 16:57:52 2026: Finished community 291 in 0.0192727 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 292
+Sun Dec 13 16:57:52 2026: Finished community 292 in 0.00092343 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 293
+Sun Dec 13 16:57:52 2026: Finished community 293 in 0.00561598 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 294
+Sun Dec 13 16:57:52 2026: Finished community 294 in 0.000733976 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 295
+Sun Dec 13 16:57:52 2026: Finished community 295 in 0.00363002 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 296
+Sun Dec 13 16:57:52 2026: Finished community 296 in 0.00867911 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 297
+Sun Dec 13 16:57:52 2026: Finished community 297 in 0.000696032 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 298
+Sun Dec 13 16:57:52 2026: Finished community 298 in 0.000777794 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 299
+Sun Dec 13 16:57:52 2026: Finished community 299 in 0.000524536 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 300
+Sun Dec 13 16:57:52 2026: Finished community 300 in 0.020202 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 301
+Sun Dec 13 16:57:52 2026: Finished community 301 in 0.319196 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 302
+Sun Dec 13 16:57:52 2026: Finished community 302 in 0.00441313 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 303
+Sun Dec 13 16:57:52 2026: Finished community 303 in 0.000751549 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 304
+Sun Dec 13 16:57:52 2026: Finished community 304 in 0.0196683 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 305
+Sun Dec 13 16:57:52 2026: Finished community 305 in 0.00619702 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 306
+Sun Dec 13 16:57:52 2026: Finished community 306 in 0.0183802 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 307
+Sun Dec 13 16:57:52 2026: Finished community 307 in 0.00903854 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 308
+Sun Dec 13 16:57:52 2026: Finished community 308 in 0.0172948 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 309
+Sun Dec 13 16:57:52 2026: Finished community 309 in 0.000575531 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 310
+Sun Dec 13 16:57:52 2026: Finished community 310 in 0.0371052 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 311
+Sun Dec 13 16:57:52 2026: Finished community 311 in 0.0498486 seconds
+Sun Dec 13 16:57:52 2026: Compressing community 312
+Sun Dec 13 16:57:54 2026: Finished community 312 in 1.37448 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 313
+Sun Dec 13 16:57:54 2026: Finished community 313 in 0.0210814 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 314
+Sun Dec 13 16:57:54 2026: Finished community 314 in 0.0202671 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 315
+Sun Dec 13 16:57:54 2026: Finished community 315 in 0.00100008 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 316
+Sun Dec 13 16:57:54 2026: Finished community 316 in 0.015653 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 317
+Sun Dec 13 16:57:54 2026: Finished community 317 in 0.0297108 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 318
+Sun Dec 13 16:57:54 2026: Finished community 318 in 0.0222217 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 319
+Sun Dec 13 16:57:54 2026: Finished community 319 in 0.000790125 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 320
+Sun Dec 13 16:57:54 2026: Finished community 320 in 0.00457483 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 321
+Sun Dec 13 16:57:54 2026: Finished community 321 in 0.00615937 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 322
+Sun Dec 13 16:57:54 2026: Finished community 322 in 0.00100779 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 323
+Sun Dec 13 16:57:54 2026: Finished community 323 in 0.606002 seconds
+Sun Dec 13 16:57:54 2026: Compressing community 324
+Sun Dec 13 16:57:55 2026: Finished community 324 in 0.288042 seconds
+Sun Dec 13 16:57:55 2026: Compressing community 325
+Sun Dec 13 16:57:55 2026: Finished community 325 in 0.00110453 seconds
+Sun Dec 13 16:57:55 2026: Compressing community 326
+Sun Dec 13 16:57:55 2026: Finished community 326 in 0.000538218 seconds
+Sun Dec 13 16:57:55 2026: Compressing community 327
+Sun Dec 13 16:57:55 2026: Finished community 327 in 0.000814935 seconds
+Sun Dec 13 16:57:55 2026: Compressing community 328
+Sun Dec 13 16:57:55 2026: Finished community 328 in 0.00444159 seconds
+Sun Dec 13 16:57:55 2026: Compressing community 329
+Sun Dec 13 16:57:58 2026: Finished community 329 in 3.52675 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 330
+Sun Dec 13 16:57:58 2026: Finished community 330 in 0.000599559 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 331
+Sun Dec 13 16:57:58 2026: Finished community 331 in 0.000777469 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 332
+Sun Dec 13 16:57:58 2026: Finished community 332 in 0.000545628 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 333
+Sun Dec 13 16:57:58 2026: Finished community 333 in 0.000510289 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 334
+Sun Dec 13 16:57:58 2026: Finished community 334 in 0.0161799 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 335
+Sun Dec 13 16:57:58 2026: Finished community 335 in 0.00278546 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 336
+Sun Dec 13 16:57:58 2026: Finished community 336 in 0.000646227 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 337
+Sun Dec 13 16:57:58 2026: Finished community 337 in 0.0849029 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 338
+Sun Dec 13 16:57:58 2026: Finished community 338 in 0.00966499 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 339
+Sun Dec 13 16:57:58 2026: Finished community 339 in 0.000574254 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 340
+Sun Dec 13 16:57:58 2026: Finished community 340 in 0.000833465 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 341
+Sun Dec 13 16:57:58 2026: Finished community 341 in 0.00543272 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 342
+Sun Dec 13 16:57:58 2026: Finished community 342 in 0.00742315 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 343
+Sun Dec 13 16:57:58 2026: Finished community 343 in 0.0177681 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 344
+Sun Dec 13 16:57:58 2026: Finished community 344 in 0.000782041 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 345
+Sun Dec 13 16:57:58 2026: Finished community 345 in 0.000663905 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 346
+Sun Dec 13 16:57:58 2026: Finished community 346 in 0.000517293 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 347
+Sun Dec 13 16:57:58 2026: Finished community 347 in 0.000749349 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 348
+Sun Dec 13 16:57:58 2026: Finished community 348 in 0.0214204 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 349
+Sun Dec 13 16:57:58 2026: Finished community 349 in 0.000563147 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 350
+Sun Dec 13 16:57:58 2026: Finished community 350 in 0.00594514 seconds
+Sun Dec 13 16:57:58 2026: Compressing community 351
+Sun Dec 13 16:57:59 2026: Finished community 351 in 0.231381 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 352
+Sun Dec 13 16:57:59 2026: Finished community 352 in 0.000804028 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 353
+Sun Dec 13 16:57:59 2026: Finished community 353 in 0.000538255 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 354
+Sun Dec 13 16:57:59 2026: Finished community 354 in 0.00437453 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 355
+Sun Dec 13 16:57:59 2026: Finished community 355 in 0.0169885 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 356
+Sun Dec 13 16:57:59 2026: Finished community 356 in 0.000809031 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 357
+Sun Dec 13 16:57:59 2026: Finished community 357 in 0.0366632 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 358
+Sun Dec 13 16:57:59 2026: Finished community 358 in 0.0285127 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 359
+Sun Dec 13 16:57:59 2026: Finished community 359 in 0.0996798 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 360
+Sun Dec 13 16:57:59 2026: Finished community 360 in 0.00518716 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 361
+Sun Dec 13 16:57:59 2026: Finished community 361 in 0.008557 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 362
+Sun Dec 13 16:57:59 2026: Finished community 362 in 0.000598346 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 363
+Sun Dec 13 16:57:59 2026: Finished community 363 in 0.0916226 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 364
+Sun Dec 13 16:57:59 2026: Finished community 364 in 0.000959298 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 365
+Sun Dec 13 16:57:59 2026: Finished community 365 in 0.000567788 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 366
+Sun Dec 13 16:57:59 2026: Finished community 366 in 0.0423394 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 367
+Sun Dec 13 16:57:59 2026: Finished community 367 in 0.00057789 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 368
+Sun Dec 13 16:57:59 2026: Finished community 368 in 0.00108772 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 369
+Sun Dec 13 16:57:59 2026: Finished community 369 in 0.0128868 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 370
+Sun Dec 13 16:57:59 2026: Finished community 370 in 0.0252913 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 371
+Sun Dec 13 16:57:59 2026: Finished community 371 in 0.000563275 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 372
+Sun Dec 13 16:57:59 2026: Finished community 372 in 0.00307514 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 373
+Sun Dec 13 16:57:59 2026: Finished community 373 in 0.0644974 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 374
+Sun Dec 13 16:57:59 2026: Finished community 374 in 0.000601795 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 375
+Sun Dec 13 16:57:59 2026: Finished community 375 in 0.0587631 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 376
+Sun Dec 13 16:57:59 2026: Finished community 376 in 0.0236676 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 377
+Sun Dec 13 16:57:59 2026: Finished community 377 in 0.0545019 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 378
+Sun Dec 13 16:57:59 2026: Finished community 378 in 0.0207851 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 379
+Sun Dec 13 16:57:59 2026: Finished community 379 in 0.000627372 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 380
+Sun Dec 13 16:57:59 2026: Finished community 380 in 0.000511896 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 381
+Sun Dec 13 16:57:59 2026: Finished community 381 in 0.0267464 seconds
+Sun Dec 13 16:57:59 2026: Compressing community 382
+Sun Dec 13 16:58:01 2026: Finished community 382 in 1.38586 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 383
+Sun Dec 13 16:58:01 2026: Finished community 383 in 0.000871915 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 384
+Sun Dec 13 16:58:01 2026: Finished community 384 in 0.0356992 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 385
+Sun Dec 13 16:58:01 2026: Finished community 385 in 0.000635437 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 386
+Sun Dec 13 16:58:01 2026: Finished community 386 in 0.000514996 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 387
+Sun Dec 13 16:58:01 2026: Finished community 387 in 0.233985 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 388
+Sun Dec 13 16:58:01 2026: Finished community 388 in 0.0559779 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 389
+Sun Dec 13 16:58:01 2026: Finished community 389 in 0.0654213 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 390
+Sun Dec 13 16:58:01 2026: Finished community 390 in 0.000575459 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 391
+Sun Dec 13 16:58:01 2026: Finished community 391 in 0.00531503 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 392
+Sun Dec 13 16:58:01 2026: Finished community 392 in 0.0132007 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 393
+Sun Dec 13 16:58:01 2026: Finished community 393 in 0.000609504 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 394
+Sun Dec 13 16:58:01 2026: Finished community 394 in 0.00946064 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 395
+Sun Dec 13 16:58:01 2026: Finished community 395 in 0.00540421 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 396
+Sun Dec 13 16:58:01 2026: Finished community 396 in 0.0183691 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 397
+Sun Dec 13 16:58:01 2026: Finished community 397 in 0.000560819 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 398
+Sun Dec 13 16:58:01 2026: Finished community 398 in 0.000545741 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 399
+Sun Dec 13 16:58:01 2026: Finished community 399 in 0.000911062 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 400
+Sun Dec 13 16:58:01 2026: Finished community 400 in 0.000589314 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 401
+Sun Dec 13 16:58:01 2026: Finished community 401 in 0.00454461 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 402
+Sun Dec 13 16:58:01 2026: Finished community 402 in 0.330765 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 403
+Sun Dec 13 16:58:01 2026: Finished community 403 in 0.000842342 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 404
+Sun Dec 13 16:58:01 2026: Finished community 404 in 0.00949584 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 405
+Sun Dec 13 16:58:01 2026: Finished community 405 in 0.0076152 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 406
+Sun Dec 13 16:58:01 2026: Finished community 406 in 0.00136925 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 407
+Sun Dec 13 16:58:01 2026: Finished community 407 in 0.000567715 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 408
+Sun Dec 13 16:58:01 2026: Finished community 408 in 0.0689639 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 409
+Sun Dec 13 16:58:01 2026: Finished community 409 in 0.000960561 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 410
+Sun Dec 13 16:58:01 2026: Finished community 410 in 0.00218139 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 411
+Sun Dec 13 16:58:01 2026: Finished community 411 in 0.052584 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 412
+Sun Dec 13 16:58:01 2026: Finished community 412 in 0.0155421 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 413
+Sun Dec 13 16:58:01 2026: Finished community 413 in 0.00081905 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 414
+Sun Dec 13 16:58:01 2026: Finished community 414 in 0.00523321 seconds
+Sun Dec 13 16:58:01 2026: Compressing community 415
+Sun Dec 13 16:58:02 2026: Finished community 415 in 0.0444292 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 416
+Sun Dec 13 16:58:02 2026: Finished community 416 in 0.000750272 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 417
+Sun Dec 13 16:58:02 2026: Finished community 417 in 0.000522486 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 418
+Sun Dec 13 16:58:02 2026: Finished community 418 in 0.139951 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 419
+Sun Dec 13 16:58:02 2026: Finished community 419 in 0.000585815 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 420
+Sun Dec 13 16:58:02 2026: Finished community 420 in 0.00947734 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 421
+Sun Dec 13 16:58:02 2026: Finished community 421 in 0.00606551 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 422
+Sun Dec 13 16:58:02 2026: Finished community 422 in 0.000577872 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 423
+Sun Dec 13 16:58:02 2026: Finished community 423 in 0.0375271 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 424
+Sun Dec 13 16:58:02 2026: Finished community 424 in 0.00812034 seconds
+Sun Dec 13 16:58:02 2026: Compressing community 425
+Sun Dec 13 16:58:04 2026: Finished community 425 in 2.12775 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 426
+Sun Dec 13 16:58:04 2026: Finished community 426 in 0.000624295 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 427
+Sun Dec 13 16:58:04 2026: Finished community 427 in 0.000845822 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 428
+Sun Dec 13 16:58:04 2026: Finished community 428 in 0.00639627 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 429
+Sun Dec 13 16:58:04 2026: Finished community 429 in 0.00761098 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 430
+Sun Dec 13 16:58:04 2026: Finished community 430 in 0.0828261 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 431
+Sun Dec 13 16:58:04 2026: Finished community 431 in 0.00057997 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 432
+Sun Dec 13 16:58:04 2026: Finished community 432 in 0.0234358 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 433
+Sun Dec 13 16:58:04 2026: Finished community 433 in 0.000593386 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 434
+Sun Dec 13 16:58:04 2026: Finished community 434 in 0.000513051 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 435
+Sun Dec 13 16:58:04 2026: Finished community 435 in 0.000643783 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 436
+Sun Dec 13 16:58:04 2026: Finished community 436 in 0.00550161 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 437
+Sun Dec 13 16:58:04 2026: Finished community 437 in 0.00716599 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 438
+Sun Dec 13 16:58:04 2026: Finished community 438 in 0.000775555 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 439
+Sun Dec 13 16:58:04 2026: Finished community 439 in 0.000600772 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 440
+Sun Dec 13 16:58:04 2026: Finished community 440 in 0.000532222 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 441
+Sun Dec 13 16:58:04 2026: Finished community 441 in 0.000527305 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 442
+Sun Dec 13 16:58:04 2026: Finished community 442 in 0.00791921 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 443
+Sun Dec 13 16:58:04 2026: Finished community 443 in 0.000916676 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 444
+Sun Dec 13 16:58:04 2026: Finished community 444 in 0.000567751 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 445
+Sun Dec 13 16:58:04 2026: Finished community 445 in 0.00053431 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 446
+Sun Dec 13 16:58:04 2026: Finished community 446 in 0.00054308 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 447
+Sun Dec 13 16:58:04 2026: Finished community 447 in 0.000598471 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 448
+Sun Dec 13 16:58:04 2026: Finished community 448 in 0.00266953 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 449
+Sun Dec 13 16:58:04 2026: Finished community 449 in 0.0096475 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 450
+Sun Dec 13 16:58:04 2026: Finished community 450 in 0.0322863 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 451
+Sun Dec 13 16:58:04 2026: Finished community 451 in 0.440652 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 452
+Sun Dec 13 16:58:04 2026: Finished community 452 in 0.00190903 seconds
+Sun Dec 13 16:58:04 2026: Compressing community 453
+Sun Dec 13 16:58:05 2026: Finished community 453 in 0.03269 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 454
+Sun Dec 13 16:58:05 2026: Finished community 454 in 0.000603784 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 455
+Sun Dec 13 16:58:05 2026: Finished community 455 in 0.000584394 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 456
+Sun Dec 13 16:58:05 2026: Finished community 456 in 0.00575424 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 457
+Sun Dec 13 16:58:05 2026: Finished community 457 in 0.0735061 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 458
+Sun Dec 13 16:58:05 2026: Finished community 458 in 0.000917051 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 459
+Sun Dec 13 16:58:05 2026: Finished community 459 in 0.000573306 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 460
+Sun Dec 13 16:58:05 2026: Finished community 460 in 0.00488023 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 461
+Sun Dec 13 16:58:05 2026: Finished community 461 in 0.000868731 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 462
+Sun Dec 13 16:58:05 2026: Finished community 462 in 0.00474579 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 463
+Sun Dec 13 16:58:05 2026: Finished community 463 in 0.0478032 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 464
+Sun Dec 13 16:58:05 2026: Finished community 464 in 0.00835062 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 465
+Sun Dec 13 16:58:05 2026: Finished community 465 in 0.005887 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 466
+Sun Dec 13 16:58:05 2026: Finished community 466 in 0.0101014 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 467
+Sun Dec 13 16:58:05 2026: Finished community 467 in 0.0086485 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 468
+Sun Dec 13 16:58:05 2026: Finished community 468 in 0.108379 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 469
+Sun Dec 13 16:58:05 2026: Finished community 469 in 0.0484237 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 470
+Sun Dec 13 16:58:05 2026: Finished community 470 in 0.00445749 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 471
+Sun Dec 13 16:58:05 2026: Finished community 471 in 0.000614801 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 472
+Sun Dec 13 16:58:05 2026: Finished community 472 in 0.000597874 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 473
+Sun Dec 13 16:58:05 2026: Finished community 473 in 0.00832198 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 474
+Sun Dec 13 16:58:05 2026: Finished community 474 in 0.465433 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 475
+Sun Dec 13 16:58:05 2026: Finished community 475 in 0.00091239 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 476
+Sun Dec 13 16:58:05 2026: Finished community 476 in 0.00111907 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 477
+Sun Dec 13 16:58:05 2026: Finished community 477 in 0.00876383 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 478
+Sun Dec 13 16:58:05 2026: Finished community 478 in 0.00613356 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 479
+Sun Dec 13 16:58:05 2026: Finished community 479 in 0.000547623 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 480
+Sun Dec 13 16:58:05 2026: Finished community 480 in 0.000552442 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 481
+Sun Dec 13 16:58:05 2026: Finished community 481 in 0.0163911 seconds
+Sun Dec 13 16:58:05 2026: Compressing community 482
+Sun Dec 13 16:58:08 2026: Finished community 482 in 2.19834 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 483
+Sun Dec 13 16:58:08 2026: Finished community 483 in 0.00645717 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 484
+Sun Dec 13 16:58:08 2026: Finished community 484 in 0.0178435 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 485
+Sun Dec 13 16:58:08 2026: Finished community 485 in 0.000577806 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 486
+Sun Dec 13 16:58:08 2026: Finished community 486 in 0.00960962 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 487
+Sun Dec 13 16:58:08 2026: Finished community 487 in 0.645579 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 488
+Sun Dec 13 16:58:08 2026: Finished community 488 in 0.000685851 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 489
+Sun Dec 13 16:58:08 2026: Finished community 489 in 0.000761845 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 490
+Sun Dec 13 16:58:08 2026: Finished community 490 in 0.00144165 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 491
+Sun Dec 13 16:58:08 2026: Finished community 491 in 0.000533944 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 492
+Sun Dec 13 16:58:08 2026: Finished community 492 in 0.0725224 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 493
+Sun Dec 13 16:58:08 2026: Finished community 493 in 0.007227 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 494
+Sun Dec 13 16:58:08 2026: Finished community 494 in 0.0680135 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 495
+Sun Dec 13 16:58:08 2026: Finished community 495 in 0.000575646 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 496
+Sun Dec 13 16:58:08 2026: Finished community 496 in 0.00793985 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 497
+Sun Dec 13 16:58:08 2026: Finished community 497 in 0.0053511 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 498
+Sun Dec 13 16:58:08 2026: Finished community 498 in 0.00188634 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 499
+Sun Dec 13 16:58:08 2026: Finished community 499 in 0.0224935 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 500
+Sun Dec 13 16:58:08 2026: Finished community 500 in 0.0104895 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 501
+Sun Dec 13 16:58:08 2026: Finished community 501 in 0.000566821 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 502
+Sun Dec 13 16:58:08 2026: Finished community 502 in 0.000534724 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 503
+Sun Dec 13 16:58:08 2026: Finished community 503 in 0.00106764 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 504
+Sun Dec 13 16:58:08 2026: Finished community 504 in 0.00372943 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 505
+Sun Dec 13 16:58:08 2026: Finished community 505 in 0.0137733 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 506
+Sun Dec 13 16:58:08 2026: Finished community 506 in 0.00621023 seconds
+Sun Dec 13 16:58:08 2026: Compressing community 507
+Sun Dec 13 16:58:09 2026: Finished community 507 in 0.134572 seconds
+Sun Dec 13 16:58:09 2026: Compressing community 508
+Sun Dec 13 16:58:09 2026: Finished community 508 in 0.000581928 seconds
+Sun Dec 13 16:58:09 2026: Compressing community 509
+Sun Dec 13 16:58:09 2026: Finished community 509 in 0.000668455 seconds
+Sun Dec 13 16:58:09 2026: Compressing community 510
+Sun Dec 13 16:58:10 2026: Finished community 510 in 1.88607 seconds
+Sun Dec 13 16:58:10 2026: Compressing community 511
+Sun Dec 13 16:58:10 2026: Finished community 511 in 0.000566811 seconds
+Sun Dec 13 16:58:10 2026: Compressing community 512
+Sun Dec 13 16:58:11 2026: Finished community 512 in 0.059514 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 513
+Sun Dec 13 16:58:11 2026: Finished community 513 in 0.000593581 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 514
+Sun Dec 13 16:58:11 2026: Finished community 514 in 0.000550839 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 515
+Sun Dec 13 16:58:11 2026: Finished community 515 in 0.000540255 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 516
+Sun Dec 13 16:58:11 2026: Finished community 516 in 0.00888084 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 517
+Sun Dec 13 16:58:11 2026: Finished community 517 in 0.00113014 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 518
+Sun Dec 13 16:58:11 2026: Finished community 518 in 0.000870029 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 519
+Sun Dec 13 16:58:11 2026: Finished community 519 in 0.003397 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 520
+Sun Dec 13 16:58:11 2026: Finished community 520 in 0.000546497 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 521
+Sun Dec 13 16:58:11 2026: Finished community 521 in 0.0183263 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 522
+Sun Dec 13 16:58:11 2026: Finished community 522 in 0.000547829 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 523
+Sun Dec 13 16:58:11 2026: Finished community 523 in 0.00724287 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 524
+Sun Dec 13 16:58:11 2026: Finished community 524 in 0.000668615 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 525
+Sun Dec 13 16:58:11 2026: Finished community 525 in 0.0122399 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 526
+Sun Dec 13 16:58:11 2026: Finished community 526 in 0.216114 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 527
+Sun Dec 13 16:58:11 2026: Finished community 527 in 0.00103499 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 528
+Sun Dec 13 16:58:11 2026: Finished community 528 in 0.0361107 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 529
+Sun Dec 13 16:58:11 2026: Finished community 529 in 0.00493156 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 530
+Sun Dec 13 16:58:11 2026: Finished community 530 in 0.000576245 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 531
+Sun Dec 13 16:58:11 2026: Finished community 531 in 0.000855679 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 532
+Sun Dec 13 16:58:11 2026: Finished community 532 in 0.011281 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 533
+Sun Dec 13 16:58:11 2026: Finished community 533 in 0.00738152 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 534
+Sun Dec 13 16:58:11 2026: Finished community 534 in 0.000619768 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 535
+Sun Dec 13 16:58:11 2026: Finished community 535 in 0.0165455 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 536
+Sun Dec 13 16:58:11 2026: Finished community 536 in 0.000735116 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 537
+Sun Dec 13 16:58:11 2026: Finished community 537 in 0.000616888 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 538
+Sun Dec 13 16:58:11 2026: Finished community 538 in 0.000520015 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 539
+Sun Dec 13 16:58:11 2026: Finished community 539 in 0.00470153 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 540
+Sun Dec 13 16:58:11 2026: Finished community 540 in 0.000565936 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 541
+Sun Dec 13 16:58:11 2026: Finished community 541 in 0.0348716 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 542
+Sun Dec 13 16:58:11 2026: Finished community 542 in 0.0111656 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 543
+Sun Dec 13 16:58:11 2026: Finished community 543 in 0.00361253 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 544
+Sun Dec 13 16:58:11 2026: Finished community 544 in 0.0105109 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 545
+Sun Dec 13 16:58:11 2026: Finished community 545 in 0.00110118 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 546
+Sun Dec 13 16:58:11 2026: Finished community 546 in 0.0255932 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 547
+Sun Dec 13 16:58:11 2026: Finished community 547 in 0.000584444 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 548
+Sun Dec 13 16:58:11 2026: Finished community 548 in 0.0828484 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 549
+Sun Dec 13 16:58:11 2026: Finished community 549 in 0.00887683 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 550
+Sun Dec 13 16:58:11 2026: Finished community 550 in 0.000610623 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 551
+Sun Dec 13 16:58:11 2026: Finished community 551 in 0.000559848 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 552
+Sun Dec 13 16:58:11 2026: Finished community 552 in 0.0632819 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 553
+Sun Dec 13 16:58:11 2026: Finished community 553 in 0.00291994 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 554
+Sun Dec 13 16:58:11 2026: Finished community 554 in 0.0597951 seconds
+Sun Dec 13 16:58:11 2026: Compressing community 555
+Sun Dec 13 16:58:12 2026: Finished community 555 in 0.484563 seconds
+Sun Dec 13 16:58:12 2026: Compressing community 556
+Sun Dec 13 16:58:12 2026: Finished community 556 in 0.224804 seconds
+Sun Dec 13 16:58:12 2026: Finished splitting and gzipping
+Sun Dec 13 16:58:12 2026: After split and gzip (RSS 335.64 MB)
+Sun Dec 13 16:58:12 2026: Writing node hash index to out/pggbY.gfaidx.gfa.gz.ndx
+Sun Dec 13 16:58:14 2026: Estimated step bytes per edge: name order 2.59593, first-appearance order 2.80383
+Sun Dec 13 16:58:14 2026: Node ids ordered by community, then integer segment name
+Sun Dec 13 16:58:17 2026: Finished node hash index in 4.69127 seconds
+Sun Dec 13 16:58:17 2026: After node hash index (RSS 14.54 MB)
+Sun Dec 13 16:58:17 2026: Building node length index out/pggbY.gfaidx.gfa.gz.lnx
+Sun Dec 13 16:58:20 2026: Finished node length index in 3.72654 seconds
+Sun Dec 13 16:58:20 2026: After node length index (RSS 14.54 MB)
+Sun Dec 13 16:58:20 2026: Building path index out/pggbY.gfaidx.gfa.gz.pdx
+Sun Dec 13 16:58:20 2026: Scanning S lines for node ids
+Sun Dec 13 16:58:26 2026: Scanning P/W lines for path steps
+Sun Dec 13 16:58:48 2026: Spilled 50 posting runs covering 279620250 postings
+Sun Dec 13 16:59:09 2026: Finished scanning 1053 P/W records covering 544640313 steps; spilled 98 posting runs
+Sun Dec 13 16:59:10 2026: Building per-node path postings
+Sun Dec 13 16:59:10 2026: Final posting merge across 98 run files
+Sun Dec 13 16:59:21 2026: Merged 100000000 postings into node blocks
+Sun Dec 13 16:59:32 2026: Merged 200000000 postings into node blocks
+Sun Dec 13 16:59:43 2026: Merged 300000000 postings into node blocks
+Sun Dec 13 16:59:54 2026: Merged 400000000 postings into node blocks
+Sun Dec 13 17:00:05 2026: Merged 500000000 postings into node blocks
+Sun Dec 13 17:00:10 2026: Final posting merge wrote 544640313 postings into compressed node blocks
+Sun Dec 13 17:00:12 2026: Indexed 1053 paths, 4122486 nodes, 544640313 path steps in 111.593 seconds
+Sun Dec 13 17:00:12 2026: Finished path index in 111.605 seconds
+Sun Dec 13 17:00:12 2026: After path index (RSS 14.84 MB)
+Sun Dec 13 17:00:12 2026: Building path coordinate checkpoint index out/pggbY.gfaidx.gfa.gz.pcx
+Sun Dec 13 17:00:12 2026: Streaming path checkpoints to temporary file tmp/gfaidx_tmp_31876674899980373/gfaidx_path_checkpoints_tmp_31876966655125780/path_checkpoints.pcx
+Sun Dec 13 17:00:12 2026: Latest checkpoint temp directory: tmp/gfaidx_tmp_31876674899980373/latest_path_checkpoints
+Sun Dec 13 17:00:12 2026: Checkpoint scan covers 1053 paths and 544640313 path steps; reporting every 10 completed path(s)
+Sun Dec 13 17:00:12 2026: Starting checkpoint path 1/1053 (3910400 steps)
+Sun Dec 13 17:00:12 2026: Processed 10/1053 paths, 20103670/544640313 steps (3.7%), wrote 4913 checkpoints in 0.31989 seconds; next path 11/1053 has 2024061 steps
+Sun Dec 13 17:00:12 2026: Processed 20/1053 paths, 23666817/544640313 steps (4.3%), wrote 5790 checkpoints in 0.373139 seconds; next path 21/1053 has 10539 steps
+Sun Dec 13 17:00:12 2026: Processed 30/1053 paths, 28062931/544640313 steps (5.2%), wrote 6867 checkpoints in 0.442195 seconds; next path 31/1053 has 79998 steps
+Sun Dec 13 17:00:12 2026: Processed 40/1053 paths, 29490465/544640313 steps (5.4%), wrote 7221 checkpoints in 0.468477 seconds; next path 41/1053 has 280480 steps
+Sun Dec 13 17:00:12 2026: Processed 50/1053 paths, 32907518/544640313 steps (6.0%), wrote 8061 checkpoints in 0.524919 seconds; next path 51/1053 has 455037 steps
+Sun Dec 13 17:00:13 2026: Processed 60/1053 paths, 34482696/544640313 steps (6.3%), wrote 8453 checkpoints in 0.551331 seconds; next path 61/1053 has 1 steps
+Sun Dec 13 17:00:13 2026: Processed 70/1053 paths, 35180129/544640313 steps (6.5%), wrote 8629 checkpoints in 0.564193 seconds; next path 71/1053 has 147832 steps
+Sun Dec 13 17:00:13 2026: Processed 80/1053 paths, 35436056/544640313 steps (6.5%), wrote 8700 checkpoints in 0.568925 seconds; next path 81/1053 has 2947528 steps
+Sun Dec 13 17:00:13 2026: Processed 90/1053 paths, 46225907/544640313 steps (8.5%), wrote 11341 checkpoints in 0.734934 seconds; next path 91/1053 has 163195 steps
+Sun Dec 13 17:00:13 2026: Processed 100/1053 paths, 47851283/544640313 steps (8.8%), wrote 11742 checkpoints in 0.764508 seconds; next path 101/1053 has 1006085 steps
+Sun Dec 13 17:00:13 2026: Processed 110/1053 paths, 57357591/544640313 steps (10.5%), wrote 14069 checkpoints in 0.916032 seconds; next path 111/1053 has 1823285 steps
+Sun Dec 13 17:00:13 2026: Processed 120/1053 paths, 62994715/544640313 steps (11.6%), wrote 15451 checkpoints in 1.00888 seconds; next path 121/1053 has 102193 steps
+Sun Dec 13 17:00:13 2026: Processed 130/1053 paths, 65701075/544640313 steps (12.1%), wrote 16116 checkpoints in 1.05744 seconds; next path 131/1053 has 507128 steps
+Sun Dec 13 17:00:13 2026: Processed 140/1053 paths, 69157299/544640313 steps (12.7%), wrote 16966 checkpoints in 1.11125 seconds; next path 141/1053 has 83736 steps
+Sun Dec 13 17:00:13 2026: Processed 150/1053 paths, 71557658/544640313 steps (13.1%), wrote 17559 checkpoints in 1.15244 seconds; next path 151/1053 has 27795 steps
+Sun Dec 13 17:00:13 2026: Processed 160/1053 paths, 74822955/544640313 steps (13.7%), wrote 18360 checkpoints in 1.20442 seconds; next path 161/1053 has 126686 steps
+Sun Dec 13 17:00:13 2026: Processed 170/1053 paths, 88162308/544640313 steps (16.2%), wrote 21621 checkpoints in 1.41758 seconds; next path 171/1053 has 1 steps
+Sun Dec 13 17:00:13 2026: Processed 180/1053 paths, 92450873/544640313 steps (17.0%), wrote 22677 checkpoints in 1.48561 seconds; next path 181/1053 has 61326 steps
+Sun Dec 13 17:00:14 2026: Processed 190/1053 paths, 96710463/544640313 steps (17.8%), wrote 23724 checkpoints in 1.55469 seconds; next path 191/1053 has 252596 steps
+Sun Dec 13 17:00:14 2026: Processed 200/1053 paths, 99424550/544640313 steps (18.3%), wrote 24393 checkpoints in 1.60119 seconds; next path 201/1053 has 428783 steps
+Sun Dec 13 17:00:14 2026: Processed 210/1053 paths, 103071748/544640313 steps (18.9%), wrote 25289 checkpoints in 1.66231 seconds; next path 211/1053 has 29251 steps
+Sun Dec 13 17:00:14 2026: Processed 220/1053 paths, 108402059/544640313 steps (19.9%), wrote 26595 checkpoints in 1.7519 seconds; next path 221/1053 has 133458 steps
+Sun Dec 13 17:00:14 2026: Processed 230/1053 paths, 116864032/544640313 steps (21.5%), wrote 28665 checkpoints in 1.88764 seconds; next path 231/1053 has 77751 steps
+Sun Dec 13 17:00:14 2026: Processed 240/1053 paths, 121213076/544640313 steps (22.3%), wrote 29733 checkpoints in 1.95345 seconds; next path 241/1053 has 1417 steps
+Sun Dec 13 17:00:14 2026: Processed 250/1053 paths, 136662469/544640313 steps (25.1%), wrote 33509 checkpoints in 2.19989 seconds; next path 251/1053 has 41187 steps
+Sun Dec 13 17:00:14 2026: Processed 260/1053 paths, 141604693/544640313 steps (26.0%), wrote 34721 checkpoints in 2.28074 seconds; next path 261/1053 has 604422 steps
+Sun Dec 13 17:00:14 2026: Processed 270/1053 paths, 147262092/544640313 steps (27.0%), wrote 36107 checkpoints in 2.37506 seconds; next path 271/1053 has 3848962 steps
+Sun Dec 13 17:00:15 2026: Processed 280/1053 paths, 162210373/544640313 steps (29.8%), wrote 39762 checkpoints in 2.61299 seconds; next path 281/1053 has 3571981 steps
+Sun Dec 13 17:00:15 2026: Processed 290/1053 paths, 167623027/544640313 steps (30.8%), wrote 41090 checkpoints in 2.69947 seconds; next path 291/1053 has 1 steps
+Sun Dec 13 17:00:15 2026: Processed 300/1053 paths, 169106664/544640313 steps (31.0%), wrote 41459 checkpoints in 2.72372 seconds; next path 301/1053 has 6646 steps
+Sun Dec 13 17:00:15 2026: Processed 310/1053 paths, 170700081/544640313 steps (31.3%), wrote 41855 checkpoints in 2.74761 seconds; next path 311/1053 has 12622 steps
+Sun Dec 13 17:00:15 2026: Processed 320/1053 paths, 170790561/544640313 steps (31.4%), wrote 41883 checkpoints in 2.74927 seconds; next path 321/1053 has 2235 steps
+Sun Dec 13 17:00:15 2026: Processed 330/1053 paths, 176164802/544640313 steps (32.3%), wrote 43200 checkpoints in 2.83324 seconds; next path 331/1053 has 182437 steps
+Sun Dec 13 17:00:15 2026: Processed 340/1053 paths, 185287655/544640313 steps (34.0%), wrote 45435 checkpoints in 2.97743 seconds; next path 341/1053 has 552875 steps
+Sun Dec 13 17:00:15 2026: Processed 350/1053 paths, 191286438/544640313 steps (35.1%), wrote 46906 checkpoints in 3.07407 seconds; next path 351/1053 has 95116 steps
+Sun Dec 13 17:00:15 2026: Processed 360/1053 paths, 194831408/544640313 steps (35.8%), wrote 47778 checkpoints in 3.13011 seconds; next path 361/1053 has 2361 steps
+Sun Dec 13 17:00:15 2026: Processed 370/1053 paths, 198128405/544640313 steps (36.4%), wrote 48591 checkpoints in 3.17987 seconds; next path 371/1053 has 9052 steps
+Sun Dec 13 17:00:15 2026: Processed 380/1053 paths, 207031792/544640313 steps (38.0%), wrote 50771 checkpoints in 3.31878 seconds; next path 381/1053 has 82387 steps
+Sun Dec 13 17:00:15 2026: Processed 390/1053 paths, 210028375/544640313 steps (38.6%), wrote 51506 checkpoints in 3.37124 seconds; next path 391/1053 has 1 steps
+Sun Dec 13 17:00:15 2026: Processed 400/1053 paths, 210532416/544640313 steps (38.7%), wrote 51636 checkpoints in 3.37973 seconds; next path 401/1053 has 946805 steps
+Sun Dec 13 17:00:15 2026: Processed 410/1053 paths, 214036560/544640313 steps (39.3%), wrote 52498 checkpoints in 3.43663 seconds; next path 411/1053 has 27389 steps
+Sun Dec 13 17:00:15 2026: Processed 420/1053 paths, 215705400/544640313 steps (39.6%), wrote 52910 checkpoints in 3.46313 seconds; next path 421/1053 has 40309 steps
+Sun Dec 13 17:00:15 2026: Processed 430/1053 paths, 218098054/544640313 steps (40.0%), wrote 53498 checkpoints in 3.5017 seconds; next path 431/1053 has 855556 steps
+Sun Dec 13 17:00:15 2026: Processed 440/1053 paths, 220225062/544640313 steps (40.4%), wrote 54023 checkpoints in 3.53769 seconds; next path 441/1053 has 160193 steps
+Sun Dec 13 17:00:16 2026: Processed 450/1053 paths, 221896899/544640313 steps (40.7%), wrote 54437 checkpoints in 3.56594 seconds; next path 451/1053 has 725013 steps
+Sun Dec 13 17:00:16 2026: Processed 460/1053 paths, 224637634/544640313 steps (41.2%), wrote 55111 checkpoints in 3.61254 seconds; next path 461/1053 has 70300 steps
+Sun Dec 13 17:00:16 2026: Processed 470/1053 paths, 226134530/544640313 steps (41.5%), wrote 55481 checkpoints in 3.63651 seconds; next path 471/1053 has 1 steps
+Sun Dec 13 17:00:16 2026: Processed 480/1053 paths, 231968336/544640313 steps (42.6%), wrote 56911 checkpoints in 3.72892 seconds; next path 481/1053 has 889544 steps
+Sun Dec 13 17:00:16 2026: Processed 490/1053 paths, 236639494/544640313 steps (43.4%), wrote 58058 checkpoints in 3.80034 seconds; next path 491/1053 has 855884 steps
+Sun Dec 13 17:00:16 2026: Processed 500/1053 paths, 244033261/544640313 steps (44.8%), wrote 59868 checkpoints in 3.9165 seconds; next path 501/1053 has 9214 steps
+Sun Dec 13 17:00:16 2026: Processed 510/1053 paths, 249840624/544640313 steps (45.9%), wrote 61292 checkpoints in 4.01253 seconds; next path 511/1053 has 152801 steps
+Sun Dec 13 17:00:16 2026: Processed 520/1053 paths, 256023309/544640313 steps (47.0%), wrote 62807 checkpoints in 4.11054 seconds; next path 521/1053 has 1268 steps
+Sun Dec 13 17:00:16 2026: Processed 530/1053 paths, 264095816/544640313 steps (48.5%), wrote 64784 checkpoints in 4.23772 seconds; next path 531/1053 has 968020 steps
+Sun Dec 13 17:00:16 2026: Processed 540/1053 paths, 274182054/544640313 steps (50.3%), wrote 67252 checkpoints in 4.40003 seconds; next path 541/1053 has 2913072 steps
+Sun Dec 13 17:00:17 2026: Processed 550/1053 paths, 285200527/544640313 steps (52.4%), wrote 69947 checkpoints in 4.57062 seconds; next path 551/1053 has 237931 steps
+Sun Dec 13 17:00:17 2026: Processed 560/1053 paths, 289303374/544640313 steps (53.1%), wrote 70954 checkpoints in 4.63757 seconds; next path 561/1053 has 741554 steps
+Sun Dec 13 17:00:17 2026: Processed 570/1053 paths, 296341727/544640313 steps (54.4%), wrote 72678 checkpoints in 4.74715 seconds; next path 571/1053 has 1762284 steps
+Sun Dec 13 17:00:17 2026: Processed 580/1053 paths, 301650354/544640313 steps (55.4%), wrote 73980 checkpoints in 4.82823 seconds; next path 581/1053 has 13407 steps
+Sun Dec 13 17:00:17 2026: Processed 590/1053 paths, 302391010/544640313 steps (55.5%), wrote 74165 checkpoints in 4.84122 seconds; next path 591/1053 has 16753 steps
+Sun Dec 13 17:00:17 2026: Processed 600/1053 paths, 302783059/544640313 steps (55.6%), wrote 74267 checkpoints in 4.84838 seconds; next path 601/1053 has 7973 steps
+Sun Dec 13 17:00:17 2026: Processed 610/1053 paths, 308223969/544640313 steps (56.6%), wrote 75600 checkpoints in 4.93396 seconds; next path 611/1053 has 40570 steps
+Sun Dec 13 17:00:17 2026: Processed 620/1053 paths, 313485688/544640313 steps (57.6%), wrote 76890 checkpoints in 5.01563 seconds; next path 621/1053 has 917586 steps
+Sun Dec 13 17:00:17 2026: Processed 630/1053 paths, 315329013/544640313 steps (57.9%), wrote 77347 checkpoints in 5.04329 seconds; next path 631/1053 has 4061763 steps
+Sun Dec 13 17:00:17 2026: Processed 640/1053 paths, 322566746/544640313 steps (59.2%), wrote 79119 checkpoints in 5.15705 seconds; next path 641/1053 has 6174 steps
+Sun Dec 13 17:00:17 2026: Processed 650/1053 paths, 325853237/544640313 steps (59.8%), wrote 79927 checkpoints in 5.20816 seconds; next path 651/1053 has 98397 steps
+Sun Dec 13 17:00:17 2026: Processed 660/1053 paths, 333095826/544640313 steps (61.2%), wrote 81702 checkpoints in 5.32177 seconds; next path 661/1053 has 2376939 steps
+Sun Dec 13 17:00:17 2026: Processed 670/1053 paths, 337828401/544640313 steps (62.0%), wrote 82864 checkpoints in 5.39766 seconds; next path 671/1053 has 584724 steps
+Sun Dec 13 17:00:17 2026: Processed 680/1053 paths, 341634596/544640313 steps (62.7%), wrote 83800 checkpoints in 5.45819 seconds; next path 681/1053 has 78086 steps
+Sun Dec 13 17:00:17 2026: Processed 690/1053 paths, 345019401/544640313 steps (63.3%), wrote 84633 checkpoints in 5.50926 seconds; next path 691/1053 has 535292 steps
+Sun Dec 13 17:00:18 2026: Processed 700/1053 paths, 349680347/544640313 steps (64.2%), wrote 85778 checkpoints in 5.58061 seconds; next path 701/1053 has 7477 steps
+Sun Dec 13 17:00:18 2026: Processed 710/1053 paths, 352531206/544640313 steps (64.7%), wrote 86479 checkpoints in 5.62948 seconds; next path 711/1053 has 2316848 steps
+Sun Dec 13 17:00:18 2026: Processed 720/1053 paths, 355990363/544640313 steps (65.4%), wrote 87331 checkpoints in 5.68429 seconds; next path 721/1053 has 2739822 steps
+Sun Dec 13 17:00:18 2026: Processed 730/1053 paths, 363552910/544640313 steps (66.8%), wrote 89185 checkpoints in 5.80684 seconds; next path 731/1053 has 23831 steps
+Sun Dec 13 17:00:18 2026: Processed 740/1053 paths, 364690792/544640313 steps (67.0%), wrote 89466 checkpoints in 5.82343 seconds; next path 741/1053 has 3846548 steps
+Sun Dec 13 17:00:18 2026: Processed 750/1053 paths, 369800312/544640313 steps (67.9%), wrote 90721 checkpoints in 5.90317 seconds; next path 751/1053 has 2876055 steps
+Sun Dec 13 17:00:18 2026: Processed 760/1053 paths, 375096061/544640313 steps (68.9%), wrote 92018 checkpoints in 5.98748 seconds; next path 761/1053 has 40058 steps
+Sun Dec 13 17:00:18 2026: Processed 770/1053 paths, 382185304/544640313 steps (70.2%), wrote 93755 checkpoints in 6.10089 seconds; next path 771/1053 has 109775 steps
+Sun Dec 13 17:00:18 2026: Processed 780/1053 paths, 391397489/544640313 steps (71.9%), wrote 96010 checkpoints in 6.24644 seconds; next path 781/1053 has 1 steps
+Sun Dec 13 17:00:18 2026: Processed 790/1053 paths, 396965565/544640313 steps (72.9%), wrote 97375 checkpoints in 6.33098 seconds; next path 791/1053 has 237303 steps
+Sun Dec 13 17:00:18 2026: Processed 800/1053 paths, 397845440/544640313 steps (73.0%), wrote 97596 checkpoints in 6.34692 seconds; next path 801/1053 has 612 steps
+Sun Dec 13 17:00:18 2026: Processed 810/1053 paths, 399232574/544640313 steps (73.3%), wrote 97941 checkpoints in 6.36868 seconds; next path 811/1053 has 566 steps
+Sun Dec 13 17:00:18 2026: Processed 820/1053 paths, 403913733/544640313 steps (74.2%), wrote 99091 checkpoints in 6.44403 seconds; next path 821/1053 has 20572 steps
+Sun Dec 13 17:00:18 2026: Processed 830/1053 paths, 406811282/544640313 steps (74.7%), wrote 99803 checkpoints in 6.48978 seconds; next path 831/1053 has 551709 steps
+Sun Dec 13 17:00:19 2026: Processed 840/1053 paths, 420198620/544640313 steps (77.2%), wrote 103077 checkpoints in 6.69737 seconds; next path 841/1053 has 379007 steps
+Sun Dec 13 17:00:19 2026: Processed 850/1053 paths, 429029538/544640313 steps (78.8%), wrote 105237 checkpoints in 6.83906 seconds; next path 851/1053 has 896695 steps
+Sun Dec 13 17:00:19 2026: Processed 860/1053 paths, 433391612/544640313 steps (79.6%), wrote 106309 checkpoints in 6.91314 seconds; next path 861/1053 has 55715 steps
+Sun Dec 13 17:00:19 2026: Processed 870/1053 paths, 439084018/544640313 steps (80.6%), wrote 107704 checkpoints in 7.00326 seconds; next path 871/1053 has 128223 steps
+Sun Dec 13 17:00:19 2026: Processed 880/1053 paths, 439571845/544640313 steps (80.7%), wrote 107830 checkpoints in 7.01213 seconds; next path 881/1053 has 3233720 steps
+Sun Dec 13 17:00:19 2026: Processed 890/1053 paths, 455221817/544640313 steps (83.6%), wrote 111656 checkpoints in 7.26733 seconds; next path 891/1053 has 112647 steps
+Sun Dec 13 17:00:19 2026: Processed 900/1053 paths, 456071414/544640313 steps (83.7%), wrote 111872 checkpoints in 7.27993 seconds; next path 901/1053 has 451298 steps
+Sun Dec 13 17:00:19 2026: Processed 910/1053 paths, 458890918/544640313 steps (84.3%), wrote 112567 checkpoints in 7.3241 seconds; next path 911/1053 has 556 steps
+Sun Dec 13 17:00:19 2026: Processed 920/1053 paths, 459758319/544640313 steps (84.4%), wrote 112786 checkpoints in 7.33852 seconds; next path 921/1053 has 2131 steps
+Sun Dec 13 17:00:19 2026: Processed 930/1053 paths, 462887642/544640313 steps (85.0%), wrote 113556 checkpoints in 7.38746 seconds; next path 931/1053 has 1 steps
+Sun Dec 13 17:00:19 2026: Processed 940/1053 paths, 467449473/544640313 steps (85.8%), wrote 114678 checkpoints in 7.4588 seconds; next path 941/1053 has 802164 steps
+Sun Dec 13 17:00:20 2026: Processed 950/1053 paths, 474724621/544640313 steps (87.2%), wrote 116460 checkpoints in 7.58043 seconds; next path 951/1053 has 40012 steps
+Sun Dec 13 17:00:20 2026: Processed 960/1053 paths, 484013034/544640313 steps (88.9%), wrote 118733 checkpoints in 7.73479 seconds; next path 961/1053 has 1 steps
+Sun Dec 13 17:00:20 2026: Processed 970/1053 paths, 494349876/544640313 steps (90.8%), wrote 121262 checkpoints in 7.89709 seconds; next path 971/1053 has 160464 steps
+Sun Dec 13 17:00:20 2026: Processed 980/1053 paths, 497945374/544640313 steps (91.4%), wrote 122146 checkpoints in 7.95178 seconds; next path 981/1053 has 159044 steps
+Sun Dec 13 17:00:20 2026: Processed 990/1053 paths, 500452390/544640313 steps (91.9%), wrote 122764 checkpoints in 7.99508 seconds; next path 991/1053 has 77748 steps
+Sun Dec 13 17:00:20 2026: Processed 1000/1053 paths, 515007775/544640313 steps (94.6%), wrote 126323 checkpoints in 8.23027 seconds; next path 1001/1053 has 286448 steps
+Sun Dec 13 17:00:20 2026: Processed 1010/1053 paths, 524681799/544640313 steps (96.3%), wrote 128690 checkpoints in 8.38324 seconds; next path 1011/1053 has 19143 steps
+Sun Dec 13 17:00:20 2026: Processed 1020/1053 paths, 527656641/544640313 steps (96.9%), wrote 129422 checkpoints in 8.42691 seconds; next path 1021/1053 has 276 steps
+Sun Dec 13 17:00:21 2026: Processed 1030/1053 paths, 536504185/544640313 steps (98.5%), wrote 131589 checkpoints in 8.56643 seconds; next path 1031/1053 has 1 steps
+Sun Dec 13 17:00:21 2026: Processed 1040/1053 paths, 540844839/544640313 steps (99.3%), wrote 132655 checkpoints in 8.63386 seconds; next path 1041/1053 has 1601393 steps
+Sun Dec 13 17:00:21 2026: Processed 1050/1053 paths, 544351402/544640313 steps (99.9%), wrote 133515 checkpoints in 8.68822 seconds; next path 1051/1053 has 1 steps
+Sun Dec 13 17:00:21 2026: Processed 1053/1053 paths, 544640313/544640313 steps (100.0%), wrote 133588 checkpoints in 8.6925 seconds
+Sun Dec 13 17:00:21 2026: Finished path coordinate checkpoint index in 8.69595 seconds
+Sun Dec 13 17:00:21 2026: After path coordinate checkpoint index (RSS 14.88 MB)
+Sun Dec 13 17:00:21 2026: Publishing final output files
+Sun Dec 13 17:00:21 2026: Removing the temporary files
+Sun Dec 13 17:00:21 2026: Finished in total time of 300.818 seconds

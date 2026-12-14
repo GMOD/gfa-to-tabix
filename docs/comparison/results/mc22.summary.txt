@@ -1,21 +1,21 @@
 40 windows of 65536 bp on GRCh38#0#chr22, 0 failed in gfaidx
-walk file (mc22.GRCh38.walks.gz): 47,902 bytes at open
+walk file (mc22.GRCh38.walks.gz): 47,934 bytes at open
   bytes per window                   median         51,587  p90         73,034  max         85,808
   byte ranges per window             median              2  p90              3  max              3
   blocks unit of the tile, bytes     median              0  p90              0  max         63,571
-walk file with bases (mc22.seq.GRCh38.walks.gz): 48,458 bytes at open
+walk file with bases (mc22.seq.GRCh38.walks.gz): 48,490 bytes at open
   bytes per window                   median         90,670  p90        115,230  max        125,314
   byte ranges per window             median              2  p90              3  max              3
-gfaidx get_region --mode all --with_coords: 328,508 bytes in 13 ranges read by every window
-  bytes per window                   median      3,636,857  p90      4,732,086  max     39,666,676
-    of them in memory-mapped files   median      1,273,856  p90      1,298,432  max      1,331,200
-  byte ranges per window             median            964  p90            977  max         46,802
-  bytes, gaps to 64 KB joined        median     14,751,460  p90     15,878,391  max     49,705,876
-  byte ranges, gaps to 64 KB joined  median            489  p90            497  max            548
+gfaidx get_region --mode all --with_coords : 338,647 bytes in 13 ranges read by every window
+  bytes per window                   median      3,641,226  p90      4,735,640  max     39,580,217
+    of them in memory-mapped files   median      1,268,012  p90      1,306,624  max      1,314,816
+  byte ranges per window             median            963  p90            974  max         46,756
+  bytes, gaps to 64 KB joined        median     14,777,920  p90     15,878,545  max     49,479,984
+  byte ranges, gaps to 64 KB joined  median            488  p90            493  max            495
   files per window                   median              5  p90              5  max              5
-  wall ms, first run                 median             69  p90            120  max            791
-  wall ms, median of runs            median             68  p90            120  max            791
-  peak memory, KB                    median          4,840  p90          5,420  max         35,564
+  wall ms, first run                 median             71  p90            123  max            883
+  wall ms, median of runs            median             71  p90            126  max            901
+  peak memory, KB                    median          4,836  p90          5,188  max         35,044
   GFA written, bytes                 median      8,193,195  p90     13,632,932  max    110,904,412
   segments in the GFA                median          2,664  p90          5,350  max        150,088
   path lines in the GFA              median            464  p90            464  max            465

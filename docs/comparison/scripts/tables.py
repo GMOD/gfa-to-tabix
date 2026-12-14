@@ -53,8 +53,10 @@ def table(header, body):
 def versions():
     version, commit, node = (RESULTS / "graph-walks.commit.txt").read_text().split()
     load = ", ".join(f"{max(float(r['load1']) for r in rows(f'{g}.times.tsv')):.2f} on {label}" for g, label in GRAPHS.items())
+    others = sorted(float(r["other_cores"]) for r in rows("build.tsv") if float(r["seconds"]) >= 60)
     return "\n".join("- " + line for line in (RESULTS / "versions.txt").read_text().splitlines()
-                     + [f"@jbrowse/graph-walks {version} at commit {commit}, on Node {node}",
+                     + [f"@gmod/gfa-tabix {version} at commit {commit}, on Node {node}",
+                        f"other users' jobs kept {others[0]:.1f} to {others[-1]:.1f} cores busy during each build step of a minute or more",
                         f"each timed window began at a 1-minute load average of at most {load}"])
 
 

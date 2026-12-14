@@ -1,8 +1,8 @@
 {
   "gfaidx_version": "2.3.2",
-  "created": "2026-11-18T23:40:38Z",
+  "created": "2026-12-14T00:47:48Z",
   "input": {
-    "path": "/home/cdiesh/work/arb-format-opus/in/mc22.gfa",
+    "path": "/home/cdiesh/work/gfaidx-compare/in/mc22.gfa",
     "bytes": 6538361984
   },
   "output": "out/mc22.gfaidx.gfa.gz",
@@ -31,15 +31,15 @@
     "path_steps": 630140053
   },
   "index": {
-    "communities": 1545,
+    "communities": 1558,
     "node_order": "integer_name",
-    "elapsed_seconds": 172.4,
+    "elapsed_seconds": 256.3,
     "file_bytes": {
-      "gz": 41480020,
-      "idx": 29384,
-      "ndx": 49966168,
+      "gz": 41507666,
+      "idx": 29653,
+      "ndx": 49966232,
       "lnx": 12490004,
-      "pdx": 1098229558,
+      "pdx": 1097840032,
       "pcx": 1262168
     }
   }

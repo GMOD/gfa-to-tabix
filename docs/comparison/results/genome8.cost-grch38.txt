@@ -1,4 +1,4 @@
-/home/cdiesh/work/blocks/genome-5.0.0/hprc-v2.1-mc-grch38.GRCh38.walks.gz: tile 65536; 47440 windows of one tile
+/home/cdiesh/work/gfaidx-compare/genome/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz: tile 65536; 47440 windows of one tile
   walk rows  median          926  p90          928  p99          931  max          1,747
   gz bytes   median       47,407  p90       62,024  p99      137,952  max        361,262
   steps      median    1,618,698  p90    2,117,226  p99    3,484,722  max      7,938,225

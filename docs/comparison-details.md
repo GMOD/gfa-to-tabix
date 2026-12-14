@@ -31,10 +31,11 @@ below from that output.
 
 <!-- generated:versions -->
 - gfaidx 2.3.2, the release's Linux x86-64 binary (sha256 60df8bc2efbb41fb), with index_gfa --threads 8
-- gfa-to-tabix 5.0.0 at commit 427efd8
-- 24 cores and 125 GB of memory
-- @jbrowse/graph-walks 9.1.0 at commit 9983c3f, on Node v24.22.1
-- each timed window began at a 1-minute load average of at most 2.69 on MC chr22, 2.98 on pggb chrY
+- gfa-to-tabix 5.3.0 at commit 584ec48
+- 20 cores and 125 GB of memory
+- @gmod/gfa-tabix 14.1.0 at commit f8659f2, on Node v24.22.1
+- other users' jobs kept 2.5 to 3.6 cores busy during each build step of a minute or more
+- each timed window began at a 1-minute load average of at most 5.40 on MC chr22, 5.47 on pggb chrY
 <!-- /generated -->
 
 <!-- generated:graphs -->
@@ -49,11 +50,11 @@ below from that output.
 <!-- generated:build -->
 | time and peak memory | MC chr22 | pggb chrY |
 | --- | --- | --- |
-| gfaidx `index_gfa --threads 8` | 172 s, 0.8 GiB | 215 s, 0.9 GiB |
-| gfaidx `index_coordinates` | 2 s, 0.1 GiB | 5 s, 0.1 GiB |
-| gfa-to-tabix `--walks` | 53 s, 1.0 GiB | 130 s, 6.7 GiB |
-| gfa-to-tabix `--walks --sequences` | 54 s, 1.5 GiB | 247 s, 13.6 GiB |
-| gfa-to-tabix, the node and link index | 145 s, 7.8 GiB | 112 s, 7.0 GiB |
+| gfaidx `index_gfa --threads 8` | 256 s, 0.8 GiB | 301 s, 0.9 GiB |
+| gfaidx `index_coordinates` | 3 s, 0.1 GiB | 6 s, 0.1 GiB |
+| gfa-to-tabix `--walks` | 68 s, 1.2 GiB | 161 s, 6.7 GiB |
+| gfa-to-tabix `--walks --sequences` | 70 s, 1.3 GiB | 182 s, 13.6 GiB |
+| gfa-to-tabix, the node and link index | 312 s, 7.8 GiB | 157 s, 7.0 GiB |
 <!-- /generated -->
 
 <!-- generated:sizes -->
@@ -73,9 +74,9 @@ below from that output.
   much again with bases. The node and link index writer holds the whole
   graph in memory
 - **Time:** without bases, the walk writer finishes first on both graphs.
-  It ran on 24 cores, and `gfaidx index_gfa` ran on 8 threads, which it
-  uses to build the path index. Other jobs shared the machine, so the times
-  are rough
+  It uses every core, and `gfaidx index_gfa` ran on 8 threads, which it
+  uses to build the path index. Other users' jobs kept a steady few cores
+  busy throughout, the same for both tools
 - **Size:** a walk file is about 20 times smaller than gfaidx's files on MC
   chr22 and about 12 times smaller on pggb chrY, because it holds less.
   gfaidx stores every step of every P and W line, and for every node the
@@ -121,7 +122,8 @@ windows are spaced evenly along the chromosome.
 - **Time:** the median of three runs with the files in the page cache,
   after one untimed run. The tools and cases take turns window by window,
   in an order that rotates, and a window is timed only while the machine's
-  1-minute load average is under 3
+  1-minute load average is under 6, which leaves room for the steady load of
+  other users' jobs
   ([window-time.mjs](comparison/scripts/window-time.mjs)). For gfaidx it is
   the whole command, from process start to the GFA on disk
 - **Walk reader time:**
@@ -130,7 +132,9 @@ windows are spaced evenly along the chromosome.
   haplotype's path through the window, run in Node with context 0 and no
   limit on the steps returned. We timed it from a new reader, which first
   reads the file's `.idx`, header and unit table, and again on a reader
-  already open
+  already open, with its cache of read units cleared. The time to build the
+  tables a viewer draws from includes placing the gaps between each
+  haplotype's pieces
 - **Browser preset:** gfa-tabix's `CUT_PRESETS.browser`, the options
   JBrowse's graph plugin and panbandage cut with, on the walk file without
   bases: every haplotype, 1 kb of context either side of the window, and
@@ -147,23 +151,23 @@ windows are spaced evenly along the chromosome.
 <!-- generated:window-mc22 -->
 | MC chr22, 40 windows: median (largest) | walk file | walk file with bases | walk file, browser preset | gfaidx | gfaidx, `--haplotype_gap 10kb` |
 | --- | --- | --- | --- | --- | --- |
-| bytes read on opening the files | 48 KB | 48 KB | 48 KB | 329 KB | 329 KB |
+| bytes read on opening the files | 48 KB | 48 KB | 48 KB | 339 KB | 339 KB |
 | bytes read | 52 KB (86 KB) | 91 KB (125 KB) | 80 KB (426 KB) | 3.6 MB (40 MB) | 3.6 MB (37 MB) |
-| byte ranges | 2 (3) | 2 (3) | 1 (4) | 964 (46,802) | 964 (4,167) |
+| byte ranges | 2 (3) | 2 (3) | 1 (4) | 963 (46,756) | 963 (4,128) |
 | bytes read to expand haplotypes moved out of a crowded tile | 0 (64 KB) | 0 (64 KB) |  |  |  |
-| byte ranges, gaps of up to 64 KB joined |  |  |  | 489 (548) | 489 (514) |
-| bytes read, gaps of up to 64 KB joined |  |  |  | 15 MB (50 MB) | 15 MB (45 MB) |
+| byte ranges, gaps of up to 64 KB joined |  |  |  | 488 (495) | 488 (493) |
+| bytes read, gaps of up to 64 KB joined |  |  |  | 15 MB (49 MB) | 15 MB (45 MB) |
 | files read | 1 | 1 | 1 | 5 (5) | 5 (5) |
-| windows refused, and the time to refuse from a new reader | 0 | 0 | 1, 1.0 s (1.0 s) |  |  |
-| time on local disk, reader already open | 103 ms (908 ms) | 98 ms (850 ms) | 136 ms (274 ms) |  |  |
-| time on local disk, from a new reader or process | 122 ms (888 ms) | 107 ms (829 ms) | 133 ms (252 ms) | 84 ms (778 ms) | 88 ms (673 ms) |
-| time over HTTP from jbrowse.org's whole-genome file, from a new reader | 119 ms (889 ms) |  |  |  |  |
-| time to build the tables a viewer draws from | 27 ms (381 ms) | 25 ms (364 ms) | 28 ms (71 ms) |  |  |
+| windows refused, and the time to refuse from a new reader | 0 | 0 | 1, 125 ms (125 ms) |  |  |
+| time on local disk, reader already open | 245 ms (2.1 s) | 239 ms (2.0 s) | 307 ms (642 ms) |  |  |
+| time on local disk, from a new reader or process | 323 ms (2.1 s) | 254 ms (1.9 s) | 309 ms (601 ms) | 176 ms (1.4 s) | 187 ms (1.2 s) |
+| time over HTTP from jbrowse.org's whole-genome file, from a new reader | 275 ms (2.0 s) |  |  |  |  |
+| time to build the tables a viewer draws from | 117 ms (1.7 s) | 115 ms (1.7 s) | 146 ms (281 ms) |  |  |
 | distinct nodes returned | 2,664 (36,550) | 2,664 (36,550) | 2,791 (6,917) | 2,664 (150,088) | 2,664 (103,624) |
 | steps returned | 796,286 (8.7 M) | 796,286 (8.7 M) | 823,465 (2.1 M) |  |  |
 | GFA written |  |  |  | 8.2 MB (111 MB) | 8.2 MB (99 MB) |
 
-- Against gfaidx: from a new reader, the walk file reader is faster in 12 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 38, and the GFA has more nodes in the other 2
+- Against gfaidx: from a new reader, the walk file reader is faster in 11 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 38, and the GFA has more nodes in the other 2
 - Against gfaidx, `--haplotype_gap 10kb`: from a new reader, the walk file reader is faster in 11 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 39, and the GFA has more nodes in the other 1
 - With the browser preset, the walk file reader cuts 39 of the 40 windows and refuses 1. From a new reader it is faster than gfaidx in 11 and than gfaidx, `--haplotype_gap 10kb`, in 11 of them
 <!-- /generated -->
@@ -172,23 +176,23 @@ windows are spaced evenly along the chromosome.
 | pggb chrY, 40 windows: median (largest) | walk file | walk file with bases | walk file, browser preset | gfaidx | gfaidx, `--haplotype_gap 10kb` |
 | --- | --- | --- | --- | --- | --- |
 | bytes read on opening the files | 22 KB | 26 KB | 22 KB | 1.7 MB | 1.7 MB |
-| bytes read | 78 KB (1.6 MB) | 127 KB (1.6 MB) | 130 KB (5.1 MB) | 1.2 MB (136 MB) | 1.1 MB (136 MB) |
-| byte ranges | 3 (4) | 3 (4) | 3 (7) | 894 (189,697) | 657 (9,465) |
+| bytes read | 78 KB (1.6 MB) | 127 KB (1.6 MB) | 130 KB (3.5 MB) | 1.2 MB (136 MB) | 1.1 MB (136 MB) |
+| byte ranges | 3 (4) | 3 (4) | 3 (9) | 894 (189,697) | 657 (9,465) |
 | bytes read to expand haplotypes moved out of a crowded tile | 0 (626 KB) | 0 (626 KB) |  |  |  |
 | byte ranges, gaps of up to 64 KB joined |  |  |  | 218 (411) | 218 (325) |
 | bytes read, gaps of up to 64 KB joined |  |  |  | 3.7 MB (140 MB) | 3.5 MB (140 MB) |
 | files read | 1 | 1 | 1 | 5 (5) | 5 (5) |
-| windows refused, and the time to refuse from a new reader | 0 | 0 | 2, 1.9 s (3.1 s) |  |  |
-| time on local disk, reader already open | 31 ms (4.6 s) | 35 ms (4.3 s) | 33 ms (664 ms) |  |  |
-| time on local disk, from a new reader or process | 38 ms (3.0 s) | 32 ms (3.1 s) | 35 ms (625 ms) | 144 ms (3.5 s) | 142 ms (2.2 s) |
-| time to build the tables a viewer draws from | 4 ms (436 ms) | 4 ms (369 ms) | 5 ms (108 ms) |  |  |
+| windows refused, and the time to refuse from a new reader | 0 | 0 | 2, 2.4 s (4.0 s) |  |  |
+| time on local disk, reader already open | 80 ms (10.7 s) | 74 ms (10.8 s) | 88 ms (1.9 s) |  |  |
+| time on local disk, from a new reader or process | 96 ms (7.6 s) | 88 ms (7.3 s) | 88 ms (1.9 s) | 240 ms (5.4 s) | 243 ms (3.5 s) |
+| time to build the tables a viewer draws from | 32 ms (4.0 s) | 30 ms (3.9 s) | 35 ms (596 ms) |  |  |
 | distinct nodes returned | 686 (7,636) | 686 (7,636) | 692 (7,947) | 1,288 (379,765) | 697 (16,296) |
 | steps returned | 53,184 (10.5 M) | 53,184 (10.5 M) | 52,526 (1.2 M) |  |  |
 | GFA written |  |  |  | 818 KB (530 MB) | 527 KB (274 MB) |
 
 - Against gfaidx: from a new reader, the walk file reader is faster in 39 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 20, and the GFA has more nodes in the other 20
-- Against gfaidx, `--haplotype_gap 10kb`: from a new reader, the walk file reader is faster in 39 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 22, and the GFA has more nodes in the other 18
-- With the browser preset, the walk file reader cuts 38 of the 40 windows and refuses 2. From a new reader it is faster than gfaidx in 37 and than gfaidx, `--haplotype_gap 10kb`, in 37 of them
+- Against gfaidx, `--haplotype_gap 10kb`: from a new reader, the walk file reader is faster in 37 of the 40 windows. The nodes on the paths it returns match the GFA's segments id for id in 22, and the GFA has more nodes in the other 18
+- With the browser preset, the walk file reader cuts 38 of the 40 windows and refuses 2. From a new reader it is faster than gfaidx in 37 and than gfaidx, `--haplotype_gap 10kb`, in 33 of them
 <!-- /generated -->
 
 Where gfaidx's bytes come from:
@@ -197,12 +201,12 @@ Where gfaidx's bytes come from:
 | MC chr22: gfaidx file | size | how | every window reads | bytes per window: median (largest) | byte ranges per window |
 | --- | --- | --- | --- | --- | --- |
 | `.cdx` | 22 MB | read | 2 KB | 48 KB (535 KB) | 19 (25) |
-| `.gfa.gz` | 41 MB | read | 33 KB | 77 KB (1.9 MB) | 2 (50) |
-| `.idx` | 29 KB | read | 29 KB | 0 (0) | 0 (0) |
-| `.lnx` | 12 MB | memory-mapped | 4 KB | 57 KB (508 KB) | 5 (35) |
+| `.gfa.gz` | 42 MB | read | 42 KB | 81 KB (1.9 MB) | 2 (31) |
+| `.idx` | 30 KB | read | 30 KB | 0 (0) | 0 (0) |
+| `.lnx` | 12 MB | memory-mapped | 4 KB | 53 KB (487 KB) | 4 (31) |
 | `.ndx` | 50 MB | memory-mapped | 11 KB | 0 (0) | 0 (0) |
-| `.pcx` | 1.3 MB | memory-mapped | 33 KB | 1.2 MB (1.2 MB) | 3 (77) |
-| `.pdx` | 1.10 GB | read | 216 KB | 2.2 MB (36 MB) | 933 (46,623) |
+| `.pcx` | 1.3 MB | memory-mapped | 33 KB | 1.2 MB (1.2 MB) | 4 (69) |
+| `.pdx` | 1.10 GB | read | 216 KB | 2.2 MB (36 MB) | 933 (46,608) |
 <!-- /generated -->
 
 <!-- generated:files-pggbY -->
@@ -245,9 +249,11 @@ Where gfaidx's bytes come from:
   hold more steps or bytes than the `--abridge-steps` and `--abridge-bytes`
   limits, the writer moves the longest haplotype pieces into separate
   units, which a reader fetches only when a viewer expands that haplotype
-  ([Abridged tiles](walks-format.md#abridged-tiles))
+  ([Abridged tiles](walks-format.md#abridged-tiles)). The browser preset
+  reads as many of those units in full as fit its budgets, so its bytes
+  include them
 - **Time on MC chr22:** on local disk gfaidx answers most windows faster
-  than the reader, the median in about two thirds of its time. The reader decodes about 800,000 steps for
+  than the reader, the median in about half of its time. The reader decodes about 800,000 steps for
   the median window, those of 464 haplotypes, and its time grows with the
   steps it decodes
 - **Time on pggb chrY:** the reader is faster in nearly every window
@@ -320,7 +326,7 @@ haplotypes.
 | measure                 | gfa-to-tabix walk files                 | gbz-base             | gbz-haplotype-index |
 | ----------------------- | --------------------------------------- | -------------------- | ------------------- |
 | size                    | 1.58 GB GRCh38, 1.78 GB CHM13, no bases | 10.05 GB with bases  | 5.1 GB              |
-| build                   | GRCh38 in 47 min at a 7.3 GiB peak, CHM13 in 63 min at 8.6 GiB, on 24 cores | HPRC hosts the file  | 35 min, 22 threads  |
+| build                   | GRCh38 in 47 min at a 7.3 GiB peak, CHM13 in 63 min at 8.6 GiB, on another machine with 24 cores | HPRC hosts the file  | 35 min, 22 threads  |
 | reads per window        | a few byte ranges on the windows above, after three reads on opening the file | 18 to 43 round trips |                     |
 | bytes per 64 kb window  | 0.05 MB median; 0.14 MB p99 and 0.36 MB at most on GRCh38, 0.17 MB p99 and 0.59 MB at most on CHM13 |                      |                     |
 

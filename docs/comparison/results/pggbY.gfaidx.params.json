@@ -1,8 +1,8 @@
 {
   "gfaidx_version": "2.3.2",
-  "created": "2026-11-18T23:48:27Z",
+  "created": "2026-12-14T01:00:21Z",
   "input": {
-    "path": "/home/cdiesh/work/arb-format-opus/in/pggbY.gfa",
+    "path": "/home/cdiesh/work/gfaidx-compare/in/pggbY.gfa",
     "bytes": 7695644148
   },
   "output": "out/pggbY.gfaidx.gfa.gz",
@@ -33,7 +33,7 @@
   "index": {
     "communities": 556,
     "node_order": "integer_name",
-    "elapsed_seconds": 214.8,
+    "elapsed_seconds": 300.5,
     "file_bytes": {
       "gz": 152844123,
       "idx": 10516,

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// window-time.mjs <graph-walks checkout> WINDOWS.tsv SEQUENCE OUT.tsv
+// window-time.mjs <@gmod/gfa-tabix checkout> WINDOWS.tsv SEQUENCE OUT.tsv
 //   --walks FILE --walks-bases FILE [--http URL]
 //   --gfaidx BIN INDEX REGION_NAME [--reference SAMPLE] [--runs N] [--max-load L]
 //
@@ -10,14 +10,16 @@
 // and each case is timed three times (--runs) per window.
 //
 // Cases:
-//   walks        @jbrowse/graph-walks cutting the tile from the walk file:
-//                every haplotype, context 0 and no budget, so no window is
-//                refused, and abridged pieces left unexpanded, as a viewer
-//                first draws them
+//   walks        @gmod/gfa-tabix's WalkFile.getCutForRange cutting the tile
+//                from the walk file: every haplotype, context 0 and no
+//                budget, so no window is refused, and no abridged walk read
+//                in full (unabridged 'none'), its pieces left as placeholders
 //   walks_bases  the same from the walk file with bases, asking for them
 //   browser      CUT_PRESETS.browser on the walk file, every haplotype: 1 kb
-//                of context either side and the default budgets, as JBrowse's
-//                graph plugin and panbandage cut. A window over a budget is
+//                of context either side, the default budgets and the default
+//                unabridged 'auto', which reads in full as many abridged
+//                walks as fit, as JBrowse's graph plugin and panbandage cut
+//                with no node limit. A window over a budget is
 //                refused, with a RegionTooLargeError or DepartureReadError,
 //                and its row records the refusal and the time it took
 //   http         the walks case from the http(s) URL, by range request
@@ -29,9 +31,11 @@
 // For a walk case, per window and run:
 //   open_ms    a new reader: the directory, the header unit and the
 //              sequence's table, then the cut
-//   cut_ms     the cut on a reader that is open and has cut another window
-//   tables_ms  graph.tables on that cut's result, the node, link and walk
-//              tables a viewer draws from
+//   cut_ms     the cut on a reader that is open and has cut another window,
+//              its unit cache then cleared, so the cut reads every unit it
+//              needs
+//   tables_ms  the cut's tables(), the node, link and walk tables a viewer
+//              draws from
 //   bytes, ranges  what the open reader read from local disk for the cut
 // and what the cut returned: fragments, steps, departures, the placeholder
 // steps that stand for runs of an abridged piece, the distinct nodes the
@@ -93,7 +97,7 @@ const [reference] = flag(argv, '--reference')
 const runs = Number(flag(argv, '--runs')[0] ?? 3)
 const maxLoad = Number(flag(argv, '--max-load')[0] ?? 3)
 
-const { WalkReader, isPlaceholder, CUT_PRESETS } = await import(
+const { WalkFile, isPlaceholder, CUT_PRESETS } = await import(
   pathToFileURL(join(resolve(checkout), 'src/index.ts')).href
 )
 const tile = Number(
@@ -105,28 +109,34 @@ const [header, ...lines] = (await readFile(windowsPath, 'utf8'))
 const startColumn = header.split('\t').indexOf('start')
 const starts = lines.map(line => Number(line.split('\t')[startColumn]))
 const others = starts.map((_, i) => starts[(i + 1) % starts.length])
-const region = start => ({ start, end: start + tile })
 const unbounded = {
   context: 0,
   stepBudget: Infinity,
   byteBudget: Infinity,
   departureByteBudget: Infinity,
+  unabridged: 'none',
 }
+const uncached = { cacheIdleTimeoutMs: 0 }
 
 async function withReader(source, run) {
   const log = []
   if (/^https?:/.test(source)) {
-    return run(WalkReader.open(source), log)
+    return run(new WalkFile({ walksUrl: source, ...uncached }), log)
   }
-  const files = {
-    data: new LocalFile(source, log),
-    directory: new LocalFile(`${source}.idx`, log),
-  }
+  const data = new LocalFile(source, log)
+  const directory = new LocalFile(`${source}.idx`, log)
   try {
-    return await run(WalkReader.fromFilehandles(files), log)
+    return await run(
+      new WalkFile({
+        walksFilehandle: data,
+        idxFilehandle: directory,
+        ...uncached,
+      }),
+      log,
+    )
   } finally {
-    await files.data.close()
-    await files.directory.close()
+    await data.close()
+    await directory.close()
   }
 }
 
@@ -159,21 +169,23 @@ async function timed(run) {
   }
 }
 
+const cut = (reader, start, options) =>
+  reader.getCutForRange(sequence, start, start + tile, options)
+
 async function measureWalk(source, options, start, other) {
   const fresh = await timed(() =>
-    withReader(source, reader => reader.cut(sequence, region(start), options)),
+    withReader(source, reader => cut(reader, start, options)),
   )
   const warm = await withReader(source, async (reader, log) => {
-    await reader.cut(sequence, region(other), options).catch(e => {
+    await cut(reader, other, options).catch(e => {
       if (!isRefusal(e)) {
         throw e
       }
     })
+    reader.clearCache()
     const from = log.length
-    const cut = await timed(() =>
-      reader.cut(sequence, region(start), options),
-    )
-    return { ...cut, reads: merged(log.slice(from)) }
+    const done = await timed(() => cut(reader, start, options))
+    return { ...done, reads: merged(log.slice(from)) }
   })
   const row = {
     open_ms: fresh.ms.toFixed(1),
@@ -190,10 +202,8 @@ async function measureWalk(source, options, start, other) {
       refusal: `${warm.refusal.name}: ${warm.refusal.message}`,
     }
   }
-  const { graph, kept, fragments, departures, gaps } = warm.result
-  const tables = await timed(() =>
-    graph.tables(kept, fragments, departures, gaps),
-  )
+  const { fragments, departures } = warm.result
+  const tables = await timed(() => warm.result.tables())
   const stepped = new Set()
   for (const f of fragments) {
     for (const id of f.ids) {
