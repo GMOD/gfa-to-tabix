@@ -464,6 +464,22 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
+[summary] One haplotype of each row, aligned to canFam4	hubs-graph	no	none	
+[span] ·	hubs-allele	no	none	
+[p.ui-allele] Here, {allele change}: {hap}.	hubs-allele	yes	truth:pageRows	
+[p.ui-allele] Here, {allele change}: {hap} and {hap}.	hubs-allele	yes	truth:pageRows	
+[a] Parker et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Science	hubs-allele	no	consistency:pageAlleles	
+[a] Brown et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Axelsson et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Arendt et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Heredity	hubs-allele	no	consistency:pageAlleles	
+[a] Cadieu et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} copy of FGF4's spliced mRNA, inserted on chromosome {n}, gives the short legs of breeds such as the dachshund, corgi and basset hound.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Cairn terriers carry it but not the chromosome {n} copy. canFam4, a German Shepherd, lacks it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AMY2B makes the pancreatic amylase that digests starch.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Most dogs carry extra copies of it in tandem, which wolves lack, while dingoes and Arctic dogs carry few or none, a trace of dogs living beside early farmers.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Here each extra copy lengthens a haplotype by about {bp}; canFam4 has one copy.	hubs-allele	no	consistency:pageAlleles	
 [div.ui-lane@title] {n} of {n} haplotypes have a change reaching beyond the window's edge that was not read whole	hubs-count-rows	yes	truth:pageCounts	
 [span.ui-lane-name] not read whole here	hubs-count-rows	yes	none	
 [p.ui-hint] The other {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
