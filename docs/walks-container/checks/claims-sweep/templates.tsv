@@ -387,7 +387,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] The other {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [summary] {n} haplotype is only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
 [summary] {n} haplotypes are only partly loaded here	hubs-graph	yes	consistency:pageAbridged	
-[summary] One haplotype of each row, aligned to GRCh38	hubs-graph	no	none	
+[summary] One haplotype of each row	hubs-graph	no	none	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
 [p.ui-actions[role=group]@aria-label] Graph layout	hubs-graph	no	none	
@@ -473,7 +473,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
-[summary] One haplotype of each row, aligned to canFam4	hubs-graph	no	none	
+[summary] One haplotype of each row	hubs-graph	no	none	
 [span] ·	hubs-allele	no	none	
 [p.ui-allele] Here, {allele change}: {hap}.	hubs-allele	yes	truth:pageRows	
 [p.ui-allele] Here, {allele change}: {hap} and {hap}.	hubs-allele	yes	truth:pageRows	

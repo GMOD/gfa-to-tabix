@@ -1,6 +1,6 @@
 ---
 name: unlisted-copy-number-pages-and-walk-row-removal
-description: Ten jb2hubs pangenome loci are unlisted (HLA, AMY1, LPA, SMN, KIR, MNS, NPHP1, FLNA, SRGAP2, DEFB); each comes back on a check that fails on a planted break, or is declined in writing. Walk rows go once the lanes fold has been shown as their replacement. The lanes fold's title says "aligned to GRCh38" while its ribbons join each lane to the one above. What is left of the 3 December "train two" plan.
+description: Ten jb2hubs pangenome loci are unlisted (HLA, AMY1, LPA, SMN, KIR, MNS, NPHP1, FLNA, SRGAP2, DEFB); each comes back on a check that fails on a planted break, or is declined in writing. Walk rows go once the lanes fold has been shown as their replacement. What is left of the 3 December "train two" plan.
 metadata:
   repo: jb2hubs, jbrowse-plugin-graphgenomeviewer, bandage-core, jbrowse-components
 ---
@@ -21,15 +21,6 @@ metadata:
   `../ideas/waiting-on-a-call/complete-adjacency-for-a-bubble-layer.md`
 - Ten loci are `unlisted: true` in jb2hubs
   `website/src/pangenome/pangenomeLoci.ts`
-
-## The fold title is false
-
-- `PangenomeRegionBox.tsx:330` titles the fold "One haplotype of each row,
-  aligned to GRCh38". The hosted config loads the plugin's `latest` build
-  and sets no `laneRibbons`, so ribbons default to `neighbours`
-  (`src/laneRibbons.ts`): only the first lane is joined to GRCh38
-- Read from the code; the rendered page is not checked. The fix is new
-  visible text, so it is shown before it ships
 
 ## Relisting, page by page
 
@@ -58,15 +49,26 @@ Each check fails when a break is planted.
 ## Gene names in segmental duplications
 
 - Lanes draw each haplotype's CAT genes through `laneGeneTracks`, matched by
-  assembly with no trust check
-- Missing: a per-haplotype `departureBases` stamp written at config build
-  (no stamp, no genes on that lane), and a gate that a reference exon's
-  nodes, followed along a row's walk, land in that row's model of the gene
-- `buildHprcGenes.sh` picks between stacked paralogs by cutting the walk
-  file, our inference shown as a name
-- How such genes are named (the annotation's name with its source, a family
-  name, or no name) is the owner's call from side-by-side captures (steer of
-  4 December)
+  assembly with no trust check. The walk-cut pick in `buildHprcGenes.sh`
+  never changed an AMY or KIR name (HG00232.1, HG00097.1 against raw CAT),
+  so AMYP1 ribboned to AMY2A is CAT's naming meeting the ribbon pairing
+- Decided 14 December by one Fable review, against the owner's 4 December
+  steer that the file's own names or no name lead: genes keep the
+  annotation's own name with its source stated; where CAT stacks two
+  differently named coding genes on the same exons, both models are drawn
+  with no name. The walk-cut pick (`placedHere`, `better` in jb2hubs
+  `pangenomeGeneModels.ts`, `--walks` in `generatePangenomeGeneModels.ts`)
+  goes. It drops 3 to 46 models per haplotype today: GSTM1 on GSTM2, IG V
+  segments, OR4F, GAGE, POTE, pseudoautosomal genes
+- Visible at the listed GSTM1 page (an unnamed model where "GSTM2" is drawn
+  on a lane lacking GSTM1): a before/after there first, then the gene
+  rebuild
+- Still missing: a per-haplotype `departureBases` stamp at config build and
+  a gate that a reference exon's nodes, followed along a row's walk, land in
+  that row's model of the gene
+- `generatePangenomeLocusGenes.ts` names HLA-DRB copies by the best minimap2
+  match of four candidates, replacing CAT's model: HLA is not relisted with
+  that name unreviewed
 
 ## Walk rows
 
