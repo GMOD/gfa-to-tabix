@@ -7,8 +7,8 @@
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
-# row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left) and
-# on allele-carriers at GSTM1, and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
+# row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
+# and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
 # own changes read as the row's name; the plants moved, figure, allele and noplace break that, and the gate holds it at
 # chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78 Mb at half width, three windows whose rows once counted short. The
 # sweep prints each truth check's looseness.
@@ -137,85 +137,48 @@ if [ -n "$hubs" ]; then
   pieces=GRCh38#0#chr5:145584982-145604982
   # chr2:242.03 Mb: 8 haplotypes replace 1 kb by 58 bp in pieces each under 1 kb
   chr2pieces=GRCh38#0#chr2:242033877-242133877
+  # the page cannot summarize these: half chr16:14.93 Mb's haplotypes are aligned in no row, KIR folds to over 25
+  # nodes, AMY1's graph is refused
+  chr16=GRCh38#0#chr16:14932805-14952805
+  kir=GRCh38#0#chr19:54750000-54840000
+  amy1=GRCh38#0#chr1:103610000-103760000
+  # FLNA: its allele card, and no row since the page names no inversion
+  flna=GRCh38#0#chrX:154340000-154440000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
-  plant tooltip tooltip forms off "$chr4" unlisted
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
   page() { plant "$1" "$2" forms off "$3" "forms|page|page:$4"; }
   page ref98row ref98row "$chr8" row-members
-  page ref98head ref98head "$chr8" headline-share
-  page partlyaspast partlyaspast "$chr8" left-out
-  page partlyname partlyname "$chr8" left-out
-  page rowcount rowcount "$chr4" row-count
-  page rowof rowof "$chr1half" row-of
-  page rowshare rowshare "$chr1half" row-share
   page rowmember rowmember "$chr4" row-member
   page rowsizes rowsizes "$chr4" row-sizes
-  page rowmore rowmore "$chr1" row-name
-  page othercount othercount "$chr4" other
-  page othershare othershare "$chr1half" other-share
-  page leftoutcount leftoutcount "$chr8" left-out
-  page leftoutshare leftoutshare "$chr8" left-out-share
-  page saidinside saidinside "$chr5vcf" reading-under
-  page nocallcount nocallcount "$chr1half" no-call
-  page nocallshare nocallshare "$chr1half" no-call-share
-  page nocalltotal nocalltotal "$chr1half" no-call-title
-  page alltotal alltotal "$chr1half" all-haplotypes
-  page notwholecount notwholecount "$chr1half" not-read-whole
-  page notwholetitle notwholetitle "$chr1half" not-read-whole-title
-  page headshare headshare "$chr1half" headline-share
-  page headleftout headleftout "$chr8" headline-left-out
-  page readplaced readplaced "$chr22" reading-placed
-  page readall readall "$chr22" reading-compared
-  page readall-under readall "$chr5vcf" reading-under
-  page readapart saidpast "$chr5vcf" reading-apart
-  page readnocall readnocall "$chr22" reading-no-call
-  # chr2:242.06 Mb's half-width read, which the gate sweeps above, draws no map and says 8 are not read whole (the
-  # read 25 kb left of it now draws a row of 8 that replace 1 kb by 58 bp)
-  page readnotwhole readnotwhole GRCh38#0#chr2:242058877-242108877 reading-apart
-  page readnamed readnamed "$chr5vcf" reading-named
-  page readkind readkind "$chr5vcf" reading-named
-  page readsize readsize "$chr5vcf" reading-named
-  page rarereason rarereason "$chr5vcf" reading-apart
-  page floor floor "$chr1half" floor
+  page rowmore rowmore "$fcgr" row-name
+  page floor floor "$chr4" floor
   page ruler ruler "$chr4" ruler
-  page saidpartly saidpartly "$chr8" left-out-partly
   page widenedfrom widenedfrom "$chr5wide" region-widened
-  plant abridgedcount abridgedcount forms off "$chr1" 'forms|page|page:abridged'
-  plant genelength genelength forms off "$chr1" 'forms|page|page:gene-coverage'
-  page abridgedgroups abridgedgroups "$chr1" abridged-groups
+  # abridgedcount and abridgedgroups wait for a window: every gate window whose graph abridges a walk folds to over
+  # 25 nodes, where the page shows no graph
+  plant genelength genelength forms off "$cfh" 'forms|page|page:gene-coverage'
   page graphfloor graphfloor "$chr4" floor
   page graphfold graphfold "$chr4" graph-fold
-  page rowsonly rowsonly "$chr1half" graph-rows-only
-  page rarecompared rarecompared "$chr5vcf" reading-under
+  page rowsonly rowsonly "$chr7" graph-rows-only
   # each row exactly the haplotypes whose own changes read as its name
-  page moved moved "$chr1" row-members
+  page moved moved "$chr8" row-members
   page figure figure "$chr4" row-name
   page allele allele "$cyp2d6" row-allele
   page noplace noplace "$fcgr" row-unique
   page rowdrawn rowdrawn "$chr4" row-drawn
-  page rowsdrawn rowsdrawn "$chr1" rows-drawn
+  page rowsdrawn rowsdrawn "$chr8" rows-drawn
   page region region "$chr4" region
   plant regionwide regionwide forms on "$chr2" 'forms|page|page:region-wide'
   page placewords placewords "$fcgr" row-name
-  page edgewords edgewords "$chr2" row-name
+  page edgewords edgewords "$gstm1end" row-name
   page hoverwide hoverwide "$chr4" row-sizes
   page allelehover allelehover "$cyp2d6" row-sizes
-  page allelecount allelecount "$cfh" allele-carriers
   page alleletext alleletext "$cfh" allele-text
-  page allelejoint allelejoint "$gstm1" allele-carriers
   page smallpieces smallpieces "$pieces" row-reference-marks
-  # chr7:73.08 Mb holds 5 not read whole, and 377 in its 28 kb deletion's row: without them, every share and "of M"
-  # is of 5 fewer
-  plant olddenominator olddenominator forms off "$chr7" 'forms|page|page:row-share' 'forms|page|page:row-of'
   # a change past an edge read whole by the page's second read, within its bound and sized as that read joins it
   caseplant edgenarrow edgenarrow row-name
   plant edgebound edgebound forms off "$chr2right" 'forms|page|page:row-members' 'forms|page|page:rows-drawn' 'forms|page|page:not-read-whole'
-  # the allele card counts only this read's haplotypes, and none where some are not read whole
-  page inpanel inpanel "$ugt2b17left" allele-text
-  page unreadcard unreadcard "$gstm1" allele-unread
-  caseplant cardpast cardpast allele-unread
-  caseplant copyanywhere copyanywhere allele-carriers
   # the second read's run is read whole only where its walk runs 50 bp past both its ends
   caseplant nowalked nowalked row-members
   # a run over contig the read did not load states no change: its haplotypes are not read whole
@@ -226,7 +189,7 @@ if [ -n "$hubs" ]; then
   caseplant halffloor halffloor row-change
   # a joined run is one change of its summed sides, drawn as the outline where its two written sizes are equal, and
   # alike changes at one place are apart where 50 bp or more lies between them, each drawn where its members make it
-  page evenlook evenlook "$chr1" row-look
+  page evenlook evenlook "$chr8" row-look
   page swapmember swapmember "$gstm1" row-members
   page keyalways keyalways "$chr4" row-key-outline
   caseplant zeroname zeroname row-name
@@ -235,17 +198,25 @@ if [ -n "$hubs" ]; then
   caseplant jitter50 jitter50 row-members
   # every row drawn where there are at most COMPLETE_PANEL_SIZE
   caseplant capcliff capcliff rows-drawn
-  # the allele card counts each owner by its departures: GSTM1's 82 under the deletion with its copy
-  page cardparts cardparts "$gstm1" allele-carriers
-  # GSTM1's card names a set by the allele's own words for it, never "alone" where runs join more
-  page cardalone cardalone "$gstm1" allele-carriers
-  # the reading sentence sets apart every haplotype with a change of the floor or more inside the window for it
-  caseplant apartnet apartnet reading-apart
-  # a place a haplotype passes twice has no call; one with no change is left out for a stretch most placed haplotypes
-  # walk, read whole or not; one whose change lies where it has no call may be set apart for that place, no other
+  # a place a haplotype passes twice has no call
   caseplant twicecalled twicecalled row-members
-  caseplant leftoutrows leftoutrows row-members
-  caseplant insidepartly insidepartly reading-apart
+  # the message exactly where the page's own read and drawing meet its rule (complexOf), and nothing beside it; a
+  # window plain on both counts, one where half are unplaced and the fold alone would not trip it (UGT2B17 shifted
+  # left), one whose fold has over 25 nodes and one whose graph is refused; chr16 for the message beside rows
+  page complexunplaced complexunplaced "$ugt2b17left" complex
+  page complexnodes complexnodes "$kir" complex
+  page complexrefused complexrefused "$amy1" complex
+  page complexeverywhere complexeverywhere "$chr4" complex
+  page complexwithrows complexwithrows "$chr16" complex-alone
+  # a claim the page no longer makes, back, fails the removed check
+  page sharecolumn sharecolumn "$chr4" removed
+  page rowcount rowcount "$chr4" removed
+  page headline headline "$chr4" removed
+  page allelecard allelecard "$cfh" removed
+  caseplant inversionrow inversionrow removed
+  page countrow countrow "$chr4" removed
+  page unjudged unjudged "$chr4" complex-unjudged
+  page cardsalone cardsalone "$flna" removed
 else
   plain
 fi

@@ -40,11 +40,15 @@ The plan and its 67-row inventory are in
   quarter each way (`zoom.mjs`)
 - jb2hubs: `hubs.mjs` adds the page's rows and graph; the forms route
   renders the page's own components for every read (`hubsPage.mjs`), lists
-  each string in `templates.tsv`, and `hubsTruth.mjs` holds every number of
-  the rows, the rows that count the rest, the headline and the reading
-  sentence to the walk file's departures without the page's code. A sweep
-  fails on a page template seen with a number nothing holds. Row names and
-  the reading sentence are read as a small grammar (c31e27c)
+  each string in `templates.tsv`, and `hubsTruth.mjs` holds each row's
+  members and words to the walk file's departures without the page's code.
+  The page states no count or share of haplotypes, no headline or reading
+  sentence, no inversion row and no allele carriers; the `removed` check
+  fails on any. It says "This region is too complex for this page to
+  summarize." exactly where its read and drawing meet its rule (`complexOf`,
+  the fold made by the sweep from the page's cut), and nothing beside it.
+  A sweep fails on a page template seen with a number nothing holds. Row
+  names are read as a small grammar (c31e27c)
 - `expected-red.tsv` lists known red claims, `expected-lost.tsv` reads that
   may be lost
 - `gate.sh` is the few-minute subset over `gate-windows.jsonl`; `gate.sh

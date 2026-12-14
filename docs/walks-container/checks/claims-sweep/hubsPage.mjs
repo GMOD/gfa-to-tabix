@@ -209,8 +209,39 @@ const naming = (answer, contig, countedChanges) => {
       .replace(new RegExp(`(?<!(?:GRCh38|CHM13|hg38|T2T-CHM13) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
 }
 
+// the drawing the page asked for, folded here as its worker does, from its
+// own cut with bandage-core's fold: every haplotype, then those placed where
+// every one is refused; the lit haplotype read in full where the cut abridges
+// it. Refused: a cut too large, a fold that fails, or over REFUSED_NODES
+// nodes. The count of nodes is this fold's, never the page's
+const REFUSED_NODES = 100
+async function folder(dir, walksUrl) {
+  const src = f => import(`${dir}/src/pangenome/${f}.ts`)
+  const core = p => import(`${dir}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)
+  const [cut, { FOLD_BELOW_BP }, { foldThreads }, { foldThreadRuns }, { loadGraph }] = await Promise.all([src('pangenomeWalkCut'), src('pangenomeGraphLayout'), ...['threadFold', 'threadFoldRuns', 'pipeline'].map(core)])
+  const file = cut.walkFile(walksUrl)
+  const once = async (request, haplotypes) => {
+    const { region, haplotype } = request
+    const name = `${region.chrom}:${region.start}-${region.end}`
+    try {
+      const plain = await cut.readWindow(file, region, [], haplotypes)
+      const full = plain.tables && cut.abridgedWalks(plain.tables).some(w => w.haplotype === haplotype) ? await cut.readWindow(file, region, [haplotype], haplotypes) : plain
+      const fold = full.tables ? foldThreads(loadGraph(full.tables, name), FOLD_BELOW_BP) : foldThreadRuns(full.runs, FOLD_BELOW_BP, { name })
+      const nodes = fold.graph?.nodes.length
+      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes }
+    } catch (e) {
+      return e?.regionTooLarge ? { refused: true, reason: String(e.message).slice(0, 120) } : { refused: false, error: String(e?.message ?? e).slice(0, 120) }
+    }
+  }
+  return async request => {
+    const every = await once(request, request.haplotypes)
+    return every.refused && request.placed.length < request.haplotypes.length ? await once(request, request.placed) : every
+  }
+}
+
 export async function hubsPage(dir, walksPath) {
   const [m, draw, walksUrl] = await Promise.all([bundle(dir), layoutWorker(dir), /^https?:/.test(walksPath) ? walksPath : served(walksPath)])
+  const foldOf = await folder(dir, walksUrl)
   const dataset = { ...m.HPRC_DATASET, walksUrl }
   const examples = m.pangenomeExamples(dataset)
   const render = state => {
@@ -240,8 +271,12 @@ export async function hubsPage(dir, walksPath) {
     answer = await m.regionAnswer(dataset, examples, asked)
     render(state)
     if (request) drawing = await draw(request).then(data => ({ data, error: undefined }), error => ({ data: undefined, error }))
+    // a drawing that failed but was not refused, a timeout or a lost fetch,
+    // leaves the page its rows and an error, and the fold unjudged
+    const unrefused = drawing.error !== undefined && !drawing.error.regionTooLarge
+    const fold = request && (unrefused ? { unknown: String(drawing.error.message).slice(0, 200) } : await foldOf(request))
     const markup = render(state)
-    const image = drawing.data?.image
+    const image = markup.includes('<img') ? drawing.data?.image : undefined
     const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
     const named = naming(answer, contig, m.countedChanges)
     // each row's members and marks as the page holds them, which no string
@@ -251,6 +286,7 @@ export async function hubsPage(dir, walksPath) {
       rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })),
       alleles: answer.alleles ?? [],
       drawn: !!drawing.data,
+      fold,
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,

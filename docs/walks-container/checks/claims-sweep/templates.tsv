@@ -12,31 +12,24 @@
 # jb2hubs' page (hubsPage.mjs) lists each string as "[place] template", its place the element and attribute it is
 # shown or spoken in (template.mjs pageTemplate). A row's name, its hover and its label read its list as {changes}
 # where each item is a change, a state ("no call", "another route"), a cited allele or an item's edge words after
-# it, any of them placed with " at ", and "and {n} more changes" holds its number to "change" or "changes". The
-# reading sentence "Of the other {n}, …" reads its reasons as {reasons} where each is one of a fixed list
-# (a change of {bp} or more running past or inside this window, no call at or aligned to only part of this window,
-# not read whole here, a structure fewer than {p}% share), none twice, each count agreeing with its verb ("1 has",
-# "2 have"); as {reasons with a change of {bp} or more} where one states the floor, which pageFloor then holds.
-# A sentence with one reason keeps its words, a number its verb disagrees with read as "{disagrees} …". An item,
-# reason or agreement outside this grammar leaves the string as its plain template, unlisted. Its rows have two more
+# it, any of them placed with " at ", and "and {n} more changes" holds its number to "change" or "changes"; its
+# hover and label end ", {hap} among them". An item or agreement outside this grammar leaves the string as its plain
+# template, unlisted. Its rows have two more
 # columns. "holds": truth:<checks>, where each check named compares every number in the template to the walk file's
 # own per-haplotype data; consistency:<checks>, where they only compare it to the page's other strings, to the same
 # claim in another read or to the page's own settings; or none. A template takes the weakest of its numbers'.
 # "outside the sweep": jb2hubs' scripts/checkPangenomeGraphs.mjs, run by hand in a browser on HPRC's examples,
-# holds the row counts and the count column to the walk file, the sizes and deletion/insertion words of row names
-# and the reference row's route; the claims gate's allele-carriers check (hubsTruth.mjs, run by gate.sh) holds the
-# cited-allele box's counts. The plugin's and panbandage's rows have no holds column yet: the sweep counts them as
+# holds each row's members to the walk file, the sizes and deletion/insertion words of row names and the reference
+# row's route, and fails on any count beside a row. The plugin's and panbandage's rows have no holds column yet: the sweep counts them as
 # unassessed.
-# The page's truth checks (hubsTruth.mjs): pageRows, each row's count, share, "of M", "{hap} among them", sizes,
-# "+N more", versions, and that no two rows have the same written name; pageCounts, "in no row above" (exactly the
-# haplotypes placed or not read whole less those in rows, left out or not read whole), the left-out row, "with no
-# call here" and "not read whole here" and their hovers, and "all haplotypes here", every haplotype of the read,
-# which the rows above it add to. Every share and "of M" is of all the read's haplotypes, those with no call among
-# them (jb2hubs 26b02b8, ed152d5); pageSentences, the headline's and the reading sentence's numbers, and the haplotype it
-# names held to its own changes; pageFloor, each "under {bp}" and "{bp} or more" the read's floor; pageRuler, each
+# The page states no count or share of haplotypes, no headline or reading sentence, no inversion row and no allele
+# card carriers (jb2hubs remove-claims): hubsTruth.mjs's removed check fails on any of them, by place and words, and
+# none is listed here. The page's truth checks (hubsTruth.mjs): pageRows, each row's members, "{hap} among them",
+# sizes, "+N more", versions, that no two rows have the same written name and that no row holds an inversion;
+# pageFloor, each "under {bp}" and "{bp} or more" the read's floor; pageRuler, each
 # ruler tick the base where it is drawn; pageRegion, each region the page names the window read, and "run past
 # {range}" the window asked. A sweep fails where a page string's number-bearing template names one of these checks
-# (pageRows and pageCounts as one) and that check gave no verdict on the string, so a check that stops reading a
+# and that check gave no verdict on the string, so a check that stops reading a
 # text it claims goes red rather than silent.
 # What "truth" means here: each haplotype's departures from GRCh38 and covered stretches as the walk file gives them,
 # decoded by the same @gmod/gfa-tabix the page reads them with (getWholeFormsForRange), over the window that read
@@ -47,14 +40,19 @@
 # A template is number-bearing where it holds {n}, {bp}, {p}, {change} or {range} (template.mjs numbered). A sweep
 # fails on a page template seen with a number whose holds is none. The third column says whether the words name the
 # drawn window ("here"), not whether the template holds a number: "[li] longer sequence here" and "Narrow it to map
-# its forms here." hold none and are not counted. Consistency alone is enough for five:
+# its forms here." hold none and are not counted. Consistency alone is enough for six:
 #   foldScope       "Changes under {bp} are left out." states the drawing's own fold threshold, a setting, not a
 #                   count of anything in the walk file; foldScope holds it to the fold the drawing made. So too
 #                   "{n} sites under {bp} folded, {n} carried by most haplotypes" (bandage-core 30.3.0): its {bp}
 #                   is that threshold, and its counts are graph-fold's own list of the sites it merged
 #                   (mergedSites), a count of the drawing's fold, not of the walk file
 #   pageAlleles     a cited allele's card, held to the allele's own entry in the dataset (its name, what it is,
-#                   the papers that found it); its count of carriers is pageRows'
+#                   the papers that found it)
+#   pageComplex     "This region is too complex for this page to summarize." shown exactly where the page's own
+#                   read and drawing meet its rule (hubsTruth.mjs complexOf): a tenth or more of the read's
+#                   haplotypes aligned in the window but in no row, or the graph refused, or folded to over 25 nodes,
+#                   the fold made by the sweep from the page's cut (hubsPage.mjs); and there nothing but the heading,
+#                   the region spoken and the links
 #   pageGenes       "{gene} (partly in view)" and "{gene}", bandage-core 29.0.0's label of a gene the drawing holds
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
@@ -260,25 +258,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a.ui-btn] Open in JBrowse ↗	hubs-answer	no	none	
 [a] Multiway synteny ↗	hubs-answer	no	none	
 [a@title] One lane per row's haplotype against the reference, the picked row's on top	hubs-answer	no	none	
-[button.ui-lane@aria-label] No change of {bp} or more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
-[button.ui-lane@aria-label] {changes}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {changes}, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {changes}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[p.ui-hint] Of the other {n}, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] Of the other {n}, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] Of the other {n}, {reasons}.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] Of the other {n}, {reasons}.	hubs-reading	yes	truth:pageSentences	
-[button.ui-lane@aria-label] {changes} and {n} more changes, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {changes} and {n} more changes, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {changes} and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[p.ui-hint] Of the {n} haplotypes the graph calls here, {reasons}.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] Of the {n} haplotypes the graph calls here, {reasons}.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] Of the {n} haplotypes the graph calls here, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] Of the graph's {n} haplotypes, {reasons}.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] Of the graph's {n} haplotypes, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] Of the {n} haplotypes the graph calls here, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] Of the graph's {n} haplotypes, {reasons}.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] Of the graph's {n} haplotypes, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
 [figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
 [figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
@@ -297,38 +278,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	truth:pageRegion	
-[p.ui-hint] The graph's {n} haplotypes here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The {n} haplotypes the graph calls here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] {n} of the graph's {n} haplotypes here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] {n} of the {n} haplotypes the graph calls here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] {n} of the graph's {n} haplotypes here has no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] {n} of the {n} haplotypes the graph calls here has no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The graph's {n} haplotypes here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The {n} haplotypes the graph calls here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] {n} of the graph's {n} haplotypes here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] {n} of the {n} haplotypes the graph calls here have no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] {n} of the graph's {n} haplotypes here has no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] {n} of the {n} haplotypes the graph calls here has no change of {bp} or more.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [p.ui-hint] Narrow it to map its forms here.	hubs-answer	yes	none	
-[p.ui-hint] The graph has no call for {n}.	hubs-reading	no	truth:pageSentences	
-[p.ui-hint] {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] {p}% of haplotypes here have no change of {bp} or more.	hubs-headline	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] Under {p}% of haplotypes here have no change of {bp} or more.	hubs-headline	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] Every haplotype read in full here has a change of {bp} or more.	hubs-headline	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] {p}% of haplotypes here have no change of {bp} or more. {p}% are aligned to only part of this window.	hubs-answer	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] {p}% of haplotypes here have no change of {bp} or more. {p}% have no call at part of this window.	hubs-answer	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The graph has no call for {n}.	hubs-reading	no	truth:pageSentences	
-[p[aria-live]] {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] {p}% are not split into rows.	hubs-headline	no	truth:pageSentences	
-[p[aria-live]] {p}% have a change of {bp} or more that no row splits out.	hubs-headline	no	truth:pageSentences,pageFloor	
 [p[aria-live]] {range}.	hubs-headline	no	truth:pageRegion	
 [span.ui-gene] {gene}	hubs-genes	no	none	
-[span.ui-lane-count] {n}	hubs-count	no	truth:pageRows,pageCounts	checkPangenomeGraphs
-[span.ui-lane-name@title] No change of {bp} or more, {n} of {n} haplotypes, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
-[span.ui-lane-name@title] No change of {bp} or more, {n} of {n} haplotypes	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] No change of {bp} or more	hubs-row-name	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] Genes	hubs-genes	no	none	
-[span.ui-lane-share] {p}%	hubs-count	no	truth:pageRows,pageCounts	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -341,7 +295,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.uncalled@title] No call here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
-[span] haplotypes	hubs-count	no	none	checkPangenomeGraphs
 [svg text] {n} sites under {bp} folded, {n} carried by most haplotypes	bc-threadfold-key	no	consistency:foldScope	
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
@@ -362,29 +315,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.replacement@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.duplication@title] {bp} duplication	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.duplication@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	
-[span.ui-mark.inversion@title] {bp} inversion	hubs-mark-hover	no	truth:pageRows	
 [li] duplicated stretch	hubs-legend	no	none	
 [li] inversion	hubs-legend	no	none	
 [li] realigned: the sequence aligns elsewhere	hubs-legend	no	none	
-[span.ui-lane-name] aligned to only part of this window	hubs-left-out	yes	truth:pageRows	
-[span.ui-lane-name] no call at part of this window	hubs-left-out	yes	truth:pageRows	
-[p[aria-live]] {p}% are aligned to only part of this window.	hubs-headline	yes	truth:pageSentences	
-[p[aria-live]] {p}% have no call at part of this window.	hubs-headline	yes	truth:pageSentences	
-[p.ui-hint] {n} is not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] {n} is not read whole here.	hubs-reading	yes	truth:pageSentences	
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
-[span.ui-lane-name] in no row above	hubs-count-rows	no	none	
-[p.ui-hint] The other {n} have a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The other {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The other {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other {n} have a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other {n} have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other {n} are aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other {n} have no call at part of this window.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other {n} have a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [summary] One haplotype of each row	hubs-graph	no	none	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
@@ -393,30 +328,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-chip-btn@title] Force-directed, the reference held straight	hubs-graph	no	none	
 [button.ui-chip-btn] FMMM	hubs-graph	no	none	
 [button.ui-chip-btn@title] Force-directed, Bandage's own layout, settled freely	hubs-graph	no	none	
-[p.ui-hint] The other, {hap}, has a {change}.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other, {hap}, has an {change}.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other, {hap}, has a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The other haplotype has a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The other, {hap}, has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The other haplotype has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The other, {hap}, is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other, {hap}, has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other haplotype is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other haplotype has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other, {hap}, has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other haplotype has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other, {hap}, has a {change}.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other, {hap}, has an {change}.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other, {hap}, has a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other haplotype has a change of {bp} or more running past this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other, {hap}, has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other haplotype has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other, {hap}, is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other, {hap}, has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other haplotype is aligned to only part of this window.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other haplotype has no call at part of this window.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other, {hap}, has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other haplotype has a structure here that fewer than {p}% share.	hubs-reading	yes	truth:pageSentences	
 [p.ui-error] The graph could not be cut here.	hubs-answer	no	none	
 [p[aria-live]] {title}.	hubs-answer	no	none	
 [span.ui-sub] {example about}	hubs-answer	no	none	
@@ -429,22 +340,15 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-sub] {example about}, {range}	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes at {gene} run past {range} so the map reads on to where they end.	hubs-answer	yes	truth:pageRegion	
 [span.ui-mark.insertion@title] {allele change} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[div.ui-lane@title] Not split into rows: {n} are aligned to only part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[div.ui-lane@title] Not split into rows: {n} have no call at part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[div.ui-lane@title] Not split into rows: {n} is aligned to only part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[div.ui-lane@title] Not split into rows: {n} has no call at part of this window	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [a] Hughes et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Genet	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {allele}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common {gene} haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have neither protein in their serum.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Here, {allele}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
-[p.ui-allele] Not every haplotype is read whole in this window, so no total of its carriers is given here.	hubs-allele	yes	truth:pageRows	
 [a] {citation}	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of the whole {gene} gene inside the Rhesus boxes that flank it; two copies make a person RhD negative.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Wagner and Flegel put the haplotype carrying it at about {p}% in people of European descent.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Here, {allele change}: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
 [a] Maeda et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nature	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Haptoglobin's Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
@@ -470,10 +374,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] People with two copies have no glutathione transferase theta activity.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Here, {allele change} without a copy beside it: {n} of the {n} haplotypes ({p}%); {allele change} with {allele change}: {n} of the {n} haplotypes ({p}%); {allele change} alone: {n} of the {n} haplotypes ({p}%).	hubs-allele	yes	truth:pageRows	claims gate allele-carriers
 [span] ·	hubs-allele	no	none	
-[p.ui-allele] Here, {allele change}: {hap}.	hubs-allele	yes	truth:pageRows	
-[p.ui-allele] Here, {allele change}: {hap} and {hap}.	hubs-allele	yes	truth:pageRows	
 [a] Parker et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Science	hubs-allele	no	consistency:pageAlleles	
 [a] Brown et al.	hubs-allele	no	consistency:pageAlleles	
@@ -486,26 +387,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] AMY2B makes the pancreatic amylase that digests starch.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Most dogs carry extra copies of it in tandem, which wolves lack, while dingoes and Arctic dogs carry few or none, a trace of dogs living beside early farmers.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here each extra copy lengthens a haplotype by about {bp}; canFam4 has one copy.	hubs-allele	no	consistency:pageAlleles	
-[div.ui-lane@title] {n} of {n} haplotypes have a change reaching beyond the window's edge that was not read whole	hubs-count-rows	yes	truth:pageCounts	
-[span.ui-lane-name] not read whole here	hubs-count-rows	yes	none	
-[p.ui-hint] The other {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other {n} are not read whole here.	hubs-reading	yes	truth:pageSentences	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[p.ui-hint] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The other, {hap}, has {change}.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The {n} haplotypes the graph calls here are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The graph's {n} haplotypes are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The {n} haplotypes the graph calls here are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The graph's {n} haplotypes are not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The other haplotype is not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p.ui-hint] The {n} haplotype the graph calls here has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p.ui-hint] The {n} haplotypes the graph calls here have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The other haplotype is not read whole here.	hubs-reading	yes	truth:pageSentences	
-[p[aria-live]] The {n} haplotype the graph calls here has a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] The {n} haplotypes the graph calls here have a change of {bp} or more inside this window.	hubs-reading	yes	truth:pageSentences,pageFloor	
-[p[aria-live]] Under {p}% of haplotypes here have no change of {bp} or more. {p}% have no call at part of this window.	hubs-answer	yes	truth:pageSentences,pageFloor	
 [p.ui-error] Even with differences under {bp} left out, this window's graph has {n} nodes, too tangled to read; the page draws at most {n}.	hubs-answer	yes	none	
 [p.ui-error] The map above lists its haplotypes' changes.	hubs-answer	no	none	
 [svg text] a thread per pass through a node	bc-thread-lane-key	no	none	
@@ -530,7 +414,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dt] Left out	hubs-method	no	none	
 [dd] {sample}, a second reference	hubs-method	no	none	
 [dt] Rows	hubs-method	no	none	
-[dd] A form fewer than {n} haplotypes ({p}%) share has no row of its own	hubs-method	no	none	check-pangenome-assets
 [dt] Terms	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
 [dd] minigraph {n}-r606, built by the JBrowse team	hubs-method	no	none	
@@ -555,9 +438,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
 [dd] the Greenland wolf mCanLor1, the same wolf as {sample}	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
-[div.ui-lane@title] No call for {n} of {n} haplotypes in this window	hubs-count-rows	yes	truth:pageCounts	
-[span.ui-lane-name] with no call here	hubs-count-rows	yes	none	
-[span.ui-lane-name] all haplotypes here	hubs-count-rows	yes	none	
 [summary] {n} haplotype is drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
 [summary] {n} haplotypes are drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
 [summary@title] {n} with a call here, {n} not read whole here and {n} with no call here	hubs-graph	yes	consistency:pageAbridged	
@@ -568,3 +448,15 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [p.ui-error] This stretch of the graph is too large to draw.	hubs-answer	no	none	
+[button.ui-lane@aria-label] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {changes} and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {changes} and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[span.ui-lane-name@title] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[span.ui-lane-name@title] No change of {bp} or more	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[p.ui-note] This region is too complex for this page to summarize.	hubs-answer	no	consistency:pageComplex	
+[dd] A form fewer than {n} haplotypes share has no row of its own	hubs-method	no	none	
+[a] Small et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {gene} and {gene} lie between two {bp} inverted repeats, and recombination inside the repeats inverts the stretch between them, often enough that both orientations are common: a third of women carry one of each.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A haplotype drawn inverted here carries the orientation GRCh38 lacks.	hubs-allele	no	consistency:pageAlleles	
