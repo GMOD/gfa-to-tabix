@@ -56,6 +56,10 @@ fn write_run(path: &Path, batch: Batch) -> Result<(), String> {
         .map_err(&fail)
 }
 
+fn damaged(e: io::Error) -> io::Error {
+    io::Error::other(format!("writer integrity: the sort run is damaged: {e}"))
+}
+
 struct Run {
     reader: BufReader<ZlibDecoder<BufReader<File>>>,
     read: u64,
@@ -66,7 +70,7 @@ impl Run {
     // Reads the next row into `text`; false at the end of the run.
     fn next(&mut self, key: &mut u32, text: &mut Vec<u8>) -> io::Result<bool> {
         if self.read == self.written {
-            match self.reader.read(&mut [0u8; 1])? {
+            match self.reader.read(&mut [0u8; 1]).map_err(damaged)? {
                 0 => Ok(false),
                 _ => Err(io::Error::other(format!(
                     "writer integrity: the sort run holds more than the {} rows written to it",
@@ -80,7 +84,7 @@ impl Run {
                     self.read + 1,
                     self.written
                 )),
-                _ => e,
+                _ => damaged(e),
             };
             let mut word = [0u8; 4];
             self.reader.read_exact(&mut word).map_err(short)?;
@@ -330,7 +334,8 @@ mod tests {
             let middle = bytes.len() / 2;
             bytes[middle] ^= 0x10;
         });
-        assert!(merge(sorter).is_err());
+        let error = merge(sorter).unwrap_err();
+        assert!(error.contains("writer integrity"), "{error}");
     }
 
     #[test]
@@ -345,7 +350,8 @@ mod tests {
     fn a_run_without_its_checksum_stops_the_merge() {
         let (_dir, sorter) = spilled("trailer");
         change_first_run(&sorter, |bytes| bytes.truncate(bytes.len() - 4));
-        assert!(merge(sorter).is_err());
+        let error = merge(sorter).unwrap_err();
+        assert!(error.contains("writer integrity"), "{error}");
     }
 
     #[test]
