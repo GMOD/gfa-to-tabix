@@ -97,7 +97,7 @@ The sweep, its gate and its findings are described in
 - States: the callset source, a clicked row, the loading lines, the box's
   error line and a drawing's timeout; the sweep reads a server render with
   stubs, not the deployed bundle
-- Callset pages: no route renders one, so the size ranges in
+- Callset pages: no route renders one, so the removals in
   `jb2hubs-callset-pages.md` cannot be checked
 - Abridged haplotypes: the abridged count is held only to the haplotypes it
   lists (`consistency:pageAbridged`), the graph's "{gene} · N of {bp}" to the

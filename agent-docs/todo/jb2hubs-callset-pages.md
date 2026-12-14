@@ -1,6 +1,6 @@
 ---
 name: jb2hubs-callset-pages
-description: jb2hubs' callset-sourced pangenome pages (the six species with no walk file) keep size ranges no sweep holds, never name a cattle gain an insertion because cattle's REF keeps its anchor base, and draw a bar's width as the site's span while the label states the net size; no claims sweep renders these pages.
+description: jb2hubs' callset-sourced pangenome pages (the seven species with no walk file) still show claims walk pages dropped ("another change", "N versions grouped here", size ranges), can put "another change" on a haplotype that matches GRCh38, never name a cattle gain an insertion because cattle's REF keeps its anchor base, and draw a bar's width as the site's span while the label states the net size; no claims sweep renders these pages.
 metadata:
   repo: jb2hubs, graph-walks
 ---
@@ -9,20 +9,32 @@ metadata:
 
 No sweep route renders a callset page, so none of the claims below is held;
 the HPRC page has read only walks since 11 December. A route that renders
-one callset page is what lets them be checked (`claims-sweep.md`).
+one callset page is what lets the removals here be checked
+(`claims-sweep.md`).
 
-jb2hubs eb61635b removed the rest of what walk pages dropped on 9 December:
-the rare fold and "another change" (`minCarriers` is 1 at every callset
-dataset's 11 to 47 haplotypes, and no published sidecar holds a `~` or a
-`_`), "another route", and the row hover "N versions grouped here". All 40
-callset examples read as before.
+## Grouping walk pages dropped on 9 December
 
-## Size ranges
+- Callset pages keep "another change", "N versions grouped here, differing by
+  smaller changes" and size ranges. Decide per claim: hold it against the
+  callset, or remove it as on walk pages
+- The callset reader's rare fold folds no state at `minCarriers` 1, which
+  every dataset that reads a sidecar has (11 to 47 haplotypes), unless a
+  sidecar file itself carries a rare state, unchecked; if none does, the fold
+  and "another change" are dead on every page and go
+- The reader still handles `_`, "another route" (`PLACED_STATE`, the
+  `bypassed` mark, its key text), which only HPRC's sidecar wrote and no page
+  reads since jb2hubs 6ab1fef4: remove it with its claims strings
 
-- A callset row still groups forms whose major changes are alike and names
-  each change by its members' range ("66–73 kb longer" at PSTOL1). Each end is
-  a member form's sidecar state, so the range holds by construction; a sweep
-  route over a callset page would check it
+## "Another change" on a haplotype with no change
+
+- `pangenomeSvStates.ts`, the form key: a state that is not in `site.common`,
+  not missing and not placed becomes `OTHER_STATE` where the site's majority
+  is missing, and `OTHER_STATE` draws as the `rarer` mark
+- If the reference state is under `minCarriers` there, a haplotype matching
+  GRCh38 gets the mark, whose hover says "Another change here that this row
+  does not name". Read from the code on 9 December, seen on no page
+- Find a window that shows it, or prove the reference state cannot be rare
+  where the majority has no call. Moot if the rare fold goes as above
 
 ## Cattle's REF keeps its anchor base
 

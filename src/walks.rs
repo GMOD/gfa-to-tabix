@@ -990,6 +990,12 @@ impl Chunks {
     fn of(&self, name: u32, offset: u64) -> u32 {
         self.first[name as usize] + (offset / self.size) as u32
     }
+
+    // The first placed step of `pass` that lies outside tile `chunk`
+    fn outside(&self, chunk: u32, pass: &[Visit]) -> Option<usize> {
+        pass.iter()
+            .position(|v| v.name != NONE && self.of(v.name, v.offset) != chunk)
+    }
 }
 
 // A record's first and last steps on one reference sequence S, as a rejoin
@@ -1198,6 +1204,18 @@ impl Builder {
         }
         for (k, &(a, b)) in pieces.iter().enumerate() {
             let chunk = self.chunk_of[a];
+            if !reference && let Some(i) = self.chunks.outside(chunk, &self.pass[a..b]) {
+                let v = self.pass[a + i];
+                let (name, start) = self.chunks.starts[chunk as usize];
+                Err(format!(
+                    "writer integrity: {} step {} is placed at {}:{}, outside the tile at {}:{start} its piece is filed under",
+                    text(&path.name),
+                    a + i,
+                    text(&self.names[v.name as usize]),
+                    v.offset,
+                    text(&self.names[name as usize]),
+                ))?;
+            }
             let before = &self.before;
             let positions = if reference {
                 &[][..]
@@ -2161,7 +2179,34 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{DEPARTURE_SORT_BUDGET, SORT_BUDGET};
+    use super::{Chunks, DEPARTURE_SORT_BUDGET, SORT_BUDGET, Visit};
+    use crate::intern::Interner;
+    use std::collections::HashMap;
+
+    fn visit(name: u32, offset: u64) -> Visit {
+        Visit {
+            name,
+            offset,
+            reverse: false,
+        }
+    }
+
+    #[test]
+    fn a_step_placed_in_another_tile_is_found() {
+        let mut names = Interner::default();
+        let chr1 = names.id(b"chr1");
+        let chr2 = names.id(b"chr2");
+        let ends = HashMap::from([(chr1, (0, 2500)), (chr2, (0, 1500))]);
+        let chunks = Chunks::new(1000, &ends, &names).unwrap();
+        let tile = chunks.of(chr1, 1200);
+        let inside = [visit(chr1, 1000), Visit::INTERIOR, visit(chr1, 1999)];
+        assert_eq!(chunks.outside(tile, &inside), None);
+        assert_eq!(
+            chunks.outside(tile, &[visit(chr1, 1500), visit(chr1, 2000)]),
+            Some(1)
+        );
+        assert_eq!(chunks.outside(tile, &[visit(chr2, 1200)]), Some(0));
+    }
 
     #[test]
     fn the_sorts_wait_in_512_and_128_mb() {

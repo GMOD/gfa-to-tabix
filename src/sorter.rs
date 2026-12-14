@@ -1,7 +1,9 @@
 // An external sort for rows keyed by an integer, with the row's text as the
 // tiebreak. Rows collect in memory until a budget fills, then a background
 // thread sorts them and writes a compressed run file; `merge` streams the runs
-// back in order, all at once or a row at a time.
+// back in order, all at once or a row at a time. A run read back must keep
+// its zlib checksum, its row count and its key order, so a run changed on
+// disk or in memory stops the build naming the run.
 
 use std::cmp::{Ordering, Reverse};
 use std::collections::BinaryHeap;
@@ -12,8 +14,8 @@ use std::path::{Path, PathBuf};
 use std::thread::{self, JoinHandle};
 
 use flate2::Compression;
-use flate2::read::DeflateDecoder;
-use flate2::write::DeflateEncoder;
+use flate2::read::ZlibDecoder;
+use flate2::write::ZlibEncoder;
 
 #[derive(Default)]
 struct Batch {
@@ -27,7 +29,7 @@ pub struct Sorter {
     name: &'static str,
     budget: usize,
     batch: Batch,
-    runs: Vec<PathBuf>,
+    runs: Vec<(PathBuf, u64)>,
     spilling: Option<JoinHandle<Result<(), String>>>,
 }
 
@@ -43,7 +45,7 @@ fn write_run(path: &Path, batch: Batch) -> Result<(), String> {
     rows.sort_unstable_by(|a, b| a.0.cmp(&b.0).then_with(|| row_text(a).cmp(row_text(b))));
     let fail = io_error(path);
     let file = File::create(path).map_err(&fail)?;
-    let mut out = BufWriter::with_capacity(1 << 20, DeflateEncoder::new(file, Compression::fast()));
+    let mut out = BufWriter::with_capacity(1 << 20, ZlibEncoder::new(file, Compression::fast()));
     for row in &rows {
         out.write_all(&row.0.to_le_bytes()).map_err(&fail)?;
         out.write_all(&row.2.to_le_bytes()).map_err(&fail)?;
@@ -57,23 +59,48 @@ fn write_run(path: &Path, batch: Batch) -> Result<(), String> {
 }
 
 struct Run {
-    reader: BufReader<DeflateDecoder<BufReader<File>>>,
+    reader: BufReader<ZlibDecoder<BufReader<File>>>,
+    read: u64,
+    written: u64,
 }
 
 impl Run {
-    // Reads the next row into `text`; false at the end of the run.
+    // Reads the next row over `key` and `text`, which hold the run's previous
+    // row; false at the end of the run.
     fn next(&mut self, key: &mut u32, text: &mut Vec<u8>) -> io::Result<bool> {
-        let mut word = [0u8; 4];
-        match self.reader.read_exact(&mut word) {
-            Ok(()) => {}
-            Err(e) if e.kind() == io::ErrorKind::UnexpectedEof => return Ok(false),
-            Err(e) => return Err(e),
+        if self.read == self.written {
+            match self.reader.read(&mut [0u8; 1])? {
+                0 => Ok(false),
+                _ => Err(io::Error::other(format!(
+                    "writer integrity: the sort run holds more than the {} rows written to it",
+                    self.written
+                ))),
+            }
+        } else {
+            let short = |e: io::Error| match e.kind() {
+                io::ErrorKind::UnexpectedEof => io::Error::other(format!(
+                    "writer integrity: the sort run ends inside row {} of the {} written to it",
+                    self.read + 1,
+                    self.written
+                )),
+                _ => e,
+            };
+            let mut word = [0u8; 4];
+            self.reader.read_exact(&mut word).map_err(short)?;
+            let next = u32::from_le_bytes(word);
+            if next < *key {
+                Err(io::Error::other(format!(
+                    "writer integrity: the sort run reads key {next} after key {}",
+                    *key
+                )))?;
+            }
+            *key = next;
+            self.reader.read_exact(&mut word).map_err(short)?;
+            text.resize(u32::from_le_bytes(word) as usize, 0);
+            self.reader.read_exact(text).map_err(short)?;
+            self.read += 1;
+            Ok(true)
         }
-        *key = u32::from_le_bytes(word);
-        self.reader.read_exact(&mut word)?;
-        text.resize(u32::from_le_bytes(word) as usize, 0);
-        self.reader.read_exact(text)?;
-        Ok(true)
     }
 }
 
@@ -144,7 +171,7 @@ impl Sorter {
         }
         let batch = mem::take(&mut self.batch);
         let path = self.dir.join(format!("{}.{}", self.name, self.runs.len()));
-        self.runs.push(path.clone());
+        self.runs.push((path.clone(), batch.rows.len() as u64));
         self.spilling = Some(thread::spawn(move || write_run(&path, batch)));
         Ok(())
     }
@@ -166,16 +193,19 @@ impl Sorter {
     pub fn merged(mut self) -> Result<Merged, String> {
         self.spill()?;
         self.wait()?;
-        let paths = mem::take(&mut self.runs);
+        let (paths, written): (Vec<PathBuf>, Vec<u64>) =
+            mem::take(&mut self.runs).into_iter().unzip();
         let mut runs = Vec::with_capacity(paths.len());
         let mut heap = BinaryHeap::with_capacity(paths.len());
-        for (index, path) in paths.iter().enumerate() {
+        for ((index, path), written) in paths.iter().enumerate().zip(written) {
             let file = File::open(path).map_err(io_error(path))?;
             let mut run = Run {
                 reader: BufReader::with_capacity(
                     1 << 16,
-                    DeflateDecoder::new(BufReader::with_capacity(1 << 16, file)),
+                    ZlibDecoder::new(BufReader::with_capacity(1 << 16, file)),
                 ),
+                read: 0,
+                written,
             };
             let mut head = Head {
                 key: 0,
@@ -233,8 +263,118 @@ impl Drop for Merged {
 impl Drop for Sorter {
     fn drop(&mut self) {
         let _ = self.wait();
-        for path in &self.runs {
+        for (path, _) in &self.runs {
             let _ = fs::remove_file(path);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Sorter;
+    use std::fs;
+    use std::io::Write;
+    use std::path::PathBuf;
+
+    use flate2::Compression;
+    use flate2::write::ZlibEncoder;
+
+    struct Scratch(PathBuf);
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn spilled(name: &str) -> (Scratch, Sorter) {
+        let dir = std::env::temp_dir().join(format!("gtt-sorter-{name}-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let mut sorter = Sorter::new(&dir, "rows", 64);
+        for key in [5u32, 1, 9, 3, 7, 2, 8, 4, 6, 0] {
+            sorter
+                .push(key, |out| {
+                    out.extend_from_slice(format!("row {key} ").repeat(4).as_bytes())
+                })
+                .unwrap();
+        }
+        sorter.spill().unwrap();
+        sorter.wait().unwrap();
+        (Scratch(dir), sorter)
+    }
+
+    fn merge(sorter: Sorter) -> Result<Vec<u32>, String> {
+        let mut keys = Vec::new();
+        sorter.merge(|key, _| {
+            keys.push(key);
+            Ok(())
+        })?;
+        Ok(keys)
+    }
+
+    fn change_first_run(sorter: &Sorter, change: impl FnOnce(&mut Vec<u8>)) {
+        let path = &sorter.runs[0].0;
+        let mut bytes = fs::read(path).unwrap();
+        change(&mut bytes);
+        fs::write(path, bytes).unwrap();
+    }
+
+    #[test]
+    fn rows_come_back_in_key_order() {
+        let (_dir, sorter) = spilled("order");
+        assert_eq!(merge(sorter).unwrap(), (0..10).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn a_changed_byte_in_a_run_stops_the_merge() {
+        let (_dir, sorter) = spilled("byte");
+        change_first_run(&sorter, |bytes| {
+            let middle = bytes.len() / 2;
+            bytes[middle] ^= 0x10;
+        });
+        assert!(merge(sorter).is_err());
+    }
+
+    #[test]
+    fn a_run_cut_in_half_stops_the_merge() {
+        let (_dir, sorter) = spilled("half");
+        change_first_run(&sorter, |bytes| bytes.truncate(bytes.len() / 2));
+        let error = merge(sorter).unwrap_err();
+        assert!(error.contains("writer integrity"), "{error}");
+    }
+
+    #[test]
+    fn a_run_without_its_checksum_stops_the_merge() {
+        let (_dir, sorter) = spilled("trailer");
+        change_first_run(&sorter, |bytes| bytes.truncate(bytes.len() - 4));
+        assert!(merge(sorter).is_err());
+    }
+
+    #[test]
+    fn a_run_with_fewer_rows_stops_the_merge() {
+        let (_dir, sorter) = spilled("fewer");
+        change_first_run(&sorter, |bytes| {
+            let mut encoder = ZlibEncoder::new(Vec::new(), Compression::fast());
+            encoder.write_all(&1u32.to_le_bytes()).unwrap();
+            encoder.write_all(&0u32.to_le_bytes()).unwrap();
+            *bytes = encoder.finish().unwrap();
+        });
+        let error = merge(sorter).unwrap_err();
+        assert!(error.contains("ends inside row 2 of the 2"), "{error}");
+    }
+
+    #[test]
+    fn a_run_out_of_key_order_stops_the_merge() {
+        let (_dir, sorter) = spilled("unsorted");
+        change_first_run(&sorter, |bytes| {
+            let mut encoder = ZlibEncoder::new(Vec::new(), Compression::fast());
+            for key in [5u32, 1] {
+                encoder.write_all(&key.to_le_bytes()).unwrap();
+                encoder.write_all(&0u32.to_le_bytes()).unwrap();
+            }
+            *bytes = encoder.finish().unwrap();
+        });
+        let error = merge(sorter).unwrap_err();
+        assert!(error.contains("reads key 1 after key 5"), "{error}");
     }
 }
