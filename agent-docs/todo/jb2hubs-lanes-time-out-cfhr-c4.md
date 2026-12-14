@@ -11,3 +11,6 @@ metadata:
   on ada (`~/work/agent-release-gw/`), and the same on 14.1.0
 - To do: time the two in a browser; a slow read is a user-facing fault, a
   tight timeout a check fault
+- 14 December: all 12 examples, cfhr and c4 included, passed on staging
+  and production after the 14.1.1 deploy, so the timeout comes and goes;
+  time the two before treating it as either kind of fault
