@@ -27,6 +27,4 @@ metadata:
 ## Plants
 
 - Faults that are wrong at every zoom: carriers +1 everywhere, aligned and
-  placed swapped, an inversion's size × 1.1, a `readingSentence` count +1,
-  and `row:headline-carriers` once the headline's lead sentence returns
-  (`jb2hubs-headline-names-one-size-counts-all.md`).
+  placed swapped, an inversion's size × 1.1, and a `readingSentence` count +1.

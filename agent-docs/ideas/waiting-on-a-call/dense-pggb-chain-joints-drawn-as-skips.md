@@ -88,7 +88,7 @@ Both of 2026-11-22; texts in the evidence folder as
 `reviews/readerfix-review.txt` and `reviews/loops-prototype.txt`.
 
 - **This is the open problem already written down.**
-  `../ideas/waiting-on-a-call/index-wide-intervals-on-pggb.md` says the cut
+  `index-wide-intervals-on-pggb.md` says the cut
   draws ordinary reference links as deletions for this reason, and `gfa-to-tabix build` writes a plain GFA's index in the
   contig layout because of it. The paper's benchmark indexed chrY with the
   bare command, which writes the anchored layout.
@@ -232,7 +232,7 @@ every pggb window from a node and link index draws.
   again after this.
 - An index header stating the count of revisited nodes, and passes in the
   index, are format changes. Neither is proposed; both belong in
-  `../ideas/waiting-on-a-call/index-wide-intervals-on-pggb.md` with these
+  `index-wide-intervals-on-pggb.md` with these
   numbers.
 - `tableOrientation` ignores `nodes.reversed`, so a file that states it
   could give a node a `+` id and a `-` reference strand.

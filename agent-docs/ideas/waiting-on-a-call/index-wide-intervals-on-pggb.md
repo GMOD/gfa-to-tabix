@@ -30,7 +30,7 @@ metadata:
   segment under every reference position its branch spans
   (`src/cli.rs`, `docs/subcommands.md`, checked 2026-11-25). The bare
   command still writes the anchored layout, and the paper's chrY benchmark
-  used it (`../../todo/dense-pggb-chain-joints-drawn-as-skips.md`)
+  used it (`dense-pggb-chain-joints-drawn-as-skips.md`)
 - jbrowse-components' `build_ecoli_pangenome_graph.sh` copied a
   contig-layout file under the anchored name for the hosted E. coli pggb
   track (as of 2026-10-30, not rechecked)

@@ -7,8 +7,7 @@ metadata:
 
 # Carriers by slack
 
-The slack-based carrier count (`stateCarriers`) behind the false headline
-(`jb2hubs-headline-names-one-size-counts-all.md`) left with jb2hubs b5ee72f.
+The slack-based carrier count (`stateCarriers`) behind the false headline left with jb2hubs b5ee72f.
 jb2hubs 685722ed removed the pooled `similarCarriers` count. What is left:
 
 - Known-allele matching takes a change within 1 kb of the allele's place and
