@@ -21,3 +21,11 @@ run's span, so 12 kb replaced by 11 kb of other sequence plus 1 kb turned
 would read "12 kb inversion". Use the VCF record's size, not that code.
 When the rows return, drop the inversion exception from
 checkPangenomeGraphs (jb2hubs 098779fb).
+
+A haplotype whose contig runs reverse through the whole window is contig
+orientation, not an inversion, and carries no mark. With jb2hubs 78aa1124 and
+bandage-core 23055d58, lighting GSTT1's "37 kb replaced by 6 bp" row painted
+backward arrowheads along its whole thread, both sides of the deletion, keyed
+"walk runs backwards along the node" (14 December, inversion-drawing
+session). Trace whether those contigs truly run reverse or the strand lookup
+is wrong for a row-split lane before any lit row draws direction.
