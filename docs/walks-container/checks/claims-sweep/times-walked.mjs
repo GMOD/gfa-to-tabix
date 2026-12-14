@@ -4,8 +4,8 @@
 //   WALKS    the walk file
 // For each window the page's walkFileForms gives `timesWalked` or none. From a full, unbudgeted cut (rawPasses.mjs,
 // as the claims sweep counts passes) every haplotype but GRCh38's and CHM13's walks each stretch as many times as its
-// passes cover it. Red: the band is drawn where over a tenth of them do not walk the window at most once and some of it
-// (or the reverse), its total differs, a stretch's tally of 0, 1, 2 and 3+ differs, or a pass is unread.
+// passes cover it. Red: the band is drawn where over a tenth of them walk no stretch twice or more (or the reverse), its
+// total differs, a stretch's tally of 0, 1, 2 and 3+ differs, or a pass is unread.
 import { rawPasses } from './rawPasses.mjs'
 
 const { JB2HUBS: dir, WALKS: walksPath } = process.env
@@ -34,9 +34,9 @@ for (const arg of process.argv.slice(2)) {
   for (const s of band?.stretches ?? []) cuts.add(s.start)
   const xs = [...cuts].sort((a, b) => a - b)
   const timesOf = new Map(haplotypes.map(h => [h, xs.map(x => timesAt(spans.get(h).map(p => [p.lo, p.hi]), x))]))
-  const apart = haplotypes.filter(h => timesOf.get(h).reduce((a, b) => Math.max(a, b), 0) !== 1).length
-  const shown = apart * 10 > haplotypes.length
-  if (shown !== (band !== undefined)) faults.push(`band ${band ? 'drawn' : 'not drawn'} where ${apart} of ${haplotypes.length} do not walk the window at most once and some of it`)
+  const again = haplotypes.filter(h => timesOf.get(h).some(n => n >= 2)).length
+  const shown = again * 10 > haplotypes.length
+  if (shown !== (band !== undefined)) faults.push(`band ${band ? 'drawn' : 'not drawn'} where ${again} of ${haplotypes.length} walk some stretch twice or more`)
   if (band) {
     if (band.total !== haplotypes.length) faults.push(`band of ${band.total} haplotypes, the file holds ${haplotypes.length}`)
     let wrong = 0
@@ -51,7 +51,7 @@ for (const arg of process.argv.slice(2)) {
     if (wrong > 3) faults.push(`and ${wrong - 3} more stretches`)
   }
   red += faults.length > 0 ? 1 : 0
-  console.log(`${faults.length > 0 ? 'RED  ' : 'green'} ${arg} band ${band ? `${band.stretches.length} stretches` : 'none'}, ${xs.length} stretches checked, apart ${apart}/${haplotypes.length}`)
+  console.log(`${faults.length > 0 ? 'RED  ' : 'green'} ${arg} band ${band ? `${band.stretches.length} stretches` : 'none'}, ${xs.length} stretches checked, twice or more ${again}/${haplotypes.length}`)
   for (const f of faults) console.log(`      ${f}`)
 }
 process.exit(red > 0 ? 1 : 0)
