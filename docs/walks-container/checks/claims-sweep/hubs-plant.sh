@@ -233,7 +233,13 @@ case $fault in
   copyanywhere) plant "$p/pangenomeKnownAlleles.ts" '  d.at === undefined
     ?' '  true
     ?' ;;
-  nowalked) plant "$p/pangenomeWalkForms.ts" '          whole: bounded(w) && readWholeIn(w, h.covered, window),' '          whole: bounded(w),' ;;
+  nowalked)
+    if grep -qF 'bounded(w) && !unloaded(w) && readWholeIn(w, h.covered, window),' "$p/pangenomeWalkForms.ts"; then
+      plant "$p/pangenomeWalkForms.ts" 'bounded(w) && !unloaded(w) && readWholeIn(w, h.covered, window),' 'bounded(w) && !unloaded(w),'
+    else
+      plant "$p/pangenomeWalkForms.ts" '          whole: bounded(w) && readWholeIn(w, h.covered, window),' '          whole: bounded(w),'
+    fi
+    ;;
   netonly) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.abs(run.delta) < floorBp && run.invertedBp < floorBp' ;;
   samelength) plant "$p/pangenomeWalkForms.ts" 'runs.concat(sameLengthRuns(h.departures)),' 'runs,' ;;
   halffloor) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.max(sides.refLength, sides.altLength) < floorBp / 2' ;;
