@@ -12,6 +12,7 @@
 #   netoff      an insertion's own sequence 1 bp longer
 #   clean       none: the release as published
 #   jump        every fifth haplotype gains a departure jumping over the whole read, as a false deletion of it
+#   unloaded    departures of 50 bp or more on either side say the read did not load them (loaded: false)
 # Exits 1 where the patch's text is not in the build exactly once, so a plant that no longer applies cannot pass for one
 # that the check misses.
 set -eu
@@ -59,6 +60,9 @@ case $fault in
     patch walkDepartures.js 'altLength: c.ownBp + c.invertedBp + repeated,' 'altLength: c.ownBp + c.invertedBp + repeated + (c.ownBp > c.to - c.from ? 1 : 0),' ;;
   jump)
     patch walkFile.js "$ret" '        haplotypes.forEach((h, i) => { if (i % 5 === 2 && h.covered.length > 0) { h.departures.push({ refStart: start, refEnd: end, altLength: 0, invertedBp: 0, repeatedBp: 0 }); } });
+'"$ret" ;;
+  unloaded)
+    patch walkFile.js "$ret" '        for (const h of haplotypes) { for (const d of h.departures) { if (d.altLength >= 50 || d.refEnd - d.refStart >= 50) { d.loaded = false; } } }
 '"$ret" ;;
   *) echo "plant: no fault $fault" >&2; exit 1 ;;
 esac

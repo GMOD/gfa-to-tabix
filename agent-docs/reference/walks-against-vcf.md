@@ -66,6 +66,11 @@ check read the published reader against the VCF.
   the bases REF and ALT share at either end. Each call is agree, missing,
   wrong-haplotype, different, reader-empty or reader-partial
   (`vcf-nightly.mjs`'s header defines them)
+- **A departure not loaded:** a record that one of the haplotype's
+  departures with `loaded: false` touches has no call, as the reader's
+  `calledOver` decides, and is reader-empty, held to `expected.tsv` like
+  any other; `plant.sh`'s `unloaded` fault, which flags every departure of
+  50 bp or more, goes red on reader-empty
 - **Windows:** 390: the 209 of 2026-11-14, the 157 other random windows of
   the 2026-12-10 plugin audit, jb2hubs' 15 loci and the windows where
   13.4.0 and 13.4.1 differ (chr16:34.55, chr15:20.60, chr10:53.26 and six

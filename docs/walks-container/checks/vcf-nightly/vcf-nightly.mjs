@@ -18,7 +18,8 @@
 //                    one's
 //   different        anything else: a departure crossing the span's edge, a net length change other than the
 //                    ALT's, a departure where the call is allele 0, or an exact ALT placed or sized otherwise
-//   reader-empty     the VCF calls the haplotype but the reader covers none of the span
+//   reader-empty     the VCF calls the haplotype but the reader covers none of the span, or gives a departure
+//                    over contig it did not load (loaded: false) that touches it, which states no call
 //   reader-partial   the reader covers some of the span, not all
 //   not-in-reader    the VCF calls a haplotype the reader does not return
 // Calls the VCF leaves '.', samples it lists in the record's CONFLICT, records over MAXSPAN (200 kb) and records
@@ -125,7 +126,8 @@ const spanOf = d => [Math.min(d.refStart, d.refEnd), Math.max(d.refStart, d.refE
 function indexHaplotype(h, read) {
   const deps = h.departures.map(d => ({ d, span: spanOf(d) })).sort((a, b) => a.span[0] - b.span[0])
   const widest = deps.reduce((m, x) => Math.max(m, x.span[1] - x.span[0]), 0)
-  return { covered: h.covered, passedTwice: h.passedTwice ?? [], read, deps, widest }
+  const unloaded = deps.filter(x => x.d.loaded === false).map(x => x.span)
+  return { covered: h.covered, passedTwice: h.passedTwice ?? [], unloaded, read, deps, widest }
 }
 
 function overlapping(hx, lo, hi) {
@@ -137,12 +139,14 @@ function overlapping(hx, lo, hi) {
 // As @gmod/gfa-tabix's calledOver: a record is called where `covered` holds it and each stretch of `passedTwice` (R the
 // haplotype passes twice) touching it lies wholly inside it, clear of the read's edges, as vg deconstruct enters and leaves
 // a site holding a whole copy once. A record inside such a stretch is reader-empty and one overlapping it otherwise
-// reader-partial; a reader without passedTwice, 13.4.2 among them, reads as before
+// reader-partial; a reader without passedTwice, 13.4.2 among them, reads as before. A record a departure not loaded
+// touches, a point at either of its ends included, has no call and is reader-empty
 function coverage(hx, r) {
   const start = r.lo - r.pad
   const touching = hx.passedTwice.filter(([lo, hi]) => lo < r.hi && hi > start)
   const heldWhole = ([lo, hi]) => lo >= start && hi <= r.hi && lo > hx.read.start && hi < hx.read.end
-  return touching.some(([lo, hi]) => lo <= start && hi >= r.hi)
+  const notLoaded = ([a, b]) => (a === b ? a >= start && a <= r.hi : a < r.hi && b > start)
+  return hx.unloaded.some(notLoaded) || touching.some(([lo, hi]) => lo <= start && hi >= r.hi)
     ? 'none'
     : !touching.every(heldWhole)
       ? 'partial'
@@ -313,7 +317,7 @@ for (const w of windows) {
           const deps = hx ? overlap(hap) : []
           const detail =
             cls === 'reader-empty' || cls === 'reader-partial'
-              ? `span ${r.lo - r.pad}-${r.hi}; covered ${hx.covered.map(c => c.join('-')).join(' ') || 'none'}`
+              ? `span ${r.lo - r.pad}-${r.hi}; covered ${hx.covered.map(c => c.join('-')).join(' ') || 'none'}${hx.unloaded.length ? `; not loaded ${hx.unloaded.map(c => c.join('-')).join(' ')}` : ''}`
               : `span ${r.lo}-${r.hi} alleles ${r.alleles.map(a => a.length).join(',')}; reader ${describe(deps)}`
           emit(r, hap, allele, cls, detail)
         }

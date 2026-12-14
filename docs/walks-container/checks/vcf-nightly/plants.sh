@@ -36,6 +36,7 @@ swap	wrong-haplotype
 dropsv	missing
 netoff	different
 jump	different
+unloaded	reader-empty
 novcf	records
 clean	none
 EOF
