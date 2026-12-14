@@ -1,0 +1,86 @@
+---
+name: unlisted-copy-number-pages-and-walk-row-removal
+description: Ten jb2hubs pangenome loci are unlisted (HLA, AMY1, LPA, SMN, KIR, MNS, NPHP1, FLNA, SRGAP2, DEFB); each comes back on a check that fails on a planted break, or is declined in writing. Walk rows go once the lanes fold has been shown as their replacement. The lanes fold's title says "aligned to GRCh38" while its ribbons join each lane to the one above. What is left of the 3 December "train two" plan.
+metadata:
+  repo: jb2hubs, jbrowse-plugin-graphgenomeviewer, bandage-core, jbrowse-components
+---
+
+# Unlisted copy-number pages and walk-row removal
+
+## What is true on 14 December
+
+- Neighbour ribbons, each lane against the lane above, are the plugin's
+  default since 11.0.0 (4b59cebb); the `synteny-neighbours` branch landed as
+  44fe6f88, with no gbz-base in the walk path (9ce8decb, 4859a252)
+- The jb2hubs page opens a lanes fold, one haplotype of each page row in a
+  MultiWaySyntenyDisplay, labelled with the row's words and count
+  (jb2hubs 1d0b89ce, 11 December). Page rows are the one grouping shown
+  (memory `one-grouping-ruling`), so no row per graph-fold route is built
+- There is no region tier: lanes open from the graph. The 3 December plan's
+  A2 option (top-level snarls in a BED beside the walk file) is in
+  `../ideas/waiting-on-a-call/complete-adjacency-for-a-bubble-layer.md`
+- Ten loci are `unlisted: true` in jb2hubs
+  `website/src/pangenome/pangenomeLoci.ts`
+
+## The fold title is false
+
+- `PangenomeRegionBox.tsx:330` titles the fold "One haplotype of each row,
+  aligned to GRCh38". The hosted config loads the plugin's `latest` build
+  and sets no `laneRibbons`, so ribbons default to `neighbours`
+  (`src/laneRibbons.ts`): only the first lane is joined to GRCh38
+- Read from the code; the rendered page is not checked. The fix is new
+  visible text, so it is shown before it ships
+
+## Relisting, page by page
+
+Each check fails when a break is planted.
+
+- **LPA:** waits on `ribbons-repeat-notice-silent-at-lpa.md`. Ribbons pair
+  KIV-2 copies as the graph does, a quarter of joined bases on a different
+  copy than minimap2 picks, and a typed LPA window opens those lanes today.
+  A length ladder with counts is a count on a page: held to the VCF or not
+  shown
+- **AMY1:** the window covers the whole 176 kb snarl
+  (chr1:103,556,262–103,732,641; today it starts inside it); adjacent rows'
+  ribbons cover every shared node (`pairCoverage`); gene names per row
+- **KIR:** the window widened to chr19:54,867,516 (today it ends inside the
+  snarl); each row's genes equal that haplotype's CAT file; no paralog name
+  we picked
+- **FLNA:** waits on `jb2hubs-inversion-size-is-span.md`; rows already say
+  "N kb inversion" without the owner's tick the plan asked for
+- **HLA, MNS:** relisted or declined in writing; HLA re-measured, since it
+  folds from runs since 6 December
+- **SMN, NPHP1, SRGAP2, DEFB:** the reason each is unlisted is a comment in
+  `pangenomeLoci.ts`; each comes back on the same rule
+- **CYP2D6:** two insertions 1 bp apart read as one; the join question is in
+  `graph-walks-call-rules.md`
+
+## Gene names in segmental duplications
+
+- Lanes draw each haplotype's CAT genes through `laneGeneTracks`, matched by
+  assembly with no trust check
+- Missing: a per-haplotype `departureBases` stamp written at config build
+  (no stamp, no genes on that lane), and a gate that a reference exon's
+  nodes, followed along a row's walk, land in that row's model of the gene
+- `buildHprcGenes.sh` picks between stacked paralogs by cutting the walk
+  file, our inference shown as a name
+- How such genes are named (the annotation's name with its source, a family
+  name, or no name) is the owner's call from side-by-side captures (steer of
+  4 December)
+
+## Walk rows
+
+- Still in the plugin README, `docs/layouts.md`, `docs/haplotypes.md` and
+  `rows.show`, and in bandage-core's layout
+- Removed once the owner has seen the lanes fold as their replacement
+  (memory `no-walk-lanes`)
+
+## Owned elsewhere
+
+- One bp scale across rows and gene names across a ribbon:
+  `ribbons-one-bp-scale-and-row-gene-names.md`
+- Lane header chips and fit at inversions:
+  `lanes-headers-and-fit-at-inversions.md`
+- The 3 December plan page: https://claude.ai/artifact/4jkjFoeJH1sf21XLbsKUSZ;
+  the old plan text is in git history under this file's earlier name,
+  `train-two-regions-and-synteny.md`

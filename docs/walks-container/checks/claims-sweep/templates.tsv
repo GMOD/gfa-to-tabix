@@ -279,15 +279,19 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p[aria-live]] Of the graph's {n} haplotypes, {reasons with a change of {bp} or more}.	hubs-reading	yes	truth:pageSentences,pageFloor	
 [div.ui-lane@title] No call for {n} of {n} haplotypes in this window; shares are of the other {n}	hubs-count-rows	yes	truth:pageCounts	
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
+[figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:foldScope	
+[figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:foldScope	
 [h2] {range}	hubs-answer	no	truth:pageRegion	
 [img@alt] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
+[img@alt] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:foldScope	
+[img@alt] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:foldScope	
 [img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	truth:pageRegion	
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
 [li] deletion	hubs-legend	no	none	
 [li] insertion	hubs-legend	no	none	
 [li] longer sequence here	hubs-legend	yes	none	
 [li] not aligned, or another route	hubs-legend	no	none	
-[li] no call, or another route	hubs-legend	no	none	
+[li] no call	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
 [li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
