@@ -1,6 +1,6 @@
 ---
 name: name-off-reference-sequence
-description: Every graph picture answers where and how long a stretch off the reference is, never what it is. Collapsed sites make it sharper, since 216 kb becomes one thin line with a number. Ranked the largest gap by two direction reviews on 29 November; it comes after train one and the held layout, ahead of train two.
+description: Every graph picture answers where and how long a stretch off the reference is, never what it is. Collapsed sites make it sharper, since 216 kb becomes one thin line with a number. Ranked the largest gap by two direction reviews on 29 November; it comes after train one and the held layout.
 metadata:
   repo: bandage-core, jbrowse-plugin-graphgenomeviewer
 ---

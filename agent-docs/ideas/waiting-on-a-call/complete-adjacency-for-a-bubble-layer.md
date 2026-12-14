@@ -9,17 +9,32 @@ metadata:
 
 ## A view that would need it, 29 November
 
-- Train two's regions were to be hulls of crossing sites read from a window.
-  A study against `vg snarls` found they do not coincide with snarls and
-  change with the window, while every large tangle (LPA, chr18, chr20) is
-  one top-level snarl
-  (`../../todo/train-two-regions-and-synteny.md`,
-  `walks8-evidence/sessions-20261130/snarls-study/`)
+- A 3 December plan for copy-number pages had regions as hulls of crossing
+  sites read from a window. A study against `vg snarls` found they do not
+  coincide with snarls and change with the window, while every large
+  tangle (LPA, chr18, chr20) is one top-level snarl
+  (`walks8-evidence/sessions-20261130/snarls-study/`; the plan is in git
+  history as `agent-docs/todo/train-two-regions-and-synteny.md`)
 - A region taken as a top-level snarl needs the snarl's two boundary
   positions on the reference from the writer. That is less than complete
-  adjacency: a list of intervals per sequence, not links
-- Not proposed yet. It is a format addition, so it needs ADR 0011's
-  process and three fresh reviews first
+  adjacency: a list of intervals per sequence, not links. The plan's form
+  of it extended `gfa-to-tabix bubbles` to write top-level snarls from
+  whole-chromosome `vg snarls` into a tabix BED beside the walk file, 300 to
+  900 rows per chromosome at 1 kb or more
+- The plan's criteria, fixed first: nothing drawn is false or changes with
+  the window; it uses the field's concept; it survives into a later bubble
+  hierarchy; the mechanism is earned by numbers; the cited hosted walk file
+  stays byte for byte; query time holds
+- Holes it left open: a view wholly inside a snarl (2.2 Mb on chr19, 5.7 Mb
+  on chr1); a region wider than any readable window (chr20 tops out near
+  280 kb), whose lengths must come from the boundary tiles alone;
+  "top-level" depending on vg's rooting, with pggb untested. The
+  deconstruct-based bubbles file cannot stand in: at AMY1 it gives
+  103,620,901–103,732,636, not the snarl
+- Not built: lanes open from the graph with no region tier, and the
+  13 December ruling took no snarl-site addition
+  (`../waiting-on-a-number/snarl-sites-from-the-writer.md`). Any return
+  goes through ADR 0011's process and three fresh reviews
 
 ## The gap
 
