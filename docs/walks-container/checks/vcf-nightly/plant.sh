@@ -13,6 +13,8 @@
 #   clean       none: the release as published
 #   jump        every fifth haplotype gains a departure jumping over the whole read, as a false deletion of it
 #   unloaded    departures of 50 bp or more on either side say the read did not load them (loaded: false)
+#   strands     every step of the fragments getCutForRange returns takes the other strand, so no pass a haplotype
+#               makes over a site it passes twice reads as any allele's traversal
 # Exits 1 where the patch's text is not in the build exactly once, so a plant that no longer applies cannot pass for one
 # that the check misses.
 set -eu
@@ -64,6 +66,9 @@ case $fault in
   unloaded)
     patch walkFile.js "$ret" '        for (const h of haplotypes) { for (const d of h.departures) { if (d.altLength >= 50 || d.refEnd - d.refStart >= 50) { d.loaded = false; } } }
 '"$ret" ;;
+  strands)
+    patch walkFile.js 'async getCutForRange(refName, start, end, opts = {}) {' 'async getCutForRange(refName, start, end, opts = {}) { const cut = await this.unplantedCutForRange(refName, start, end, opts); cut.fragments.forEach(f => { f.rev = f.rev.map(r => 1 - r); }); return cut; }
+    async unplantedCutForRange(refName, start, end, opts = {}) {' ;;
   *) echo "plant: no fault $fault" >&2; exit 1 ;;
 esac
 echo "planted $fault on @gmod/gfa-tabix $(node -p "require('$esm/../package.json').version")"

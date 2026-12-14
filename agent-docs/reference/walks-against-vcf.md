@@ -64,8 +64,16 @@ check read the published reader against the VCF.
   record that net its length change, and an ALT sharing no interior node
   with REF means one departure of the ALT's exact span and length, less
   the bases REF and ALT share at either end. Each call is agree, missing,
-  wrong-haplotype, different, reader-empty or reader-partial
-  (`vcf-nightly.mjs`'s header defines them)
+  wrong-haplotype, different, reader-empty, reader-partial, twice-agree,
+  twice-different or twice-unread (`vcf-nightly.mjs`'s header defines them)
+- **A record passed twice:** where the reader's `passedTwice` touches a
+  record and the record does not hold the stretch whole, vg deconstruct
+  genotypes it with the allele of one pass, so the check reads the
+  haplotype's own steps from `getCutForRange` (every walk read in full)
+  and holds the called allele to be one pass's traversal: twice-agree,
+  held exactly per window like agree, or red as twice-different (no pass
+  takes it) or twice-unread (the steps could not be read). A departure not
+  loaded wins: such a record is reader-empty, as below
 - **A departure not loaded:** a record that one of the haplotype's
   departures with `loaded: false` touches has no call, as the reader's
   `calledOver` decides, and is reader-empty, held to `expected.tsv` like
@@ -77,9 +85,10 @@ check read the published reader against the VCF.
   on chr2, among them chr2:92,038,145-92,088,145). 151,360 records and
   66.9 million calls in about 200 s on ada
 - **Green means:** no window, haplotype and class has more calls than
-  `expected.tsv` lists, and each window's records and agreeing calls match
-  it exactly. `expected.tsv` is 13.4.2's `calls.tsv`; copy a run's
-  `calls.tsv` over it when a release changes calls on purpose
+  `expected.tsv` lists, and each window's records, agreeing calls and
+  twice-agreeing calls match it exactly. `expected.tsv` is 14.2.0's
+  `calls.tsv`; copy a run's `calls.tsv` over it when a release changes
+  calls on purpose
 - **What 13.4.2 does not agree on:** 762,464 reader-empty calls, the reader
   covering none of a record the VCF calls: whole windows of haplotypes
   whose covered stretches miss it (chr2:92.04 Mb, 415
@@ -92,6 +101,15 @@ check read the published reader against the VCF.
   lists the same departure twice and the VCF calls it once; 14.0.0 gives
   that haplotype no call there, so the check reads them as reader-empty. 29
   reader-partial, 17 of them at chr14:105.69 Mb
+- **What 14.2.0 does not agree on, with the twice classes (2026-12-14):**
+  of the reader-empty and reader-partial calls the check excused before,
+  758,765 are twice-agree in 54 windows (5,690 of them where the two
+  passes take different alleles, the VCF's one genotype naming one), none
+  twice-different or twice-unread. What is left: 5,522 reader-empty calls,
+  every one on a departure not loaded (HG03471#2 622 and HG01175#1 70 at
+  rand-chr22-4, HG00235#2 4,352 at chr15-20.60, HG02074#1 478 at
+  chr2-12.50), and 5 reader-partial at L6-amy and C5-stub-side. No agree
+  or record count changed
 - **Proof it fails when broken:** `plants.sh` plants each of `plant.sh`'s
   faults in 13.4.1's build and holds each to go red on its own class; on
   2026-12-10 every one did: reader@13.4.0 on different (409 haplotypes at
@@ -101,6 +119,13 @@ check read the published reader against the VCF.
   netoff and jump on different, swap on wrong-haplotype, dropsv on missing,
   and a VCF that is not there on every window's record count; 13.4.1
   unpatched stays green
+- **Proof the twice classes fire:** `plant.sh`'s `strands` fault turns
+  every step of the fragments `getCutForRange` returns to the other
+  strand, which leaves `getFormsForRange` as it was; on 14.2.0
+  (2026-12-14, `ada:~/work/vcf-land-20261214/plants/`) it goes red on
+  twice-different, all 758,765 twice-agree calls, since no pass then reads
+  as any allele's traversal. Every other plant went red on its own class
+  in the same run and 14.2.0 unpatched stayed green
 - **On ada:** `scheduled.sh` from a clone at
   `~/work/vcf-nightly/gfa-to-tabix`, by `vcf-nightly.timer` nightly at
   02:30; results in `~/work/vcf-nightly/scheduled/<stamp>/` (`status`,
@@ -141,6 +166,10 @@ reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
   and 340,753 calls in place of 547,725 and 341,231 (1,170 calls that
   agreed). `expected.tsv` and `expected-whole.tsv` hold the new counts; no
   other count changes
+- **The twice classes on this read (2026-12-14, 14.2.0):** 756,897
+  twice-agree calls in 52 windows (5,633 with passes taking different
+  alleles), none twice-different or twice-unread; 5,521 reader-empty, all
+  on departures not loaded, and no reader-partial
 - **Proof it fails when broken:** over the 15 hubs windows on 14.1.0
   (`ada:~/work/audit-1213/whole/plants/`), the unpatched reader was green
   and three of `plant.sh`'s faults red on their own class: shift on missing

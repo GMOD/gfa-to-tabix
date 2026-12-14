@@ -37,6 +37,7 @@ dropsv	missing
 netoff	different
 jump	different
 unloaded	reader-empty
+strands	twice-different
 novcf	records
 clean	none
 EOF
