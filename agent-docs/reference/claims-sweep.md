@@ -1,0 +1,154 @@
+---
+name: claims-sweep
+description: What the claims sweep is (every sentence and mark the fold and graph readers show, each held to a condition in the data over a seeded genome-wide window sweep), how its gate and scheduled run work, what it found from 27 November to 13 December 2026, and the 13 December decision not to build a separate truth of jb2hubs' rows against the raw VCF. Open work is in ../todo/claims-sweep.md.
+---
+
+# The claims sweep, as of 14 December 2026
+
+## Why it exists
+
+On 26 November, after the truth review of the fold from runs, the owner
+asked what hope there was for correctness when readers kept printing false
+labels. Nearly every false label found that week sat at a boundary of what
+the reader read: the window's edge ("walk starts inside the window" for 388
+of 464 haplotypes at HLA class II), the read's own cap (`lead:`/`tail:`
+stubs, "sequence off the reference ... 1 kb"), a contig's end, placeholders
+and abridged pieces. Inside the window the drawings agreed with the VCF (774
+of 776 HLA carriers, 306 of 306 at the probe window). The plan agreed then:
+
+- An inventory of every sentence template and mark kind graph-fold and
+  bandage-core produce, each with the condition in the walk data or the VCF
+  that makes it true and the hosts that show it
+- One rule for boundaries: a claim that depends on data the reader did not
+  read says nothing (graph-walks' `edge` end kind is the first case)
+- A checker per claim over a randomized genome-wide sample of windows, each
+  failing on a planted break
+- Any claim without a provable condition, and any dead text, removed rather
+  than reworded
+
+The plan and its 67-row inventory are in
+`~/src/walks8-evidence/sessions-20261127/claims-plan/` (`plan.md`,
+`inventory.jsonl`); the Fable review's probes on ada in
+`agents/claims-review/`.
+
+## What it is and how it runs
+
+- Code: `docs/walks-container/checks/claims-sweep/`, reading the published
+  stack. 480 seeded windows, each read three ways (contained runs, the
+  website's cut fold, the plugin's cut-fold fallback)
+- Zoom invariance: each window is read again at half, double and shifted a
+  quarter each way (`zoom.mjs`)
+- jb2hubs: `hubs.mjs` adds the page's rows and graph; the forms route
+  renders the page's own components for every read (`hubsPage.mjs`), lists
+  each string in `templates.tsv`, and `hubsTruth.mjs` holds every number of
+  the rows, the rows that count the rest, the headline and the reading
+  sentence to the walk file's departures without the page's code. A sweep
+  fails on a page template seen with a number nothing holds. Row names and
+  the reading sentence are read as a small grammar (c31e27c)
+- `expected-red.tsv` lists known red claims, `expected-lost.tsv` reads that
+  may be lost
+- `gate.sh` is the few-minute subset over `gate-windows.jsonl`; `gate.sh
+  --hubs` runs from jb2hubs' `presync`; the reader's and bandage-core's
+  `preversion` run `scripts/claims-gate.sh`, which packs the package and
+  gates the tarball on the plain routes and on jb2hubs main's page
+  (graph-walks 72f6202, bandage-core f66aaed6)
+- `scheduled.sh` with `claims-sweep.service`/`.timer` is the full run, on ada
+  in `~/work/claims-gate/scheduled/`
+- Older results: `inventory-26.tsv` (core 26's strings),
+  `results-20261206.tsv`, `results-20261207.tsv`,
+  `results-20261207-forms.tsv`
+
+## What "truth" means for the page
+
+`hubsTruth.mjs` holds the page to the walk file as `@gmod/gfa-tabix` decodes
+it: the departures and covered stretches of the page's own
+`getWholeFormsForRange` call, over the window that call answered (not the
+page's `forms.widened`), at gfa-tabix's `autoFloor` for that width (not the
+page's `floorBp`, which `pageFloor` holds to it). A decoding fault in
+gfa-tabix, or a walk file that misstates a haplotype, passes both page and
+check. Those departures are held to the raw VCF nightly through the page's
+own read (`walks-against-vcf.md`, "The page's own read").
+
+### Rows against the raw VCF: not built, on purpose (13 December)
+
+A nightly holding jb2hubs' rows to the raw vg-deconstruct VCF, sharing no
+code with the page, was weighed on 13 December and not built: the departures
+the rows are made from are held to the VCF nightly, the sweep holds the rows
+to those departures, and such a check restates the page's join and names in
+a second language. The hand-run method below stays the spot check for a
+window in doubt. The status word for the page's checks is
+decoder-consistent.
+
+### Spot checks of rows against the VCF
+
+- 9 December, chr1:146,949,995-146,999,994
+  (`~/src/walks8-evidence/vcf-truth-20261209/`, python and numpy;
+  `ada:~/work/vcf-truth/` holds the slice of
+  `/mnt/sdb/cdiesh/vcfcheck/vcf/hprc-v2.1-mc-grch38.raw.vcf.gz`): 57 for
+  "5.63 kb replaced by 13.5 kb, 2.61 kb replaced by 2.61 kb" as the page
+  gives, if GRCh38 node 6785691 is 1-4 bp. Left unresolved: "Each change
+  gains or loses under 1 kb" is 46 on the page and 47 in the VCF; the page's
+  4 "not read whole here" have no VCF site crossing a window edge (the VCF
+  calls 457 where the page places 453)
+- 9 December, the 12 featured loci, chr7:73.08 Mb and chr2:242.0 Mb
+  (`vcfrows.py`, `compare.py`; `ada:~/work/vcf-truth/featured/refined/compare.txt`):
+  74 rows, 56 supported exactly by named members, 8 off by a few, 6
+  contradicted, 4 undecided; every allele card count matches (GSTM1's
+  deletion 306 against 305). All 6 contradicted and 2 of the off-by-a-few
+  were at chr7 and chr2, where the window lies inside one top-level site and
+  the method could not see a change inside the window; the other 6 off by a
+  few are each one haplotype (`../todo/jb2hubs-walks-twice-rows.md`). The 4
+  undecided rows (C4 "23 bp replaced by 26 kb", PGA "11 bp replaced by 19
+  kb", two chr1 rows) need node lengths the VCF lacks; `vg chunk` from
+  `hprc-v2.1-mc-grch38.gbz` gives the S lines
+- 13 December, chr7:73.08 Mb and chr2:242.0 Mb again, jb2hubs main 8569f711
+  and @gmod/gfa-tabix 14.1.0 (`~/src/walks8-evidence/vcf-truth-20261213/`,
+  `ada:~/work/audit-1213/nested/`; node lengths from
+  `ada:~/work/paf-vs-minimap2/nodes/node_lengths.tsv.gz`; `atwin.py`,
+  `judge.py`, `dump.ts`): no member of any row false at either window. The
+  traversals' departures of 50 bp or more equal the reader's for all 406
+  called haplotypes at chr7 and 461 at chr2. Nested records (LV > 0) cannot
+  size these changes. At chr2 320 placed haplotypes sit in 243 rows of under
+  5 members, none shown as a row of its own
+- Planted genotype changes and haplotype swaps turned named members false in
+  each run
+
+## Findings, 27 November to 7 December
+
+- 27 November, failures classified (`~/src/walks8-evidence/sessions-20261127/claims-classify/reply.md`):
+  clustering redrew sites at a leader's breakpoints with 5% slack; "n of m"
+  counted every haplotype with a piece in the read; "N folded away" grew
+  with the read's context; website shares had a read-wide denominator;
+  lane-width keys and hover depth counted walk records as walks
+- 27 November, clustering ruled (probes on ada in `agents/fold-steer/`):
+  cluster only sites with identical breakpoints, merging inserted lengths
+  within the threshold; exact depth (a haplotype counts on a node it walks at
+  least 1 bp of)
+- Shipped by 6 December: hover event lines out (plugin bf918fba, bandage-core
+  72f47c2), identical-breakpoint clustering (graph-fold 16bd317, 5eb5840),
+  "folded away" reworded (bandage-core 72f47c2, fded165), haplotype counts
+  for depth and width keys and scoped edge nodes (bandage-core 72f47c2);
+  "{bp} not read across the region" gone (graph-walks 5785170)
+- Shares on a folded hollow cut are true: the reader hollows only runs off
+  the reference, so 209 of 209 such shares match the walk rows
+- 7 December: the plugin's and panbandage's text holds; their fold states its
+  threshold in one key line from bandage-core 30.3.0. jb2hubs' rows carried
+  four false claims, fixed on jb2hubs main a7e75e21 and 7eb787fd
+
+## The first full sweep, 13 December
+
+Stack @gmod/gfa-tabix 14.1.0, bandage-core 30.2.0, jb2hubs 6355cfd2cf5e,
+gfa-to-tabix 6b2b9e8; triage in `ada:~/work/audit-1213/sweeptriage/` and
+per-haplotype reads in `ada:~/work/agent-pagetruth/`. All 66 failing site
+claims were on `forms|page`.
+
+- One page fault, "N of the M haplotypes the graph calls here have no
+  change" over haplotypes with no call over most of the window: fixed in
+  jb2hubs cecedfb4, held by `cases.mjs`
+- Five page rules the truth read otherwise, now held by `hubsTruth.mjs` with
+  cases and plants (88eb731): twice-passed places have no call (plant
+  `twicecalled`), left out for a stretch most placed haplotypes walk (plant
+  `leftoutrows`), set apart for no call (plant `insidepartly`), second reads
+  one per edge as the page states them, and tandem copies running past an
+  edge
+- All 207 unlisted strings land on listed rows of `templates.tsv` (c31e27c)

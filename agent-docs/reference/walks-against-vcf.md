@@ -87,7 +87,7 @@ check read the published reader against the VCF.
   64; chr20's centromere end, 46; chr15:20.60 Mb, 23). At chr2:92.04 Mb each is a path whose
   second chain jumps from 91.57 to 94.50 Mb over the window, which 13.4.2
   reads as a second visit with no call; elsewhere the reader does not say
-  why it makes no call (`todo/graph-walks-name-no-call-causes.md`).
+  why it makes no call (`../todo/graph-walks-name-no-call-causes.md`).
   60 different calls, on HG03540#1 at chr22:20.34 Mb, where the reader
   lists the same departure twice and the VCF calls it once; 14.0.0 gives
   that haplotype no call there, so the check reads them as reader-empty. 29
@@ -148,7 +148,7 @@ reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
 - **What it does not hold:** the page's edge reads (`getFormsForRange` over
   a change crossing the window's edge, default budgets) and everything the
   page builds from the departures: its rows, names and counts
-  (`../todo/claims-sweep-truth-independent.md`)
+  (`claims-sweep.md`)
 - **Not in the release gate:** `gate-ada.sh` runs the first pass only
 
 # Before a release: the same check on a packed tarball

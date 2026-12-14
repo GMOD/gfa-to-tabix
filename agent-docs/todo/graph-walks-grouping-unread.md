@@ -10,7 +10,8 @@ metadata:
 Decided 13 December after an audit and a criteria-first Fable review: jb2hubs'
 walk-page rows (a row is the haplotypes whose own changes read identically,
 `pangenomeWalkForms.ts` `writtenForms`) are the one grouping shown, held to
-the raw VCF (`claims-sweep-truth-independent.md`); every other grouping goes,
+the raw VCF through the departures they are made from
+(`../reference/claims-sweep.md`); every other grouping goes,
 and nothing is promoted into the library on the way.
 
 - The plugin's forms track (`GfaWalksFormsAdapter`), the grouping's only

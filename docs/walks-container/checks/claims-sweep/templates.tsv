@@ -42,8 +42,8 @@
 # What "truth" means here: each haplotype's departures from GRCh38 and covered stretches as the walk file gives them,
 # decoded by the same @gmod/gfa-tabix the page reads them with (getWholeFormsForRange), over the window that read
 # answered, at gfa-tabix's autoFloor for its width. It shares no code with the page, but a decoding fault in gfa-tabix
-# or in the walk file passes both. The ground standard is raw vg-deconstruct VCF (AT plus genotypes), not yet reached
-# (agent-docs/todo/claims-sweep-truth-independent.md). Each count is held between a strict and a loose reading; the
+# or in the walk file passes both. The ground standard is raw vg-deconstruct VCF (AT plus genotypes), which the rows are not held
+# to, on purpose (agent-docs/reference/claims-sweep.md). Each count is held between a strict and a loose reading; the
 # sweep prints per check how many claims had both bounds equal and the median and most (most - least) / stated.
 # A template is number-bearing where it holds {n}, {bp}, {p}, {change} or {range} (template.mjs numbered). A sweep
 # fails on a page template seen with a number whose holds is none. The third column says whether the words name the

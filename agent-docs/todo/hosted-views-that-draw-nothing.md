@@ -13,6 +13,6 @@ Still open:
 
 - **AMY1 on genomes.jbrowse.org draws no graph:** it folds to 122-143 nodes at any threshold from 1 to 50 kb, past the page's cap of 100, and says so; its table of haplotypes' changes carries the answer. HLA class II, KIR and GYPA/GYPB draw since 7 December (jb2hubs c2433b367646, folded from runs; reviewed against the VCF in `~/src/walks8-evidence/hubs-review-20261207/`), with a caption stating the fold threshold (793e0c689669). A readable AMY1 likely needs the bubble hierarchy (`bubble-hierarchy-future` in memory) or per-haplotype rows.
 - **"MHC" typed** opens HLA-C (the gene lookup finds it first); "HLA" opens HLA class II since 793e0c689669.
-- **Hover wording:** filed in `hover-names-segment-ids.md`.
+- **Hover wording:** filed in `plugin-hover-and-paint-faults.md`.
 - **Old panbandage `?walks=` links** silently open the KIV-2 example.
 - **Size-label piles** (GSTM1, C4, the 54 kb insertion, the 1 Mb HLA view) belong to bandagejs-20's size-label decimation.

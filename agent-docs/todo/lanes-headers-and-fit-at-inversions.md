@@ -1,8 +1,8 @@
 ---
 name: lanes-headers-and-fit-at-inversions
-description: At amylase the lanes' headers name a 94 kb deletion and a 94 kb insertion over sequence minimap2 aligns to the same 94 kb reversed, the walk-fed and PAF-fed tracks head the same haplotypes differently, and a lane with a reversed record against the anchor ends there and loses its far flank; all three are in JBrowse's multi-way display.
+description: At amylase the lanes' headers name a 94 kb deletion and a 94 kb insertion over sequence minimap2 aligns to the same 94 kb reversed, the walk-fed and PAF-fed tracks head the same haplotypes differently, a lane with a reversed record against the anchor ends there and loses its far flank, and the plugin's lanes adapter drops what the cut says lies between a walk's fragments, so a clipped stretch is headed an insertion.
 metadata:
-  repo: jbrowse-components
+  repo: jbrowse-components, jbrowse-plugin-graphgenomeviewer
 ---
 
 # Lane headers and lane fit where a stretch is inverted
@@ -73,8 +73,7 @@ are in `~/src/walks8-evidence/sessions-20261122/takeover/lanesfit/`.
 - The walk-fed track shows the new words only once the graph plugin is
   built on a `@jbrowse/synteny-core` that holds the cutter change.
 - HG00097.1's 49 kb reads "120 kb replaced by 49 kb"; that part of it is
-  absent from the graph needs the cut's gaps on the record:
-  `todo/lanes-say-what-lies-between-fragments.md`.
+  absent from the graph needs the cut's gaps on the record (below).
 - No rule can say that amylase's "replaced" 94 kb is the same sequence on
   other nodes, nor name a second tandem copy at TBC1D3.
 - The tutorial text below.
@@ -93,3 +92,27 @@ are in `~/src/walks8-evidence/sessions-20261122/takeover/lanesfit/`.
   its length"; its lane heads it with a deletion and an insertion.
 - Until the fit is fixed, walk-fed lanes keep today's records against the
   anchor.
+
+## What lies between a walk's fragments (the plugin's lanes adapter)
+
+- **graph-walks ends a fragment at its last step on the reference by
+  design.** Its README's "Fragments" says so, `trimmedAfter` counts the bp of
+  the run past it, and ADR 0001 was written about HG00097.1 at this locus.
+  It is not a fault in `cut`.
+- **The cut states the stretch.** `gaps` gives, between two fragments, the
+  segments of the walk's contig in order: `steps` the cut attached to a
+  departure, `read` steps it kept out, `own` sequence of a record it did not
+  read, and `unread` pieces.
+- **The adapter drops it.** `GfaWalksSyntenyAdapter.anchorFeatures` reads
+  `graph`, `fragments` and `departures`, and uses a departure only for a
+  haplotype with no step in the window. The display sees two records on one
+  contig with a 49 kb jump.
+- **The same holds between two records of one fragment.** With records read
+  from each step's stored place, HG00128.1 at amylase has 116 kb of its own
+  steps (haplotype 103,993,742-104,109,516) between a forward record and a
+  reversed one. No record covers them, and the display, seeing a turn with
+  no reference side, states nothing.
+- To do: decide what a lane shows between fragments (the 30 kb the graph
+  holds is the haplotype's sequence off the reference; the 19 kb is in the
+  assembly and not in the graph), and pass it through as records or a record
+  field the display can head without calling a clipped stretch an insertion.

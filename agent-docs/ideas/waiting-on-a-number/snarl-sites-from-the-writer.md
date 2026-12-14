@@ -64,7 +64,7 @@ now.
   chr15:20.60 Mb, rand-chr14-2 and chr9:41.2 Mb. Their cause is two paths or
   a twice-passed stretch (`coveredOnce`, `pathChains` in graph-walks
   `walkDepartures.ts`), not a missing boundary
-- All six haplotypes of `../../todo/jb2hubs-haplotypes-left-out-of-rows.md`
+- All six left-out haplotypes of `../../todo/jb2hubs-walks-twice-rows.md`
   are reader-empty at the VCF's own sites: 0 of 6 prevented
 - The nightly reads each window at one span, so it does not gate a call
   staying the same across zooms. What still moves with the window is
@@ -100,4 +100,4 @@ now.
   13 December review is one referee's, not those three
 - Reader-only work that needs no format change:
   `../../todo/graph-walks-name-no-call-causes.md` and the per-boundary
-  crossing count of `../../todo/graph-walks-adjacent-tandem-copies-refused.md`
+  crossing count of `../../todo/graph-walks-call-rules.md`

@@ -16,4 +16,4 @@ metadata:
 - Then the plugin's forms notice (formRows.ts `formWarnings`, now "N
   haplotypes are in no row: their walks across the pinned window could not be
   placed") and jb2hubs' "not aligned" (pangenomePanels.ts STATE_WORDS, see
-  `jb2hubs-haplotypes-left-out-of-rows.md`) can say which cause
+  `jb2hubs-walks-twice-rows.md`) can say which cause
