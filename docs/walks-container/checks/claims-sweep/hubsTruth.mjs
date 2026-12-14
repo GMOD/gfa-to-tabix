@@ -33,13 +33,16 @@
 // readings of the haplotypes above.
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
-const STRUCTURAL_BP = 50
+export const STRUCTURAL_BP = 50
 const PLACED_SLACK_BP = 1000
 // one change's breakpoints jitter between assemblies: truvari bench matches
 // calls whose starts and ends lie within its default refdist, 500 bp
 const SAME_CHANGE_BP = 500
 // jb2hubs' word for a place a haplotype has no call at
 const NO_CALL = 'no call'
+// its words for a haplotype one path of which walks the whole window twice,
+// both passes one way round or once each way
+const TWICE = { same: 'Walks this whole stretch twice', inverted: 'Walks this whole stretch twice, once inverted' }
 // its words for one left out for such a place, "no call at part of this
 // window", and its words before them, "aligned to only part of this window"
 const NO_CALL_PART = /(?:no call at|aligned to only) part of this window/
@@ -249,12 +252,20 @@ export function haplotypeFacts(read) {
 //   a list       its changes at each place in place order, words then spot
 //                sorted within a place, two alike at different spots apart; a
 //                place it does not cover is "no call" there
+//   twice        a haplotype whose own steps pass the window exactly twice
+//                (read.rawPasses, which hubs.mjs counts off a full read of the
+//                window, never the reader's `passes`), both passes on one path
+//                and each spanning the window, whose covered spans hold the
+//                window and none of whose departures over contig the read did
+//                not load touches it: its list is that alone, by whether the
+//                two passes run opposite ways, and it is placed
 //   an allele    a change inside the window whose every member's own change is
 //                of the allele's kind (a gain only an insertion, a loss only a
 //                deletion), within 1 kb of it and of its size within a tenth,
 //                reads as the allele's name; lists then identical are one group
 //   placed       as gfa-tabix's structuralForms places them (the reader's, not
-//                the page's), less those not read whole
+//                the page's), less those not read whole, and those that walk
+//                the window twice (twice)
 //   left out     a haplotype with an empty list whose walks leave a stretch
 //                more than half the placed haplotypes walk, read whole or
 //                not, or more than half of those read whole
@@ -343,7 +354,14 @@ export function writtenLists(read, alleles = []) {
   // its departures and which edges it runs past
   const changesOf = (r, wideRead) =>
     listedOf(r, floor).map(c => ({ refStart: c.refStart, refEnd: c.refEnd, ref: c.ref, alt: c.alt, inv: Math.abs(r.delta) < floor && r.inverted >= floor, before: c.refStart < win.start, after: c.refEnd > win.end, whole: true, wideRead, parts: r.parts }))
-  const own = [...read.reader.placed].map(h => {
+  const twiceOf = h => {
+    const over = (read.rawPasses?.get(h) ?? []).filter(p => p.lo < win.end && p.hi > win.start)
+    const [a, b] = over
+    const whole = over.length === 2 && !a.unread && !b.unread && a.path === b.path && over.every(p => p.lo <= win.start && p.hi >= win.end) && covers(read.covered.get(h) ?? [], win.start, win.end) && !(read.departures.get(h) ?? []).some(d => d.loaded === false && touchesWin(d, win))
+    return whole ? (a.against === b.against ? TWICE.same : TWICE.inverted) : undefined
+  }
+  const twice = new Map([...read.departures.keys()].filter(h => !EXCLUDED.some(p => h.startsWith(p))).map(h => [h, twiceOf(h)]).filter(([, words]) => words))
+  const own = [...read.reader.placed].filter(h => !twice.has(h)).map(h => {
     const covered = read.covered.get(h) ?? []
     // every run past an edge, a change or under the floor, must be read whole
     const departures = read.departures.get(h) ?? []
@@ -354,7 +372,7 @@ export function writtenLists(read, alleles = []) {
         return whole ? changesOf(whole.run, whole.wideRead) : [{ refStart: r.refStart, refEnd: r.refEnd, whole: false }]
       })
     return { h, changes, covered, twice: read.passedTwice?.get(h) ?? [] }
-  })
+  }).concat([...twice].map(([h, passes]) => ({ h, changes: [], covered: read.covered.get(h) ?? [], twice: [], passes })))
   const notWhole = own.filter(x => x.changes.some(c => !c.whole)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
   const clip = c => {
@@ -387,7 +405,7 @@ export function writtenLists(read, alleles = []) {
   }
   const bySpot = (p, q) => p.spot[0] - q.spot[0] || p.spot[1] - q.spot[1]
   const lists = kept.map(x => {
-    const items = places.flatMap(([a, b], site) => {
+    const items = x.passes ? [{ site: -1, words: x.passes, spot: [win.start, win.end] }] : places.flatMap(([a, b], site) => {
       const walks = calledAt(x.covered, x.twice, [a, b], win)
       const here = x.changes.filter(c => siteOf(c) === site)
       return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: NO_CALL, spot: [a, b] }]
@@ -428,7 +446,7 @@ export function writtenLists(read, alleles = []) {
     return at < win.end ? [...gaps, [at, win.end]] : gaps
   }
   const leftOut = new Set(lists.filter(l => l.items.length === 0 && holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b))).map(l => l.h))
-  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
+  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, placed: kept.map(x => x.h), twice: new Set(twice.keys()), minCarriers: read.reader.minCarriers }
 }
 
 // the page as rows: each row of the map with its hovers, count and share, the
@@ -530,7 +548,7 @@ const tokenOf = token => {
 // changes" counting the rest
 const tokensOf = name => {
   const more = /^(.*) and (\d+) more changes?$/.exec(name)
-  const pieces = (more ? more[1] : name).split(', ').reduce((out, p) => (/^(?:starting before|ending after)\b/.test(p) && out.length > 0 ? [...out.slice(0, -1), `${out.at(-1)}, ${p}`] : [...out, p]), [])
+  const pieces = (more ? more[1] : name).split(', ').reduce((out, p) => (/^(?:starting before|ending after|once inverted)\b/.test(p) && out.length > 0 ? [...out.slice(0, -1), `${out.at(-1)}, ${p}`] : [...out, p]), [])
   return { listed: pieces.map(tokenOf), more: more ? Number(more[2]) : 0 }
 }
 
@@ -557,9 +575,9 @@ function nameHolds(name, group, win, digits) {
 // insertion by the base it follows
 const firstBase = (s, e) => (s === e ? s : s + 1)
 function placeHolds(t, group, k, win, digits) {
-  const starts = ownAt(group, k).map(i => (i.change ? firstBase(i.change.refStart, i.change.refEnd) : firstBase(group.places[i.site][0], group.places[i.site][1])))
+  const start = i => (i.change ? firstBase(i.change.refStart, i.change.refEnd) : firstBase(group.places[i.site][0], group.places[i.site][1]))
   const said = x => (t.unit === 'Mb' ? Number((x / 1e6).toFixed(digits)) : x)
-  return !t.at || starts.every(x => said(x) >= t.at[0] && said(x) <= t.at[1])
+  return !t.at || ownAt(group, k).every(i => said(start(i)) >= t.at[0] && said(start(i)) <= t.at[1])
 }
 
 // an outline's hover: its members' own sizes to the bp on both sides, one
@@ -661,7 +679,7 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
     } else {
       // a drawn row's every member has a change of the floor or more, or is not
       // aligned at some place
-      const bare = members.filter(h => reaching(h).length === 0 && walksPlaces(h))
+      const bare = members.filter(h => !L.twice.has(h) && reaching(h).length === 0 && walksPlaces(h))
       check('row-change', r.about, name, bare.length === 0, [`${bare.length} of its ${members.length} with no change of ${floor} bp or more, aligned at every place${bare.length ? `: ${bare.slice(0, 3).join(', ')}` : ''}`], undefined, src)
       const g = bySet.get(members.join(','))
       if (g) drawnGroups.push(g)
@@ -833,7 +851,7 @@ export function pageTruth(strings, read, shown = {}) {
   // short of, by the lists' own test, or gfa-tabix's unplaced with a change
   // past an edge; shares are of them and those placed, which leaves out only
   // those with no call
-  const unreadWhole = new Set([...L.notWhole, ...(read.reader.pastEdge ?? [])])
+  const unreadWhole = new Set([...L.notWhole, ...(read.reader.pastEdge ?? []).filter(h => !L.twice.has(h))])
   const denom = L.placed.length + unreadWhole.size
   const placed = [count(f => f.strict && !unreadWhole.has(f.h)) + unreadWhole.size, count(f => f.loose && !unreadWhole.has(f.h)) + unreadWhole.size]
   // left out where no map is drawn: no change of its own at the floor, with a

@@ -107,6 +107,10 @@
 #                 chr19:24.35 Mb's six that stop 1.3 kb short of the window's end, as all 14 read whole do, in the
 #                 first row
 #   insidepartly  the reading sentence counts those with a change inside the window as having no call at part of it
+#   dropagainst   the passes the reader gives lose which way each runs: chr16:14.93 Mb's 82 that walk the window once
+#                 each way read as "Walks this whole stretch twice", as if both ran along GRCh38
+#   threepass     the reader gives a haplotype's first two passes over the window alone, so one that walks it three
+#                 times reads as walking it twice
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -269,6 +273,10 @@ export const ownDepartures = (o: Owner) =>' ;;
   insidepartly)
     plant "$p/pangenomePanels.ts" "  inside: leftOut.filter(l => l.why === 'inside').length," "  inside: 0,"
     plant "$p/pangenomePanels.ts" "  partly: leftOut.filter(l => l.why === 'partly').length," "  partly: leftOut.filter(l => l.why === 'partly' || l.why === 'inside').length," ;;
+  dropagainst) plant "$p/pangenomeWalkForms.ts" 'const over = (h.passes ?? []).filter(' 'const over = (h.passes ?? []).map(p => ({ ...p, against: false })).filter(' ;;
+  threepass)
+    plant "$p/pangenomeWalkForms.ts" 'over.length === 2 &&' 'over.slice(0, 2).length === 2 &&'
+    plant "$p/pangenomeWalkForms.ts" 'over.every(p => p.span[0] <= window.start' 'over.slice(0, 2).every(p => p.span[0] <= window.start' ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

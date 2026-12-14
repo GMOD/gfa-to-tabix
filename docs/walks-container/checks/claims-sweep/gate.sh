@@ -115,6 +115,7 @@ chr7=GRCh38#0#chr7:73076774-73126774
 if [ -n "$hubs" ]; then
   # every window a plant runs on is swept unplanted above, from gate-windows.jsonl
   chr22=GRCh38#0#chr22:50778468-50818468
+  chr16=GRCh38#0#chr16:14932805-14952805
   chr22half=GRCh38#0#chr22:50788468-50808468
   chr1half=GRCh38#0#chr1:146962494-146987494
   chr5vcf=GRCh38#0#chr5:117449723-117499723
@@ -237,6 +238,11 @@ if [ -n "$hubs" ]; then
   caseplant twicecalled twicecalled row-members
   caseplant leftoutrows leftoutrows row-members
   caseplant insidepartly insidepartly reading-apart
+  # a haplotype one path of which walks the whole window twice is in a row saying so, by whether once inverted, its
+  # passes counted off its own steps; one passing three times has no call
+  page dropagainst dropagainst "$chr16" row-name
+  caseplant dropagainstcase dropagainst row-members
+  caseplant threepass threepass row-members
 else
   plain
 fi

@@ -549,3 +549,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
 [dd] the Greenland wolf mCanLor1, the same wolf as {sample}	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
+[button.ui-lane@aria-label] Walks this whole stretch twice, once inverted, {n} of {n} haplotypes, {hap} among them	hubs-row-title	yes	truth:pageRows	
+[span.ui-lane-name@title] Walks this whole stretch twice, once inverted, {n} of {n} haplotypes, {hap} among them	hubs-row-title	yes	truth:pageRows	
+[span.ui-lane-name] Walks this whole stretch twice, once inverted	hubs-row-name	yes	truth:pageRows	
+[button.ui-lane@aria-label] Walks this whole stretch twice, {n} of {n} haplotypes, {hap} among them	hubs-row-title	yes	truth:pageRows	
+[span.ui-lane-name@title] Walks this whole stretch twice, {n} of {n} haplotypes, {hap} among them	hubs-row-title	yes	truth:pageRows	
+[span.ui-lane-name] Walks this whole stretch twice	hubs-row-name	yes	truth:pageRows	

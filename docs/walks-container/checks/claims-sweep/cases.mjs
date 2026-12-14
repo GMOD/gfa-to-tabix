@@ -83,6 +83,8 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
     departures: new Map(haplotypes.map(h => [h.haplotype, h.departures])),
     covered: new Map(haplotypes.map(h => [h.haplotype, h.covered])),
     passedTwice: new Map(haplotypes.map(h => [h.haplotype, h.passedTwice ?? []])),
+    // a case's own count of each haplotype's passes, `raw`, else as its `passes` say
+    rawPasses: new Map(haplotypes.map(h => [h.haplotype, h.raw ?? (h.passes ?? []).map(p => ({ path: p.path, against: p.against, lo: p.span[0], hi: p.span[1] }))])),
     wide: new Map(wide.map(h => [h.haplotype, h.departures])),
     edges: [{ start: -Infinity, end: Infinity, departures: new Map(wide.map(h => [h.haplotype, h.departures])), covered: new Map(wide.map(h => [h.haplotype, h.covered])) }],
   }
@@ -91,6 +93,10 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
 
 // an allele like GSTM1's: an 18 kb deletion, and an 18 kb insertion of a copy at its end
 const NULL = { id: 'null', name: 'X deletion', chrom: 'c', start: 30_000, end: 48_445, about: '', inPanel: '', drawn: [], told: [{ gain: false, bp: 18_445, label: 'the deletion', without: 'the deletion without a copy beside it' }, { gain: true, bp: 18_447, label: 'an insertion of a copy beside it', at: 48_505 }], citations: [] }
+// a haplotype one path of which walks [-5000, 25000) once per strand given, each pass `+` along the reference, `-`
+// against it, and so passes [4000, 25000) twice or more
+const passing = (n, prefix, strands, departures = []) =>
+  many(n, prefix, departures).map(h => ({ ...h, passedTwice: [[-5000, 25_000]], passes: [...strands].map(s => ({ span: [-5000, 25_000], path: `${h.haplotype}#c`, against: s === '-' })) }))
 const NEAR = [[9000, 61_000]]
 const WIDE = [[7490, 37_590]]
 const EDGE_DELETION = change(8540, 36_540, 0)
@@ -170,6 +176,9 @@ const CASES = [
   // chr16:14.93 Mb: 64 haplotypes walk the window twice, a copy 115 kb or more long, and the checker read the one
   // covered span of each as a call at every place, so the page's rows of them were "no list"
   { name: 'a stretch passed twice over a place others change', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'INS', [change(5000, 5000, 200)]), ...many(30, 'FIRST', [change(1000, 1000, 300)]), ...many(20, 'TWICE').map(h => ({ ...h, passedTwice: [[4000, 30_000]] }))], says: 'no call at' },
+  // chr16:14.93 Mb: 82 haplotypes walk the window once along the reference and once against it, and were read as "with
+  // no call here"; a haplotype passing it three times, or on two paths, still has no call
+  { name: 'a window walked twice by one path', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'INS', [change(5000, 5000, 200)]), ...passing(20, 'INV', '+-', [change(5000, 5000, 200)]), ...passing(10, 'TANDEM', '++'), ...passing(5, 'THREE', '+-+'), ...passing(5, 'TWO', '+-').map(h => ({ ...h, passes: h.passes.map((p, i) => ({ ...p, path: `${p.path}${i}` })) }))], says: 'Walks this whole stretch twice, once inverted' },
   // chr19:24.35 Mb: the 14 read whole all stop 1.3 kb short of the window's end, which the 448 not read whole walk; the
   // checker judged the six with no change against the 14 alone and counted them as the first row's
   { name: 'six with no change that stop short of an end those not read whole walk', window: { start: 0, end: 20_000 }, haplotypes: [...many(6, 'SHORT', [], [[-100_000, 18_000]]), ...many(5, 'INS', [change(10_000, 10_000, 2900)], [[-100_000, 18_000]]), ...many(400, 'PAST', [change(19_000, 200_000, 0)], [[-100_000, 20_000]])], says: 'Not split into rows: 6 have no call at part of this window' },
