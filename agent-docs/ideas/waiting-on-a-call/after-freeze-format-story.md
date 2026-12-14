@@ -1,6 +1,6 @@
 ---
 name: after-freeze-format-story
-description: What the 2026-11-18 concept inventory left for after the freeze: one abridge budget as one writer option, dropping --format 1 from the story, and bandage-core strings that show users the format's words.
+description: What the 2026-11-18 concept inventory left for after the freeze: one abridge budget as one writer option, one mark for a haplotype leaving the reference, and bandage-core strings that show users the format's words.
 metadata:
   repo: gfa-to-tabix, bandage-core
 ---
@@ -18,7 +18,6 @@ Left:
 - **One abridge budget:** C202 says budgets bind no row, and ADR 0004 has no
   measurement separating the byte budget from the step budget. Merge them into
   one writer option, or measure a case where they differ
-- **`--format 1`:** back-compat only; drop it from the README and docs
 - **Reader strings (bandage-core):** "placement choice" and its legend line,
   "departure(s)" as in "N departures outside the row", "nodes not shown",
   "off the reference not loaded", "own sequence not drawn", "left out of

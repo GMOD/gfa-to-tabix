@@ -8,7 +8,6 @@ metadata:
 # Pairing a side file with a walk file
 
 Several proposals are side files and need this first:
-`haplotype-coordinate-lookup.md`,
 `../waiting-on-someone-else/lanes-coarse-table.md`,
 `../waiting-on-someone-else/gfa-tags-not-kept.md`, and the side-file form
 of `complete-adjacency-for-a-bubble-layer.md`.

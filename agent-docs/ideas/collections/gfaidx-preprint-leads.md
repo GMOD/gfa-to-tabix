@@ -20,7 +20,7 @@ parts of the preprint that are not in this repo yet.
   KANSL1, CYP2D6, and a chr3 control. Timing graph-walks on these windows
   would put our numbers beside theirs. The loci are also where walk files
   abridge or refuse to cut, which random windows rarely hit. Feeds
-  `../waiting-on-a-number/query-time-unmeasured.md`
+  `../../todo/query-time-unmeasured.md`
 - **Genes per haplotype, off the backbone.** They join CAT GFF3 annotations
   of all 464 HPRC v2 haplotypes to the W lines by binary search over each
   walk's offsets, and colour nodes by gene. With no alignment, paralogs such
@@ -44,12 +44,12 @@ parts of the preprint that are not in this repo yet.
   taking the other side of a bubble is predicted again where it rejoins.
   This is a cheap way to answer "which haplotypes pass this node" off the
   reference, one of the limits in
-  `what-a-format-8-reader-cannot-say.md` ("haplotype counts off the
+  `../../reference/what-a-format-8-reader-cannot-say.md` ("haplotype counts off the
   reference"), if a later format addition takes it up
 - **Path-length checkpoints.** `.pcx` stores each path's cumulative length
   every 4,096 steps, so a step's base position is one read plus a sum of at
   most 4,095 node lengths. An alternative layout for the side file in
-  `../waiting-on-a-call/haplotype-coordinate-lookup.md`
+  `../waiting-on-someone-else/lanes-coarse-table.md`
 - **The outreach issue.** Their Methods credit panbandage as the prototype
   gfaidx-viz's front end was adapted from, which is the opening for the
   issue `../ready/gfaidx-viz-views.md` still asks for. `docs/comparison.md`

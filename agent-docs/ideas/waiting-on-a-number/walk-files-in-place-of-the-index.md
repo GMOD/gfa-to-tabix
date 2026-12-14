@@ -54,7 +54,7 @@ per graph ([docs/placement/](../../../docs/placement/)).
 - **Carriers:** a walk-drawn graph coloured no node by its samples, so the
   hosted `ecoli_pggb_carriage` track had no walk-file source. Not
   rechecked against today's plugin; the E. coli demo has no walk track yet
-  (`../ready/ecoli-walk-file-per-strain.md`)
+  (`../../todo/ecoli-walk-file-per-strain.md`)
 
 ## What it waits on
 

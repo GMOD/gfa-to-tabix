@@ -33,8 +33,9 @@ Measured 2026-11-22 on the hosted HPRC format 8 walk file with the plugin at
   a stretch of a haplotype lies in, so the adapter can answer a region on a
   haplotype by cutting the walk file there.
 - It is a side file, not a change to the walk file. It falls under
-  `../waiting-on-a-call/side-file-pairing-rule.md`, as
-  `haplotype-coordinate-lookup.md` does, and the two may be one file.
+  `../waiting-on-a-call/side-file-pairing-rule.md`. Walk rows carry `path`
+  and `hapOffset`, so the same file can map a haplotype's own position to
+  the tiles holding it.
 
 ## Why it waits
 

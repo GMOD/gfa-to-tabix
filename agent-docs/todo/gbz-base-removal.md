@@ -22,7 +22,9 @@ panbandage; the plugin and bandage-core still depend on `@gmod/gbz-base`.
 - The walk-lanes path no longer takes the aligner from gbz-base (plugin
   4859a252); check nothing else in the walk path imports it.
 - panbandage's reading of gbz-base databases: `src/gbz.ts`, its dialogs and query wiring, and the `.gbz.db` e2e fixtures.
-- Then this repo's docs: `../ideas/waiting-on-someone-else/gbz-base-docs.md`.
+- Then this repo's docs: `docs/comparison.md`'s "Read by" row and any README line
+  that says a viewer reads gbz-base. The plugin's `GbzBaseSyntenyAdapter`
+  stays while the paper's supplementary gbz table cites it.
 - A starting point, not something to land: the ada session's uncommitted
   removal, `ada:~/work/handoff-1121/plugin-nogbz`, branch `drop-gbz-base`.
 - The memory notes that the plugin adapter's removal waited on the paper's

@@ -20,4 +20,4 @@ metadata:
   `--walks` already runs on this kind of graph
 - Each file would open as a track on its strain's assembly, the way a
   diploid sample's haplotype can't yet
-  (`../waiting-on-a-call/refs-take-one-haplotype.md`)
+  (`../ideas/waiting-on-a-call/refs-take-one-haplotype.md`)

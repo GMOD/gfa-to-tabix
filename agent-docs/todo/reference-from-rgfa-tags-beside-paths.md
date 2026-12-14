@@ -28,4 +28,4 @@ metadata:
 - The change would rebuild a reference path from the rank 0 segments'
   `SN` and `SO` where no line names it, for the index and for `--walks`.
   vg's `SN` there is `GRCh38#0#chr1#0`, with the fourth field that
-  [Path names](../../../docs/walks-writer.md#path-names) reads as a start
+  [Path names](../../docs/walks-writer.md#path-names) reads as a start

@@ -62,7 +62,7 @@ metadata:
   from 46,338 to 84,628 bytes
   ([the format study](../../../docs/walks-container/format-study/writeup.txt))
 - Links that only left-out lines walk are a separate limit, in
-  `../collections/what-a-format-8-reader-cannot-say.md`
+  `../../reference/what-a-format-8-reader-cannot-say.md`
 - ADR 0016 weighed a `links` unit and left it for later: no reader's view
   was shown to change
   ([The candidates](../../../docs/adr/0016-format-8-is-frozen.md#the-candidates)).
