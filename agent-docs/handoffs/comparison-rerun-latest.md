@@ -22,8 +22,19 @@ State on 2026-12-13:
   ./times.sh` under nohup, logging to `quiet.log`. `build.sh` starts once
   the 1-minute load is under 3, and `window-time.mjs` waits the same way
   before each window
-- Check: `ssh ada 'cd ~/work/gfaidx-compare; ls *.done; tail -2 quiet.log results/*.times.log'`
-- Collect once `times.done` exists:
+- 2026-12-13 evening: `build.done` and `windows.done` exist, and times.sh
+  is waiting for a quiet machine before its first chr22 window. build.sh
+  then checked the load only before its first step, so its seconds may
+  still be loaded. A waiter now runs `REBUILD=1 ./build.sh` once
+  `times.done` exists (log `rebuild.log`): each step waits for load under
+  3, writes into `tmp/rebuild`, and remakes `results/build.tsv` with an
+  `other_cores` column, the cores other processes kept busy during the
+  step. The first build's table is kept as `results/build.first.tsv`.
+  The build.sh change is on `cmp-rerun`
+- Check: `ssh ada 'cd ~/work/gfaidx-compare; ls *.done; tail -2 rebuild.log results/*.times.log'`
+- Collect once `rebuild.done` exists; before using a step's seconds,
+  check its `other_cores` is near 0, and that `tmp/rebuild.sizes.tsv`
+  matches `results/sizes.tsv`:
   `ssh ada 'tar c -C ~/work/gfaidx-compare results' | tar x -C docs/comparison`,
   then `python3 docs/comparison/scripts/tables.py`, delete `behind.tsv`,
   and check the prose of `docs/comparison.md` and
