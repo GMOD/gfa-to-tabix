@@ -81,6 +81,7 @@
 #   cardpast      the allele card leaves out carriers whose change runs past the window's edge, read whole
 #   copyanywhere  an insertion of an allele's size anywhere in its span counted as its copy beside the deletion
 #   nowalked      a run the second read joins taken as read whole though its walk stops short of 50 bp past its end
+#   unloadedwhole a run inside the window over contig the read did not load (`loaded: false`) written as a change
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -277,6 +278,9 @@ case $fault in
       plant "$p/pangenomeWalkForms.ts" '          whole: bounded(w) && readWholeIn(w, h.covered, window),' '          whole: bounded(w),'
     fi
     ;;
+  unloadedwhole) plant "$p/pangenomeWalkForms.ts" '    touches(run, window) && unloaded(run)
+      ? { run, whole: false }' '    false
+      ? { run, whole: false }' ;;
   netonly) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.abs(run.delta) < floorBp && run.invertedBp < floorBp' ;;
   samelength) plant "$p/pangenomeWalkForms.ts" 'runs.concat(sameLengthRuns(h.departures)),' 'runs,' ;;
   halffloor) plant "$p/pangenomeWalkForms.ts" 'return Math.max(sides.refLength, sides.altLength) < floorBp' 'return Math.max(sides.refLength, sides.altLength) < floorBp / 2' ;;

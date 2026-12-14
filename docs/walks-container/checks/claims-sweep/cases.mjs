@@ -13,6 +13,7 @@ const gt = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/index.js`)
 const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/structuralForms.js`)
 
 const change = (refStart, refEnd, altLength) => ({ refStart, refEnd, altLength, invertedBp: 0, repeatedBp: 0 })
+const unloaded = (refStart, refEnd, altLength) => ({ ...change(refStart, refEnd, altLength), loaded: false })
 const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) => Array.from({ length: n }, (_, i) => ({ haplotype: `${prefix}${i}#1`, covered, departures }))
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
 const STATE_TITLES = { uncalled: 'No call here' }
@@ -28,36 +29,24 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
   const out = []
   const say = (place, text) => text && out.push({ place, text: String(text), raw: String(text) })
   if (panel) {
+    const total = prose.mapTotal(panel)
     say('span', 'haplotypes')
-    // the base of the map's shares: every haplotype it counts where the page has mapTotal (jb2hubs 85a2bb4)
-    const base = prose.mapTotal ? prose.mapTotal(panel) : panel.placed
     for (const row of panel.rows) {
       const label = row.label || prose.referenceRowLabel(panel, 'GRCh38')
-      say('span.ui-lane-name@title', [label, `${row.shares} of ${base} haplotypes`, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
+      say('span.ui-lane-name@title', [label, `${row.shares} of ${total} haplotypes`, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
       say('span.ui-lane-name', label)
       row.marks.forEach((m, i) => say(`span.ui-mark.${look(m)}@title`, STATE_TITLES[m.kind] ?? row.titles[i]))
       say('span.ui-lane-count', row.shares)
-      say('span.ui-lane-share', prose.percent(row.shares, base))
+      say('span.ui-lane-share', prose.percent(row.shares, total))
     }
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')
-    const uncalled = panel.unplaced - panel.pastEdge
-    const total = panel.placed + uncalled
-    const shown = panel.rows.reduce((n, r) => n + r.shares, 0) + panel.leftOut + panel.pastEdge
     const rest = (name, count, share, title) => {
       if (title) say('div.ui-lane@title', title)
       say('span.ui-lane-name', name)
       if (count !== undefined) say('span.ui-lane-count', count)
-      say('span.ui-lane-share', share ?? ' ')
+      if (share !== undefined) say('span.ui-lane-share', share)
     }
-    // the page's own count rows where it has them (jb2hubs after 11278ea), else its rows before
-    if (prose.countRows) {
-      for (const r of prose.countRows(panel)) rest(r.name, r.count, r.share, r.title)
-    } else {
-      if (panel.placed > shown) rest('in no row above', panel.placed - shown, prose.percent(panel.placed - shown, panel.placed))
-      if (panel.leftOut > 0) rest(prose.leftOutRowName(panel.leftOutWhy, panel.floorBp ?? 0), panel.leftOut, prose.percent(panel.leftOut, panel.placed), prose.leftOutTitle(panel))
-      if (panel.unplaced * 100 >= total && uncalled > 0) rest(`${uncalled} with no call here`, undefined, undefined, `No call for ${uncalled} of ${total} haplotypes in this window; shares are of the other ${panel.placed}`)
-      if (panel.pastEdge > 0) rest('not read whole here', panel.pastEdge, prose.percent(panel.pastEdge, panel.placed), `${panel.pastEdge} of ${total} haplotypes have a change reaching beyond the window's edge that was not read whole`)
-    }
+    for (const r of prose.countRows(panel)) rest(r.name, r.count, r.share, r.title)
     for (const s of prose.headline(panel, 'GRCh38').split(/(?<=\.) (?=[A-Z0-9<])/)) say('p[aria-live]', s)
   } else {
     const placed = forms.forms.reduce((n, f) => n + f.members.length, 0)
@@ -183,6 +172,9 @@ const CASES = [
   // chr1:108.38 Mb: HG00280#1's 14 kb insertion lies in a stretch it has no call over; the page sets it apart for
   // the place it has no call at, and the checker held that count to those with no change at all
   { name: 'a change at a place its haplotype has no call over', window: { start: 0, end: 100_000 }, haplotypes: [...many(460, 'REF'), ...many(1, 'DEL', [change(20_000, 22_880, 0)]), ...many(1, 'REPL', [change(30_000, 31_500, 1400)]), ...many(3, 'GAP', [change(50_000, 50_000, 14_000)], [[-100_000, 40_000], [60_000, 10_000_000]])], says: '3 have no call at part of this window' },
+  // chr1:108.38 Mb: a departure over contig the read did not load (gfa-tabix 14.2.0's `loaded: false`) states no
+  // change, so its haplotypes are not read whole; the checker once wrote its summed sides as a change
+  { name: 'a departure over contig the read did not load', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(30, 'HOLE', [unloaded(20_000, 25_000, 3000)])], says: 'not read whole here' },
 ]
 let reds = 0
 for (const c of CASES) {

@@ -218,6 +218,8 @@ if [ -n "$hubs" ]; then
   caseplant copyanywhere copyanywhere allele-carriers
   # the second read's run is read whole only where its walk runs 50 bp past both its ends
   caseplant nowalked nowalked row-members
+  # a run over contig the read did not load states no change: its haplotypes are not read whole
+  caseplant unloadedwhole unloadedwhole row-members
   # the first row exactly the haplotypes with no change of the floor or more
   page netonly netonly "$chr2pieces" first-row
   caseplant samelength samelength first-row

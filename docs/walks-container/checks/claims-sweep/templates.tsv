@@ -567,3 +567,4 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [img@alt] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
 [img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[p.ui-error] This stretch of the graph is too large to draw.	hubs-answer	no	none	

@@ -11,21 +11,41 @@ The sweep, its gate and its findings are described in
 [the reference](../reference/claims-sweep.md). Paths below are in
 `docs/walks-container/checks/claims-sweep/` unless named.
 
-## The full run's red (13 December, ada:~/work/claims-gate/scheduled/)
+## The full run's red (14 December, @gmod/gfa-tabix 14.2.0, bandage-core 31.0.1, jb2hubs 6f7284c; ada:~/work/walks8-gates/agents/sweep-26b02b8/full/)
 
-- "Haplotypes' changes run past {range}" is false at two windows where a
-  change only abuts the edge (the reader's widening). @gmod/gfa-tabix 14.1.1
-  stopped widening there; rerun the full sweep to see whether it clears
-- A row name can read "no call at 14.952 Mb" twice, where two places round to
-  one position (jb2hubs)
+- "Haplotypes' changes run past {range}" and the doubled "no call at 14.952
+  Mb" row name no longer go red anywhere in the 480 windows, nor do the
+  shifted and half-width reads of chr7:73.08 Mb and chr2:242.0 Mb
+- Its page reds came from two rules the checker lacked, both now in
+  `hubsTruth.mjs` with the case and plant `unloadedwhole`: a run over contig
+  the read did not load (`loaded: false`) is not read whole, and a stretch
+  passed twice across a window edge leaves no call (strict reading). Rerun
+  over the ten red windows, one stays red: chr2:89,860,618-89,960,618 (IGK,
+  391 not read whole), "38 of the 430 haplotypes the graph calls here",
+  where the strict reading places 432. HG03486#2 and HG01960#1 walk only
+  2-17 kb of the window and gfa-tabix places neither; its sites include edge
+  sites, which `haplotypeFacts`' strict reading leaves out. Hold the
+  reading's "calls" to gfa-tabix's documented site rule
+- The rest of the full run's red was already expected: `drawing:fold-scope`
+  and the hollow rows of `expected-red.tsv`
 - `summary.json`'s `failures` lists every red claim, covered by
   `expected-red.tsv` or not; list the uncovered apart
 - "{n} of {n} genes named" and the too-tangled error hold `none`, so a full
-  sweep that shows them is red until a truth check holds their numbers
-- Shifted reads of plant windows outside the gate (chr7:73.08 Mb at 50 kb
-  shifted left, chr2:242.0 Mb and chr22:50.78 Mb at half width, red against
-  jb2hubs truth-fixes-now on 9 December; their counts are in git history)
-  waited on the first scheduled sweep: check that run read them
+  sweep that shows them is red until a truth check holds their numbers (the
+  too-tangled error showed at four windows on 14 December)
+- Rerun the full sweep from end to end with these rules; on 14
+  December only the ten red windows were read again after the two rules
+  above landed
+
+## What the page says over every haplotype of the read (jb2hubs 26b02b8, ed152d5)
+
+- The headline, "N% of haplotypes here have no change of {bp} or more", and
+  each row's share now count those with no call in the denominator. Where
+  many have no call (215 of 462 at chr16:14.93 Mb) the sentence states the
+  least share the walk file allows as the share; the haplotypes with no call
+  may make no change either. The sweep holds the arithmetic (reference row
+  over every haplotype of the read), not this reading of it: a call for the
+  owner and jb2hubs
 
 ## Gate windows and plants
 

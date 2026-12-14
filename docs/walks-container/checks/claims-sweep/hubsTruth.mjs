@@ -130,15 +130,19 @@ export function haplotypeFacts(read) {
       const inside = touching.filter(r => !crossing.includes(r))
       const changes = inside.flatMap(r => listedOf(r, floor))
       const covered = read.covered.get(h) ?? []
-      const calledSpans = less(covered, crossing)
-      return [h, { h, departures: departures.filter(d => structural(d) && d.refStart >= start && d.refEnd <= end), inside, changes, crossing, pastEdge: crossing.some(r => r.ref >= floor || r.alt >= floor), covered, calledSpans, inWindow: overlapBp(calledSpans, start, end) > 0 }]
+      const calledSpans = less(covered, [...crossing, ...departures.filter(d => d.loaded === false)])
+      // strict: a stretch it passes twice running past an edge has no call at any place it touches, as gfa-tabix's
+      // calledOver has it, so one passing the whole window twice has none in it
+      const twiceAcross = (read.passedTwice?.get(h) ?? []).filter(([s, e]) => s <= start || e >= end).map(([s, e]) => ({ refStart: s, refEnd: e }))
+      const strictSpans = less(calledSpans, twiceAcross)
+      return [h, { h, departures: departures.filter(d => structural(d) && d.refStart >= start && d.refEnd <= end), inside, changes, crossing, pastEdge: crossing.some(r => r.ref >= floor || r.alt >= floor), covered, calledSpans, strictSpans, inWindow: overlapBp(calledSpans, start, end) > 0 }]
     }),
   )
   const inWindow = [...facts.values()].filter(f => f.inWindow)
   const walksSite = (f, [a, b]) => covers(f.calledSpans, Math.max(a, start), Math.min(b, end))
   const places = merged(inWindow.flatMap(f => f.changes.map(c => [c.refStart, Math.max(c.refEnd, c.refStart + 1)])))
   const sites = merged(inWindow.flatMap(f => f.changes.filter(c => big(c, floor)).map(c => [c.refStart, Math.max(c.refEnd, c.refStart + 1)]))).filter(site => 2 * inWindow.filter(f => walksSite(f, site)).length >= inWindow.length)
-  for (const f of facts.values()) Object.assign(f, { loose: f.inWindow, strict: f.inWindow && (sites.length === 0 || sites.some(site => walksSite(f, site))) })
+  for (const f of facts.values()) Object.assign(f, { loose: f.inWindow, strict: f.inWindow && overlapBp(f.strictSpans, start, end) > 0 && (sites.length === 0 || sites.some(site => covers(f.strictSpans, Math.max(site[0], start), Math.min(site[1], end)))) })
   // a stretch it does not walk that most placed haplotypes walk, most of
   // those placed loosely and of those placed strictly: `holed` where both
   // say so, `holey` where either does
@@ -224,8 +228,10 @@ export function haplotypeFacts(read) {
 //                joins spans at most EDGE_READ_BP with 50 bp either side; it
 //                is then that run, the one holding its departures, floor and
 //                sides. A run the window's read holds whole is sized by a
-//                wider read of it (read.wide). A haplotype with one not read
-//                whole is in no row: it is not read whole here
+//                wider read of it (read.wide). A run touching the window with a
+//                departure over contig the read did not load (`loaded: false`)
+//                is never read whole. A haplotype with one not read whole is
+//                in no row: it is not read whole here
 //   written      sizes to two significant figures ("54 kb", "2.6 kb"), a
 //                rounded three-digit bp size marked "~" ("~570 bp"); a
 //                deletion or an insertion only where one side is 0 bp, else "A
@@ -310,6 +316,9 @@ const sameDeparture = (a, b) => a.refStart === b.refStart && a.refEnd === b.refE
 // the wider read's run that is a run of the window's read holds each of its
 // departures: a run of the other size class may span it and be another
 const heldIn = (w, r) => r.parts.every(d => w.parts.some(p => sameDeparture(p, d)))
+// a run with a departure over contig its read did not load (gfa-tabix's
+// `loaded: false`) states no change: its sides are sums over unread contig
+const unloaded = r => r.parts.some(d => d.loaded === false)
 // a run past an edge as read whole, with whether a second read gave it: in
 // the window's read, sized by the wider read's run of it, else as a second
 // read spanning its reach joins it, where that spans at most EDGE_READ_BP and
@@ -317,18 +326,19 @@ const heldIn = (w, r) => r.parts.every(d => w.parts.some(p => sameDeparture(p, d
 export function wholeRun(read, h, r) {
   const win = read.window
   const [from, to] = reachOf(r)
-  const sized = joinedOf(read.wide?.get(h) ?? []).filter(w => heldIn(w, r))
+  const sized = joinedOf(read.wide?.get(h) ?? []).filter(w => heldIn(w, r) && !unloaded(w))
   const walked = (read.edges ?? [])
     .filter(e => e.start <= from && e.end >= to)
-    .flatMap(e => joinedOf(e.departures.get(h) ?? []).filter(w => heldIn(w, r) && spansAtMost(w) && walkedPast(w, e.covered.get(h) ?? [], win)))
+    .flatMap(e => joinedOf(e.departures.get(h) ?? []).filter(w => heldIn(w, r) && !unloaded(w) && spansAtMost(w) && walkedPast(w, e.covered.get(h) ?? [], win)))
     .at(0)
   return walkedPast(r, read.covered.get(h) ?? [], win) ? (sized.length > 0 ? { run: sized[0], wideRead: true } : { run: r, wideRead: false }) : walked ? { run: walked, wideRead: true } : undefined
 }
 
 // whether a haplotype has a call over a place: one of its covered spans holds
-// it whole, and each stretch it passes twice that touches it lies inside it,
-// clear of the window's edges
-const calledAt = (covered, twice, [a, b], win) => covers(covered, a, b) && twice.every(([s, e]) => e <= a || s >= b || (s >= a && e <= b && s > win.start && e < win.end))
+// it whole, each stretch it passes twice that touches it lies inside it,
+// clear of the window's edges, and no departure over contig its read did not
+// load touches it, a point at either end included
+const calledAt = (covered, twice, [a, b], win, departures = []) => covers(covered, a, b) && twice.every(([s, e]) => e <= a || s >= b || (s >= a && e <= b && s > win.start && e < win.end)) && departures.every(d => d.loaded !== false || d.refEnd < a || d.refStart > b)
 // the stretches of a window more than half of `walks` (each haplotype's
 // covered spans) walk, between their covered ends
 const mostWalk = (walks, win) => {
@@ -350,10 +360,10 @@ export function writtenLists(read, alleles = []) {
     const changes = [...joinedOf(departures), ...sameLength(departures)]
       .filter(r => touchesWin(r, win))
       .flatMap(r => {
-        const whole = !r.alone && (r.refStart < win.start || r.refEnd > win.end) ? wholeRun(read, h, r) : { run: r, wideRead: false }
+        const whole = unloaded(r) ? undefined : !r.alone && (r.refStart < win.start || r.refEnd > win.end) ? wholeRun(read, h, r) : { run: r, wideRead: false }
         return whole ? changesOf(whole.run, whole.wideRead) : [{ refStart: r.refStart, refEnd: r.refEnd, whole: false }]
       })
-    return { h, changes, covered, twice: read.passedTwice?.get(h) ?? [] }
+    return { h, changes, covered, departures, twice: read.passedTwice?.get(h) ?? [] }
   })
   const notWhole = own.filter(x => x.changes.some(c => !c.whole)).map(x => x.h)
   const kept = own.filter(x => !notWhole.includes(x.h))
@@ -388,7 +398,7 @@ export function writtenLists(read, alleles = []) {
   const bySpot = (p, q) => p.spot[0] - q.spot[0] || p.spot[1] - q.spot[1]
   const lists = kept.map(x => {
     const items = places.flatMap(([a, b], site) => {
-      const walks = calledAt(x.covered, x.twice, [a, b], win)
+      const walks = calledAt(x.covered, x.twice, [a, b], win, x.departures)
       const here = x.changes.filter(c => siteOf(c) === site)
       return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: NO_CALL, spot: [a, b] }]
     })
@@ -639,7 +649,7 @@ function rowsTruth(model, shown, read, check, L, denom, unread, total) {
       .map(r => (r.refStart < win.start || r.refEnd > win.end ? (wholeRun(read, h, r)?.run ?? r) : r))
     return [...runs, ...sameLength(departures).filter(r => touchesWin(r, win))].filter(r => reaches(r, floor))
   }
-  const walksPlaces = h => L.places.every(place => calledAt(read.covered.get(h) ?? [], read.passedTwice?.get(h) ?? [], place, win))
+  const walksPlaces = h => L.places.every(place => calledAt(read.covered.get(h) ?? [], read.passedTwice?.get(h) ?? [], place, win, read.departures.get(h) ?? []))
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
   model.rows.forEach((r, i) => {
     const data = rows[i]
