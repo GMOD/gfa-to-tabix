@@ -38,12 +38,12 @@ last=\$(ls -d \$HOME/work/claims-gate/scheduled/*/ 2>/dev/null | tail -1)
 nightly=\$(ls -d \$HOME/work/vcf-nightly/scheduled/*/ 2>/dev/null | tail -1)
 [ -z \"\$nightly\" ] || { [ \"\$(cat \"\$nightly/status\" 2>/dev/null)\" != FAIL ] && ! grep -qF \"\$nightly\" \$HOME/work/vcf-nightly/FAILED 2>/dev/null; } ||
   echo \"warning: the scheduled VCF nightly in \$nightly failed\" >&2
-${hubs_dir:+[ -d $hubs_dir/node_modules ] || $tgz_env bash $clone/$sweep/hubs-stack.sh $hubs_dir -}
+${hubs_dir:+[ -d $hubs_dir/node_modules ] || $tgz_env ${hubs_lock:+LOCKFILE=$hubs_lock} bash $clone/$sweep/hubs-stack.sh $hubs_dir -}
 bash $clone/$sweep/gate.sh ${args[*]} ${hubs_dir:+--hubs $hubs_dir}"
 }
 if [ "$(hostname)" = Ada ]; then
   for f in "${files[@]}"; do mkdir -p "$HOME/work/claims-gate/in/$stamp" && cp "$f" "$HOME/work/claims-gate/in/$stamp/"; done
-  bash -c "$(remote "$hubs")"
+  bash -c "$(hubs_lock=$lockfile remote "$hubs")"
 else
   staged=$(mktemp -d)
   [ ${#files[@]} -eq 0 ] || cp "${files[@]}" "$staged/"
