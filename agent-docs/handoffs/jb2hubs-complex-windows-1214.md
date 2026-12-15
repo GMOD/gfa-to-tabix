@@ -128,8 +128,14 @@ Added by the session holding `unplaced-count`, later the same night.
   times out (on main); a graph shown without rows has abridged placeholders
   whose explanation is hidden (new on the branch)
 - bandage-core 31.1.0 is released (tag ed9941e, published). Its jb2hubs bump
-  is being prepared on branch `core-31-1` with a before and after of every
-  HPRC and dog figure, and is not staged
+  is jb2hubs `core-31-1` 689536d0, unpushed, not staged: only bandage-core
+  and graph-fold (4.1.1) move. Over 80 HPRC and dog figures the folded-sites
+  line leaves every key; in 22 the graph draws about 7.6% larger in the freed
+  space; in 3 (GSTM1 and FCGR stress, PGA fmmm second row clicked) the SVG
+  orders lanes differently with no visible change, likely graph-fold 4.1.1's
+  end-run fix (confirm by pinning 4.1.0). Both go to the owner as one pair
+  each before it ships; the deploy's claims gate runs on it. Pictures in the
+  page session's scratchpad `inv/core311/`
 - The checks session has the branch head and holds its sweep
 
 ## Settled tonight
