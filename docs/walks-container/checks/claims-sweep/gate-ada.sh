@@ -3,7 +3,8 @@
 # from gfa-to-tabix's origin/main, kept in a clone of its own (~/work/claims-gate/gfa-to-tabix). Run elsewhere, it
 # copies the tarballs and the jb2hubs website's src and lockfile to ada, where hubs-stack.sh installs the packages
 # the page reads at its lockfile's versions, with the tarballs in place of their packages; run on ada, it reads a
-# --hubs dir with its node_modules in place. A --hubs dir outside a git checkout takes the pnpm-lock.yaml beside it.
+# --hubs dir with its node_modules in place, and stages one without them as it would off ada. A --hubs dir outside a
+# git checkout takes the pnpm-lock.yaml and hubtools beside it.
 # Prints a warning where the scheduled full sweep, or the scheduled VCF nightly (../vcf-nightly), last failed.
 set -eu
 clone='$HOME/work/claims-gate/gfa-to-tabix'
@@ -38,23 +39,33 @@ last=\$(ls -d \$HOME/work/claims-gate/scheduled/*/ 2>/dev/null | tail -1)
 nightly=\$(ls -d \$HOME/work/vcf-nightly/scheduled/*/ 2>/dev/null | tail -1)
 [ -z \"\$nightly\" ] || { [ \"\$(cat \"\$nightly/status\" 2>/dev/null)\" != FAIL ] && ! grep -qF \"\$nightly\" \$HOME/work/vcf-nightly/FAILED 2>/dev/null; } ||
   echo \"warning: the scheduled VCF nightly in \$nightly failed\" >&2
-${hubs_dir:+[ -d $hubs_dir/node_modules ] || $tgz_env ${hubs_lock:+LOCKFILE=$hubs_lock} bash $clone/$sweep/hubs-stack.sh $hubs_dir -}
+${hubs_dir:+[ -d $hubs_dir/node_modules ] || $tgz_env bash $clone/$sweep/hubs-stack.sh $hubs_dir -}
 bash $clone/$sweep/gate.sh ${args[*]} ${hubs_dir:+--hubs $hubs_dir}"
 }
+stage() {
+  local into=$1
+  mkdir -p "$into"
+  [ ${#files[@]} -eq 0 ] || cp "${files[@]}" "$into/"
+  if [ -n "$hubs" ]; then
+    mkdir -p "$into/hubs"
+    cp -a "$hubs/src" "$into/hubs/src"
+    for tree in "$hubs/pangenome-lanes" "$hubs/../hubtools" "$hubs/hubtools"; do
+      [ ! -d "$tree/src" ] || [ -d "$into/hubs/$(basename "$tree")" ] || { mkdir -p "$into/hubs/$(basename "$tree")" && cp -a "$tree/src" "$into/hubs/$(basename "$tree")/src"; }
+    done
+    cp "$lockfile" "$into/hubs/pnpm-lock.yaml"
+  fi
+}
 if [ "$(hostname)" = Ada ]; then
-  for f in "${files[@]}"; do mkdir -p "$HOME/work/claims-gate/in/$stamp" && cp "$f" "$HOME/work/claims-gate/in/$stamp/"; done
-  bash -c "$(hubs_lock=$lockfile remote "$hubs")"
+  if [ -n "$hubs" ] && [ -d "$hubs/node_modules" ]; then
+    for f in "${files[@]}"; do mkdir -p "$HOME/work/claims-gate/in/$stamp" && cp "$f" "$HOME/work/claims-gate/in/$stamp/"; done
+    bash -c "$(remote "$hubs")"
+  else
+    stage "$HOME/work/claims-gate/in/$stamp"
+    bash -c "$(remote "${hubs:+$in/hubs}")"
+  fi
 else
   staged=$(mktemp -d)
-  [ ${#files[@]} -eq 0 ] || cp "${files[@]}" "$staged/"
-  if [ -n "$hubs" ]; then
-    mkdir -p "$staged/hubs"
-    cp -a "$hubs/src" "$staged/hubs/src"
-    for tree in "$hubs/pangenome-lanes" "$hubs/../hubtools" "$hubs/hubtools"; do
-      [ ! -d "$tree/src" ] || [ -d "$staged/hubs/$(basename "$tree")" ] || { mkdir -p "$staged/hubs/$(basename "$tree")" && cp -a "$tree/src" "$staged/hubs/$(basename "$tree")/src"; }
-    done
-    cp "$lockfile" "$staged/hubs/pnpm-lock.yaml"
-  fi
+  stage "$staged"
   rsync -a --rsync-path="mkdir -p ~/work/claims-gate/in/$stamp && rsync" "$staged/" "ada:work/claims-gate/in/$stamp/"
   rm -rf "$staged"
   ssh ada bash <<< "{
