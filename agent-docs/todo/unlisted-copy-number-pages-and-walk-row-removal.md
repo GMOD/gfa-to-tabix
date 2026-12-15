@@ -22,6 +22,24 @@ metadata:
 - Ten loci are `unlisted: true` in jb2hubs
   `website/src/pangenome/pangenomeLoci.ts`
 
+## Target picture (owner, 14 December)
+
+At AMY1, and at copy-number loci generally, the best case is the figure in
+the recent amylase diversity papers (Bolognini et al. 2024 Nature Fig. 2;
+Yilmaz et al. 2024 Science): individual haplotype rows, each with its own
+gene annotations drawn on it. That is the MultiWaySyntenyDisplay lanes fold,
+and it is what this plan is for. It is the acceptance test for relisting
+AMY1 and LPA. It is also what a window the page refuses to summarize should
+lead to, in place of a blank box or a hairball graph.
+
+The same night the page stopped drawing rows in refused windows, so the
+lanes fold there cannot pick "one haplotype of each page row". It needs a
+pick that makes no grouping: a fixed small set spread by length in the
+window, or named assemblies. Beyond that, the gaps between today and the
+target picture are the relisting items above for AMY1 and LPA, plus one bp
+scale and gene names across a ribbon
+(`ribbons-one-bp-scale-and-row-gene-names.md`).
+
 ## Relisting, page by page
 
 Each check fails when a break is planted.
