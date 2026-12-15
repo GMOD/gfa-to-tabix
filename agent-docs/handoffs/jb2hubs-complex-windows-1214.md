@@ -91,9 +91,14 @@ local, two commits on `unplaced-count` 23201f47, worktree
   as its own before and after. The lit tube map stays parked
 - The sessions that held `unplaced-count` and the sweep on `unplaced-rule`
   have closed; this handoff's session holds both. Two agents of it are
-  working: one re-anchors the sweep on `unplaced-rule` to bc74ac87, one
-  builds bandage-core branch `inversion-bow` with pictures in
-  `~/src/walks8-evidence/inversion-drawing-20261215/`
+  working: one runs inversion-rows' unit tests, typecheck, lint and
+  `checkPangenomeGraphs` (HPRC both layouts, dog) in a full worktree on ada
+  (`ada:~/src/jb2hubs/.claude/worktrees/inversion-rows`, logs in
+  `ada:~/work/walks8-gates/agents/landing-gates/`) with a screenshot of
+  every example in `~/src/walks8-evidence/inversion-rows-landing-20261215/`;
+  one builds bandage-core branch `inversion-bow` with pictures in
+  `~/src/walks8-evidence/inversion-drawing-20261215/`. After the first: a
+  Fable go/no-go, then the deploy
 
 ## Branches and sessions
 
@@ -115,8 +120,7 @@ local, two commits on `unplaced-count` 23201f47, worktree
   `fly-mc` (1ef667bbcc31) and `rice-mc` (fc9fa9c931b1) branches are
   local-only. Their rows wait on each dataset's callset and the VCF names
   check.
-- The claims sweep on gfa-to-tabix branch `unplaced-rule` (worktree
-  `.claude/worktrees/unplaced-rule`, on main, lands as a fast-forward) holds
+- The claims sweep, on gfa-to-tabix main since c9f6d53, holds
   inversion-rows bc74ac87: inversion rows held as any other row, the graph
   beside rows wherever its fold is not refused, the 25-node limit only with
   rows withheld, and no Multiway synteny link there
