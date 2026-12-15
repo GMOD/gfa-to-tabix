@@ -54,6 +54,26 @@ An own-walks mock (rows from the walk file, CAT genes, one scale, no
 ribbons) already reads like these figures; its first version is in the
 page session's scratchpad, inv/complex/amy1-own-walks-MOCK.png.
 
+Outside check, 14 December (Bolognini Table S3; evidence on ada in
+~/work/walks8-gates/agents/complex-shots/spike/):
+- CAT genes fail at amylase. They match 47 of 90 haplotypes: second and
+  third AMY2B copies have no model, an AMY1 copy split by a ~5.75 kb gap
+  becomes two models, and an AMY2A-like copy is named AMYP1.
+- Genes called by aligning GRCh38 gene bodies to each haplotype's own
+  sequence match 74 of 81, with the rule fixed in advance (≥95% coverage at
+  ≥97% identity, one strand, gaps under 3 kb; AMY2A over AMYP1 only where
+  AMY2A's whole body is called). Each of the 7 misses has a named cause:
+  an extra contig, a cut gap, or a different assembly version.
+- So copy-number rows need a per-haplotype gene-copy file built by
+  alignment. CAT does not serve, and the walk format does not change.
+- Walk shapes at AMY1: 438 of 462 are one piece; 17 are pieces of one
+  contig with unwalked stretches between; 7 use more than one contig.
+  Draw the gaps; never double-count the extra contigs.
+- HG01175.1, HG02148.2 and HG02257.2: HMM-Flagger (HPRC release 2 QC)
+  calls them clean, while Bolognini reassembled them as misassembled. Two
+  sources disagree, so mark them, don't settle them. Flagger Err/Dup
+  labels do cover three of the extra-contig cases.
+
 ## Relisting, page by page
 
 Each check fails when a break is planted.
