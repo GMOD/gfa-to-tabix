@@ -90,15 +90,38 @@ local, two commits on `unplaced-count` 23201f47, worktree
   built on bandage-core branch `inversion-bow` and ships after the repairs,
   as its own before and after. The lit tube map stays parked
 - The sessions that held `unplaced-count` and the sweep on `unplaced-rule`
-  have closed; this handoff's session holds both. Two agents of it are
-  working: one runs inversion-rows' unit tests, typecheck, lint and
-  `checkPangenomeGraphs` (HPRC both layouts, dog) in a full worktree on ada
-  (`ada:~/src/jb2hubs/.claude/worktrees/inversion-rows`, logs in
-  `ada:~/work/walks8-gates/agents/landing-gates/`) with a screenshot of
-  every example in `~/src/walks8-evidence/inversion-rows-landing-20261215/`;
-  one builds bandage-core branch `inversion-bow` with pictures in
-  `~/src/walks8-evidence/inversion-drawing-20261215/`. After the first: a
-  Fable go/no-go, then the deploy
+  have closed; this handoff's session holds both
+- inversion-rows' gates of 15 December, at bc74ac87 then 8ecc9fdf (three
+  lint fixes): 990 unit tests, typecheck and lint green in a full worktree
+  on ada (`ada:~/src/jb2hubs/.claude/worktrees/inversion-rows`, logs in
+  `ada:~/work/walks8-gates/agents/landing-gates/`); `checkPangenomeGraphs`
+  12 of 12 HPRC in both layouts and 3 of 3 dog; a screenshot of every
+  example, listed and unlisted, in
+  `~/src/walks8-evidence/inversion-rows-landing-20261215/`
+- The Fable go/no-go said go on two conditions: a staging deploy first
+  (`pnpm deploy:staging` in `website/`, then `check-pangenome-graphs` and
+  `check-pangenome-launches` against it), and HLA seen drawing there from an
+  idle browser. It found the table waits for the graph on every query and is
+  lost when the graph fails; an agent is changing that on `inversion-rows`
+  with the sweep on `unplaced-rule`, and the error sentence "The graph could
+  not be cut here." with it. By eye on staging: GSTT1, KIR, AMY1, HLA, FLNA,
+  one gene with no change, chr8:205330-255330 (rows withheld, graph shown)
+  and a dog example. The deploy's presync runs the claims gate from
+  gfa-to-tabix main; a red from a lost fetch is rerun, never bypassed
+- Next patch after the deploy: `../todo/jb2hubs-plain-window-sentence.md`
+  (a gene with no change of 1 kb shows heading and links only). LPA's seven
+  rows all hold in the VCF and only coverage fails (278 of 462 in no row);
+  rows there beside a plain statement of that is a proposal for its own
+  review
+- The bow, first real renders (bandage-core `inversion-bow` a61f87df, jb2hubs
+  `inversion-bow` 1159f74a, neither pushed): reads at FLNA, RHD and GSTT1 in
+  the straight layout; under FMMM the run curls into a loop, a bow there is
+  worse than today's heads, and the code falls back to them. Of 28 windows
+  only those three could show a bow, so the agent is finding 24 more loci in
+  the raw VCF genome-wide. A test reader found the lit thread still painted
+  on its lane under the bow, the hourglass too flat to read, and RHD's thread
+  a hairline; the agent is fixing the three. The mock-ups on artifact
+  VoVvZtAGQF39gSvYLG5Y3k are replaced once the fixed renders are in
 
 ## Branches and sessions
 
