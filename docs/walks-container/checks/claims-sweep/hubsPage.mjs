@@ -64,7 +64,7 @@ async function bundle(dir) {
       contents: `export { default as PangenomeRegionBox } from './PangenomeRegionBox.tsx'
 export { regionAnswer } from './pangenomeAnswer.ts'
 export { pangenomeExamples } from './pangenomeExamples.ts'
-export { HPRC_DATASET } from './pangenomeDataset.ts'
+export { PANGENOME_DATASETS } from './pangenomeDataset.ts'
 export { formatRegion } from './pangenomeRegion.ts'
 export { countedChanges } from './pangenomeKnownAlleles.ts'
 export { createElement } from 'react'
@@ -197,7 +197,7 @@ export function textsOf(markup, prefix = '') {
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 // a string's names as the kinds they are; an allele card's words are its
 // entry's, whatever the page is titled, so the title names nothing there
-const naming = (answer, contig, countedChanges) => {
+const naming = (answer, contig, countedChanges, reference) => {
   const allele = answer.alleles.flatMap(a => [[a.name, '{allele}'], [a.about, '{allele about}'], ...a.citations.map(c => [c.label, '{citation}']), ...countedChanges(a).map(c => [c.label, '{allele change}'])])
   const titled = [...(answer.title ? [[answer.title, '{title}']] : []), ...(answer.example?.description ? [[answer.example.description, '{example about}']] : [])]
   const genes = answer.genes.map(g => [g.symbol, '{gene}'])
@@ -206,7 +206,7 @@ const naming = (answer, contig, countedChanges) => {
   return (text, place) =>
     (place === 'p.ui-allele' ? inCard : elsewhere)
       .reduce((t, [name, as]) => t.replace(new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`, 'g'), as), text)
-      .replace(new RegExp(`(?<!(?:GRCh38|CHM13|hg38|T2T-CHM13) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
+      .replace(new RegExp(`(?<!(?:GRCh38|CHM13|hg38|T2T-CHM13|${escape(reference)}) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
 }
 
 // the drawing the page asked for, folded here as its worker does, from its
@@ -242,7 +242,11 @@ async function folder(dir, walksUrl) {
 export async function hubsPage(dir, walksPath) {
   const [m, draw, walksUrl] = await Promise.all([bundle(dir), layoutWorker(dir), /^https?:/.test(walksPath) ? walksPath : served(walksPath)])
   const foldOf = await folder(dir, walksUrl)
-  const dataset = { ...m.HPRC_DATASET, walksUrl }
+  // HUBS_DATASET names the page's dataset by its id, HPRC's unless set
+  const id = process.env.HUBS_DATASET ?? 'hprc'
+  const chosen = m.PANGENOME_DATASETS.find(d => d.id === id)
+  if (!chosen?.walksUrl) throw new Error(`HUBS_DATASET ${id} is no dataset with a walk file`)
+  const dataset = { ...chosen, walksUrl }
   const examples = m.pangenomeExamples(dataset)
   const render = state => {
     globalThis.claimsPage = state
@@ -278,7 +282,7 @@ export async function hubsPage(dir, walksPath) {
     const markup = render(state)
     const image = markup.includes('<img') ? drawing.data?.image : undefined
     const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
-    const named = naming(answer, contig, m.countedChanges)
+    const named = naming(answer, contig, m.countedChanges, dataset.reference.label)
     // each row's members and marks as the page holds them, which no string
     // shows, for the member check
     const panel = answer.reading?.panel

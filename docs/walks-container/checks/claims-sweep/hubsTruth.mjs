@@ -638,7 +638,12 @@ function rowsTruth(model, shown, read, check, L) {
           const allele = /^(.+) \(([^()]*)\)$/.exec(mark.raw)
           check('row-sizes', mark.title, name, kk >= 0 && (mark.look === 'replacement.even' && !allele ? outlineHolds(mark.raw, own) : hoverHolds(allele ? allele[2] : mark.raw, own)) && own.every(i => !(i.change.before || i.change.after) || i.change.wideRead), [`${own.length} own changes: ${own.slice(0, 3).map(i => `${i.change?.ref}>${i.change?.alt}`).join(', ')}`])
           check('row-look', `${mark.look}: ${mark.title}`, name, kk >= 0 && own.every(i => i.change && lookOf(i.change) === mark.look), [`drawn ${mark.look}; own ${own.slice(0, 3).map(i => i.change && lookOf(i.change)).join(', ')}`], undefined, mark.src ? [mark.src] : [])
-          const far = members.filter(h => !dm || !(listOf.get(h)?.items ?? []).some(x => x.change && x.words === dm.state && nearBp(x.change, dm)))
+          // a member's own change written as the mark, or, where every member's
+          // own change at the item reads as one allele (the groups' rule), its
+          // own change at that item, of whatever size
+          const asAllele = new Map(kk >= 0 && g.items[kk].allele ? g.members.map(({ l, at: k }) => [l.h, l.items[k[kk]]]) : [])
+          const placedAs = h => (listOf.get(h)?.items ?? []).some(x => x.change && x.words === dm.state && nearBp(x.change, dm)) || (asAllele.get(h)?.change !== undefined && nearBp(asAllele.get(h).change, dm))
+          const far = members.filter(h => !dm || !placedAs(h))
           check('row-place', mark.title, name, !!dm && far.length === 0, [`${far.length} of its ${members.length} with no own change written "${dm?.state}" starting and ending within 500 bp of ${dm?.start}–${dm?.end}${far.length ? `: ${far.slice(0, 3).map(h => `${h} at ${(listOf.get(h)?.items ?? []).filter(x => x.change && x.words === dm?.state).map(x => x.change.refStart).join(', ') || 'none'}`).join('; ')}` : ''}`])
           if (allele) check('row-allele', mark.title, name, kk >= 0 && g.items[kk].allele && g.items[kk].words === allele[1], [`${own.length} own changes${g?.items[kk]?.allele ? ` each ${g.items[kk].words}` : ', not each the allele'}`])
         }
@@ -663,13 +668,16 @@ function rowsTruth(model, shown, read, check, L) {
 }
 
 // the allele card's words are the allele's own entry: its name, what it is,
-// the papers that found it
+// the papers that found it, a link's text read as a citation where it is
+// one's authors ("Samano et al.") or year and journal ("2026, Genome Res")
+const CITATION_PART = /(?: et al\.|^\d{4}, .+)$/
 function allelesText(strings, shown, check) {
   const alleles = shown.alleles ?? []
   const entries = alleles.flatMap(a => [a.name, a.about, ...a.citations.map(c => c.label)])
   for (const s of strings.filter(x => x.place === 'p.ui-allele' || x.place === 'a')) {
-    if (entries.some(e => e.includes((s.raw ?? s.text).replace(/\.$/, '')))) check('allele-text', s.text, 'allele', true, ['in the allele entry'], undefined, [s])
-    else if (s.place === 'p.ui-allele') check('allele-text', s.text, 'allele', false, ['in no cited allele entry'], undefined, [s])
+    const raw = s.raw ?? s.text
+    if (entries.some(e => e.includes(raw.replace(/\.$/, '')))) check('allele-text', s.text, 'allele', true, ['in the allele entry'], undefined, [s])
+    else if (s.place === 'p.ui-allele' || CITATION_PART.test(raw)) check('allele-text', s.text, 'allele', false, ['in no cited allele entry'], undefined, [s])
   }
 }
 
@@ -849,6 +857,23 @@ export function pageTruth(strings, read, shown = {}) {
     const span = drawn ? [overlap(drawn.start, drawn.end), overlap(drawn.start - reach, drawn.end + reach)] : [Number.NaN, Number.NaN]
     const ok = !!gene && (suffix ? span[0] < WHOLE * length && (suffix === PART || span[1] > 0) : span[1] >= WHOLE * length || span[0] === 0)
     check('gene-coverage', s.text, name, ok, [gene ? `${name} ${gene.start}-${gene.end}, ${amount(length)}; drawn ${drawn?.start}-${drawn?.end} holds ${span[0]}–${span[1]} bp` : `no gene ${name} on the page`], [suffix ? 0 : 1, span[0] / length >= WHOLE ? 1 : 0, span[1] / length >= WHOLE ? 1 : 0])
+  }
+  // bandage-core names a gene by its label and each gene piled under it
+  // ("{gene} +2"), and where it leaves some unnamed says "{named} of {of}
+  // genes named": named is its labels and their piles, of more than that and
+  // no more than the page's genes
+  const pageGenes = (shown.genes ?? []).length
+  const geneLabels = strings.flatMap(x => {
+    const m = x.place === 'svg text' ? /^(.+?)(?: \((?:partly in view|part shown)\))?(?: \+(\d+))?$/.exec(x.raw ?? '') : null
+    return m && symbols.has(m[1]) ? [{ s: x, name: m[1], piled: Number(m[2] ?? 0) }] : []
+  })
+  const labelled = geneLabels.reduce((n, l) => n + 1 + l.piled, 0)
+  for (const l of geneLabels.filter(l => l.piled > 0)) {
+    check('gene-named', l.s.text, l.name, l.piled < pageGenes, [`${l.piled} piled under ${l.name}, of the page's ${pageGenes} genes`])
+  }
+  for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ of [\d,]+ genes named$/.test(x.raw ?? ''))) {
+    const [named, of] = s.raw.match(/[\d,]+/g).map(number)
+    check('gene-named', s.text, 'genes', named === labelled && named < of && of <= pageGenes, [`${labelled} named by the labels and their piles, of the page's ${pageGenes} genes`])
   }
   // bandage-core before 28.4.0 labels a gene it holds part of with how much,
   // "{gene} · 35 of 132.8 kb", both amounts as it writes one

@@ -30,6 +30,8 @@
 //   ZOOM       off: no zoom reads (zoom.mjs)
 //   JB2HUBS    a jb2hubs website checkout with node_modules: adds the forms
 //              and graph routes (hubs.mjs)
+//   HUBS_DATASET the page's dataset by its id, with JB2HUBS (default hprc);
+//              WALKS is its walk file
 //   BOUNDS     on: each page truth claim's bounds as a row of its own
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -222,7 +224,7 @@ for (const name of await file.getReferenceSequences()) {
 const byContig = new Map(sequences.map(s => [s.name.split('#').at(-1), s]))
 const total = sequences.reduce((sum, s) => sum + s.length, 0)
 const samples = [...new Set(header.haplotypes.map(h => h.split('#')[0]))]
-const template = templater(samples)
+const template = templater(samples, header.references)
 const known = readTemplates(readFileSync(env.TEMPLATES ?? join(here, 'templates.tsv'), 'utf8'))
 const misheld = [...known].filter(([, k]) => statusOf(k.holds).startsWith('unknown'))
 if (misheld.length > 0) throw new Error(`templates.tsv names checks the sweep has not: ${misheld.map(([t, k]) => `${t}: ${k.holds}`).join('; ')}`)

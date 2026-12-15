@@ -307,6 +307,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} …	hubs-graph-genes	no	none	
+[svg text] {gene} +{n}	hubs-graph-genes	no	consistency:pageGenes	
+[svg text] {gene} (partly in view) +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -387,6 +389,31 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] AMY2B makes the pancreatic amylase that digests starch.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Most dogs carry extra copies of it in tandem, which wolves lack, while dingoes and Arctic dogs carry few or none, a trace of dogs living beside early farmers.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here each extra copy lengthens a haplotype by about {bp}; canFam4 has one copy.	hubs-allele	no	consistency:pageAlleles	
+[a] Samano et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Genome Res	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The {gene}¹ allele of the eye color gene garnet carries a {bp} blood retrotransposon in an intron.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The {gene}² allele has no insertion; an in-frame deletion and an amino-acid change in its last exon mark it instead.	hubs-allele	no	consistency:pageAlleles	
+[a] Chakraborty et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Nat Commun	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] DSPR founders carry extra copies of {gene} and {gene} at a QTL for nicotine resistance: A2 two copies of a {bp} segment holding both genes, B1 three copies, B4 a {bp} tandem duplication.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A1 has B4's duplication with a TE inside the second {gene} copy, and expresses the gene less.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A2 and B4 resist nicotine best and express {gene} most. dm6 has the single-copy allele.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The century-old Curved (c¹) wing mutation maps to a {bp} DM412 retrotransposon inside an exon of the muscle gene {gene}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Its transcript runs {bp} into the transposon and stops, losing the downstream exons.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Six more c¹ stocks carry the insertion and stocks without c¹ lack it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The forked ({gene}¹) bristle allele was tied to a gypsy retrotransposon in an intron of forked.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Of three stocks with forked bristles, two carry it; the third, {sample}, lacks it and has a {bp} tandem duplication of a whole exon instead.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The {gene}² allele of the eye color gene raspberry is linked to a {bp} blastopia retrotransposon.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Two stocks recorded with different {gene} alleles both carry it at the same site.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The {gene}¹ allele of white was tied to a transposon near the gene's transcription start, a {bp} Doc element.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {sample}, recorded as {gene}¹¹¹⁸, lacks that allele's deletion and instead carries the Doc with a {bp} copia nested inside it.	hubs-allele	no	consistency:pageAlleles	
+[a] Aminetzach et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Magwire et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, PLoS Genet	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A Doc transposon in {gene}'s coding sequence truncates the protein and raises resistance to an organophosphate insecticide and to the sigma virus.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] It spread recently under selection and is now the commonest form of the gene. dm6 carries it, so a strain drawn {change} here has the susceptible allele.	hubs-allele	no	consistency:pageAlleles	
+[a] Guio et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Mol Ecol	hubs-allele	no	consistency:pageAlleles	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -394,7 +421,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-error] The map above lists its haplotypes' changes.	hubs-answer	no	none	
 [svg text] a thread per pass through a node	bc-thread-lane-key	no	none	
 [svg text] a thread per pass through a node, thinned to fit	bc-thread-lane-key	no	none	
-[svg text] {n} of {n} genes named	hubs-graph-genes	no	none	
+[svg text] {n} of {n} genes named	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {n} sites under {bp} folded	bc-threadfold-key	no	consistency:foldScope	
 {n} sites under {bp} folded	bc-threadfold-key	no
 {n} site under {bp} folded	bc-threadfold-key	no

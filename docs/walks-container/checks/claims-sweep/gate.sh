@@ -5,7 +5,8 @@
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
-# copy where it exists, else the hosted file). Exits 0 only when the sweep passes and every plant goes red on the
+# copy where it exists, else the hosted file); with --hubs the fly page (HUBS_DATASET=fly) is swept too, over
+# gate-windows-fly.jsonl and the fly walk file. Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
 # and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
@@ -32,6 +33,9 @@ while [ $# -gt 0 ]; do
 done
 local_walks=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz
 [ -f "$local_walks" ] && export WALKS=${WALKS:-$local_walks}
+# the fly page's walk file, ada's copy where it exists
+fly_walks=/mnt/sdb/cdiesh/mc/fly-dm6-mc3/walks/fly-dm6-mc3.dm6.walks.gz
+[ -f "$fly_walks" ] || fly_walks=https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc3.dm6.walks.gz
 work=$(mktemp -d "${TMPDIR:-/tmp}/claims-gate.XXXXXX")
 cat > "$work/package.json" <<EOF
 {
@@ -56,11 +60,18 @@ JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-spa
 if [ -n "$hubs" ]; then
   node "$here/cases.mjs" "$hubs" > "$work/cases.log" 2>&1 || status=1
   sed 's/^/cases: /' "$work/cases.log"
+  # the fly page (HUBS_DATASET=fly) over its own walk file: its examples, and Cyp6g1 read wider, where the graph
+  # leaves a gene unnamed
+  fly_status=0
+  HUBS_DATASET=fly WALKS=$fly_walks JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-fly.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-fly.jsonl" > "$work/gate-fly.log" 2>&1 || fly_status=$?
+  echo "fly: $(tail -1 "$work/gate-fly.log")"
+  [ "$fly_status" = 0 ] || status=$fly_status
 fi
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
+[ ! -f "$work/gate-fly.jsonl" ] || [ "${fly_status:-0}" = 0 ] || reds "$work/gate-fly.jsonl" | sed 's/^/red on fly: /'
 window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null}\n' "$1" "${1##*:}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
 # red on one of the keys it targets
@@ -239,8 +250,24 @@ if [ -n "$hubs" ]; then
   page countrow countrow "$chr4" removed
   page unjudged unjudged "$chr4" complex-unjudged
   page cardsalone cardsalone "$flna" removed
+  # the fly page, each plant on a window of gate-windows-fly.jsonl: its allele cards and their citations held to
+  # their entries, the genes its graph names to the page's genes, and a cited allele's row to each member's own
+  # change where the row draws it
+  flygarnet=dm6#0#chrX:13720000-13745000
+  flycyp6g1wide=dm6#0#chr2R:12172500-12202500
+  fly() {
+    local was=${WALKS-}
+    export HUBS_DATASET=fly WALKS=$fly_walks
+    plant "$1" "$2" forms off "$3" "forms|page|page:$4"
+    unset HUBS_DATASET
+    if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
+  }
+  fly flyalleletext alleletext "$flygarnet" allele-text
+  fly citationyear citationyear "$flygarnet" allele-text
+  fly genedouble genedouble "$flycyp6g1wide" gene-named
+  fly allelemoved allelemoved "$flygarnet" row-place
 else
   plain
 fi
-echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
+echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$([ -n "$hubs" ] && echo " and $(grep -c . "$here/gate-windows-fly.jsonl") of fly's") on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
 [ "$status" = 0 ] && [ "$planted" = 1 ]

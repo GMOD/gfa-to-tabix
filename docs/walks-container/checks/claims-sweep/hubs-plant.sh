@@ -32,6 +32,9 @@
 #   hoverwide     each change's hover states its least sizes halved
 #   allelehover   a cited allele's hover states twice the sizes its haplotypes make
 #   alleletext    the allele card says of the allele what its entry does not
+#   citationyear  each allele card's citations a year later than their entries
+#   genedouble    the graph pins each gene twice, so it names more genes than the page has
+#   allelemoved   each cited allele's mark drawn 2 kb on from where its haplotypes make it
 #   smallpieces   pieces under 50 bp on both sides never join, so a repeat's change split small vanishes
 #   edgenarrow    a change past the window's edge that a second read holds whole sized as the window's read has it
 #   edgebound     runs past an edge read again up to 300 kb, not the page's 75 kb, so a haplotype whose change runs
@@ -155,6 +158,9 @@ case $fault in
           ? `${wordOf(r)(m)} (${sizes.replace(/^[\d.]+/, n => String(2 * Number(n)))})`
           : sizes' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
+  citationyear) plant "$p/PangenomeRegionBox.tsx" '              {c.label}' '              {c.label.replace(/\d{4}/, y => String(Number(y) + 1))}' ;;
+  genedouble) plant "$p/pangenomeGraphLayout.worker.ts" '    genes: pinned(genes, graph.referencePath),' '    genes: pinned([...genes, ...genes], graph.referencePath),' ;;
+  allelemoved) plant "$p/pangenomePanels.ts" '      marks: r.marks,' '      marks: r.marks.map(m => (cited(r)(m) ? { ...m, start: m.start + 2000, end: m.end + 2000 } : m)),' ;;
   smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
   edgenarrow) plant "$p/pangenomeWalkForms.ts" '          run: w,' '          run,' ;;
