@@ -64,9 +64,19 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
 - Before any display work, settle the 17 split walks: whether the repeated
   49 kb left-out stretch is an extra AMY2B segment or something the cut
   drops. If the cut drops it, fix the cut
+- Ribbons stay. The owner's minimum for showing individual walks is a true
+  multi-way synteny display: alignment ribbons between adjacent rows and each
+  row's own gene models. A ribbonless view is the walk-rows picture they have
+  rejected, and the mock of 14 December, drawn without ribbons, is evidence
+  for the genes only. Before any display work, one spike: ribbons between
+  adjacent rows from pairwise alignments of the neighbouring haplotypes'
+  sequences (minimap2, row k against row k+1 over the window), held to the
+  alignment's gene calls (an AMY1 copy joins an AMY1 copy, never AMYP1),
+  beside today's ribbons from shared graph nodes, which joined AMYP1 to
+  AMY2A. If neither pairs copies truly, the choice goes to the owner
 - Display: the settings that exist (the locus window in
-  `pangenomeLoci.ts`, `laneGeneTracks`, family colour and name by jexl,
-  `ribbons.filter`, which no render has tried) and three pieces of new code:
+  `pangenomeLoci.ts`, `laneGeneTracks`, family colour and name by jexl) and
+  three pieces of new code:
   one bp scale across lanes (`laneDecision.ts` `SCALE_LADDER` in
   jbrowse-components), a pick by length that is not by row (jb2hubs
   `syntenyLanes`), and gaps and several contig pieces per haplotype (the
@@ -82,5 +92,7 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
 
 - LPA: KIV-2 needs a rule of its own, not gene bodies
 - The papers' coloured repeat segments and structure classes
+- Bands that mark repeat copies as unpaired: the owner ruled those out on 6
+  December
 - A left-out stretch is drawn as a plain gap in the row's line with no
   length claimed; the owner dislikes `//` break marks
