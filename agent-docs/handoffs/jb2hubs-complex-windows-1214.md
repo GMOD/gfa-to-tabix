@@ -77,6 +77,23 @@ local, two commits on `unplaced-count` 23201f47, worktree
 - Pictures of both trees: `ada:~/work/gstt1-inv-20261215/shots/`; the GSTT1
   and KIR pairs are on https://claude.ai/artifact/5KsdrY3DWffC2GsMSN8m4o
 
+### Decided on 15 December, and what is running
+
+- The owner called the GSTT1 and KIR pictures OK and asked not to be left
+  to arbitrate. KIR keeps its graph. `inversion-rows` lands once the claims
+  sweep is green on it, `checkPangenomeGraphs` passes on a built page and a
+  reader has walked every window and link
+- The owner could not see the inversion in the graph. The picture chosen is
+  the lit tube map of `../ideas/waiting-on-someone-else/lit-tube-map-for-inversions.md`,
+  whose wait (inversion rows held to the VCF) is over: the page draws a lit
+  row that holds an inversion as a tube map unless the URL names a layout.
+  It ships after the repairs, as its own before and after
+- The sessions that held `unplaced-count` and the sweep on `unplaced-rule`
+  have closed; this handoff's session holds both. Two agents of it are
+  working: one re-anchors the sweep on `unplaced-rule` to bc74ac87, one
+  builds bandage-core and jb2hubs branches `lit-tube-map` with pictures in
+  `~/src/walks8-evidence/inversion-drawing-20261215/`
+
 ## Branches and sessions
 
 - jb2hubs `unplaced-count`, worktree
