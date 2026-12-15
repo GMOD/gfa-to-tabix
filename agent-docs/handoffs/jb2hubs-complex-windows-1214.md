@@ -83,15 +83,17 @@ local, two commits on `unplaced-count` 23201f47, worktree
   to arbitrate. KIR keeps its graph. `inversion-rows` lands once the claims
   sweep is green on it, `checkPangenomeGraphs` passes on a built page and a
   reader has walked every window and link
-- The owner could not see the inversion in the graph. The picture chosen is
-  the lit tube map of `../ideas/waiting-on-someone-else/lit-tube-map-for-inversions.md`,
-  whose wait (inversion rows held to the VCF) is over: the page draws a lit
-  row that holds an inversion as a tube map unless the URL names a layout.
-  It ships after the repairs, as its own before and after
+- The owner could not see the inversion in the graph, and wants the bandage
+  graph kept for it: no switch to a tube map. The mark chosen is the bow of
+  the 14 December mocks (`~/src/walks8-evidence/inversion-drawing-20261214/mock/*-bow.png`):
+  in the straight layout a lit thread runs beside the stretch it reads
+  backwards, with heads, tied to that stretch by a pale hourglass. It is
+  built on bandage-core branch `inversion-bow` and ships after the repairs,
+  as its own before and after. The lit tube map stays parked
 - The sessions that held `unplaced-count` and the sweep on `unplaced-rule`
   have closed; this handoff's session holds both. Two agents of it are
   working: one re-anchors the sweep on `unplaced-rule` to bc74ac87, one
-  builds bandage-core and jb2hubs branches `lit-tube-map` with pictures in
+  builds bandage-core branch `inversion-bow` with pictures in
   `~/src/walks8-evidence/inversion-drawing-20261215/`
 
 ## Branches and sessions
