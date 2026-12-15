@@ -47,12 +47,34 @@ sits in the page's summary layer, not in the format or the reader.
 
 ## 15 December: fix before cutting
 
-The owner asked for fixes over cuts. GSTT1's table was withheld only because
-e4b0b7d4 dropped inversion rows; jb2hubs `inversion-rows` (aafedaf8, local,
-one commit on `unplaced-count`) puts them back and they hold against the raw
-VCF (`../todo/jb2hubs-inversion-rows-vcf-label.md`). With it no listed HPRC
-window loses its table, and "graph without rows" is drawn at no gate window.
-Not deployed; the sweep on `unplaced-rule` needs its GSTT1 case re-anchored.
+The owner asked for fixes over cuts. jb2hubs `inversion-rows` (bc74ac87,
+local, two commits on `unplaced-count` 23201f47, worktree
+`.claude/worktrees/inversion-rows`) holds them. Not deployed.
+
+- aafedaf8: inversion rows are back. GSTT1's table was withheld only because
+  e4b0b7d4 dropped them; they hold against the raw VCF
+  (`../todo/jb2hubs-inversion-rows-vcf-label.md`)
+- bc74ac87: the 25-node limit holds only for a graph shown with no rows.
+  Beside rows the worker's own limit of 100 holds, as on the live page, so
+  KIR (43 nodes, nine rows) keeps its graph. A window with rows withheld has
+  no Multiway synteny link, and `checkPangenomeGraphs` fails where one shows
+- Every HPRC and dog example is then one of two cases: rows and graph
+  (the 12 listed, HLA, KIR, MNS, FLNA, the four dog windows), or "Changes
+  here are not listed." alone (AMY1, LPA, SMN, NPHP1, DEFB). SRGAP2 has no
+  row and one node, as before
+- What keeps the five: AMY1 folds to 144 nodes with 157 of 462 haplotypes in
+  no row; LPA to 39 with 278 of 462 in none; at SMN, NPHP1 and DEFB 398, 335
+  and 368 haplotypes are not read whole, under top-level records of 1.57 Mb,
+  346 kb and 5.19 Mb that cross the window. AMY1 and LPA wait on the
+  copy-number view; the other three are past what a window this size reads
+- A naive reader preferred KIR with no graph (`../todo/jb2hubs-kir-graph-reader-dissent.md`)
+  and found the row swatches reusing the marks' colours
+  (`../todo/jb2hubs-row-swatch-mark-colours.md`)
+- Before a deploy: the sweep on `unplaced-rule` re-anchors GSTT1 (rows
+  shown) and KIR (graph shown, a gate window), the page's unit tests and
+  `checkPangenomeGraphs` run against a built page, a reader walks every
+  window and link, and the owner sees GSTT1 and KIR
+- Pictures of both trees: `ada:~/work/gstt1-inv-20261215/shots/`
 
 ## Branches and sessions
 
