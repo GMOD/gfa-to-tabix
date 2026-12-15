@@ -67,13 +67,55 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
 - Ribbons stay. The owner's minimum for showing individual walks is a true
   multi-way synteny display: alignment ribbons between adjacent rows and each
   row's own gene models. A ribbonless view is the walk-rows picture they have
-  rejected, and the mock of 14 December, drawn without ribbons, is evidence
-  for the genes only. Before any display work, one spike: ribbons between
-  adjacent rows from pairwise alignments of the neighbouring haplotypes'
-  sequences (minimap2, row k against row k+1 over the window), held to the
-  alignment's gene calls (an AMY1 copy joins an AMY1 copy, never AMYP1),
-  beside today's ribbons from shared graph nodes, which joined AMYP1 to
-  AMY2A. If neither pairs copies truly, the choice goes to the owner
+  rejected, and the first mock of 14 December, drawn without ribbons, is
+  evidence for the genes only
+- Ribbons come from pairwise alignments of neighbouring haplotypes' own
+  sequences, not from shared graph nodes. Over 207 gene copies in 28 adjacent
+  pairs, graph-node ribbons sent 88 copies to several copies at once and 5 to
+  another gene family; the rule below sends 129 to a copy of the same family,
+  none to another family, leaves 77 blank and crosses nowhere
+- The ribbon rule, in order (`ribbon-tally-rule.tsv`, `verify-stretches.tsv`
+  and the still `amy1-ribbons-alignment-MOCK.png` in the evidence folder):
+  - Align row k (query) to row k+1 (target) with
+    `minimap2 -c -x asm5 --secondary=yes -N 50 -p 0.5`; keep alignments,
+    primary and secondary, of 2,000 bp or more at identity 1 − de of 0.95 or
+    more
+  - Cut each at every insertion or deletion of 1 kb or more in its CIGAR and
+    keep the pieces of 2 kb or more in both rows, so a deletion is blank on
+    the row that has the sequence
+  - The flank strand is the strand of the longest piece over the query's
+    first 10 kb and its last 10 kb; where they differ, the strand with the
+    most aligned query bases
+  - The chain is the set of flank-strand pieces that increases in both rows
+    without overlap and has the largest summed query length; a tie goes to
+    the predecessor ending earliest in the query, then to the earlier piece
+  - A chain member is drawn only if no other piece covers half or more of
+    its interval on either row; one reaching within 1 kb of a row end that
+    fails is drawn only over positions no other piece covers, in runs of 1 kb
+    or more
+  - A piece that overlaps no other piece in either row and lies wholly
+    inside one gap of the chain in both rows is drawn too
+  - Each opposite-strand piece is clipped to its positions inside one chain
+    gap in both rows and drawn as an opposite-direction ribbon where the
+    clipped run is 2 kb or more in both rows and no other piece overlaps it
+  - Everything else is blank, with no mark; the owner ruled out bands that
+    mark unpaired repeat copies
+- What the rule's opposite-direction ribbons are: real inversions. The 22.8
+  kb spacer between the forward and the reversed AMY1 aligns only in reverse
+  between NA18959.2 and HG04204.2 (22,842 bp, 99.95%) and only forward in
+  the control HG02717.1 and HG03369.2; gene order and gene orientation do
+  not show it. A 110.6 kb inversion between NA20870.2 and HG02451.1 flips
+  AMYP1
+- What the rule misses, to settle in the build: of 69 stretches tested by
+  aligning both ways, no opposite-direction ribbon sits over a stretch that
+  aligns forward, but 18 real inversions are left blank because their
+  reverse alignments overlap other reverse alignments, mostly in high-copy
+  rows, and 4 are drawn over their core only. Orientation can be read where
+  register cannot: where every piece over a chain gap is on the opposite
+  strand, the stretch is inverted whichever copy pairs with which. The
+  standing test is `verify-stretches`: an opposite-direction ribbon exactly
+  where a stretch aligns only in reverse, with planted flips and a planted
+  deletion
 - Display: the settings that exist (the locus window in
   `pangenomeLoci.ts`, `laneGeneTracks`, family colour and name by jexl) and
   three pieces of new code:
