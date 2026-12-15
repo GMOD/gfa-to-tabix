@@ -31,7 +31,9 @@
 // list less those left out. The page states no count or share of haplotypes,
 // no headline or reading sentence, no inversion and no allele carriers
 // (removedClaims fails on any). Where it cannot summarize a window
-// (complexOf) it says so and states nothing else.
+// (complexOf: a tenth or more of the haplotypes aligned there in no row it
+// would show, or its graph refused or unreadable) it says so and states
+// nothing else.
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
@@ -713,35 +715,114 @@ const FAMILY = [
 ]
 export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 
-// jb2hubs' words in place of its map and graph at a window it cannot
-// summarize, and the rule it says them by, written here apart from the
-// page's: a tenth or more of the read's haplotypes aligned in the window but
-// in no row (no call or not read whole), or the graph the page draws refused
-// (a cut too large, a fold that fails, or one of over 100 nodes for every
-// haplotype and then for those placed) or folded to over 25 nodes
-export const COMPLEX = 'This region is too complex for this page to summarize.'
+// jb2hubs' two refusals, written here apart from the page's. Its rows: a
+// tenth or more of the haplotypes aligned in the window (their covered spans
+// overlap it, the second reference aside) in none of the rows the page would
+// show (inRows); there it says COMPLEX, and no map, row name or count of
+// haplotypes stands beside it. Its graph: refused (a cut too large, a fold
+// that fails, or one of over 100 nodes for every haplotype and then for those
+// placed) or folded to over 25 nodes; there no graph is drawn. With rows
+// refused the graph is withheld too where its fold offers no haplotype a
+// choice (no node end with two links, no link back to its own node) or where
+// it holds under nine tenths of the haplotypes aligned in the window. Where it
+// is drawn, the message's second sentence says the graph shows the paths, and
+// the graph lights no row, draws only haplotypes read whole and opens on the
+// first of them by name. With the rows sound and the graph refused, the rows stand,
+// plain, and GRAPH_REFUSED is said instead
+export const COMPLEX = 'Changes here are not listed.'
+const COMPLEX_GRAPH = 'The graph shows the paths haplotypes take here.'
+const GRAPH_REFUSED = 'The graph is not drawn here.'
+const NOTE = 'p.ui-note'
+// the message the page once gave in place of its map and graph alike
+const COMPLEX_BEFORE = 'This region is too complex for this page to summarize.'
+// the page's link to the alignment view, by its words
+export const SYNTENY_LINK = 'Multiway synteny'
+export const syntenyHref = links => links?.find(l => l.text.startsWith(SYNTENY_LINK))?.href
+// the lanes a Multiway synteny link opens at most
+const MAX_LANES = 10
 const UNPLACED_SHARE = 0.1
 const REFUSED_NODES = 100
 const READABLE_NODES = 25
+const SHOWN_ROWS = 7
 
-// `read.walkForms` the page's forms, `read.covered` each haplotype of its
-// read's stretches; `fold` the drawing hubsPage.mjs folds itself from the
-// page's request, where the page asked for one and its own drawing did not
-// fail unrefused (`fold.unknown`), which leaves the graph's rule unjudged
-export function complexOf(read, fold) {
+// the haplotypes in the rows the page would show, from the walk file's lists
+// as rowsTruth holds a drawn map to them: the reference row, the empty list
+// less those left out, and each list with no inversion of minCarriers or
+// more, every one where there are at most COMPLETE_ROWS, else the commonest
+// 7: no call, not read whole, left out, an inversion, a list under
+// minCarriers and a list past those drawn each leave a haplotype out. Where
+// no row besides the reference's would be drawn the page draws no map and
+// counts its forms instead, which hold every placed haplotype read whole
+const drawnLists = L => {
+  const common = L.groups
+    .filter(g => g.key !== '' && !g.items.some(x => x.change?.inv) && g.haplotypes.length >= L.minCarriers)
+    .toSorted((a, b) => b.haplotypes.length - a.haplotypes.length)
+  return common.length <= COMPLETE_ROWS ? common : common.slice(0, SHOWN_ROWS)
+}
+export function inRows(L) {
+  const drawn = drawnLists(L)
+  const reference = (L.groups.find(g => g.key === '')?.haplotypes ?? []).filter(h => !L.leftOut.has(h))
+  return new Set(drawn.length === 0 ? L.placed : reference.concat(drawn.flatMap(g => g.haplotypes)))
+}
+
+// `read.covered` each haplotype of the read's stretches; `shown.fold` the
+// drawing hubsPage.mjs folds itself from the page's request, where the page
+// asked for one and its own drawing did not fail unrefused (`fold.unknown`),
+// which leaves the graph's rule unjudged; `L` the walk file's lists, with the
+// alleles the page cites
+export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles ?? [])) {
   const { start, end } = read.window
-  const unplaced = new Set(read.walkForms?.unplaced ?? [])
-  const haplotypes = [...read.covered.keys()]
-  const present = haplotypes.filter(h => unplaced.has(h) && (read.covered.get(h) ?? []).some(([a, b]) => a < end && b > start)).length
-  const refused = fold?.unknown === undefined && fold?.refused === true
-  const nodes = fold?.unknown === undefined ? (fold?.nodes ?? 0) : 0
+  const { fold } = shown
+  const rows = inRows(L)
+  const compared = h => !EXCLUDED.some(p => h.startsWith(p))
+  const aligned = [...read.covered.entries()].filter(([h, covered]) => compared(h) && covered.some(([a, b]) => a < end && b > start)).map(([h]) => h)
+  const present = aligned.filter(h => !rows.has(h)).length
+  const unjudged = fold?.unknown !== undefined
+  const refused = !unjudged && fold?.refused === true
+  const nodes = unjudged ? 0 : (fold?.nodes ?? 0)
+  const rowsRefused = aligned.length > 0 && present >= aligned.length * UNPLACED_SHARE
+  const graphRefused = refused || nodes > READABLE_NODES
+  // with rows refused, the haplotypes the graph and the lanes pick from: those
+  // placed and read whole, by name
+  const unreadWhole = new Set([...L.notWhole, ...(read.reader.pastEdge ?? [])])
+  const picks = L.placed.filter(h => compared(h) && !unreadWhole.has(h)).toSorted()
+  const held = new Set(fold?.held ?? (fold?.placedOnly ? picks : aligned.filter(h => !unreadWhole.has(h))))
+  const drawn = aligned.filter(h => held.has(h)).length
+  const onePath = !unjudged && fold?.branches === false
+  const leavesOut = aligned.length - drawn >= aligned.length * UNPLACED_SHARE
+  const withheld = rowsRefused && (onePath || leavesOut)
   const why = [
-    ...(present >= haplotypes.length * UNPLACED_SHARE ? [`${present} of ${haplotypes.length} aligned here but in no row`] : []),
+    ...(rowsRefused ? [`${present} of ${aligned.length} aligned here in no row the page would show`] : []),
     ...(refused ? [`the graph refused: ${fold.reason}`] : []),
     ...(nodes > READABLE_NODES ? [`the fold has ${nodes} nodes`] : []),
+    ...(rowsRefused && onePath ? [`the fold of ${nodes} nodes offers no haplotype a choice`] : []),
+    ...(rowsRefused && leavesOut ? [`the graph draws ${drawn} of ${aligned.length} aligned here`] : []),
   ]
-  return { complex: why.length > 0, why, present, haplotypes: haplotypes.length, refused, nodes }
+  const drawable = fold !== undefined && !unjudged && !graphRefused && !withheld
+  return { complex: rowsRefused, rowsRefused, graphRefused, why, present, aligned: aligned.length, refused, nodes, drawable, picks, unreadWhole }
 }
+
+// the lanes a launch URL opens, as its spec session names them
+export const lanesOf = href => {
+  const session = /[?#&]session=spec-([^&]*)/.exec(href ?? '')?.[1]
+  const rows = session && JSON.parse(decodeURIComponent(session)).views?.flatMap(v => v.tracks ?? []).find(t => t.type === 'MultiWaySyntenyDisplay')?.rows
+  return rows && { kept: rows.kept ?? [], first: rows.sort?.[0] }
+}
+
+// what a window too complex to summarize may show beside the message: its
+// heading, the region spoken, its links or the words that it has none, and
+// where the fold is drawable the graph with its key, naming no row, counting
+// no haplotype and with no word of the lit threads it does not draw
+const BESIDE = /^(?:h2|span\.ui-sub|p\[aria-live\]|a|a\.ui-btn|a@title)$/
+// the launches' own words where the window has none to offer
+const NO_LAUNCH = 'Nothing draws legibly at this window.'
+const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
+const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
+const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|carried)\b|^Each thread is one route through the graph/
+// the one count the graph's key keeps until the page draws with bandage-core
+// 31.1.0 (agent-docs/todo/claims-sweep-fold-line-removed.md)
+const FOLD_SITES = /^[\d,]+ sites? under [\d.]+ (?:bp|kb|Mb) folded, [\d,]+ carried by most haplotypes$/
+const counts = s => ROW_OR_COUNT.test(s.text) && !(s.place === 'svg text' && FOLD_SITES.test(s.text))
 
 // a claim the page no longer makes, by where it is shown and what it says:
 // any share or count of haplotypes, the headline and reading sentences, a
@@ -755,6 +836,8 @@ const REMOVED = [
   ['headline or reading', s => /^p(?:\.ui-hint|\[aria-live\])$/.test(s.place) && /haplotypes? (?:here |the graph calls here )?(?:have|has|are|is|share) |^Every haplotype read in full|^No haplotype here |^Of the |^The other\b|^The graph has no call for |^[\d,]+ (?:is|are) not read whole here/.test(s.text)],
   ['inversion row', s => /^(?:span\.ui-lane-name(?:@title)?|button\.ui-lane@aria-label)$/.test(s.place) && /\binversion\b/.test(s.text)],
   ['allele carriers', s => s.place === 'p.ui-allele' && /^Here, |^Not every haplotype is read whole in this window/.test(s.raw ?? s.text)],
+  ['old complex message', s => s.text === COMPLEX_BEFORE],
+  ['pointer to the alignment view', s => s.place === NOTE && s.text.includes(SYNTENY_LINK)],
 ]
 export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, is]) => is(s)).map(([what]) => ({ s, what })))
 
@@ -772,23 +855,58 @@ export function pageTruth(strings, read, shown = {}) {
   const check = (part, text, h, ok, there, bounds, on = []) =>
     out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, family: familyOfPart(part), on: [...strings.filter(s => s.text === text), ...on], ...(bounds ? { bounds } : {}) })
   for (const { s, what } of removedClaims(strings)) check('removed', s.text, what, false, [`the page no longer states ${what}`], undefined, [s])
-  // the message exactly where the rule finds the window too complex, and
-  // there nothing but the heading, the region spoken and the links
-  const { complex, why, present, haplotypes, nodes } = complexOf(read, shown.fold)
-  const told = strings.filter(s => s.text === COMPLEX)
-  const there = complex ? why : [`${present} of ${haplotypes} aligned here but in no row; the fold ${shown.fold?.unknown ? `unjudged: the page's drawing failed, ${shown.fold.unknown}` : shown.fold ? `has ${nodes} nodes` : 'not drawn'}`]
-  check('complex', COMPLEX, 'region', told.length === (complex ? 1 : 0), there, undefined, told)
-  if (complex) {
-    const more = strings.filter(s => s.text !== COMPLEX && !/^(?:h2|span\.ui-sub|p\[aria-live\]|a|a\.ui-btn|a@title)$/.test(s.place))
+  // the message exactly where the rows are refused; there no row, and the
+  // graph with its sentence only where the fold is drawable. With the rows
+  // sound, GRAPH_REFUSED exactly where the graph is refused, and no graph
+  const L = writtenLists(read, shown.alleles ?? [])
+  const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, shown, L)
+  const notes = strings.filter(s => s.place === NOTE)
+  const told = notes.filter(s => s.text === COMPLEX)
+  const graphed = strings.filter(s => GRAPH.test(s.place))
+  const foldSaid = shown.fold?.unknown ? `unjudged: the page's drawing failed, ${shown.fold.unknown}` : shown.fold ? `has ${nodes} nodes${shown.fold.refused ? `, refused: ${shown.fold.reason}` : ''}` : 'not drawn'
+  const there = rowsRefused ? why : [`${present} of ${aligned} aligned here in no row the page would show; the fold ${foldSaid}`]
+  check('complex', COMPLEX, 'region', told.length === (rowsRefused ? 1 : 0), there, undefined, told)
+  // each note's sentences only those of its window's case
+  const said = rowsRefused ? [COMPLEX, COMPLEX_GRAPH] : graphRefused ? [GRAPH_REFUSED] : []
+  for (const s of notes.filter(x => !said.includes(x.text))) check('note-words', s.text, 'region', false, [...why, `"${s.text}" is no sentence of this window's note`], undefined, [s])
+  const lanes = lanesOf(syntenyHref(shown.links))
+  if (rowsRefused) {
+    const graphSaid = notes.some(s => s.text === COMPLEX_GRAPH)
+    check('complex-graph', COMPLEX_GRAPH, 'region', graphSaid === (graphed.length > 0) && (drawable || graphed.length === 0), [...why, `the fold ${drawable ? 'drawable' : 'not drawable'}; ${graphed.length} graph strings shown, the graph ${graphSaid ? '' : 'not '}said shown`], undefined, graphed.slice(0, 1))
+    for (const s of strings.filter(x => MAP.test(x.place))) check('complex-rows', s.text, 'region', false, [...why, `"${s.text}" of the map beside the message`], undefined, [s])
+    if (graphed.length > 0) {
+      const lit = [...(shown.request?.lit ?? []), ...(shown.swatches ?? [])]
+      check('complex-lit', COMPLEX_GRAPH, 'graph', lit.length === 0, [...why, `${lit.length} rows lit in the graph`])
+      const cut = [...new Set([...(shown.request?.haplotypes ?? []), ...(shown.request?.placed ?? [])])].filter(h => cutShort.has(h))
+      check('complex-whole', COMPLEX_GRAPH, 'graph', cut.length === 0, [...why, `${cut.length} drawn not read whole here${cut.length ? `: ${cut.slice(0, 3).join(', ')}` : ''}`])
+      check('complex-picks', COMPLEX_GRAPH, 'graph', shown.request?.haplotype === picks[0], [...why, `the graph opens on ${shown.request?.haplotype}; the first by name of ${picks.length} placed and read whole is ${picks[0]}`])
+    }
+    if (lanes) {
+      const want = picks.slice(0, MAX_LANES)
+      check('complex-picks', `${SYNTENY_LINK} ↗`, 'link', lanes.kept.length === want.length && lanes.kept.every((h, i) => h === want[i]) && lanes.first === want[0], [...why, `the link opens ${lanes.kept.slice(0, 3).join(', ')}… first ${lanes.first}; the first ${want.length} by name of those placed and read whole are ${want.slice(0, 3).join(', ')}…`])
+    }
+    const more = strings.filter(s => s.place !== NOTE && !MAP.test(s.place) && !(s.place === 'p.ui-hint' && s.text === NO_LAUNCH) && (!BESIDE.test(s.place) || counts(s)) && (!GRAPH.test(s.place) || counts(s)))
     for (const s of more) check('complex-alone', s.text, 'region', false, [...why, `"${s.text}" beside the message`], undefined, [s])
+    for (const s of graphed.filter(x => x.place === 'img@alt' && /^Graph of /.test(x.text))) {
+      const m = /[\w.-]+:([\d,]+)-([\d,]+)/.exec(s.text)
+      check('region', s.text, 'region', !!m && number(m[1]) - 1 === read.window.start && number(m[2]) === read.window.end, [`read ${read.window.start}-${read.window.end}`], undefined, [s])
+    }
     return [...out, ...limitTruth(strings, read.window)]
+  }
+  // rows sound: a map wherever a row besides the reference's would be drawn
+  if (!shown.fold?.unknown) {
+    const lists = drawnLists(L)
+    check('rows-shown', `${model.rows.length} rows`, 'rows', lists.length === 0 || model.rows.length > 0, [`${lists.length} lists besides the reference's of ${L.minCarriers} or more with no inversion; ${model.rows.length} rows drawn`])
+    const refusedSaid = notes.filter(s => s.text === GRAPH_REFUSED)
+    const lighting = graphRefused ? strings.filter(x => /^button\.ui-lane|^li\.ui-legend-hint$/.test(x.place)) : []
+    for (const s of lighting) check('graph-refused', s.text, 'rows', false, [`the fold ${foldSaid}`, `"${s.text}" lights a graph not drawn`], undefined, [s])
+    check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (graphRefused ? 1 : 0) && (!graphRefused || graphed.length === 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
   }
   // a drawing that failed unrefused leaves the window unjudged: no rows
   if (shown.fold?.unknown) for (const s of strings.filter(x => /^span\.ui-lane-name|^span\.ui-mark|^p\.ui-allele$/.test(x.place))) check('complex-unjudged', s.text, 'region', false, [`the page's drawing failed: ${shown.fold.unknown}`, `"${s.text}" shown`], undefined, [s])
   // an allele card or the widened note only beside rows: their words speak
   // of what the map and graph draw
   if (!strings.some(s => s.place === 'span.ui-lane-name@title')) for (const s of strings.filter(x => x.place === 'p.ui-allele' || / so the map reads on /.test(x.text))) check('removed', s.text, 'card or note without rows', false, ['no row drawn'], undefined, [s])
-  const L = writtenLists(read, shown.alleles ?? [])
   // those not read whole: a run past an edge of the window the read stops
   // short of, by the lists' own test, or gfa-tabix's unplaced with a change
   // past an edge

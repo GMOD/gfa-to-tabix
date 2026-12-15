@@ -65,10 +65,24 @@
 #                 57 bp insertion
 # and, the message where the page cannot summarize a window, each way wrong:
 #   complexunplaced  the page summarizes a window though half its haplotypes are aligned there in no row
-#   complexnodes     the page summarizes a window whose folded graph has over 25 nodes
+#   complexnodes     the page draws a graph of over 25 nodes beside sound rows, with no note
 #   complexrefused   the page summarizes a window whose graph it refuses
 #   complexeverywhere the page says it at every window it reads
-#   complexwithrows  the page says it and draws its rows, alleles and graph beside it
+#   complexforms     the page counts a haplotype in a row wherever it is in a form, so those left out of the reference
+#                    row, in an inversion's form, under minCarriers or past the rows drawn count as shown
+#   complexrare      the page counts the haplotypes of forms under minCarriers as in a row
+#   complexwithrows  the page says it and draws its rows beside it
+#   rowsnodes        the page withholds its rows where only the graph is over 25 nodes
+#   complexgraph     the page draws the graph beside the message where the fold is refused or over 25 nodes
+#   complexrowwords  the alignment view link's title speaks of rows beside the message
+#   complexlit       the graph beside the message lit in its rows' colours
+#   complexcut       the graph beside the message draws one haplotype not read whole
+#   complexthreads   the graph beside the message captioned with its lit threads, none lit
+#   onepath          the graph beside the message drawn where its fold offers no haplotype a choice, and where it
+#                    holds few
+#   leavesout        the graph beside the message drawn where it holds under nine tenths of those aligned
+#   pointer          the note beside sound rows with no graph points to Multiway synteny
+#   linkpick         the Multiway synteny link beside the message opens its rows' haplotypes, not the first by name
 # and, each a claim the page no longer makes, back:
 #   sharecolumn   a share beside each row
 #   rowcount      each row's hover counts its haplotypes: "N of M haplotypes"
@@ -205,13 +219,39 @@ case $fault in
   complexunplaced) plant "$p/pangenomeComplex.ts" 'export const UNPLACED_SHARE = 0.1' 'export const UNPLACED_SHARE = 1.1' ;;
   complexnodes) plant "$p/pangenomeComplex.ts" 'export const READABLE_NODES = 25' 'export const READABLE_NODES = 250' ;;
   complexrefused) plant "$p/pangenomeComplex.ts" "(error instanceof Error && 'regionTooLarge' in error) ||" 'false ||' ;;
-  complexeverywhere) plant "$p/pangenomeComplex.ts" 'return present.length >= haplotypes.length * UNPLACED_SHARE' 'return present.length >= 0' ;;
-  complexwithrows) plant "$p/PangenomeRegionBox.tsx" '      ) : (
-        <>
-          {settled && panel && (' '      ) : null}
-      {(
-        <>
-          {settled && panel && (' ;;
+  complexeverywhere) plant "$p/pangenomeComplex.ts" 'const inRows = new Set(rows.flatMap(r => r.members))' 'const inRows = new Set<string>()' ;;
+  complexforms) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, forms.forms)' ;;
+  complexrare) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)))' ;;
+  complexwithrows)
+    plant "$p/PangenomeRegionBox.tsx" '  const panel = unplaced ? undefined : reading?.panel' '  const panel = reading?.panel'
+    plant "$p/PangenomeRegionBox.tsx" '          {shows.graph && graph}
+        </>
+      ) : (' '          {shows.graph && graph}
+        </>
+      ) : null}
+      {(' ;;
+  rowsnodes) plant "$p/pangenomeComplex.ts" '    rows: !unplaced,' '    rows: !unplaced && graph,' ;;
+  complexgraph) plant "$p/pangenomeComplex.ts" '  const graph = !graphTooComplex({ nodes, error })' '  const graph = true' ;;
+  complexrowwords) plant "$p/PangenomeRegionBox.tsx" '                  shows.rows
+                    ? "One lane' '                  true
+                    ? "One lane' ;;
+  complexlit) plant "$p/PangenomeRegionBox.tsx" 'lit: panel && lit ? litRows(panel, lit, focused !== undefined) : [],' 'lit: reading?.panel ? litRows(reading.panel, graphRow(reading.panel, region.chrom), false) : [],' ;;
+  onepath)
+    plant "$p/pangenomeComplex.ts" '    !(unplaced && (branches === false || leavesOutMany))' '    !(unplaced && false)'
+    plant "$p/PangenomeRegionBox.tsx" '  const asksTooFew =
+    unplaced &&' '  const asksTooFew =
+    false &&' ;;
+  leavesout)
+    plant "$p/PangenomeRegionBox.tsx" '  const asksTooFew =
+    unplaced &&' '  const asksTooFew =
+    false &&'
+    plant "$p/PangenomeRegionBox.tsx" '      asksTooFew ||
+      (unplaced &&' '      false &&
+      (unplaced &&' ;;
+  pointer) plant "$p/pangenomeComplex.ts" "const NOT_DRAWN = 'The graph is not drawn here.'" "const NOT_DRAWN = 'The graph is not drawn here. Open Multiway synteny above.'" ;;
+  linkpick) plant "$p/PangenomeRegionBox.tsx" '? lanesLaunch(dataset, answer, undefined, picks)' '? lanesLaunch(dataset, answer, undefined)' ;;
+  complexcut) plant "$p/PangenomeRegionBox.tsx" ': readWhole(reading.matrixRows, reading.notReadWhole)' ': readWhole(reading.matrixRows, reading.notReadWhole.slice(1))' ;;
+  complexthreads) plant "$p/PangenomeGraph.tsx" 'data.threadsShare && data.lit.length > 0 && THREADS_CAPTION' 'data.threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
         {rows.map(row => {' ;;
   cardsalone) plant "$p/PangenomeRegionBox.tsx" '          {settled && panel && (' '          {settled && !panel && <KnownAlleles alleles={answer.alleles} />}

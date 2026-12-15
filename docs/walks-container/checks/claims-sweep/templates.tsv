@@ -48,11 +48,19 @@
 #                   (mergedSites), a count of the drawing's fold, not of the walk file
 #   pageAlleles     a cited allele's card, held to the allele's own entry in the dataset (its name, what it is,
 #                   the papers that found it)
-#   pageComplex     "This region is too complex for this page to summarize." shown exactly where the page's own
-#                   read and drawing meet its rule (hubsTruth.mjs complexOf): a tenth or more of the read's
-#                   haplotypes aligned in the window but in no row, or the graph refused, or folded to over 25 nodes,
-#                   the fold made by the sweep from the page's cut (hubsPage.mjs); and there nothing but the heading,
-#                   the region spoken and the links
+#   pageComplex     "Changes here are not listed." shown exactly where the page's own read and drawing meet its
+#                   rule (hubsTruth.mjs complexOf): a tenth or more of the haplotypes aligned in the window in no
+#                   row the page would show (no call, not read whole, left out of the reference row, an inversion,
+#                   a list under minCarriers or past the rows drawn; with no row besides the reference's, no call
+#                   or not read whole), or the graph refused, or folded to over 25 nodes, the fold made by the
+#                   sweep from the page's cut (hubsPage.mjs); there no map, nothing naming a row or counting
+#                   haplotypes, and beside the heading, the region spoken and the links only the graph and its
+#                   key, where the fold is drawable (with as many links as nodes and drawing nine tenths of
+#                   those aligned), with no row lit, only haplotypes read whole, opening on
+#                   the first of them by name, and a Multiway synteny link opening the first 10; no note points to
+#                   it. Where the rows are
+#                   sound and the graph refused or over 25 nodes, the rows stand and "The graph is not drawn here."
+#                   takes the graph's place
 #   pageGenes       "{gene} (partly in view)" and "{gene}", bandage-core 29.0.0's label of a gene the drawing holds
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
@@ -491,6 +499,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-lane-name@title] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [p.ui-note] This region is too complex for this page to summarize.	hubs-answer	no	consistency:pageComplex	
+[p.ui-note] Changes here are not listed.	hubs-answer	yes	consistency:pageComplex	
+[p.ui-note] The graph shows the paths haplotypes take here.	hubs-answer	yes	consistency:pageComplex	
+[p.ui-note] The graph is not drawn here.	hubs-answer	yes	consistency:pageGraph	
+[a@title] Lanes of some haplotypes against the reference	hubs-answer	no	none	
+[p.ui-hint] Nothing draws legibly at this window.	hubs-answer	yes	none	
+[img@alt] Graph of {range}.	hubs-graph	no	truth:pageRegion	
 [dd] A form fewer than {n} haplotypes share has no row of its own	hubs-method	no	none	
 [a] Small et al.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {gene} and {gene} lie between two {bp} inverted repeats, and recombination inside the repeats inverts the stretch between them, often enough that both orientations are common: a third of women carry one of each.	hubs-allele	no	consistency:pageAlleles	

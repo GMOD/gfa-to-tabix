@@ -44,9 +44,22 @@ The plan and its 67-row inventory are in
   members and words to the walk file's departures without the page's code.
   The page states no count or share of haplotypes, no headline or reading
   sentence, no inversion row and no allele carriers; the `removed` check
-  fails on any. It says "This region is too complex for this page to
-  summarize." exactly where its read and drawing meet its rule (`complexOf`,
-  the fold made by the sweep from the page's cut), and nothing beside it.
+  fails on any, the old "This region is too complex for this page to
+  summarize." among them. It says "Changes here are not listed." exactly
+  where its read and drawing meet its rule (`complexOf`, the fold made by
+  the sweep from the page's cut). The rule's share is of the haplotypes
+  aligned in the window in no row the page would show, counted from the
+  sweep's own lists (`inRows`): no call, not read whole, left out of the
+  reference row, an inversion, a list under minCarriers and a list past
+  those drawn each leave one out; with no row besides the reference's, only
+  no call and not read whole do. Beside the message: no map, nothing naming
+  a row or counting haplotypes, and the graph with its key only where the
+  fold is drawable (not refused, 25 nodes or fewer, as many links as nodes,
+  and drawing nine tenths of the haplotypes aligned), with no row lit, only
+  haplotypes read whole, opening on the first of them by name, and the
+  Multiway synteny link opening the first 10. Where the rows are sound and
+  the graph is refused or over 25 nodes, the rows stand, lighting nothing,
+  and "The graph is not drawn here." takes the graph's place.
   A sweep fails on a page template seen with a number nothing holds. Row
   names are read as a small grammar (c31e27c)
 - `expected-red.tsv` lists known red claims, `expected-lost.tsv` reads that

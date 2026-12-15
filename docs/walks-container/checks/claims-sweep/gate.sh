@@ -13,8 +13,8 @@
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
 # and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
 # own changes read as the row's name; the plants moved, figure, allele and noplace break that, and the gate holds it at
-# chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78 Mb at half width, three windows whose rows once counted short. The
-# sweep prints each truth check's looseness.
+# chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78 Mb at half width, three windows whose rows once counted short (the last
+# two now too complex for the page to summarize). The sweep prints each truth check's looseness.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -195,17 +195,22 @@ if [ -n "$hubs" ]; then
   # chr2:242.03 Mb: 8 haplotypes replace 1 kb by 58 bp in pieces each under 1 kb
   chr2pieces=GRCh38#0#chr2:242033877-242133877
   # the page cannot summarize these: half chr16:14.93 Mb's haplotypes are aligned in no row, KIR folds to over 25
-  # nodes, AMY1's graph is refused
+  # nodes, AMY1's graph is refused and a third of its haplotypes in no row, a fifth of GSTT1's are in an inversion's
+  # form or one under minCarriers, and chr8:0.2 Mb's in forms under minCarriers or left out of the reference row
   chr16=GRCh38#0#chr16:14932805-14952805
   kir=GRCh38#0#chr19:54750000-54840000
   amy1=GRCh38#0#chr1:103610000-103760000
+  gstt1=GRCh38#0#chr22:23900000-24050000
+  # rows refused with graphs withheld: SMN's draws 45 of 443 aligned, NPHP1's is one path drawing a quarter
+  smn=GRCh38#0#chr5:70910000-70970000
+  nphp1=GRCh38#0#chr2:110080000-110210000
   # FLNA: its allele card, and no row since the page names no inversion
   flna=GRCh38#0#chrX:154340000-154440000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
   page() { plant "$1" "$2" forms off "$3" "forms|page|page:$4"; }
-  page ref98row ref98row "$chr8" row-members
+  page ref98row ref98row "$chr2right" row-members
   page rowmember rowmember "$chr4" row-member
   page rowsizes rowsizes "$chr4" row-sizes
   page rowmore rowmore "$fcgr" row-name
@@ -219,12 +224,12 @@ if [ -n "$hubs" ]; then
   page graphfold graphfold "$chr4" graph-fold
   page rowsonly rowsonly "$chr7" graph-rows-only
   # each row exactly the haplotypes whose own changes read as its name
-  page moved moved "$chr8" row-members
+  page moved moved "$fcgr" row-members
   page figure figure "$chr4" row-name
   page allele allele "$cyp2d6" row-allele
   page noplace noplace "$fcgr" row-unique
   page rowdrawn rowdrawn "$chr4" row-drawn
-  page rowsdrawn rowsdrawn "$chr8" rows-drawn
+  page rowsdrawn rowsdrawn "$chr5wide" rows-drawn
   page region region "$chr4" region
   plant regionwide regionwide forms on "$chr2" 'forms|page|page:region-wide'
   page placewords placewords "$fcgr" row-name
@@ -246,7 +251,7 @@ if [ -n "$hubs" ]; then
   caseplant halffloor halffloor row-change
   # a joined run is one change of its summed sides, drawn as the outline where its two written sizes are equal, and
   # alike changes at one place are apart where 50 bp or more lies between them, each drawn where its members make it
-  page evenlook evenlook "$chr8" row-look
+  page evenlook evenlook "$chr2right" row-look
   page swapmember swapmember "$gstm1" row-members
   page keyalways keyalways "$chr4" row-key-outline
   caseplant zeroname zeroname row-name
@@ -257,14 +262,30 @@ if [ -n "$hubs" ]; then
   caseplant capcliff capcliff rows-drawn
   # a place a haplotype passes twice has no call
   caseplant twicecalled twicecalled row-members
-  # the message exactly where the page's own read and drawing meet its rule (complexOf), and nothing beside it; a
-  # window plain on both counts, one where half are unplaced and the fold alone would not trip it (UGT2B17 shifted
-  # left), one whose fold has over 25 nodes and one whose graph is refused; chr16 for the message beside rows
+  # rows and graph withheld apart (complexOf). Rows refused where a tenth are in no row shown: the message missing at
+  # UGT2B17 shifted left, at GSTT1 and chr8:0.2 Mb where only haplotypes its forms hold but its rows do not trip it,
+  # shown at chr4, and rows beside it at chr16. Graph refused over 25 nodes with sound rows (KIR): rows withheld, or
+  # the graph drawn with no note. With rows refused, no graph over the limit (AMY1), no words of rows, no row lit, no
+  # caption of lit threads and lanes by name, not by row (GSTT1), no haplotype drawn not read whole (chr16), and no
+  # graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
+  # under nine tenths of those aligned (SMN). No gate window is refused by the graph alone without being over 25
+  # nodes, so a refused cut is unplanted
   page complexunplaced complexunplaced "$ugt2b17left" complex
-  page complexnodes complexnodes "$kir" complex
-  page complexrefused complexrefused "$amy1" complex
+  page complexforms complexforms "$gstt1" complex
+  page complexrare complexrare "$chr8" complex
   page complexeverywhere complexeverywhere "$chr4" complex
-  page complexwithrows complexwithrows "$chr16" complex-alone
+  page complexwithrows complexwithrows "$chr16" complex-rows
+  page rowsnodes rowsnodes "$kir" rows-shown
+  page complexnodes complexnodes "$kir" graph-refused
+  page complexgraph complexgraph "$amy1" complex-graph
+  page complexrowwords complexrowwords "$gstt1" complex-alone
+  page complexlit complexlit "$gstt1" complex-lit
+  page complexthreads complexthreads "$gstt1" complex-alone
+  page linkpick linkpick "$gstt1" complex-picks
+  page pointer pointer "$kir" removed
+  page onepath onepath "$nphp1" complex-graph
+  page leavesout leavesout "$smn" complex-graph
+  page complexcut complexcut "$chr16" complex-whole
   # a claim the page no longer makes, back, fails the removed check
   page sharecolumn sharecolumn "$chr4" removed
   page rowcount rowcount "$chr4" removed

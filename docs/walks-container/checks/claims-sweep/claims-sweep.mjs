@@ -41,7 +41,7 @@ import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
 import { Refused, hubs } from './hubs.mjs'
-import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth } from './hubsTruth.mjs'
+import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth, syntenyHref } from './hubsTruth.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -592,7 +592,8 @@ const pageStrings = async (route, id, w, read) => {
       listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
       if (!read.refusal) {
         const held = pageTruth(shown.strings, read, shown)
-        put({ kind: 'complex', id, window: `${w.refName}:${w.start}-${w.end}`, ...complexOf(read, shown.fold), told: shown.strings.some(s => s.text === COMPLEX), fold: shown.fold })
+        const { complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable } = complexOf(read, shown)
+        put({ kind: 'complex', id, window: `${w.refName}:${w.start}-${w.end}`, complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable, told: shown.strings.some(s => s.text === COMPLEX), fold: shown.fold, syntenyPickFromRows: syntenyHref(shown.links) !== syntenyHref(shown.linksFromOtherRows) })
         for (const h of held) if (h.bounds) (looseness[h.c.part] ??= []).push(h.bounds)
         unverdicted(id, shown.strings, held)
         if (env.BOUNDS) for (const h of held) if (h.bounds) put({ kind: 'bounds', id, part: h.c.part, text: h.c.text, bounds: h.bounds, there: h.there })

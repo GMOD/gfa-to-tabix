@@ -212,10 +212,20 @@ const naming = (answer, contig, countedChanges, references) => {
 
 // the drawing the page asked for, folded here as its worker does, from its
 // own cut with bandage-core's fold: every haplotype, then those placed where
-// every one is refused; the lit haplotype read in full where the cut abridges
-// it. Refused: a cut too large, a fold that fails, or over REFUSED_NODES
-// nodes. The count of nodes is this fold's, never the page's
+// every one is refused (`placedOnly`); the lit haplotype read in full where
+// the cut abridges it. Refused: a cut too large, a fold that fails, or over
+// REFUSED_NODES nodes. Its count of nodes, whether it branches and the
+// haplotypes it holds are this fold's, never the page's
 const REFUSED_NODES = 100
+// whether a fold offers a haplotype a choice: a node end with two links, or a
+// link back to its own node. A link leaves its from node's end (its start
+// read reversed) and enters its to node's start (its end read reversed)
+const branches = edges => {
+  const ends = edges.flatMap(e => [`${e.from} ${e.fromStrand === '-' ? 'start' : 'end'}`, `${e.to} ${e.toStrand === '-' ? 'end' : 'start'}`])
+  return edges.some(e => e.from === e.to) || new Set(ends).size < ends.length
+}
+// the haplotypes a fold's walks hold, by their PanSN names
+const heldBy = paths => [...new Set(paths.flatMap(p => (p.count === undefined ? [] : (p.members ?? [p.name]).map(w => w.split('#').slice(0, 2).join('#')))))]
 async function folder(dir, walksUrl) {
   const src = f => import(`${dir}/src/pangenome/${f}.ts`)
   const core = p => import(`${dir}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)
@@ -229,14 +239,14 @@ async function folder(dir, walksUrl) {
       const full = plain.tables && cut.abridgedWalks(plain.tables).some(w => w.haplotype === haplotype) ? await cut.readWindow(file, region, [haplotype], haplotypes) : plain
       const fold = full.tables ? foldThreads(loadGraph(full.tables, name), FOLD_BELOW_BP) : foldThreadRuns(full.runs, FOLD_BELOW_BP, { name })
       const nodes = fold.graph?.nodes.length
-      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes }
+      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes, branches: branches(fold.graph.edges), held: heldBy(fold.graph.paths ?? []) }
     } catch (e) {
       return e?.regionTooLarge ? { refused: true, reason: String(e.message).slice(0, 120) } : { refused: false, error: String(e?.message ?? e).slice(0, 120) }
     }
   }
   return async request => {
     const every = await once(request, request.haplotypes)
-    return every.refused && request.placed.length < request.haplotypes.length ? await once(request, request.placed) : every
+    return every.refused && request.placed.length < request.haplotypes.length ? { ...(await once(request, request.placed)), placedOnly: true } : every
   }
 }
 
@@ -283,6 +293,16 @@ export async function hubsPage(dir, walksPath) {
     const unrefused = drawing.error !== undefined && !drawing.error.regionTooLarge
     const fold = request && (unrefused ? { unknown: String(drawing.error.message).slice(0, 200) } : await foldOf(request))
     const markup = render(state)
+    // the page's links as rendered, then as rendered again from rows each
+    // led by its last member and in reverse order: a link whose pick does
+    // not come from rows is the same both times
+    const links = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)/g)].map(([, href, text]) => ({ href: decode(href), text: decode(text).trim() }))
+    const panelRead = answer.reading?.panel
+    const shuffled = panelRead && { ...answer, reading: { ...answer.reading, panel: { ...panelRead, rows: panelRead.rows.map(r => ({ ...r, haplotype: r.members.at(-1) ?? r.haplotype })).toReversed() } } }
+    const kept = answer
+    if (shuffled) answer = shuffled
+    const reshuffled = shuffled ? links(render(state)) : links(markup)
+    answer = kept
     const image = markup.includes('<img') ? drawing.data?.image : undefined
     const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
     const named = naming(answer, contig, m.countedChanges, references)
@@ -294,6 +314,10 @@ export async function hubsPage(dir, walksPath) {
       alleles: answer.alleles ?? [],
       drawn: !!drawing.data,
       fold,
+      request: request && { haplotype: request.haplotype, haplotypes: request.haplotypes ?? [], placed: request.placed ?? [], lit: request.lit ?? [] },
+      swatches: drawing.data?.lit ?? [],
+      links: links(markup),
+      linksFromOtherRows: reshuffled,
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,

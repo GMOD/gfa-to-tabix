@@ -8,7 +8,7 @@ import { pageTruth } from './hubsTruth.mjs'
 
 const dir = process.argv[2]
 const src = f => import(`${dir}/src/pangenome/${f}.ts`)
-const [wf, panels, prose, { COMPLEX_REGION }] = await Promise.all(['pangenomeWalkForms', 'pangenomePanels', 'pangenomeProse', 'pangenomeComplex'].map(src))
+const [wf, panels, prose, { answerParts, tooManyUnplaced }] = await Promise.all(['pangenomeWalkForms', 'pangenomePanels', 'pangenomeProse', 'pangenomeComplex'].map(src))
 const gt = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/index.js`)
 const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/structuralForms.js`)
 
@@ -25,10 +25,13 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
     getHeader: async () => ({ haplotypes: haplotypes.map(h => h.haplotype) }),
   }
   const forms = await wf.walkFileForms(walks, { chrom: 'c', ...window })
-  const panel = forms.tooManyUnplaced ? undefined : panels.structuralPanel(forms, { windowBp: window.end - window.start, alleles })
+  const structural = panels.structuralPanel(forms, { windowBp: window.end - window.start, alleles })
+  const complex = tooManyUnplaced(forms.aligned, structural?.rows ?? forms.forms)
+  const panel = complex ? undefined : structural
   const out = []
   const say = (place, text) => text && out.push({ place, text: String(text), raw: String(text) })
-  if (forms.tooManyUnplaced) say('p.ui-note', COMPLEX_REGION)
+  const note = answerParts({ unplaced: complex, pending: false, synteny: false }).note
+  if (note) for (const sentence of note.split(/(?<=\.) (?=[A-Z0-9])/)) say('p.ui-note', sentence)
   else if (panel) {
     for (const row of panel.rows) {
       const label = row.label || prose.referenceRowLabel(panel, 'GRCh38')
@@ -122,8 +125,8 @@ const CASES = [
   // chr1:108.38 Mb: a departure over contig the read did not load (gfa-tabix 14.2.0's `loaded: false`) states no
   // change, so its haplotypes are not read whole; the checker once wrote its summed sides as a change
   { name: 'a departure over contig the read did not load', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'HOLE', [unloaded(20_000, 25_000, 3000)])], says: '2 kb deletion' },
-  // the page names no inversion: a form with one has no row
-  { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '2 kb deletion' },
+  // the page names no inversion: a form with one has no row, its haplotypes under a tenth of those aligned
+  { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '2 kb deletion' },
 ]
 let reds = 0
 for (const c of CASES) {
