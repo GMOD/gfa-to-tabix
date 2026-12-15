@@ -43,7 +43,6 @@ bash $clone/$sweep/gate.sh ${args[*]} ${hubs_dir:+--hubs $hubs_dir}"
 }
 if [ "$(hostname)" = Ada ]; then
   for f in "${files[@]}"; do mkdir -p "$HOME/work/claims-gate/in/$stamp" && cp "$f" "$HOME/work/claims-gate/in/$stamp/"; done
-  [ -z "$hubs" ] || [ -d "$hubs/node_modules" ] || { echo "$hubs has no node_modules: pnpm install first" >&2; exit 1; }
   bash -c "$(remote "$hubs")"
 else
   staged=$(mktemp -d)
