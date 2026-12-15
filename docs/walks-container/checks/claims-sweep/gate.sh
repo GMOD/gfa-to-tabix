@@ -113,22 +113,24 @@ plain() {
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
   hollowbp
 }
-# AMY1, where the walks left hollow step the same nodes at many places: each hollow node 1 bp longer than its walk's
-# steps there, in a copy of the stack (plant.sh hollowbp)
+# AMY1, where the walks left hollow step the same nodes at many places: each walk's last hollow node 1 bp longer
+# than its walk's steps there, in a copy of the stack, so every hollow node before it is placed as unplanted
 hollowbp() {
-  local got=0 dir=$work/plant-hollowbp from='lengths[i] = end - start;' to='lengths[i] = end - start + (node.placeholder ? 1 : 0);'
+  local got=0 dir=$work/plant-hollowbp from='lengths[i] = end - start;'
+  local to='lengths[i] = end - start + (node.placeholder && !held.some((m, k) => k > i && m.placeholder && m.refName === refName) ? 1 : 0);'
   mkdir -p "$dir"
   cp -a "$work/node_modules" "$dir/node_modules"
   local rows
   rows=$(ls "$dir"/node_modules/.pnpm/@gmod+gfa-tabix@*/node_modules/@gmod/gfa-tabix/esm/walkRows.js)
   test "$(grep -cF "$from" "$rows")" = 1
   FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$rows"
+  test "$(grep -cF "$to" "$rows")" = 1
   grep -F '"id":"GRCh38#0#chr1:103610000-103760000"' "$here/gate-windows.jsonl" > "$work/plant-hollowbp.windows.jsonl"
   ZOOM=off ROUTES=cut WINDOWS=$work/plant-hollowbp.windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$dir" 1 1 "$work/plant-hollowbp.jsonl" > "$work/plant-hollowbp.log" 2>&1 || got=$?
-  local wrong
-  wrong=$(grep -o '"hollowBp":{"checked":[0-9]*,"wrong":[0-9]*' "$work/plant-hollowbp.jsonl" | tail -1 | grep -o '[0-9]*$' || true)
-  echo "plant hollowbp: exit $got, ${wrong:-no} hollow lengths not their walk's steps"
-  [ "$got" = 1 ] && [ "${wrong:-0}" -gt 0 ] || planted=0
+  local checked wrong
+  read -r checked wrong < <(node -e 'const t = require("fs").readFileSync(process.argv[1], "utf8").split("\n").filter(l => l.includes("\"kind\":\"tally\"")).map(l => JSON.parse(l).hollowBp).at(-1) ?? {}; console.log(t.checked ?? 0, t.wrong ?? 0)' "$work/plant-hollowbp.jsonl")
+  echo "plant hollowbp: exit $got, $wrong of $checked hollow lengths not their walk's steps"
+  [ "$got" = 1 ] && [ "$wrong" -gt 0 ] || planted=0
 }
 chr4=GRCh38#0#chr4:100317555-100337555
 chr7=GRCh38#0#chr7:73076774-73126774

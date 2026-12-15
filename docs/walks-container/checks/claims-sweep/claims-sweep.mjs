@@ -165,7 +165,8 @@ const sharesWrong = (folded, unfolded, texts) => {
 // reads the walk in full, as the bp of that walk's steps between the two
 // steps either side of the hollow node, the step before found at the walk
 // coordinate it has in the narrow read, since a walk through a repeat steps
-// the same node at many places
+// the same node at many places. A hollow node with no such steps there is
+// wrong: its walk's bp before it differ from the full read's
 const walkStarts = (path, byId) => {
   let at = path.start
   return path.nodeIds.map(id => {
@@ -182,20 +183,19 @@ const hollowWrong = (narrow, full) => {
   for (const path of narrow.paths ?? []) {
     const ids = path.nodeIds
     const starts = walkStarts(path, narrowById)
+    const haplotype = path.name.split('#').slice(0, 2).join('#')
+    const fullPaths = (full.paths ?? []).filter(p => p.name.startsWith(`${haplotype}#`)).map(p => ({ p, at: walkStarts(p, byId) }))
     for (let i = 1; i + 1 < ids.length; i++) {
       const node = narrowById.get(ids[i])
       if (node?.placeholder) {
         const [a, b] = [ids[i - 1], ids[i + 1]]
-        const between = (full.paths ?? []).filter(p => p.name === path.name).flatMap(p => {
-          const at = walkStarts(p, byId)
+        const between = fullPaths.flatMap(({ p, at }) => {
           const ai = p.nodeIds.findIndex((id, k) => id === a && at[k] === starts[i - 1])
           const bi = ai >= 0 ? p.nodeIds.indexOf(b, ai + 1) : -1
           return bi > ai ? [p.nodeIds.slice(ai + 1, bi).reduce((sum, id) => sum + (byId.get(id)?.length ?? Number.NaN), 0)] : []
         })
-        if (between.length > 0) {
-          checked++
-          if (!between.includes(node.length)) wrong.push({ walk: path.name, node: node.name, said: node.length, rows: between.slice(0, 3) })
-        }
+        checked++
+        if (!between.includes(node.length)) wrong.push({ walk: path.name, node: node.name, said: node.length, rows: between.length > 0 ? between.slice(0, 3) : 'unplaced' })
       }
     }
   }
