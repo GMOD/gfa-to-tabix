@@ -98,6 +98,40 @@ sits in the page's summary layer, not in the format or the reader.
   saying so, where the staged page has no fly walk file (until fly-mc
   lands).
 
+## The branch after that session closed
+
+Added by the session holding `unplaced-count`, later the same night.
+
+- `unplaced-count` is at 23201f47, unpushed: 0d5a418a holds the go/no-go
+  fixes, 23201f47 removes every sentence pointing to another view. Notes are
+  "The graph is not drawn here." (rows listed, graph not shown), "Changes
+  here are not listed. The graph shows the paths haplotypes take here." and
+  "Changes here are not listed."
+- The go/no-go fixes: a window with nothing aligned is not judged, as on
+  main; a single path is tested as no node end with more than one link; the
+  leaves-out share counts the haplotypes on the drawing's threads, and where
+  the request already falls short (SMN, NPHP1, DEFB) no drawing is requested;
+  `checkPangenomeGraphs` folds as the page folds
+- Measured: no HPRC window changes from ae514e00, and no dog window changes
+  case from main (fgf4-cfa18, fgf4-cfa12, amy2b, rspo2: rows and graph).
+  None of the dog, fly or rice walk files holds its reference as a sample
+- The header "Multiway synteny ↗" link, untouched on the branch and waiting
+  on the owner: on main it shows wherever a row with a haplotype exists, so
+  it is live at the refused AMY1, LPA, KIR and GSTT1, and absent at SMN, DEFB
+  and NPHP1. It opens a JBrowse view with one haplotype per table row (7 at
+  LPA, 9 at KIR). On the branch a refused window's link opens the first 10
+  read-whole haplotypes by name, and so also appears at NPHP1, which is
+  unwanted and should go whichever way the owner rules
+- Faults to file in jb2hubs: a row click that pushes the graph past 25 nodes
+  makes the graph disappear and rows stop being buttons (on main the same
+  click turns the whole window "too complex"); rows wait on a drawing that
+  times out (on main); a graph shown without rows has abridged placeholders
+  whose explanation is hidden (new on the branch)
+- bandage-core 31.1.0 is released (tag ed9941e, published). Its jb2hubs bump
+  is being prepared on branch `core-31-1` with a before and after of every
+  HPRC and dog figure, and is not staged
+- The checks session has the branch head and holds its sweep
+
 ## Settled tonight
 
 - Never blank a showcase window to remove an overclaim that lived only in
