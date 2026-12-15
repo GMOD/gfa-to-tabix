@@ -45,6 +45,15 @@ sits in the page's summary layer, not in the format or the reader.
    - until then the page says plainly that the picture isn't drawn, and
      sends no one elsewhere.
 
+## 15 December: fix before cutting
+
+The owner asked for fixes over cuts. GSTT1's table was withheld only because
+e4b0b7d4 dropped inversion rows; jb2hubs `inversion-rows` (aafedaf8, local,
+one commit on `unplaced-count`) puts them back and they hold against the raw
+VCF (`../todo/jb2hubs-inversion-rows-vcf-label.md`). With it no listed HPRC
+window loses its table, and "graph without rows" is drawn at no gate window.
+Not deployed; the sweep on `unplaced-rule` needs its GSTT1 case re-anchored.
+
 ## Branches and sessions
 
 - jb2hubs `unplaced-count`, worktree
