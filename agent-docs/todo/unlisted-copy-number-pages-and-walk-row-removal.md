@@ -40,6 +40,20 @@ target picture are the relisting items above for AMY1 and LPA, plus one bp
 scale and gene names across a ribbon
 (`ribbons-one-bp-scale-and-row-gene-names.md`).
 
+Compared on 14 December with Yilmaz et al. 2024 Fig. 1B and Bolognini et
+al. 2024 Fig. 2c (~/Documents/amylase2.pdf and amylase1.pdf, page 3):
+- Both papers start every row at AMY2B, which our AMY1 window cuts off.
+- Both label genes by family only (1, 2A, 2B, 2Ap), never AMY1A/B/C.
+- Both draw genes and segments as arrows that show direction.
+- Both colour whole repeat units, not only genes. Bolognini's colours come
+  from principal bundles of a minigraph graph, which is a possible later
+  layer for us, held to the gene annotation.
+- Both group rows into curated named structures, which is a call we don't
+  make.
+An own-walks mock (rows from the walk file, CAT genes, one scale, no
+ribbons) already reads like these figures; its first version is in the
+page session's scratchpad, inv/complex/amy1-own-walks-MOCK.png.
+
 ## Relisting, page by page
 
 Each check fails when a break is planted.
