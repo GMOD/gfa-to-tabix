@@ -49,16 +49,21 @@ sits in the page's summary layer, not in the format or the reader.
 
 - jb2hubs `unplaced-count`, worktree
   `~/src/jb2hubs/.claude/worktrees/unplaced-count`, held by the session
-  "Inversion row lighting in bandage-core". Head ae514e00 plus the
-  pointer removal in progress. It judges rows and graph separately:
+  "Inversion row lighting in bandage-core". Head 23201f47 (0d5a418a the
+  go/no-go fixes, 23201f47 the pointer removal), unpushed, not for landing. It judges rows and graph separately:
   - rows are refused when a tenth or more of the aligned haplotypes sit in
     no shown row;
   - the graph is refused over 25 folded nodes, when its fold is a single
     path, or when it leaves out a tenth or more of the haplotypes.
 
-  A Fable go/no-go gave a conditional GO, with fixes in progress: dog
-  unmeasured, nothing-aligned windows, the single-path test, the leaves-out
-  count. Do not deploy.
+  A Fable go/no-go gave a conditional GO; its fixes are in 0d5a418a:
+  nothing aligned is not judged, a choice is a node end with two links, and
+  leaves-out counts the haplotypes the drawing holds. Notes, provisional:
+  "The graph is not drawn here." (rows listed, no graph); "Changes here are
+  not listed. The graph shows the paths haplotypes take here."; "Changes
+  here are not listed." Dog measured: no window changes case. Its
+  checkPangenomeGraphs now folds as the page does; the checks session has
+  not yet read that diff. Do not deploy.
 - jb2hubs main carries e4b0b7d4, an undeployed whole-window refusal. The
   monitoring session ("Pangenome monitoring takeover") holds the rice and
   fly page deploys from main until it is told the page is settled. Its
@@ -81,7 +86,7 @@ sits in the page's summary layer, not in the format or the reader.
     folded-sites line let through by name until the page is on
     bandage-core 31.1.0 (`../todo/claims-sweep-fold-line-removed.md`).
 
-  16 plants are set against 0d5a418a's code, not yet run. Its last full
+  16 plants are set against 0d5a418a's code (re-check at 23201f47), not yet run. Its last full
   gate (e8003a39) was green with every plant red; ae514e00's plant phase
   stopped at a moved anchor. Unplantable on the gate windows: "one path"
   alone, a refusal other than node count, plain-row swatches. Once the page
