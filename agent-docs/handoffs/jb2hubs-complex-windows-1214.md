@@ -74,7 +74,8 @@ local, two commits on `unplaced-count` 23201f47, worktree
   shown) and KIR (graph shown, a gate window), the page's unit tests and
   `checkPangenomeGraphs` run against a built page, a reader walks every
   window and link, and the owner sees GSTT1 and KIR
-- Pictures of both trees: `ada:~/work/gstt1-inv-20261215/shots/`
+- Pictures of both trees: `ada:~/work/gstt1-inv-20261215/shots/`; the GSTT1
+  and KIR pairs are on https://claude.ai/artifact/5KsdrY3DWffC2GsMSN8m4o
 
 ## Branches and sessions
 
