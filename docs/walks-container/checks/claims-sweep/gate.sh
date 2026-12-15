@@ -6,7 +6,8 @@
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file); with --hubs the fly page (HUBS_DATASET=fly) is swept too, over
-# gate-windows-fly.jsonl and the fly walk file. Exits 0 only when the sweep passes and every plant goes red on the
+# gate-windows-fly.jsonl and the fly walk file, and skipped, saying so, where the page has no fly dataset with a walk
+# file. Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
 # and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
@@ -64,14 +65,20 @@ if [ -n "$hubs" ]; then
   # leaves a gene unnamed
   fly_status=0
   HUBS_DATASET=fly WALKS=$fly_walks JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-fly.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-fly.jsonl" > "$work/gate-fly.log" 2>&1 || fly_status=$?
-  echo "fly: $(tail -1 "$work/gate-fly.log")"
-  [ "$fly_status" = 0 ] || status=$fly_status
+  if grep -q 'HUBS_DATASET fly is no dataset with a walk file' "$work/gate-fly.log"; then
+    fly_status=skipped
+    rm -f "$work/gate-fly.jsonl"
+    echo "fly: skipped, the page has no fly dataset with a walk file"
+  else
+    echo "fly: $(tail -1 "$work/gate-fly.log")"
+    [ "$fly_status" = 0 ] || status=$fly_status
+  fi
 fi
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
-[ ! -f "$work/gate-fly.jsonl" ] || [ "${fly_status:-0}" = 0 ] || reds "$work/gate-fly.jsonl" | sed 's/^/red on fly: /'
+[ ! -f "$work/gate-fly.jsonl" ] || [ "${fly_status:-0}" = 0 ] || [ "${fly_status:-0}" = skipped ] || reds "$work/gate-fly.jsonl" | sed 's/^/red on fly: /'
 window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null}\n' "$1" "${1##*:}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
 # red on one of the keys it targets
@@ -262,12 +269,14 @@ if [ -n "$hubs" ]; then
     unset HUBS_DATASET
     if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
   }
-  fly flyalleletext alleletext "$flygarnet" allele-text
-  fly citationyear citationyear "$flygarnet" allele-text
-  fly genedouble genedouble "$flycyp6g1wide" gene-named
-  fly allelemoved allelemoved "$flygarnet" row-place
+  if [ "$fly_status" != skipped ]; then
+    fly flyalleletext alleletext "$flygarnet" allele-text
+    fly citationyear citationyear "$flygarnet" allele-text
+    fly genedouble genedouble "$flycyp6g1wide" gene-named
+    fly allelemoved allelemoved "$flygarnet" row-place
+  fi
 else
   plain
 fi
-echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$([ -n "$hubs" ] && echo " and $(grep -c . "$here/gate-windows-fly.jsonl") of fly's") on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
+echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$([ -n "$hubs" ] && { [ "${fly_status:-0}" = skipped ] && echo ", fly's skipped" || echo " and $(grep -c . "$here/gate-windows-fly.jsonl") of fly's"; }) on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
 [ "$status" = 0 ] && [ "$planted" = 1 ]
