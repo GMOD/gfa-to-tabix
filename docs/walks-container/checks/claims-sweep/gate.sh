@@ -6,8 +6,9 @@
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file); with --hubs the fly page (HUBS_DATASET=fly) is swept too, over
-# gate-windows-fly.jsonl and the fly walk file, and skipped, saying so, where the page has no fly dataset with a walk
-# file. Exits 0 only when the sweep passes and every plant goes red on the
+# gate-windows-fly.jsonl and the fly walk file, and the Arabidopsis page (HUBS_DATASET=arabidopsis) over
+# gate-windows-arabidopsis.jsonl and its walk file, each skipped, saying so, where the page has no such dataset with a
+# walk file. Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
 # and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
@@ -37,6 +38,9 @@ local_walks=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38
 # the fly page's walk file, ada's copy where it exists
 fly_walks=/mnt/sdb/cdiesh/mc/fly-dm6-mc3/walks/fly-dm6-mc3.dm6.walks.gz
 [ -f "$fly_walks" ] || fly_walks=https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc3.dm6.walks.gz
+# the Arabidopsis page's walk file, ada's copy where it exists
+arabidopsis_walks=/mnt/sdb/cdiesh/mc/arabidopsis-tair10-mc/walks/arabidopsis-tair10-mc.TAIR10.walks.gz
+[ -f "$arabidopsis_walks" ] || arabidopsis_walks=https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10.walks.gz
 work=$(mktemp -d "${TMPDIR:-/tmp}/claims-gate.XXXXXX")
 cat > "$work/package.json" <<EOF
 {
@@ -73,12 +77,25 @@ if [ -n "$hubs" ]; then
     echo "fly: $(tail -1 "$work/gate-fly.log")"
     [ "$fly_status" = 0 ] || status=$fly_status
   fi
+  # the Arabidopsis page (HUBS_DATASET=arabidopsis) over its own walk file: its examples, and RPP5, which it finds
+  # too complex to summarize
+  arabidopsis_status=0
+  HUBS_DATASET=arabidopsis WALKS=$arabidopsis_walks JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-arabidopsis.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-arabidopsis.jsonl" > "$work/gate-arabidopsis.log" 2>&1 || arabidopsis_status=$?
+  if grep -q 'HUBS_DATASET arabidopsis is no dataset with a walk file' "$work/gate-arabidopsis.log"; then
+    arabidopsis_status=skipped
+    rm -f "$work/gate-arabidopsis.jsonl"
+    echo "arabidopsis: skipped, the page has no arabidopsis dataset with a walk file"
+  else
+    echo "arabidopsis: $(tail -1 "$work/gate-arabidopsis.log")"
+    [ "$arabidopsis_status" = 0 ] || status=$arabidopsis_status
+  fi
 fi
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
 [ ! -f "$work/gate-fly.jsonl" ] || [ "${fly_status:-0}" = 0 ] || [ "${fly_status:-0}" = skipped ] || reds "$work/gate-fly.jsonl" | sed 's/^/red on fly: /'
+[ ! -f "$work/gate-arabidopsis.jsonl" ] || [ "${arabidopsis_status:-0}" = 0 ] || [ "${arabidopsis_status:-0}" = skipped ] || reds "$work/gate-arabidopsis.jsonl" | sed 's/^/red on arabidopsis: /'
 window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null}\n' "$1" "${1##*:}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
 # red on one of the keys it targets
@@ -275,8 +292,24 @@ if [ -n "$hubs" ]; then
     fly genedouble genedouble "$flycyp6g1wide" gene-named
     fly allelemoved allelemoved "$flygarnet" row-place
   fi
+  # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to
+  # their entries. No row there names its allele (the walks make rpm1-null and the RPS5 deletion replacements, and a
+  # walk page names only a pure loss), so allelemoved has no row to move
+  arabidopsisrpm1=TAIR10#0#Chr3:2205000-2250000
+  arabidopsisrps5=TAIR10#0#Chr1:4132000-4157000
+  arabidopsis() {
+    local was=${WALKS-}
+    export HUBS_DATASET=arabidopsis WALKS=$arabidopsis_walks
+    plant "$1" "$2" forms off "$3" "forms|page|page:$4"
+    unset HUBS_DATASET
+    if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
+  }
+  if [ "$arabidopsis_status" != skipped ]; then
+    arabidopsis arabidopsisalleletext alleletext "$arabidopsisrpm1" allele-text
+    arabidopsis arabidopsiscitationyear citationyear "$arabidopsisrps5" allele-text
+  fi
 else
   plain
 fi
-echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$([ -n "$hubs" ] && { [ "${fly_status:-0}" = skipped ] && echo ", fly's skipped" || echo " and $(grep -c . "$here/gate-windows-fly.jsonl") of fly's"; }) on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
+echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$([ -n "$hubs" ] && { [ "${fly_status:-0}" = skipped ] && echo ", fly's skipped" || echo " and $(grep -c . "$here/gate-windows-fly.jsonl") of fly's"; })$([ -n "$hubs" ] && { [ "${arabidopsis_status:-0}" = skipped ] && echo ", Arabidopsis's skipped" || echo " and $(grep -c . "$here/gate-windows-arabidopsis.jsonl") of Arabidopsis's"; }) on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
 [ "$status" = 0 ] && [ "$planted" = 1 ]

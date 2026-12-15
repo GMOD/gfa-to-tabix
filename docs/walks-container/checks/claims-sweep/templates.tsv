@@ -414,6 +414,14 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] It spread recently under selection and is now the commonest form of the gene. dm6 carries it, so a strain drawn {change} here has the susceptible allele.	hubs-allele	no	consistency:pageAlleles	
 [a] Guio et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Mol Ecol	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Accessions without {gene} resistance to Pseudomonas syringae pv. maculicola lack the whole gene; a short segment of unknown origin sits in its place.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Col-{n} keeps {gene}.	hubs-allele	no	consistency:pageAlleles	
+[a] Grant et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Accessions either have the {gene} resistance gene or lack it, and the two alleles are old: the sequence around the deletion is unusually diverged, the mark of a polymorphism kept by balancing selection.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The deletion was repaired by end joining, not unequal crossing over between resistance genes.	hubs-allele	no	consistency:pageAlleles	
+[a] Henk et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Genetics	hubs-allele	no	consistency:pageAlleles	
+[a] Tian et al.	hubs-allele	no	consistency:pageAlleles	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs

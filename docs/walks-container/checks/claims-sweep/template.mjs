@@ -5,7 +5,7 @@
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 export function templater(samples, references = []) {
-  const refWord = new RegExp(`\\b(?:${['GRCh38', 'CHM13', 'hg38', 'T2T-CHM13', ...references].map(escape).join('|')}) (?:chr[\\w]+)`, 'g')
+  const refWord = new RegExp(`\\b(?:${['GRCh38', 'CHM13', 'hg38', 'T2T-CHM13', ...references].map(escape).join('|')}) (?:[Cc]hr[\\w]+)`, 'g')
   const sampleWord = samples.length > 0 ? new RegExp(`\\b(?:${samples.map(escape).join('|')})\\b`, 'g') : undefined
   return text => {
     const named = text
