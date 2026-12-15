@@ -55,7 +55,8 @@ The plan and its 67-row inventory are in
   --hubs` runs from jb2hubs' `presync`; the reader's and bandage-core's
   `preversion` run `scripts/claims-gate.sh`, which packs the package and
   gates the tarball on the plain routes and on jb2hubs main's page
-  (graph-walks 72f6202, bandage-core f66aaed6)
+  (graph-walks 72f6202, bandage-core f66aaed6); `--fold <tgz>` puts a
+  packed graph-fold under core and the stack alike
 - `scheduled.sh` with `claims-sweep.service`/`.timer` is the full run, on ada
   in `~/work/claims-gate/scheduled/`
 - Older results: `inventory-26.tsv` (core 26's strings),

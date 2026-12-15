@@ -1,5 +1,5 @@
 #!/bin/bash
-# gate.sh [--core <tgz>] [--reader <tgz>] [--hubs <jb2hubs website dir>]: the claims sweep's fast gate. Installs the
+# gate.sh [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <jb2hubs website dir>]: the claims sweep's fast gate. Installs the
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
@@ -20,12 +20,14 @@ core=$(pinned @jbrowse/bandage-core)
 reader=$(pinned @gmod/gfa-tabix)
 fold=$(pinned @jbrowse/graph-fold)
 hubs=
+folded=
 while [ $# -gt 0 ]; do
   case $1 in
     --core) core="\"file:$(realpath "$2")\""; shift 2 ;;
     --reader) reader="\"file:$(realpath "$2")\""; shift 2 ;;
+    --fold) fold="\"file:$(realpath "$2")\""; folded=", \"@jbrowse/graph-fold\": $fold"; shift 2 ;;
     --hubs) hubs=$(realpath "$2"); shift 2 ;;
-    *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--hubs <website dir>]" >&2; exit 2 ;;
+    *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <website dir>]" >&2; exit 2 ;;
   esac
 done
 local_walks=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz
@@ -40,7 +42,7 @@ cat > "$work/package.json" <<EOF
     "@jbrowse/bandage-core": $core,
     "@jbrowse/graph-fold": $fold
   },
-  "pnpm": { "overrides": { "@gmod/gfa-tabix": $reader } }
+  "pnpm": { "overrides": { "@gmod/gfa-tabix": $reader$folded } }
 }
 EOF
 (cd "$work" && npx -y pnpm@10 install --package-import-method copy ${STORE:+--store-dir "$STORE"} > install.log 2>&1) || { cat "$work/install.log"; exit 1; }
@@ -109,6 +111,24 @@ plain() {
   unlisted=$(grep -c '"kind":"unlisted"' "$work/plant.jsonl" || true)
   echo "plant new-string: exit $got, $unlisted templates unlisted"
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
+  hollowbp
+}
+# AMY1, where the walks left hollow step the same nodes at many places: each hollow node 1 bp longer than its walk's
+# steps there, in a copy of the stack (plant.sh hollowbp)
+hollowbp() {
+  local got=0 dir=$work/plant-hollowbp from='lengths[i] = end - start;' to='lengths[i] = end - start + (node.placeholder ? 1 : 0);'
+  mkdir -p "$dir"
+  cp -a "$work/node_modules" "$dir/node_modules"
+  local rows
+  rows=$(ls "$dir"/node_modules/.pnpm/@gmod+gfa-tabix@*/node_modules/@gmod/gfa-tabix/esm/walkRows.js)
+  test "$(grep -cF "$from" "$rows")" = 1
+  FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$rows"
+  grep -F '"id":"GRCh38#0#chr1:103610000-103760000"' "$here/gate-windows.jsonl" > "$work/plant-hollowbp.windows.jsonl"
+  ZOOM=off ROUTES=cut WINDOWS=$work/plant-hollowbp.windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$dir" 1 1 "$work/plant-hollowbp.jsonl" > "$work/plant-hollowbp.log" 2>&1 || got=$?
+  local wrong
+  wrong=$(grep -o '"hollowBp":{"checked":[0-9]*,"wrong":[0-9]*' "$work/plant-hollowbp.jsonl" | tail -1 | grep -o '[0-9]*$' || true)
+  echo "plant hollowbp: exit $got, ${wrong:-no} hollow lengths not their walk's steps"
+  [ "$got" = 1 ] && [ "${wrong:-0}" -gt 0 ] || planted=0
 }
 chr4=GRCh38#0#chr4:100317555-100337555
 chr7=GRCh38#0#chr7:73076774-73126774
