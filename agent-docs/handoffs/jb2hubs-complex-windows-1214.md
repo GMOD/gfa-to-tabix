@@ -132,9 +132,10 @@ Added by the session holding `unplaced-count`, later the same night.
   and graph-fold (4.1.1) move. Over 80 HPRC and dog figures the folded-sites
   line leaves every key; in 22 the graph draws about 7.6% larger in the freed
   space; in 3 (GSTM1 and FCGR stress, PGA fmmm second row clicked) the SVG
-  orders lanes differently with no visible change, likely graph-fold 4.1.1's
-  end-run fix (confirm by pinning 4.1.0). Both go to the owner as one pair
-  each before it ships; the deploy's claims gate runs on it. Pictures in the
+  orders lanes differently with no visible change, from the drawing's
+  extra height alone (graph-fold 4.1.1 changes no HPRC or dog figure; see
+  `../todo/bandage-core-lane-grouping-by-height.md`). The larger graph goes
+  to the owner as one pair before it ships; the deploy's claims gate runs on it. Pictures in the
   page session's scratchpad `inv/core311/`
 - The checks session has the branch head and holds its sweep
 
