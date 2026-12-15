@@ -1,0 +1,226 @@
+
+## c4 (listed) chr6:31980000-32050000 floor 1000; 475 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [38] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [217] '6.4 kb deletion': QUALIFIES
+  row 2 [95] '33 kb insertion, 33 kb deletion': QUALIFIES
+  row 3 [37] '33 kb deletion': QUALIFIES
+  row 4 [20] '6.4 kb replaced by 26 kb': QUALIFIES
+  row 5 [13] '33 kb deletion, 6.3 kb replaced by 33 kb': QUALIFIES
+  row 6 [9] '33 kb deletion, 6.4 kb deletion': QUALIFIES
+  row 7 [8] '23 bp replaced by 26 kb': QUALIFIES
+  row 8 [8] '33 kb insertion': non-member carries it
+      non-member carries 1 (elsewhere 1): HG00232#2 page row None own ['33 kb insertion'] unplaced False notReadWhole False
+  row 9 [8] '6.4 kb deletion and 1 more change': ineligible name (and N more)
+      held as its marks ['6.4 kb deletion', '6.4 kb deletion']: would qualify
+  row 10 [5] '6.3 kb replaced by 33 kb': QUALIFIES
+
+## cfhr (listed) chr1:196740000-196850000 floor 1000; 577 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [314] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [138] 'CFHR3–CFHR1 deletion': ineligible name (known-allele name)
+      held as its marks ['85 kb deletion']: would qualify
+  row 2 [5] '2.1 kb insertion': QUALIFIES
+
+## cyp2d6 (listed) chr22:42116822-42140000 floor 50; 107 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [375] 'No change of 50 bp or more': QUALIFIES
+  LEAD row 1 [38] '14 kb insertion': non-member carries it
+      non-member carries 4 (elsewhere 4): HG00733#1 page row None own ['14 kb insertion'] unplaced False notReadWhole False; HG01784#2 page row None own ['14 kb insertion'] unplaced False notReadWhole False; NA20805#1 page row None own ['14 kb insertion'] unplaced False notReadWhole False; NA20827#2 page row None own ['14 kb insertion'] unplaced False notReadWhole False
+  row 2 [20] 'CYP2D6*5': ineligible name (known-allele name)
+      held as its marks ['12 kb deletion']: would qualify
+  row 3 [14] '12 kb insertion': QUALIFIES
+  row 4 [6] '14 kb insertion and 1 more change': ineligible name (and N more)
+      held as its marks ['14 kb insertion', '14 kb insertion']: would qualify
+
+## fcgr (listed) chr1:161495000-161640000 floor 1000; 1870 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [370] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [36] '82 kb insertion at 161.61 Mb': ineligible name (at a place)
+      held as its marks ['82 kb insertion']: non-member carries it
+      non-member carries 8 (elsewhere 7): HG00558#1 page row '82 kb insertion at 161.51 Mb' own ['82 kb insertion'] unplaced False notReadWhole False; HG00741#2 page row '82 kb insertion at 161.51 Mb' own ['82 kb insertion'] unplaced False notReadWhole False; HG01969#1 page row '82 kb insertion at 161.51 Mb' own ['82 kb insertion'] unplaced False notReadWhole False; HG02273#1 page row None own [] unplaced True notReadWhole False
+  row 2 [36] '81 kb deletion and 2 more changes': ineligible name (and N more)
+      held as its marks ['1.5 kb deletion', '1.6 kb insertion', '81 kb deletion']: non-member carries it
+      non-member carries 1 (elsewhere 0): HG005#2 page row None own ['1.5 kb deletion', '1.6 kb insertion'] unplaced False notReadWhole False
+  row 3 [7] '82 kb insertion at 161.51 Mb': ineligible name (at a place)
+      held as its marks ['82 kb insertion']: non-member carries it
+      non-member carries 37 (elsewhere 37): HG00126#1 page row '82 kb insertion at 161.61 Mb' own ['82 kb insertion'] unplaced False notReadWhole False; HG00140#1 page row '82 kb insertion at 161.61 Mb' own ['82 kb insertion'] unplaced False notReadWhole False; HG00321#2 page row '82 kb insertion at 161.61 Mb' own ['82 kb insertion'] unplaced False notReadWhole False; HG00329#1 page row '82 kb insertion at 161.61 Mb' own ['82 kb insertion'] unplaced False notReadWhole False
+
+## gstm1 (listed) chr1:109680000-109715000 floor 1000; 295 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [70] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [305] '18 kb deletion': non-member carries it
+      non-member carries 1 (elsewhere 0): HG03521#2 page row None own [] unplaced True notReadWhole False
+  row 2 [82] '18 kb replaced by 18 kb': QUALIFIES
+
+## gstt1 (listed) chr22:23900000-24050000 floor 1000; 2160 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 2
+  row 0 [48] 'No change of 1 kb or more': non-member '.'
+      non-member '.' 2: HG02583#1 NA18508#1
+  LEAD row 1 [143] 'GSTT1 gene, 37 kb replaced by 6 bp': ineligible name (known-allele name)
+      held as its marks ['37 kb replaced by 6 bp', '54 kb insertion']: member's VCF differs; non-member '.'
+      differs 13: HG03453#1 VCF ['37 kb replaced by 6 bp', '55 kb insertion'] sizes [[37159, 6], [0, 54550]] page ['37 kb replaced by 6 bp', '55 kb insertion']; HG02258#1 VCF ['37 kb replaced by 6 bp', '55 kb insertion'] sizes [[37159, 6], [0, 54553]] page ['37 kb replaced by 6 bp', '55 kb insertion']; HG02976#2 VCF ['37 kb replaced by 6 bp', '55 kb insertion'] sizes [[37159, 6], [0, 54550]] page ['37 kb replaced by 6 bp', '55 kb insertion']; HG02559#2 VCF ['37 kb replaced by 6 bp', '55 kb insertion'] sizes [[37159, 6], [0, 54537]] page ['37 kb replaced by 6 bp', '55 kb insertion'] | non-member '.' 2: HG02583#1 NA18508#1
+  row 2 [66] '37 kb replaced by 6 bp': non-member '.'
+      non-member '.' 2: HG02583#1 NA18508#1
+  row 3 [57] 'GSTT1 gene': ineligible name (known-allele name)
+      held as its marks ['54 kb insertion']: member's VCF differs
+      differs 10: HG03486#2 VCF ['55 kb insertion'] sizes [[0, 54603]] page ['55 kb insertion']; NA19159#1 VCF ['55 kb insertion'] sizes [[0, 54607]] page ['55 kb insertion']; HG03471#1 VCF ['55 kb insertion'] sizes [[0, 54605]] page ['55 kb insertion']; HG02809#2 VCF ['55 kb insertion'] sizes [[0, 54602]] page ['55 kb insertion']
+  row 4 [54] '2.8 kb deletion': non-member '.'
+      non-member '.' 2: HG02583#1 NA18508#1
+
+## hba (listed) chr16:130000-185000 floor 1000; 661 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 2
+  row 0 [411] 'No change of 1 kb or more': non-member carries it; non-member '.'
+      non-member carries 1 (elsewhere 0): NA20762#2 page row None own [] unplaced True notReadWhole False | non-member '.' 2: HG01358#2 NA20762#1
+  LEAD row 1 [29] '−α3.7': ineligible name (known-allele name)
+      held as its marks ['3.8 kb deletion']: non-member '.'
+      non-member '.' 2: HG01358#2 NA20762#1
+  row 2 [5] '3.8 kb insertion': non-member '.'
+      non-member '.' 2: HG01358#2 NA20762#1
+  row 3 [5] '10 kb insertion': non-member '.'
+      non-member '.' 2: HG01358#2 NA20762#1
+
+## hp (listed) chr16:72040000-72090000 floor 1000; 282 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [245] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [188] 'Hp1': ineligible name (known-allele name)
+      held as its marks ['1.7 kb deletion']: would qualify
+  row 2 [13] '65 kb insertion': QUALIFIES
+  row 3 [8] '16 kb replaced by 64 kb': QUALIFIES
+
+## pga (listed) chr11:61195000-61258000 floor 1000; 583 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [119] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [134] '19 kb insertion': QUALIFIES
+  row 2 [111] '19 kb deletion': QUALIFIES
+  row 3 [28] '1 bp replaced by 19 kb': QUALIFIES
+  row 4 [15] '38 kb insertion': QUALIFIES
+  row 5 [12] '37 kb insertion': QUALIFIES
+  row 6 [10] '11 bp replaced by 19 kb': QUALIFIES
+  row 7 [9] '38 kb deletion': QUALIFIES
+  row 8 [5] '38 kb insertion, 1 bp replaced by 19 kb': QUALIFIES
+  row 9 [5] '56 kb insertion': QUALIFIES
+
+## prss (listed) chr7:142740000-142780000 floor 1000; 649 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [230] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [232] '20 kb insertion': QUALIFIES
+
+## rhd (listed) chr1:25260000-25370000 floor 1000; 207 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [363] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [86] 'RHD deletion': ineligible name (known-allele name)
+      held as its marks ['70 kb deletion']: would qualify
+
+## ugt2b17 (listed) chr4:68500000-68650000 floor 1000; 594 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [230] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [229] 'UGT2B17 deletion': ineligible name (known-allele name)
+      held as its marks ['120 kb deletion']: would qualify
+
+## amy1 (curated) chr1:103610000-103760000 floor 1000; 849 records inside, crossing at floor [[103556262, 176379]], unreadable 1, haplotypes 462, with '.' 0
+  row 0 [15] 'No change of 1 kb or more': record crosses the window
+      member calls a crossing record 15
+  LEAD row 1 [123] '94 kb deletion, 17 bp replaced by 94 kb': record crosses the window
+      member calls a crossing record 123
+  row 2 [52] '94 kb deletion': record crosses the window
+      member calls a crossing record 52
+  row 3 [41] '94 kb deletion, 13 bp replaced by 94 kb': record crosses the window
+      member calls a crossing record 41
+  row 4 [28] '110 kb replaced by 210 kb': record crosses the window
+      member calls a crossing record 28
+  row 5 [16] '94 kb insertion': record crosses the window
+      member calls a crossing record 16
+  row 6 [10] '110 kb replaced by 190 kb': record crosses the window
+      member calls a crossing record 10
+  row 7 [9] '94 kb deletion, 94 kb insertion': record crosses the window
+      member calls a crossing record 9
+
+## defb (curated): no check (rows 0, tooManyUnplaced True, formsError None)
+
+## flna (curated): no check (rows 0, tooManyUnplaced False, formsError None)
+
+## kir (curated) chr19:54748712-54868515 floor 1000; 522 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 1
+  row 0 [263] 'No change of 1 kb or more': non-member carries it; non-member '.'
+      non-member carries 1 (elsewhere 0): HG02071#2 page row None own [] unplaced True notReadWhole False | non-member '.' 1: HG01943#2
+  LEAD row 1 [48] '28 kb insertion': non-member '.'
+      non-member '.' 1: HG01943#2
+  row 2 [47] '16 kb insertion, ~120 bp replaced by 11 kb': QUALIFIES
+  row 3 [28] '30 kb deletion': QUALIFIES
+  row 4 [12] '28 kb insertion and 2 more changes': ineligible name (and N more)
+      held as its marks ['16 kb insertion', '28 kb insertion', '~120 bp replaced by 11 kb']: non-member '.'
+      non-member '.' 1: HG01943#2
+  row 5 [12] '79 kb deletion and 2 more changes': ineligible name (and N more)
+      held as its marks ['28 kb insertion', '48 kb insertion', '79 kb deletion']: non-member '.'
+      non-member '.' 1: HG01943#2
+  row 6 [8] '79 kb deletion, 29 kb insertion': non-member '.'
+      non-member '.' 1: HG01943#2
+  row 7 [8] '79 kb deletion, 28 kb insertion': non-member '.'
+      non-member '.' 1: HG01943#2
+  row 8 [6] '31 kb deletion': QUALIFIES
+
+## lpa (curated) chr6:160525000-160655000 floor 1000; 1762 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [0] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [37] '26 kb replaced by 100 kb, 1.2 kb insertion': QUALIFIES
+  row 2 [31] '13 kb replaced by 74 kb and 2 more changes': ineligible name (and N more)
+      held as its marks ['1.2 kb insertion', '11 kb insertion', '13 kb replaced by 74 kb']: would qualify
+  row 3 [31] '11 kb replaced by 88 kb and 2 more changes': ineligible name (and N more)
+      held as its marks ['1.2 kb insertion', '11 kb insertion', '11 kb replaced by 88 kb']: would qualify
+  row 4 [27] '24 kb replaced by 69 kb and 2 more changes': ineligible name (and N more)
+      held as its marks ['1.2 kb insertion', '11 kb insertion', '24 kb replaced by 69 kb']: would qualify
+  row 5 [21] '29 kb replaced by 73 kb, 1.2 kb insertion': QUALIFIES
+  row 6 [19] '21 kb replaced by 93 kb and 2 more changes': ineligible name (and N more)
+      held as its marks ['1.2 kb insertion', '11 kb insertion', '21 kb replaced by 93 kb']: would qualify
+  row 7 [18] '5.2 kb replaced by 94 kb, 1.2 kb insertion': QUALIFIES
+
+## mhc-hla (curated) chr6:32653736-32670000 floor 50; 1566 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [179] 'No change of 50 bp or more': QUALIFIES
+  LEAD row 1 [111] '2.3 kb replaced by ~320 bp, 1 kb insertion, ~330 bp replaced by 1 bp': QUALIFIES
+  row 2 [75] '2.3 kb replaced by ~320 bp, ~330 bp replaced by 1 bp, 89 bp insertion': QUALIFIES
+  row 3 [27] '2.3 kb replaced by ~320 bp and 3 more changes': ineligible name (and N more)
+      held as its marks ['1 bp replaced by 53 bp', '11 bp replaced by ~330 bp', '2.3 kb replaced by ~320 bp', '~330 bp replaced by 1 bp']: would qualify
+  row 4 [26] '50 bp replaced by 1 bp': QUALIFIES
+  row 5 [20] '2.2 kb insertion and 4 more changes': ineligible name (and N more)
+      held as its marks ['1 bp replaced by 53 bp', '11 bp replaced by ~330 bp', '2.2 kb insertion', '2.3 kb replaced by ~320 bp', '~330 bp replaced by 1 bp']: would qualify
+  row 6 [12] '2.6 kb insertion and 4 more changes': ineligible name (and N more)
+      held as its marks ['1 bp replaced by 53 bp', '11 bp replaced by ~330 bp', '2.3 kb replaced by ~320 bp', '2.6 kb insertion', '~330 bp replaced by 1 bp']: would qualify
+  row 7 [12] '2.3 kb insertion and 4 more changes': ineligible name (and N more)
+      held as its marks ['1 bp replaced by 53 bp', '11 bp replaced by ~330 bp', '2.3 kb insertion', '2.3 kb replaced by ~320 bp', '~330 bp replaced by 1 bp']: would qualify
+
+## mns (curated) chr4:143990000-144140000 floor 1000; 5327 records inside, crossing at floor [], unreadable 0, haplotypes 462, with '.' 0
+  row 0 [447] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [10] '5.3 kb insertion and 2 more changes': ineligible name (and N more)
+      held as its marks ['10 bp replaced by 2.5 kb', '3.5 kb insertion', '5.3 kb insertion']: would qualify
+
+## nphp1 (curated): no check (rows 0, tooManyUnplaced True, formsError None)
+
+## smn (curated) chr5:70910000-70970000 floor 1000; 0 records inside, crossing at floor [[69713781, 1567698]], unreadable 1, haplotypes 462, with '.' 0
+  row 0 [26] 'No change of 1 kb or more': record crosses the window
+      member calls a crossing record 26
+  LEAD row 1 [18] 'no call at 70.92 Mb': ineligible name (no call)
+      held as its marks []: record crosses the window
+      member calls a crossing record 18
+
+## srgap2 (curated): no check (rows 0, tooManyUnplaced False, formsError None)
+
+## Lead rows
+  ('curated', 'ineligible name'): 2
+  ('curated', 'no rows'): 4
+  ('curated', "non-member '.'"): 1
+  ('curated', 'qualifies'): 2
+  ('curated', 'record crosses the window'): 1
+  ('listed', 'ineligible name'): 7
+  ('listed', 'non-member carries it'): 2
+  ('listed', 'qualifies'): 3
+
+## Every row, by reason (a row may have several)
+  ('curated', 'lead', 'ineligible name'): 2
+  ('curated', 'lead', "non-member '.'"): 1
+  ('curated', 'lead', 'qualifies'): 2
+  ('curated', 'lead', 'record crosses the window'): 1
+  ('curated', 'other', 'ineligible name'): 10
+  ('curated', 'other', "non-member '.'"): 2
+  ('curated', 'other', 'qualifies'): 7
+  ('curated', 'other', 'record crosses the window'): 6
+  ('curated', 'reference', "non-member '.'"): 1
+  ('curated', 'reference', 'non-member carries it'): 1
+  ('curated', 'reference', 'qualifies'): 3
+  ('curated', 'reference', 'record crosses the window'): 2
+  ('listed', 'lead', 'ineligible name'): 7
+  ('listed', 'lead', 'non-member carries it'): 2
+  ('listed', 'lead', 'qualifies'): 3
+  ('listed', 'other', 'ineligible name'): 6
+  ('listed', 'other', "non-member '.'"): 4
+  ('listed', 'other', 'non-member carries it'): 1
+  ('listed', 'other', 'qualifies'): 20
+  ('listed', 'reference', "non-member '.'"): 2
+  ('listed', 'reference', 'non-member carries it'): 1
+  ('listed', 'reference', 'qualifies'): 10

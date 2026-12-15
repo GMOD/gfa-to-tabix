@@ -176,9 +176,33 @@ reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
   and different, swap on wrong-haplotype, dropwalks on reader-empty
 - **What it does not hold:** the page's edge reads (`getFormsForRange` over
   a change crossing the window's edge, default budgets) and everything the
-  page builds from the departures: its rows, names and counts
-  (`claims-sweep.md`)
+  page builds from the departures: its rows and counts
+  (`claims-sweep.md`); its row names are held once, below
 - **Not in the release gate:** `gate-ada.sh` runs the first pass only
+
+# The page's row names, 2026-12-14
+
+`docs/walks-container/checks/vcf-names/` holds each jb2hubs row name to the
+raw VCF: a row qualifies when its name is only sized changes, every member's
+own changes from top-level records wholly inside the window are exactly the
+name's, at the page's floor, and no other haplotype's are; '.' is unknown and
+fails it. Run once over the 12 listed examples and the curated loci
+(`results-20261214.txt`; rows from the page's own regionAnswer by `rows.mjs`,
+run on ada in `~/work/vcf-names-20261214/`).
+
+- **No name is false:** where the records lie inside the window, every member
+  of every eligible row matches the VCF exactly
+- **What the VCF cannot judge:** allele names (CFHR3–CFHR1 deletion, RHD
+  deletion, Hp1, −α3.7), names with a place or "and N more changes", '.'
+  calls (KIR, GSTT1, HBA), a top-level record crossing the window (AMY1
+  176 kb, SMN 1.57 Mb), a haplotype crossing the window twice (GSTM1's
+  HG03521#2) and the same change at another place (CYP2D6, C4's 33 kb
+  insertion)
+- **Proof it fails when broken:** a wrong size, a swapped member, a flipped
+  genotype and a '.' genotype each turned C4's and PGA's qualifying lead row
+  into a failure
+- **What came of it:** 3 of 12 lead rows qualify under the strict rule, so no
+  list of held names was built; the owner kept the page's names as they are
 
 # Before a release: the same check on a packed tarball
 
