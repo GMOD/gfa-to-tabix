@@ -94,7 +94,10 @@
 # and, an inversion's row held as any other:
 #   inversionsize   each inversion's row named for twice the stretch it turns
 #   inversionmember each row with an inversion holds the first member of the first row without one
-#   unjudged      the rows shown beside a drawing that failed unrefused
+# and, beside a drawing that failed unrefused (planted as a lost fetch), each way wrong:
+#   unjudged      the rows light the graph: the hint to click one shows
+#   rowswait      the rows withheld until the drawing returns
+#   cutwording    the graph's error says "The graph could not be cut here.", a cause the page does not know
 set -eu
 dir=$1
 p=$dir/src/pangenome
@@ -266,7 +269,15 @@ case $fault in
         {rows.map(row => {' ;;
   cardsalone) plant "$p/PangenomeRegionBox.tsx" '          {shows.note && <p className="ui-note ui-refused">{shows.note}</p>}' '          {shows.note && <p className="ui-note ui-refused">{shows.note}</p>}
           <KnownAlleles alleles={answer.alleles} />' ;;
-  unjudged) plant "$p/PangenomeRegionBox.tsx" '  const settled = !graphed || drawing.data !== undefined' '  const settled = !graphed || drawing.data !== undefined || Boolean(drawing.failed)'
+  unjudged)
+    plant "$p/PangenomeRegionBox.tsx" '  const graphShown =
+    shows.graph && drawing.data !== undefined && !drawing.failed' '  const graphShown = shows.graph'
+    plant "$p/pangenomeGraphLayout.ts" 'draw(haplotypes).catch((e: unknown) => {' "Promise.reject(new Error('planted: a lost fetch')).catch((e: unknown) => {" ;;
+  rowswait)
+    plant "$p/PangenomeRegionBox.tsx" '          {panel && (' '          {panel && !drawing.failed && ('
+    plant "$p/pangenomeGraphLayout.ts" 'draw(haplotypes).catch((e: unknown) => {' "Promise.reject(new Error('planted: a lost fetch')).catch((e: unknown) => {" ;;
+  cutwording)
+    plant "$p/PangenomeGraph.tsx" "'The graph failed to draw.'" "'The graph could not be cut here.'"
     plant "$p/pangenomeGraphLayout.ts" 'draw(haplotypes).catch((e: unknown) => {' "Promise.reject(new Error('planted: a lost fetch')).catch((e: unknown) => {" ;;
   sharecolumn) plant "$p/PangenomeMap.tsx" '          )
         })}

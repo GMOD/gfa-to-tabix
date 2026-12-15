@@ -119,12 +119,22 @@ plant() {
     bash "$here/hubs-plant.sh" "$dir" "$fault" > /dev/null
   fi
   window "$w" > "$work/plant-$name.windows.jsonl"
-  local got=0
-  env "${env[@]}" JB2HUBS="$dir" ROUTES="$route" ZOOM="$zoom" WINDOWS="$work/plant-$name.windows.jsonl" node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1 "$work/plant-$name.jsonl" > "$work/plant-$name.log" 2>&1 || got=$?
-  local keys hit=
-  keys=$(reds "$work/plant-$name.jsonl" | cut -d' ' -f1)
-  for k in "$@"; do grep -qxF "$k" <<< "$keys" && hit=$k; done
-  echo "plant $name: exit $got, red on ${hit:-none of $*}$( [ -n "$keys" ] && echo " (reds: $(tr '\n' ' ' <<< "$keys"))")"
+  local got keys hit tries=0 rerun=
+  # a plant whose drawing lost its fetch of the walk file (a loaded machine) leaves its window unjudged: run it once more
+  while :; do
+    got=0 hit=
+    env "${env[@]}" JB2HUBS="$dir" ROUTES="$route" ZOOM="$zoom" WINDOWS="$work/plant-$name.windows.jsonl" node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1 "$work/plant-$name.jsonl" > "$work/plant-$name.log" 2>&1 || got=$?
+    keys=$(reds "$work/plant-$name.jsonl" | cut -d' ' -f1)
+    for k in "$@"; do grep -qxF "$k" <<< "$keys" && hit=$k; done
+    tries=$((tries + 1))
+    if [ -z "$hit" ] && [ "$tries" = 1 ] && grep -q '"unknown":"no answer fetching ' "$work/plant-$name.jsonl"; then
+      rerun=", rerun after a lost fetch"
+      mv "$work/plant-$name.jsonl" "$work/plant-$name.lost.jsonl"
+      continue
+    fi
+    break
+  done
+  echo "plant $name: exit $got, red on ${hit:-none of $*}${rerun}$( [ -n "$keys" ] && echo " (reds: $(tr '\n' ' ' <<< "$keys"))")"
   [ "$got" = 1 ] && [ -n "$hit" ] || planted=0
 }
 # <name> <fault> <check>: a plant the hand-built cases (cases.mjs) must go red on, on that check
@@ -298,7 +308,10 @@ if [ -n "$hubs" ]; then
   page headline headline "$chr4" removed
   page allelecard allelecard "$cfh" removed
   page countrow countrow "$chr4" removed
-  page unjudged unjudged "$chr4" complex-unjudged
+  # beside a drawing that failed unrefused: rows shown as any rows, no buttons, no hint, and the error names no cause
+  page unjudged unjudged "$chr4" graph-unlit
+  page rowswait rowswait "$chr4" rows-shown
+  page cutwording cutwording "$chr4" removed
   page cardsalone cardsalone "$ugt2b17left" complex-rows
   # the fly page, each plant on a window of gate-windows-fly.jsonl: its allele cards and their citations held to
   # their entries, the genes its graph names to the page's genes, and a cited allele's row to each member's own

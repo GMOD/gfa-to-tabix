@@ -819,7 +819,8 @@ const counts = s => ROW_OR_COUNT.test(s.text) && !(s.place === 'svg text' && FOL
 
 // a claim the page no longer makes, by where it is shown and what it says:
 // any share or count of haplotypes, the headline and reading sentences, a
-// count row and an allele card's carriers
+// count row, an allele card's carriers and a cause of a failed drawing the
+// page does not know
 const REMOVED = [
   ['share', s => !s.place.startsWith('svg') && s.place !== 'p.ui-allele' && /(?:^|[\s(<])(?:<1%|[Uu]nder 1%|\d+%)/.test(s.text)],
   ['fewer than 1%', s => /fewer than (?:1|\{p\})%|\(1%\)/.test(s.text)],
@@ -830,6 +831,7 @@ const REMOVED = [
   ['allele carriers', s => s.place === 'p.ui-allele' && /^Here, |^Not every haplotype is read whole in this window/.test(s.raw ?? s.text)],
   ['old complex message', s => s.text === COMPLEX_BEFORE],
   ['pointer to the alignment view', s => s.place === NOTE && s.text.includes(SYNTENY_LINK)],
+  ['a cause of a failed drawing the page does not know', s => s.text === 'The graph could not be cut here.'],
 ]
 export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, is]) => is(s)).map(([what]) => ({ s, what })))
 
@@ -890,20 +892,23 @@ export function pageTruth(strings, read, shown = {}) {
     }
     return [...out, ...limitTruth(strings, read.window)]
   }
-  // rows sound: a map wherever a row besides the reference's would be drawn
+  // rows sound: a map wherever a row besides the reference's would be drawn,
+  // whatever the drawing did, a drawing that failed unrefused included
+  const lists = drawnLists(L)
+  check('rows-shown', `${model.rows.length} rows`, 'rows', lists.length === 0 || model.rows.length > 0, [`${lists.length} lists besides the reference's of ${L.minCarriers} or more; ${model.rows.length} rows drawn; the fold ${foldSaid}`])
+  // rows are buttons, and the hint to light one shows, only beside a graph
+  // drawn: not where it is refused, not asked for or failed
+  const drawnGraph = strings.some(s => s.place === 'img@alt')
+  const lighting = drawnGraph ? [] : strings.filter(x => /^button\.ui-lane|^li\.ui-legend-hint$/.test(x.place))
+  for (const s of lighting) check('graph-unlit', s.text, 'rows', false, [`the fold ${foldSaid}; no graph drawn`, `"${s.text}" lights a graph not drawn`], undefined, [s])
+  // the graph's own rule, unjudged where the page's drawing failed unrefused
   if (!shown.fold?.unknown) {
-    const lists = drawnLists(L)
-    check('rows-shown', `${model.rows.length} rows`, 'rows', lists.length === 0 || model.rows.length > 0, [`${lists.length} lists besides the reference's of ${L.minCarriers} or more with no inversion; ${model.rows.length} rows drawn`])
     const refusedSaid = notes.filter(s => s.text === GRAPH_REFUSED)
-    const lighting = graphRefused ? strings.filter(x => /^button\.ui-lane|^li\.ui-legend-hint$/.test(x.place)) : []
-    for (const s of lighting) check('graph-refused', s.text, 'rows', false, [`the fold ${foldSaid}`, `"${s.text}" lights a graph not drawn`], undefined, [s])
     // the graph drawn wherever the page asked for one and its fold is not
     // refused, however many nodes it has
     const asked = shown.fold !== undefined
     check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (graphRefused ? 1 : 0) && (graphRefused ? graphed.length === 0 : !asked || graphed.length > 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
   }
-  // a drawing that failed unrefused leaves the window unjudged: no rows
-  if (shown.fold?.unknown) for (const s of strings.filter(x => /^span\.ui-lane-name|^span\.ui-mark|^p\.ui-allele$/.test(x.place))) check('complex-unjudged', s.text, 'region', false, [`the page's drawing failed: ${shown.fold.unknown}`, `"${s.text}" shown`], undefined, [s])
   // an allele card or the widened note only beside rows: their words speak
   // of what the map and graph draw
   if (!strings.some(s => s.place === 'span.ui-lane-name@title')) for (const s of strings.filter(x => x.place === 'p.ui-allele' || / so the map reads on /.test(x.text))) check('removed', s.text, 'card or note without rows', false, ['no row drawn'], undefined, [s])

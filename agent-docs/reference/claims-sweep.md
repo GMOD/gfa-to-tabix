@@ -63,12 +63,19 @@ The plan and its 67-row inventory are in
   (the page's worker refuses over 100 nodes), so KIR's 43-node fold is
   drawn beside its nine rows; `graph-refused` fails where the page withholds
   it there, and where the fold is refused the rows stand, lighting nothing,
-  and "The graph is not drawn here." takes the graph's place.
+  and "The graph is not drawn here." takes the graph's place. Rows do not
+  wait for the drawing: beside a drawing that failed unrefused (a timeout,
+  a lost fetch) they are held as any rows (`rows-shown` fails where they
+  are withheld), the graph's own rule is unjudged, and `graph-unlit` fails
+  on a row button or the light-it hint wherever no graph is drawn. The
+  graph's error for a failure other than a timeout is "The graph failed to
+  draw."; the old "The graph could not be cut here." fails `removed`.
   A sweep fails on a page template seen with a number nothing holds. Row
   names are read as a small grammar (c31e27c)
 - `expected-red.tsv` lists known red claims, `expected-lost.tsv` reads that
   may be lost
-- `gate.sh` is the few-minute subset over `gate-windows.jsonl`; `gate.sh
+- `gate.sh` is the few-minute subset over `gate-windows.jsonl`, running
+  once more a plant whose drawing lost its fetch of the walk file; `gate.sh
   --hubs` runs from jb2hubs' `presync`; the reader's and bandage-core's
   `preversion` run `scripts/claims-gate.sh`, which packs the package and
   gates the tarball on the plain routes and on jb2hubs main's page

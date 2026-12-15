@@ -338,7 +338,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-chip-btn@title] Force-directed, the reference held straight	hubs-graph	no	none	
 [button.ui-chip-btn] FMMM	hubs-graph	no	none	
 [button.ui-chip-btn@title] Force-directed, Bandage's own layout, settled freely	hubs-graph	no	none	
-[p.ui-error] The graph could not be cut here.	hubs-answer	no	none	
+[p.ui-error] The graph failed to draw.	hubs-answer	no	none	
 [p[aria-live]] {title}.	hubs-answer	no	none	
 [span.ui-sub] {example about}	hubs-answer	no	none	
 [h2] {title}	hubs-answer	no	none	
