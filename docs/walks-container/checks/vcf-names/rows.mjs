@@ -1,5 +1,6 @@
 // node rows.mjs <jb2hubs clone> <local walks.gz> <out dir> [id,id]
-// Each HPRC example's rows as the page's regionAnswer gives them (walkFacts in
+// DATASET=fly reads another dataset's page (default hprc).
+// Each example's rows as the page's regionAnswer gives them (walkFacts in
 // scripts/checkPangenomeGraphs.mjs), and the length of every node the window's
 // walks visit, read in full from the local copy of the walk file.
 
@@ -20,7 +21,7 @@ const { referenceRowLabel } = await site('pangenomeProse.ts')
 const fromWebsite = createRequire(`${root}/website/package.json`)
 const gfaTabix = await import(fromWebsite.resolve('@gmod/gfa-tabix'))
 
-const DATASET = PANGENOME_DATASETS.find(d => d.id === 'hprc')
+const DATASET = PANGENOME_DATASETS.find(d => d.id === (process.env.DATASET ?? 'hprc'))
 const REFERENCE = DATASET.reference.label
 const listed = pangenomeExamples(DATASET)
 const curated = unlistedExamples(DATASET)

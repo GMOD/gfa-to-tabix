@@ -1,0 +1,117 @@
+
+## chkov1 (listed) chr3R:25320000-25335000 floor 50; 227 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [22] 'No change of 50 bp or more': QUALIFIES
+  LEAD row 1 [7] '4.5 kb replaced by 1 bp': QUALIFIES
+
+## cyp28d1 (listed) chr2L:5200000-5220000 floor 50; 272 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [18] 'No change of 50 bp or more': QUALIFIES
+  LEAD row 1 [3] 'TE inside Cyp28d1, 5.3 kb replaced by 11 kb': ineligible name (known-allele name)
+      held as its marks ['4.7 kb insertion', '5.3 kb replaced by 11 kb']: would qualify
+  row 2 [2] '7.9 kb replaced by 13 kb': QUALIFIES
+  row 3 [1] '~190 bp insertion': QUALIFIES
+  row 4 [1] 'Cyp28d1–Cyp28d2 duplication, 15 bp replaced by 23 kb': ineligible name (known-allele name)
+      held as its marks ['15 bp replaced by 23 kb', '15 kb insertion']: would qualify
+  row 5 [1] 'Cyp28d1–Cyp28d2 duplication, ~330 bp insertion': ineligible name (known-allele name)
+      held as its marks ['15 kb insertion', '~330 bp insertion']: would qualify
+  row 6 [1] 'Cyp28d1–Cyp28d2 duplication': ineligible name (known-allele name)
+      held as its marks ['15 kb insertion']: would qualify
+  row 7 [1] '5.3 kb replaced by 11 kb': QUALIFIES
+  row 8 [1] '3.3 kb insertion': QUALIFIES
+
+## cyp6g1 (listed) chr2R:12180000-12195000 floor 50; 163 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [26] 'No change of 50 bp or more': QUALIFIES
+  LEAD row 1 [1] '2 kb replaced by 34 kb, 1.2 kb replaced by 13 kb': QUALIFIES
+  row 2 [1] '1 bp replaced by 9.1 kb, 7.9 kb insertion': QUALIFIES
+  row 3 [1] '2.6 kb replaced by 27 kb': QUALIFIES
+
+## forked (listed) chrX:17229000-17284000 floor 1000; 1103 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 1
+  row 0 [16] 'No change of 1 kb or more': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  LEAD row 1 [3] '~380 bp replaced by 3.1 kb': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  row 2 [2] 'gypsy (f¹)': ineligible name (known-allele name)
+      held as its marks ['7.5 kb insertion']: member's VCF differs
+      differs 1: BDSC_6027#1 VCF ['7.4 kb insertion'] sizes [[0, 7377]] page ['7.4 kb insertion']
+  row 3 [1] '42 bp replaced by 9.2 kb, ~380 bp replaced by 3.1 kb': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  row 4 [1] '8.8 kb insertion': QUALIFIES
+  row 5 [1] '5 bp replaced by 4.7 kb': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  row 6 [1] '9.1 kb insertion': QUALIFIES
+  row 7 [1] '~670 bp replaced by 11 kb': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  row 8 [1] '~380 bp replaced by 4.3 kb': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  row 9 [1] '~670 bp replaced by 10 kb, 1.4 kb insertion': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+
+## garnet (listed) chrX:13720000-13745000 floor 1000; 472 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [26] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [1] 'blood (g¹), 3 kb insertion': ineligible name (known-allele name)
+      held as its marks ['3 kb insertion', '7.4 kb insertion']: would qualify
+  row 2 [1] 'blood (g¹)': ineligible name (known-allele name)
+      held as its marks ['7.4 kb insertion']: would qualify
+  row 3 [1] '7.5 kb insertion': QUALIFIES
+
+## jheh (listed) chr2R:18850000-18865000 floor 50; 268 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [17] 'No change of 50 bp or more': QUALIFIES
+  LEAD row 1 [6] '73 bp replaced by 7 bp': QUALIFIES
+  row 2 [4] '1.7 kb replaced by 1 bp': QUALIFIES
+  row 3 [2] '1.7 kb replaced by 1 bp and 2 more changes': ineligible name (and N more)
+      held as its marks ['1.7 kb replaced by 1 bp', '54 bp insertion', '74 bp replaced by 7 bp']: would qualify
+
+## plexus (listed) chr2R:22490000-22565000 floor 1000; 2309 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [0] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [15] '3.7 kb replaced by ~200 bp': QUALIFIES
+  row 2 [4] '3.7 kb replaced by 5.2 kb': QUALIFIES
+  row 3 [2] '~410 bp replaced by 7.9 kb, 3.7 kb replaced by ~200 bp': QUALIFIES
+  row 4 [1] '6.4 kb replaced by 8 kb': QUALIFIES
+  row 5 [1] 'px¹ duplication and DM412 and 2 more changes': ineligible name (and N more)
+      held as its marks ['1 bp replaced by 7.4 kb', '3.7 kb replaced by ~200 bp', '9 kb insertion']: would qualify
+  row 6 [1] '3.8 kb insertion, 3.7 kb replaced by ~200 bp': QUALIFIES
+  row 7 [1] '3.7 kb replaced by ~200 bp, 67 bp replaced by 1.5 kb': QUALIFIES
+
+## raspberry (listed) chrX:10738000-10752000 floor 50; 85 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 1
+  row 0 [24] 'No change of 50 bp or more': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+  LEAD row 1 [1] '1.7 kb insertion': QUALIFIES
+  row 2 [1] '18 bp replaced by 5.4 kb': QUALIFIES
+  row 3 [1] '1 bp replaced by 2.8 kb': QUALIFIES
+  row 4 [1] '~260 bp deletion': non-member '.'
+      non-member '.' 1: BDSC_1570#1
+
+## strn-mlck (listed) chr2R:15940000-15966000 floor 1000; 739 records inside, crossing at floor [], unreadable 0, haplotypes 29, with '.' 0
+  row 0 [28] 'No change of 1 kb or more': QUALIFIES
+  LEAD row 1 [1] 'DM412 (c¹)': ineligible name (known-allele name)
+      held as its marks ['7.5 kb insertion']: would qualify
+
+## white (listed) chrX:2788000-2800000 floor 50; 0 records inside, crossing at floor [[2781262, 2157357]], unreadable 1, haplotypes 29, with '.' 0
+  row 0 [23] 'No change of 50 bp or more': record crosses the window
+      member calls a crossing record 23
+  LEAD row 1 [1] 'Doc and copia': ineligible name (known-allele name)
+      held as its marks ['8.8 kb insertion']: record crosses the window
+      member calls a crossing record 1
+  row 2 [1] '7.4 kb insertion': record crosses the window
+      member calls a crossing record 1
+  row 3 [1] '2 kb replaced by 9.7 kb, ending after this window': ineligible name (edge of window)
+      held as its marks ['2 kb replaced by 9.7 kb']: record crosses the window
+      member calls a crossing record 1
+  row 4 [1] '3.6 kb insertion': record crosses the window
+      member calls a crossing record 1
+
+## Lead rows
+  ('listed', 'ineligible name'): 4
+  ('listed', "non-member '.'"): 1
+  ('listed', 'qualifies'): 5
+
+## Every row, by reason (a row may have several)
+  ('listed', 'lead', 'ineligible name'): 4
+  ('listed', 'lead', "non-member '.'"): 1
+  ('listed', 'lead', 'qualifies'): 5
+  ('listed', 'other', 'ineligible name'): 8
+  ('listed', 'other', "non-member '.'"): 6
+  ('listed', 'other', 'qualifies'): 17
+  ('listed', 'other', 'record crosses the window'): 2
+  ('listed', 'reference', "non-member '.'"): 2
+  ('listed', 'reference', 'qualifies'): 7
+  ('listed', 'reference', 'record crosses the window'): 1
