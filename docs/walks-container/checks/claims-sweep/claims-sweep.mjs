@@ -592,8 +592,8 @@ const pageStrings = async (route, id, w, read) => {
       listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
       if (!read.refusal) {
         const held = pageTruth(shown.strings, read, shown)
-        const { complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable } = complexOf(read, shown)
-        put({ kind: 'complex', id, window: `${w.refName}:${w.start}-${w.end}`, complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable, told: shown.strings.some(s => s.text === COMPLEX), fold: shown.fold, syntenyPickFromRows: syntenyHref(shown.links) !== syntenyHref(shown.linksFromOtherRows) })
+        const { complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable, unreadWhole } = complexOf(read, shown)
+        put({ kind: 'complex', id, window: `${w.refName}:${w.start}-${w.end}`, complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable, notReadWhole: unreadWhole.size, drawnNotWhole: (shown.request?.haplotypes ?? []).filter(h => unreadWhole.has(h)).length, told: shown.strings.some(s => s.text === COMPLEX), graphShown: shown.strings.some(s => s.place === 'img@alt'), synteny: syntenyHref(shown.links) !== undefined, fold: shown.fold })
         for (const h of held) if (h.bounds) (looseness[h.c.part] ??= []).push(h.bounds)
         unverdicted(id, shown.strings, held)
         if (env.BOUNDS) for (const h of held) if (h.bounds) put({ kind: 'bounds', id, part: h.c.part, text: h.c.text, bounds: h.bounds, there: h.there })

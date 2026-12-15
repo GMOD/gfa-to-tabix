@@ -293,16 +293,8 @@ export async function hubsPage(dir, walksPath) {
     const unrefused = drawing.error !== undefined && !drawing.error.regionTooLarge
     const fold = request && (unrefused ? { unknown: String(drawing.error.message).slice(0, 200) } : await foldOf(request))
     const markup = render(state)
-    // the page's links as rendered, then as rendered again from rows each
-    // led by its last member and in reverse order: a link whose pick does
-    // not come from rows is the same both times
+    // the page's links as rendered
     const links = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)/g)].map(([, href, text]) => ({ href: decode(href), text: decode(text).trim() }))
-    const panelRead = answer.reading?.panel
-    const shuffled = panelRead && { ...answer, reading: { ...answer.reading, panel: { ...panelRead, rows: panelRead.rows.map(r => ({ ...r, haplotype: r.members.at(-1) ?? r.haplotype })).toReversed() } } }
-    const kept = answer
-    if (shuffled) answer = shuffled
-    const reshuffled = shuffled ? links(render(state)) : links(markup)
-    answer = kept
     const image = markup.includes('<img') ? drawing.data?.image : undefined
     const svg = image ? decodeURIComponent(image.slice(image.indexOf(',') + 1)) : ''
     const named = naming(answer, contig, m.countedChanges, references)
@@ -317,7 +309,6 @@ export async function hubsPage(dir, walksPath) {
       request: request && { haplotype: request.haplotype, haplotypes: request.haplotypes ?? [], placed: request.placed ?? [], lit: request.lit ?? [] },
       swatches: drawing.data?.lit ?? [],
       links: links(markup),
-      linksFromOtherRows: reshuffled,
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,

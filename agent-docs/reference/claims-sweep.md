@@ -3,7 +3,7 @@ name: claims-sweep
 description: What the claims sweep is (every sentence and mark the fold and graph readers show, each held to a condition in the data over a seeded genome-wide window sweep), how its gate and scheduled run work, what it found from 27 November to 13 December 2026, and the 13 December decision not to build a separate truth of jb2hubs' rows against the raw VCF. Open work is in ../todo/claims-sweep.md.
 ---
 
-# The claims sweep, as of 14 December 2026
+# The claims sweep, as of 15 December 2026
 
 ## Why it exists
 
@@ -41,24 +41,28 @@ The plan and its 67-row inventory are in
 - jb2hubs: `hubs.mjs` adds the page's rows and graph; the forms route
   renders the page's own components for every read (`hubsPage.mjs`), lists
   each string in `templates.tsv`, and `hubsTruth.mjs` holds each row's
-  members and words to the walk file's departures without the page's code.
-  The page states no count or share of haplotypes, no headline or reading
-  sentence, no inversion row and no allele carriers; the `removed` check
-  fails on any, the old "This region is too complex for this page to
-  summarize." among them. It says "Changes here are not listed." exactly
-  where its read and drawing meet its rule (`complexOf`, the fold made by
-  the sweep from the page's cut). The rule's share is of the haplotypes
-  aligned in the window in no row the page would show, counted from the
-  sweep's own lists (`inRows`): no call, not read whole, left out of the
-  reference row, an inversion, a list under minCarriers and a list past
-  those drawn each leave one out; with no row besides the reference's, only
-  no call and not read whole do. Beside the message: no map, nothing naming
-  a row or counting haplotypes, and the graph with its key only where the
-  fold is drawable (not refused, 25 nodes or fewer, as many links as nodes,
-  and drawing nine tenths of the haplotypes aligned), with no row lit, only
-  haplotypes read whole, opening on the first of them by name, and the
-  Multiway synteny link opening the first 10. Where the rows are sound and
-  the graph is refused or over 25 nodes, the rows stand, lighting nothing,
+  members and words to the walk file's departures without the page's code;
+  a list holding an inversion is a row like any other, named by the stretch
+  it turns ("2.2 kb inversion"). The page states no count or share of
+  haplotypes, no headline or reading sentence and no allele carriers; the
+  `removed` check fails on any, the old "This region is too complex for
+  this page to summarize." and a note pointing to Multiway synteny among
+  them. It says "Changes here are not listed." exactly where its read meets
+  its rule (`complexOf`). The rule's share is of the haplotypes aligned in
+  the window in no row the page would show, counted from the sweep's own
+  lists (`inRows`): no call, not read whole, left out of the reference row,
+  a list under minCarriers and a list past those drawn each leave one out;
+  with no row besides the reference's, only no call and not read whole do.
+  Beside the message: no map, no allele card, nothing naming a row or
+  counting haplotypes, no Multiway synteny link (`complex-link`), and the
+  graph with its key only where the fold, made by the sweep from the page's
+  cut, is drawable alone (not refused, 25 nodes or fewer, offering a
+  haplotype a choice, and drawing nine tenths of the haplotypes aligned),
+  with no row lit, only haplotypes read whole, opening on the first of them
+  by name. Beside rows the graph is drawn wherever its fold is not refused
+  (the page's worker refuses over 100 nodes), so KIR's 43-node fold is
+  drawn beside its nine rows; `graph-refused` fails where the page withholds
+  it there, and where the fold is refused the rows stand, lighting nothing,
   and "The graph is not drawn here." takes the graph's place.
   A sweep fails on a page template seen with a number nothing holds. Row
   names are read as a small grammar (c31e27c)

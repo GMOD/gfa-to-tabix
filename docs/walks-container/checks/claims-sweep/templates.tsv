@@ -22,10 +22,10 @@
 # holds each row's members to the walk file, the sizes and deletion/insertion words of row names and the reference
 # row's route, and fails on any count beside a row. The plugin's and panbandage's rows have no holds column yet: the sweep counts them as
 # unassessed.
-# The page states no count or share of haplotypes, no headline or reading sentence, no inversion row and no allele
-# card carriers (jb2hubs remove-claims): hubsTruth.mjs's removed check fails on any of them, by place and words, and
-# none is listed here. The page's truth checks (hubsTruth.mjs): pageRows, each row's members, "{hap} among them",
-# sizes, "+N more", versions, that no two rows have the same written name and that no row holds an inversion;
+# The page states no count or share of haplotypes, no headline or reading sentence and no allele card carriers
+# (jb2hubs remove-claims): hubsTruth.mjs's removed check fails on any of them, by place and words, and none is
+# listed here. The page's truth checks (hubsTruth.mjs): pageRows, each row's members, "{hap} among them", sizes,
+# "+N more", versions and that no two rows have the same written name, an inversion's row held as any other;
 # pageFloor, each "under {bp}" and "{bp} or more" the read's floor; pageRuler, each
 # ruler tick the base where it is drawn; pageRegion, each region the page names the window read, and "run past
 # {range}" the window asked. A sweep fails where a page string's number-bearing template names one of these checks
@@ -48,18 +48,17 @@
 #                   (mergedSites), a count of the drawing's fold, not of the walk file
 #   pageAlleles     a cited allele's card, held to the allele's own entry in the dataset (its name, what it is,
 #                   the papers that found it)
-#   pageComplex     "Changes here are not listed." shown exactly where the page's own read and drawing meet its
-#                   rule (hubsTruth.mjs complexOf): a tenth or more of the haplotypes aligned in the window in no
-#                   row the page would show (no call, not read whole, left out of the reference row, an inversion,
-#                   a list under minCarriers or past the rows drawn; with no row besides the reference's, no call
-#                   or not read whole), or the graph refused, or folded to over 25 nodes, the fold made by the
-#                   sweep from the page's cut (hubsPage.mjs); there no map, nothing naming a row or counting
-#                   haplotypes, and beside the heading, the region spoken and the links only the graph and its
-#                   key, where the fold is drawable (with as many links as nodes and drawing nine tenths of
-#                   those aligned), with no row lit, only haplotypes read whole, opening on
-#                   the first of them by name, and a Multiway synteny link opening the first 10; no note points to
-#                   it. Where the rows are
-#                   sound and the graph refused or over 25 nodes, the rows stand and "The graph is not drawn here."
+#   pageComplex     "Changes here are not listed." shown exactly where the page's own read meets its rule
+#                   (hubsTruth.mjs complexOf): a tenth or more of the haplotypes aligned in the window in no row
+#                   the page would show (no call, not read whole, left out of the reference row, a list under
+#                   minCarriers or past the rows drawn; with no row besides the reference's, no call or not read
+#                   whole); there no map, nothing naming a row or counting haplotypes, no Multiway synteny link,
+#                   and beside the heading, the region spoken and the other links only the graph and its key, where
+#                   the fold, made by the sweep from the page's cut (hubsPage.mjs), is drawable alone (not refused,
+#                   25 nodes or fewer, offering a haplotype a choice and drawing nine tenths of those aligned), with
+#                   no row lit, only haplotypes read whole, opening on the first of them by name; no note points to
+#                   another view. Where the rows are sound the graph is drawn wherever its fold is not refused (the
+#                   worker's 100 nodes), and where it is refused the rows stand and "The graph is not drawn here."
 #                   takes the graph's place
 #   pageGenes       "{gene} (partly in view)" and "{gene}", bandage-core 29.0.0's label of a gene the drawing holds
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
@@ -325,6 +324,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.replacement@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.duplication@title] {bp} duplication	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.duplication@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	
+[span.ui-mark.inversion@title] {bp} inversion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [li] duplicated stretch	hubs-legend	no	none	
 [li] inversion	hubs-legend	no	none	
 [li] realigned: the sequence aligns elsewhere	hubs-legend	no	none	
@@ -502,7 +502,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-note] Changes here are not listed.	hubs-answer	yes	consistency:pageComplex	
 [p.ui-note] The graph shows the paths haplotypes take here.	hubs-answer	yes	consistency:pageComplex	
 [p.ui-note] The graph is not drawn here.	hubs-answer	yes	consistency:pageGraph	
-[a@title] Lanes of some haplotypes against the reference	hubs-answer	no	none	
 [p.ui-hint] Nothing draws legibly at this window.	hubs-answer	yes	none	
 [img@alt] Graph of {range}.	hubs-graph	no	truth:pageRegion	
 [dd] A form fewer than {n} haplotypes share has no row of its own	hubs-method	no	none	

@@ -63,34 +63,37 @@
 #   twicecalled   a haplotype has a call wherever one of its walks covers the place, though it passes it twice:
 #                 chr16:14.93 Mb's 64 that walk the window twice read as "No change of 50 bp or more" or by one copy's
 #                 57 bp insertion
-# and, the message where the page cannot summarize a window, each way wrong:
-#   complexunplaced  the page summarizes a window though half its haplotypes are aligned there in no row
-#   complexnodes     the page draws a graph of over 25 nodes beside sound rows, with no note
-#   complexrefused   the page summarizes a window whose graph it refuses
-#   complexeverywhere the page says it at every window it reads
+# and, rows and graph shown or withheld, each way wrong:
+#   complexunplaced  the page lists a window's changes though half its haplotypes are aligned there in no row
+#   complexnodes     the graph beside the message drawn where it folds to over 25 nodes
+#   complexrefused   the page takes a graph its worker refuses for one it may draw
+#   complexeverywhere the page withholds its rows at every window it reads
 #   complexforms     the page counts a haplotype in a row wherever it is in a form, so those left out of the reference
-#                    row, in an inversion's form, under minCarriers or past the rows drawn count as shown
+#                    row, under minCarriers or past the rows drawn count as shown
 #   complexrare      the page counts the haplotypes of forms under minCarriers as in a row
 #   complexwithrows  the page says it and draws its rows beside it
-#   rowsnodes        the page withholds its rows where only the graph is over 25 nodes
-#   complexgraph     the page draws the graph beside the message where the fold is refused or over 25 nodes
-#   complexrowwords  the alignment view link's title speaks of rows beside the message
+#   rowsnodes        the page withholds its rows where the graph folds to over 25 nodes
+#   rowsgraphnodes   the page withholds the graph beside rows where it folds to over 25 nodes, as before jb2hubs
+#                    bc74ac87
+#   complexgraph     the page draws the graph beside the message wherever it asks for one, refused or not
 #   complexlit       the graph beside the message lit in its rows' colours
-#   complexcut       the graph beside the message draws one haplotype not read whole
+#   complexcut       the graph beside the message draws the haplotypes not read whole
 #   complexthreads   the graph beside the message captioned with its lit threads, none lit
 #   onepath          the graph beside the message drawn where its fold offers no haplotype a choice, and where it
 #                    holds few
 #   leavesout        the graph beside the message drawn where it holds under nine tenths of those aligned
-#   pointer          the note beside sound rows with no graph points to Multiway synteny
-#   linkpick         the Multiway synteny link beside the message opens its rows' haplotypes, not the first by name
+#   pointer          the message points to Multiway synteny
+#   syntenylink      a Multiway synteny link beside the message, opening lanes of the window's rows
 # and, each a claim the page no longer makes, back:
 #   sharecolumn   a share beside each row
 #   rowcount      each row's hover counts its haplotypes: "N of M haplotypes"
 #   headline      the live region speaks a headline share
 #   allelecard    each allele card counts carriers
-#   inversionrow  a form with an inversion gets its row, named by its size
 #   countrow      an "in no row above" row under the rows
-#   cardsalone    allele cards shown where no row is drawn
+#   cardsalone    allele cards shown beside the message
+# and, an inversion's row held as any other:
+#   inversionsize   each inversion's row named for twice the stretch it turns
+#   inversionmember each row with an inversion holds the first member of the first row without one
 #   unjudged      the rows shown beside a drawing that failed unrefused
 set -eu
 dir=$1
@@ -217,9 +220,9 @@ case $fault in
   capcliff) plant "$p/pangenomePanels.ts" 'others.length <= completeSize ? others' 'others.length < completeSize ? others' ;;
   twicecalled) plant "$p/pangenomeWalkForms.ts" 'return calledOver(h, p.start, p.end, window)' 'return h.covered.some(([a, b]) => a <= p.start && b >= p.end)' ;;
   complexunplaced) plant "$p/pangenomeComplex.ts" 'export const UNPLACED_SHARE = 0.1' 'export const UNPLACED_SHARE = 1.1' ;;
-  complexnodes) plant "$p/pangenomeComplex.ts" 'export const READABLE_NODES = 25' 'export const READABLE_NODES = 250' ;;
-  complexrefused) plant "$p/pangenomeComplex.ts" "(error instanceof Error && 'regionTooLarge' in error) ||" 'false ||' ;;
-  complexeverywhere) plant "$p/pangenomeComplex.ts" 'const inRows = new Set(rows.flatMap(r => r.members))' 'const inRows = new Set<string>()' ;;
+  complexnodes) plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(branches === false || leavesOutMany)' ;;
+  complexrefused) plant "$p/pangenomeComplex.ts" "  error instanceof Error && 'regionTooLarge' in error" '  false' ;;
+  complexeverywhere) plant "$p/pangenomeComplex.ts" '        rows.flatMap(r => r.members),' '        [],' ;;
   complexforms) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, forms.forms)' ;;
   complexrare) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)))' ;;
   complexwithrows)
@@ -230,14 +233,17 @@ case $fault in
         </>
       ) : null}
       {(' ;;
-  rowsnodes) plant "$p/pangenomeComplex.ts" '    rows: !unplaced,' '    rows: !unplaced && graph,' ;;
-  complexgraph) plant "$p/pangenomeComplex.ts" '  const graph = !graphTooComplex({ nodes, error })' '  const graph = true' ;;
-  complexrowwords) plant "$p/PangenomeRegionBox.tsx" '                  shows.rows
-                    ? "One lane' '                  true
-                    ? "One lane' ;;
+  rowsnodes) plant "$p/pangenomeComplex.ts" '    rows: !unplaced,' '    rows: !unplaced && !tooManyNodesAlone(nodes),' ;;
+  rowsgraphnodes) plant "$p/pangenomeComplex.ts" '    !graphRefused(error) &&
+    !(' '    !graphRefused(error) &&
+    !tooManyNodesAlone(nodes) &&
+    !(' ;;
+  complexgraph) plant "$p/pangenomeComplex.ts" '    !graphRefused(error) &&
+    !(' '    true ||
+    !(' ;;
   complexlit) plant "$p/PangenomeRegionBox.tsx" 'lit: panel && lit ? litRows(panel, lit, focused !== undefined) : [],' 'lit: reading?.panel ? litRows(reading.panel, graphRow(reading.panel, region.chrom), false) : [],' ;;
   onepath)
-    plant "$p/pangenomeComplex.ts" '    !(unplaced && (branches === false || leavesOutMany))' '    !(unplaced && false)'
+    plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(tooManyNodesAlone(nodes))'
     plant "$p/PangenomeRegionBox.tsx" '  const asksTooFew =
     unplaced &&' '  const asksTooFew =
     false &&' ;;
@@ -248,14 +254,18 @@ case $fault in
     plant "$p/PangenomeRegionBox.tsx" '      asksTooFew ||
       (unplaced &&' '      false &&
       (unplaced &&' ;;
-  pointer) plant "$p/pangenomeComplex.ts" "const NOT_DRAWN = 'The graph is not drawn here.'" "const NOT_DRAWN = 'The graph is not drawn here. Open Multiway synteny above.'" ;;
-  linkpick) plant "$p/PangenomeRegionBox.tsx" '? lanesLaunch(dataset, answer, undefined, picks)' '? lanesLaunch(dataset, answer, undefined)' ;;
-  complexcut) plant "$p/PangenomeRegionBox.tsx" ': readWhole(reading.matrixRows, reading.notReadWhole)' ': readWhole(reading.matrixRows, reading.notReadWhole.slice(1))' ;;
+  pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
+  syntenylink) plant "$p/PangenomeRegionBox.tsx" '  const lanesUrl = unplaced
+    ? undefined
+    :' '  const lanesUrl = unplaced
+    ? lanesLaunch(dataset, answer, undefined)
+    :' ;;
+  complexcut) plant "$p/PangenomeRegionBox.tsx" ': readWhole(reading.matrixRows, reading.notReadWhole)' ': readWhole(reading.matrixRows, [])' ;;
   complexthreads) plant "$p/PangenomeGraph.tsx" 'data.threadsShare && data.lit.length > 0 && THREADS_CAPTION' 'data.threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
         {rows.map(row => {' ;;
-  cardsalone) plant "$p/PangenomeRegionBox.tsx" '          {settled && panel && (' '          {settled && !panel && <KnownAlleles alleles={answer.alleles} />}
-          {settled && panel && (' ;;
+  cardsalone) plant "$p/PangenomeRegionBox.tsx" '          {shows.note && <p className="ui-note ui-refused">{shows.note}</p>}' '          {shows.note && <p className="ui-note ui-refused">{shows.note}</p>}
+          <KnownAlleles alleles={answer.alleles} />' ;;
   unjudged) plant "$p/PangenomeRegionBox.tsx" '  const settled = !graphed || drawing.data !== undefined' '  const settled = !graphed || drawing.data !== undefined || Boolean(drawing.failed)'
     plant "$p/pangenomeGraphLayout.ts" 'draw(haplotypes).catch((e: unknown) => {' "Promise.reject(new Error('planted: a lost fetch')).catch((e: unknown) => {" ;;
   sharecolumn) plant "$p/PangenomeMap.tsx" '          )
@@ -270,7 +280,15 @@ case $fault in
     ...(row.haplotype ? [`${row.haplotype} among them`] : []),' ;;
   headline) plant "$p/pangenomeProse.ts" "const said = formsError ? formsErrorNote(formsError) : ''" "const said = formsError ? formsErrorNote(formsError) : '50% of haplotypes here have no change of 1 kb or more.'" ;;
   allelecard) plant "$p/PangenomeRegionBox.tsx" "<strong>{a.name}.</strong> {a.about}{' '}" "<strong>{a.name}.</strong> {a.about} Here, {a.name}: 1 of the 2 haplotypes (50%).{' '}" ;;
-  inversionrow) plant "$p/pangenomePanels.ts" "    f => !f.other && !f.marks.some(m => m.kind === 'inversion')," "    f => !f.other," ;;
+  inversionsize) plant "$p/pangenomeWalkForms.ts" 'inversionName(c.refEnd - c.refStart, twoFigures)' 'inversionName(2 * (c.refEnd - c.refStart), twoFigures)' ;;
+  inversionmember) plant "$p/pangenomePanels.ts" '      members: r.members,' "      members: r.marks.some(m => m.kind === 'inversion')
+        ? r.members.concat(
+            (
+              drawn.find(o => !o.marks.some(m => m.kind === 'inversion'))
+                ?.members ?? []
+            ).slice(0, 1),
+          )
+        : r.members," ;;
   *) echo "no fault $fault" >&2; exit 2 ;;
 esac
 echo "planted $fault in $p"

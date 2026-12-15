@@ -30,7 +30,7 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
   const panel = complex ? undefined : structural
   const out = []
   const say = (place, text) => text && out.push({ place, text: String(text), raw: String(text) })
-  const note = answerParts({ unplaced: complex, pending: false, synteny: false }).note
+  const note = answerParts({ unplaced: complex, pending: false }).note
   if (note) for (const sentence of note.split(/(?<=\.) (?=[A-Z0-9])/)) say('p.ui-note', sentence)
   else if (panel) {
     for (const row of panel.rows) {
@@ -125,8 +125,8 @@ const CASES = [
   // chr1:108.38 Mb: a departure over contig the read did not load (gfa-tabix 14.2.0's `loaded: false`) states no
   // change, so its haplotypes are not read whole; the checker once wrote its summed sides as a change
   { name: 'a departure over contig the read did not load', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'HOLE', [unloaded(20_000, 25_000, 3000)])], says: '2 kb deletion' },
-  // the page names no inversion: a form with one has no row, its haplotypes under a tenth of those aligned
-  { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '2 kb deletion' },
+  // a form with an inversion has its row, named by the stretch it turns
+  { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
 ]
 let reds = 0
 for (const c of CASES) {

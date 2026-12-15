@@ -70,8 +70,7 @@ local, two commits on `unplaced-count` 23201f47, worktree
 - A naive reader preferred KIR with no graph (`../todo/jb2hubs-kir-graph-reader-dissent.md`)
   and found the row swatches reusing the marks' colours
   (`../todo/jb2hubs-row-swatch-mark-colours.md`)
-- Before a deploy: the sweep on `unplaced-rule` re-anchors GSTT1 (rows
-  shown) and KIR (graph shown, a gate window), the page's unit tests and
+- Before a deploy: the page's unit tests and
   `checkPangenomeGraphs` run against a built page, a reader walks every
   window and link, and the owner sees GSTT1 and KIR
 - Pictures of both trees: `ada:~/work/gstt1-inv-20261215/shots/`; the GSTT1
@@ -116,29 +115,20 @@ local, two commits on `unplaced-count` 23201f47, worktree
   `fly-mc` (1ef667bbcc31) and `rice-mc` (fc9fa9c931b1) branches are
   local-only. Their rows wait on each dataset's callset and the VCF names
   check.
-- The checks session ("HPRC browser checks and GSTT1 relaxation") holds
-  the claims sweep for these windows uncommitted on gfa-to-tabix branch
-  `unplaced-rule` (worktree `.claude/worktrees/unplaced-rule`, rebased on
-  origin/main, lands as a fast-forward). It holds, from its own reading:
-  - rows refused at a tenth or more of the compared, aligned haplotypes in
-    no shown row; no judgement where none are aligned;
-  - the graph withheld over 25 nodes, where the fold refuses, and, where
-    rows are refused, where no node end has two links (or a self-link) or
-    the fold holds under nine tenths of the aligned haplotypes;
-  - each note holds only its case's sentences, and any Multiway synteny
-    pointer or the old "too complex" sentence goes red;
-  - with rows refused: no row words, counts, lit rows or thread caption,
-    only read-whole haplotypes drawn, picks by name order; the key's
-    folded-sites line let through by name until the page is on
-    bandage-core 31.1.0 (`../todo/claims-sweep-fold-line-removed.md`).
-
-  16 plants are set against 0d5a418a's code (re-check at 23201f47), not yet run. Its last full
-  gate (e8003a39) was green with every plant red; ae514e00's plant phase
-  stopped at a moved anchor. Unplantable on the gate windows: "one path"
-  alone, a refusal other than node count, plain-row swatches. Once the page
-  settles: re-anchor plants, one detached gate on ada, commit if green, then
-  the page may deploy. Dog is not swept; it rests on the page session's
-  measurement and checkPangenomeGraphs --dataset dog.
+- The claims sweep on gfa-to-tabix branch `unplaced-rule` (worktree
+  `.claude/worktrees/unplaced-rule`, on main, lands as a fast-forward) holds
+  inversion-rows bc74ac87: inversion rows held as any other row, the graph
+  beside rows wherever its fold is not refused, the 25-node limit only with
+  rows withheld, and no Multiway synteny link there
+  (`../reference/claims-sweep.md`). Its gate on ada
+  (`ada:~/work/walks8-gates/agents/claims-repaired/gate.log`) swept green;
+  every plant went red there but rowsnodes, whose drawing lost its fetch
+  and went red on a rerun alone (`try.log` beside it). Unplanted on the
+  gate windows: a graph beside the message drawing a haplotype not read
+  whole (the two such windows have none), rows with no graph (no gate
+  window's fold is refused beside rows) and one path alone. Dog is not
+  swept; it rests on the page session's measurement and
+  checkPangenomeGraphs --dataset dog.
 - bandage-core 31.1.0 is released (ed9941e; graph-fold 4.1.1 under it, which
   restored HG03942#1's 75 kb join at AMY1). The page's bump to it, which
   drops the key's folded-sites line, is a separate deploy the owner

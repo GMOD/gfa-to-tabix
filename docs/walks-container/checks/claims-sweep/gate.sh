@@ -194,17 +194,18 @@ if [ -n "$hubs" ]; then
   pieces=GRCh38#0#chr5:145584982-145604982
   # chr2:242.03 Mb: 8 haplotypes replace 1 kb by 58 bp in pieces each under 1 kb
   chr2pieces=GRCh38#0#chr2:242033877-242133877
-  # the page cannot summarize these: half chr16:14.93 Mb's haplotypes are aligned in no row, KIR folds to over 25
-  # nodes, AMY1's graph is refused and a third of its haplotypes in no row, a fifth of GSTT1's are in an inversion's
-  # form or one under minCarriers, and chr8:0.2 Mb's in forms under minCarriers or left out of the reference row
+  # rows withheld: half chr16:14.93 Mb's haplotypes are aligned in no row, a third of AMY1's (its graph refused), and
+  # a sixth of chr8:0.2 Mb's, in forms under minCarriers or left out of the reference row, beside a graph of 16 nodes;
+  # KIR has rows and a graph of over 25 nodes beside them
   chr16=GRCh38#0#chr16:14932805-14952805
   kir=GRCh38#0#chr19:54750000-54840000
   amy1=GRCh38#0#chr1:103610000-103760000
+  # GSTT1: eight rows, three of them a 2.2 kb inversion
   gstt1=GRCh38#0#chr22:23900000-24050000
   # rows refused with graphs withheld: SMN's draws 45 of 443 aligned, NPHP1's is one path drawing a quarter
   smn=GRCh38#0#chr5:70910000-70970000
   nphp1=GRCh38#0#chr2:110080000-110210000
-  # FLNA: its allele card, and no row since the page names no inversion
+  # FLNA: its allele card, and its 38 kb inversion's row
   flna=GRCh38#0#chrX:154340000-154440000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
@@ -263,38 +264,42 @@ if [ -n "$hubs" ]; then
   # a place a haplotype passes twice has no call
   caseplant twicecalled twicecalled row-members
   # rows and graph withheld apart (complexOf). Rows refused where a tenth are in no row shown: the message missing at
-  # UGT2B17 shifted left, at GSTT1 and chr8:0.2 Mb where only haplotypes its forms hold but its rows do not trip it,
-  # shown at chr4, and rows beside it at chr16. Graph refused over 25 nodes with sound rows (KIR): rows withheld, or
-  # the graph drawn with no note. With rows refused, no graph over the limit (AMY1), no words of rows, no row lit, no
-  # caption of lit threads and lanes by name, not by row (GSTT1), no haplotype drawn not read whole (chr16), and no
+  # UGT2B17 shifted left and at chr8:0.2 Mb, where only haplotypes its forms hold but its rows do not trip it, shown
+  # at chr4, and rows beside it at chr16. Beside rows the graph is drawn unless refused, over 25 nodes or not (KIR):
+  # rows withheld for its nodes, or the graph withheld. With rows refused, no graph the page asks for and must not
+  # draw, refused (AMY1) or of 42 nodes (chr1:146.95 Mb), no row lit and no caption of lit threads (chr8:0.2 Mb), no
   # graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
-  # under nine tenths of those aligned (SMN). No gate window is refused by the graph alone without being over 25
-  # nodes, so a refused cut is unplanted
+  # under nine tenths of those aligned (SMN), and no Multiway synteny link, pointer or allele card. The two gate
+  # windows that draw a graph beside the message (chr8:0.2 Mb, chr22:50.79 Mb at half width) have every haplotype
+  # read whole, so a graph drawing one not read whole (complexcut) is unplanted, and no gate window with rows is
+  # refused by the graph, so the rows-with-no-graph case is unplanted
   page complexunplaced complexunplaced "$ugt2b17left" complex
-  page complexforms complexforms "$gstt1" complex
+  page complexforms complexforms "$chr8" complex
   page complexrare complexrare "$chr8" complex
   page complexeverywhere complexeverywhere "$chr4" complex
   page complexwithrows complexwithrows "$chr16" complex-rows
   page rowsnodes rowsnodes "$kir" rows-shown
-  page complexnodes complexnodes "$kir" graph-refused
+  page rowsgraphnodes rowsgraphnodes "$kir" graph-refused
   page complexgraph complexgraph "$amy1" complex-graph
-  page complexrowwords complexrowwords "$gstt1" complex-alone
-  page complexlit complexlit "$gstt1" complex-lit
-  page complexthreads complexthreads "$gstt1" complex-alone
-  page linkpick linkpick "$gstt1" complex-picks
-  page pointer pointer "$kir" removed
+  page complexrefused complexrefused "$amy1" complex-graph
+  page complexnodes complexnodes "$chr1" complex-graph
+  page complexlit complexlit "$chr8" complex-lit
+  page complexthreads complexthreads "$chr8" complex-alone
+  page syntenylink syntenylink "$amy1" complex-link
+  page pointer pointer "$amy1" removed
   page onepath onepath "$nphp1" complex-graph
   page leavesout leavesout "$smn" complex-graph
-  page complexcut complexcut "$chr16" complex-whole
+  # an inversion's row held as any other
+  page inversionsize inversionsize "$flna" row-name
+  page inversionmember inversionmember "$gstt1" row-members
   # a claim the page no longer makes, back, fails the removed check
   page sharecolumn sharecolumn "$chr4" removed
   page rowcount rowcount "$chr4" removed
   page headline headline "$chr4" removed
   page allelecard allelecard "$cfh" removed
-  caseplant inversionrow inversionrow removed
   page countrow countrow "$chr4" removed
   page unjudged unjudged "$chr4" complex-unjudged
-  page cardsalone cardsalone "$flna" removed
+  page cardsalone cardsalone "$ugt2b17left" complex-rows
   # the fly page, each plant on a window of gate-windows-fly.jsonl: its allele cards and their citations held to
   # their entries, the genes its graph names to the page's genes, and a cited allele's row to each member's own
   # change where the row draws it

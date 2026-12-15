@@ -1,6 +1,6 @@
 ---
 name: jb2hubs-inversion-rows-vcf-label
-description: jb2hubs' undeployed e4b0b7d4 dropped every row holding an inversion, which alone withheld GSTT1's table. The rows are back on local branch inversion-rows (aafedaf8) and hold against the raw VCF at GSTT1, RHD and FLNA. Left before it ships, the claims sweep's GSTT1 case, the mark's size code and a before/after.
+description: jb2hubs' undeployed e4b0b7d4 dropped every row holding an inversion, which alone withheld GSTT1's table. The rows are back on local branch inversion-rows (aafedaf8) and hold against the raw VCF at GSTT1, RHD and FLNA. Left before it ships, the mark's size code and a before/after.
 metadata:
   repo: jb2hubs, gfa-to-tabix
 ---
@@ -34,15 +34,16 @@ metadata:
   GSTT1 no ALT is, as small variants lie inside the turned stretch
 - AMY1 gains two inversion rows that a window-crossing record keeps the VCF
   from judging. Its table is withheld, so neither is shown
+- The claims sweep on gfa-to-tabix `unplaced-rule` holds inversion rows as
+  any other row against the walk file's departures, GSTT1 among its gate
+  windows with rows shown; its plants inversionsize (FLNA) and
+  inversionmember (GSTT1) go red on row-name and row-members
 - The page's pangenome unit tests pass on ada with the two inversion tests
   rewritten; one test fails there only for a file the ada copy lacks
   (`ucsc2jbrowse/ucscExtensions/hg38.json`)
 
 ## Left to do
 
-- The claims sweep on `unplaced-rule` holds GSTT1 as a window with rows
-  withheld and the graph drawn. With the rows back no gate window has that
-  case; re-anchor its plants
 - The page's size code (`inversionName`, `pangenomePanels.ts`) takes a run's
   span, so 12 kb replaced by 11 kb of other sequence plus 1 kb turned would
   read "12 kb inversion". The VCF check catches it on the example windows
