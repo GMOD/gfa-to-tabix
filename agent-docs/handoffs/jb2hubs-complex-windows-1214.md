@@ -195,21 +195,19 @@ local, two commits on `unplaced-count` 23201f47, worktree
   review's findings are in. Two blind readers named every inversion but GSTT1's,
   10 px at its true length (3 of 10 sure). Pictures and replies:
   `~/src/walks8-evidence/inversion-step-20261216/`
-- The owner said go on 16 December. Ready and reviewed twice, none pushed:
-  bandage-core `inversion-straight` 5453a94f (31.2.0), jb2hubs `inversion-step`
-  9af35e0a (the page states `step`; least width 3 px only beside a lit inverted
-  row), gfa-to-tabix `step-key` (the sweep's `graph-step` check, its plants
-  stepgone, stepfalse and foldsites)
-- Green: bandage-core's suite; BandageJS, ggbandage and the plugin on the packed
-  core (the plugin's `docs/config.md` needs `pnpm autogen` on the bump); the
-  page's checks in both layouts and on dog; the sweep over the new page
-- Red, and what holds the release: bandage-core's claims gate, on three hover
-  counts at GSTT1 that 31.1.0 and 31.0.1 print too
-  (`../todo/fold-drops-small-inversions-from-counts.md`)
-- Order after that: bandage-core pushed and tagged, jb2hubs `inversion-step`
-  bumped to it with the graph-fold 4.1.1 age exclusion of `core-31-1`, then
-  `step-key` landed (not before: it is red on a page without the step), staging,
-  `check-pangenome-graphs` and launches, production
+- Live since 22:09Z on 16 December (release 20261216T220904Z): jb2hubs main
+  12f6e8a5 on bandage-core 31.2.0. The sweep in front of the deploy was green
+  over 29 windows with every plant red on its check; the browser checks, the 47
+  launches and the clicked inversion rows passed on staging and on the live site
+- bandage-core 31.2.0 went out with its claims gate red on the three GSTT1 hover
+  counts that 31.1.0 prints too, the owner leaving the call to the session:
+  `../todo/fold-drops-small-inversions-from-counts.md` is next, and the gate
+  stays red until it lands
+- The plugin's bump to 31.2.0 takes `docs/config.md` from its `core-next`
+  branch (e5776197), which bandage-core's CI tests meanwhile; delete the branch
+  once that lands
+- Superseded and unmerged: bandage-core `inversion-bow`, `inversion-direction`,
+  `inversion-highlight`, `inversion-step`
 - Logs: `ada:~/work/walks8-gates/agents/inversion-release/`
 
 ## Branches and sessions
