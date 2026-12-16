@@ -13,7 +13,8 @@ CI runs these on every push:
   [Walk files in brief](walks-format-in-brief.md) or
   [Walk files by example](walks-format-by-example.md) quotes a line that
   the tool does not write for
-  [walks-example.gfa](figures/walks-example.gfa)
+  [walks-example.gfa](figures/walks-example.gfa), or when the `tabix` query
+  in [The node and link index](index-format.md) is not what the file returns
 - `scripts/check-links.py`: every relative link and anchor in the Markdown
 - `scripts/check-claims.py`: every normative sentence of
   [walks-format.md](walks-format.md), [walks-writer.md](walks-writer.md)

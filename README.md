@@ -2,17 +2,20 @@
 
 gfa-to-tabix indexes a pangenome graph by genome coordinate, so a browser can
 fetch any region of it from a static web host without downloading the whole
-graph. It reads a GFA file, either an rGFA from minigraph or Minigraph-Cactus
-or a plain GFA with P or W lines. It writes a Tabix index of the graph's nodes
-and links and, with `--walks`, walk files holding every haplotype's path. In
-JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads both, as
-[@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one static
-binary and needs no bgzip or tabix.
+graph. It reads a GFA and writes two kinds of file:
 
-| Output | Holds | Format | Command |
-|---|---|---|---|
-| `out.graph.bed.gz` and its `.tbi` | the graph's nodes and links, by reference coordinate | Tabix | `gfa-to-tabix graph.gfa -o out` |
-| `out.GRCh38.walks.gz` and its `.idx` | every haplotype's path, in tiles along the reference | walk format 8, not Tabix | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
+| | Node and link index | Walk file |
+|---|---|---|
+| **Holds** | the graph's nodes and links | every haplotype's path |
+| **Files** | `out.graph.bed.gz` + `.tbi` | `out.GRCh38.walks.gz` + `.idx` |
+| **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
+| **Command** | `gfa-to-tabix graph.gfa -o out` | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
+| **Input** | an rGFA from minigraph or Minigraph-Cactus, or a plain GFA with P or W lines | a base-level GFA with P or W lines |
+| **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
+
+In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads
+both, as [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one
+static binary and needs no bgzip or tabix.
 
 ## Quick start: download the binary and index a graph
 
@@ -46,12 +49,9 @@ vg convert -f chr22.gbz > chr22.gfa
 
 `--walks` reads a base-level GFA with integer node ids and W or P lines, as `vg
 convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
-walk format 8, gfa-to-tabix's own format, and the small
-`chr22.GRCh38.walks.gz.idx` beside it.
-
-A walk file splits the paths into tiles along the reference, with a table of
-each tile's bytes, so a reader fetches only the tiles over a region
-([walk files in brief](docs/walks-format-in-brief.md#how-a-reader-fetches-one-region-the-idx-then-a-table-then-the-tiles)).
+walk format 8, and the small `chr22.GRCh38.walks.gz.idx` beside it. The paths
+are split into tiles along the reference, so a reader fetches only the tiles
+over a region ([walk files in brief](docs/walks-format-in-brief.md)).
 
 A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
 from each assembly mapped back onto the graph
@@ -77,9 +77,12 @@ gfa-to-tabix's files of the HPRC v2.1 graph.
 
 ## Documentation
 
-- [The node and link index](docs/index-format.md): its inputs and columns
+- [FAQ](docs/faq.md): which graphs work, what is Tabix and what isn't, and why a
+  haplotype can be missing from a region
+- [The node and link index](docs/index-format.md): the Tabix file, its inputs
+  and columns
 - [Walk files in brief](docs/walks-format-in-brief.md): the walk format on
-  one small example
+  one page, with figures
 - [Walk files by example](docs/walks-format-by-example.md): the brief's
   example file, line by line
 - [Walk format 8](docs/walks-format.md): the specification

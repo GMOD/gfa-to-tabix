@@ -1,29 +1,49 @@
 # The node and link index
 
-- **In:** an rGFA, or a plain GFA with paths; see
-  [inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)
-- **Out:** `<prefix>.graph.bed.gz` and its `.tbi`, one row per node and one
-  per link
-- **Filing:** the tool files each row under a reference interval, so one region
-  query returns the nodes and links a browser draws there
-- **One file:** every drawing of a graph needs nodes and links together, so one
-  query returns both ([ADR 0007](adr/0007-node-link-format-2.md))
+The index is a Tabix file of a pangenome graph's nodes and links. In the default
+layout they are sorted by reference coordinate, and one `tabix` query returns the part of the graph under a
+region, including the nodes that are not on the reference.
 
-A node off the reference, such as CHM13's s5, has no chr1 coordinate, so the
-tool files its row under the chr1 interval its bubble spans, from the start of
-s2, the reference node s5 leaves, to the end of s4, the reference node it
-rejoins. A query of chr1:13-18 then returns s5 beside s2. The row holds s5's
-own coordinate, CHM13 10 to 25, in its later columns. Link rows come back in
-the same query, filed the same way, under an interval that covers what both
-their nodes reach
-([layouts](#layouts-which-reference-interval-a-row-is-filed-under)):
+| | |
+|---|---|
+| **Holds** | one row per node and one per link; no bases and no haplotype paths |
+| **Files** | `<prefix>.graph.bed.gz` and its `.tbi` |
+| **Coordinates** | the reference genome's by default; [`--layout contig`](#layouts-which-reference-interval-a-row-is-filed-under) and [giant components](#giant-components---max-component-filed-under-their-own-coordinates) use each node's own |
+| **Is it Tabix?** | Yes. `tabix`, htslib and any Tabix library read it |
+| **Written from** | an rGFA, or a plain GFA with paths ([inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)) |
+
+```bash
+gfa-to-tabix hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc     # rGFA
+gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli     # plain GFA
+```
+
+## A node off the reference is filed under the reference its bubble spans
+
+In [overview.gfa](figures/overview.gfa), node s5 comes from CHM13 and has no
+chr1 coordinate. Its bubble leaves the reference at s2 and rejoins it at s4,
+so the tool files s5 under chr1 10-40, from the start of s2 to the end of s4:
 
 ![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
 
-```bash
-gfa-to-tabix hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc
-gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli
+A query of chr1:13-18 therefore returns s5 beside s2, with the links around them.
+The first three columns are the interval a row is filed under, `N` marks a
+node and `L` a link:
+
 ```
+$ tabix example.graph.bed.gz chr1:13-18
+chr1  0   40  L  s1+  s2+  chr1   0   10  0  chr1   10  20  0
+chr1  0   40  L  s2+  s3+  chr1   10  20  0  chr1   20  30  0
+chr1  0   40  L  s2+  s5+  chr1   10  20  0  CHM13  10  25  1
+chr1  10  20  N  s2   0    chr1   10  20
+chr1  10  40  L  s3+  s4+  chr1   20  30  0  chr1   30  40  0
+chr1  10  40  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
+chr1  10  40  N  s5   1    CHM13  10  25
+```
+
+The later columns hold each node's own coordinate, such as CHM13 10 to 25 for
+s5 ([every column](#the-header-node-rows-and-link-rows)).
+
+## Options
 
 | Option                 | Effect                                                                                  |
 | ---------------------- | --------------------------------------------------------------------------------------- |

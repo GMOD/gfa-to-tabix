@@ -6,7 +6,9 @@ lines it writes.
 With --check, exits 1 if a figure differs from what the tool writes now.
 Either way, exits 1 if docs/walks-format-in-brief.md or
 docs/walks-format-by-example.md quotes a W line, a walk file line or a
-directory line that the example's files lack.
+directory line that the example's files lack, or if the `tabix` query that
+docs/index-format.md shows is not the rows the overview figure's region
+returns.
 """
 
 import gzip
@@ -423,6 +425,19 @@ def misquoted(lines, directory):
             if fenced and fields and (fields[0] in QUOTED or fields[0].startswith(f"{REF}#")):
                 quoted.append((page, fields))
     return [(page, " ".join(fields)) for page, fields in quoted if fields not in written]
+
+
+def misquoted_query(rows):
+    """The rows docs/index-format.md prints under its `tabix` command, where
+    they are not the overview example's rows over QUERY, in file order."""
+    seq, qstart, qend = QUERY
+    page = FIGURES.parent / "index-format.md"
+    command = f"$ tabix {EXAMPLE_PREFIX}.graph.bed.gz {seq}:{qstart + 1}-{qend}\n"
+    _, found, after = page.read_text().partition(command)
+    quoted = [line.split() for line in after.partition("\n```")[0].splitlines()]
+    if found and quoted == [r for r in rows if overlaps(r)]:
+        return []
+    return [(page, command.strip())]
 
 
 def file_label(c, x, y, parts, size=12):
@@ -846,7 +861,7 @@ def generate(binary):
         rows = built(binary, tmp, "overview", [], EXAMPLE_PREFIX)
         example = built(binary, tmp, EXAMPLE, WALK_OPTIONS, EXAMPLE_PREFIX)
     parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa", EXAMPLE_PREFIX)
-    return misquoted(*example), {
+    return misquoted(*example) + misquoted_query(rows), {
         EXAMPLE: example_svg(parts),
         "walks-rows": rows_svg(parts),
         "walks-read": read_svg(parts),
@@ -862,7 +877,7 @@ def main():
     check = "--check" in sys.argv[1:]
     wrong, figures = generate(Path(args[0]).resolve())
     for page, line in wrong:
-        print(f"{page}: not a line of {EXAMPLE}.gfa, its walk file or its directory: {line}")
+        print(f"{page}: not what the tool writes for the example: {line}")
     stale = [FIGURES / f"{figure}.svg" for figure in figures]
     stale = [svg for svg, drawing in zip(stale, figures.values()) if not svg.exists() or svg.read_text() != drawing]
     for svg in stale:
@@ -873,7 +888,7 @@ def main():
     if check and stale:
         sys.exit("figures.py: docs/figures is stale; run scripts/figures.py <binary> to redraw it")
     if wrong:
-        sys.exit(f"figures.py: a page misquotes {EXAMPLE}.gfa or its walk file")
+        sys.exit(f"figures.py: a page misquotes an example's GFA or files")
 
 
 if __name__ == "__main__":
