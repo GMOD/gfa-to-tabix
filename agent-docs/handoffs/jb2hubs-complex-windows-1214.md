@@ -139,12 +139,20 @@ local, two commits on `unplaced-count` 23201f47, worktree
   reader saw no difference at any of three loci with it); `threads.minWidth`
   has no default, the page sets 3 (jb2hubs `inversion-bow` 969fe02f)
 - That rule puts heads along a whole haplotype whose contig lies the other
-  way (GSTT1 "37 kb replaced by 6 bp"), so the page is to turn such walks
-  the reference's way before drawing; an agent has it
+  way (GSTT1 "37 kb replaced by 6 bp"), so the page turns a walk piece whose
+  two ends both read the reference backwards before drawing it (jb2hubs
+  `inversion-bow` 2830acd1, 993 unit tests; its typecheck has not run in a
+  full worktree). Nothing else on six windows' rows moved
 - A naive reader named the three inversions from the bow's marks. Under FMMM
   the same reader took FLNA's drawing to contradict the table, and RHD and
   GSTT1 cannot be told: the bow stays a straight-layout mark, FMMM as today
-- The bow ships only after the owner has seen real before and after renders
+- The owner has the real before and after renders and one question, ship or
+  not: https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg (this replaces
+  VoVvZtAGQF39gSvYLG5Y3k). On a yes: review 7eb99486 and 2830acd1, rebase
+  jb2hubs `inversion-bow` onto main, release bandage-core with 7eb99486, bump
+  it there (the bump also drops the key's folded-sites line), teach the claims
+  sweep the bow, then staging and production
+- Renders: `~/src/walks8-evidence/inversion-drawing-20261215/final/`
 
 ## Branches and sessions
 
