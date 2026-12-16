@@ -5,9 +5,9 @@ description: Live state on the night of 14 December of the jb2hubs pangenome pag
 
 # jb2hubs complex windows, 14 December
 
-## State: everything held
+## State on 14 December: everything held
 
-Nothing from tonight is deployed. The owner looked at the refused-window
+Nothing from that night was deployed then; see 16 December below. The owner looked at the refused-window
 before/after (https://claude.ai/artifact/D5AuMMwfx4EgLkcmJHoiQF) and found
 two flaws that no agent had caught:
 
@@ -122,6 +122,29 @@ local, two commits on `unplaced-count` 23201f47, worktree
   on its lane under the bow, the hourglass too flat to read, and RHD's thread
   a hairline; the agent is fixing the three. The mock-ups on artifact
   VoVvZtAGQF39gSvYLG5Y3k are replaced once the fixed renders are in
+
+### 16 December: the repairs land, the bow is corrected
+
+- Staging serves `inversion-rows` 3c09b7a4 (rebased) since 13:34Z. Against
+  it: `checkPangenomeGraphs` 12 of 12 HPRC in both layouts and 3 of 3 dog,
+  47 of 47 launches, every example looked at; HLA drew table and graph in
+  12.6 s. Logs and shots: `ada:~/work/walks8-gates/agents/landing-gates/staging-*`
+- jb2hubs main is 3c09b7a4, pushed, and its production deploy runs from
+  `ada:~/src/jb2hubs` with the claims gate in front (`prod.log`,
+  `prod.exit` in the same folder)
+- A code review of the bow (764f52d1) found it took heads off reversals it
+  drew no bow for, and drew one inversion with a variant inside as two.
+  bandage-core 7eb99486: heads stay on every node read backwards except
+  under a bow drawn; only a clean run gets a bow; `twoway` is gone (a blind
+  reader saw no difference at any of three loci with it); `threads.minWidth`
+  has no default, the page sets 3 (jb2hubs `inversion-bow` 969fe02f)
+- That rule puts heads along a whole haplotype whose contig lies the other
+  way (GSTT1 "37 kb replaced by 6 bp"), so the page is to turn such walks
+  the reference's way before drawing; an agent has it
+- A naive reader named the three inversions from the bow's marks. Under FMMM
+  the same reader took FLNA's drawing to contradict the table, and RHD and
+  GSTT1 cannot be told: the bow stays a straight-layout mark, FMMM as today
+- The bow ships only after the owner has seen real before and after renders
 
 ## Branches and sessions
 
