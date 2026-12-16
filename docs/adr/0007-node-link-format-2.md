@@ -1,6 +1,8 @@
 # ADR 0007: Node and link format 2
 
-- **Status:** accepted, 2026-10-28; the default from gfa-to-tabix 2.0
+- **Status:** accepted, 2026-10-28; the default from gfa-to-tabix 2.0, and the
+  only format since `--format 1` and the `alleles` command were removed on
+  2026-12-16
 - **Decides:** the next node and link format: one file, a header, and a plain
   GFA's carriers as bits
 - **Measured by:** HPRC release 2's pggb chrY and chr22 and HPRC v2.1's
@@ -32,7 +34,7 @@
 
 - gfa-to-tabix writes `<prefix>.graph.bed.gz`, nodes and links in one file,
   each row's kind, `N` or `L`, after its interval and format 1's columns
-  after that. `--format 1` writes format 1's two files
+  after that. `--format 1` wrote format 1's two files until its removal
 - The first line is `#gfa-to-tabix  format:i:2  layout:Z:<layout>
   graph:Z:<hash>`, the hash an FNV-1a sum over each segment's id and length,
   which the order of the S lines doesn't change
@@ -43,8 +45,7 @@
 - Readers refuse a format they don't know and skip header lines and tags they
   don't know. A file with no `#gfa-to-tabix` line is format 1
 - `build` writes its fine index, contig index and coarse tier as format 2 and
-  sets `"format": 2` in `graph.json` and the track config. The allele inventory splits
-  the contig index's rows back into format 1's. Before 2.1.0, `build` wrote
+  sets `"format": 2` in `graph.json` and the track config. Before 2.1.0, `build` wrote
   the contig index as a format 1 pair
 
 ## Evidence

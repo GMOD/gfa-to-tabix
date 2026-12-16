@@ -21,24 +21,22 @@ while read -r gfa reference; do
       case="$gfa $reference below $below $layout"
       if ! npx -y -p "@jbrowse/bandage-core@$version" bandage-fold "$data/$gfa" --below "$below" \
         ${reference:+--reference "$reference"} 2>/dev/null |
-        "$binary" - --layout "$layout" --format 1 -o "$work/js" > /dev/null 2>&1; then
+        "$binary" - --layout "$layout" -o "$work/js" > /dev/null 2>&1; then
         echo "FAIL bandage-fold $case"
         failed=1
         continue
       fi
-      if ! "$binary" fold "$data/$gfa" --below "$below" --layout "$layout" --format 1 \
+      if ! "$binary" fold "$data/$gfa" --below "$below" --layout "$layout" \
         ${reference:+--reference "$reference"} -o "$work/rs" > /dev/null 2>&1; then
         echo "FAIL gfa-to-tabix fold $case"
         failed=1
         continue
       fi
-      for kind in segs links; do
-        if ! cmp -s <(gzip -dc "$work/js.$kind.bed.gz") <(gzip -dc "$work/rs.$kind.bed.gz"); then
-          echo "FAIL $kind $case"
-          diff <(gzip -dc "$work/js.$kind.bed.gz") <(gzip -dc "$work/rs.$kind.bed.gz") | head -4
-          failed=1
-        fi
-      done
+      if ! cmp -s <(gzip -dc "$work/js.graph.bed.gz") <(gzip -dc "$work/rs.graph.bed.gz"); then
+        echo "FAIL $case"
+        diff <(gzip -dc "$work/js.graph.bed.gz") <(gzip -dc "$work/rs.graph.bed.gz") | head -4
+        failed=1
+      fi
     done
   done
   if [ $failed -eq 0 ]; then

@@ -1,4 +1,3 @@
-mod alleles;
 mod anchor;
 mod bed;
 mod bubbles;
@@ -27,7 +26,7 @@ use std::process;
 use clap::Parser;
 use flate2::read::MultiGzDecoder;
 
-use bed::{Format, Layout};
+use bed::Layout;
 use cli::{Cli, Command};
 use gfa::Graph;
 
@@ -129,10 +128,7 @@ fn index(cli: Cli) -> Result<(), String> {
     let (mut graph, placed) = load_placed(&gfa, cli.reference.as_deref())?;
     // The rows need no paths, which hold most of a pggb graph's memory.
     graph.paths = Vec::new();
-    match cli.format {
-        Format::One => write_index(&graph, &placed, layout, cli.max_component.0, &prefix).map(drop),
-        Format::Two => write_graph(&graph, &placed, layout, cli.max_component.0, &prefix).map(drop),
-    }
+    write_graph(&graph, &placed, layout, cli.max_component.0, &prefix).map(drop)
 }
 
 fn index_rows(
@@ -140,45 +136,17 @@ fn index_rows(
     placed: &place::Placed,
     layout: Layout,
     max_component: Option<u64>,
-    format: Format,
 ) -> (anchor::Spans, Vec<bed::Row>, Vec<bed::Row>, usize) {
     let spans = match layout {
         Layout::Anchored => anchor::anchored(graph, placed, max_component),
         Layout::Contig => anchor::by_contig(placed),
     };
-    let nodes = bed::node_rows(graph, placed, &spans, layout, format);
-    let (links, skipped) = bed::link_rows(graph, placed, &spans, layout, format);
+    let nodes = bed::node_rows(graph, placed, &spans, layout);
+    let (links, skipped) = bed::link_rows(graph, placed, &spans, layout);
     (spans, nodes, links, skipped)
 }
 
-// Returns the rows written: the nodes', then the links'.
-fn write_index(
-    graph: &Graph,
-    placed: &place::Placed,
-    layout: Layout,
-    max_component: Option<u64>,
-    prefix: &str,
-) -> Result<(Vec<bed::Row>, Vec<bed::Row>), String> {
-    let (spans, mut nodes, mut links, skipped) =
-        index_rows(graph, placed, layout, max_component, Format::One);
-    bed::sort(&mut nodes, &spans);
-    bed::sort(&mut links, &spans);
-    let nodes_path = format!("{prefix}.segs.bed.gz");
-    let links_path = format!("{prefix}.links.bed.gz");
-    let index = bed::write(&nodes_path, b"", &nodes, &spans)?;
-    bed::write(&links_path, b"", &links, &spans)?;
-    report(
-        graph,
-        placed,
-        &spans,
-        max_component,
-        skipped,
-        &format!("{nodes_path}, {links_path} (+ .{index})"),
-    );
-    Ok((nodes, links))
-}
-
-// Format 2: nodes and links in one file, each row's kind after its interval,
+// Nodes and links in one file, each row's kind after its interval,
 // under a header naming the format, layout, graph and, for a plain GFA, the
 // assemblies that SB:H: numbers. Returns the rows written.
 fn write_graph(
@@ -188,8 +156,7 @@ fn write_graph(
     max_component: Option<u64>,
     prefix: &str,
 ) -> Result<Vec<bed::Row>, String> {
-    let (spans, mut rows, links, skipped) =
-        index_rows(graph, placed, layout, max_component, Format::Two);
+    let (spans, mut rows, links, skipped) = index_rows(graph, placed, layout, max_component);
     rows.extend(links);
     bed::sort(&mut rows, &spans);
     let layout = match layout {
@@ -269,7 +236,6 @@ fn write_tier(
     below: i64,
     layout: Layout,
     max_component: Option<u64>,
-    format: Format,
     prefix: &str,
 ) -> Result<(), String> {
     let folded = Graph::read(io::Cursor::new(fold::fold(graph, placed, below)))?;
@@ -283,10 +249,7 @@ fn write_tier(
     let summary = format!("tier folded under {below} bp from: {}", placed.summary);
     let mut placed = place::from_tags(&folded);
     placed.summary = summary;
-    match format {
-        Format::One => write_index(&folded, &placed, layout, max_component, prefix).map(drop),
-        Format::Two => write_graph(&folded, &placed, layout, max_component, prefix).map(drop),
-    }
+    write_graph(&folded, &placed, layout, max_component, prefix).map(drop)
 }
 
 fn run(cli: Cli) -> Result<(), String> {
@@ -302,7 +265,6 @@ fn run(cli: Cli) -> Result<(), String> {
             snarls,
             tier,
             max_component,
-            format,
         } => build::run(&build::Options {
             graph: gfa,
             prefix: out,
@@ -311,9 +273,7 @@ fn run(cli: Cli) -> Result<(), String> {
             snarls,
             tier,
             max_component: max_component.0,
-            format,
         }),
-        Command::Alleles { prefix } => alleles::run(&prefix),
         Command::Bubbles {
             snarls,
             out,
@@ -327,19 +287,10 @@ fn run(cli: Cli) -> Result<(), String> {
             reference,
             layout,
             max_component,
-            format,
             out,
         } => {
             let (graph, placed) = load_placed(&gfa, reference.as_deref())?;
-            write_tier(
-                &graph,
-                &placed,
-                below,
-                layout,
-                max_component.0,
-                format,
-                &out,
-            )
+            write_tier(&graph, &placed, below, layout, max_component.0, &out)
         }
     }
 }

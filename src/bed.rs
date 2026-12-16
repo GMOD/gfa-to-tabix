@@ -25,17 +25,6 @@ pub enum Layout {
     Contig,
 }
 
-// 1 writes nodes and links to two files, a plain GFA's carriers named in
-// SM:Z: on both. 2 writes one file, each row's kind after its interval, and
-// carriers as SB:H: bits, a link row's for both its nodes.
-#[derive(Clone, Copy, PartialEq, clap::ValueEnum)]
-pub enum Format {
-    #[value(name = "1")]
-    One,
-    #[value(name = "2")]
-    Two,
-}
-
 // A row's text stops before its carrier lists, which rows share rather than
 // copy: on pggb chrY the lists are 90% of the link rows' text.
 pub struct Row {
@@ -97,24 +86,15 @@ fn row(
 }
 
 // One row per interval a node is filed under. By contig that is its
-// coordinate: `sequence start end id rank [carriers]`. Anchored, the interval
+// coordinate: `sequence start end N id rank [carriers]`. Anchored, the interval
 // leads and the node's coordinate follows the rank:
-// `anchorSequence anchorStart anchorEnd id rank sequence start end [carriers]`.
-pub fn node_rows(
-    graph: &Graph,
-    placed: &Placed,
-    spans: &Spans,
-    layout: Layout,
-    format: Format,
-) -> Vec<Row> {
+// `anchorSequence anchorStart anchorEnd N id rank sequence start end [carriers]`.
+pub fn node_rows(graph: &Graph, placed: &Placed, spans: &Spans, layout: Layout) -> Vec<Row> {
     let mut rows = Vec::new();
     for ((id, node), filed) in graph.node_ids.iter().zip(&placed.nodes).zip(&spans.nodes) {
         let Some(node) = node else { continue };
         let rank = node.rank.to_string();
-        let mut rest = Vec::new();
-        if format == Format::Two {
-            rest.extend_from_slice(b"N\t");
-        }
+        let mut rest = b"N\t".to_vec();
         push_fields(&mut rest, &[id, rank.as_bytes()]);
         if layout == Layout::Anchored {
             rest.push(b'\t');
@@ -125,10 +105,7 @@ pub fn node_rows(
                 node.end,
             );
         }
-        let tag = node
-            .carriers
-            .as_ref()
-            .map(|c| placed.carrier_tag(c, format));
+        let tag = node.carriers.as_ref().map(|c| placed.carrier_tag(c));
         let carriers = [tag, None];
         rows.extend(filed.iter().map(|&span| row(spans, span, &rest, &carriers)));
     }
@@ -145,7 +122,6 @@ pub fn link_rows(
     placed: &Placed,
     spans: &Spans,
     layout: Layout,
-    format: Format,
 ) -> (Vec<Row>, usize) {
     let nodes = &placed.nodes;
     let mut rows = Vec::new();
@@ -156,10 +132,7 @@ pub fn link_rows(
             skipped += 1;
             continue;
         };
-        let mut rest = Vec::new();
-        if format == Format::Two {
-            rest.extend_from_slice(b"L\t");
-        }
+        let mut rest = b"L\t".to_vec();
         for (id, reversed) in [
             (source, link.source_reversed),
             (target, link.target_reversed),
@@ -174,10 +147,7 @@ pub fn link_rows(
         push_coordinates(&mut rest, name(b), b.start, b.end);
         write!(rest, "\t{}", b.rank).expect("a Vec takes every write");
         let carriers = match (&a.carriers, &b.carriers) {
-            (Some(a), Some(b)) => [
-                Some(placed.carrier_tag(a, format)),
-                Some(placed.carrier_tag(b, format)),
-            ],
+            (Some(a), Some(b)) => [Some(placed.carrier_tag(a)), Some(placed.carrier_tag(b))],
             _ => [None, None],
         };
         let ends = spans.links[source].iter().chain(&spans.links[target]);

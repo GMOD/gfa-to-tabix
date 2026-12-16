@@ -1,7 +1,6 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
-use crate::bed::Format;
 use crate::gfa::{Graph, blunt_error, collision, haplotype, sample, text};
 use crate::intern::Interner;
 
@@ -16,11 +15,10 @@ pub struct Node {
     pub carriers: Option<Arc<Carriers>>,
 }
 
-// Indexes into `Placed::assemblies`, and the tags each format writes for them,
-// rendered once for the first row that asks
+// The assemblies, numbered in the order of the P and W lines, and the SB:H: tag
+// for them, rendered once for the first row that asks
 pub struct Carriers {
     ids: Box<[u32]>,
-    names: OnceLock<Arc<[u8]>>,
     bits: OnceLock<Arc<[u8]>>,
 }
 
@@ -31,9 +29,7 @@ pub struct Placed {
     // to read forward there
     pub flipped: Vec<bool>,
     pub from_tags: bool,
-    // assembly names in the order of the P and W lines; empty for rGFA
-    pub assemblies: Vec<Vec<u8>>,
-    // the same in byte order, which SB:H: numbers from 0
+    // assembly names in byte order, which SB:H: numbers from 0; empty for rGFA
     pub samples: Vec<Vec<u8>>,
     // each assembly's place in `samples`
     bit_of: Vec<u32>,
@@ -42,27 +38,18 @@ pub struct Placed {
 }
 
 impl Placed {
-    // SM:Z: for format 1, SB:H: for format 2
-    pub fn carrier_tag(&self, carriers: &Carriers, format: Format) -> Arc<[u8]> {
-        match format {
-            Format::One => carriers.names.get_or_init(|| {
-                let names: Vec<&[u8]> = carriers
-                    .ids
-                    .iter()
-                    .map(|&id| self.assemblies[id as usize].as_slice())
-                    .collect();
-                [b"SM:Z:".as_slice(), &names.join(&b',')].concat().into()
-            }),
-            Format::Two => carriers.bits.get_or_init(|| {
+    pub fn carrier_tag(&self, carriers: &Carriers) -> Arc<[u8]> {
+        carriers
+            .bits
+            .get_or_init(|| {
                 [
                     b"SB:H:".as_slice(),
                     &carrier_bits(&carriers.ids, &self.bit_of),
                 ]
                 .concat()
                 .into()
-            }),
-        }
-        .clone()
+            })
+            .clone()
     }
 }
 
@@ -86,7 +73,6 @@ pub fn from_tags(graph: &Graph) -> Placed {
         nodes,
         flipped: reversed_by_their_own_walks(graph),
         from_tags: true,
-        assemblies: Vec::new(),
         samples: Vec::new(),
         bit_of: Vec::new(),
         summary: "rGFA: coordinates from SN/SO/SR tags".into(),
@@ -379,7 +365,6 @@ pub fn from_paths(graph: &Graph, reference: Option<&str>) -> Result<Placed, Stri
                 let carriers = shared.entry(carriers).or_insert_with_key(|ids| {
                     Arc::new(Carriers {
                         ids: ids.as_slice().into(),
-                        names: OnceLock::new(),
                         bits: OnceLock::new(),
                     })
                 });
@@ -398,7 +383,6 @@ pub fn from_paths(graph: &Graph, reference: Option<&str>) -> Result<Placed, Stri
         nodes,
         flipped,
         from_tags: false,
-        assemblies,
         samples,
         bit_of,
         summary: format!(
@@ -577,9 +561,6 @@ mod tests {
         .unwrap();
         let placed = from_paths(&graph, Some("A#1")).unwrap();
         let carriers = placed.nodes[0].as_ref().unwrap().carriers.as_ref().unwrap();
-        assert_eq!(
-            &*placed.carrier_tag(carriers, Format::One),
-            b"SM:Z:A.1,B.1".as_slice()
-        );
+        assert_eq!(&*placed.carrier_tag(carriers), b"SB:H:3".as_slice());
     }
 }

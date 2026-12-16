@@ -19,10 +19,21 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::alleles::commify;
 use crate::bed::{self, Line};
 
 const HEADER: &str = "#chrom\tstart\tend\tname\tscore\tstrand\tthickStart\tthickEnd\titemRgb\tstrain\tclass\tdelta\tpathLen\trefLen\talleles\tnonRef\tpath\n";
+
+fn commify(n: i64) -> String {
+    let digits = n.unsigned_abs().to_string();
+    let mut out = String::new();
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push(',');
+        }
+        out.push(c);
+    }
+    if n < 0 { format!("-{out}") } else { out }
+}
 
 struct Call {
     chrom: String,

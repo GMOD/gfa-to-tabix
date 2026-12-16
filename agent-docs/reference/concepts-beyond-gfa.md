@@ -40,8 +40,7 @@ departures, abridged blocks or placement choices.
   doubled `SB:H:` to its own change
   (`../ideas/waiting-on-a-call/index-carrier-tag-names.md`)
 - What is left is about what users are shown, not bytes: one abridge
-  budget, `--format 1` out of the docs, readers' strings that use the
-  format's words, and one mark for a haplotype leaving the reference
+  budget, readers' strings that use the format's words, and one mark for a haplotype leaving the reference
   however it is encoded (`../ideas/waiting-on-a-call/after-freeze-format-story.md`)
 
 ## A reader from the page alone, 2026-11-19

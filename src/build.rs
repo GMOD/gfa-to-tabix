@@ -7,11 +7,10 @@ use std::io::{self, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::thread::{self, JoinHandle};
 
-use crate::bed::{self, Format, Layout, Line, Row};
+use crate::bed::{self, Layout, Line, Row};
+use crate::bubbles;
 use crate::gfa::Graph;
 use crate::json::{Json, object, text};
-use crate::place::Placed;
-use crate::{alleles, bubbles};
 
 const PLUGIN_URL: &str = "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/dist/jbrowse-plugin-graphgenomeviewer.esm.js";
 
@@ -23,7 +22,6 @@ pub struct Options {
     pub snarls: Option<String>,
     pub tier: Option<i64>,
     pub max_component: Option<u64>,
-    pub format: Format,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -258,12 +256,13 @@ fn bubble_file(
     }
 }
 
-// The PanSN sample of the first reference segment among format 1's node rows,
-// as `GRCh38` from `GRCh38#0#chr1`; None for a bare name.
-fn reference_sample(nodes: &[String]) -> Option<String> {
-    let text = nodes
-        .iter()
-        .find(|line| line.split('\t').nth(4) == Some("0"))?;
+// The PanSN sample of the first reference segment among the contig index's
+// rows, as `GRCh38` from `GRCh38#0#chr1`; None for a bare name.
+fn reference_sample(rows: &[Row]) -> Option<String> {
+    let text = rows.iter().map(Row::text).find(|line| {
+        let mut columns = line.split('\t').skip(3);
+        columns.next() == Some("N") && columns.nth(1) == Some("0")
+    })?;
     let name = text.split('\t').next()?;
     let parts: Vec<&str> = name.split('#').collect();
     (parts.len() >= 3 && !parts[0].is_empty()).then(|| parts[0].to_string())
@@ -280,13 +279,6 @@ struct Csi {
     bubbles: bool,
 }
 
-fn index_suffix(format: Format) -> &'static str {
-    match format {
-        Format::One => ".segs.bed.gz",
-        Format::Two => ".graph.bed.gz",
-    }
-}
-
 fn has_csi(path: &str) -> bool {
     std::path::Path::new(&format!("{path}.csi")).exists()
 }
@@ -298,7 +290,6 @@ struct Built<'a> {
     contig: String,
     sample: Option<String>,
     assembly: String,
-    format: Format,
     tier: i64,
     bubbles: bool,
     csi: Csi,
@@ -309,7 +300,7 @@ impl Built<'_> {
         let base = self.base;
         let tier = self.tier;
         let file = |present: bool, name: String| if present { text(name) } else { Json::Null };
-        let format = || Json::Number(self.format_number());
+        let format = || Json::Number(2);
         object([
             ("schema", Json::Number(1)),
             ("reference", self.sample.clone().map_or(Json::Null, text)),
@@ -331,13 +322,6 @@ impl Built<'_> {
         ])
     }
 
-    fn format_number(&self) -> i64 {
-        match self.format {
-            Format::One => 1,
-            Format::Two => 2,
-        }
-    }
-
     fn tracks(&self) -> Vec<Json> {
         let base = self.base;
         let stem = base.replace(['.', '-'], "_");
@@ -356,16 +340,16 @@ impl Built<'_> {
             ])
         };
         let csi = |on: bool| on.then_some(("csi", Json::Bool(true)));
-        let format = || (self.format == Format::Two).then_some(("format", Json::Number(2)));
+        let format = || ("format", Json::Number(2));
         let mut graph_adapter = vec![("type", text("GfaTabixAdapter")), ("uri", text(base))];
-        graph_adapter.extend(format());
+        graph_adapter.push(format());
         graph_adapter.extend(csi(self.csi.graph));
         graph_adapter.extend(pansn());
         let mut coarse = vec![
             ("uri", text(format!("{base}.fold{}", self.tier))),
             ("foldBelowBp", Json::Number(self.tier)),
         ];
-        coarse.extend(format());
+        coarse.push(format());
         if self.csi.coarse != self.csi.graph {
             coarse.push(("csi", Json::Bool(self.csi.coarse)));
         }
@@ -427,27 +411,6 @@ impl Built<'_> {
             ),
             ("tracks", Json::List(self.tracks())),
         ])
-    }
-}
-
-// Writes the index in one layout, and returns its node rows' text
-fn write_layout(
-    graph: &Graph,
-    placed: &Placed,
-    layout: Layout,
-    max_component: Option<u64>,
-    format: Format,
-    prefix: &str,
-) -> Result<Vec<String>, String> {
-    match format {
-        Format::One => {
-            let (nodes, _) = crate::write_index(graph, placed, layout, max_component, prefix)?;
-            Ok(nodes.iter().map(Row::text).collect())
-        }
-        Format::Two => {
-            let rows = crate::write_graph(graph, placed, layout, max_component, prefix)?;
-            Ok(alleles::split_graph(prefix, rows.iter().map(|row| Ok(row.text())))?.0)
-        }
     }
 }
 
@@ -519,12 +482,11 @@ pub fn run(options: &Options) -> Result<(), String> {
         // plain GFA has the one index, in the contig layout: the anchored one
         // files a segment under every reference position its branch spans.
         let fine = scope.spawn(|| match route {
-            Route::Rgfa => write_layout(
+            Route::Rgfa => crate::write_graph(
                 graph,
                 placed,
                 Layout::Anchored,
                 options.max_component,
-                options.format,
                 prefix,
             )
             .map(drop),
@@ -535,8 +497,8 @@ pub fn run(options: &Options) -> Result<(), String> {
                 Route::Rgfa => format!("{prefix}.contig"),
                 Route::Paths => prefix.to_string(),
             };
-            let nodes = write_layout(graph, placed, Layout::Contig, None, options.format, &contig)?;
-            Ok::<_, String>(reference_sample(&nodes))
+            let rows = crate::write_graph(graph, placed, Layout::Contig, None, &contig)?;
+            Ok::<_, String>(reference_sample(&rows))
         });
         let coarse = scope.spawn(|| {
             let tier_prefix = format!("{prefix}.fold{tier}");
@@ -546,7 +508,6 @@ pub fn run(options: &Options) -> Result<(), String> {
                 tier,
                 tier_layout,
                 options.max_component,
-                options.format,
                 &tier_prefix,
             )
         });
@@ -568,15 +529,11 @@ pub fn run(options: &Options) -> Result<(), String> {
             .or_else(|| sample.clone())
             .unwrap_or_else(|| "reference".into()),
         sample,
-        format: options.format,
         tier,
         bubbles,
         csi: Csi {
-            graph: has_csi(&format!("{prefix}{}", index_suffix(options.format))),
-            coarse: has_csi(&format!(
-                "{prefix}.fold{tier}{}",
-                index_suffix(options.format)
-            )),
+            graph: has_csi(&format!("{prefix}.graph.bed.gz")),
+            coarse: has_csi(&format!("{prefix}.fold{tier}.graph.bed.gz")),
             bubbles: has_csi(&format!("{prefix}.bubbles.bed.gz")),
         },
     };

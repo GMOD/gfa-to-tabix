@@ -593,23 +593,8 @@ fn a_partly_tagged_graph_with_no_paths_skips_gfatools() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-fn index(dir: &Path, gfa: &str, reference: &[&str], prefix: &str, format: &str) {
-    let output = spawn(
-        Command::new(BINARY)
-            .args([gfa, "--layout", "contig", "--format", format, "-o"])
-            .arg(dir.join(prefix))
-            .args(reference)
-            .stdin(Stdio::null())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped()),
-    )
-    .wait_with_output()
-    .unwrap();
-    assert!(output.status.success(), "{output:?}");
-}
-
 #[test]
-fn the_contig_index_takes_the_build_format() {
+fn build_writes_the_contig_index_the_bare_command_writes() {
     for (gfa, reference) in [
         ("alleles.gfa", &[][..]),
         ("paths.gfa", &["--reference", "ref#1"]),
@@ -620,59 +605,36 @@ fn the_contig_index_takes_the_build_format() {
     ] {
         let dir = scratch();
         let gfa = fixture(gfa);
-        for format in ["1", "2"] {
-            let prefix = dir.join(format!("f{format}"));
-            let mut args = vec![
-                gfa.as_str(),
-                "-o",
-                prefix.to_str().unwrap(),
-                "--format",
-                format,
-            ];
-            args.extend(reference);
-            let output = build(&dir, &args, None);
-            assert!(output.status.success(), "{gfa}: {output:?}");
-            index(&dir, &gfa, reference, &format!("index{format}"), format);
-        }
+        let prefix = dir.join("out");
+        let mut args = vec![gfa.as_str(), "-o", prefix.to_str().unwrap()];
+        args.extend(reference);
+        let output = build(&dir, &args, None);
+        assert!(output.status.success(), "{gfa}: {output:?}");
+        let output = spawn(
+            Command::new(BINARY)
+                .args([&gfa, "--layout", "contig", "-o"])
+                .arg(dir.join("index"))
+                .args(reference)
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped()),
+        )
+        .wait_with_output()
+        .unwrap();
+        assert!(output.status.success(), "{gfa}: {output:?}");
         // an rGFA's contig layout sits beside its anchored index; a plain
         // GFA's is its one index
-        let contig = |format: &str| {
-            if reference.is_empty() {
-                format!("f{format}.contig")
-            } else {
-                format!("f{format}")
-            }
+        let contig = if reference.is_empty() {
+            "out.contig.graph.bed.gz"
+        } else {
+            assert!(!dir.join("out.contig.graph.bed.gz").exists(), "{gfa}");
+            "out.graph.bed.gz"
         };
-        for file in ["segs", "links"] {
-            assert_eq!(
-                fs::read(dir.join(format!("{}.{file}.bed.gz", contig("1")))).unwrap(),
-                fs::read(dir.join(format!("index1.{file}.bed.gz"))).unwrap(),
-                "{gfa}"
-            );
-        }
         assert_eq!(
-            fs::read(dir.join(format!("{}.graph.bed.gz", contig("2")))).unwrap(),
-            fs::read(dir.join("index2.graph.bed.gz")).unwrap(),
+            fs::read(dir.join(contig)).unwrap(),
+            fs::read(dir.join("index.graph.bed.gz")).unwrap(),
             "{gfa}"
         );
-        assert!(
-            !dir.join(format!("{}.graph.bed.gz", contig("1"))).exists(),
-            "{gfa}"
-        );
-        assert!(
-            !dir.join(format!("{}.segs.bed.gz", contig("2"))).exists(),
-            "{gfa}"
-        );
-        if !reference.is_empty() {
-            assert!(!dir.join("f2.contig.graph.bed.gz").exists(), "{gfa}");
-        }
-        assert!(!dir.join("f1.alleles.bed.gz").exists(), "{gfa}");
-        let manifest = |format: &str| {
-            read(&dir.join(format!("f{format}.graph.json")))
-                .replace(&format!("f{format}"), "f")
-                .replace("\"format\": 1", "\"format\": 2")
-        };
-        assert_eq!(manifest("1"), manifest("2"), "{gfa}");
         fs::remove_dir_all(&dir).unwrap();
     }
 }

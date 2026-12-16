@@ -34,8 +34,9 @@ CI runs these on every push:
 - `scripts/gfa-tabix-rebuild.mjs`: @gmod/gfa-tabix cuts each
   reference sequence of every fixture's walk files whole and must give back
   every path, placement and departure that the GFA defines
-- `scripts/parity-fixtures.sh`: the `contig` layout against the JBrowse
-  scripts it replaced, byte for byte
+- `scripts/parity-fixtures.sh`: the `contig` layout's rows against those of the
+  JBrowse scripts it replaced, which name a row's assemblies where the index
+  has bits (`scripts/index-rows.py` turns the bits into names)
 - `scripts/parity-fold.sh`: `fold` against the fold bandage-core runs in the
   graph track, byte for byte
 

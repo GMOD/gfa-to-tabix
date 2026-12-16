@@ -1,6 +1,6 @@
 use clap::{Parser, Subcommand, value_parser};
 
-use crate::bed::{Format, Layout};
+use crate::bed::Layout;
 
 const WALKS: &str = "Walks (a base-level GFA with integer node ids and W or P lines)";
 
@@ -67,13 +67,6 @@ pub struct Cli {
     #[arg(long, value_name = "N", default_value = "10000", value_parser = component_limit, conflicts_with = "walks")]
     pub max_component: ComponentLimit,
 
-    /// 2 writes PREFIX.graph.bed.gz, nodes and links in one file with a plain
-    /// GFA's carriers as bits. 1 writes PREFIX.segs.bed.gz and
-    /// PREFIX.links.bed.gz, which readers before graph-walks 4.4 and the
-    /// JBrowse plugin 8.2 need
-    #[arg(long, value_enum, default_value = "2", conflicts_with = "walks")]
-    pub format: Format,
-
     /// Write PREFIX.graph.bed.gz and its .tbi; default the input name without
     /// .gfa[.gz]
     #[arg(short, long = "out", value_name = "PREFIX")]
@@ -133,20 +126,11 @@ accepted; - reads stdin):
   PREFIX.bubbles.bed.gz              `gfatools bubble` for an rGFA, --snarls for a plain GFA
   PREFIX.graph.json                  a manifest naming the files above
   PREFIX.config.json                 the JBrowse tracks, ready to merge into a config
---format 1 writes each of the three indexes as a .segs.bed.gz and .links.bed.gz
-pair instead. Each file gets a .tbi, or a .csi when a row lies past 512 Mb. A
-plain GFA's index and tier are in the contig layout, since the anchored layout
-files a segment under every reference position its branch spans. An rGFA's
-bubbles need gfatools on PATH; when it is missing, fails or crashes, the build
-notes why and writes no bubble file.";
-
-const ALLELES_ABOUT: &str =
-    "Deprecated: `build` no longer writes the allele inventory, and this command goes
-in the next major version. Read PREFIX.graph.bed.gz, or the PREFIX.segs.bed.gz
-and PREFIX.links.bed.gz pair, as this tool writes them with --layout contig, and
-write PREFIX.alleles.bed.gz (+ .tbi): one row per allele the graph holds,
-anchored on the reference, with a CIGAR that states its size. The index is all
-it needs, so a hosted index works without the graph.";
+Each .bed.gz gets a .tbi, or a .csi when a row lies past 512 Mb. A plain GFA's
+index and tier are in the contig layout, since the anchored layout files a
+segment under every reference position its branch spans. An rGFA's bubbles need
+gfatools on PATH; when it is missing, fails or crashes, the build notes why and
+writes no bubble file.";
 
 const BUBBLES_ABOUT: &str =
     "Write PREFIX.bubbles.bed.gz (+ .tbi) from a `vg deconstruct` snarl VCF (gz
@@ -164,16 +148,16 @@ sample, and the reference's sample name gives the PanSN prefix the rows drop
 from their contigs. Every file must have the same lines, which minigraph writes.";
 
 const FOLD_ABOUT: &str =
-    "Write PREFIX.graph.bed.gz (+ .tbi), or with --format 1 PREFIX.segs.bed.gz and
-PREFIX.links.bed.gz, for the graph with every variant under BP folded into the reference: the coarse tier a graph track
-draws once zoomed out past the fine index. It keeps the backbone, every allele
-whose own length or the reference it replaces reaches BP, and the shortest way
-from each one's ends back to the backbone. The graph track folds each cut it
-draws the same way, at ten of the linear view's pixels, so a tier folded at BP
-and handed over at BP / 10 bp per pixel draws close to what the fine cut drew
-just below the handover. Not exactly: the way back from a big allele to the
-backbone can run through part of a small allele in one fold and not the other.
---layout should match the fine index's.";
+    "Write PREFIX.graph.bed.gz (+ .tbi) for the graph with every variant under BP
+folded into the reference: the coarse tier a graph track draws once zoomed out
+past the fine index. It keeps the backbone, every allele whose own length or the
+reference it replaces reaches BP, and the shortest way from each one's ends back
+to the backbone. The graph track folds each cut it draws the same way, at ten of
+the linear view's pixels, so a tier folded at BP and handed over at BP / 10 bp
+per pixel draws close to what the fine cut drew just below the handover. Not
+exactly: the way back from a big allele to the backbone can run through part of
+a small allele in one fold and not the other. --layout should match the fine
+index's.";
 
 const FROM_GAF_ABOUT: &str =
     "Write OUT.gfa.gz, a base-level GFA that --walks reads, from a minigraph rGFA,
@@ -219,14 +203,6 @@ pub enum Command {
         /// the index
         #[arg(long, value_name = "N", default_value = "10000", value_parser = component_limit)]
         max_component: ComponentLimit,
-        /// The format of every index it writes, as for the index
-        #[arg(long, value_enum, default_value = "2")]
-        format: Format,
-    },
-    #[command(about = "Deprecated: write the allele inventory from a contig-layout index", long_about = ALLELES_ABOUT, args_override_self = true)]
-    Alleles {
-        /// The index's prefix
-        prefix: String,
     },
     #[command(about = "Write the bubbles from a snarl VCF", long_about = BUBBLES_ABOUT, args_override_self = true)]
     Bubbles {
@@ -277,9 +253,6 @@ pub enum Command {
         /// The fine index's --max-component
         #[arg(long, value_name = "N", default_value = "10000", value_parser = component_limit)]
         max_component: ComponentLimit,
-        /// The fine index's format
-        #[arg(long, value_enum, default_value = "2")]
-        format: Format,
         /// Output prefix
         #[arg(short, long = "out", value_name = "PREFIX")]
         out: String,

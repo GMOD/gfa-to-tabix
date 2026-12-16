@@ -2460,10 +2460,7 @@ fn graph_of_walks_and_index(gfa: &str, reference: &str) -> (String, String) {
     ));
     fs::create_dir_all(&dir).unwrap();
     let out = dir.join("out");
-    for args in [
-        ["--walks", "--refs"].as_slice(),
-        ["--format", "2", "--reference"].as_slice(),
-    ] {
+    for args in [["--walks", "--refs"].as_slice(), ["--reference"].as_slice()] {
         let output = Command::new(env!("CARGO_BIN_EXE_gfa-to-tabix"))
             .arg(gfa)
             .arg("-o")

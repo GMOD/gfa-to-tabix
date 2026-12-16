@@ -20,14 +20,55 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use flate2::read::MultiGzDecoder;
 
 fn run(fixture: &str, args: &[&str]) -> (Output, String, String) {
-    let (output, mut files) = run_files(fixture, args, &["segs", "links"]);
-    let links = files.pop().unwrap();
-    (output, files.pop().unwrap(), links)
+    let (output, graph) = run_graph(fixture, args);
+    let (nodes, links) = split_rows(&graph);
+    (output, nodes, links)
 }
 
-// Runs the tool and reads back out.KIND.bed.gz for each of `kinds`, empty
-// where the tool wrote none.
-fn run_files(fixture: &str, args: &[&str], kinds: &[&str]) -> (Output, Vec<String>) {
+// The index's node rows and its link rows, each without its kind column and
+// with the assemblies its SB:H: bits stand for named, as `SB:alt.1,ref.1`.
+fn split_rows(graph: &str) -> (String, String) {
+    let samples: Vec<&str> = graph
+        .lines()
+        .find_map(|line| line.strip_prefix("#samples\t"))
+        .map_or(vec![], |names| names.split(',').collect());
+    let named = |column: &str| {
+        let Some(bits) = column.strip_prefix("SB:H:") else {
+            return column.to_string();
+        };
+        assert!(!bits.is_empty() && !bits.ends_with('0'), "{column}");
+        let carried = |i: usize| {
+            let digit = bits
+                .chars()
+                .nth(i / 4)
+                .map_or(0, |c| c.to_digit(16).unwrap());
+            digit >> (i % 4) & 1 == 1
+        };
+        assert!(
+            !(samples.len()..4 * bits.len()).any(carried),
+            "{column} sets a bit past #samples"
+        );
+        let names: Vec<&str> = (0..samples.len())
+            .filter(|&i| carried(i))
+            .map(|i| samples[i])
+            .collect();
+        format!("SB:{}", names.join(","))
+    };
+    let (mut nodes, mut links) = (String::new(), String::new());
+    for line in graph.lines().filter(|line| !line.starts_with('#')) {
+        let mut columns: Vec<String> = line.split('\t').map(named).collect();
+        let rows = match columns.remove(3).as_str() {
+            "N" => &mut nodes,
+            "L" => &mut links,
+            kind => panic!("row kind {kind} in {line}"),
+        };
+        rows.push_str(&(columns.join("\t") + "\n"));
+    }
+    (nodes, links)
+}
+
+// Runs the tool and reads back out.graph.bed.gz, empty where it wrote none.
+fn run_graph(fixture: &str, args: &[&str]) -> (Output, String) {
     static RUNS: AtomicUsize = AtomicUsize::new(0);
     let dir = std::env::temp_dir().join(format!(
         "gfa-to-tabix-{}-{}",
@@ -49,25 +90,15 @@ fn run_files(fixture: &str, args: &[&str], kinds: &[&str]) -> (Output, Vec<Strin
         } else {
             vec!["--layout", "contig"]
         })
-        .args(if args.contains(&"--format") {
-            vec![]
-        } else {
-            vec!["--format", "1"]
-        })
         .output()
         .unwrap();
-    let read = |kind: &str| {
-        let path = dir.join(format!("out.{kind}.bed.gz"));
-        let mut text = String::new();
-        if let Ok(file) = fs::File::open(&path) {
-            MultiGzDecoder::new(file).read_to_string(&mut text).unwrap();
-            assert!(dir.join(format!("out.{kind}.bed.gz.tbi")).exists());
-        }
-        text
-    };
-    let files = kinds.iter().map(|kind| read(kind)).collect();
+    let mut text = String::new();
+    if let Ok(file) = fs::File::open(dir.join("out.graph.bed.gz")) {
+        MultiGzDecoder::new(file).read_to_string(&mut text).unwrap();
+        assert!(dir.join("out.graph.bed.gz.tbi").exists());
+    }
     fs::remove_dir_all(&dir).unwrap();
-    (output, files)
+    (output, text)
 }
 
 fn tsv(rows: &[&str]) -> String {
@@ -110,14 +141,14 @@ fn paths_place_nodes_with_the_reference_walking_first() {
     assert_eq!(
         nodes,
         tsv(&[
-            "alt#1#ctg 4 5 3 1 SM:Z:alt.1",
-            "ref#1#chr 0 4 1 0 SM:Z:ref.1,alt.1",
-            "ref#1#chr 4 6 2 0 SM:Z:ref.1",
-            "ref#1#chr 6 9 4 0 SM:Z:ref.1,alt.1",
+            "alt#1#ctg 4 5 3 1 SB:alt.1",
+            "ref#1#chr 0 4 1 0 SB:alt.1,ref.1",
+            "ref#1#chr 4 6 2 0 SB:ref.1",
+            "ref#1#chr 6 9 4 0 SB:alt.1,ref.1",
         ])
     );
     assert!(links.contains(&tsv(&[
-        "alt#1#ctg 4 5 1+ 3+ ref#1#chr 0 4 0 alt#1#ctg 4 5 1 SM:Z:ref.1,alt.1 SM:Z:alt.1"
+        "alt#1#ctg 4 5 1+ 3+ ref#1#chr 0 4 0 alt#1#ctg 4 5 1 SB:alt.1,ref.1 SB:alt.1"
     ])));
     assert_eq!(links.lines().count(), 8);
 }
@@ -157,9 +188,9 @@ fn one_assemblys_paths_name_the_reference() {
     assert_eq!(
         nodes,
         tsv(&[
-            "HG002#1#chr1 0 4 1 0 SM:Z:HG002.1",
-            "HG002#1#chr1 4 6 2 0 SM:Z:HG002.1",
-            "HG002#1#chr2 0 3 3 0 SM:Z:HG002.1",
+            "HG002#1#chr1 0 4 1 0 SB:HG002.1",
+            "HG002#1#chr1 4 6 2 0 SB:HG002.1",
+            "HG002#1#chr2 0 3 3 0 SB:HG002.1",
         ])
     );
 }
@@ -173,13 +204,13 @@ fn a_reference_list_puts_every_named_path_at_rank_0() {
     assert_eq!(
         nodes,
         tsv(&[
-            "chr1 0 4 1 0 SM:Z:chr1",
-            "chr1 4 6 2 0 SM:Z:chr1",
-            "chr2 0 3 3 0 SM:Z:chr2",
+            "chr1 0 4 1 0 SB:chr1",
+            "chr1 4 6 2 0 SB:chr1",
+            "chr2 0 3 3 0 SB:chr2",
         ])
     );
     let (_, nodes, _) = run("genome.gfa", &["--reference", "chr1"]);
-    assert!(nodes.contains(&tsv(&["chr2 0 3 3 1 SM:Z:chr2"])), "{nodes}");
+    assert!(nodes.contains(&tsv(&["chr2 0 3 3 1 SB:chr2"])), "{nodes}");
 }
 
 #[test]
@@ -188,10 +219,10 @@ fn a_named_reference_walks_first() {
     assert_eq!(
         nodes,
         tsv(&[
-            "alt#1#ctg 0 4 1 0 SM:Z:alt.1,ref.1",
-            "alt#1#ctg 4 5 3 0 SM:Z:alt.1",
-            "alt#1#ctg 5 8 4 0 SM:Z:alt.1,ref.1",
-            "ref#1#chr 4 6 2 1 SM:Z:ref.1",
+            "alt#1#ctg 0 4 1 0 SB:alt.1,ref.1",
+            "alt#1#ctg 4 5 3 0 SB:alt.1",
+            "alt#1#ctg 5 8 4 0 SB:alt.1,ref.1",
+            "ref#1#chr 4 6 2 1 SB:ref.1",
         ])
     );
 }
@@ -202,10 +233,10 @@ fn w_lines_carry_their_own_start() {
     assert_eq!(
         nodes,
         tsv(&[
-            "alt#1#ctg 14 15 3 1 SM:Z:alt.1",
-            "ref#1#chr 0 4 1 0 SM:Z:ref.1,alt.1",
-            "ref#1#chr 4 6 2 0 SM:Z:ref.1",
-            "ref#1#chr 6 9 4 0 SM:Z:ref.1,alt.1",
+            "alt#1#ctg 14 15 3 1 SB:alt.1",
+            "ref#1#chr 0 4 1 0 SB:alt.1,ref.1",
+            "ref#1#chr 4 6 2 0 SB:ref.1",
+            "ref#1#chr 6 9 4 0 SB:alt.1,ref.1",
         ])
     );
 }
@@ -217,10 +248,10 @@ fn the_path_whose_name_sorts_first_places_a_node_whatever_the_line_order() {
     assert_eq!(
         nodes,
         tsv(&[
-            "a#1#ctg 14 15 3 1 SM:Z:a.1,b.1",
-            "ref#1#chr 0 4 1 0 SM:Z:ref.1,a.1,b.1",
-            "ref#1#chr 4 6 2 0 SM:Z:ref.1",
-            "ref#1#chr 6 9 4 0 SM:Z:ref.1,a.1,b.1",
+            "a#1#ctg 14 15 3 1 SB:a.1,b.1",
+            "ref#1#chr 0 4 1 0 SB:a.1,b.1,ref.1",
+            "ref#1#chr 4 6 2 0 SB:ref.1",
+            "ref#1#chr 6 9 4 0 SB:a.1,b.1,ref.1",
         ])
     );
     assert!(links.contains("\t1+\t3+\t"), "{links}");
@@ -357,10 +388,10 @@ fn anchored_keeps_the_carriers_column_last() {
     assert_eq!(
         nodes,
         tsv(&[
-            "ref#1#chr 0 4 1 0 ref#1#chr 0 4 SM:Z:ref.1,alt.1",
-            "ref#1#chr 0 9 3 1 alt#1#ctg 4 5 SM:Z:alt.1",
-            "ref#1#chr 4 6 2 0 ref#1#chr 4 6 SM:Z:ref.1",
-            "ref#1#chr 6 9 4 0 ref#1#chr 6 9 SM:Z:ref.1,alt.1",
+            "ref#1#chr 0 4 1 0 ref#1#chr 0 4 SB:alt.1,ref.1",
+            "ref#1#chr 0 9 3 1 alt#1#ctg 4 5 SB:alt.1",
+            "ref#1#chr 4 6 2 0 ref#1#chr 4 6 SB:ref.1",
+            "ref#1#chr 6 9 4 0 ref#1#chr 6 9 SB:alt.1,ref.1",
         ])
     );
 }
@@ -382,18 +413,12 @@ fn anchored_files_a_zero_length_node_under_one_base() {
     assert_eq!(links, tsv(&["chr1 10 11 z+ y+ chr1 10 10 0 alt 0 4 1"]));
 }
 
-// Format 2 holds format 1's rows in one file, each with its kind after the
-// interval and carriers as bits over #samples: alt.1 is bit 0, ref.1 bit 1.
+// The file as written: a header, each row's kind after its interval, and
+// carriers as bits over #samples, where alt.1 is bit 0 and ref.1 bit 1.
 #[test]
-fn format_2_writes_nodes_and_links_to_one_file_with_carrier_bits() {
-    let (output, files) = run_files(
-        "paths.gfa",
-        &["--layout", "contig", "--format", "2", "--reference", "ref"],
-        &["graph", "segs"],
-    );
+fn nodes_and_links_share_one_file_with_carrier_bits() {
+    let (output, graph) = run_graph("paths.gfa", &["--reference", "ref"]);
     assert!(output.status.success());
-    assert_eq!(files[1], "", "format 2 writes no node file");
-    let graph = &files[0];
     let header_end = graph.match_indices('\n').nth(1).unwrap().0 + 1;
     let (header, rows) = graph.split_at(header_end);
     assert!(
@@ -407,19 +432,15 @@ fn format_2_writes_nodes_and_links_to_one_file_with_carrier_bits() {
     assert!(rows.contains(&tsv(&[
         "ref#1#chr 0 4 L 1+ 3+ ref#1#chr 0 4 0 alt#1#ctg 4 5 1 SB:H:3 SB:H:1"
     ])));
-    let (_, nodes, links) = run("paths.gfa", &["--layout", "contig", "--reference", "ref"]);
-    assert_eq!(
-        rows.lines().count(),
-        nodes.lines().count() + links.lines().count()
-    );
+    assert_eq!(rows.lines().count(), 4 + 8);
 }
 
 // The hash covers each segment's id and length, not the order of the S lines.
 #[test]
-fn format_2_names_the_graph_whatever_order_its_segments_come_in() {
+fn the_header_names_the_graph_whatever_order_its_segments_come_in() {
     let header = |fixture: &str| {
-        let (_, files) = run_files(fixture, &["--format", "2"], &["graph"]);
-        files[0].lines().next().unwrap().to_string()
+        let (_, graph) = run_graph(fixture, &[]);
+        graph.lines().next().unwrap().to_string()
     };
     assert_eq!(header("rgfa.gfa"), header("rgfa_reordered.gfa"));
     assert_ne!(header("rgfa.gfa"), header("island.gfa"));

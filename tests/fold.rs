@@ -20,22 +20,26 @@ fn fold(fixture: &str, below: &str) -> (bool, String, String) {
     fs::create_dir_all(&dir).unwrap();
     let gfa = format!("{}/tests/data/{fixture}", env!("CARGO_MANIFEST_DIR"));
     let output = Command::new(BINARY)
-        .args([
-            "fold", &gfa, "--below", below, "--layout", "contig", "--format", "1", "-o",
-        ])
+        .args(["fold", &gfa, "--below", below, "--layout", "contig", "-o"])
         .arg(dir.join("out"))
         .output()
         .unwrap();
-    let read = |kind: &str| {
-        let mut text = String::new();
-        if let Ok(file) = fs::File::open(dir.join(format!("out.{kind}.bed.gz"))) {
-            MultiGzDecoder::new(file).read_to_string(&mut text).unwrap();
-            assert!(dir.join(format!("out.{kind}.bed.gz.tbi")).exists());
-        }
-        text
-    };
-    let (segs, links) = (read("segs"), read("links"));
+    let mut text = String::new();
+    if let Ok(file) = fs::File::open(dir.join("out.graph.bed.gz")) {
+        MultiGzDecoder::new(file).read_to_string(&mut text).unwrap();
+        assert!(dir.join("out.graph.bed.gz.tbi").exists());
+    }
     fs::remove_dir_all(&dir).unwrap();
+    // the rows of one kind, without the kind column
+    let rows = |kind: &str| -> String {
+        text.lines()
+            .filter(|line| !line.starts_with('#'))
+            .map(|line| line.split('\t').collect::<Vec<_>>())
+            .filter(|columns| columns[3] == kind)
+            .map(|columns| [&columns[..3], &columns[4..]].concat().join("\t") + "\n")
+            .collect()
+    };
+    let (segs, links) = (rows("N"), rows("L"));
     (output.status.success(), segs, links)
 }
 

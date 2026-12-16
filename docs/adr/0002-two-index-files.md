@@ -2,7 +2,8 @@
 
 - **Status:** accepted, 2026-10-20; superseded by
   [ADR 0007](0007-node-link-format-2.md), whose format 2 puts nodes and links
-  in one file, on 2026-10-28. `--format 1` still writes two
+  in one file, on 2026-10-28. `--format 1`, which wrote two, was removed on
+  2026-12-16
 - **Decides:** whether the node and link index is one Tabix file or two,
   `<prefix>.segs.bed.gz` and `<prefix>.links.bed.gz`
 - **Decision:** two files for now. Merge into one when the node and link
