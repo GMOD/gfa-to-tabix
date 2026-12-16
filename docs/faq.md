@@ -123,14 +123,14 @@ those places as a choice
 ### Can I fetch only some haplotypes?
 
 Yes, by sample or haplotype name. It makes a region faster to decode and draw,
-but saves little download outside complex regions, because a tile holds every
+but saves little download outside the most complex regions, because a tile holds every
 haplotype
 ([more](complex-regions.md#reading-some-of-the-haplotypes)).
 
 ### Why does the viewer ask me to zoom in?
 
 The region holds more bytes, steps or nodes than the reader's limits allow, and
-a narrower one fits
+a narrower one usually fits
 ([more](complex-regions.md#regions-over-the-readers-limits)).
 
 ## Reading the results
