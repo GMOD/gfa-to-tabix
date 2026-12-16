@@ -147,9 +147,8 @@ local, two commits on `unplaced-count` 23201f47, worktree
 - A naive reader named the three inversions from the bow's marks. Under FMMM
   the same reader took FLNA's drawing to contradict the table, and RHD and
   GSTT1 cannot be told: the bow stays a straight-layout mark, FMMM as today
-- The owner has the real before and after renders and one question, ship or
-  not: https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg (this replaces
-  VoVvZtAGQF39gSvYLG5Y3k). On a yes: review 7eb99486 and 2830acd1, rebase
+- The bow went to the owner first; that page now shows the highlight below.
+  What a yes to the bow would have started: review 7eb99486 and 2830acd1, rebase
   jb2hubs `inversion-bow` onto main, release bandage-core with 7eb99486, bump
   it there (the bump also drops the key's folded-sites line), teach the claims
   sweep the bow, then staging and production
@@ -176,14 +175,26 @@ local, two commits on `unplaced-count` 23201f47, worktree
   by about 25 px, and blind readers could not say which line is inverted at
   RHD (2 of 10 sure), GSTT1 (4) and chrX (3), where D's scored 6, 7 and 3.
   Their replies: `readers/` in the evidence folder
-- The agent fixing H's faults was killed on the laptop for low memory and runs
-  on ada since 16:17Z: `ada:~/work/walks8-gates/agents/inversion-highlight/`
-  (`repo` is its clone, branch `inversion-direction`; `brief-ada.txt`,
-  `reply.txt`, `agent.exit`; pictures in `evidence/highlight2` and
-  `highlight3`). The laptop worktree still holds the first agent's uncommitted
-  edits: take ada's commits over them. Then blind readers against D, then both
-  styles to the owner
-- The page with the owner shows the bow and D, not H
+- Finished on ada after a low-memory kill on the laptop; here as bandage-core
+  branch `inversion-highlight` (1496e766, local, not pushed; suite 3431 green
+  on ada). The laptop worktree's uncommitted edits are superseded by it
+- Chosen: H4. One weight of head on every lit line, a pale orange halo on the
+  reversing line's side of the band from the run's first to its last base, no
+  bow, no loud heads, the key's swatch showing that line inside the halo
+  ("this line inverted here"). 96 cases hold every head and halo end to the
+  walk. Blind readers under FMMM named the inverted line at 5 of 5 (4 to 6 of
+  10 sure); with the halo round both lines (H3), 3 of 5. Under stress 4 of 5,
+  GSTT1's 2.2 kb the miss. None saw an inversion in the control. Replies:
+  `readers/highlight3/` in the evidence folder
+- Weak: runs FMMM squashes flat (chrX:101.61, chr21:40.03, chr12:86.85);
+  GSTT1 under stress; lit lanes floored at 7 px, so RHD's 9 haplotypes look
+  three quarters of 363; ragged halo at necks and notches at labels
+- With the owner, one question, finish and ship or not:
+  https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg. A yes starts: delete D,
+  H1 to H3, the bow and the prototype switch; a mark that reads for GSTT1
+  under stress; a code review; then the bandage-core release, jb2hubs
+  `inversion-bow` rebased and bumped, the claims sweep taught the halo,
+  staging, production
 
 ## Branches and sessions
 
