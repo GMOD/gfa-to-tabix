@@ -176,13 +176,13 @@ local, two commits on `unplaced-count` 23201f47, worktree
   by about 25 px, and blind readers could not say which line is inverted at
   RHD (2 of 10 sure), GSTT1 (4) and chrX (3), where D's scored 6, 7 and 3.
   Their replies: `readers/` in the evidence folder
-- PAUSED on 16 December, killed for low memory on the laptop, not for a fault:
-  the agent fixing H's faults. Its edits are uncommitted in the worktree
-  `inversion-bow` (branch `inversion-direction` at 5879d57d), untested, and
-  copied to `paused-round7/` in the evidence folder with its brief
-  (`brief7.txt`) and the next one (`brief8.txt`: the key's swatch names the
-  inverted line, or the halo keeps to that line's side). Then blind readers
-  again against D, then both styles to the owner
+- The agent fixing H's faults was killed on the laptop for low memory and runs
+  on ada since 16:17Z: `ada:~/work/walks8-gates/agents/inversion-highlight/`
+  (`repo` is its clone, branch `inversion-direction`; `brief-ada.txt`,
+  `reply.txt`, `agent.exit`; pictures in `evidence/highlight2` and
+  `highlight3`). The laptop worktree still holds the first agent's uncommitted
+  edits: take ada's commits over them. Then blind readers against D, then both
+  styles to the owner
 - The page with the owner shows the bow and D, not H
 
 ## Branches and sessions
