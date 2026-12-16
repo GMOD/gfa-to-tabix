@@ -181,20 +181,27 @@ local, two commits on `unplaced-count` 23201f47, worktree
 - H4 (a halo on the inverted line's side, small heads all along) went to the
   owner: "the arrows are frankly a little noisy and the highlight is a little
   odd. you can continue work however you think would help". Dropped
-- Chosen since: M (9b12e4d on ada's `inversion-direction`). One rule for both
-  layouts: the inverted line steps clear of the others and runs back, outside
-  the loop under FMMM. Four to eight small heads of one size in a picture, no
-  halo, no hourglass, one key entry. Blind readers, one a layout, named the
-  inverted line at FLNA, RHD, GSTT1 and chr16 (5 to 8 of 10 sure) and saw none
-  in the control. Pictures: `m/` in the evidence folder
-- Runs FMMM squashes (chrX:101.61, chr21:40.03, chr12:86.85) came out as a
-  triangle a reader took for an insertion: those windows are to draw as today
-- Running on ada: `brief-clean.txt`, a fresh branch `inversion-step` off
-  31.1.0 with only M, the squashed rule, docs, ADR and tests. Then: code
-  review, the owner's word on the page
-  (https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg), bandage-core release,
-  jb2hubs `inversion-bow` (the turned contigs 2830acd1 and minWidth 969fe02f)
-  rebased and bumped, the claims sweep taught the step, staging, production
+- Settled on 16 December, with the owner's ok: inversions are marked under
+  stress only, and FMMM keeps the live page's drawing. With FMMM's own lengths
+  kept, the step drew 6 of the 16 inversions stress draws, and one or two read
+- bandage-core branch `inversion-straight` (a37a7771, local in
+  `~/src/bandage-core/.claude/worktrees/inversion-step`, not pushed) is the
+  whole change on 31.1.0: `threads.reversed: step` lifts the inverted thread at
+  its own length, however short; `heads` stays the default, so no other host
+  changes; `threads.minWidth`. It replaces `inversion-step` (the version with
+  FMMM), `inversion-direction`, `inversion-highlight` and `inversion-bow`
+- Suite green on ada (3,337), truth checks over eight HPRC windows in
+  `src/renderer/inversionSteps.test.ts`, six planted faults all red. A code
+  review's findings are in. Two blind readers named every inversion but GSTT1's,
+  10 px at its true length (3 of 10 sure). Pictures and replies:
+  `~/src/walks8-evidence/inversion-step-20261216/`
+- With the owner: the release, on
+  https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg
+- After a yes: land and release bandage-core; jb2hubs `inversion-bow` (1159f74a
+  names each lane's walk, 2830acd1 turns contigs) rebased onto main, its worker
+  stating `threads.reversed: step` in both layouts and `threads.minWidth: 3`
+  under stress only, so FMMM's lines keep their widths; the claims sweep taught
+  the step; staging; production
 
 ## Branches and sessions
 
