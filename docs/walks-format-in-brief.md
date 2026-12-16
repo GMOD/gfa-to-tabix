@@ -78,6 +78,8 @@ it shows that chromosome.
 
 ## Read more
 
+- [Complex regions](complex-regions.md): departures, repeats, satellite
+  arrays, and reading a region or some of its haplotypes
 - [FAQ](faq.md): short answers about both of gfa-to-tabix's formats
 - [Walk files by example](walks-format-by-example.md): this example's file
   line by line, with every column explained

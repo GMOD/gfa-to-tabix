@@ -46,12 +46,6 @@ prints the whole file's W and P lines back. gfa-to-tabix has no command that
 prints one region the way `tabix` does, but the
 [specification](walks-format.md) has what you need to write a reader.
 
-### Are coordinates 0-based or 1-based?
-
-Both files store 0-based, half-open coordinates, as BED does. Regions written
-`chr1:31-60`, as `tabix` and these pages write them, are 1-based, so that one
-is `30 60` in a file.
-
 ### What does "format 8" mean?
 
 It is the version of the walk format, written as `format:i:8` on the file's
@@ -100,6 +94,45 @@ says what the host must support.
 jbrowse.org hosts walk files of the HPRC v2.1 graphs
 ([URLs](walks-reading.md#readers-and-hosted-hprc-files)).
 
+## Complex regions
+
+[Complex regions](complex-regions.md) explains these in full, with figures.
+
+### What is a departure?
+
+One haplotype leaving the reference at one position and rejoining it at
+another, such as a jump over 50 kb. The file has a row for each one that a
+single tile cannot show, so a viewer in the middle of the jump still knows
+the haplotype passes
+([more](complex-regions.md#departures-where-a-haplotype-leaves-the-reference-and-where-it-comes-back)).
+
+### How are very complex regions stored, such as satellite arrays?
+
+A tile has a size budget. Over it, gfa-to-tabix moves the largest paths out of
+the tile and leaves each in two forms: a short one with lengths alone, and a
+full one that a viewer loads per haplotype
+([more](complex-regions.md#abridged-tiles-regions-too-large-to-read-whole)).
+
+### Can I trust where a haplotype is placed in a repeat?
+
+Where the reference passes each node once, yes. Where the graph merges the
+copies of a repeat, gfa-to-tabix picks a copy for each step, and the file marks
+those places as a choice
+([more](complex-regions.md#repeats-when-the-reference-passes-the-same-node-twice)).
+
+### Can I fetch only some haplotypes?
+
+Yes, by sample or haplotype name. It makes a region faster to decode and draw,
+but saves little download outside complex regions, because a tile holds every
+haplotype
+([more](complex-regions.md#reading-some-of-the-haplotypes)).
+
+### Why does the viewer ask me to zoom in?
+
+The region holds more bytes, steps or nodes than the reader's limits allow, and
+a narrower one fits
+([more](complex-regions.md#regions-over-the-readers-limits)).
+
 ## Reading the results
 
 ### Which viewers open these files?
@@ -119,18 +152,12 @@ all of that bubble's alleles
 
 ### Why is a haplotype missing or in pieces in my region?
 
-- **It skips the region.** It has no `walk` row in the tile, and its
-  `departure` row gives where it left the reference and where it rejoined
-- **The region is in a repeat.** pggb merges the copies of a repeat into shared
-  nodes, and gfa-to-tabix stores each haplotype's steps on them at one copy.
-  A haplotype can also step onto a distant paralog and back, and those steps
-  are stored at the paralog. Minigraph-Cactus graphs rarely have either
-  ([repeats in pggb graphs](walks-writer.md#repeats-in-pggb-graphs))
-- **The tile was too large.** In satellite arrays some paths are drawn as plain
-  blocks until you open them
-  ([abridged tiles](walks-format.md#abridged-tiles))
-- **It never touches the reference.** A path with no node on the reference
-  is not in the file
+| What you see | Why |
+|---|---|
+| it crosses the region without any nodes | it jumps over the region, and its [departure](complex-regions.md#departures-where-a-haplotype-leaves-the-reference-and-where-it-comes-back) says from where to where |
+| it is in several pieces | it goes somewhere else and comes back, often to [another copy of a repeat](complex-regions.md#repeats-when-the-reference-passes-the-same-node-twice) |
+| part of it says "length only" | its nodes there were [too many to load](complex-regions.md#abridged-tiles-regions-too-large-to-read-whole) with the region |
+| it is not there | its assembly has a gap, its steps are filed at another copy of a repeat, or its path never touches the reference |
 
 ### How does this compare with gbz-base and gfaidx?
 

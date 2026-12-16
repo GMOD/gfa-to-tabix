@@ -7,6 +7,7 @@ For what the tool is and how to run it, see the [README](../README.md).
 | get a short answer | [FAQ](faq.md) |
 | understand the node and link index, the Tabix file | [The node and link index](index-format.md) |
 | understand walk files, the haplotype paths | [Walk files in brief](walks-format-in-brief.md) |
+| understand departures, repeats, satellite arrays and how a region is read | [Complex regions](complex-regions.md) |
 | know what each column of a walk file means | [Walk files by example](walks-format-by-example.md) |
 | write a program that reads or writes walk files | [Walk format 8](walks-format.md), the specification |
 | make walk files | [Writing walk files](walks-writer.md) |

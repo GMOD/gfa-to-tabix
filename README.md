@@ -77,12 +77,14 @@ gfa-to-tabix's files of the HPRC v2.1 graph.
 
 ## Documentation
 
-- [FAQ](docs/faq.md): which graphs work, what is Tabix and what isn't, and why a
+- [FAQ](docs/faq.md): short answers, such as which graphs work and why a
   haplotype can be missing from a region
 - [The node and link index](docs/index-format.md): the Tabix file, its inputs
   and columns
 - [Walk files in brief](docs/walks-format-in-brief.md): the walk format on
   one page, with figures
+- [Complex regions](docs/complex-regions.md): how departures, repeats and
+  satellite arrays are stored, and reading some of the haplotypes
 - [Walk files by example](docs/walks-format-by-example.md): the brief's
   example file, line by line
 - [Walk format 8](docs/walks-format.md): the specification

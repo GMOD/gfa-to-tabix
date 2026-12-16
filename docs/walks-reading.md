@@ -4,6 +4,8 @@ This page lists the programs that read [walk files](walks-format.md),
 says how to host a file, and then describes
 [how a program reads a window](#reading-a-window) of one.
 
+For the ideas behind it, read [Complex regions](complex-regions.md) first.
+
 ## Readers and hosted HPRC files
 <!-- background -->
 

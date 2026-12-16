@@ -839,6 +839,85 @@ def departure_svg(parts):
     return c.svg(width, bottom + 8)
 
 
+ABRIDGED = "walks-abridged"
+
+
+def abridged_svg(lines):
+    """A tile with one path moved out of it. Top: the tile's three units in
+    the file, the tile with a row per haplotype, then the moved path's
+    blocks and detail units. Bottom: the tile drawn from its blocks unit,
+    the moved path's run off the reference as its length alone, and from its
+    detail unit, the run as its nodes."""
+    s, e = WINDOW
+    units = {f[4]: rows for f, rows in units_of(lines) if (int(f[2]), int(f[3])) == (s, e)}
+    rows = lambda unit, kind: [r for r in units[unit] if r[3] == kind]
+    haplotype = lambda r: r[4].rsplit("#", 1)[0]
+    [ref], [moved], [blocks], [nodes] = rows("tile", "ref"), rows("tile", "abridged"), rows("blocks", "blocks"), rows("detail", "nodes")
+    name = haplotype(moved)
+    pale, _, ink = HAPLOTYPE_COLOURS[name]
+    kept = [haplotype(r) for r in rows("tile", "walk")]
+    own = [int(n) for n in nodes[5].split(",")]
+    before, run, after = blocks[7].split(",")
+    if sum(own) != int(run):
+        sys.exit("figures.py: the abridged figure expects its blocks row's run to be its detail unit's nodes")
+    steps, _ = deltas(ref[9])
+    spans, at = {}, s
+    for (node, _), length in zip(steps, map(int, ref[10].split(","))):
+        spans[node] = (at, at + length)
+        at += length
+    leave, rejoin = s + int(before.split("+")[1]), e - int(after.split("+")[1])
+
+    c = Canvas()
+    width, left, top, h = 900, 30, 34, 66
+    boxes = [("tile", f"tile {s}", 300), ("blocks", "blocks", 240), ("detail", "detail", 240)]
+    c.say(left, 20, f"{ref[4].split('#')[2]}:{s + 1}-{e}", 13, INK, "bold", SANS)
+    c.say(left + 96, 20, "in the walk file", 12, MUTED, font=SANS)
+    x = left
+    for unit, title, w in boxes:
+        tile = unit == "tile"
+        c.rect(x, top, w, h, FETCHED if tile else "white", 5, GOLD if tile else ink, 1.5)
+        c.say(x + 12, top + 19, title, 12, weight="bold")
+        if tile:
+            for k, n in enumerate([*kept, name]):
+                c.say(x + 12, top + 37 + 15 * k, n, 11, HAPLOTYPE_COLOURS[n][2], "bold")
+                c.say(x + 92, top + 37 + 15 * k, "every node" if n != name else "abridged: in blocks and detail", 11, INK, font=SANS)
+        else:
+            c.say(x + 12, top + 37, name, 11, ink, "bold")
+            c.say(x + 92, top + 37, f"{run} bp off {REF}" if unit == "blocks" else f"{len(own)} nodes off {REF}", 11, INK, font=SANS)
+        x += w + 30
+
+    pw, py = 405, top + h + 52
+    for k, heading in enumerate(("tile + blocks: length only", "tile + detail: read in full")):
+        px = left + k * (pw + 30)
+        lane0, lane1 = px + 84, px + pw - 10
+        x_of = lambda bp: lane0 + (lane1 - lane0) * (bp - s) / (e - s)
+        c.say(px + pw / 2, py - 10, heading, 13, INK, "bold", SANS, "middle")
+        c.rect(px, py, pw, 136, HIGHLIGHT, 4)
+        c.say(px + 8, py + 25, f"{REF}#0", 11, REF_STROKE, "bold")
+        for n, (a, b) in spans.items():
+            node_box(c, x_of(a), x_of(b), py + 11, 20, n, REF_FILL, REF_STROKE)
+        for j, n in enumerate(kept):
+            y = py + 48 + 16 * j
+            c.say(px + 8, y + 4, n, 11, HAPLOTYPE_COLOURS[n][2], "bold")
+            c.line(lane0, y, lane1, y, HAPLOTYPE_COLOURS[n][2], 3)
+        y, yo = py + 68, py + 106
+        c.say(px + 8, y + 4, name, 11, ink, "bold")
+        a, b = x_of(leave), x_of(rejoin)
+        o0, o1 = a - 50, b + 50
+        c.path(f"M{lane0:.1f},{y} H{a:.1f} L{o0 + 2:.1f},{yo - 12}", ink)
+        c.path(f"M{lane1:.1f},{y} H{b:.1f} L{o1 - 2:.1f},{yo - 12}", ink)
+        if k == 0:
+            c.rect(o0, yo - 10, o1 - o0, 20, "#e4e6e9", 4, MUTED, 1.2, dashed=True)
+            c.say((o0 + o1) / 2, yo + 4, f"{run} bp", 11.5, INK, "bold", SANS, "middle")
+        else:
+            gap, at = 2, o0
+            scale = (o1 - o0 - gap * (len(own) - 1)) / sum(own)
+            for length in own:
+                c.rect(at, yo - 8, length * scale, 16, pale, 1.5, ink, 1)
+                at += length * scale + gap
+    return c.svg(width, py + 148)
+
+
 def built(binary, tmp, gfa, options, prefix):
     """The lines of the files the tool writes for one of the figures' GFAs:
     the walk file's and its directory's, or the node and link index's."""
@@ -860,12 +939,14 @@ def generate(binary):
     with tempfile.TemporaryDirectory() as tmp:
         rows = built(binary, tmp, "overview", [], EXAMPLE_PREFIX)
         example = built(binary, tmp, EXAMPLE, WALK_OPTIONS, EXAMPLE_PREFIX)
+        abridged, _ = built(binary, tmp, ABRIDGED, [*WALK_OPTIONS, "--abridge-steps", "5"], ABRIDGED)
     parts = walk_parts(*example, FIGURES / f"{EXAMPLE}.gfa", EXAMPLE_PREFIX)
     return misquoted(*example) + misquoted_query(rows), {
         EXAMPLE: example_svg(parts),
         "walks-rows": rows_svg(parts),
         "walks-read": read_svg(parts),
         "walks-departure": departure_svg(parts),
+        ABRIDGED: abridged_svg(abridged),
         "overview": overview_svg([r for r in rows if r[3] == "N"], [r for r in rows if r[3] == "L"], EXAMPLE_PREFIX),
     }
 
