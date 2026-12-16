@@ -161,8 +161,29 @@ local, two commits on `unplaced-count` 23201f47, worktree
   `~/src/walks8-evidence/inversion-drawing-20261216-direction/`. Equal heads
   (A to C) can be followed but do not say which is inverted, and clutter the
   bow under stress. `layout.spread: wide` turns GSTT1's and RHD's inverted
-  runs into readable loops under FMMM. Next: quiet heads everywhere and loud
-  ones over the reversed run (D, E), then blind readers
+  runs into readable loops under FMMM
+- Round 3 (1aa4ba86): D, quiet heads on every lit line and loud dark ones over
+  the reversed run; blind readers found every inversion at a glance. Nodes in
+  a reversed run are drawn at least 100 FMMM units long, which moves no window
+  without an inversion. Squashed runs (chrX:101.61, chr21:40.03, chr12:86.85)
+  stay a tangle
+- The owner then proposed highlights in place of loud arrows ("differently
+  weighted arrows could be seen as odd"). H (5879d57d): one weight of small
+  head on every lit line, a pale orange halo in the bubble halo's style over
+  the reversed run, no bow. Best so far and one rule for both layouts, but:
+  heads point both ways inside the halo under stress at FLNA and chrX (the
+  turning links' heads lie over the nodes'), the halo overruns the run's ends
+  by about 25 px, and blind readers could not say which line is inverted at
+  RHD (2 of 10 sure), GSTT1 (4) and chrX (3), where D's scored 6, 7 and 3.
+  Their replies: `readers/` in the evidence folder
+- PAUSED on 16 December, killed for low memory on the laptop, not for a fault:
+  the agent fixing H's faults. Its edits are uncommitted in the worktree
+  `inversion-bow` (branch `inversion-direction` at 5879d57d), untested, and
+  copied to `paused-round7/` in the evidence folder with its brief
+  (`brief7.txt`) and the next one (`brief8.txt`: the key's swatch names the
+  inverted line, or the halo keeps to that line's side). Then blind readers
+  again against D, then both styles to the owner
+- The page with the owner shows the bow and D, not H
 
 ## Branches and sessions
 
