@@ -12,7 +12,7 @@ metadata:
   links and the components beside it over every pass. A window in a
   repeat then reads megabytes of rows, most from far outside it, and the
   cut draws an ordinary reference link as a deletion spanning the window
-  ([index-format.md](../../../docs/index-format.md#wide-intervals-rows-read-by-every-overlapping-query),
+  ([index-format.md](../../../docs/index-details.md#wide-intervals-rows-read-by-every-overlapping-query),
   measurements of 2026-10-28 to 10-30 in
   [index-measurements.md](../../../docs/placement/index-measurements.md#collapsed-repeats-in-pggb-graphs))
 - Minigraph-Cactus and rGFA graphs have no such nodes, so no hosted

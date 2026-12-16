@@ -171,4 +171,4 @@ Each row is one idea and its name in each place:
 
 The [node and link index](index-format.md) has no haplotype paths, and handles
 large tangles with
-[`--max-component`](index-format.md#giant-components---max-component-filed-under-their-own-coordinates).
+[`--max-component`](index-details.md#giant-components---max-component-filed-under-their-own-coordinates).

@@ -70,7 +70,7 @@ and, for a plain GFA, the segments no path visits.
 | minigraph, or Minigraph-Cactus `*.sv.gfa.gz` | yes | only after [from-gaf](subcommands.md#from-gaf) adds the paths |
 | an assembly graph with no paths and no rGFA tags | no | no |
 
-[Inputs](index-format.md#inputs-an-rgfa-or-a-plain-gfa-with-paths) has the
+[Input rules](index-details.md#input-rules-rgfa-plain-gfa-and-errors) has the
 rules for the index, and
 [Writing walk files](walks-writer.md#reading-the-gfa-the-reference-lines-left-out-and-errors)
 those for walk files.
@@ -148,7 +148,7 @@ a narrower one usually fits
 The index files a node that is off the reference under the whole stretch of
 reference its bubble spans. A region inside a large bubble therefore returns
 all of that bubble's alleles
-([layouts](index-format.md#layouts-which-reference-interval-a-row-is-filed-under)).
+([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
 
 ### Why is a haplotype missing or in pieces in my region?
 

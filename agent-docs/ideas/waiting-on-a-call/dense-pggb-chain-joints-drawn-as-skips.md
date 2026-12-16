@@ -221,7 +221,7 @@ every pggb window from a node and link index draws.
   a sparse pggb window, and Minigraph-Cactus windows with a deletion
   inside, a far foot outside, a spanning deletion, a nested pair and an
   inversion, which must not move.
-- **Docs:** `docs/index-format.md` says only a haplotype shows as an
+- **Docs:** `docs/index-details.md` says only a haplotype shows as an
   inversion, that a later-pass window gets the node's links, and that one
   query returns the whole graph under a region; none holds on such a graph.
 - **Also sized by stored places,** unlooked at: `skipped()` in gfa-to-tabix

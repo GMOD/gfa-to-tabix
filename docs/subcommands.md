@@ -41,7 +41,7 @@ Tabix index holds. The config then sets
   graph's reference sample, else `reference`; the config maps it onto the
   sample with `assemblyNameToPanSN`
 - `build` tells an rGFA from a plain GFA by the
-  [same rules as the index](index-format.md#how-the-tool-tells-an-rgfa-from-a-plain-gfa),
+  [same rules as the index](index-details.md#how-the-tool-tells-an-rgfa-from-a-plain-gfa),
   and with `--snarls` it treats the graph as a plain GFA
 - `build` finds an rGFA's bubbles by running `gfatools` from PATH on the GFA
   text, alongside its own parse of the graph
@@ -154,7 +154,7 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
   inversion, shortest, longest, three `.`, and the segment ids, the first
   qualified by its reference start (`544433@3943363`)
 - `build` keeps track of the segments it turned forward
-  ([plain GFA](index-format.md#plain-gfa-with-paths)), so a segment the
+  ([plain GFA](index-details.md#plain-gfa-with-paths)), so a segment the
   reference reads reversed is no inversion. `bubbles` alone reads no graph, so
   it cannot tell which segments were turned, and it takes every `<` as reverse
 

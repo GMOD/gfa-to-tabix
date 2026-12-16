@@ -21,7 +21,7 @@ metadata:
   alone, and both commands look for it in a line
 - With vg's `-B` (`--rgfa-pline`) the reference is a line too, and
   `--reference GRCh38` and `--walks --refs GRCh38` both work.
-  `docs/index-format.md` tells a user to add it
+  `docs/index-details.md` tells a user to add it
 - A file with every S line tagged and W lines besides is read by its tags,
   and its index has no `#samples` line and no `SB:H:` bits. `--walks` reads
   its W lines as it reads any GFA's

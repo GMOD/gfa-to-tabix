@@ -62,8 +62,8 @@ pub struct Cli {
     /// anchored: nodes off the reference that link to each other form a
     /// component. One of more than N nodes keeps its own coordinates, so a
     /// window under it reads only the links into it, which a graph track draws
-    /// as stubs. `none` files every component under the reference; the README
-    /// says when to change it
+    /// as stubs. `none` files every component under the reference;
+    /// docs/index-details.md in the repository says when to change it
     #[arg(long, value_name = "N", default_value = "10000", value_parser = component_limit, conflicts_with = "walks")]
     pub max_component: ComponentLimit,
 
