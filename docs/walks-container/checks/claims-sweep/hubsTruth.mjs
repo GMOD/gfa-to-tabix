@@ -812,10 +812,7 @@ const NO_LAUNCH = 'Nothing draws legibly at this window.'
 const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
 const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
 const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|carried)\b|^Each thread is one route through the graph/
-// the one count the graph's key keeps until the page draws with bandage-core
-// 31.1.0 (agent-docs/todo/claims-sweep-fold-line-removed.md)
-const FOLD_SITES = /^[\d,]+ sites? under [\d.]+ (?:bp|kb|Mb) folded, [\d,]+ carried by most haplotypes$/
-const counts = s => ROW_OR_COUNT.test(s.text) && !(s.place === 'svg text' && FOLD_SITES.test(s.text))
+const counts = s => ROW_OR_COUNT.test(s.text)
 
 // a claim the page no longer makes, by where it is shown and what it says:
 // any share or count of haplotypes, the headline and reading sentences, a
@@ -831,9 +828,16 @@ const REMOVED = [
   ['allele carriers', s => s.place === 'p.ui-allele' && /^Here, |^Not every haplotype is read whole in this window/.test(s.raw ?? s.text)],
   ['old complex message', s => s.text === COMPLEX_BEFORE],
   ['pointer to the alignment view', s => s.place === NOTE && s.text.includes(SYNTENY_LINK)],
+  ['count of folded sites', s => s.place === 'svg text' && /\bsites? under \S+ (?:\S+ )?folded\b/.test(s.text)],
   ['a cause of a failed drawing the page does not know', s => s.text === 'The graph could not be cut here.'],
 ]
 export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, is]) => is(s)).map(([what]) => ({ s, what })))
+
+// the key's words for the arrows beside a lifted line, and the share of the
+// window an inversion must fill to be sure of a line: bandage-core lifts one
+// drawn 8 px long or more, under 1.5% of the drawing
+const STEP_KEY = 'direction each line runs'
+const STEP_SHARE = 0.03
 
 // every number the page states for a read, held to the walk file; `shown`
 // is the rest of what the page drew: its genes, the region it drew and the
@@ -997,6 +1001,26 @@ export function pageTruth(strings, read, shown = {}) {
   for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ of [\d,]+ genes named$/.test(x.raw ?? ''))) {
     const [named, of] = s.raw.match(/[\d,]+/g).map(number)
     check('gene-named', s.text, 'genes', named === labelled && named < of && of <= pageGenes, [`${labelled} named by the labels and their piles, of the page's ${pageGenes} genes`])
+  }
+  // a lit row's inverted line is lifted off the others, and the key then says
+  // "direction each line runs": only where a haplotype lit turns a stretch of
+  // the reference the fold can draw, and always where one turns a plain stretch
+  // the drawing gives room to
+  if (shown.drawn && graphed.length > 0) {
+    const lit = new Set((shown.request?.lit ?? []).flatMap(r => [r.haplotype, ...(r.members ?? [])]))
+    // the fold draws no change under its threshold; half of it allows for an
+    // inversion the departure writes in parts
+    const drawable = (shown.foldedBelowBp ?? 0) / 2 || floor
+    const turned = [...lit].flatMap(h => (read.departures.get(h) ?? []).filter(d => d.invertedBp >= drawable && d.refEnd > window.start && d.refStart < window.end).map(d => ({ h, d })))
+    const plain = turned.filter(({ d }) => {
+      const ref = d.refEnd - d.refStart
+      return d.refStart > window.start && d.refEnd < window.end && d.invertedBp >= 0.95 * ref && Math.abs(d.altLength - ref) < 0.05 * ref && ref >= STEP_SHARE * (window.end - window.start)
+    })
+    const keyed = strings.filter(s => s.place === 'svg text' && s.raw === STEP_KEY)
+    if (keyed.length > 0 || plain.length > 0) {
+      const { h, d } = plain[0] ?? turned[0] ?? {}
+      check('graph-step', STEP_KEY, 'graph', keyed.length === 1 && turned.length > 0, [d ? `${h}, lit, turns ${d.refStart}-${d.refEnd}${plain.length > 0 ? '' : ', not plainly'}` : `no haplotype of the ${lit.size} lit turns any stretch`, `${keyed.length} key lines`], undefined, keyed)
+    }
   }
   // bandage-core before 28.4.0 labels a gene it holds part of with how much,
   // "{gene} · 35 of 132.8 kb", both amounts as it writes one

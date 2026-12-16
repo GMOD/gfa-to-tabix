@@ -94,6 +94,9 @@
 # and, an inversion's row held as any other:
 #   inversionsize   each inversion's row named for twice the stretch it turns
 #   inversionmember each row with an inversion holds the first member of the first row without one
+#   stepgone        a lit row's inverted line stays on the band, as before bandage-core's threads.reversed step
+#   stepfalse       the second step of each walk drawn reads the other way, so a line with no inversion is lifted
+#   foldsites       the graph's key counts the sites folded again
 # and, beside a drawing that failed unrefused (planted as a lost fetch), each way wrong:
 #   unjudged      the rows light the graph: the hint to click one shows
 #   rowswait      the rows withheld until the drawing returns
@@ -291,6 +294,14 @@ case $fault in
     ...(row.haplotype ? [`${row.haplotype} among them`] : []),' ;;
   headline) plant "$p/pangenomeProse.ts" "const said = formsError ? formsErrorNote(formsError) : ''" "const said = formsError ? formsErrorNote(formsError) : '50% of haplotypes here have no change of 1 kb or more.'" ;;
   allelecard) plant "$p/PangenomeRegionBox.tsx" "<strong>{a.name}.</strong> {a.about}{' '}" "<strong>{a.name}.</strong> {a.about} Here, {a.name}: 1 of the 2 haplotypes (50%).{' '}" ;;
+  stepgone) plant "$p/pangenomeGraphLayout.worker.ts" "reversed: 'step'" "reversed: 'heads'" ;;
+  stepfalse)
+    plant "$p/pangenomeWalkCut.ts" '    const at = visitsOf[r]!
+' '    const at = visitsOf[r]!
+    if (at.length > 2 && at[1]! >= 0) reversed[at[1]!] = 1 - reversed[at[1]!]!
+'
+    plant "$p/pangenomeWalkCut.ts" 'paths.every((path, r) => path === graph.paths![r])' 'false' ;;
+  foldsites) plant "$p/pangenomeGraphLayout.worker.ts" 'counts: false' 'counts: true' ;;
   inversionsize) plant "$p/pangenomeWalkForms.ts" 'inversionName(c.refEnd - c.refStart, twoFigures)' 'inversionName(2 * (c.refEnd - c.refStart), twoFigures)' ;;
   inversionmember) plant "$p/pangenomePanels.ts" '      members: r.members,' "      members: r.marks.some(m => m.kind === 'inversion')
         ? r.members.concat(

@@ -302,6 +302,10 @@ if [ -n "$hubs" ]; then
   # an inversion's row held as any other
   page inversionsize inversionsize "$flna" row-name
   page inversionmember inversionmember "$gstt1" row-members
+  # and its line lifted in the graph, there and nowhere else
+  page stepgone stepgone "$flna" graph-step
+  page stepfalse stepfalse "$cfh" graph-step
+  page foldsites foldsites "$chr4" removed
   # a claim the page no longer makes, back, fails the removed check
   page sharecolumn sharecolumn "$chr4" removed
   page rowcount rowcount "$chr4" removed

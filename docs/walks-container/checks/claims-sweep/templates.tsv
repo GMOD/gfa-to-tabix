@@ -309,6 +309,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	
+[svg text] direction each line runs	bc-step-heads	no	consistency:pageGraph	
 [svg text] {gene} (part shown)	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} (partly in view)	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
