@@ -103,12 +103,21 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
   name at its last dot, whatever dots the sample name contains, as in
   `GCF_000005845.2.1`. A path without a PanSN name is listed whole. The
   tool refuses a name with a comma
-- **`SB:H:`:** hex digit i / 4, counted from the left, holds the assembly
-  numbered i in `#samples` as bit i % 4, and the tool drops trailing zero
-  digits. Above, `3` sets both assemblies and `1` alt.1 alone. The type `H`
-  here marks this encoding rather than SAM's byte array. The tool writes
-  lowercase digits, any number of them, lowest bit first, so a SAM tag
-  parser misreads or refuses the field
+- **`SB:H:`** has one bit per assembly, in the order of `#samples`. Each hex
+  digit covers four assemblies, and within a digit the first assembly is the
+  lowest bit. With alt.1 and ref.1 as the first two:
+
+  | Bits | Assemblies that visit the node |
+  |---|---|
+  | `1` | alt.1 |
+  | `2` | ref.1 |
+  | `3` | both |
+  | `01` | the fifth alone |
+
+  In general, assembly i, counted from 0, is bit i % 4 of hex digit i / 4,
+  counted from the left. The digits are lowercase, and the tool drops trailing
+  zero digits, so the field can have any number of them. SAM uses the type `H`
+  for a byte array, so a SAM tag parser misreads or refuses this field
 - In the anchored layout, a link has one row per reference sequence. In the
   contig layout, a link has two rows, one under each node's coordinate, so a
   link from a node to itself has two identical rows, as the JBrowse scripts

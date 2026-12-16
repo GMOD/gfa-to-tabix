@@ -2,13 +2,24 @@
 
 gfa-to-tabix, gbz-base and gfaidx each let a program fetch one region of a
 pangenome graph, with the haplotypes that pass through it, without loading
-the whole graph. The main difference is where the files are read from.
-gfa-to-tabix is built for a browser reading a static web host by HTTP range
-request, so its formats are laid out to answer a region in a few requests
-and few bytes. gbz-base and gfaidx are built for a local disk: the GBZ-base
-paper recommends a local SSD and measures no remote access, and gfaidx
-reads local files. The three also differ in what they take as input and in
-which program reads the result:
+the whole graph.
+
+| You have | You want | Use |
+|---|---|---|
+| a GFA | a browser to show the graph and its named haplotypes from a static web host | gfa-to-tabix |
+| a GBZ, or a gbz-base database someone hosts | to query it as it is, or to store a cohort of thousands of haplotypes | gbz-base |
+| a GFA on the machine you work on | a region, a node's neighbours or a whole path as GFA, in a script | gfaidx |
+
+[Which tool to use](#which-tool-to-use-gfa-to-tabix-gbz-base-or-gfaidx) has the
+finer points.
+
+The main difference is where the files are read from. gfa-to-tabix is built for
+a browser reading a static web host by HTTP range request, so its formats are
+laid out to answer a region in a few requests and few bytes. gbz-base and gfaidx
+are built for a local disk: the GBZ-base paper recommends a local SSD and
+measures no remote access, and gfaidx reads local files.
+
+## What each tool writes and what reads it
 
 - **gfa-to-tabix** converts a GFA into compressed files on a static web
   host, such as an S3 bucket, from which a viewer in a web browser fetches

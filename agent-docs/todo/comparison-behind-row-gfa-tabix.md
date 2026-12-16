@@ -1,0 +1,24 @@
+---
+name: comparison-behind-row-gfa-tabix
+description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.2.0 out, because 14.2.0 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
+metadata:
+  repo: gfa-to-tabix
+---
+
+# The comparison stays measured at @gmod/gfa-tabix 14.1.2
+
+Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
+14.2.0, so CI passes `check-versions.py` and runs `check-walks.sh` after it.
+
+- **No run is owed for 14.2.0.** The comparison times `getCutForRange`. Between
+  the two tags the changes in `src/` are in the structural forms
+  (`structuralForms.ts`, `formsCheck.ts`, `walkDepartures.ts` and, in
+  `walkFile.ts`, the whole-forms read), which a cut doesn't call. No dependency
+  changed, and eight 64 kb cuts of chr22, chrY and chr6 for four samples of
+  the hosted HPRC file were the same from both versions
+- **At the next minor release** the check fails again. Read the diff the same
+  way: if a cut doesn't change, update the row; if it does, re-measure and
+  delete the row
+- **A re-measurement starts from nothing.** `ada:~/work/gfaidx-compare` is gone,
+  so `docs/comparison/scripts/setup.sh` has to fetch and build everything.
+  `prepare.sh` keeps 50 GB free, and `times.sh` waits for a load under 3
