@@ -178,23 +178,23 @@ local, two commits on `unplaced-count` 23201f47, worktree
 - Finished on ada after a low-memory kill on the laptop; here as bandage-core
   branch `inversion-highlight` (1496e766, local, not pushed; suite 3431 green
   on ada). The laptop worktree's uncommitted edits are superseded by it
-- Chosen: H4. One weight of head on every lit line, a pale orange halo on the
-  reversing line's side of the band from the run's first to its last base, no
-  bow, no loud heads, the key's swatch showing that line inside the halo
-  ("this line inverted here"). 96 cases hold every head and halo end to the
-  walk. Blind readers under FMMM named the inverted line at 5 of 5 (4 to 6 of
-  10 sure); with the halo round both lines (H3), 3 of 5. Under stress 4 of 5,
-  GSTT1's 2.2 kb the miss. None saw an inversion in the control. Replies:
-  `readers/highlight3/` in the evidence folder
-- Weak: runs FMMM squashes flat (chrX:101.61, chr21:40.03, chr12:86.85);
-  GSTT1 under stress; lit lanes floored at 7 px, so RHD's 9 haplotypes look
-  three quarters of 363; ragged halo at necks and notches at labels
-- With the owner, one question, finish and ship or not:
-  https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg. A yes starts: delete D,
-  H1 to H3, the bow and the prototype switch; a mark that reads for GSTT1
-  under stress; a code review; then the bandage-core release, jb2hubs
-  `inversion-bow` rebased and bumped, the claims sweep taught the halo,
-  staging, production
+- H4 (a halo on the inverted line's side, small heads all along) went to the
+  owner: "the arrows are frankly a little noisy and the highlight is a little
+  odd. you can continue work however you think would help". Dropped
+- Chosen since: M (9b12e4d on ada's `inversion-direction`). One rule for both
+  layouts: the inverted line steps clear of the others and runs back, outside
+  the loop under FMMM. Four to eight small heads of one size in a picture, no
+  halo, no hourglass, one key entry. Blind readers, one a layout, named the
+  inverted line at FLNA, RHD, GSTT1 and chr16 (5 to 8 of 10 sure) and saw none
+  in the control. Pictures: `m/` in the evidence folder
+- Runs FMMM squashes (chrX:101.61, chr21:40.03, chr12:86.85) came out as a
+  triangle a reader took for an insertion: those windows are to draw as today
+- Running on ada: `brief-clean.txt`, a fresh branch `inversion-step` off
+  31.1.0 with only M, the squashed rule, docs, ADR and tests. Then: code
+  review, the owner's word on the page
+  (https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg), bandage-core release,
+  jb2hubs `inversion-bow` (the turned contigs 2830acd1 and minWidth 969fe02f)
+  rebased and bumped, the claims sweep taught the step, staging, production
 
 ## Branches and sessions
 
