@@ -195,13 +195,22 @@ local, two commits on `unplaced-count` 23201f47, worktree
   review's findings are in. Two blind readers named every inversion but GSTT1's,
   10 px at its true length (3 of 10 sure). Pictures and replies:
   `~/src/walks8-evidence/inversion-step-20261216/`
-- With the owner: the release, on
-  https://claude.ai/artifact/6BaNioGBy144kwed4FxRBg
-- After a yes: land and release bandage-core; jb2hubs `inversion-bow` (1159f74a
-  names each lane's walk, 2830acd1 turns contigs) rebased onto main, its worker
-  stating `threads.reversed: step` in both layouts and `threads.minWidth: 3`
-  under stress only, so FMMM's lines keep their widths; the claims sweep taught
-  the step; staging; production
+- The owner said go on 16 December. Ready and reviewed twice, none pushed:
+  bandage-core `inversion-straight` 5453a94f (31.2.0), jb2hubs `inversion-step`
+  9af35e0a (the page states `step`; least width 3 px only beside a lit inverted
+  row), gfa-to-tabix `step-key` (the sweep's `graph-step` check, its plants
+  stepgone, stepfalse and foldsites)
+- Green: bandage-core's suite; BandageJS, ggbandage and the plugin on the packed
+  core (the plugin's `docs/config.md` needs `pnpm autogen` on the bump); the
+  page's checks in both layouts and on dog; the sweep over the new page
+- Red, and what holds the release: bandage-core's claims gate, on three hover
+  counts at GSTT1 that 31.1.0 and 31.0.1 print too
+  (`../todo/fold-drops-small-inversions-from-counts.md`)
+- Order after that: bandage-core pushed and tagged, jb2hubs `inversion-step`
+  bumped to it with the graph-fold 4.1.1 age exclusion of `core-31-1`, then
+  `step-key` landed (not before: it is red on a page without the step), staging,
+  `check-pangenome-graphs` and launches, production
+- Logs: `ada:~/work/walks8-gates/agents/inversion-release/`
 
 ## Branches and sessions
 
