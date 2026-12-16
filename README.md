@@ -1,12 +1,12 @@
 # gfa-to-tabix
 
-gfa-to-tabix indexes a pangenome graph by genome coordinate, so a browser can
-fetch any region of it from a static web host without downloading the whole
+gfa-to-tabix indexes a pangenome graph by genome coordinate, so a genome browser
+can fetch any region of it from a static web host without downloading the whole
 graph. It reads a GFA and writes two kinds of file:
 
 | | Node and link index | Walk file |
 |---|---|---|
-| **Holds** | the graph's nodes and links | every haplotype's path |
+| **Holds** | the graph's nodes and links | every haplotype's walk, its path through the graph |
 | **Files** | `out.graph.bed.gz` + `.tbi` | `out.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
 | **Command** | `gfa-to-tabix graph.gfa -o out` | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
@@ -23,40 +23,36 @@ static binary and needs no bgzip or tabix.
 curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-tabix-x86_64-unknown-linux-musl.tar.gz \
   | tar xz --strip-components=1 gfa-to-tabix-x86_64-unknown-linux-musl/gfa-to-tabix
 
-# rGFA: coordinates come from its SN/SO/SR tags
-./gfa-to-tabix build hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc --assembly hg38
+# nodes and links
+./gfa-to-tabix chr22.gfa --reference GRCh38 -o chr22
 
-# plain GFA: coordinates come from the reference's path
-./gfa-to-tabix build ecoli.gfa.gz --reference K12 -o ecoli
+# haplotype paths
+./gfa-to-tabix chr22.gfa --walks --refs GRCh38 -o chr22
 ```
 
-- Without a subcommand, `gfa-to-tabix graph.gfa` writes the index alone.
-  [`build`](docs/subcommands.md#build) writes it with the other files a
-  JBrowse graph track reads, a
-  [track config](docs/subcommands.md#the-jbrowse-config) among them
-- ggbandage and panbandage also draw haplotypes from a walk file, which
-  [`--walks`](#haplotype-paths-in-walk-files) writes
+These write `chr22.graph.bed.gz` and `chr22.GRCh38.walks.gz`, each with its
+index beside it.
+
+- **The reference:** `--reference` names the one the index uses. `--refs` takes
+  several, and writes a walk file for each
+- **To make `chr22.gfa`** from a GBZ, run `vg convert -f chr22.gbz > chr22.gfa`
+- **An rGFA** has its coordinates in its tags, so leave out `--reference`
+- **A minigraph rGFA** has no paths, so make them from the assemblies with
+  [`from-gaf`](docs/subcommands.md#from-gaf) before running `--walks`
+  ([two routes](docs/walks-from-assemblies.md))
 - [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
   binary for Apple silicon, and `cargo install gfa-to-tabix` builds one with
   Rust 1.91 or later
 
-## Haplotype paths in walk files
+## Files for a JBrowse graph track
+
+[`build`](docs/subcommands.md#build) writes the index with the other files a
+JBrowse graph track reads, a
+[track config](docs/subcommands.md#the-jbrowse-config) among them:
 
 ```bash
-vg convert -f chr22.gbz > chr22.gfa
-./gfa-to-tabix chr22.gfa --walks --refs GRCh38 -o chr22
+./gfa-to-tabix build hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc --assembly hg38
 ```
-
-`--walks` reads a base-level GFA with integer node ids and W or P lines, as `vg
-convert -f` writes from a GBZ. The command writes `chr22.GRCh38.walks.gz` in
-walk format 8, and the small `chr22.GRCh38.walks.gz.idx` beside it. The paths
-are split into tiles along the reference, so a reader fetches only the tiles
-over a region ([walk files in brief](docs/walks-format-in-brief.md)).
-
-A minigraph rGFA has no W or P lines, so `gfa-to-tabix from-gaf` writes them
-from each assembly mapped back onto the graph
-([from-gaf](docs/subcommands.md#from-gaf)). A graph built with
-Minigraph-Cactus instead has base-level walks, and the build also writes a VCF ([two routes](docs/walks-from-assemblies.md)).
 
 ## Gallery: HPRC loci drawn from gfa-to-tabix's files
 
@@ -77,23 +73,14 @@ gfa-to-tabix's files of the HPRC v2.1 graph.
 
 ## Documentation
 
-- [FAQ](docs/faq.md): short answers, such as which graphs work and why a
-  haplotype can be missing from a region
-- [The node and link index](docs/index-format.md): the Tabix file, its inputs
-  and columns
-- [Walk files in brief](docs/walks-format-in-brief.md): the walk format on
-  one page, with figures
-- [Complex regions](docs/complex-regions.md): how departures, repeats and
-  satellite arrays are stored, and reading some of the haplotypes
-- [Walk files by example](docs/walks-format-by-example.md): the brief's
-  example file, line by line
-- [Walk format 8](docs/walks-format.md): the specification
-- [Writing walk files](docs/walks-writer.md): the `--walks` options
-- [Reading walk files](docs/walks-reading.md): readers and hosting
-- [Subcommands](docs/subcommands.md): `build`, `bubbles`, `fold`, `paths` and
-  `from-gaf`
-- [Comparison with gbz-base and gfaidx](docs/comparison.md): which to pick
-- [Developing](docs/developing.md): CI and design decisions
+| I want to | Read |
+|---|---|
+| understand walk files | [Walk files in brief](docs/walks-format-in-brief.md), one page with figures |
+| understand the Tabix file | [The node and link index](docs/index-format.md) |
+| get a short answer, such as which graphs work | [FAQ](docs/faq.md) |
+| write a reader | [Walk files by example](docs/walks-format-by-example.md), then the [specification](docs/walks-format.md) |
+| choose between this, gbz-base and gfaidx | [Comparison](docs/comparison.md) |
+| find anything else | [All documentation](docs/README.md) |
 
 ## Related viewers and guides
 

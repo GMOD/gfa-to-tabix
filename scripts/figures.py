@@ -473,9 +473,7 @@ def leave_and_rejoin(row, spans):
 def example_svg(parts):
     """The walk file's tiles as panels in a row, each holding its stretch
     of the graph: the reference's nodes, and each haplotype as a lane under
-    them that runs on from panel to panel. Under each tile its departures
-    unit, holding a small picture of the jump its row carries. The window's
-    tile and departures unit are lit."""
+    them that runs on from panel to panel. The window's tile is lit."""
     c, back = Canvas(), Canvas()
     width, left, x0, pw, gap, pad, top = 900, 20, 124, 228, 30, 9, 44
     tile, count = parts["tile"], -(-parts["length"] // parts["tile"])
@@ -489,8 +487,7 @@ def example_svg(parts):
         node_box(c, x_in(k, start), x_in(k, end), y_ref, 22, n, REF_FILL, REF_STROKE)
     c.say(left, y_ref + 15, f"{REF}#0", 11.5, REF_STROKE, "bold")
     bottom = lanes(c, x_of, left, y_ref + 38, parts) + 10
-    unit_y, unit_h, unit_w = bottom + 10, 58, 168
-    caption = unit_y + unit_h + 26
+    caption = bottom + 26
     back.rect(panel_x(lit) - 6, top - 18, pw + 12, caption - 16 - top + 18, HIGHLIGHT)
     c.say(panel_x(lit) + pw / 2, top - 26, window_label(parts), 13, INK, "bold", SANS, "middle")
     file_label(c, left, 36, parts, 13)
@@ -499,19 +496,6 @@ def example_svg(parts):
         back.rect(x, top, pw, bottom - top, FETCHED if on else PANEL, 6, GOLD if on else LINE, 1.4 if on else 1)
         c.say(x + 10, top + 18, f"tile {tile * k}", 12, weight="bold")
         c.say(x + pw - 10, top + 18, f"{parts['contig']}:{tile * k + 1}-{tile * (k + 1)}", 10, MUTED, anchor="end")
-        stretch = (tile * k, tile * (k + 1))
-        if stretch in parts["departures"]:
-            rows = parts["departures"][stretch]
-            if len(rows) != 1:
-                sys.exit("figures.py: the example figure expects one departure row in a departures unit")
-            name = holder(parts, stretch)
-            ux = x + (pw - unit_w) / 2
-            departures_box(c, ux, ux + unit_w, unit_y, unit_h, name, on)
-            leave, rejoin = leave_and_rejoin(rows[0], parts["spans"])
-            mid, y = x + pw / 2, unit_y + 35
-            c.line(mid - 30, y + 8, mid + 30, y + 8, HAPLOTYPE_COLOURS[name][2], 1.5, "5 4")
-            node_box(c, mid - 56, mid - 30, y, 16, leave, REF_FILL, REF_STROKE)
-            node_box(c, mid + 30, mid + 56, y, 16, rejoin, REF_FILL, REF_STROKE)
     c.out.insert(0, "\n".join(back.out))
     c.say(panel_x(lit) + pw / 2, caption, f"fetched to draw {window_label(parts)}", 12, INK, font=SANS, anchor="middle")
     return c.svg(width, caption + 12)
@@ -658,8 +642,9 @@ def rows_svg(parts):
     the ref row, the nodes row and each route row, drawn as their nodes. On
     the right, a walk row per haplotype with a row in the tile, level with
     the row it points at and joined to it by an arrow, and a dashed row for
-    each haplotype with none. Under the frame, the departures unit beside
-    the tile, which holds those haplotypes' rows."""
+    each haplotype with none. Under it, in a frame of its own, the
+    departures unit beside the tile, with that haplotype's departure row
+    drawn as the nodes it leaves from and rejoins at."""
     c, back = Canvas(), Canvas()
     width, left, row_x, row_w, walk_x, walk_w, h = 820, 20, 32, 320, 456, 330, 34
     unit, rows = parts["tile_unit"]
@@ -717,16 +702,28 @@ def rows_svg(parts):
     for name in missing:
         c.rect(walk_x, y, walk_w, 24, "none", 5, LINE, dashed=True)
         c.say(walk_x + 12, y + 16, name, 12, HAPLOTYPE_COLOURS[name][2], "bold")
-        c.say(walk_x + 12 + 0.602 * 12 * (len(name) + 2), y + 16, f"no node in tile {unit[5]}: see departures", 12, MUTED, font=SANS)
+        c.say(walk_x + 12 + 0.602 * 12 * (len(name) + 2), y + 16, f"no node in tile {unit[5]}", 12, MUTED, font=SANS)
         y += 30
     frame_bottom = y + 6
     back.rect(left, 34, width - 2 * left, frame_bottom - 34, PANEL, 8, LINE)
     c.out.insert(0, "\n".join(back.out))
     stretch = (int(unit[2]), int(unit[3]))
-    held = stretch in parts["holders"]
-    if held:
-        departures_box(c, walk_x, walk_x + 120, frame_bottom + 8, 34, holder(parts, stretch), False)
-    return c.svg(width, frame_bottom + (52 if held else 10))
+    if stretch not in parts["holders"]:
+        return c.svg(width, frame_bottom + 10)
+    name, y = holder(parts, stretch), frame_bottom + 18
+    ink = HAPLOTYPE_COLOURS[name][2]
+    leave, rejoin = leave_and_rejoin(parts["departures"][stretch][0], parts["spans"])
+    c.rect(left, frame_bottom + 10, width - 2 * left, h + 16, PANEL, 8, LINE)
+    c.say(36, y + 22, "departures", 13, weight="bold")
+    c.say(36 + 0.602 * 13 * 12, y + 22, f"stored beside tile {unit[5]}", 12, MUTED, font=SANS)
+    c.rect(walk_x, y, walk_w, h, "white", 5, LINE)
+    c.say(walk_x + 12, y + 22, "departure", 13, weight="bold")
+    c.say(walk_x + 100, y + 22, name, 13, ink, "bold")
+    x = walk_x + 178
+    c.line(x + 34, y + h / 2, x + 106, y + h / 2, ink, 1.5, "5 4")
+    node_box(c, x, x + 34, y + 7, 20, leave, REF_FILL, REF_STROKE)
+    node_box(c, x + 106, x + 140, y + 7, 20, rejoin, REF_FILL, REF_STROKE)
+    return c.svg(width, y + h + 18)
 
 
 def tile_units(c, x_of, y, h, parts):

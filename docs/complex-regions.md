@@ -115,7 +115,7 @@ cut.departures // where each leaves the reference and rejoins it
 cut.abridged // which haplotypes came back in full, and which as length only
 ```
 
-1. **Find the units.** The [`.idx` and the chromosome's table](walks-format-in-brief.md#a-viewer-finds-a-regions-bytes-in-two-lookups)
+1. **Find the units.** The [`.idx` and the chromosome's table](walks-format-in-brief.md#a-viewer-finds-a-region-in-three-steps)
    give the bytes of the tiles and `departures` units over the region
 2. **Fetch and decode them.** Each unit is a separately compressed part of the
    file. The reader gunzips each one and rebuilds the paths of the haplotypes

@@ -1,14 +1,15 @@
 # The node and link index
 
-The index is a Tabix file of a pangenome graph's nodes and links. In the default
-layout they are sorted by reference coordinate, and one `tabix` query returns the part of the graph under a
-region, including the nodes that are not on the reference.
+The index is a Tabix file of a pangenome graph's nodes and links. Each row starts
+with an interval on the reference genome, the one the row is filed under, so one
+`tabix` query returns the part of the graph under a region. That includes the
+nodes that are not on the reference.
 
 | | |
 |---|---|
 | **Holds** | one row per node and one per link; no bases and no haplotype paths |
 | **Files** | `<prefix>.graph.bed.gz` and its `.tbi` |
-| **Coordinates** | the reference genome's by default; [`--layout contig`](#layouts-which-reference-interval-a-row-is-filed-under) and [giant components](#giant-components---max-component-filed-under-their-own-coordinates) use each node's own |
+| **Coordinates** | the reference genome's, with [two exceptions](#layouts-which-reference-interval-a-row-is-filed-under) |
 | **Is it Tabix?** | Yes. `tabix`, htslib and any Tabix library read it |
 | **Written from** | an rGFA, or a plain GFA with paths ([inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)) |
 
@@ -19,15 +20,14 @@ gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli     # plain GFA
 
 ## A node off the reference is filed under the reference its bubble spans
 
-In [overview.gfa](figures/overview.gfa), node s5 comes from CHM13 and has no
-chr1 coordinate. Its bubble leaves the reference at s2 and rejoins it at s4,
-so the tool files s5 under chr1 10-40, from the start of s2 to the end of s4:
+A bubble is a place where paths part and meet again. In
+[overview.gfa](figures/overview.gfa), node s5 comes from CHM13 and has no chr1
+coordinate. Its bubble leaves the reference at s2 and rejoins it at s4, so the
+tool files s5 under chr1 10-40, from the start of s2 to the end of s4:
 
 ![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
 
-A query of chr1:13-18 therefore returns s5 beside s2, with the links around them.
-The first three columns are the interval a row is filed under, `N` marks a
-node and `L` a link:
+A query of chr1:13-18 therefore returns s5 beside s2, with the links around them:
 
 ```
 $ tabix example.graph.bed.gz chr1:13-18
@@ -40,17 +40,16 @@ chr1  10  40  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
 chr1  10  40  N  s5   1    CHM13  10  25
 ```
 
-The later columns hold each node's own coordinate, such as CHM13 10 to 25 for
-s5 ([every column](#the-header-node-rows-and-link-rows)).
+| Columns | Node row | Link row |
+|---|---|---|
+| 1 to 3 | the interval the row is filed under | the same |
+| 4 | `N` | `L` |
+| 5 on | the node's name, its rank and its own coordinate, such as CHM13 10 to 25 for s5 | the two nodes with their strands, then each one's own coordinate and rank |
 
-## Options
-
-| Option                 | Effect                                                                                  |
-| ---------------------- | --------------------------------------------------------------------------------------- |
-| `--reference <name>`   | For a plain GFA: the PanSN sample, assembly or path to use as reference, or a comma-separated list of them. Needed when the paths name more than one assembly. |
-| `-o`, `--out <prefix>` | Output prefix. Default the input name without `.gfa[.gz]`.                              |
-| `--layout <layout>`    | `anchored` (default) or `contig`; see [layouts](#layouts-which-reference-interval-a-row-is-filed-under). |
-| `--max-component <n>`  | Anchored: the tool files a component of more than n nodes under its own coordinates, and a graph track draws it as stubs; `none` files every component under the reference. Default 10000; see [giant components](#giant-components---max-component-filed-under-their-own-coordinates). |
+Rank is 0 for a node on the reference and higher for one off it. A link's
+interval can be wider than its two nodes, so that a query inside a bubble
+returns every link of the bubble
+([layouts](#layouts-which-reference-interval-a-row-is-filed-under)).
 
 ## The header, node rows and link rows
 
@@ -92,6 +91,8 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 | `tgtSeq tgtStart tgtEnd tgtRank` | the target node's |
 | `SB:H:bits SB:H:bits` | the source's assemblies, then the target's. Both are named `SB:H:`, so a reader takes them by position, never by name |
 
+### Details for a program that reads the rows
+
 - **`graph:Z:`** is a hash of the segment set alone, so two graphs with the
   same segments and different links, paths or reference share it. A walk file
   built from the same GFA has the same `graph:Z:` as the full-resolution
@@ -131,11 +132,22 @@ ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 - The tool sorts rows by sequence name in byte order, then by start, then
   by the whole line in byte order
 
+## Options
+
+| Option                 | Effect                                                                                  |
+| ---------------------- | --------------------------------------------------------------------------------------- |
+| `--reference <name>`   | For a plain GFA: the PanSN sample, assembly or path to use as reference, or a comma-separated list of them. Needed when the paths name more than one assembly. |
+| `-o`, `--out <prefix>` | Output prefix. Default the input name without `.gfa[.gz]`.                              |
+| `--layout <layout>`    | `anchored` (default) or `contig`; see [layouts](#layouts-which-reference-interval-a-row-is-filed-under). |
+| `--max-component <n>`  | Anchored: the tool files a component of more than n nodes under its own coordinates, and a graph track draws it as stubs; `none` files every component under the reference. Default 10000; see [giant components](#giant-components---max-component-filed-under-their-own-coordinates). |
+
 ## Layouts: which reference interval a row is filed under
 
 A reference query has to return the alternate alleles at a locus, though their
 nodes lie off the reference. The tool files each row under an interval chosen
-so that they come back, and `--layout` sets how it chooses.
+so that they come back, and `--layout` sets how it chooses. Rows have a node's
+own coordinates in two cases: the `contig` layout, and
+[components too large to file under the reference](#giant-components---max-component-filed-under-their-own-coordinates).
 
 **`anchored`** (default):
 
