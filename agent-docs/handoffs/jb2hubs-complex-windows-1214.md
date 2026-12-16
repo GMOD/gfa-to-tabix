@@ -129,9 +129,10 @@ local, two commits on `unplaced-count` 23201f47, worktree
   it: `checkPangenomeGraphs` 12 of 12 HPRC in both layouts and 3 of 3 dog,
   47 of 47 launches, every example looked at; HLA drew table and graph in
   12.6 s. Logs and shots: `ada:~/work/walks8-gates/agents/landing-gates/staging-*`
-- jb2hubs main is 3c09b7a4, pushed, and its production deploy runs from
-  `ada:~/src/jb2hubs` with the claims gate in front (`prod.log`,
-  `prod.exit` in the same folder)
+- jb2hubs main is 3c09b7a4, pushed and live since 14:40Z (release
+  20261216T143954Z). The gate in front of the deploy swept green over 29
+  windows with all 70 plants red (`prod.log` in the same folder), and the
+  same example checks ran against the live site (`live-*`)
 - A code review of the bow (764f52d1) found it took heads off reversals it
   drew no bow for, and drew one inversion with a variant inside as two.
   bandage-core 7eb99486: heads stay on every node read backwards except
@@ -153,6 +154,15 @@ local, two commits on `unplaced-count` 23201f47, worktree
   it there (the bump also drops the key's folded-sites line), teach the claims
   sweep the bow, then staging and production
 - Renders: `~/src/walks8-evidence/inversion-drawing-20261215/final/`
+- The owner's answer on FMMM: heads on the inverted thread alone leave the
+  other's direction implied, and equal heads on both hide which is the
+  inversion. bandage-core `inversion-direction` (24b25266, a prototype on
+  7eb99486) tries heads on every lit thread; pictures in
+  `~/src/walks8-evidence/inversion-drawing-20261216-direction/`. Equal heads
+  (A to C) can be followed but do not say which is inverted, and clutter the
+  bow under stress. `layout.spread: wide` turns GSTT1's and RHD's inverted
+  runs into readable loops under FMMM. Next: quiet heads everywhere and loud
+  ones over the reversed run (D, E), then blind readers
 
 ## Branches and sessions
 
