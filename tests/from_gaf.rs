@@ -460,3 +460,39 @@ fn walks_on_an_rgfa_points_to_from_gaf() {
             .contains("s1 is not one. For an rGFA, did you mean `gfa-to-tabix from-gaf`?")
     );
 }
+
+#[test]
+fn corrections_do_not_spread_from_walk_to_walk() {
+    // 12 walks share 400 small insertions at random, each with ones of its own,
+    // so that a correction one walk makes moves most of the others
+    let mut state = 7u64;
+    let mut chance = |percent: u64| {
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        (state >> 33) % 100 < percent
+    };
+    let mut gaf = String::new();
+    for walk in 0..12 {
+        let (mut cigar, mut query) = (String::new(), 0);
+        for site in 0..400 {
+            cigar += "50M";
+            query += 50;
+            if chance(60) {
+                let bp = 5 + site % 40;
+                cigar += &format!("{bp}{}", if site % 2 == 0 { 'I' } else { 'D' });
+                query = if site % 2 == 0 { query + bp } else { query };
+                cigar += &format!("{}M", if site % 2 == 0 { 50 } else { 50 - bp });
+                query += if site % 2 == 0 { 50 } else { 50 - bp };
+            } else {
+                cigar += "50M";
+                query += 50;
+            }
+        }
+        gaf += &gaf_line(&format!("w{walk}#1#c"), '+', ">s1", (query, 40000), &cigar);
+    }
+    let (walks, links) = on_segments(&[40000], &gaf);
+    assert_eq!(walks.len(), 13);
+    // 186 links, and 1107 when every walk took up every other's corrections
+    assert!(links.len() < 300, "{}", links.len());
+}

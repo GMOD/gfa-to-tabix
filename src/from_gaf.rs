@@ -8,8 +8,7 @@
 // over are added to it: an insertion as a segment of its own, a deletion as a
 // link past what it skips, the segments cut where either starts or ends.
 // Smaller ones are added only to keep a walk within DRIFT of its contig, and at
-// its end inside the stretch it aligns, the largest first, and one added for one
-// walk is added for every walk with it.
+// its end inside the stretch it aligns, the largest first.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -190,7 +189,8 @@ fn path_steps(path: &[u8]) -> Option<Vec<(bool, &[u8])>> {
 type Indel = (i64, i32);
 
 // One primary alignment: its stretch of contig and of path, the path's steps
-// with where each starts on the path, and the CIGAR's indels
+// with where each starts on the path, the CIGAR's indels, and the ones under
+// SHOWN that go in the graph
 struct Alignment {
     reversed: bool,
     query: (i64, i64),
@@ -198,6 +198,7 @@ struct Alignment {
     steps: Vec<Step>,
     starts: Vec<i64>,
     indels: Vec<Indel>,
+    small: HashSet<Indel>,
 }
 
 // A base of a node, by its offset on the node's forward strand
@@ -248,6 +249,7 @@ impl Alignment {
             steps,
             starts,
             indels,
+            small: HashSet::new(),
         })
     }
 
@@ -290,6 +292,7 @@ impl Alignment {
                 .copied()
                 .filter(|&(place, _)| start < place && place < end)
                 .collect(),
+            small: HashSet::new(),
         })
     }
 
@@ -320,37 +323,43 @@ impl Alignment {
         (a.min(b), a.max(b), bp)
     }
 
-    fn shown(&self, indel: Indel, small: &HashSet<Place>) -> bool {
-        i64::from(indel.1.abs()) >= SHOWN || small.contains(&self.place(indel))
+    fn shown(&self, indel: Indel) -> bool {
+        i64::from(indel.1.abs()) >= SHOWN || self.small.contains(&indel)
     }
 
-    // Adds to `more` the indels beyond `small` that keep the walk within DRIFT
-    // of its contig, and make it at its end no longer than the contig it
-    // aligns and less than SHOWN shorter
-    fn settle(&self, small: &HashSet<Place>, more: &mut HashSet<Place>) {
+    // The indels not shown yet to show, for the walk to keep within DRIFT of
+    // its contig and at its end be no longer than the contig it aligns and
+    // less than SHOWN shorter. Each time they are the latest since the walk was
+    // last corrected, the ones `first` is true of and then the largest, so that
+    // the walk before them stays where it was.
+    fn settle(&self, first: impl Fn(Indel) -> bool) -> Vec<Indel> {
         let mut drift = 0;
-        let mut passed: Vec<Indel> = Vec::new();
-        let mut show = |passed: &mut Vec<Indel>, drift: &mut i64, keep: RangeInclusive<i64>| {
+        let (mut earlier, mut passed, mut more) = (Vec::new(), Vec::new(), Vec::new());
+        let mut show = |from: &mut Vec<Indel>, drift: &mut i64, keep: RangeInclusive<i64>| {
             let sign = drift.signum();
-            passed.sort_by_key(|&(_, bp)| Reverse(bp.abs()));
-            passed.retain(|&indel| {
+            from.sort_by_cached_key(|&indel| (!first(indel), Reverse(indel.1.abs())));
+            from.retain(|&indel| {
                 let bp = i64::from(indel.1);
                 let taken = bp.signum() == sign && !keep.contains(drift);
                 if taken {
-                    more.insert(self.place(indel));
+                    more.push(indel);
                     *drift -= bp;
                 }
                 !taken
             });
         };
-        for &indel in self.indels.iter().filter(|&&i| !self.shown(i, small)) {
+        for &indel in self.indels.iter().filter(|&&i| !self.shown(i)) {
             drift += i64::from(indel.1);
             passed.push(indel);
             if drift.abs() > DRIFT {
                 show(&mut passed, &mut drift, -DRIFT / 2..=DRIFT / 2);
+                earlier.append(&mut passed);
             }
         }
-        show(&mut passed, &mut drift, 0..=SHOWN - 1);
+        for from in [&mut passed, &mut earlier] {
+            show(from, &mut drift, 0..=SHOWN - 1);
+        }
+        more
     }
 
     // Cuts the node at path offset `at`, unless a node starts there
@@ -369,13 +378,13 @@ impl Alignment {
     }
 
     // Where the alignment starts and ends, and its indels in the graph do
-    fn cuts(&self, small: &HashSet<Place>, cuts: &mut HashMap<u64, Vec<i64>>) {
+    fn cuts(&self, cuts: &mut HashMap<u64, Vec<i64>>) {
         let (start, end) = self.path;
         self.cut(start, cuts);
         if end < self.starts[self.steps.len() - 1] + self.steps[self.steps.len() - 1].length {
             self.cut(end, cuts);
         }
-        for &indel in self.indels.iter().filter(|&&i| self.shown(i, small)) {
+        for &indel in self.indels.iter().filter(|&&i| self.shown(i)) {
             self.cut(indel.0, cuts);
             if indel.1 < 0 {
                 self.cut(indel.0 - i64::from(indel.1), cuts);
@@ -384,16 +393,12 @@ impl Alignment {
     }
 
     // The steps of the graph written, in the contig's own orientation
-    fn walk(&self, small: &HashSet<Place>, segments: &mut Segments) -> Vec<Step> {
+    fn walk(&self, segments: &mut Segments) -> Vec<Step> {
         let mut steps: Vec<Step> = Vec::new();
         // the path's base the walk is at, and where the deletion it is in ends
         let (mut at, mut skip) = (self.starts[0], self.path.0);
         let mut inserted = Vec::new();
-        let mut indels = self
-            .indels
-            .iter()
-            .filter(|&&i| self.shown(i, small))
-            .peekable();
+        let mut indels = self.indels.iter().filter(|&&i| self.shown(i)).peekable();
         for part in self
             .steps
             .iter()
@@ -758,27 +763,37 @@ fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Conti
     Ok(contigs)
 }
 
-// The indels under SHOWN that go in the graph. One added for a walk moves
-// every other walk that has it, so the walks are settled again until none
-// adds another.
-fn small_indels(contigs: &Contigs) -> HashSet<Place> {
-    let mut small = HashSet::new();
-    loop {
-        let mut more = HashSet::new();
-        for alignment in contigs.values().flatten() {
-            alignment.settle(&small, &mut more);
+// Chooses the indels under SHOWN that go in the graph. The ones each walk needs
+// go in every walk that has them, which moves those walks, so each then
+// corrects itself alone, by indels no other walk has where it can. Sharing the
+// corrections too would move the others again, and that does not settle: 18
+// mouse strains' chr9 put a third of their small indels in the graph.
+fn choose_small(contigs: &mut Contigs) {
+    let (mut seen, mut shared) = (HashSet::new(), HashSet::new());
+    let mut needed = HashSet::new();
+    for alignment in contigs.values().flatten() {
+        for &indel in &alignment.indels {
+            let place = alignment.place(indel);
+            if !seen.insert(place) {
+                shared.insert(place);
+            }
         }
-        if more.is_empty() {
-            return small;
-        }
-        small.extend(more);
+        let more = alignment.settle(|_| true);
+        needed.extend(more.into_iter().map(|indel| alignment.place(indel)));
+    }
+    drop(seen);
+    for alignment in contigs.values_mut().flatten() {
+        let has = |&indel: &Indel| needed.contains(&alignment.place(indel));
+        alignment.small = alignment.indels.iter().copied().filter(has).collect();
+        let more = alignment.settle(|indel| !shared.contains(&alignment.place(indel)));
+        alignment.small.extend(more);
     }
 }
 
 pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
     let graph = read_graph(rgfa)?;
     let mut left_out = 0;
-    let contigs: Contigs = read_alignments(gafs, &graph.lengths)?
+    let mut contigs: Contigs = read_alignments(gafs, &graph.lengths)?
         .into_iter()
         .map(|(name, alignments)| {
             let (pieces, bp) = apart(alignments);
@@ -786,10 +801,10 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
             (name, pieces)
         })
         .collect();
-    let small = small_indels(&contigs);
+    choose_small(&mut contigs);
     let mut cuts = HashMap::new();
     for alignment in contigs.values().flatten() {
-        alignment.cuts(&small, &mut cuts);
+        alignment.cuts(&mut cuts);
     }
     let mut segments = Segments::new(cuts, &graph.lengths);
     let cut = segments.parts.len();
@@ -819,7 +834,7 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
     let references = walks.len();
     for (name, alignments) in &contigs {
         for alignment in alignments {
-            let steps = alignment.walk(&small, &mut segments);
+            let steps = alignment.walk(&mut segments);
             let start = alignment.query.0;
             walks.push(Walk {
                 name: name.clone(),

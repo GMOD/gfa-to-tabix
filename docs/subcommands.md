@@ -270,10 +270,12 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   graph: an insertion as a new segment, a deletion as a link past it. The
   segments they start or end in are cut there, and so are those a W line starts
   or ends in
-- Smaller indels stay out of the graph, so a node can sit up to about 1 kb from
-  where the alignment places it. Where they would add up to more, the largest
-  go in too, for every walk that has them. A W line ends at most 49 bp before
-  its alignment does, and never after it
+- Smaller indels stay out of the graph until they add up to 1 kb, and then
+  some go in too, the largest first, so a node usually sits within 1 kb of where
+  the alignment places it. A W line ends at most 49 bp before its alignment
+  does, and never after it
+- A small indel in the graph can be missing from a walk that has it, so read
+  nothing into a difference of under 50 bp between two walks
 - A cut segment's first part keeps its id. The other parts and the insertions
   are numbered on from the graph's highest, so the node and link index of the
   rGFA is not one of this GFA
