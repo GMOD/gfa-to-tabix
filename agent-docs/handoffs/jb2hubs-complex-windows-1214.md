@@ -1,6 +1,6 @@
 ---
 name: jb2hubs-complex-windows-1214
-description: What is still open on the jb2hubs pangenome page after the complex-window and inversion deploys of 16 December - the hover counts that keep bandage-core's gate red, the plugin's bump, the fly and rice pages on hold, and the AMY1 view. Read before releasing bandage-core or touching the page's refusal rules.
+description: What is still open on the jb2hubs pangenome page after the complex-window and inversion deploys of 16 December - the plugin release that carries the corrected hover counts, the fly and rice pages on hold, and the AMY1 view. Read before releasing bandage-core or touching the page's refusal rules.
 ---
 
 # jb2hubs complex windows and inversions
@@ -13,7 +13,10 @@ the drawing works is in bandage-core's ADR-009.
 
 ## Live
 
-- jb2hubs main 91e18f8c on bandage-core 31.2.1
+- jb2hubs main 91e18f8c on bandage-core 31.2.1. It needs no bump to 31.3.0: of
+  its 15 examples folded at 1 kb, none draws differently, and the page has no
+  hovers
+- bandage-core's claims gate is green, with no red to read past
 - 31.2.0 drew no mark for GSTT1's row "GSTT1 gene, 2.2 kb inversion": the
   lane's 3 px change of place over a 10.5 px run failed the straightness test.
   31.2.1 measures the nodes
@@ -25,13 +28,11 @@ the drawing works is in bandage-core's ADR-009.
 
 ## Open
 
-1. `../todo/fold-drops-small-inversions-from-counts.md`, next. At GSTT1 over
-   300 kb the plugin's hover says 375 haplotypes for 464, and 2 running
-   opposite to GRCh38 for 91. bandage-core's claims gate stays red on those
-   three claims until it lands, so each release is read against them by hand
-2. The plugin's bump to 31.2.1 takes `docs/config.md` from its `core-next`
-   branch, which bandage-core's CI tests meanwhile. Delete the branch once that
-   lands
+1. The plugin's hover counts are right on its main (bandage-core 31.3.0 on
+   graph-fold 4.2.0: 464 and 91 at GSTT1 over 300 kb) and reach users with its
+   13.0.0, which ships with gfa-to-tabix 6.0.0. The plugin's
+   `agent-docs/todo/next-release-is-major.md` says what to show the owner first
+2. `../todo/fold-turned-beside-drawn-change.md`, what those counts still miss
 3. jb2hubs `fly-mc` and `rice-mc`, local only, hold those two page deploys.
    Their rows wait on each dataset's callset and the VCF names check
 4. AMY1: `../todo/amy1-copy-number-view.md`. The owner gave the build a go, and
