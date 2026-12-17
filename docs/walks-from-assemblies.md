@@ -30,11 +30,12 @@ The contigs must be PanSN-named, and a GAF written without `--vc` is refused.
 `--walks` then leaves out each W line that visits no reference node.
 
 **Measured, December 2026, mouse:** mm39 and 18 strains on a minigraph graph of
-1.32 million segments. The 359 alignments with minigraph 0.21, ten at a time
-with two threads each, followed by `from-gaf` and `--walks` (5.2.0), took 4 h
-11 min in all on a 24-core server. 80,481 node visits of about 15.8 million were left out (44,142
-of a length unlike the contig, 36,339 placed already or off the contig), and
-`--walks` left out 2,509 of the 36,489 W lines.
+1.32 million segments. The 359 alignments with minigraph 0.21, eight at a time
+with two threads each, took 4 h 39 min on a shared 24-core server, `from-gaf`
+(6.1.0) 1 min and 4.2 GB, and `--walks` 11 s. `from-gaf` added 347,527 segments
+for insertions and cut 214,383. Of 45.2 Gb aligned, the 6,647 W lines hold all
+but the 0.3% where a contig's alignments overlap, and no node sits more than
+1.6 kb from where its alignment places it.
 
 ## Minigraph-Cactus: build a graph with paths
 
