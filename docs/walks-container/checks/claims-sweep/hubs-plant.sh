@@ -267,11 +267,19 @@ case $fault in
       (unplaced &&' '      false &&
       (unplaced &&' ;;
   pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
-  syntenylink) plant "$p/PangenomeRegionBox.tsx" '  const lanesUrl = unplaced
+  syntenylink)
+    # a page with lanes of a locus' own links to them alone
+    if grep -qF 'unplaced && !locusLanesOf(dataset, answer)' "$p/PangenomeRegionBox.tsx"; then
+      plant "$p/PangenomeRegionBox.tsx" '    unplaced && !locusLanesOf(dataset, answer)
+      ? undefined' '    unplaced && !locusLanesOf(dataset, answer)
+      ? lanesLaunch(dataset, answer, undefined)'
+    else
+      plant "$p/PangenomeRegionBox.tsx" '  const lanesUrl = unplaced
     ? undefined
     :' '  const lanesUrl = unplaced
     ? lanesLaunch(dataset, answer, undefined)
-    :' ;;
+    :'
+    fi ;;
   complexcut) plant "$p/PangenomeRegionBox.tsx" ': readWhole(reading.matrixRows, reading.notReadWhole)' ': readWhole(reading.matrixRows, [])' ;;
   complexthreads) plant "$p/PangenomeGraph.tsx" 'data.threadsShare && data.lit.length > 0 && THREADS_CAPTION' 'data.threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>

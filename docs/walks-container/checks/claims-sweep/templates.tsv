@@ -337,6 +337,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
 [summary] One haplotype of each row	hubs-graph	no	none	
 [summary] One haplotype of each common arrangement	hubs-graph	no	none	
+[span] Reading the lanes…	hubs-graph	no	none	
+[iframe.ui-lanes-frame@title] Haplotype lanes	hubs-graph	no	none	
 [p.ui-hint] The rows are the common arrangements; rarer ones, and assemblies split across contigs, are not shown.	hubs-graph	no	none	
 [p.ui-hint] Bands join stretches that align closely: pink in the same direction, blue in the opposite one.	hubs-graph	no	none	
 [p.ui-hint] Blue does not prove an inversion, and its absence does not rule one out, because copies within a row face both ways.	hubs-graph	no	none	

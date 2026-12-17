@@ -827,7 +827,9 @@ const OWN_CAPTION = new Set([
   "White along a row means no close match was found; past a row's end no sequence is shown.",
   'Bands do not show which copy is which; count copies from the genes.',
 ])
-const ownText = s => (s.place === 'summary' && s.text === OWN_LANES) || (s.place === 'p.ui-hint' && OWN_CAPTION.has(s.text))
+// the link's hover, the frame's name to a screen reader and what it says while the lanes load
+const OWN_PLACED = new Set(['a@title The same rows in JBrowse', 'iframe.ui-lanes-frame@title Haplotype lanes', 'span Reading the lanes…'])
+const ownText = s => (s.place === 'summary' && s.text === OWN_LANES) || OWN_PLACED.has(`${s.place} ${s.text}`) || (s.place === 'p.ui-hint' && OWN_CAPTION.has(s.text))
 const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
 const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
 const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|variants?|carried)\b|^Each thread is one route through the graph/
@@ -910,7 +912,8 @@ export function pageTruth(strings, read, shown = {}) {
     const failure = s => unjudged && s.place === 'p.ui-error'
     const more = strings.filter(s => s.place !== NOTE && !MAP.test(s.place) && !failure(s) && !(own && ownText(s)) && !(s.place === 'p.ui-hint' && s.text === NO_LAUNCH) && (!BESIDE.test(s.place) || counts(s)) && (!GRAPH.test(s.place) || counts(s)))
     for (const s of more) check('complex-alone', s.text, 'region', false, [...why, `"${s.text}" beside the message`], undefined, [s])
-    for (const s of graphed.filter(x => x.place === 'img@alt' && /^Graph of /.test(x.text))) {
+    // the window a locus opened by name says beside its title, and a graph's
+    for (const s of strings.filter(x => (x.place === 'img@alt' && /^Graph of /.test(x.text)) || (x.place === 'span.ui-sub' && /:[\d,]+-[\d,]+$/.test(x.text)))) {
       const m = /[\w.-]+:([\d,]+)-([\d,]+)/.exec(s.text)
       check('region', s.text, 'region', !!m && number(m[1]) - 1 === read.window.start && number(m[2]) === read.window.end, [`read ${read.window.start}-${read.window.end}`], undefined, [s])
     }
