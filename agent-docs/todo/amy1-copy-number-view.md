@@ -1,6 +1,6 @@
 ---
 name: amy1-copy-number-view
-description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; ribbons, display and page wiring are built on branches, awaiting the owner's before/after; nothing ships unseen.
+description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; the owner approved the ribbon picture (main chain, then fill) on 17 December; release gates below remain.
 metadata:
   repo: jb2hubs, jbrowse-components, gfa-to-tabix
 ---
@@ -117,34 +117,37 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   row's own gene models. A ribbonless view is the walk-rows picture they have
   rejected, and the first mock of 14 December, drawn without ribbons, is
   evidence for the genes only
-- Ribbons are built (jb2hubs branches amy1-ribbons and amy1-page on ada,
-  ~/work/walks8-gates/agents/amy1-copies/jb2hubs, not pushed; plan in
-  ada:~/work/walks8-gates/agents/amy1-plan/plan.txt; reviews in
-  `amy1-fable3/` and `amy1-fable4/` beside it). What holds:
+- Ribbons are built (jb2hubs branch amy1-page on ada,
+  ~/work/walks8-gates/agents/amy1-copies/jb2hubs, d5b9487, not pushed;
+  output in `rib4/` beside it). The rule is "main chain, then fill": per
+  row pair, minimap2 asm5 alignments with secondaries, the best colinear
+  chain by run length on both rows, then other pieces only where a stretch
+  of either row is still uncovered, at 2 kb and 95% or more. One PAF for all
+  91 row pairs. It replaced rib3's strict rule (31-mers, copy rule,
+  competing-forward test, exclusion list), whose blanks hid 2,806 kb that
+  aligns; a one-to-one net was rejected because its white hid a 47 kb match
+  at 99.9%. The owner saw the prototype (ada `amy1-spans/out/proto-chain.png`)
+  on 17 December: "looks pretty good to me"; rib4's adjacent ribbons equal it
+  exactly. What holds:
   - Rows: GRCh38 and one haplotype for each gene arrangement held by 5 or
     more single-contig haplotypes with no N run, outside the six samples
     Bolognini reassembled (13 rows for about 400 haplotypes), ordered by
     the shortest path of gene-string edits from GRCh38. No counts printed
-  - Rule: the spike's alignment, cut and chain steps, then both alignment
-    directions must agree, row-unique 31-mers must support a ribbon (20 or
-    more for, 2% or fewer against), a gap's opposite-direction piece must
-    beat any forward alignment of like identity, and no ribbon may carry a
-    copy onto another family, the wrong strand or sequence with no copy.
-    Three forward ribbons the last review found doubtful are blanked by a
-    committed list with reasons (rib3). One PAF for all 91 row pairs
-  - Plants (flips, deletions, replacements by another segment) draw no
-    false ribbon over 2 kb, and each strict step has a unit test that fails
-    without it
-- Known limit: a ribbon says a stretch aligns, within one gene family where
-  it carries genes. It does not say which copy is which. With one or two
-  whole repeat units deleted from a row (planted, 0.1% divergence), 181 of
-  620 plants drew over 2 kb paired to the wrong unit of the same family, up
-  to 65.5 kb; near-identical units cannot be told apart from two sequences.
-  The page must not say or imply that a ribbon joins the same copy, and a
-  blank means no clear match, not no similarity
-- Left blank, not faults: about 11 kb at the RNPC3 edge between some pairs,
-  where the longer right-hand piece wins the chain and the row-end allowance
-  covers chain members only
+  - Checks, each failed by a planted break: every ribbon is an alignment at
+    95% over 2 kb; no white stretch of 2 kb has a 95% match (rib3 fails it);
+    planted flips drawn opposite-direction at their size (a floor of 167 of
+    190, the other 23 where the stretch or an end also matches another
+    copy) and planted extra copies covered
+- Known limits:
+  - A ribbon says a stretch aligns, not which copy is which. Near-identical
+    units cannot be told apart from two sequences; the caption says so and
+    sends readers to the genes
+  - Ties between near-equal chains are settled by which row is upper: with
+    rows swapped, 44 of 91 pairs draw differently, 5 of them adjacent
+    (HG02145#1 to HG00438#1 and HG00438#1 to NA19036#2 visibly), and one
+    adjacent pair moves under a 0.1% length jitter
+  - Blue means the stretches align in opposite directions, not that a row
+    holds an inversion: copies within a row face both ways
 - Display: `rows.spans` in jbrowse-components (another session, branch
   multiway-row-spans): each lane drawn at GRCh38's scale over its own
   contig stretch, no holes, no change labels. The page opens about 450 kb
