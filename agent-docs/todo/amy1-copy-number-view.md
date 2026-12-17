@@ -1,6 +1,6 @@
 ---
 name: amy1-copy-number-view
-description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; the owner approved the ribbon picture's approach on 17 December; its corrected rib5 awaits their new yes, then the staging upload and release gates below.
+description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; the owner approved the ribbon picture's approach on 17 December and left rib5, rc.2 and the squeezed tags to the display session, which said yes. Gates 1 to 5 and 7 have passed, and the Fable go/no-go on amy1-page e7ab6fa was GO after named fixes to the launch steps (gate 6 below). It waits on the owner, then go-live.
 metadata:
   repo: jb2hubs, jbrowse-components, gfa-to-tabix
 ---
@@ -129,7 +129,7 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   first approved, "looks pretty good to me", 17 December) drew long blue
   bands over forward in-place matches on four adjacent pairs, because
   minimap2's `-p 0.5` never listed them (Fable review `fable-rib4/`). rib5
-  redraws those four; the owner's new yes on it is pending. What holds:
+  redraws those four; the owner left the call to the display session, which said yes (17 December). What holds:
   - Rows: GRCh38 and one haplotype for each gene arrangement held by 5 or
     more single-contig haplotypes with no N run, outside the six samples
     Bolognini reassembled (13 rows for about 400 haplotypes), ordered by
@@ -152,11 +152,11 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   `checkPangenomeLaunches.mjs` read from the committed snapshot, fails on a
   moved span, a missing BED, a missing PAF and a PAF short by one line;
   gate 2, the other 12 examples on jbrowse-components a770be2d69, change
-  only by the removed "squeezed" header tag (with the owner); gate 4, the
+  only by the removed "squeezed" header tag (settled 17 December: the owner left it to the display session, which said yes); gate 4, the
   page driven in a browser for AMY1 and C4 (zoom, pan, drag, both links,
   400 px, 404s). Found: a BED 404 shows "Failed to load" on the row without
-  naming the file, and labels crowd at 400 px (display side). Taller rows
-  (50 px) wait on the owner on branch amy1-tall. The "Multiway synteny"
+  naming the file, and labels crowd at 400 px (display side). Rows are taller
+  (rowHeight 50, about 50.6 px apart; amy1-page acc4532). The "Multiway synteny"
   link uses hosted jb2/main: after the display release deploys, recheck
   that it applies `rows.spans` (reference header 250Kbp, each row at its
   true length), not only that 13 rows load, since an older build loads the
@@ -192,7 +192,7 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   2. The lanes page on the display version that ships, with
      `@jbrowse/plugin-comparative-adapters` loaded, and every other
      pangenome example rechecked on that version
-  3. A test upload, after the owner's yes on rib5, that overwrites nothing
+  3. A test upload, after the yes on rib5, that overwrites nothing
      live. Never `upload.sh` or `run.sh`: their last loop writes every
      config to `s3://jbrowse.org/pangenome/<name>/config.json` and
      invalidates `/pangenome/*`. Instead: the AMY1 data files only (the
@@ -208,26 +208,44 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
      one ordinary example
   5. The page strings in the claims sweep's `templates.tsv`, sweep green
      (the display session's branch amy1-own-lanes in gfa-to-tabix)
-  6. Go-live and rollback, in this order:
-     - Record the live release: `ssh myserver readlink /var/www/html`.
-       Save the live `hprc-grch38/config.json` (bytes and sha256)
-     - Before publishing the config, test it against what is live: the
-       live page (beta.25) and hosted jb2/main, on AMY1 and a few
-       ordinary examples. Between the config upload and the website
-       deploy, and after any website rollback, the old page reads the new
-       config
-     - Publish the config (a deliberate write of that one file plus the
-       invalidation), confirm its sha256 served, then deploy the website
-       (`website/deploy.sh`, release kept by `KEEP_RELEASES=2`)
-     - Rollback: check that the second-newest release under
+  6. Go-live and rollback, in this order (rewritten after the Fable
+     go/no-go on e7ab6fa):
+     - Nobody runs `run.sh` from the config publish to the end of launch:
+       it deploys main whenever website/ differs from its stamp or
+       `.deploy-pending` exists, and that marker is present in
+       ada:~/src/jb2hubs. amy1-page goes onto jb2hubs main at deploy time,
+       not before
+     - Record the live release (`ssh myserver readlink /var/www/html`) and
+       save the live `hprc-grch38/config.json` (bytes and sha256)
+     - Publish the config: a deliberate write of that one file plus the
+       invalidation; confirm the served sha256. Commit
+       `website/pangenome-config/.hprc-grch38-uploaded.json` matching the
+       published bytes, so a later `upload.sh` neither re-sends it nor
+       misses a later change. The old page reads the new config without
+       fault (tested before publishing, live page and jb2/main)
+     - Wait 24 hours. config.json is served with no Cache-Control, so a
+       browser may reuse a copy for about a tenth of the file's age (12
+       hours or more now); the new page with an old config throws in
+       `lanesConfig` ("has no MultiWaySyntenyDisplay on a track
+       hprc_amy1_ribbons")
+     - Deploy from ada:~/src/jb2hubs at the release commit: `pnpm install`,
+       re-record the live release id, then `cd website && pnpm run deploy`
+       (build, claims gate, then ship). Never bare `deploy.sh`, which ships
+       whatever is in dist/ without the gate. Leave the checkout's untracked
+       `.claude/`, `website/src/ensemblMouseStrains.json` and
+       `website/src/mouseStrains.json` (not ours), and find out first
+       whether the two JSON files change the build
+     - Rollback, page first: check that the second-newest release under
        `/var/www/releases/production` is the recorded id (another session
-       may have deployed); restore the saved `config.json` and confirm its
-       served sha256; then `cd website && pnpm rollback` and confirm
+       may have deployed); `cd website && pnpm rollback`; confirm
        `readlink /var/www/html` prints the recorded id and the served
-       `pangenome-lanes/index.html` sha256 equals that release's. Never
-       deploy again before rolling back, the prune would delete the
-       target. The AMY1 data files stay: harmless while unnamed, never
-       deleted while a config names them
+       `pangenome-lanes/index.html` sha256 equals that release's; revert
+       the merge on jb2hubs main so `run.sh` does not redeploy it. Only
+       then restore the saved `config.json`, and only if it needs it: the
+       old page works with the new config. Never deploy again before
+       rolling back, since the prune would delete the target. The AMY1
+       data files stay: harmless while unnamed, never deleted while a
+       config names them
   7. Gates 1, 4 and 6 rerun on the real `pnpm generate-lanes-page` build
      once amy1-page pins the display release (5.0.0-rc.2 or later): every
      run so far used a page built from jbrowse-components cd0057d2ad, and
@@ -242,33 +260,27 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
      jb2hubs' `config-canary.yml` (every 6 hours), whose failure opens or
      updates its one rolling GitHub issue labelled `config-canary` in
      jb2hubs, seen by whoever watches that repo
-- Gate 7 passed on 17 December (amy1-page e3d41d8 pins, 418b580 the
-  Multiway-link check, not pushed); it waits on the display session's
-  Fable go/no-go. What it settled:
-  - Every @jbrowse 5.0.0 package in the lockfile is at rc.2, the root
-    `@jbrowse/cli` included. That stales every text-index stamp, so the
-    next sync re-indexes every hub. The rc.2 `uri` shorthand is untested in
-    v4.3.0. The fallback, if the go/no-go refuses it: keep the CLI at rc.1
-  - Rows set to 50 px sit 50.6 px apart, because the layout shares the
-    height as (H − 17)/(rows − ½); PANGENOME_PAGES.md still says 50 px
-  - The Multiway-link check prints `skip` and exits 0 while production has
-    no AMY1 fold; once the fold is live, a missing link fails
-  - The 12 other examples on the npm build match a770be2d69 pixel for
-    pixel, apart from the squeezed tags and gene labels shifting by under
-    1 px
-- Before a deploy: the owner has seen the before/after and answered; the
-  page's new strings go into the claims sweep's `templates.tsv`; a naive
-  reader passes the wording; the lanes page loads
-  `@jbrowse/plugin-comparative-adapters` (in the display's JBrowse version
-  the synteny track and PAF reader moved there, and the lanes fail
-  without it); the display (jbrowse-components multiway-row-spans) is
-  released first and the page pins it; the hostable files in
-  `amy1-copies/host/` are uploaded with the release. Typing AMY1 opening
-  this view instead of AMY1A's window (jb2hubs 66ae2d7) waits on the owner
-  with the rest
-- Review on a branch before main in jbrowse-components and jb2hubs, a real
-  before and after of the AMY1 page for the owner, a Fable go/no-go, then
-  release
+- Gate 7 passed on 17 December on amy1-page e7ab6fa (not pushed): the
+  lanes page bundles @jbrowse 5.0.0-rc.2; the root `@jbrowse/cli` stays at
+  rc.1 with its subtree as on main, so no text-index stamp goes stale (the
+  CLI bump waits as jb2hubs todo `cli-to-rc2-after-v4-check`). Rows set to
+  50 sit about 50.6 px apart (the layout shares the height as
+  (H − 17)/(rows − ½)), and PANGENOME_PAGES.md says so. The Multiway-link
+  check prints `skip` and exits 0 while production has no AMY1 fold; once
+  the fold is live, a missing link fails. The 12 other examples on the npm
+  build match a770be2d69 pixel for pixel apart from the squeezed tags and
+  gene labels shifting by under 1 px
+- Fable go/no-go on e7ab6fa (17 December): GO after named fixes, all in
+  gate 6 above. It aligned the 13 adjacent pairs with nucmer and confirmed
+  all 67 ribbons in their direction, and a separate minimap2 search matched
+  gene number, place and strand in all 14 rows
+- Left before go-live: the owner hears the go/no-go and answers, then gate
+  6 in its order. Done: the claims sweep's `templates.tsv` holds the page
+  strings (gate 5), the lanes page loads
+  `@jbrowse/plugin-comparative-adapters`, the display shipped in
+  5.0.0-rc.2 and the page pins it, and the AMY1 data files are uploaded
+  under new names (gate 3). Typing AMY1 opening this view instead of
+  AMY1A's window (jb2hubs 66ae2d7) goes live with the rest
 
 ## Not part of this
 
