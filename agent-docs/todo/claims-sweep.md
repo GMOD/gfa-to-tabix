@@ -1,6 +1,6 @@
 ---
 name: claims-sweep
-description: What is still open in the claims sweep (docs/walks-container/checks/claims-sweep/): the full run's remaining red, gate windows and plants, checks that pass almost anything, the fold key line as scope, the gate's old no-call words, page states and datasets it never renders, and fold claims never traced. What the sweep is and what it found is in ../reference/claims-sweep.md.
+description: What is still open in the claims sweep (docs/walks-container/checks/claims-sweep/): what the full run's summary and templates leave open, gate windows and plants, checks that pass almost anything, the fold key line as scope, the gate's old no-call words, page states and datasets it never renders, and fold claims never traced. What the sweep is and what it found is in ../reference/claims-sweep.md.
 metadata:
   repo: gfa-to-tabix, jb2hubs, graph-fold, bandage-core
 ---
@@ -11,31 +11,23 @@ The sweep, its gate and its findings are described in
 [the reference](../reference/claims-sweep.md). Paths below are in
 `docs/walks-container/checks/claims-sweep/` unless named.
 
-## The full run's red (14 December, @gmod/gfa-tabix 14.2.0, bandage-core 31.0.1, jb2hubs 6f7284c; ada:~/work/walks8-gates/agents/sweep-26b02b8/full/)
+## The full run
 
-- "Haplotypes' changes run past {range}" and the doubled "no call at 14.952
-  Mb" row name no longer go red anywhere in the 480 windows, nor do the
-  shifted and half-width reads of chr7:73.08 Mb and chr2:242.0 Mb
-- Its page reds came from two rules the checker lacked, both now in
-  `hubsTruth.mjs` with the case and plant `unloadedwhole`: a run over contig
-  the read did not load (`loaded: false`) is not read whole, and a stretch
-  passed twice across a window edge leaves no call (strict reading). Rerun
-  over the ten red windows, one stays red: chr2:89,860,618-89,960,618 (IGK,
-  391 not read whole), "38 of the 430 haplotypes the graph calls here",
-  where the strict reading places 432. HG03486#2 and HG01960#1 walk only
-  2-17 kb of the window and gfa-tabix places neither; its sites include edge
-  sites, which `haplotypeFacts`' strict reading leaves out. Hold the
-  reading's "calls" to gfa-tabix's documented site rule
-- The rest of the full run's red was already expected: `drawing:fold-scope`
-  and the hollow rows of `expected-red.tsv`
+The full sweep passed end to end on 17 December: 480 windows on @gmod/gfa-tabix
+14.2.0, bandage-core 31.8.0, graph-fold 4.2.0 and jb2hubs be826bb8, with no
+uncovered claim and no unlisted template
+(ada:~/work/claims-gate/scheduled/, the 20261217 run). Still open:
+
 - `summary.json`'s `failures` lists every red claim, covered by
   `expected-red.tsv` or not; list the uncovered apart
 - "{n} of {n} genes named" and the too-tangled error hold `none`, so a full
   sweep that shows them is red until a truth check holds their numbers (the
   too-tangled error showed at four windows on 14 December)
-- Rerun the full sweep from end to end with these rules; on 14
-  December only the ten red windows were read again after the two rules
-  above landed
+- `haplotypeFacts`' strict reading leaves out edge sites, which gfa-tabix's
+  site rule counts, so at chr2:89,860,618-89,960,618 (IGK) it placed 432
+  haplotypes where gfa-tabix placed 430. The page sentence that showed it is
+  gone (jb2hubs remove-claims), so nothing is red; hold it to gfa-tabix's
+  documented rule before a page states that count again
 
 ## What the page says over every haplotype of the read (jb2hubs 26b02b8, ed152d5)
 
