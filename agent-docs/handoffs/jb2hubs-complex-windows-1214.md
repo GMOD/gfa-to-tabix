@@ -35,10 +35,10 @@ the drawing works is in bandage-core's ADR-009.
 2. `../todo/fold-turned-beside-drawn-change.md`, what those counts still miss
 3. jb2hubs `fly-mc` and `rice-mc`, local only, hold those two page deploys.
    Their rows wait on each dataset's callset and the VCF names check
-4. AMY1: `../todo/amy1-copy-number-view.md`. The owner gave the build a go;
-   its gene copies are on jb2hubs main; ribbons, display and page are on
-   branches, with another session holding the display, before the owner's
-   before/after
+4. AMY1's copy-number view went live on 17 December (jb2hubs 8698f5e,
+   release 20261217T204401Z). Its gates, reviews and known limits are in
+   jb2hubs `agent-docs/reference/PANGENOME_PAGES.md`. The two leftovers are
+   jb2hubs todos `lanes-failure-plain-reload` and `cli-to-rc2-after-v4-check`
 
 ## Settled
 
