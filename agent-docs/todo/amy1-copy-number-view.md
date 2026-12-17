@@ -1,6 +1,6 @@
 ---
 name: amy1-copy-number-view
-description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. Starts only after the jb2hubs unlisted-window deploy and the bandage-core 31.1.0 bump are out; five gates below; nothing ships unseen.
+description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script and its test are next; nothing ships unseen.
 metadata:
   repo: jb2hubs, jbrowse-components, gfa-to-tabix
 ---
@@ -40,6 +40,11 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   copies), HG01243.1 and HG02071.1 (a stretch the walk leaves out),
   HG00733.1 and HG02109.2 (different assembly versions), HG02723.2
   (unexplained). Gene order was not compared
+- Every Table S3 row is another assembly of its haplotype than the one the
+  walks carry: HPRC release 1 accessions (`JAH…01…`) or the paper's own
+  Verkko and `AV_` assemblies, never the release 2 contigs of HPRC v2.1. So
+  the comparison checks counts across assemblies of one haplotype, and a
+  miss may be a real difference between them
 - The paper's `AV_` rows are its own Verkko reassemblies of HG00673,
   HG01106, HG01361, HG01175, HG02148 and HG02257. For HG01175.1, HG02148.2
   and HG02257.2 the paper has GRCh38's length and 3 AMY1; HPRC v2.1 has 311
@@ -59,11 +64,38 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
 
 - The gene-copy script: one BED per assembly from the alignment, the rule
   exactly as above. Its standing test is the Table S3 comparison, red on a
-  planted break (a dropped AMY2B copy), with the expected 74 of 81 and the
-  named causes of the misses committed so a change in either fails
-- Before any display work, settle the 17 split walks: whether the repeated
-  49 kb left-out stretch is an extra AMY2B segment or something the cut
-  drops. If the cut drops it, fix the cut
+  planted break (a dropped AMY2B copy), with the expected count (75 of 81
+  over whole contig stretches, N runs excluded) and the named causes of
+  the misses committed so a change in either fails
+- The 17 split walks, settled 16 December (evidence and scripts in
+  `split-walks-20261216/` of the evidence folder; one Opus review, whose
+  catch of the N runs is below):
+  - Each left-out stretch is two things. First, the walk's own run after
+    its last GRCh38 step, which a contained `getGraphForRange` keeps only
+    as far as its `context` (0 in the spike's read, 1,000 bp on the page):
+    the file holds it, and with context 1,000,000 it comes back. Second, a
+    stretch Minigraph-Cactus clipped from the graph: all 18 gaps left at
+    that context are exactly intervals of HPRC's per-sample clip BEDs
+    (`hprc-v2.1-mc-grch38.missing.tar.gz`), and the GBZ's path fragments
+    break at the same places
+  - The repeated 49.05 kb is about 29.9 kb of own run holding a
+    reverse-strand AMY1 and a 19.16 kb clip holding a reverse-strand AMYP1.
+    Not an extra AMY2B segment
+  - 13 clips are plain sequence. 5 hold assembly gaps of N: HG04199.1
+    (248 of 249 kb), HG02071.1 (102 of 127 kb), NA20809.1 (all 16 kb),
+    HG01243.2 and NA19043.1 (100 bp each). HMM-Flagger labels them all
+    `Hap`, so it does not catch these
+  - So rows are drawn from each contig's own sequence from its first piece
+    to its last, not from the walk's pieces, and genes are called over
+    that whole stretch; a run of N is a plain gap in the row's line, with
+    no copies called in it. The page's cut is not changed: the graph view
+    refuses this window, and the trim to `context` is documented reader
+    behaviour
+  - Over the whole stretch Table S3 matches 75 of 81, against 74 over the
+    walked pieces; the one row that changes, HG01243.1, compares two
+    assemblies, so S3 does not choose between the rules. The rule follows
+    from what is drawn. HG02071.1 stays a miss (4 AMY1 against the paper's
+    Verkko 5; its clip holds 102 kb of N)
 - Ribbons stay. The owner's minimum for showing individual walks is a true
   multi-way synteny display: alignment ribbons between adjacent rows and each
   row's own gene models. A ribbonless view is the walk-rows picture they have

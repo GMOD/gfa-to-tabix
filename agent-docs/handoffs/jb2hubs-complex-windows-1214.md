@@ -35,8 +35,8 @@ the drawing works is in bandage-core's ADR-009.
 2. `../todo/fold-turned-beside-drawn-change.md`, what those counts still miss
 3. jb2hubs `fly-mc` and `rice-mc`, local only, hold those two page deploys.
    Their rows wait on each dataset's callset and the VCF names check
-4. AMY1: `../todo/amy1-copy-number-view.md`. The owner gave the build a go, and
-   the deploys it waited on are out
+4. AMY1: `../todo/amy1-copy-number-view.md`. The owner gave the build a go;
+   its split-walks gate is settled and the gene-copy script is next
 
 ## Settled
 
