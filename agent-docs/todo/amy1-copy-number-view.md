@@ -1,6 +1,6 @@
 ---
 name: amy1-copy-number-view
-description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; the owner approved the ribbon picture (main chain, then fill) on 17 December; release gates below remain.
+description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; the owner approved the ribbon picture's approach on 17 December; its corrected rib5 awaits their new yes, then the staging upload and release gates below.
 metadata:
   repo: jb2hubs, jbrowse-components, gfa-to-tabix
 ---
@@ -118,26 +118,46 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   rejected, and the first mock of 14 December, drawn without ribbons, is
   evidence for the genes only
 - Ribbons are built (jb2hubs branch amy1-page on ada,
-  ~/work/walks8-gates/agents/amy1-copies/jb2hubs, d5b9487, not pushed;
-  output in `rib4/` beside it). The rule is "main chain, then fill": per
-  row pair, minimap2 asm5 alignments with secondaries, the best colinear
-  chain by run length on both rows, then other pieces only where a stretch
-  of either row is still uncovered, at 2 kb and 95% or more. One PAF for all
-  91 row pairs. It replaced rib3's strict rule (31-mers, copy rule,
-  competing-forward test, exclusion list), whose blanks hid 2,806 kb that
-  aligns; a one-to-one net was rejected because its white hid a 47 kb match
-  at 99.9%. The owner saw the prototype (ada `amy1-spans/out/proto-chain.png`)
-  on 17 December: "looks pretty good to me"; rib4's adjacent ribbons equal it
-  exactly. What holds:
+  ~/work/walks8-gates/agents/amy1-copies/jb2hubs, not pushed; output in
+  `rib5/` beside it, PAF sha256 474feb5a…7435, also in `host/`). The rule is
+  "main chain, then fill": per row pair, minimap2 asm5 alignments with
+  secondaries, each chain gap searched again at `-p 0.1` until the chain
+  stops changing, the best colinear chain, then other pieces only where a
+  stretch of either row is still uncovered, at 2 kb and 95% or more. One PAF
+  for all 91 row pairs. History: rib3's strict rule hid 2,806 kb that
+  aligns; a one-to-one net hid a 47 kb match; rib4 (the prototype the owner
+  first approved, "looks pretty good to me", 17 December) drew long blue
+  bands over forward in-place matches on four adjacent pairs, because
+  minimap2's `-p 0.5` never listed them (Fable review `fable-rib4/`). rib5
+  redraws those four; the owner's new yes on it is pending. What holds:
   - Rows: GRCh38 and one haplotype for each gene arrangement held by 5 or
     more single-contig haplotypes with no N run, outside the six samples
     Bolognini reassembled (13 rows for about 400 haplotypes), ordered by
     the shortest path of gene-string edits from GRCh38. No counts printed
-  - Checks, each failed by a planted break: every ribbon is an alignment at
-    95% over 2 kb; no white stretch of 2 kb has a 95% match (rib3 fails it);
-    planted flips drawn opposite-direction at their size (a floor of 167 of
-    190, the other 23 where the stretch or an end also matches another
-    copy) and planted extra copies covered
+  - Checks, each failed by a planted break and by rib4: every ribbon is an
+    alignment at 95% over 2 kb; no white stretch of 2 kb has a 95% match;
+    a blastn chain-gap check over all 91 pairs (four 2,161 bp pieces at
+    95.24% allowed by name, minimap2 trims them under 2 kb); "forward in
+    place under blue", measured by each pair's blastn forward chain, fails
+    at 40% with no exemption (rib5's highest is 33.4%, rib4's faults 48% and
+    up; a gap, not a proof, so every blue ribbon at 25% or more is printed
+    and one not in the reviewed record needs a person after a data change);
+    planted flips gated by a named list of 11, each with why it lost
+  - Reviews: Fable on rib5 ("ship it", no false band on adjacent pairs;
+    HG02922#2 to HG01969#1's 76 kb blue is an inverted middle between
+    inverted repeats) and on 23 non-adjacent blue ribbons (all an extra
+    unit with no in-place partner). The 24 are recorded in jb2hubs
+    `PANGENOME_PAGES.md`
+- Gates run on ada against local files (no upload): gate 1, an AMY1 case in
+  `checkPangenomeLaunches.mjs` read from the committed snapshot, fails on a
+  moved span, a missing BED, a missing PAF and a PAF short by one line;
+  gate 2, the other 12 examples on jbrowse-components a770be2d69, change
+  only by the removed "squeezed" header tag (with the owner); gate 4, the
+  page driven in a browser for AMY1 and C4 (zoom, pan, drag, both links,
+  400 px, 404s). Found: a BED 404 shows "Failed to load" on the row without
+  naming the file, and labels crowd at 400 px (display side). Taller rows
+  (50 px) wait on the owner on branch amy1-tall. The "Multiway synteny"
+  link uses hosted jb2/main and is rechecked after the display release
 - Known limits:
   - A ribbon says a stretch aligns, not which copy is which. Near-identical
     units cannot be told apart from two sequences; the caption says so and
@@ -147,7 +167,10 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
     (HG02145#1 to HG00438#1 and HG00438#1 to NA19036#2 visibly), and one
     adjacent pair moves under a 0.1% length jitter
   - Blue means the stretches align in opposite directions, not that a row
-    holds an inversion: copies within a row face both ways
+    holds an inversion: copies within a row face both ways. The caption
+    says so, and that no blue does not rule one out
+  - Gate 4 covers first draw and simple interaction on the shipping
+    display; at least one ordinary example rides with AMY1 in every rerun
 - Display: `rows.spans` in jbrowse-components (another session, branch
   multiway-row-spans): each lane drawn at GRCh38's scale over its own
   contig stretch, no holes, no change labels. The page opens about 450 kb
