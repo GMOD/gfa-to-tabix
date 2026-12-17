@@ -43,7 +43,8 @@
 # its forms here." hold none and are not counted. Consistency alone is enough for six:
 #   foldScope       "Changes under {bp} are left out." states the drawing's own fold threshold, a setting, not a
 #                   count of anything in the walk file; foldScope holds it to the fold the drawing made. So too
-#                   "{n} sites under {bp} folded, {n} carried by most haplotypes" (bandage-core 30.3.0): its {bp}
+#                   "{n} sites under {bp} folded, {n} carried by most haplotypes" (bandage-core 30.3.0; from 31.6.0
+#                   "{n} variants under {bp} hidden, {n} in most haplotypes"): its {bp}
 #                   is that threshold, and its counts are graph-fold's own list of the sites it merged
 #                   (mergedSites), a count of the drawing's fold, not of the walk file
 #   pageAlleles     a cited allele's card, held to the allele's own entry in the dataset (its name, what it is,
@@ -442,6 +443,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {n} sites under {bp} folded	bc-threadfold-key	no	consistency:foldScope	
 {n} sites under {bp} folded	bc-threadfold-key	no
 {n} site under {bp} folded	bc-threadfold-key	no
+{n} variants under {bp} hidden, {n} in most haplotypes	bc-threadfold-key	no
+{n} variants under {bp} hidden	bc-threadfold-key	no
+{n} variant under {bp} hidden, {n} in most haplotypes	bc-threadfold-key	no
+{n} variant under {bp} hidden	bc-threadfold-key	no
 # hubs-method: jb2hubs' closed Method fold on each /pangenomes/<id> page, static Astro markup that hubsPage.mjs does not render, so
 # no sweep sees these yet; listed so a sweep that renders the page finds them. Its haplotype counts are held outside the sweep by
 # jb2hubs' check-pangenome-assets, which reads them again from each walk-file or sidecar header.

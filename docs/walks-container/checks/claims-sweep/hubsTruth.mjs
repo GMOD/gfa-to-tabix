@@ -811,7 +811,7 @@ const BESIDE = /^(?:h2|span\.ui-sub|p\[aria-live\]|a|a\.ui-btn|a@title)$/
 const NO_LAUNCH = 'Nothing draws legibly at this window.'
 const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
 const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
-const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|carried)\b|^Each thread is one route through the graph/
+const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|variants?|carried)\b|^Each thread is one route through the graph/
 const counts = s => ROW_OR_COUNT.test(s.text)
 
 // a claim the page no longer makes, by where it is shown and what it says:
@@ -828,7 +828,7 @@ const REMOVED = [
   ['allele carriers', s => s.place === 'p.ui-allele' && /^Here, |^Not every haplotype is read whole in this window/.test(s.raw ?? s.text)],
   ['old complex message', s => s.text === COMPLEX_BEFORE],
   ['pointer to the alignment view', s => s.place === NOTE && s.text.includes(SYNTENY_LINK)],
-  ['count of folded sites', s => s.place === 'svg text' && /\bsites? under \S+ (?:\S+ )?folded\b/.test(s.text)],
+  ['count of folded sites', s => s.place === 'svg text' && /\b(?:sites?|variants?) under \S+ (?:\S+ )?(?:folded|hidden)\b/.test(s.text)],
   ['a cause of a failed drawing the page does not know', s => s.text === 'The graph could not be cut here.'],
 ]
 export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, is]) => is(s)).map(([what]) => ({ s, what })))

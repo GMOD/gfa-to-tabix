@@ -24,4 +24,4 @@ runs,cut	bare	plugin-key:hollow-title	any	"{hap}: {bp} too large to read in this
 # A drawing folded under a threshold says nothing of it in the plugin and panbandage, whose threshold grows with the
 # span drawn (bandage-core graphTransform.ts autoFoldBp): every mark over a folded difference is true of the fold,
 # unscoped on the drawing. jb2hubs' graph states its threshold, so it has no row here.
-runs,cut,website	fold	drawing:fold-scope	any	the fold's threshold grows with the span drawn, so a wider or narrower read folds under another; from bandage-core 30.3.0 the key states it in one line ("{n} sites under {bp} folded"), which the sweep does not yet read as the drawing's scope. Delete this row when it does
+runs,cut,website	fold	drawing:fold-scope	any	the fold's threshold grows with the span drawn, so a wider or narrower read folds under another; from bandage-core 30.3.0 the key states it in one line ("{n} sites under {bp} folded", from 31.6.0 "{n} variants under {bp} hidden"), which the sweep does not yet read as the drawing's scope. Delete this row when it does
