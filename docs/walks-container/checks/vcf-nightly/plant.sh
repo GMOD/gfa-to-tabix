@@ -49,9 +49,8 @@ case $fault in
     patch walkFile.js "$ret" '        haplotypes.forEach((h, i) => { if (i % 7 === 3) { h.covered = []; h.departures = []; } });
 '"$ret" ;;
   shift)
-    patch walkDepartures.js 'refStart: c.from,
-            refEnd: repeated > 0 ? c.from : c.to,' 'refStart: c.from + 1,
-            refEnd: (repeated > 0 ? c.from : c.to) + 1,' ;;
+    patch walkDepartures.js 'refStart: c.from,' 'refStart: c.from + 1,'
+    patch walkDepartures.js 'refEnd: repeated > 0 ? c.from : c.to,' 'refEnd: (repeated > 0 ? c.from : c.to) + 1,' ;;
   swap)
     patch walkFile.js "$ret" '        { const a = haplotypes.find(h => h.haplotype === "HG00097#1"), b = haplotypes.find(h => h.haplotype === "HG00097#2"); if (a && b) { [a.haplotype, b.haplotype] = [b.haplotype, a.haplotype]; } }
 '"$ret" ;;
