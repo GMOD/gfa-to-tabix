@@ -150,6 +150,26 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   contig stretch, no holes, no change labels. The page opens about 450 kb
   wide from chr1:103,550,001; only the AMY1 example gets the fold, and a
   typed AMY1A or another window keeps the old rules in this version
+- The owner, on seeing the before/after (17 December): "its important to
+  deliver features like this reliably". Release gates, in addition to the
+  next item (page side here, display and go/no-go with the display
+  session):
+  1. An AMY1 case in `check-pangenome-launches` that fails when the view is
+     broken: rows in rows.tsv order, the reference span, gene tracks
+     loaded, the adjacent ribbons the PAF holds (counts read from the data,
+     not typed), no notice on the track; proven by breaking a span,
+     dropping a BED and dropping the PAF in turn
+  2. The lanes page on the display version that ships, with
+     `@jbrowse/plugin-comparative-adapters` loaded, and every other
+     pangenome example rechecked on that version
+  3. A staging run on the real hosted files, uploaded under new names with
+     nothing overwritten: range requests and CORS work. Waits for the
+     owner's yes, as it uploads
+  4. The real page driven in a browser: zoom, pan, dragging a row to new
+     neighbours, the JBrowse link, a narrow screen, and a failed file
+     load saying so rather than showing an empty fold
+  5. The page strings in the claims sweep's `templates.tsv`, sweep green
+  6. A rollback named before deploying: the releases to return to
 - Before a deploy: the owner has seen the before/after and answered; the
   page's new strings go into the claims sweep's `templates.tsv`; a naive
   reader passes the wording; the lanes page loads
