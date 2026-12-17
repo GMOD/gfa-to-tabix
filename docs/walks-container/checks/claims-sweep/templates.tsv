@@ -241,6 +241,7 @@ skips {bp} of {ref}	bc29-skip-hover	no
 off {ref}'s path	bc29-off-path	no
 skips part of {ref}	bc29-skip-key	no
 continues outside the region	bc26-line-end	yes
+link direction	bc32-link-heads	no
 Thickness	bc-width-keys	no
 {bp}: {n} haplotypes	bc26-site-lengths	no
 {bp}: {n} haplotype	bc26-site-lengths	no
@@ -305,6 +306,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
 [svg text] {n} sites under {bp} folded, {n} carried by most haplotypes	bc-threadfold-key	no	consistency:foldScope	
 [svg text] continues outside the region	bc26-line-end	no	none	
+[svg text] link direction	bc32-link-heads	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
