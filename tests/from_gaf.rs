@@ -11,9 +11,9 @@
 //
 // from-gaf-b.gaf:
 // - b#1#ctg reverse over >s2>s3>s4>s5>s6 from query 60 to 1121, with 1011 bp
-//   inserted inside s4: s4 drifts and is left out, and each side lands
-//   flipped, s2 s3 at the contig's end
-// - c#1#ctg forward over >s1>s2 with 1500 bp inserted between them: two walks
+//   inserted inside s4: s4 is cut there, its second half numbered 8, and the
+//   insertion is segment 9
+// - c#1#ctg forward over >s1>s2 with 1500 bp inserted between them: segment 10
 
 use std::fs;
 use std::io::Read;
@@ -70,25 +70,41 @@ fn walks_from_the_alignments() {
     let lines: Vec<&str> = text.lines().collect();
     assert_eq!(lines[0], "H\tVN:Z:1.1");
     assert_eq!(lines[1], "S\t1\tAAAAACCCCC");
-    assert_eq!(lines[4], "S\t7\tGGGGGATTTT");
-    assert_eq!(lines[8], "L\t1\t+\t2\t+\t0M");
     assert_eq!(
-        &lines[15..],
+        &lines[4..],
         [
-            "W\tref\t1\tchr\t0\t60\t>1>2>3>4>5>6",
-            "W\ta\t1\tctg\t25\t75\t>2>7>4>5>6",
+            "S\t7\tGGGGGATTTT",
+            "S\t4\tTTTTT",
+            "S\t8\tAAAAA",
+            "L\t4\t+\t8\t+\t0M",
+            "S\t5\tACACACACAC",
+            "S\t6\tGTGTGTGTGT",
+            "L\t1\t+\t2\t+\t0M",
+            "L\t2\t+\t3\t+\t0M",
+            "L\t3\t+\t4\t+\t0M",
+            "L\t2\t+\t7\t+\t0M",
+            "L\t7\t+\t4\t+\t0M",
+            "L\t8\t+\t5\t+\t0M",
+            "L\t5\t+\t6\t+\t0M",
+            "S\t9\t*\tLN:i:1011",
+            "S\t10\t*\tLN:i:1500",
+            "L\t8\t-\t9\t-\t0M",
+            "L\t9\t-\t4\t-\t0M",
+            "L\t1\t+\t10\t+\t0M",
+            "L\t10\t+\t2\t+\t0M",
+            "W\tref\t1\tchr\t0\t60\t>1>2>3>4>8>5>6",
+            "W\ta\t1\tctg\t25\t75\t>2>7>4>8>5>6",
             "W\ta\t1\tctg\t80\t90\t>2",
-            "W\tb\t1\tctg\t60\t80\t<6<5",
-            "W\tb\t1\tctg\t1101\t1121\t<3<2",
-            "W\tc\t1\tctg\t0\t10\t>1",
-            "W\tc\t1\tctg\t1510\t1520\t>2",
+            "W\tb\t1\tctg\t60\t1121\t<6<5<8<9<4<3<2",
+            "W\tc\t1\tctg\t0\t1520\t>1>10>2",
         ]
     );
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
-        "W lines: 6\n\
-         nodes left out, length unlike the contig: 1\n\
-         nodes left out, placed already or off the contig: 1\n"
+        "W lines: 4\n\
+         segments added for insertions: 2\n\
+         segments cut: 1\n\
+         steps left out, placed already or off the contig: 1\n"
     );
 }
 
@@ -146,6 +162,110 @@ fn a_contig_name_that_is_not_pansn_is_refused() {
     fs::remove_dir_all(&dir).unwrap();
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("ctg: not a PanSN name"));
+}
+
+// ref#1#chr as one segment per length, and the W lines of alignments to it,
+// with the L lines that skip
+fn on_segments(lengths: &[usize], gaf: &str) -> (Vec<String>, Vec<String>) {
+    let dir = scratch();
+    let (rgfa, path) = (dir.join("graph.rgfa"), dir.join("one.gaf"));
+    let mut text = String::new();
+    let mut offset = 0;
+    for (i, &length) in lengths.iter().enumerate() {
+        text += &format!(
+            "S\ts{}\t{}\tSN:Z:ref#1#chr\tSO:i:{offset}\tSR:i:0\n",
+            i + 1,
+            "A".repeat(length)
+        );
+        offset += length;
+    }
+    for i in 1..lengths.len() {
+        text += &format!("L\ts{i}\t+\ts{}\t+\t0M\n", i + 1);
+    }
+    fs::write(&rgfa, text).unwrap();
+    fs::write(&path, gaf).unwrap();
+    let (output, text) = from_gaf(rgfa.to_str().unwrap(), &[path.to_str().unwrap()]);
+    fs::remove_dir_all(&dir).unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let of = |kind: &str| {
+        text.lines()
+            .filter(|l| l.starts_with(kind))
+            .map(str::to_string)
+            .collect()
+    };
+    (of("W"), of("L"))
+}
+
+fn gaf_line(contig: &str, strand: char, path: &str, span: (usize, usize), cigar: &str) -> String {
+    let (query, on_path) = span;
+    format!(
+        "{contig}\t{query}\t0\t{query}\t{strand}\t{path}\t{on_path}\t0\t{on_path}\t1\t1\t60\ttp:A:P\tcg:Z:{cigar}\n"
+    )
+}
+
+#[test]
+fn a_deletion_is_one_link_whichever_strand_meets_it() {
+    // 300 bp of s2 s3 s4, the whole of s3 with 100 bp either side
+    let gaf = gaf_line("a#1#c", '+', ">s1>s2>s3>s4", (900, 1200), "500M300D400M")
+        + &gaf_line("b#1#c", '+', "<s4<s3<s2<s1", (900, 1200), "400M300D500M")
+        + &gaf_line("c#1#c", '-', ">s1>s2>s3>s4", (900, 1200), "500M300D400M");
+    let (walks, links) = on_segments(&[300, 300, 100, 500], &gaf);
+    assert_eq!(
+        walks,
+        [
+            "W\tref\t1\tchr\t0\t1200\t>1>2>5>3>4>6",
+            "W\ta\t1\tc\t0\t900\t>1>2>6",
+            "W\tb\t1\tc\t0\t900\t<6<2<1",
+            "W\tc\t1\tc\t0\t900\t<6<2<1",
+        ]
+    );
+    let skips: Vec<&String> = links.iter().filter(|l| l.contains("2\t+\t6")).collect();
+    assert_eq!(skips, ["L\t2\t+\t6\t+\t0M"]);
+}
+
+#[test]
+fn walks_that_insert_as_much_at_one_place_share_the_segment() {
+    let gaf = gaf_line("a#1#c", '+', ">s1>s2", (700, 600), "300M100I300M")
+        + &gaf_line("b#1#c", '+', "<s2<s1", (700, 600), "300M100I300M")
+        + &gaf_line("c#1#c", '+', ">s1>s2", (701, 600), "300M101I300M");
+    let (walks, _) = on_segments(&[300, 300], &gaf);
+    assert_eq!(
+        &walks[1..],
+        [
+            "W\ta\t1\tc\t0\t700\t>1>3>2",
+            "W\tb\t1\tc\t0\t700\t<2<3<1",
+            "W\tc\t1\tc\t0\t701\t>1>4>2",
+        ]
+    );
+}
+
+#[test]
+fn small_indels_are_left_out_until_they_move_the_walk() {
+    let few = "200M40D760M";
+    let (walks, _) = on_segments(&[1000], &gaf_line("a#1#c", '+', ">s1", (960, 1000), few));
+    assert_eq!(&walks[1..], ["W\ta\t1\tc\t0\t1000\t>1"]);
+}
+
+#[test]
+fn drift_is_taken_up_by_real_indels_in_every_walk_that_has_them() {
+    // a drifts 1200 bp over 30 deletions of 40 bp, and b has the first alone
+    let gaf = gaf_line("a#1#c", '+', ">s1", (6000, 7200), &"200M40D".repeat(30))
+        + &gaf_line("b#1#c", '+', ">s1", (7160, 7200), "200M40D6960M");
+    let (walks, _) = on_segments(&[7200], &gaf);
+    assert_eq!(walks.len(), 3);
+    let ends = |walk: &str| -> Vec<i64> {
+        walk.split('\t')
+            .skip(4)
+            .take(2)
+            .map(|n| n.parse().unwrap())
+            .collect()
+    };
+    assert_eq!(ends(&walks[1]), [0, 6000]);
+    assert_eq!(ends(&walks[2]), [0, 7160]);
 }
 
 fn from_one_gaf(text: &str) -> (Output, Vec<String>) {
