@@ -3,8 +3,8 @@
 // strings are rebuilt from its own modules (pangenomeWalkForms, pangenomePanels, pangenomeProse, pangenomeComplex) as
 // PangenomeMap.tsx and PangenomeRegionBox.tsx lay them out, the page reading a case as a walk file whose window read
 // is `haplotypes` and whose every other read is `wide` (else the same), which the checker takes as its own wider
-// read; no case draws a graph. Exits 1 where any case has a red, and prints each red as "  red <check> ...".
-import { pageTruth } from './hubsTruth.mjs'
+// read; no case draws a graph. A case with `red` is a false page, red on that check alone. Exits 1 where any case has a red, and prints each red as "  red <check> ...".
+import { OWN_LANES, pageTruth } from './hubsTruth.mjs'
 
 const dir = process.argv[2]
 const src = f => import(`${dir}/src/pangenome/${f}.ts`)
@@ -18,7 +18,7 @@ const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) =>
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
 const STATE_TITLES = { uncalled: 'No call here' }
 
-async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) {
+async function strings({ haplotypes, window, wide = haplotypes, alleles = [], fold = [], links = [] }) {
   const walks = {
     getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes }),
     getFormsForRange: async () => wide,
@@ -41,7 +41,8 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [] }) 
     }
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')
   }
-  const shown = { rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles }
+  for (const [place, text] of fold) say(place, text)
+  const shown = { links, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles }
   const placing = gt.structuralForms(haplotypes, { window, exclude: ['CHM13'] })
   const floorBp = autoFloor(window.end - window.start)
   const placedSet = new Set(placing.forms.flatMap(f => f.members))
@@ -68,6 +69,10 @@ const EDGE_DELETION = change(8540, 36_540, 0)
 const AROUND = [[9000, 61_000]]
 const ALL = { start: 10_000, end: 60_000 }
 const FAR_ALLELE = { ...NULL, start: 130_000, end: 148_445, drawn: [{ gain: false, bp: 18_445, label: 'X deletion' }], told: [] }
+
+const OWN_FOLD = [['summary', OWN_LANES], ['p.ui-hint', 'Not every match is drawn.']]
+const OWN_LINK = { text: 'Multiway synteny ↗', href: 'https://x/?session=spec-{"track":"hprc_amy1_ribbons"}' }
+const WALK_LINK = { text: 'Multiway synteny ↗', href: 'https://x/?session=spec-{"track":"hprc_v2_1_walk_lanes"}' }
 
 const CASES = [
   // a 5 bp deletion across the start, its second read also holding a 300 bp insertion joined to the 2 kb deletion after
@@ -127,12 +132,22 @@ const CASES = [
   { name: 'a departure over contig the read did not load', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'HOLE', [unloaded(20_000, 25_000, 3000)])], says: '2 kb deletion' },
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
+  // a window whose changes the page does not list, here 30 haplotypes with a change each alone has, and lanes of its
+  // own, as at AMY1: those lanes and their link stand beside the message; a link to any other lanes, or a sentence of theirs no one has listed, fails
+  ...[
+    { name: "a locus' own lanes beside the message", links: [OWN_LINK] },
+    { name: "the walk lanes' link beside the message", links: [WALK_LINK], fold: [], red: 'complex-link' },
+    { name: "the walk lanes' link beside a locus' own lanes", links: [WALK_LINK], red: 'complex-link' },
+    { name: "an unlisted sentence beside a locus' own lanes", links: [OWN_LINK], fold: [...OWN_FOLD, ['p.ui-hint', 'Blue marks an inversion.']], red: 'complex-alone' },
+  ].map(c => ({ window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...Array.from({ length: 30 }, (_, k) => many(1, `ALONE${k}_`, [change(500 + 600 * k, 500 + 600 * k, 1000)])).flat()], fold: OWN_FOLD, says: 'Changes here are not listed.', ...c })),
 ]
 let reds = 0
 for (const c of CASES) {
   const { strings: said, read, shown } = await strings(c)
   const held = pageTruth(said, read, shown)
-  const red = held.filter(h => h.verdict !== 'same')
+  const differing = held.filter(h => h.verdict !== 'same')
+  // a case with `red` must fail that check and no other
+  const red = c.red === undefined ? differing : differing.length > 0 && differing.every(h => h.c.part === c.red) ? [] : [...differing, { c: { part: 'case', text: c.name }, there: `expected only ${c.red} red` }]
   const found = c.says === undefined || said.some(s => s.text.includes(c.says))
   console.log(`case ${c.name}: ${held.length} verdicts, ${red.length} red${found ? '' : `, never says "${c.says}"`}`)
   for (const r of red) console.log(`  red ${r.c.part} ${JSON.stringify(r.c.text).slice(0, 120)} :: ${JSON.stringify(r.there).slice(0, 200)}`)

@@ -34,7 +34,8 @@
 // it cannot list a window's changes (complexOf: a tenth or more of the
 // haplotypes aligned there in no row it would show) it says so, shows no row
 // and no link to Multiway synteny, and shows the graph only where it reads
-// alone.
+// alone. AMY1 has lanes of its own, whose bands are alignments held to the
+// sequences in jb2hubs' build, and their link may stand there (ownLanes).
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
@@ -738,6 +739,13 @@ const COMPLEX_BEFORE = 'This region is too complex for this page to summarize.'
 // the page's link to the alignment view, by its words
 export const SYNTENY_LINK = 'Multiway synteny'
 export const syntenyHref = links => links?.find(l => l.text.startsWith(SYNTENY_LINK))?.href
+// a locus with lanes of its own: the fold's title, and the track its link
+// opens. The link stands beside COMPLEX only with both, since any other link
+// opens lanes whose ribbons pair AMY1's gene copies by graph node, wrongly
+export const OWN_LANES = 'One haplotype of each common arrangement'
+const OWN_TRACK = 'hprc_amy1_ribbons'
+const ownLanes = strings => strings.some(s => s.place === 'summary' && s.text === OWN_LANES)
+const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_TRACK)
 const UNPLACED_SHARE = 0.1
 const REFUSED_NODES = 100
 const READABLE_NODES = 25
@@ -809,6 +817,17 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
 const BESIDE = /^(?:h2|span\.ui-sub|p\[aria-live\]|a|a\.ui-btn|a@title)$/
 // the launches' own words where the window has none to offer
 const NO_LAUNCH = 'Nothing draws legibly at this window.'
+// what a locus' own lanes say of themselves: their title and caption, each
+// sentence word for word, so a new one fails until it is read and listed
+const OWN_CAPTION = new Set([
+  'The rows are the common arrangements; rarer ones, and assemblies split across contigs, are not shown.',
+  'Bands join stretches that align closely: pink in the same direction, blue in the opposite one.',
+  'Blue does not prove an inversion, and its absence does not rule one out, because copies within a row face both ways.',
+  'Not every match is drawn.',
+  "White along a row means no close match was found; past a row's end no sequence is shown.",
+  'Bands do not show which copy is which; count copies from the genes.',
+])
+const ownText = s => (s.place === 'summary' && s.text === OWN_LANES) || (s.place === 'p.ui-hint' && OWN_CAPTION.has(s.text))
 const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
 const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
 const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|variants?|carried)\b|^Each thread is one route through the graph/
@@ -884,11 +903,12 @@ export function pageTruth(strings, read, shown = {}) {
       check('complex-picks', COMPLEX_GRAPH, 'graph', shown.request?.haplotype === picks[0], [...why, `the graph opens on ${shown.request?.haplotype}; the first by name of ${picks.length} placed and read whole is ${picks[0]}`])
     }
     // no lanes beside the message: their ribbons pair haplotypes by graph
-    // node, not by any row
+    // node, not by any row; a locus' own lanes are alignments
+    const own = ownLanes(strings)
     const link = (shown.links ?? []).find(l => l.text.startsWith(SYNTENY_LINK))
-    if (link) check('complex-link', link.text, 'link', false, [...why, `a ${SYNTENY_LINK} link beside the message`])
+    if (link && !(own && opensOwnTrack(link))) check('complex-link', link.text, 'link', false, [...why, `a ${SYNTENY_LINK} link beside the message`])
     const failure = s => unjudged && s.place === 'p.ui-error'
-    const more = strings.filter(s => s.place !== NOTE && !MAP.test(s.place) && !failure(s) && !(s.place === 'p.ui-hint' && s.text === NO_LAUNCH) && (!BESIDE.test(s.place) || counts(s)) && (!GRAPH.test(s.place) || counts(s)))
+    const more = strings.filter(s => s.place !== NOTE && !MAP.test(s.place) && !failure(s) && !(own && ownText(s)) && !(s.place === 'p.ui-hint' && s.text === NO_LAUNCH) && (!BESIDE.test(s.place) || counts(s)) && (!GRAPH.test(s.place) || counts(s)))
     for (const s of more) check('complex-alone', s.text, 'region', false, [...why, `"${s.text}" beside the message`], undefined, [s])
     for (const s of graphed.filter(x => x.place === 'img@alt' && /^Graph of /.test(x.text))) {
       const m = /[\w.-]+:([\d,]+)-([\d,]+)/.exec(s.text)

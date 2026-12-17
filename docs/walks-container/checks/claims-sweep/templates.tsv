@@ -267,6 +267,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a.ui-btn] Open in JBrowse ↗	hubs-answer	no	none	
 [a] Multiway synteny ↗	hubs-answer	no	none	
 [a@title] One lane per row's haplotype against the reference, the picked row's on top	hubs-answer	no	none	
+[a@title] The same rows in JBrowse	hubs-answer	no	none	
 [span.ui-lane-name] {changes}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name] {changes} and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
@@ -335,6 +336,13 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
 [summary] One haplotype of each row	hubs-graph	no	none	
+[summary] One haplotype of each common arrangement	hubs-graph	no	none	
+[p.ui-hint] The rows are the common arrangements; rarer ones, and assemblies split across contigs, are not shown.	hubs-graph	no	none	
+[p.ui-hint] Bands join stretches that align closely: pink in the same direction, blue in the opposite one.	hubs-graph	no	none	
+[p.ui-hint] Blue does not prove an inversion, and its absence does not rule one out, because copies within a row face both ways.	hubs-graph	no	none	
+[p.ui-hint] Not every match is drawn.	hubs-graph	no	none	
+[p.ui-hint] White along a row means no close match was found; past a row's end no sequence is shown.	hubs-graph	no	none	
+[p.ui-hint] Bands do not show which copy is which; count copies from the genes.	hubs-graph	no	none	
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
 [p.ui-actions[role=group]@aria-label] Graph layout	hubs-graph	no	none	
