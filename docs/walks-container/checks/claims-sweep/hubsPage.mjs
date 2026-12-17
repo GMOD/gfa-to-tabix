@@ -267,7 +267,10 @@ export async function hubsPage(dir, walksPath) {
   }
   return async (w, forms) => {
     const contig = w.refName.split('#').at(-1)
-    const asked = m.formatRegion({ chrom: contig, start: w.start, end: w.end })
+    // a window row's `asked` opens the page by a locus' name, the one way to
+    // lanes of its own (AMY1): only where the page has them at this window
+    const own = dataset.loci.some(l => l.gene === w.asked && l.lanes && l.chrom === contig && l.start === w.start && l.end === w.end)
+    const asked = own ? w.asked : m.formatRegion({ chrom: contig, start: w.start, end: w.end })
     let answer
     let request
     let drawing = { data: undefined, error: undefined }

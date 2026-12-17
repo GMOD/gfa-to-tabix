@@ -649,7 +649,7 @@ const fromList = row => {
   const [start, end] = row.id.slice(at + 1).split('-').map(Number)
   const [wideStart, wideEnd] = row.wide.split('-').map(Number)
   const refName = row.id.slice(0, at)
-  return { w: { refName, start, end, record: row.record }, wide: { refName, start: wideStart, end: wideEnd }, belowBp: row.belowBp, lit: row.lit, kind: row.windowKind }
+  return { w: { refName, start, end, record: row.record, asked: row.asked }, wide: { refName, start: wideStart, end: wideEnd }, belowBp: row.belowBp, lit: row.lit, kind: row.windowKind }
 }
 for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number(countArg)); i++) {
   const given = listed && fromList(listed[i])

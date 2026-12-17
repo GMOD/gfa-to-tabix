@@ -27,3 +27,4 @@
 {"kind":"window","i":26,"windowKind":"uniform","id":"GRCh38#0#chr22:23900000-24050000","wide":"23900000-24050000","belowBp":50,"lit":[],"record":"GSTT1: eight rows, three of them a 2.2 kb inversion"}
 {"kind":"window","i":27,"windowKind":"uniform","id":"GRCh38#0#chr5:70910000-70970000","wide":"70910000-70970000","belowBp":50,"lit":[],"record":"SMN: rows refused, its graph drawing 45 of 443 aligned withheld"}
 {"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chr2:110080000-110210000","wide":"110080000-110210000","belowBp":50,"lit":[],"record":"NPHP1: rows refused, its graph of one path withheld"}
+{"kind":"window","i":29,"windowKind":"uniform","id":"GRCh38#0#chr1:103610000-103760000","wide":"103610000-103760000","belowBp":50,"lit":[],"record":"AMY1 by name: rows refused, lanes of its own","asked":"AMY1"}

@@ -96,7 +96,7 @@ reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
 [ ! -f "$work/gate-fly.jsonl" ] || [ "${fly_status:-0}" = 0 ] || [ "${fly_status:-0}" = skipped ] || reds "$work/gate-fly.jsonl" | sed 's/^/red on fly: /'
 [ ! -f "$work/gate-arabidopsis.jsonl" ] || [ "${arabidopsis_status:-0}" = 0 ] || [ "${arabidopsis_status:-0}" = skipped ] || reds "$work/gate-arabidopsis.jsonl" | sed 's/^/red on arabidopsis: /'
-window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null}\n' "$1" "${1##*:}"; }
+window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null,"asked":"%s"}\n' "$1" "${1##*:}" "${ASKED:-}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
 # red on one of the keys it targets
 planted=1
@@ -296,6 +296,9 @@ if [ -n "$hubs" ]; then
   page complexlit complexlit "$chr8" complex-lit
   page complexthreads complexthreads "$chr8" complex-alone
   page syntenylink syntenylink "$amy1" complex-link
+  # AMY1 opened by name, where the page has lanes of its own there: a sentence of their caption changed
+  ! grep -q 'Blue does not prove an inversion' "$hubs/src/pangenome/pangenomeLoci.ts" ||
+    ASKED=AMY1 page ownwords ownwords "$amy1" complex-alone
   page pointer pointer "$amy1" removed
   page onepath onepath "$nphp1" complex-graph
   page leavesout leavesout "$smn" complex-graph

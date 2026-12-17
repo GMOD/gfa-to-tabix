@@ -72,6 +72,7 @@
 #                    row, under minCarriers or past the rows drawn count as shown
 #   complexrare      the page counts the haplotypes of forms under minCarriers as in a row
 #   complexwithrows  the page says it and draws its rows beside it
+#   ownwords         AMY1's own lanes say blue marks an inversion
 #   rowsnodes        the page withholds its rows where the graph folds to over 25 nodes
 #   rowsgraphnodes   the page withholds the graph beside rows where it folds to over 25 nodes, as before jb2hubs
 #                    bc74ac87
@@ -233,12 +234,17 @@ case $fault in
   complexrare) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)))' ;;
   complexwithrows)
     plant "$p/PangenomeRegionBox.tsx" '  const panel = unplaced ? undefined : reading?.panel' '  const panel = reading?.panel'
-    plant "$p/PangenomeRegionBox.tsx" '          {shows.graph && graph}
-        </>
-      ) : (' '          {shows.graph && graph}
-        </>
+    # a page with lanes of a locus' own draws them after the graph
+    after='          {shows.graph && graph}
+'
+    own='          {fold?.withoutRows && lanes}
+'
+    ! grep -qF 'fold?.withoutRows && lanes' "$p/PangenomeRegionBox.tsx" || after+=$own
+    plant "$p/PangenomeRegionBox.tsx" "$after"'        </>
+      ) : (' "$after"'        </>
       ) : null}
       {(' ;;
+  ownwords) plant "$p/pangenomeLoci.ts" 'Blue does not prove an inversion, and its absence does not rule one out' 'Blue marks an inversion' ;;
   rowsnodes) plant "$p/pangenomeComplex.ts" '    rows: !unplaced,' '    rows: !unplaced && !tooManyNodesAlone(nodes),' ;;
   rowsgraphnodes) plant "$p/pangenomeComplex.ts" '    !graphRefused(error) &&
     !(' '    !graphRefused(error) &&
