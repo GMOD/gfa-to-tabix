@@ -210,13 +210,14 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
      (the display session's branch amy1-own-lanes in gfa-to-tabix)
   6. Go-live and rollback, in this order (rewritten after the Fable
      go/no-go on e7ab6fa):
-     - **In progress.** The owner said yes on 17 December. Config published
-       2026-12-17T19:03Z (sha256 fec34ba7…, 15 tracks added, none changed);
-       the live page then passed all 37 hosted launches. Deploy amy1-page
-       8698f5e no earlier than 2026-12-18T19:03Z, from the display session.
-       The old config, the live release id and the publish time are in
-       ada:~/work/walks8-gates/agents/amy1-copies/golive/. The two untracked
-       JSON files in ada:~/src/jb2hubs are read by nothing in the build
+     - **Done, 17 December.** Config live 2026-12-17T19:03Z (sha256
+       fec34ba7…); the owner waived the 24 h wait, so jb2hubs main 8698f5e
+       was deployed the same day as release 20261217T204401Z, after the
+       claims gate. On the live site all 39 launches pass, AMY1's lanes and
+       its Multiway link among them, and AMY1 and the 12 examples draw.
+       Rollback target: 20261217T005147Z. Logs and shots:
+       ada:~/work/walks8-gates/agents/amy1-copies/golive/. The steps below
+       are kept for a rollback
      - Nobody runs `run.sh` from the config publish to the end of launch:
        it deploys main whenever website/ differs from its stamp or
        `.deploy-pending` exists, and that marker is present in
