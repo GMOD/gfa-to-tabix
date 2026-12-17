@@ -230,8 +230,10 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
        hprc_amy1_ribbons")
      - Deploy from ada:~/src/jb2hubs at the release commit: `pnpm install`,
        re-record the live release id, then `cd website && pnpm run deploy`
-       (build, claims gate, then ship). Never bare `deploy.sh`, which ships
-       whatever is in dist/ without the gate. Leave the checkout's untracked
+       (`predeploy` builds; `deploy` runs `pnpm sync`, whose `presync` runs
+       `scripts/claimsGate.sh` before `deploy.sh`: the log must show the
+       gate before deploy.sh starts, else stop). Never bare `deploy.sh`,
+       which ships whatever is in dist/ without the gate. Leave the checkout's untracked
        `.claude/`, `website/src/ensemblMouseStrains.json` and
        `website/src/mouseStrains.json` (not ours), and find out first
        whether the two JSON files change the build
