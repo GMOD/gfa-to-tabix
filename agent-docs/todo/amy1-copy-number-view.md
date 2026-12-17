@@ -192,14 +192,46 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   2. The lanes page on the display version that ships, with
      `@jbrowse/plugin-comparative-adapters` loaded, and every other
      pangenome example rechecked on that version
-  3. A staging run on the real hosted files, uploaded under new names with
-     nothing overwritten: range requests and CORS work. Waits for the
-     owner's yes, as it uploads
+  3. A test upload, after the owner's yes on rib5, that overwrites nothing
+     live. Never `upload.sh` or `run.sh`: their last loop writes every
+     config to `s3://jbrowse.org/pangenome/<name>/config.json` and
+     invalidates `/pangenome/*`. Instead: the AMY1 data files only (the
+     PAF, 14 BEDs and their `.tbi`), each checked absent first; the
+     branch's config as `hprc-grch38/config-amy1-test.json`, also checked
+     absent, so its relative paths resolve; the live `config.json`'s
+     sha256 recorded before and after, and equal. Gates 1 and 4 then run
+     with the local page pointed at the test config: range requests and
+     CORS work
   4. The real page driven in a browser: zoom, pan, dragging a row to new
-     neighbours, the JBrowse link, a narrow screen, and a failed file
-     load saying so rather than showing an empty fold
+     neighbours, both JBrowse links, a narrow screen, and a failed file
+     load saying so rather than showing an empty fold; AMY1 and at least
+     one ordinary example
   5. The page strings in the claims sweep's `templates.tsv`, sweep green
-  6. A rollback named before deploying: the releases to return to
+     (the display session's branch amy1-own-lanes in gfa-to-tabix)
+  6. Go-live and rollback, in this order:
+     - Record the live release: `ssh myserver readlink /var/www/html`.
+       Save the live `hprc-grch38/config.json` (bytes and sha256)
+     - Before publishing the config, test it against what is live: the
+       live page (beta.25) and hosted jb2/main, on AMY1 and a few
+       ordinary examples. Between the config upload and the website
+       deploy, and after any website rollback, the old page reads the new
+       config
+     - Publish the config (a deliberate write of that one file plus the
+       invalidation), confirm its sha256 served, then deploy the website
+       (`website/deploy.sh`, release kept by `KEEP_RELEASES=2`)
+     - Rollback: check that the second-newest release under
+       `/var/www/releases/production` is the recorded id (another session
+       may have deployed); restore the saved `config.json` and confirm its
+       served sha256; then `cd website && pnpm rollback` and confirm
+       `readlink /var/www/html` prints the recorded id and the served
+       `pangenome-lanes/index.html` sha256 equals that release's. Never
+       deploy again before rolling back, the prune would delete the
+       target. The AMY1 data files stay: harmless while unnamed, never
+       deleted while a config names them
+  7. Gates 1, 4 and 6 rerun on the real `pnpm generate-lanes-page` build
+     once amy1-page pins the display release (5.0.0-rc.2 or later): every
+     run so far used a page built from jbrowse-components cd0057d2ad, and
+     beta.25 lacks `rows.spans` and the comparative-adapters registration
 - Before a deploy: the owner has seen the before/after and answered; the
   page's new strings go into the claims sweep's `templates.tsv`; a naive
   reader passes the wording; the lanes page loads
