@@ -150,9 +150,16 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   contig stretch, no holes, no change labels. The page opens about 450 kb
   wide from chr1:103,550,001; only the AMY1 example gets the fold, and a
   typed AMY1A or another window keeps the old rules in this version
-- Before a deploy: the page's new strings go into the claims sweep's
-  `templates.tsv`, a naive reader passes the wording, and the hostable files
-  in `amy1-copies/host/` are uploaded with the release
+- Before a deploy: the owner has seen the before/after and answered; the
+  page's new strings go into the claims sweep's `templates.tsv`; a naive
+  reader passes the wording; the lanes page loads
+  `@jbrowse/plugin-comparative-adapters` (in the display's JBrowse version
+  the synteny track and PAF reader moved there, and the lanes fail
+  without it); the display (jbrowse-components multiway-row-spans) is
+  released first and the page pins it; the hostable files in
+  `amy1-copies/host/` are uploaded with the release. Typing AMY1 opening
+  this view instead of AMY1A's window (jb2hubs 66ae2d7) waits on the owner
+  with the rest
 - Review on a branch before main in jbrowse-components and jb2hubs, a real
   before and after of the AMY1 page for the owner, a Fable go/no-go, then
   release
