@@ -284,7 +284,12 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   number of bp at one place share a segment, though their bases can differ
 - Where a contig's alignments overlap, the longest keeps the stretch and the
   others are clipped to the rest, so a contig's W lines never overlap
+- An alignment is left out where it lies on another reference sequence than the
+  nearest ones either side that are 10 times as long, or over 1 Mb from where
+  the reference goes between them: 0.3% of the aligned bp of 47 rice assemblies,
+  where a stretch that aligns nowhere in place is like a copy elsewhere. One at
+  the end of a contig stays
 - The order of the GAFs sets the order of the W lines and the numbers of the
   insertions, and nothing else
 - The command counts on stderr the W lines, the segments it added and cut, and
-  the bp it clipped
+  the bp it clipped and left out

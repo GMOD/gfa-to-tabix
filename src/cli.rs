@@ -172,7 +172,8 @@ An indel of 50 bp or more goes into the graph, an insertion as a new segment
 with no bases, a deletion as a link, and the segments they start or end in are
 cut. Smaller ones go in only where they would move a walk more than 1 kb from
 its contig. Where a contig's alignments overlap, the longest keeps the
-stretch, so a contig's W lines never overlap.
+stretch, so a contig's W lines never overlap. A short alignment far from the
+long ones either side of it is left out.
 Then: gfa-to-tabix OUT.gfa.gz --walks --refs REFERENCE";
 
 #[derive(Subcommand)]

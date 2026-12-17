@@ -28,6 +28,10 @@ use crate::{open_input, parallel_bgzf};
 // The shortest variant minigraph puts in a graph, its -L
 const SHOWN: i64 = 50;
 const DRIFT: i64 = 1000;
+// How far an alignment lies from the ones either side of it, and how many
+// times longer they are, for it to be left out as astray
+const ASTRAY: i64 = 1_000_000;
+const LONGER: i64 = 10;
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 struct Handle {
@@ -201,6 +205,9 @@ struct Alignment {
     small: HashSet<Indel>,
 }
 
+// A place on the reference: which of its sequences, and the offset there
+type Offset = (usize, i64);
+
 // A base of a node, by its offset on the node's forward strand
 type Base = (u64, i64);
 
@@ -360,6 +367,31 @@ impl Alignment {
             show(from, &mut drift, 0..=SHOWN - 1);
         }
         more
+    }
+
+    // Where its first and last bases on the reference's own segments are, in
+    // the contig's order
+    fn on_reference(&self, reference: &HashMap<u64, Offset>) -> Option<(Offset, Offset)> {
+        let place = |at: i64| {
+            let (node, offset) = self.base(at);
+            reference
+                .get(&node)
+                .map(|&(name, start)| (name, start + offset))
+        };
+        let ends = |i: usize| {
+            let start = self.starts[i].max(self.path.0);
+            (
+                start,
+                (self.starts[i] + self.steps[i].length).min(self.path.1) - 1,
+            )
+        };
+        let first = (0..self.steps.len()).find_map(|i| place(ends(i).0))?;
+        let last = (0..self.steps.len()).rev().find_map(|i| place(ends(i).1))?;
+        Some(if self.reversed {
+            (last, first)
+        } else {
+            (first, last)
+        })
     }
 
     // Cuts the node at path offset `at`, unless a node starts there
@@ -605,6 +637,39 @@ fn apart(mut alignments: Vec<Alignment>) -> (Vec<Alignment>, i64) {
     (pieces, left_out)
 }
 
+// Takes out of a contig's alignments, in contig order, the ones astray: on
+// another of the reference's sequences than the nearest ones either side that
+// are LONGER times as long, or over ASTRAY bp from where the reference goes
+// between those two. Such a one is a stretch that aligns nowhere in place and
+// is like a copy elsewhere, and a walk over it would show there as a strand of
+// its own.
+fn take_astray(
+    alignments: &mut Vec<Alignment>,
+    reference: &HashMap<u64, Offset>,
+) -> Vec<Alignment> {
+    let spans: Vec<_> = alignments
+        .iter()
+        .map(|a| (a.query.1 - a.query.0, a.on_reference(reference)))
+        .collect();
+    let is_astray = spans.iter().enumerate().map(|(i, &(bp, at))| {
+        let longer = |&&(other, at): &&(i64, Option<_>)| other >= LONGER * bp && at.is_some();
+        let before = spans[..i].iter().rev().find(longer).and_then(|s| s.1);
+        let after = spans[i + 1..].iter().find(longer).and_then(|s| s.1);
+        let (Some((a, b)), Some((_, from)), Some((to, _))) = (at, before, after) else {
+            return false;
+        };
+        let between = from.1.min(to.1) - ASTRAY..=from.1.max(to.1) + ASTRAY;
+        from.0 == to.0
+            && [a, b]
+                .iter()
+                .all(|end| end.0 != from.0 || !between.contains(&end.1))
+    });
+    let mut astray = is_astray.collect::<Vec<_>>().into_iter();
+    alignments
+        .extract_if(.., |_| astray.next().expect("one for each alignment"))
+        .collect()
+}
+
 // What the rGFA's lines say apart from their bases: each segment's length,
 // each reference sequence's walk, and the links
 struct Graph {
@@ -792,12 +857,22 @@ fn choose_small(contigs: &mut Contigs) {
 
 pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
     let graph = read_graph(rgfa)?;
-    let mut left_out = 0;
+    let offsets: HashMap<u64, Offset> = graph
+        .reference
+        .values()
+        .enumerate()
+        .flat_map(|(name, segments)| segments.iter().map(move |&(at, node)| (node, (name, at))))
+        .collect();
+    let (mut left_out, mut astray, mut astray_bp) = (0, 0, 0);
     let mut contigs: Contigs = read_alignments(gafs, &graph.lengths)?
         .into_iter()
         .map(|(name, alignments)| {
-            let (pieces, bp) = apart(alignments);
+            let (mut pieces, bp) = apart(alignments);
             left_out += bp;
+            for alignment in take_astray(&mut pieces, &offsets) {
+                astray += 1;
+                astray_bp += alignment.query.1 - alignment.query.0;
+            }
             (name, pieces)
         })
         .collect();
@@ -865,6 +940,11 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
         (
             "bp left out, in a longer alignment already",
             usize::try_from(left_out).expect("an overlap is not negative"),
+        ),
+        ("alignments left out, far from those either side", astray),
+        (
+            "bp in them",
+            usize::try_from(astray_bp).expect("a span is not negative"),
         ),
     ] {
         if n > 0 {

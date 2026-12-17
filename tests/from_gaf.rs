@@ -496,3 +496,77 @@ fn corrections_do_not_spread_from_walk_to_walk() {
     // 186 links, and 1107 when every walk took up every other's corrections
     assert!(links.len() < 300, "{}", links.len());
 }
+
+// A contig of three alignments, 600 kb either side of one of `bp` at `at` on
+// `other`, over s1 of 4 Mb on ref#1#chr and s2 of 1 Mb on ref#1#chr2: the W
+// lines' spans
+fn excursion(other: &str, at: usize, bp: usize) -> Vec<String> {
+    let dir = scratch();
+    let (rgfa, gaf) = (dir.join("graph.rgfa"), dir.join("one.gaf"));
+    let segment = |id: &str, name: &str, bp: usize| {
+        format!(
+            "S\t{id}\t{}\tSN:Z:ref#1#{name}\tSO:i:0\tSR:i:0\n",
+            "A".repeat(bp)
+        )
+    };
+    fs::write(
+        &rgfa,
+        segment("s1", "chr", 4_000_000) + &segment("s2", "chr2", 1_000_000),
+    )
+    .unwrap();
+    let line = |from: usize, bp: usize, node: &str, at: usize| {
+        let length = if node == "s1" { 4_000_000 } else { 1_000_000 };
+        format!(
+            "a#1#c\t2000000\t{from}\t{}\t+\t>{node}\t{length}\t{at}\t{}\t1\t1\t60\ttp:A:P\tcg:Z:{bp}M\n",
+            from + bp,
+            at + bp
+        )
+    };
+    fs::write(
+        &gaf,
+        line(0, 600_000, "s1", 0)
+            + &line(600_000, bp, other, at)
+            + &line(600_000 + bp, 600_000, "s1", 610_000),
+    )
+    .unwrap();
+    let (_, text) = from_gaf(rgfa.to_str().unwrap(), &[gaf.to_str().unwrap()]);
+    fs::remove_dir_all(&dir).unwrap();
+    text.lines()
+        .filter(|l| l.starts_with("W\ta"))
+        .map(|w| w.split('\t').skip(4).take(2).collect::<Vec<_>>().join("-"))
+        .collect()
+}
+
+#[test]
+fn a_short_alignment_elsewhere_than_those_either_side_is_left_out() {
+    let sides = ["0-600000", "605000-1205000"];
+    assert_eq!(excursion("s1", 3_000_000, 5000), sides);
+    assert_eq!(excursion("s2", 100_000, 5000), sides);
+    // under 1 Mb away
+    assert_eq!(excursion("s1", 1_500_000, 5000).len(), 3);
+    // the ones either side are 10 times as long, and then less
+    assert_eq!(excursion("s2", 100_000, 60_000).len(), 2);
+    assert_eq!(excursion("s2", 100_000, 60_001).len(), 3);
+}
+
+#[test]
+fn an_alignment_at_a_contigs_end_stays_however_far_it_is() {
+    let gaf = "a#1#c\t700000\t0\t5000\t+\t>s1\t4000000\t3000000\t3005000\t1\t1\t60\ttp:A:P\tcg:Z:5000M\n\
+               a#1#c\t700000\t5000\t605000\t-\t>s1\t4000000\t0\t600000\t1\t1\t60\ttp:A:P\tcg:Z:600000M\n";
+    let (walks, _) = on_segments(&[4_000_000], gaf);
+    assert_eq!(walks.len(), 3);
+}
+
+#[test]
+fn an_inversion_is_not_left_out() {
+    // 600 kb, 50 kb reversed in place, 600 kb
+    let line = |strand: char, from: usize, to: usize| {
+        format!(
+            "a#1#c\t1250000\t{from}\t{to}\t{strand}\t>s1\t1250000\t{from}\t{to}\t1\t1\t60\ttp:A:P\tcg:Z:{}M\n",
+            to - from
+        )
+    };
+    let gaf = line('+', 0, 600_000) + &line('-', 600_000, 650_000) + &line('+', 650_000, 1_250_000);
+    let (walks, _) = on_segments(&[1_250_000], &gaf);
+    assert_eq!(walks.len(), 4);
+}
