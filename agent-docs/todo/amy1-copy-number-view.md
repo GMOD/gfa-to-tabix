@@ -1,6 +1,6 @@
 ---
 name: amy1-copy-number-view
-description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; ribbons and display are next; nothing ships unseen.
+description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; ribbons, display and page wiring are built on branches, awaiting the owner's before/after; nothing ships unseen.
 metadata:
   repo: jb2hubs, jbrowse-components, gfa-to-tabix
 ---
@@ -117,63 +117,42 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   row's own gene models. A ribbonless view is the walk-rows picture they have
   rejected, and the first mock of 14 December, drawn without ribbons, is
   evidence for the genes only
-- Ribbons come from pairwise alignments of neighbouring haplotypes' own
-  sequences, not from shared graph nodes. Over 207 gene copies in 28 adjacent
-  pairs, graph-node ribbons sent 88 copies to several copies at once and 5 to
-  another gene family; the rule below sends 129 to a copy of the same family,
-  none to another family, leaves 77 blank and crosses nowhere
-- The ribbon rule, in order (`ribbon-tally-rule.tsv`, `verify-stretches.tsv`
-  and the still `amy1-ribbons-alignment-MOCK.png` in the evidence folder):
-  - Align row k (query) to row k+1 (target) with
-    `minimap2 -c -x asm5 --secondary=yes -N 50 -p 0.5`; keep alignments,
-    primary and secondary, of 2,000 bp or more at identity 1 − de of 0.95 or
-    more
-  - Cut each at every insertion or deletion of 1 kb or more in its CIGAR and
-    keep the pieces of 2 kb or more in both rows, so a deletion is blank on
-    the row that has the sequence
-  - The flank strand is the strand of the longest piece over the query's
-    first 10 kb and its last 10 kb; where they differ, the strand with the
-    most aligned query bases
-  - The chain is the set of flank-strand pieces that increases in both rows
-    without overlap and has the largest summed query length; a tie goes to
-    the predecessor ending earliest in the query, then to the earlier piece
-  - A chain member is drawn only if no other piece covers half or more of
-    its interval on either row; one reaching within 1 kb of a row end that
-    fails is drawn only over positions no other piece covers, in runs of 1 kb
-    or more
-  - A piece that overlaps no other piece in either row and lies wholly
-    inside one gap of the chain in both rows is drawn too
-  - Each opposite-strand piece is clipped to its positions inside one chain
-    gap in both rows and drawn as an opposite-direction ribbon where the
-    clipped run is 2 kb or more in both rows and no other piece overlaps it
-  - Everything else is blank, with no mark; the owner ruled out bands that
-    mark unpaired repeat copies
-- What the rule's opposite-direction ribbons are: real inversions. The 22.8
-  kb spacer between the forward and the reversed AMY1 aligns only in reverse
-  between NA18959.2 and HG04204.2 (22,842 bp, 99.95%) and only forward in
-  the control HG02717.1 and HG03369.2; gene order and gene orientation do
-  not show it. A 110.6 kb inversion between NA20870.2 and HG02451.1 flips
-  AMYP1
-- What the rule misses, to settle in the build: of 69 stretches tested by
-  aligning both ways, no opposite-direction ribbon sits over a stretch that
-  aligns forward, but 18 real inversions are left blank because their
-  reverse alignments overlap other reverse alignments, mostly in high-copy
-  rows, and 4 are drawn over their core only. Orientation can be read where
-  register cannot: where every piece over a chain gap is on the opposite
-  strand, the stretch is inverted whichever copy pairs with which. The
-  standing test is `verify-stretches`: an opposite-direction ribbon exactly
-  where a stretch aligns only in reverse, with planted flips and a planted
-  deletion
-- Display: the settings that exist (the locus window in
-  `pangenomeLoci.ts`, `laneGeneTracks`, family colour and name by jexl) and
-  three pieces of new code:
-  one bp scale across lanes (`laneDecision.ts` `SCALE_LADDER` in
-  jbrowse-components), a pick by length that is not by row (jb2hubs
-  `syntenyLanes`), and gaps and several contig pieces per haplotype (the
-  display's `pickContig` draws one contig per lane)
-- The page states its limits briefly: counts are checked and order is not;
-  AMY2Ap is read as AMYP1; HG002 is left out; the three reassembled samples
-  are marked "differs from Bolognini et al. 2024 reassembly", not hidden
+- Ribbons are built (jb2hubs branches amy1-ribbons and amy1-page on ada,
+  ~/work/walks8-gates/agents/amy1-copies/jb2hubs, not pushed; plan in
+  ada:~/work/walks8-gates/agents/amy1-plan/plan.txt; reviews in
+  `amy1-fable3/` and `amy1-fable4/` beside it). What holds:
+  - Rows: GRCh38 and one haplotype for each gene arrangement held by 5 or
+    more single-contig haplotypes with no N run, outside the six samples
+    Bolognini reassembled (13 rows for about 400 haplotypes), ordered by
+    the shortest path of gene-string edits from GRCh38. No counts printed
+  - Rule: the spike's alignment, cut and chain steps, then both alignment
+    directions must agree, row-unique 31-mers must support a ribbon (20 or
+    more for, 2% or fewer against), a gap's opposite-direction piece must
+    beat any forward alignment of like identity, and no ribbon may carry a
+    copy onto another family, the wrong strand or sequence with no copy.
+    Three forward ribbons the last review found doubtful are blanked by a
+    committed list with reasons (rib3). One PAF for all 91 row pairs
+  - Plants (flips, deletions, replacements by another segment) draw no
+    false ribbon over 2 kb, and each strict step has a unit test that fails
+    without it
+- Known limit: a ribbon says a stretch aligns, within one gene family where
+  it carries genes. It does not say which copy is which. With one or two
+  whole repeat units deleted from a row (planted, 0.1% divergence), 181 of
+  620 plants drew over 2 kb paired to the wrong unit of the same family, up
+  to 65.5 kb; near-identical units cannot be told apart from two sequences.
+  The page must not say or imply that a ribbon joins the same copy, and a
+  blank means no clear match, not no similarity
+- Left blank, not faults: about 11 kb at the RNPC3 edge between some pairs,
+  where the longer right-hand piece wins the chain and the row-end allowance
+  covers chain members only
+- Display: `rows.spans` in jbrowse-components (another session, branch
+  multiway-row-spans): each lane drawn at GRCh38's scale over its own
+  contig stretch, no holes, no change labels. The page opens about 450 kb
+  wide from chr1:103,550,001; only the AMY1 example gets the fold, and a
+  typed AMY1A or another window keeps the old rules in this version
+- Before a deploy: the page's new strings go into the claims sweep's
+  `templates.tsv`, a naive reader passes the wording, and the hostable files
+  in `amy1-copies/host/` are uploaded with the release
 - Review on a branch before main in jbrowse-components and jb2hubs, a real
   before and after of the AMY1 page for the owner, a Fable go/no-go, then
   release

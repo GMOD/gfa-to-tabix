@@ -36,7 +36,9 @@ the drawing works is in bandage-core's ADR-009.
 3. jb2hubs `fly-mc` and `rice-mc`, local only, hold those two page deploys.
    Their rows wait on each dataset's callset and the VCF names check
 4. AMY1: `../todo/amy1-copy-number-view.md`. The owner gave the build a go;
-   its split-walks and gene-copy gates are done; ribbons are next
+   its gene copies are on jb2hubs main; ribbons, display and page are on
+   branches, with another session holding the display, before the owner's
+   before/after
 
 ## Settled
 
