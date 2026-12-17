@@ -16,9 +16,9 @@ those lines:
 
 |                              | `from-gaf` on a minigraph graph                                                                   | Minigraph-Cactus                                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Variants in the graph        | structural, 50 bp and over (minigraph's `-L`)                                                     | every size, down to SNPs                                                    |
-| An assembly not in the build | gets a walk, but a variant only it has is not in the graph                                        | must be in the build                                                        |
-| Sequence left out            | node visits of a length unlike the contig, or overlapping one placed already: 0.5% (mouse, below) | sequence the clip step removes: a median 3.6% for dog, 4.1% for fly (below) |
+| Variants in the graph        | 50 bp and over (minigraph's `-L`), and some smaller ones ([rules](subcommands.md#from-gaf))      | every size, down to SNPs                                                    |
+| An assembly not in the build | gets a walk, and `from-gaf` adds its indels of 50 bp and over to the graph                         | must be in the build                                                        |
+| Sequence left out            | what no primary alignment covers                                                                  | sequence the clip step removes: a median 3.6% for dog, 4.1% for fly (below) |
 | Also written                 | nothing else                                                                                      | a VCF with each haplotype's genotype (`--vcf`), a HAL                       |
 | Time measured below          | 4 h for 18 mouse genomes                                                                          | 16 h for 25 dog haplotypes, 9 h for 29 fly genomes                          |
 

@@ -265,13 +265,24 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
 
 - The reference's W lines are each sequence's rank-0 segments in `SO` order; a
   gap between them is an error
-- The command takes from each primary alignment the nodes it covers whole. A
-  W line starts where the CIGAR places its first node, and the rest follow by
-  node length, so a later node can sit up to 1 kb from where the CIGAR places
-  it
-- A node whose stretch of contig differs from its length by more than 1 kb is
-  left out, and a W line ends there, or where the next node starts more than
-  1 kb from where it ends
-- A contig's longest stretches are placed first, and a node over one placed
-  already, or off the contig, is left out, so a contig's W lines never overlap
-- The command counts the W lines and the nodes left out on stderr
+- Each primary alignment is one W line, from its first matched base to its last
+- An indel of 50 bp or more, minigraph's own shortest variant, goes into the
+  graph: an insertion as a new segment, a deletion as a link past it. The
+  segments they start or end in are cut there, and so are those a W line starts
+  or ends in
+- Smaller indels stay out of the graph, so a node can sit up to about 1 kb from
+  where the alignment places it. Where they would add up to more, the largest
+  go in too, for every walk that has them. A W line ends at most 49 bp before
+  its alignment does, and never after it
+- A cut segment's first part keeps its id. The other parts and the insertions
+  are numbered on from the graph's highest, so the node and link index of the
+  rGFA is not one of this GFA
+- A new segment has a length and no bases (`*` and `LN:i:`), since a GAF has
+  none, so `--walks --sequences` refuses this GFA. Walks that insert the same
+  number of bp at one place share a segment, though their bases can differ
+- Where a contig's alignments overlap, the longest keeps the stretch and the
+  others are clipped to the rest, so a contig's W lines never overlap
+- The order of the GAFs sets the order of the W lines and the numbers of the
+  insertions, and nothing else
+- The command counts on stderr the W lines, the segments it added and cut, and
+  the bp it clipped

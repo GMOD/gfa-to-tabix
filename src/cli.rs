@@ -166,14 +166,14 @@ which has no W or P lines, and each assembly's alignments back onto it, as
 and the rGFA's SN names are sample#hap#seqid. OUT.gfa.gz holds the rGFA's
 segments and links, s123 renamed 123, and W lines:
   the reference's: each SN's rank-0 segments in SO order; a gap is an error
-  each contig's: the nodes its primary alignments cover whole. A W line starts
-    where the CIGAR places its first node, and the rest follow by node length,
-    so a later node can sit up to 1 kb from where the CIGAR places it
-A node whose length on the contig differs from its own by more than 1 kb is
-left out, and a W line ends there, or where the next node starts more than 1 kb
-from where it ends. A contig's longest stretches are placed first, and a node
-over one placed already, or off the contig, is left out, so a contig's W lines
-never overlap. Then: gfa-to-tabix OUT.gfa.gz --walks --refs REFERENCE";
+  each contig's: one per primary alignment, from its first matched base to its
+    last
+An indel of 50 bp or more goes into the graph, an insertion as a new segment
+with no bases, a deletion as a link, and the segments they start or end in are
+cut. Smaller ones go in only where they would move a walk more than 1 kb from
+its contig. Where a contig's alignments overlap, the longest keeps the
+stretch, so a contig's W lines never overlap.
+Then: gfa-to-tabix OUT.gfa.gz --walks --refs REFERENCE";
 
 #[derive(Subcommand)]
 pub enum Command {

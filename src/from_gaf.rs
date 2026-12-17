@@ -7,13 +7,16 @@
 // follow an alignment whose indels are in the graph. The ones of SHOWN bp and
 // over are added to it: an insertion as a segment of its own, a deletion as a
 // link past what it skips, the segments cut where either starts or ends.
-// Smaller ones are added only to keep a walk within DRIFT of its contig, the
-// largest first, and one added for one walk is added for every walk with it.
+// Smaller ones are added only to keep a walk within DRIFT of its contig, and at
+// its end inside the stretch it aligns, the largest first, and one added for one
+// walk is added for every walk with it.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufRead, Write};
+use std::iter::once;
+use std::ops::RangeInclusive;
 use std::thread;
 
 use flate2::Compression;
@@ -46,23 +49,6 @@ impl Handle {
 struct Step {
     handle: Handle,
     length: i64,
-}
-
-struct Run {
-    start: i64,
-    steps: Vec<Step>,
-}
-
-impl Run {
-    fn span(&self) -> i64 {
-        self.steps.iter().map(|s| s.length).sum()
-    }
-}
-
-#[derive(Default)]
-struct Counts {
-    placed_already_or_off: u64,
-    w_lines: u64,
 }
 
 struct Out {
@@ -265,6 +251,48 @@ impl Alignment {
         })
     }
 
+    // The alignment over a stretch of its contig, from its first matched base
+    // there to its last
+    fn clip(&self, (from, to): (i64, i64)) -> Option<Alignment> {
+        let (from, to) = if self.reversed {
+            (self.query.1 - to, self.query.1 - from)
+        } else {
+            (from - self.query.0, to - self.query.0)
+        };
+        // the contig, from the alignment's start on the path, and the path
+        let (mut contig, mut path) = (0, self.path.0);
+        let mut ends: Option<[(i64, i64); 2]> = None;
+        for &(place, bp) in self.indels.iter().chain(once(&(self.path.1, 0))) {
+            let matched = contig + place - path;
+            let (a, b) = (contig.max(from), matched.min(to));
+            if a < b {
+                let last = (b, path + b - contig);
+                ends.get_or_insert([(a, path + a - contig), last])[1] = last;
+            }
+            contig = matched + i64::from(bp.max(0));
+            path = place - i64::from(bp.min(0));
+        }
+        let [(from, start), (to, end)] = ends?;
+        let steps = self.step(start)..self.step(end - 1) + 1;
+        Some(Alignment {
+            reversed: self.reversed,
+            query: if self.reversed {
+                (self.query.1 - to, self.query.1 - from)
+            } else {
+                (self.query.0 + from, self.query.0 + to)
+            },
+            path: (start, end),
+            steps: self.steps[steps.clone()].to_vec(),
+            starts: self.starts[steps].to_vec(),
+            indels: self
+                .indels
+                .iter()
+                .copied()
+                .filter(|&(place, _)| start < place && place < end)
+                .collect(),
+        })
+    }
+
     // The step holding the path's base `at`
     fn step(&self, at: i64) -> usize {
         self.starts.partition_point(|&s| s <= at) - 1
@@ -296,34 +324,33 @@ impl Alignment {
         i64::from(indel.1.abs()) >= SHOWN || small.contains(&self.place(indel))
     }
 
-    // Adds to `small` the indels that keep the walk within DRIFT of its
-    // contig, and at its end within SHOWN
-    fn settle(&self, small: &mut HashSet<Place>) {
+    // Adds to `more` the indels beyond `small` that keep the walk within DRIFT
+    // of its contig, and make it at its end no longer than the contig it
+    // aligns and less than SHOWN shorter
+    fn settle(&self, small: &HashSet<Place>, more: &mut HashSet<Place>) {
         let mut drift = 0;
         let mut passed: Vec<Indel> = Vec::new();
-        for (k, &indel) in self.indels.iter().enumerate() {
-            if !self.shown(indel, small) {
-                drift += i64::from(indel.1);
-                passed.push(indel);
-            }
-            let (most, keep) = if k + 1 == self.indels.len() {
-                (SHOWN, SHOWN / 2)
-            } else {
-                (DRIFT, DRIFT / 2)
-            };
-            if drift.abs() > most {
-                passed.retain(|&(_, bp)| i64::from(bp).signum() == drift.signum());
-                passed.sort_by_key(|&(_, bp)| Reverse(bp.abs()));
-                for &indel in &passed {
-                    if drift.abs() <= keep || i64::from(indel.1.abs()) > drift.abs() + keep {
-                        continue;
-                    }
-                    small.insert(self.place(indel));
-                    drift -= i64::from(indel.1);
+        let mut show = |passed: &mut Vec<Indel>, drift: &mut i64, keep: RangeInclusive<i64>| {
+            let sign = drift.signum();
+            passed.sort_by_key(|&(_, bp)| Reverse(bp.abs()));
+            passed.retain(|&indel| {
+                let bp = i64::from(indel.1);
+                let taken = bp.signum() == sign && !keep.contains(drift);
+                if taken {
+                    more.insert(self.place(indel));
+                    *drift -= bp;
                 }
-                passed.clear();
+                !taken
+            });
+        };
+        for &indel in self.indels.iter().filter(|&&i| !self.shown(i, small)) {
+            drift += i64::from(indel.1);
+            passed.push(indel);
+            if drift.abs() > DRIFT {
+                show(&mut passed, &mut drift, -DRIFT / 2..=DRIFT / 2);
             }
         }
+        show(&mut passed, &mut drift, 0..=SHOWN - 1);
     }
 
     // Cuts the node at path offset `at`, unless a node starts there
@@ -341,88 +368,63 @@ impl Alignment {
         }
     }
 
-    // Where the alignment's indels in the graph start and end, and where it
-    // does, if a stretch of SHOWN bp of the node there is its own
+    // Where the alignment starts and ends, and its indels in the graph do
     fn cuts(&self, small: &HashSet<Place>, cuts: &mut HashMap<u64, Vec<i64>>) {
+        let (start, end) = self.path;
+        self.cut(start, cuts);
+        if end < self.starts[self.steps.len() - 1] + self.steps[self.steps.len() - 1].length {
+            self.cut(end, cuts);
+        }
         for &indel in self.indels.iter().filter(|&&i| self.shown(i, small)) {
             self.cut(indel.0, cuts);
             if indel.1 < 0 {
                 self.cut(indel.0 - i64::from(indel.1), cuts);
             }
         }
-        let (start, end) = self.path;
-        let (first, last) = (self.step(start), self.step(end - 1));
-        if self.starts[first] + self.steps[first].length - start >= SHOWN {
-            self.cut(start, cuts);
-        }
-        if end - self.starts[last] >= SHOWN && end < self.starts[last] + self.steps[last].length {
-            self.cut(end, cuts);
-        }
     }
 
-    // The steps the alignment covers whole, with the insertions between them,
-    // at their contig start and in the contig's own orientation
-    fn run(&self, small: &HashSet<Place>, segments: &mut Segments) -> Option<Run> {
+    // The steps of the graph written, in the contig's own orientation
+    fn walk(&self, small: &HashSet<Place>, segments: &mut Segments) -> Vec<Step> {
         let mut steps: Vec<Step> = Vec::new();
-        // the path's base the walk is at, where the contig is less `at`, and
-        // where the deletion it is in ends
-        let (mut at, mut ahead, mut skip) = (0, 0, 0);
-        let mut start = 0;
+        // the path's base the walk is at, and where the deletion it is in ends
+        let (mut at, mut skip) = (self.starts[0], self.path.0);
         let mut inserted = Vec::new();
-        let mut indels = self.indels.iter().copied().peekable();
-        for step in &self.steps {
-            for part in segments.parts(step) {
-                while let Some(&(place, bp)) = indels.peek().filter(|&&(p, _)| p <= at) {
-                    if self.shown((place, bp), small) {
-                        if bp > 0 {
-                            inserted.push(i64::from(bp));
-                        } else {
-                            skip = place - i64::from(bp);
-                        }
-                    }
-                    ahead += i64::from(bp);
-                    indels.next();
+        let mut indels = self
+            .indels
+            .iter()
+            .filter(|&&i| self.shown(i, small))
+            .peekable();
+        for part in self
+            .steps
+            .iter()
+            .flat_map(|s| segments.parts(s))
+            .collect::<Vec<_>>()
+        {
+            while let Some(&(place, bp)) = indels.next_if(|i| i.0 <= at) {
+                if bp > 0 {
+                    inserted.push(i64::from(bp));
+                } else {
+                    skip = place - i64::from(bp);
                 }
-                if at >= self.path.0 && at + part.length <= self.path.1 && at >= skip {
-                    match steps.last() {
-                        Some(&before) => {
-                            for bp in inserted.drain(..) {
-                                let handle = segments.insertion(before.handle, part.handle, bp);
-                                steps.push(Step { handle, length: bp });
-                            }
-                        }
-                        None => {
-                            inserted.clear();
-                            start = at - self.path.0 + ahead;
-                        }
+            }
+            if skip <= at && at < self.path.1 {
+                if let Some(&before) = steps.last() {
+                    for length in inserted.drain(..) {
+                        let handle = segments.insertion(before.handle, part.handle, length);
+                        steps.push(Step { handle, length });
                     }
-                    steps.push(part);
                 }
-                at += part.length;
+                steps.push(part);
+            }
+            at += part.length;
+        }
+        if self.reversed {
+            steps.reverse();
+            for step in &mut steps {
+                step.handle = step.handle.flip();
             }
         }
-        let run = Run { start, steps };
-        (!run.steps.is_empty()).then(|| {
-            if self.reversed {
-                Run {
-                    start: self.query.1 - (run.start + run.span()),
-                    steps: run
-                        .steps
-                        .iter()
-                        .rev()
-                        .map(|s| Step {
-                            handle: s.handle.flip(),
-                            ..*s
-                        })
-                        .collect(),
-                }
-            } else {
-                Run {
-                    start: self.query.0 + run.start,
-                    ..run
-                }
-            }
-        })
+        steps
     }
 }
 
@@ -465,8 +467,8 @@ fn indels(cigar: &[u8], start: i64) -> Result<(Vec<Indel>, i64, i64), String> {
 struct Segments {
     // by cut node, its parts in order along its forward strand
     parts: HashMap<u64, Vec<Step>>,
-    // by the handles either side and its bp, read the way round that sorts
-    // first
+    // by the handles either side and its bp, read the way round that has more
+    // of them forward, so a walk along the graph inserts forward
     insertions: IndexMap<(Handle, Handle, i64), u64>,
     next: u64,
 }
@@ -534,8 +536,9 @@ impl Segments {
     // The segment for `bp` inserted between two handles, which every walk
     // that inserts as much there shares
     fn insertion(&mut self, before: Handle, after: Handle, bp: i64) -> Handle {
+        let order = |(a, b): Link| (u8::from(a.reversed) + u8::from(b.reversed), a, b);
         let flipped = (after.flip(), before.flip());
-        let reversed = flipped < (before, after);
+        let reversed = order(flipped) < order((before, after));
         let (a, b) = if reversed { flipped } else { (before, after) };
         let next = &mut self.next;
         let node = *self.insertions.entry((a, b, bp)).or_insert_with(|| {
@@ -571,46 +574,30 @@ fn canonical((a, b): Link) -> Link {
     (a, b).min((b.flip(), a.flip()))
 }
 
-// A contig's runs, longest first, each node left out where it overlaps one
-// placed already or falls off the contig: contig start to (end, steps). A
-// run's ends are within SHOWN of where the alignment's are, so one that goes
-// no further past the contig's is on it.
-fn place(
-    mut runs: Vec<Run>,
-    contig_length: i64,
-    counts: &mut Counts,
-) -> BTreeMap<i64, (i64, Vec<Step>)> {
-    runs.sort_by_cached_key(|r| Reverse(r.span()));
-    let mut placed: BTreeMap<i64, (i64, Vec<Step>)> = BTreeMap::new();
-    for run in runs {
-        let mut new = Vec::new();
-        let mut line: Option<(i64, Vec<Step>)> = None;
-        let mut pos = run.start.max(0);
-        for step in run.steps {
-            let end = pos + step.length;
-            let clash = placed
-                .range(..=pos)
-                .next_back()
-                .is_some_and(|(_, &(before_end, _))| before_end > pos)
-                || placed
-                    .range(pos + 1..)
-                    .next()
-                    .is_some_and(|(&start, _)| start < end);
-            if clash || end > contig_length + SHOWN {
-                counts.placed_already_or_off += 1;
-                new.extend(line.take());
-            } else {
-                line.get_or_insert_with(|| (pos, Vec::new())).1.push(step);
-            }
-            pos = end;
+// A contig's alignments clipped to the stretches no longer one covers, in contig
+// order, and how many bp that leaves out
+fn apart(mut alignments: Vec<Alignment>) -> (Vec<Alignment>, i64) {
+    alignments.sort_by_key(|a| (Reverse(a.query.1 - a.query.0), a.query.0));
+    let mut placed: BTreeMap<i64, (i64, Alignment)> = BTreeMap::new();
+    let mut left_out = 0;
+    for alignment in alignments {
+        let (mut from, end) = alignment.query;
+        let first = placed.range(..=from).next_back().map_or(from, |(&s, _)| s);
+        let mut free = Vec::new();
+        for (&start, &(to, _)) in placed.range(first..end) {
+            free.push((from, start));
+            left_out += to.min(end) - start.max(from).min(to);
+            from = from.max(to);
         }
-        new.extend(line);
-        placed.extend(new.into_iter().map(|(start, steps)| {
-            let end = start + steps.iter().map(|s| s.length).sum::<i64>();
-            (start, (end, steps))
-        }));
+        free.push((from, end));
+        for stretch in free.into_iter().filter(|(from, to)| from < to) {
+            if let Some(piece) = alignment.clip(stretch) {
+                placed.insert(piece.query.0, (piece.query.1, piece));
+            }
+        }
     }
-    placed
+    let pieces = placed.into_values().map(|(_, piece)| piece).collect();
+    (pieces, left_out)
 }
 
 // What the rGFA's lines say apart from their bases: each segment's length,
@@ -753,8 +740,8 @@ struct Walk {
     steps: Vec<Step>,
 }
 
-// By contig, its length and its primary alignments
-type Contigs = IndexMap<Vec<u8>, (i64, Vec<Alignment>)>;
+// By contig, its primary alignments
+type Contigs = IndexMap<Vec<u8>, Vec<Alignment>>;
 
 fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Contigs, String> {
     let mut contigs = Contigs::new();
@@ -762,11 +749,8 @@ fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Conti
         each_line(gaf, |f| {
             if f.len() > 12 && tag(&f[12..], b"tp:A:") == Some(b"P") {
                 pansn(f[0])?;
-                let length = int(f[1], "a query length")?;
                 let alignment = Alignment::read(f, lengths).map_err(|e| format!("{gaf}: {e}"))?;
-                let contig = contigs.entry(f[0].to_vec()).or_default();
-                contig.0 = length;
-                contig.1.push(alignment);
+                contigs.entry(f[0].to_vec()).or_default().push(alignment);
             }
             Ok(())
         })?;
@@ -780,22 +764,31 @@ fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Conti
 fn small_indels(contigs: &Contigs) -> HashSet<Place> {
     let mut small = HashSet::new();
     loop {
-        let before = small.len();
-        for alignment in contigs.values().flat_map(|(_, alignments)| alignments) {
-            alignment.settle(&mut small);
+        let mut more = HashSet::new();
+        for alignment in contigs.values().flatten() {
+            alignment.settle(&small, &mut more);
         }
-        if small.len() == before {
+        if more.is_empty() {
             return small;
         }
+        small.extend(more);
     }
 }
 
 pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
     let graph = read_graph(rgfa)?;
-    let contigs = read_alignments(gafs, &graph.lengths)?;
+    let mut left_out = 0;
+    let contigs: Contigs = read_alignments(gafs, &graph.lengths)?
+        .into_iter()
+        .map(|(name, alignments)| {
+            let (pieces, bp) = apart(alignments);
+            left_out += bp;
+            (name, pieces)
+        })
+        .collect();
     let small = small_indels(&contigs);
     let mut cuts = HashMap::new();
-    for alignment in contigs.values().flat_map(|(_, alignments)| alignments) {
+    for alignment in contigs.values().flatten() {
         alignment.cuts(&small, &mut cuts);
     }
     let mut segments = Segments::new(cuts, &graph.lengths);
@@ -823,21 +816,25 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
             steps,
         });
     }
-    let mut counts = Counts::default();
-    for (name, (length, alignments)) in contigs {
-        let runs = alignments
-            .iter()
-            .filter_map(|a| a.run(&small, &mut segments))
-            .collect();
-        for (start, (end, steps)) in place(runs, length, &mut counts) {
+    let references = walks.len();
+    for (name, alignments) in &contigs {
+        for alignment in alignments {
+            let steps = alignment.walk(&small, &mut segments);
+            let start = alignment.query.0;
             walks.push(Walk {
                 name: name.clone(),
                 start,
-                end,
+                end: start + steps.iter().map(|s| s.length).sum::<i64>(),
                 steps,
             });
-            counts.w_lines += 1;
         }
+    }
+
+    if segments.next > 1 << 31 {
+        return Err(format!(
+            "{rgfa}: its ids leave no room below 2^31 for the {} segments to add; renumber it",
+            segments.next - 1 - graph.lengths.keys().max().copied().unwrap_or(0)
+        ));
     }
 
     let mut out = Out::create(out_path)?;
@@ -846,16 +843,13 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
         out.put_walk(pansn(&walk.name)?, walk.start, walk.end, &walk.steps)?;
     }
     out.finish()?;
-    eprintln!("W lines: {}", counts.w_lines);
+    eprintln!("W lines: {}", walks.len() - references);
     for (what, n) in [
+        ("segments added for insertions", segments.insertions.len()),
+        ("segments cut", cut),
         (
-            "segments added for insertions",
-            segments.insertions.len() as u64,
-        ),
-        ("segments cut", cut as u64),
-        (
-            "steps left out, placed already or off the contig",
-            counts.placed_already_or_off,
+            "bp left out, in a longer alignment already",
+            usize::try_from(left_out).expect("an overlap is not negative"),
         ),
     ] {
         if n > 0 {

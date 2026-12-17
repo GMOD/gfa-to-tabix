@@ -2,18 +2,19 @@
 // alternative to s3.
 //
 // from-gaf-a.gaf, contig a#1#ctg:
-// - forward over >s1>s2>s7>s4>s5>s6 from path offset 5, query 20, with 3 bp
-//   inserted in s2 and 2 bp deleted from s7: s1 is cut, so the rest lands at
-//   25, each node at its CIGAR position
+// - forward over >s1>s2>s7>s4>s5>s6 from path offset 5, query 20 to 76, with 3
+//   bp inserted in s2 and 2 bp deleted from s7: s1 is cut at 5, and the walk is
+//   1 bp shorter than its contig
 // - a secondary alignment, which adds nothing
-// - forward over >s1>s2 at query 70: s1 overlaps the first walk and is left
-//   out, so s2 alone lands at 80
+// - forward over >s1>s2 at query 70: its first 6 bp are the first walk's, so it
+//   starts at 76, and s1 is cut at 6 too
 //
 // from-gaf-b.gaf:
 // - b#1#ctg reverse over >s2>s3>s4>s5>s6 from query 60 to 1121, with 1011 bp
-//   inserted inside s4: s4 is cut there, its second half numbered 8, and the
-//   insertion is segment 9
-// - c#1#ctg forward over >s1>s2 with 1500 bp inserted between them: segment 10
+//   inserted inside s4: s4 is cut there
+// - c#1#ctg forward over >s1>s2 with 1500 bp inserted between them
+//
+// s1 is written as 1 8 9, s4 as 4 10, and the insertions are 11 and 12
 
 use std::fs;
 use std::io::Read;
@@ -69,42 +70,48 @@ fn walks_from_the_alignments() {
     assert!(output.status.success());
     let lines: Vec<&str> = text.lines().collect();
     assert_eq!(lines[0], "H\tVN:Z:1.1");
-    assert_eq!(lines[1], "S\t1\tAAAAACCCCC");
     assert_eq!(
-        &lines[4..],
+        &lines[1..],
         [
+            "S\t1\tAAAAA",
+            "S\t8\tC",
+            "S\t9\tCCCC",
+            "L\t1\t+\t8\t+\t0M",
+            "L\t8\t+\t9\t+\t0M",
+            "S\t2\tCCCCCGGGGG",
+            "S\t3\tGGGGGTTTTT",
             "S\t7\tGGGGGATTTT",
             "S\t4\tTTTTT",
-            "S\t8\tAAAAA",
-            "L\t4\t+\t8\t+\t0M",
+            "S\t10\tAAAAA",
+            "L\t4\t+\t10\t+\t0M",
             "S\t5\tACACACACAC",
             "S\t6\tGTGTGTGTGT",
-            "L\t1\t+\t2\t+\t0M",
+            "L\t9\t+\t2\t+\t0M",
             "L\t2\t+\t3\t+\t0M",
             "L\t3\t+\t4\t+\t0M",
             "L\t2\t+\t7\t+\t0M",
             "L\t7\t+\t4\t+\t0M",
-            "L\t8\t+\t5\t+\t0M",
+            "L\t10\t+\t5\t+\t0M",
             "L\t5\t+\t6\t+\t0M",
-            "S\t9\t*\tLN:i:1011",
-            "S\t10\t*\tLN:i:1500",
-            "L\t8\t-\t9\t-\t0M",
-            "L\t9\t-\t4\t-\t0M",
-            "L\t1\t+\t10\t+\t0M",
-            "L\t10\t+\t2\t+\t0M",
-            "W\tref\t1\tchr\t0\t60\t>1>2>3>4>8>5>6",
-            "W\ta\t1\tctg\t25\t75\t>2>7>4>8>5>6",
-            "W\ta\t1\tctg\t80\t90\t>2",
-            "W\tb\t1\tctg\t60\t1121\t<6<5<8<9<4<3<2",
-            "W\tc\t1\tctg\t0\t1520\t>1>10>2",
+            "S\t11\t*\tLN:i:1011",
+            "S\t12\t*\tLN:i:1500",
+            "L\t10\t-\t11\t-\t0M",
+            "L\t11\t-\t4\t-\t0M",
+            "L\t9\t+\t12\t+\t0M",
+            "L\t12\t+\t2\t+\t0M",
+            "W\tref\t1\tchr\t0\t60\t>1>8>9>2>3>4>10>5>6",
+            "W\ta\t1\tctg\t20\t75\t>8>9>2>7>4>10>5>6",
+            "W\ta\t1\tctg\t76\t90\t>9>2",
+            "W\tb\t1\tctg\t60\t1121\t<6<5<10<11<4<3<2",
+            "W\tc\t1\tctg\t0\t1520\t>1>8>9>12>2",
         ]
     );
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
         "W lines: 4\n\
          segments added for insertions: 2\n\
-         segments cut: 1\n\
-         steps left out, placed already or off the contig: 1\n"
+         segments cut: 2\n\
+         bp left out, in a longer alignment already: 6\n"
     );
 }
 
@@ -245,9 +252,126 @@ fn walks_that_insert_as_much_at_one_place_share_the_segment() {
 
 #[test]
 fn small_indels_are_left_out_until_they_move_the_walk() {
-    let few = "200M40D760M";
-    let (walks, _) = on_segments(&[1000], &gaf_line("a#1#c", '+', ">s1", (960, 1000), few));
+    let few = "200M40D300M45I460M";
+    let (walks, _) = on_segments(&[1000], &gaf_line("a#1#c", '+', ">s1", (1005, 1000), few));
     assert_eq!(&walks[1..], ["W\ta\t1\tc\t0\t1000\t>1"]);
+}
+
+#[test]
+fn a_walk_is_never_longer_than_its_contig() {
+    let gaf = gaf_line("a#1#c", '+', ">s1", (960, 1000), "200M40D760M");
+    let (walks, _) = on_segments(&[1000], &gaf);
+    assert_eq!(&walks[1..], ["W\ta\t1\tc\t0\t960\t>1>3"]);
+}
+
+#[test]
+fn an_alignment_just_after_another_keeps_its_walk() {
+    // s1 is 3000 bp, the first alignment 2960 bp of contig with 40 deleted, and
+    // the second starts 2 bp on
+    let gaf = "a#1#c\t5962\t0\t2960\t+\t>s1\t3000\t0\t3000\t1\t1\t60\ttp:A:P\tcg:Z:1500M40D1460M\n\
+               a#1#c\t5962\t2962\t5962\t+\t>s2\t3000\t0\t3000\t1\t1\t60\ttp:A:P\tcg:Z:3000M\n";
+    let (walks, _) = on_segments(&[3000, 3000], gaf);
+    assert_eq!(
+        &walks[1..],
+        ["W\ta\t1\tc\t0\t2960\t>1>4", "W\ta\t1\tc\t2962\t5962\t>2",]
+    );
+}
+
+#[test]
+fn an_alignment_over_a_longer_one_keeps_both_sides_of_it() {
+    // the second, reversed over s1, has the first in its middle, and its own
+    // insertion lies across the first's start
+    let gaf = "a#1#c\t1000\t300\t900\t+\t>s2\t600\t0\t600\t1\t1\t60\ttp:A:P\tcg:Z:600M\n\
+               a#1#c\t1000\t250\t820\t-\t>s1\t500\t0\t500\t1\t1\t60\ttp:A:P\tcg:Z:470M70I30M\n\
+               a#1#c\t1000\t880\t1000\t+\t>s1\t500\t0\t120\t1\t1\t60\ttp:A:P\tcg:Z:120M\n";
+    let (walks, _) = on_segments(&[500, 600], gaf);
+    assert_eq!(
+        &walks[1..],
+        [
+            "W\ta\t1\tc\t250\t280\t<5",
+            "W\ta\t1\tc\t300\t900\t>2",
+            "W\ta\t1\tc\t900\t1000\t>3",
+        ]
+    );
+}
+
+#[test]
+fn indels_at_an_alignments_ends_are_left_out() {
+    for (cigar, span, walk) in [
+        ("3I600M", (603, 600), "3\t603\t>1>2"),
+        ("600M60I", (660, 600), "0\t600\t>1>2"),
+        ("60D540M", (540, 600), "0\t540\t>3>2"),
+        ("540M60D", (540, 600), "0\t540\t>1>2"),
+    ] {
+        let (walks, _) = on_segments(&[300, 300], &gaf_line("a#1#c", '+', ">s1>s2", span, cigar));
+        assert_eq!(&walks[1..], [format!("W\ta\t1\tc\t{walk}")], "{cigar}");
+    }
+    for (path, cigar) in [(">s1", "0M"), (">s1", "80I")] {
+        let query = if cigar == "0M" { 0 } else { 80 };
+        let (walks, _) = on_segments(&[300], &gaf_line("a#1#c", '+', path, (query, 0), cigar));
+        assert_eq!(walks.len(), 1, "{cigar}");
+    }
+}
+
+#[test]
+fn the_order_of_the_gafs_leaves_the_graph_alone() {
+    // each drifts over 1 kb, by indels the other has some of
+    let dir = scratch();
+    let rgfa = dir.join("graph.rgfa");
+    fs::write(
+        &rgfa,
+        format!(
+            "S\ts1\t{}\tSN:Z:ref#1#chr\tSO:i:0\tSR:i:0\n",
+            "A".repeat(9000)
+        ),
+    )
+    .unwrap();
+    let a = "200M40D".repeat(30) + "1800M";
+    let b = "200M40D200M30D10M".repeat(15) + "1800M";
+    let mut paths = Vec::new();
+    for (name, cigar, query) in [("a", a, 7800), ("b", b, 7950)] {
+        let path = dir.join(format!("{name}.gaf"));
+        let gaf = gaf_line(&format!("{name}#1#c"), '+', ">s1", (query, 9000), &cigar);
+        fs::write(&path, gaf).unwrap();
+        paths.push(path.to_str().unwrap().to_string());
+    }
+    let segments = |gafs: [&str; 2]| -> Vec<String> {
+        let (output, text) = from_gaf(rgfa.to_str().unwrap(), &gafs);
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        text.lines()
+            .filter(|l| l.starts_with('S'))
+            .map(str::to_string)
+            .collect()
+    };
+    let forward = segments([&paths[0], &paths[1]]);
+    assert!(forward.len() > 1);
+    assert_eq!(forward, segments([&paths[1], &paths[0]]));
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn ids_past_2_31_are_refused() {
+    let dir = scratch();
+    let (rgfa, gaf) = (dir.join("graph.rgfa"), dir.join("one.gaf"));
+    let bases = "A".repeat(300);
+    fs::write(
+        &rgfa,
+        format!("S\ts2147483647\t{bases}\tSN:Z:ref#1#chr\tSO:i:0\tSR:i:0\n"),
+    )
+    .unwrap();
+    let write = |cigar: &str, span| {
+        fs::write(&gaf, gaf_line("a#1#c", '+', ">s2147483647", span, cigar)).unwrap();
+        from_gaf(rgfa.to_str().unwrap(), &[gaf.to_str().unwrap()]).0
+    };
+    assert!(write("300M", (300, 300)).status.success());
+    let output = write("100M60I200M", (360, 300));
+    fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("no room below 2^31 for the 2"));
 }
 
 #[test]
