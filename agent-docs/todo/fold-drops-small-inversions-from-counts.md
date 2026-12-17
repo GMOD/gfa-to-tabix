@@ -13,7 +13,7 @@ metadata:
   under 1,250 bp, it says 464 and 91, as the walk file does
 - 89 of the 91 that turn the stretch are dropped from the node; a change of
   sequence under the threshold is merged and its haplotypes counted
-- The same three claims are red on published bandage-core 31.0.1 and 31.1.0:
+- The same three claims are red on bandage-core 31.0.1, 31.1.0, 31.2.0 and 31.2.1:
   `runs|double|hover-node:depth`, `runs|double|hover-node:against` and
   `runs|double~|hover-node:against`. GSTT1's window joined
   `gate-windows.jsonl` on 15 December (1107669, c9f6d53), after 31.1.0
