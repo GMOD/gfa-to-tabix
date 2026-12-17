@@ -1,6 +1,6 @@
 ---
 name: amy1-copy-number-view
-description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script and its test are next; nothing ships unseen.
+description: Build the amylase showcase as one row per haplotype with genes placed by alignment, for AMY1 only. Evidence of 14 December is in: genes by alignment match Bolognini et al. 2024 Table S3 for 74 of 81 shared haplotypes, where the hosted CAT gene files matched 47 of 90. The 17 split walks are settled (16 December: own runs trimmed by the read plus Minigraph-Cactus clips, rows drawn from whole contig stretches with N runs as gaps); the gene-copy script is on jb2hubs main; ribbons and display are next; nothing ships unseen.
 metadata:
   repo: jb2hubs, jbrowse-components, gfa-to-tabix
 ---
@@ -62,11 +62,27 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
 
 ## Gates, in order
 
-- The gene-copy script: one BED per assembly from the alignment, the rule
-  exactly as above. Its standing test is the Table S3 comparison, red on a
-  planted break (a dropped AMY2B copy), with the expected count (75 of 81
-  over whole contig stretches, N runs excluded) and the named causes of
-  the misses committed so a change in either fails
+- The gene-copy script, done 17 December on jb2hubs main (40d1286 to
+  be826bb): `website/src/pangenome/build/generatePangenomeAmy1Copies.ts`,
+  rules in `pangenomeAmy1Copies.ts`, data and expectations in
+  `website/pangenome-config/amy1/`. Two Fable reviews; the first sent it
+  back, the second passed the fixes. What it settled:
+  - 462 haplotypes, HG002 included (sequence by range from HPRC's
+    bgzipped assemblies, not NCBI); every copy of the spike's comes back
+  - An AMYP1 call stands only where the 2,127 bp of AMY2A's 5' part could
+    be seen; HG02055#2's last copy, an AMY2A cut by its contig's end, is
+    withheld. Copies cut by an end or a run of N carry `cut` in the BED
+    (HG02071#1 and HG04199#1, one AMY1 each)
+  - Seven haplotypes span several contigs (HG005#2, HG01784#1, HG01975#2,
+    HG02055#2, HG02922#1, HG03942#1, NA19909#1), several overlapping each
+    other: they get no total anywhere, each contig drawn on its own
+  - Table S3: 75 of 79 compared rows match; S3's own release 1 intervals
+    give S3's counts for HG00733#1, HG02109#2 and HG02723#2
+  - The standing check is a committed snapshot of every stretch and copy;
+    S3 is a validation report with its own expectation. A homology guard
+    fails the build where a stretch holds over 1 kb not aligning to the
+    locus; a foreign repeat of 1.5 to 3 kb can pass it (none is near on
+    this data, at most 23 bases unaligned)
 - The 17 split walks, settled 16 December (evidence and scripts in
   `split-walks-20261216/` of the evidence folder; one Opus review, whose
   catch of the N runs is below):
