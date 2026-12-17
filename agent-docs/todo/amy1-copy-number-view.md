@@ -242,6 +242,20 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
      jb2hubs' `config-canary.yml` (every 6 hours), whose failure opens or
      updates its one rolling GitHub issue labelled `config-canary` in
      jb2hubs, seen by whoever watches that repo
+- Gate 7 passed on 17 December (amy1-page e3d41d8 pins, 418b580 the
+  Multiway-link check, not pushed); it waits on the display session's
+  Fable go/no-go. What it settled:
+  - Every @jbrowse 5.0.0 package in the lockfile is at rc.2, the root
+    `@jbrowse/cli` included. That stales every text-index stamp, so the
+    next sync re-indexes every hub. The rc.2 `uri` shorthand is untested in
+    v4.3.0. The fallback, if the go/no-go refuses it: keep the CLI at rc.1
+  - Rows set to 50 px sit 50.6 px apart, because the layout shares the
+    height as (H − 17)/(rows − ½); PANGENOME_PAGES.md still says 50 px
+  - The Multiway-link check prints `skip` and exits 0 while production has
+    no AMY1 fold; once the fold is live, a missing link fails
+  - The 12 other examples on the npm build match a770be2d69 pixel for
+    pixel, apart from the squeezed tags and gene labels shifting by under
+    1 px
 - Before a deploy: the owner has seen the before/after and answered; the
   page's new strings go into the claims sweep's `templates.tsv`; a naive
   reader passes the wording; the lanes page loads
