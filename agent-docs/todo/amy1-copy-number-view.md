@@ -231,7 +231,17 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   7. Gates 1, 4 and 6 rerun on the real `pnpm generate-lanes-page` build
      once amy1-page pins the display release (5.0.0-rc.2 or later): every
      run so far used a page built from jbrowse-components cd0057d2ad, and
-     beta.25 lacks `rows.spans` and the comparative-adapters registration
+     beta.25 lacks `rows.spans` and the comparative-adapters registration.
+     With it, a `check-pangenome-launches` step that opens the AMY1 page's
+     own "Multiway synteny" link, read from the page and not rebuilt, and
+     asserts the reference header reads 250Kbp, each row is drawn at a
+     length proportional to its span, and no change labels show; proven by
+     removing `rows.spans` from the link. The link opens hosted jb2/main,
+     which jbrowse-components' push.yml redeploys on every push to main, so
+     an unrelated push can change it: the step runs on a schedule, in
+     jb2hubs' `config-canary.yml` (every 6 hours), whose failure opens or
+     updates its one rolling GitHub issue labelled `config-canary` in
+     jb2hubs, seen by whoever watches that repo
 - Before a deploy: the owner has seen the before/after and answered; the
   page's new strings go into the claims sweep's `templates.tsv`; a naive
   reader passes the wording; the lanes page loads
