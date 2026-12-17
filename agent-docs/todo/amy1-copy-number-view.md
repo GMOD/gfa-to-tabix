@@ -157,7 +157,11 @@ artifact GT4PgJNDZU2vLqvFSaqUfg) and, on ada,
   400 px, 404s). Found: a BED 404 shows "Failed to load" on the row without
   naming the file, and labels crowd at 400 px (display side). Taller rows
   (50 px) wait on the owner on branch amy1-tall. The "Multiway synteny"
-  link uses hosted jb2/main and is rechecked after the display release
+  link uses hosted jb2/main: after the display release deploys, recheck
+  that it applies `rows.spans` (reference header 250Kbp, each row at its
+  true length), not only that 13 rows load, since an older build loads the
+  same rows at the wrong scale. Known limit: at 400 px wide the row labels
+  crowd (C4's cut short, AMY1's over their rows)
 - Known limits:
   - A ribbon says a stretch aligns, not which copy is which. Near-identical
     units cannot be told apart from two sequences; the caption says so and
