@@ -288,7 +288,8 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   nearest ones either side that are 10 times as long, or over 1 Mb from where
   the reference goes between them: 0.3% of the aligned bp of 47 rice assemblies,
   where a stretch that aligns nowhere in place is like a copy elsewhere. One at
-  the end of a contig stays
+  the end of a contig stays. What it took of an overlapping alignment goes back
+  to that one
 - The order of the GAFs sets the order of the W lines and the numbers of the
   insertions, and nothing else
 - The command counts on stderr the W lines, the segments it added and cut, and

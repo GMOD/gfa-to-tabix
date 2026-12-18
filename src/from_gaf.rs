@@ -612,46 +612,50 @@ fn canonical((a, b): Link) -> Link {
 }
 
 // A contig's alignments clipped to the stretches no longer one covers, in contig
-// order, and how many bp that leaves out
-fn apart(mut alignments: Vec<Alignment>) -> (Vec<Alignment>, i64) {
-    alignments.sort_by_key(|a| (Reverse(a.query.1 - a.query.0), a.query.0));
-    let mut placed: BTreeMap<i64, (i64, Alignment)> = BTreeMap::new();
+// order, each with the index of the alignment it is from, and how many bp that
+// leaves out
+fn apart(alignments: &[Alignment]) -> (Vec<(usize, Alignment)>, i64) {
+    let mut order: Vec<usize> = (0..alignments.len()).collect();
+    order.sort_by_key(|&i| {
+        let query = alignments[i].query;
+        (Reverse(query.1 - query.0), query.0)
+    });
+    let mut placed: BTreeMap<i64, (i64, usize, Alignment)> = BTreeMap::new();
     let mut left_out = 0;
-    for alignment in alignments {
-        let (mut from, end) = alignment.query;
+    for i in order {
+        let (mut from, end) = alignments[i].query;
         let first = placed.range(..=from).next_back().map_or(from, |(&s, _)| s);
         let mut free = Vec::new();
-        for (&start, &(to, _)) in placed.range(first..end) {
+        for (&start, &(to, _, _)) in placed.range(first..end) {
             free.push((from, start));
             left_out += to.min(end) - start.max(from).min(to);
             from = from.max(to);
         }
         free.push((from, end));
         for stretch in free.into_iter().filter(|(from, to)| from < to) {
-            if let Some(piece) = alignment.clip(stretch) {
-                placed.insert(piece.query.0, (piece.query.1, piece));
+            if let Some(piece) = alignments[i].clip(stretch) {
+                placed.insert(piece.query.0, (piece.query.1, i, piece));
             }
         }
     }
-    let pieces = placed.into_values().map(|(_, piece)| piece).collect();
+    let pieces = placed
+        .into_values()
+        .map(|(_, i, piece)| (i, piece))
+        .collect();
     (pieces, left_out)
 }
 
-// Takes out of a contig's alignments, in contig order, the ones astray: on
-// another of the reference's sequences than the nearest ones either side that
-// are LONGER times as long, or over ASTRAY bp from where the reference goes
-// between those two. Such a one is a stretch that aligns nowhere in place and
-// is like a copy elsewhere, and a walk over it would show there as a strand of
-// its own.
-fn take_astray(
-    alignments: &mut Vec<Alignment>,
-    reference: &HashMap<u64, Offset>,
-) -> Vec<Alignment> {
+// Which of a contig's alignments, in contig order, are astray: on another of
+// the reference's sequences than the nearest ones either side that are LONGER
+// times as long, or over ASTRAY bp from where the reference goes between those
+// two. Such a one is a stretch that aligns nowhere in place and is like a copy
+// elsewhere, and a walk over it would show there as a strand of its own.
+fn astray(alignments: &[Alignment], reference: &HashMap<u64, Offset>) -> Vec<bool> {
     let spans: Vec<_> = alignments
         .iter()
         .map(|a| (a.query.1 - a.query.0, a.on_reference(reference)))
         .collect();
-    let is_astray = spans.iter().enumerate().map(|(i, &(bp, at))| {
+    let is_astray = |i: usize, &(bp, at): &(i64, Option<(Offset, Offset)>)| {
         let longer = |&&(other, at): &&(i64, Option<_>)| other >= LONGER * bp && at.is_some();
         let before = spans[..i].iter().rev().find(longer).and_then(|s| s.1);
         let after = spans[i + 1..].iter().find(longer).and_then(|s| s.1);
@@ -663,11 +667,57 @@ fn take_astray(
             && [a, b]
                 .iter()
                 .all(|end| end.0 != from.0 || !between.contains(&end.1))
-    });
-    let mut astray = is_astray.collect::<Vec<_>>().into_iter();
-    alignments
-        .extract_if(.., |_| astray.next().expect("one for each alignment"))
+    };
+    spans
+        .iter()
+        .enumerate()
+        .map(|(i, span)| is_astray(i, span))
         .collect()
+}
+
+// A contig's alignments as its W lines: clipped apart, then without the pieces
+// astray, clipped apart again from what is left of each alignment, so that a
+// stretch one astray took from another goes back to it. With the pieces left
+// out, and the bp still in a longer alignment.
+fn lay_out(
+    alignments: Vec<Alignment>,
+    reference: &HashMap<u64, Offset>,
+) -> (Vec<Alignment>, Vec<Alignment>, i64) {
+    let (pieces, left_out) = apart(&alignments);
+    let (origins, pieces): (Vec<usize>, Vec<Alignment>) = pieces.into_iter().unzip();
+    let flags = astray(&pieces, reference);
+    if !flags.contains(&true) {
+        return (pieces, Vec::new(), left_out);
+    }
+    let mut gone: Vec<Vec<(i64, i64)>> = vec![Vec::new(); alignments.len()];
+    let mut left = Vec::new();
+    for ((origin, piece), astray) in origins.into_iter().zip(pieces).zip(flags) {
+        if astray {
+            gone[origin].push(piece.query);
+            left.push(piece);
+        }
+    }
+    let mut rest = Vec::new();
+    for (alignment, gone) in alignments.into_iter().zip(gone) {
+        if gone.is_empty() {
+            rest.push(alignment);
+            continue;
+        }
+        // the pieces are in contig order, and do not overlap
+        let mut from = alignment.query.0;
+        for (start, end) in gone.into_iter().chain(once((alignment.query.1, 0))) {
+            if from < start {
+                rest.extend(alignment.clip((from, start)));
+            }
+            from = end;
+        }
+    }
+    let (pieces, left_out) = apart(&rest);
+    (
+        pieces.into_iter().map(|(_, piece)| piece).collect(),
+        left,
+        left_out,
+    )
 }
 
 // What the rGFA's lines say apart from their bases: each segment's length,
@@ -867,9 +917,9 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
     let mut contigs: Contigs = read_alignments(gafs, &graph.lengths)?
         .into_iter()
         .map(|(name, alignments)| {
-            let (mut pieces, bp) = apart(alignments);
+            let (pieces, left, bp) = lay_out(alignments, &offsets);
             left_out += bp;
-            for alignment in take_astray(&mut pieces, &offsets) {
+            for alignment in left {
                 astray += 1;
                 astray_bp += alignment.query.1 - alignment.query.0;
             }

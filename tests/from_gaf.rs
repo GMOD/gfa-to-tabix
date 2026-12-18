@@ -570,3 +570,51 @@ fn an_inversion_is_not_left_out() {
     let (walks, _) = on_segments(&[1_250_000], &gaf);
     assert_eq!(walks.len(), 4);
 }
+
+#[test]
+fn a_stretch_an_alignment_astray_took_goes_back_to_the_one_in_place() {
+    // A 0-600k and C 700k-1.3M in place, X 600-660k 3 Mb away, and B 650-700k
+    // in place under X's end: X is left out, so B keeps 650-660k
+    let dir = scratch();
+    let (rgfa, gaf) = (dir.join("graph.rgfa"), dir.join("one.gaf"));
+    fs::write(
+        &rgfa,
+        format!(
+            "S\ts1\t{}\tSN:Z:ref#1#chr\tSO:i:0\tSR:i:0\n",
+            "A".repeat(4_000_000)
+        ),
+    )
+    .unwrap();
+    let line = |from: usize, to: usize, at: usize| {
+        format!(
+            "a#1#c\t1300000\t{from}\t{to}\t+\t>s1\t4000000\t{at}\t{}\t1\t1\t60\ttp:A:P\tcg:Z:{}M\n",
+            at + to - from,
+            to - from
+        )
+    };
+    fs::write(
+        &gaf,
+        line(0, 600_000, 0)
+            + &line(600_000, 660_000, 3_600_000)
+            + &line(650_000, 700_000, 650_000)
+            + &line(700_000, 1_300_000, 700_000),
+    )
+    .unwrap();
+    let (output, text) = from_gaf(rgfa.to_str().unwrap(), &[gaf.to_str().unwrap()]);
+    fs::remove_dir_all(&dir).unwrap();
+    let spans: Vec<String> = text
+        .lines()
+        .filter(|l| l.starts_with("W\ta"))
+        .map(|w| w.split('\t').skip(4).take(2).collect::<Vec<_>>().join("-"))
+        .collect();
+    assert_eq!(spans, ["0-600000", "650000-700000", "700000-1300000"]);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        !stderr.contains("bp left out, in a longer alignment"),
+        "{stderr}"
+    );
+    assert!(
+        stderr.contains("alignments left out, far from those either side: 1\nbp in them: 60000\n"),
+        "{stderr}"
+    );
+}
