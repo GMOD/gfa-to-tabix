@@ -860,6 +860,29 @@ export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, 
 const STEP_KEY = 'direction each line runs'
 const STEP_SHARE = 0.03
 
+// bandage-core's gene labels and their count, judged wherever the page draws
+// the graph: beside rows, and beside the message where rows are refused
+function genesNamedTruth(strings, shown, check) {
+  const symbols = new Set((shown.genes ?? []).map(g => g.symbol))
+  // bandage-core names a gene by its label and each gene piled under it
+  // ("{gene} +2"), and where it leaves some unnamed says "{named} of {of}
+  // genes named": named is its labels and their piles, of more than that and
+  // no more than the page's genes
+  const pageGenes = (shown.genes ?? []).length
+  const geneLabels = strings.flatMap(x => {
+    const m = x.place === 'svg text' ? /^(.+?)(?: \((?:partly in view|part shown)\))?(?: \+(\d+))?$/.exec(x.raw ?? '') : null
+    return m && symbols.has(m[1]) ? [{ s: x, name: m[1], piled: Number(m[2] ?? 0) }] : []
+  })
+  const labelled = geneLabels.reduce((n, l) => n + 1 + l.piled, 0)
+  for (const l of geneLabels.filter(l => l.piled > 0)) {
+    check('gene-named', l.s.text, l.name, l.piled < pageGenes, [`${l.piled} piled under ${l.name}, of the page's ${pageGenes} genes`])
+  }
+  for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ of [\d,]+ genes named$/.test(x.raw ?? ''))) {
+    const [named, of] = s.raw.match(/[\d,]+/g).map(number)
+    check('gene-named', s.text, 'genes', named === labelled && named < of && of <= pageGenes, [`${labelled} named by the labels and their piles, of the page's ${pageGenes} genes`])
+  }
+}
+
 // every number the page states for a read, held to the walk file; `shown`
 // is the rest of what the page drew: its genes, the region it drew and the
 // drawing hubsPage.mjs folded
@@ -917,6 +940,7 @@ export function pageTruth(strings, read, shown = {}) {
       const m = /[\w.-]+:([\d,]+)-([\d,]+)/.exec(s.text)
       check('region', s.text, 'region', !!m && number(m[1]) - 1 === read.window.start && number(m[2]) === read.window.end, [`read ${read.window.start}-${read.window.end}`], undefined, [s])
     }
+    genesNamedTruth(strings, shown, check)
     return [...out, ...limitTruth(strings, read.window)]
   }
   // rows sound: a map wherever a row besides the reference's would be drawn,
@@ -1008,23 +1032,7 @@ export function pageTruth(strings, read, shown = {}) {
     const ok = !!gene && (suffix ? span[0] < WHOLE * length && (suffix === PART || span[1] > 0) : span[1] >= WHOLE * length || span[0] === 0)
     check('gene-coverage', s.text, name, ok, [gene ? `${name} ${gene.start}-${gene.end}, ${amount(length)}; drawn ${drawn?.start}-${drawn?.end} holds ${span[0]}–${span[1]} bp` : `no gene ${name} on the page`], [suffix ? 0 : 1, span[0] / length >= WHOLE ? 1 : 0, span[1] / length >= WHOLE ? 1 : 0])
   }
-  // bandage-core names a gene by its label and each gene piled under it
-  // ("{gene} +2"), and where it leaves some unnamed says "{named} of {of}
-  // genes named": named is its labels and their piles, of more than that and
-  // no more than the page's genes
-  const pageGenes = (shown.genes ?? []).length
-  const geneLabels = strings.flatMap(x => {
-    const m = x.place === 'svg text' ? /^(.+?)(?: \((?:partly in view|part shown)\))?(?: \+(\d+))?$/.exec(x.raw ?? '') : null
-    return m && symbols.has(m[1]) ? [{ s: x, name: m[1], piled: Number(m[2] ?? 0) }] : []
-  })
-  const labelled = geneLabels.reduce((n, l) => n + 1 + l.piled, 0)
-  for (const l of geneLabels.filter(l => l.piled > 0)) {
-    check('gene-named', l.s.text, l.name, l.piled < pageGenes, [`${l.piled} piled under ${l.name}, of the page's ${pageGenes} genes`])
-  }
-  for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ of [\d,]+ genes named$/.test(x.raw ?? ''))) {
-    const [named, of] = s.raw.match(/[\d,]+/g).map(number)
-    check('gene-named', s.text, 'genes', named === labelled && named < of && of <= pageGenes, [`${labelled} named by the labels and their piles, of the page's ${pageGenes} genes`])
-  }
+  genesNamedTruth(strings, shown, check)
   // a lit row's inverted line is lifted off the others, and the key then says
   // "direction each line runs": only where a haplotype lit turns a stretch of
   // the reference the fold can draw, and always where one turns a plain stretch
