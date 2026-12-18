@@ -1,6 +1,6 @@
 ---
 name: comparison-behind-row-gfa-tabix
-description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.2.2 out, because 14.2.0, 14.2.1 and 14.2.2 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
+description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.3.0 out, because 14.2.0 through 14.3.0 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
 metadata:
   repo: gfa-to-tabix
 ---
@@ -21,6 +21,9 @@ Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
   forms checks call, not a cut
 - **No run is owed for 14.2.2.** Its `src/` change is in `walkDepartures.ts`
   alone, which only the forms read calls, not a cut
+- **No run is owed for 14.3.0.** It adds `getEvents` (`walkEvents.ts`) and
+  lets `walkContainer.ts` read an `#events` directory and keep the raw
+  `.idx` bytes; a cut reads the same units and its claims gate passed
 - **At the next release, patch releases included,** the check fails again,
   since a row allows one exact pair. Read the diff the same
   way: if a cut doesn't change, update the row; if it does, re-measure and
