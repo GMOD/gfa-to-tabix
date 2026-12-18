@@ -257,3 +257,23 @@ thickness wedge. Pictures `ada:~/work/events-side-1218/png/v6b/`, scripts
   so 1q21's 1.33 Mb repeat-block merge is gone. 8p23.1's inversion no
   longer qualifies as one item, and its halves are labelled apart (183 and
   78 hap.)
+
+## v7c drawing: plain words, 18 December
+
+The user found the blacks and greys of v6b too alike and "strand switch"
+unclear. Pictures `ada:~/work/events-side-1218/png/v7c/`, scripts
+`merge7c.py`, `render7c.mjs`, `check6b.py`.
+
+- **Key:** reference (a gap where nothing is aligned, labelled with its
+  size), inserted sequence, skipped, reversed stretch starts or ends, the
+  thickness wedge, and Mb ticks. Every edge uses one width scale; a black
+  edge differs only in colour. Inversions of 20 or more haplotypes take a
+  label first
+- **Switches across unaligned reference are dropped,** as skips are: a
+  switch with under the threshold of known own sequence and a span more
+  than half unaligned. chr17's arc over the centromere was 6 haplotypes
+  whose contigs stop at 22.76 Mb and resume reversed at 26.88 Mb after
+  2.1–5.5 Mb of unknown bases. Two on chr1 go the same way. `check6b.py`
+  fails v7b, v6b and v4 on them
+- **Still open:** chr1's 17.9 Mb gap is folded by the layout and hard to
+  find; 8p23.1's inversion has no single count
