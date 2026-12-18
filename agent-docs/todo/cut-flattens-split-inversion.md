@@ -34,3 +34,13 @@ Diagnosis scripts `ada:~/work/cut-17q21-diag-1218/`.
   inversion the picture does not draw); release only after the join, if its
   remaining cases draw a turn. Key line (core `key-chosen-haplotypes`,
   plugin `chosen-haplotypes`) goes to the owner with the join's BEFORE/AFTER
+- **Built, 12-18:** graph-fold `length-only-junctions` (5b4287f no deletion
+  beside a length-only junction; 431b03a runs fold takes length-only so it
+  agrees with the cut), core `elsewhere-join` a29d68d1 (join, hollow
+  "not in the file" node, one width when one is drawn). Reviews: nothing
+  false, but without a turn mark 46–47 Mb reads as two ~170 kb blocks
+  replacing MAPT and a first reader saw no inversion. Next: `liftTurns`
+  marks the links into and out of a reversed run through a hollow node
+  (it skips placeholder ends today), pills above and below; outside checks
+  for the chr8 and HG00099/HG00133 joins. Release needs core's graph-fold
+  floor raised to the new release
