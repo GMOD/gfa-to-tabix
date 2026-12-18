@@ -237,3 +237,23 @@ Pictures `ada:~/work/events-side-1218/png/v5/`, scripts `merge5.py`,
   "454 hap." with no outside check, so it should not be drawn as one
   inversion until one exists; 8p23.1's inversion bends but does not close
   into a loop; whole chromosomes at 100 kb still read largely as a line
+
+## v6b drawing: four marks, 18 December
+
+The user found v5's line styles too complex and asked for bandage-core's
+thickness wedge. Pictures `ada:~/work/events-side-1218/png/v6b/`, scripts
+`merge6b.py`, `render6b.mjs`, `check6b.py`.
+
+- **Four marks:** rainbow reference (a grey hairline where nothing is
+  aligned), added sequence as a light-grey capsule, skip as a grey edge,
+  strand switch as a black edge. Thickness is bandage-core's wedge
+  (`figure.ts`), labelled "5 hap. to 463 hap.". Revisits are not drawn and
+  are counted in the caption
+- **Skips count only over aligned tiles.** v6's "271 hap." skip across
+  chr17's unaligned centromere is dropped. The 228 at 21.89–22.04 Mb stays:
+  only 228–230 haplotypes cover it. `check6b.py` fails v6 and v4 and
+  passes v6b
+- **Strand switches merge only within the threshold** (largest shift 82 kb),
+  so 1q21's 1.33 Mb repeat-block merge is gone. 8p23.1's inversion no
+  longer qualifies as one item, and its halves are labelled apart (183 and
+  78 hap.)
