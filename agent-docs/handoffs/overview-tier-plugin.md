@@ -85,3 +85,22 @@ Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
   the HG00099/HG00133 233 kb pair, "four joins checked", lost thickness
   row wherever a hollow node draws, deletions 5b4287f now hides, declined
   asks in one line
+
+## Final tips, 12-18 night (session stopped on a usage limit)
+
+- **Simplified per owner** ("solve problems for readers"): overview title
+  only, no caption; key = position, sequence not in the reference,
+  skipped, inversion (eye), 3 widths; one capsule per column; only
+  labelled inversions draw, one eye each, narrow ones label-only. Cut:
+  no pills; clipped gap crossed by a turn link; turn arcs bow by chord
+  (`turnRise`); "inversion, N of M hap." on graph-fold-reported inversions
+- **Tips:** core `overview-ruler` 2c8f5bf5; core `elsewhere-join` 6fc8a1ed
+  (has key line ae3b3747); plugin `overview` 7d949878, `elsewhere-join`
+  96b433fc; graph-fold `length-only-junctions` 431b03a. Combined build and
+  final material `ada:~/work/overview-ruler-1218/final/`; owner's page
+  updated
+- **Left:** a last strict first-time-reader check of `final/`; the owner's
+  release call; then the release order above with the go/no-go's changes.
+  Known: the 5 Mb handover jumps (cut not on the ruler, black eye to grey);
+  chr1 454 ring reads as a blob; chr8 eye lopsided; jargon todo
+  `todo/graph-track-controls-jargon.md`
