@@ -189,3 +189,26 @@ outputs: `ada:~/work/review-need-1218/`, `review-route-1218/`,
 - **Waiting on the owner:** whether to build the file in gfa-to-tabix and
   the view in the reader, then whether to host it
   (https://claude.ai/artifact/XbBAqqY94d2QmVzs3PoMNF)
+
+## Drawn as a graph, 18 December
+
+The user wants the overview as a Bandage-style graph, not a straight
+reference with arcs. Pictures: `ada:~/work/events-side-1218/png/v4/`,
+scripts `merge4.py`, `render4.mjs`, `check4.py`.
+
+- **Drawing:** bandage-core's force layout. The reference is a chain of
+  nodes split at breakpoints, with length √(1000·bp). Events are branches
+  as thick as their haplotype count, with Mb ticks, a centromere label and
+  at most 8 count labels. Default: compressed at 100 kb. 10 kb suits
+  windows, not whole chromosomes
+- **Reference thickness is the minimum cover over the node.** v3 took away
+  the haplotypes of spanning `++` joins and drew the 3.75 Mb 8p23.1 node at
+  218 haplotypes against a cover of 460–463: those haplotypes also take
+  spanning `+-` and `--` joins. `check4.py` fails a drawn count outside
+  cover; v3 fails 51–85 times per picture, v4 none
+- **The 8p23.1 events carry the inversion:** 217 haplotypes take a spanning
+  `+-` join, 127 a `-+`, 120 both
+- **Still wrong:** merged breakpoints move up to 152 kb; Mb ticks are
+  uneven under per-node compression; bowing joins off the backbone turned
+  the 8p23.1 loop into a fan of arcs; a join over unknown bases at
+  17q21.31 (186 hap.) can read as a deletion
