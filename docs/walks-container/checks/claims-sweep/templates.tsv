@@ -444,6 +444,29 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Henk et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Genetics	hubs-allele	no	consistency:pageAlleles	
 [a] Tian et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Wang et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A tandem duplication of a {bp} segment at GL7 raises its expression and lowers that of a nearby negative regulator, which lengthens the grain and improves its appearance.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AGIS-{n} has one copy.	hubs-allele	no	consistency:pageAlleles	
+[a] Gamuyao et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Vigueira et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, BMC Plant Biol	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {sample}'s Pup1 locus, for tolerance of phosphorus-poor soil, holds the protein kinase gene PSTOL1, which the reference genome and other phosphorus-starvation-intolerant modern varieties lack.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] It sits in an insertion of about {bp}, a presence/absence polymorphism that spans cultivated, weedy and wild rice.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Other members are drawn {n} to {change} here; which of them hold PSTOL1 is not read here.	hubs-allele	no	consistency:pageAlleles	
+[a] Monna et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, DNA Res	hubs-allele	no	consistency:pageAlleles	
+[a] Sasaki et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Bhuvaneswari et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Plants	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] SD1 encodes an oxidase of gibberellin biosynthesis, and the semi-dwarf sd1 alleles of the Green Revolution disable it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Dee-geo-woo-gen's is a {change} from the middle of exon {n} to upstream of exon {n}, which shifts the frame; {sample} carries it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AGIS-{n} has the intact, tall allele.	hubs-allele	no	consistency:pageAlleles	
+[a] Huang et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Ueda et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Rice	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The erect-panicle {allele change} allele, common to many Chinese high-yielding varieties, truncates its protein: a {bp} stretch of the fifth exon is replaced by {bp}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The Italian cultivar {sample} carries it, and so does every erect- or semi-erect-panicle japonica among the Chinese varieties resequenced.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AGIS-{n} has the non-erect allele.	hubs-allele	no	consistency:pageAlleles	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs

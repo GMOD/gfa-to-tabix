@@ -5,10 +5,10 @@
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
-# copy where it exists, else the hosted file); with --hubs the fly page (HUBS_DATASET=fly) is swept too, over
-# gate-windows-fly.jsonl and the fly walk file, and the Arabidopsis page (HUBS_DATASET=arabidopsis) over
-# gate-windows-arabidopsis.jsonl and its walk file, each skipped, saying so, where the page has no such dataset with a
-# walk file. Exits 0 only when the sweep passes and every plant goes red on the
+# copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>: fly,
+# arabidopsis, rice, dog) is swept too, over gate-windows-<id>.jsonl and its own walk file, each skipped, saying so,
+# where the page has no such dataset with a walk file. jb2hubs' claimsGate.sh refuses a deploy whose page reads walks
+# for a dataset with no windows here. Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
 # and passes on its truth-1210 c3f3894, whose rows are each exactly the haplotypes whose
@@ -35,12 +35,24 @@ while [ $# -gt 0 ]; do
 done
 local_walks=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz
 [ -f "$local_walks" ] && export WALKS=${WALKS:-$local_walks}
-# the fly page's walk file, ada's copy where it exists
-fly_walks=/mnt/sdb/cdiesh/mc/fly-dm6-mc3/walks/fly-dm6-mc3.dm6.walks.gz
-[ -f "$fly_walks" ] || fly_walks=https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc3.dm6.walks.gz
-# the Arabidopsis page's walk file, ada's copy where it exists
-arabidopsis_walks=/mnt/sdb/cdiesh/mc/arabidopsis-tair10-mc/walks/arabidopsis-tair10-mc.TAIR10.walks.gz
-[ -f "$arabidopsis_walks" ] || arabidopsis_walks=https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10.walks.gz
+# each other walk dataset's walk file: ada's copy of the build where it exists, else the hosted file
+declare -A walks_of=(
+  [fly]=fly_pangenome/fly-dm6-mc3.dm6
+  [arabidopsis]=arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10
+  [rice]=rice_pangenome/rice-agis1-mc.Nipponbare
+  [dog]=dog_pangenome/dog-canfam4-mc.canFam4
+)
+datasets=(fly arabidopsis rice dog)
+for id in "${datasets[@]}"; do
+  file=${walks_of[$id]#*/}.walks.gz
+  build=${file%%.*}
+  if [ -f "/mnt/sdb/cdiesh/mc/$build/walks/$file" ]; then
+    walks_of[$id]=/mnt/sdb/cdiesh/mc/$build/walks/$file
+  else
+    walks_of[$id]=https://jbrowse.org/demos/${walks_of[$id]}.walks.gz
+  fi
+done
+declare -A swept=()
 work=$(mktemp -d "${TMPDIR:-/tmp}/claims-gate.XXXXXX")
 cat > "$work/package.json" <<EOF
 {
@@ -65,37 +77,30 @@ JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-spa
 if [ -n "$hubs" ]; then
   node "$here/cases.mjs" "$hubs" > "$work/cases.log" 2>&1 || status=1
   sed 's/^/cases: /' "$work/cases.log"
-  # the fly page (HUBS_DATASET=fly) over its own walk file: its examples, and Cyp6g1 read wider, where the graph
-  # leaves a gene unnamed
-  fly_status=0
-  HUBS_DATASET=fly WALKS=$fly_walks JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-fly.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-fly.jsonl" > "$work/gate-fly.log" 2>&1 || fly_status=$?
-  if grep -q 'HUBS_DATASET fly is no dataset with a walk file' "$work/gate-fly.log"; then
-    fly_status=skipped
-    rm -f "$work/gate-fly.jsonl"
-    echo "fly: skipped, the page has no fly dataset with a walk file"
-  else
-    echo "fly: $(tail -1 "$work/gate-fly.log")"
-    [ "$fly_status" = 0 ] || status=$fly_status
-  fi
-  # the Arabidopsis page (HUBS_DATASET=arabidopsis) over its own walk file: its examples, and RPP5, which it finds
-  # too complex to summarize
-  arabidopsis_status=0
-  HUBS_DATASET=arabidopsis WALKS=$arabidopsis_walks JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-arabidopsis.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-arabidopsis.jsonl" > "$work/gate-arabidopsis.log" 2>&1 || arabidopsis_status=$?
-  if grep -q 'HUBS_DATASET arabidopsis is no dataset with a walk file' "$work/gate-arabidopsis.log"; then
-    arabidopsis_status=skipped
-    rm -f "$work/gate-arabidopsis.jsonl"
-    echo "arabidopsis: skipped, the page has no arabidopsis dataset with a walk file"
-  else
-    echo "arabidopsis: $(tail -1 "$work/gate-arabidopsis.log")"
-    [ "$arabidopsis_status" = 0 ] || status=$arabidopsis_status
-  fi
+  # each other walk dataset's page over its own walk file: its examples, and windows the page reads its own way
+  # (gate-windows-<id>.jsonl names why): fly's Cyp6g1 read wider, where the graph leaves a gene unnamed, Arabidopsis's
+  # RPP5, too complex to summarize, and the loci rice and dog keep off their lists, whose alleles fold into the
+  # reference
+  for id in "${datasets[@]}"; do
+    swept[$id]=0
+    HUBS_DATASET=$id WALKS=${walks_of[$id]} JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-$id.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-$id.jsonl" > "$work/gate-$id.log" 2>&1 || swept[$id]=$?
+    if grep -q "HUBS_DATASET $id is no dataset with a walk file" "$work/gate-$id.log"; then
+      swept[$id]=skipped
+      rm -f "$work/gate-$id.jsonl"
+      echo "$id: skipped, the page has no $id dataset with a walk file"
+    else
+      echo "$id: $(tail -1 "$work/gate-$id.log")"
+      [ "${swept[$id]}" = 0 ] || status=${swept[$id]}
+    fi
+  done
 fi
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
-[ ! -f "$work/gate-fly.jsonl" ] || [ "${fly_status:-0}" = 0 ] || [ "${fly_status:-0}" = skipped ] || reds "$work/gate-fly.jsonl" | sed 's/^/red on fly: /'
-[ ! -f "$work/gate-arabidopsis.jsonl" ] || [ "${arabidopsis_status:-0}" = 0 ] || [ "${arabidopsis_status:-0}" = skipped ] || reds "$work/gate-arabidopsis.jsonl" | sed 's/^/red on arabidopsis: /'
+for id in "${datasets[@]}"; do
+  [ ! -f "$work/gate-$id.jsonl" ] || [ "${swept[$id]:-0}" = 0 ] || [ "${swept[$id]:-0}" = skipped ] || reds "$work/gate-$id.jsonl" | sed "s/^/red on $id: /"
+done
 window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null,"asked":"%s"}\n' "$1" "${1##*:}" "${ASKED:-}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
 # red on one of the keys it targets
@@ -320,42 +325,49 @@ if [ -n "$hubs" ]; then
   page rowswait rowswait "$chr4" rows-shown
   page cutwording cutwording "$chr4" removed
   page cardsalone cardsalone "$ugt2b17left" complex-rows
+  # <id> <plant args>: a plant on that dataset's page and walk file, where the page has the dataset
+  on() {
+    local id=$1 was=${WALKS-}
+    shift
+    [ "${swept[$id]}" != skipped ] || return 0
+    export HUBS_DATASET=$id WALKS=${walks_of[$id]}
+    plant "$1" "$2" forms off "$3" "forms|page|page:$4"
+    unset HUBS_DATASET
+    if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
+  }
   # the fly page, each plant on a window of gate-windows-fly.jsonl: its allele cards and their citations held to
   # their entries, the genes its graph names to the page's genes, and a cited allele's row to each member's own
   # change where the row draws it
   flygarnet=dm6#0#chrX:13720000-13745000
   flycyp6g1wide=dm6#0#chr2R:12172500-12202500
-  fly() {
-    local was=${WALKS-}
-    export HUBS_DATASET=fly WALKS=$fly_walks
-    plant "$1" "$2" forms off "$3" "forms|page|page:$4"
-    unset HUBS_DATASET
-    if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
-  }
-  if [ "$fly_status" != skipped ]; then
-    fly flyalleletext alleletext "$flygarnet" allele-text
-    fly citationyear citationyear "$flygarnet" allele-text
-    fly genedouble genedouble "$flycyp6g1wide" gene-named
-    fly allelemoved allelemoved "$flygarnet" row-place
-  fi
+  on fly flyalleletext alleletext "$flygarnet" allele-text
+  on fly citationyear citationyear "$flygarnet" allele-text
+  on fly genedouble genedouble "$flycyp6g1wide" gene-named
+  on fly allelemoved allelemoved "$flygarnet" row-place
   # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to
   # their entries. No row there names its allele (the walks make rpm1-null and the RPS5 deletion replacements, and a
   # walk page names only a pure loss), so allelemoved has no row to move
   arabidopsisrpm1=TAIR10#0#Chr3:2205000-2250000
   arabidopsisrps5=TAIR10#0#Chr1:4132000-4157000
-  arabidopsis() {
-    local was=${WALKS-}
-    export HUBS_DATASET=arabidopsis WALKS=$arabidopsis_walks
-    plant "$1" "$2" forms off "$3" "forms|page|page:$4"
-    unset HUBS_DATASET
-    if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
-  }
-  if [ "$arabidopsis_status" != skipped ]; then
-    arabidopsis arabidopsisalleletext alleletext "$arabidopsisrpm1" allele-text
-    arabidopsis arabidopsiscitationyear citationyear "$arabidopsisrps5" allele-text
-  fi
+  on arabidopsis arabidopsisalleletext alleletext "$arabidopsisrpm1" allele-text
+  on arabidopsis arabidopsiscitationyear citationyear "$arabidopsisrps5" allele-text
+  # the rice and dog pages, on their windows' allele cards: each card and its citations held to their entries
+  ricegl7=Nipponbare#0#chr7:24880000-24905000
+  ricepstol1=Nipponbare#0#chr12:15863000-15892500
+  on rice ricealleletext alleletext "$ricegl7" allele-text
+  on rice ricecitationyear citationyear "$ricepstol1" allele-text
+  dogamy2b=canFam4#0#chr6:47370000-47402000
+  dogfgf4=canFam4#0#chr18:20722000-20725500
+  on dog dogalleletext alleletext "$dogamy2b" allele-text
+  on dog dogcitationyear citationyear "$dogfgf4" allele-text
 else
   plain
 fi
-echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$([ -n "$hubs" ] && { [ "${fly_status:-0}" = skipped ] && echo ", fly's skipped" || echo " and $(grep -c . "$here/gate-windows-fly.jsonl") of fly's"; })$([ -n "$hubs" ] && { [ "${arabidopsis_status:-0}" = skipped ] && echo ", Arabidopsis's skipped" || echo " and $(grep -c . "$here/gate-windows-arabidopsis.jsonl") of Arabidopsis's"; }) on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
+others=
+if [ -n "$hubs" ]; then
+  for id in "${datasets[@]}"; do
+    if [ "${swept[$id]}" = skipped ]; then others+=", $id's skipped"; else others+=" and $(grep -c . "$here/gate-windows-$id.jsonl") of $id's"; fi
+  done
+fi
+echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$others on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
 [ "$status" = 0 ] && [ "$planted" = 1 ]
