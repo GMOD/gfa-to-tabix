@@ -86,8 +86,8 @@ check read the published reader against the VCF.
   66.9 million calls in about 200 s on ada
 - **Green means:** no window, haplotype and class has more calls than
   `expected.tsv` lists, and each window's records, agreeing calls and
-  twice-agreeing calls match it exactly. `expected.tsv` is 14.2.0's
-  `calls.tsv`; copy a run's `calls.tsv` over it when a release changes
+  twice-agreeing calls match it exactly. `expected.tsv` is 14.2.1's
+  `calls.tsv`, the far-copy reading below; copy a run's `calls.tsv` over it when a release changes
   calls on purpose
 - **What 13.4.2 does not agree on:** 762,464 reader-empty calls, the reader
   covering none of a record the VCF calls: whole windows of haplotypes
@@ -166,6 +166,20 @@ reader's own budgets. `READ=whole` makes `vcf-nightly.mjs` read that way, and
   and 340,753 calls in place of 547,725 and 341,231 (1,170 calls that
   agreed). `expected.tsv` and `expected-whole.tsv` hold the new counts; no
   other count changes
+- **14.2.1 reclassifies calls in both passes, and leaves one haplotype
+  worse off (2026-12-17):** a walk whose short stretch aligns to a copy
+  elsewhere on the chromosome and then carries on from where it left is an
+  insertion there, where 14.2.0 read a deletion and a tandem copy of all the
+  reference between, so the reference between is passed once. 14,950 calls
+  that were twice-agree are agree; per window, agree plus twice-agree plus
+  reader-empty is as it was, and no call is missing or different. The one
+  loss: at segdup-28-chr9-41211432 (chr9:41.20-41.22 Mb) HG01261#1's 282
+  calls (281 on the page's read) were twice-agree and are reader-empty,
+  under a visit the read does not load, a departure with `loaded: false`
+  from chr9:39,813,754 to 43,383,350. That is no call where there was a
+  right one, and any read inside those 3.57 Mb that does not load the
+  visit gets it. `expected.tsv` and `expected-whole.tsv` accept those rows;
+  they are a known gap, not agreement
 - **The twice classes on this read (2026-12-14, 14.2.0):** 756,897
   twice-agree calls in 52 windows (5,633 with passes taking different
   alleles), none twice-different or twice-unread; 5,521 reader-empty, all

@@ -5,9 +5,11 @@
 # getFormsForRange over windows.tsv and holds every haplotype's call at every top-level record to the raw
 # vg-deconstruct VCF's allele traversals and genotypes (vcf-nightly.mjs), and writes
 # ~/work/vcf-nightly/scheduled/<stamp>/ with status PASS or FAIL beside the summary. Exits 1, failing the unit, on
-# a call that does not agree and that expected.tsv, the rows 14.2.0 gives, does not list. A second pass reads the
+# a call that does not agree and that expected.tsv, the rows 14.2.1 gives, does not list. A second pass reads the
 # same windows as jb2hubs' pangenome page does (READ=whole) into <stamp>/whole/ and holds it to expected-whole.tsv,
-# the rows 14.2.0 gives on that read; either pass red fails the unit.
+# the rows 14.2.1 gives on that read; either pass red fails the unit. 14.2.1 reads a visit to a far copy as an
+# insertion, which leaves HG01261#1 with no call (reader-empty) at 282 records of segdup-28-chr9-41211432, 281 on the
+# second pass: agent-docs/reference/walks-against-vcf.md says why.
 set -u
 clone=$HOME/work/vcf-nightly/gfa-to-tabix
 [ -d "$clone" ] || git clone -q https://github.com/GMOD/gfa-to-tabix "$clone"
