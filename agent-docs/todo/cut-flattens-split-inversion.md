@@ -23,6 +23,14 @@ Diagnosis scripts `ada:~/work/cut-17q21-diag-1218/`.
   records join and graph-fold reports the inversion
 - **Also:** nothing on screen says the counts are of 8 chosen haplotypes of
   462 (`graphKey.ts` names the asked-for set only when some are missing)
-- **Next:** Fable chooses the fix (join on a stated departure, refuse, or
-  fix graph-fold) and the denominator wording; then build, prove other
-  windows unchanged, BEFORE/AFTER to the owner, patch release
+- **Chosen (Fable, 12-18):** join two records of one contig through a
+  length-only hollow node where the W-line gap equals both departures'
+  `missingBp`; unjoined where they disagree. Not the `joinRecords` join
+  across nothing (false deletions), not turn links from flanks, not a
+  refusal. Hidden turns: 90 of 1,022 genome 3 Mb bins, but near-certain at
+  17q21.31, 8p23.1 and 1q21. Being built on core and plugin branches
+  `elsewhere-join` (`ada:~/work/elsewhere-join-1218/`)
+- **Held:** graph-fold `reversed-record-inversion` d247609 (reports an
+  inversion the picture does not draw); release only after the join, if its
+  remaining cases draw a turn. Key line (core `key-chosen-haplotypes`,
+  plugin `chosen-haplotypes`) goes to the owner with the join's BEFORE/AFTER
