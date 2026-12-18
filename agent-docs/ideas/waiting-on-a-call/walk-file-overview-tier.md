@@ -363,3 +363,16 @@ Pictures `ada:~/work/events-side-1218/png/v10/` and `png/v11/`.
   with no outside check. Their arcs stay drawn, unlabelled. 8p23.1
   (120–222), chr1 144.4 Mb (299–341), 1q21 (454), 17q21.31 (42) and chr17
   159–185 keep theirs
+
+## Writer released, reader built, 18 December
+
+- **gfa-to-tabix 6.3.0** ships `events` (ADR 0019, `docs/events-format.md`)
+  with a coarse unit (cover and events of 100 kb or more) and a fine unit
+  per sequence. GRCh38: 3,622,778 bytes, chr1 coarse 44,095. CHM13:
+  4,360,417 bytes, chr1 coarse 44,591, `check-events.py` clean
+- **@gmod/gfa-tabix branch `events-reader`** (graph-walks, 1aa2648):
+  `getEvents(refName, {level})`, `EventsPairingError`. Over a local range
+  server, chr1 coarse is 6 requests, 69,033 bytes, 53–109 ms in Node and
+  headless Chrome; all levels 362 KB, 134–189 ms. Under review before main
+- **Hosting gates met:** HTTP timing and CHM13. Hosting still waits for the
+  plugin to draw from the file and the BEFORE/AFTER review
