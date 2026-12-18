@@ -129,3 +129,40 @@ https://claude.ai/artifact/9ihTavvnhsW3FD6gKYgGs5
   log the request, reopen the draft as a pyramid of thresholds, weigh a
   side file against a unit kind, and run three fresh Fable reviews
   against shipping unchanged
+
+## Three reviews of draft v2, 18 December: no ADR yet
+
+Draft: `ada:~/work/spec-draft-1218/draft-v2.txt`. Reviews' scripts and
+outputs: `ada:~/work/review-need-1218/`, `review-route-1218/`,
+`review-spec-1218/`.
+
+- **Ruling: no format text yet.** The need for whole-chromosome views
+  stands (chr1: 146.9 MB in 13,785 units today; a departures-only shortcut
+  misses 906 of its 3,955 events of 100 kb or more and has no coverage).
+  But no picture has been drawn from the proposed bytes, and nothing
+  checks them. The next step is to build the rows as an unspecified file
+  beside the walk file and draw from it
+- **Shape, from the route review:** a side file, never a unit kind, since
+  hosted names keep their bytes. One unit per sequence with `cover` rows
+  and every event of 1 kb or more. No pyramid: chr1's flat unit is
+  323,458 bytes gzip'd and parses in 18 ms in Node, and the whole file is
+  3.44 MB against the pyramid's 5.68 MB. Pair it by a hash of the walk
+  directory's bytes as served
+- **Four ways the draft would draw falsely, from the spec review:**
+  - `ownBp` includes `missingBp`: 2,338 events reach 100 kb only through
+    missing bases, such as a 36 Mb "insertion" at chr9 41.2 Mb that is an
+    assembly gap. Hold `missingBp` and draw it as a gap
+  - "cover less event haplotypes" is not an upper bound: in 10,077
+    haplotype-event pairs the haplotype steps the reference inside its own
+    `+ +` event. Say only that `cover` is a bound
+  - size must remove holes, as departures do; no hosted file has a hole,
+    so this is untested
+  - "every event of 1 kb or more has a row" fails for strand switches,
+    which the draft sized by breakpoint distance (87 dropped). Keep every
+    switch
+- **Before a proposal returns:** a picture of chr1 and chr17 from those
+  bytes with `cover` applied (the 1q12 stretch drawn as absent, no paired
+  reversals) that passes the naive-reader and critic reviews; a writer and
+  a checker that fails on a broken file; JavaScript timing over HTTP; one
+  file with holes; and a ruling on `revisited:i:0` only, which leaves out
+  pggb
