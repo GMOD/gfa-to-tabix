@@ -65,3 +65,23 @@ Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
   merges `overview` and `elsewhere-join`, bumps core, 13.5.0; host events
   file; retake one still against the hosted URL; jb2hubs config + 13.5.0 in
   one deploy; `behind.tsv`; graph-walks api.md holes line
+
+## Final reviews, 12-18 evening
+
+- **Fable go/no-go: go once the owner ticks.** Order changes: graph-fold is
+  a minor (431b03a is a feat), 4.3.0; core raises its floor to ^4.3.0 and
+  adds it to `minimumReleaseAgeExclude`; run core's full `preversion`
+  (claims gate included) on the merged branch; `core-next` is the *merged*
+  plugin branch (overview + elsewhere-join, gfa-tabix ^14.3.0), deleted
+  after the plugin release; step 6 one commit so revert restores 13.4.0;
+  after hosting, retake chr17:44–47 Mb from published packages and
+  spot-check 8p23.1 and 1q21 cuts for a turn without an events row; fix
+  jb2hubs `checkPangenomeGraphs` (SRGAP2) before its deploy; make the walk
+  file's rebuild also rebuild the events file
+- **Critic: fix the page first.** Arrowhead into the 167 kb node from both
+  ends (checking); "8 chosen haplotypes" over "1 to 9 haplotypes" (9
+  counts GRCh38) → "GRCh38 and 8 chosen haplotypes of 463 in the file";
+  retake the shots taken before 014216f8; page: narrow the lede, explain
+  the HG00099/HG00133 233 kb pair, "four joins checked", lost thickness
+  row wherever a hollow node draws, deletions 5b4287f now hides, declined
+  asks in one line
