@@ -166,7 +166,14 @@ case $fault in
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
     others.length <= completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
   region) plant "$p/PangenomeRegionBox.tsx" "{answer.title ?? located}{' '}" "{answer.title ?? located.replace(/,(\\d{3})-/, (_, d) => \`,\${String(Number(d) + 1).padStart(3, '0')}-\`)}{' '}" ;;
-  regionwide) plant "$p/PangenomeRegionBox.tsx" 'A window over {MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over {MAX_DETAIL_WINDOW_BP / 500} kb' ;;
+  regionwide)
+    # jb2hubs states it from WIDE_WINDOW_NOTE in pangenomeWindow.ts since its pangenome-gate branch, in the box before
+    if grep -qF 'A window over ${MAX_DETAIL_WINDOW_BP / 1000} kb' "$p/pangenomeWindow.ts" 2>/dev/null; then
+      plant "$p/pangenomeWindow.ts" 'A window over ${MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over ${MAX_DETAIL_WINDOW_BP / 500} kb'
+    else
+      plant "$p/PangenomeRegionBox.tsx" 'A window over {MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over {MAX_DETAIL_WINDOW_BP / 500} kb'
+    fi
+    ;;
   placewords) plant "$p/pangenomePanels.ts" '(m.owners ?? []).map(o => firstBase(o.start, o.end))' '(m.owners ?? []).map(o => firstBase(o.start, o.end) + 20_000)' ;;
   edgewords)
     plant "$p/pangenomeWalkForms.ts" "      ? ', starting before this window'" "      ? ', ending after this window!'"
