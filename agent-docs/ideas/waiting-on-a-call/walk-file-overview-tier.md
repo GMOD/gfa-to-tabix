@@ -277,3 +277,24 @@ unclear. Pictures `ada:~/work/events-side-1218/png/v7c/`, scripts
   fails v7b, v6b and v4 on them
 - **Still open:** chr1's 17.9 Mb gap is folded by the layout and hard to
   find; 8p23.1's inversion has no single count
+
+## Build started, 18 December
+
+The owner left the build call to me; I took it after a fresh first-time
+reader and critic review of v7c and a Fable build plan.
+
+- **v7c's critic found two false inversion labels** (chr17 "20 hap." at
+  36.38 Mb, chr1 "182 hap." at amylase: no haplotype carries both
+  switches) and capsules under 25 kb of own sequence. v8 pairs inversions
+  by shared haplotypes and makes short own sequence a skip
+  (`ada:~/work/events-side-1218/`, merge8, check8)
+- **Plan:** `gfa-to-tabix events` writes `<walks>.events.gz` in the walk
+  container, one unit per sequence; checker `scripts/check-events.py` with
+  planted faults; `docs/events-format.md` and ADR 0019, which need three
+  fresh reviews before release. Then @gmod/gfa-tabix
+  (`getEventsForSequence`), the rules in bandage-core with their checks
+  as tests, the tier in the plugin past the 5 Mb cut cap, and hosting
+  beside the walk file last, after BEFORE/AFTER in JBrowse
+- **Open rulings:** pggb (scope is `revisited:i:0` for now); H is the
+  haplotypes other than the reference's; 10 kb windows between 5 Mb and
+  a whole chromosome are not drawn yet
