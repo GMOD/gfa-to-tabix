@@ -14,13 +14,13 @@ those lines:
 
 ## Comparison of `from-gaf` and Minigraph-Cactus
 
-|                              | `from-gaf` on a minigraph graph                                                                   | Minigraph-Cactus                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Variants in the graph        | 50 bp and over (minigraph's `-L`), and some smaller ones ([rules](subcommands.md#from-gaf))      | every size, down to SNPs                                                    |
-| An assembly not in the build | gets a walk, and `from-gaf` adds its indels of 50 bp and over to the graph                         | must be in the build                                                        |
-| Sequence left out            | what no primary alignment covers                                                                  | sequence the clip step removes: a median 3.6% for dog, 4.1% for fly (below) |
-| Also written                 | nothing else                                                                                      | a VCF with each haplotype's genotype (`--vcf`), a HAL                       |
-| Time measured below          | 4 h for 18 mouse genomes                                                                          | 16 h for 25 dog haplotypes, 9 h for 29 fly genomes                          |
+|                              | `from-gaf` on a minigraph graph                                                                                                                    | Minigraph-Cactus                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Variants in the graph        | 50 bp and over (minigraph's `-L`), and some smaller ones ([rules](subcommands.md#from-gaf))                                                        | every size, down to SNPs                                                    |
+| An assembly not in the build | gets a walk, and `from-gaf` adds its indels of 50 bp and over to the graph                                                                         | must be in the build                                                        |
+| Sequence left out            | what no primary alignment covers, a second alignment's overlap, and short alignments far from those either side ([rules](subcommands.md#from-gaf)) | sequence the clip step removes: a median 3.6% for dog, 4.1% for fly (below) |
+| Also written                 | nothing else                                                                                                                                       | a VCF with each haplotype's genotype (`--vcf`), a HAL                       |
+| Time measured below          | 4 h for 18 mouse genomes                                                                                                                           | 16 h for 25 dog haplotypes, 9 h for 29 fly genomes                          |
 
 ## `from-gaf`: align assemblies to an existing minigraph graph
 
@@ -29,13 +29,13 @@ For the commands and rules, see
 The contigs must be PanSN-named, and a GAF written without `--vc` is refused.
 `--walks` then leaves out each W line that visits no reference node.
 
-**Measured, December 2026, mouse:** mm39 and 18 strains on a minigraph graph of
-1.32 million segments. The 359 alignments with minigraph 0.21, eight at a time
-with two threads each, took 4 h 39 min on a shared 24-core server, `from-gaf`
-(6.1.0) 1 min and 4.2 GB, and `--walks` 11 s. `from-gaf` added 347,527 segments
-for insertions and cut 214,383. Of 45.2 Gb aligned, the 6,647 W lines hold all
-but the 0.3% where a contig's alignments overlap, and no node sits more than
-1.6 kb from where its alignment places it.
+**Measured, December 2026, mouse:** mm39 and 18 strains on a minigraph graph.
+Aligning them with minigraph took hours, and `from-gaf` (6.1.0) and `--walks`
+a minute or less each. The W lines held nearly all the aligned sequence,
+leaving out only where a contig's alignments overlap, and no node sat much
+more than 1 kb from where its alignment places it. Since 6.2.0 `from-gaf` also
+leaves out short alignments far from those either side, a fraction of a
+percent of the aligned sequence in rice.
 
 ## Minigraph-Cactus: build a graph with paths
 

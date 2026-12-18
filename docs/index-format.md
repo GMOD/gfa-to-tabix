@@ -57,15 +57,16 @@ returns every link of the bubble
 index: a header, then one row per node and one per link, each starting
 with the reference interval it is filed under
 ([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
-The first rows for `tests/data/paths.gfa`, with their columns aligned by
-spaces:
+The first rows of `paths.graph.bed.gz` from
+`gfa-to-tabix tests/data/paths.gfa --reference ref -o paths`, with each tab
+shown as two spaces:
 
 ```
 #gfa-to-tabix  format:i:2  layout:Z:anchored  graph:Z:6f8a0816aa66e2d6
 #samples  alt.1,ref.1
 ref#1#chr  0  4  N  1  0  ref#1#chr  0  4  SB:H:3
+ref#1#chr  0  9  L  1+  2+  ref#1#chr  0  4  0  ref#1#chr  4  6  0  SB:H:3  SB:H:2
 ref#1#chr  0  9  L  1+  3+  ref#1#chr  0  4  0  alt#1#ctg  4  5  1  SB:H:3  SB:H:1
-ref#1#chr  0  9  N  3  1  alt#1#ctg  4  5  SB:H:1
 ```
 
 | Header line | Meaning |

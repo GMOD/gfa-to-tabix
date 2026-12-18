@@ -117,10 +117,12 @@ and its index:
   "adapter": {
     "type": "GfaTabixAdapter",
     "uri": "https://example.org/hprc",
+    "format": 2,
     "assemblyNameToPanSN": { "hg38": "GRCh38" },
     "coarse": {
       "uri": "https://example.org/hprc.fold10000",
-      "foldBelowBp": 10000
+      "foldBelowBp": 10000,
+      "format": 2
     }
   }
   ```
