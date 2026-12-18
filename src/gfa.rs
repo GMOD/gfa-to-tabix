@@ -491,15 +491,20 @@ pub struct GraphHash(u64);
 
 impl GraphHash {
     pub fn add(&mut self, id: &[u8], length: Option<u64>) {
-        let segment = id
-            .iter()
-            .chain(&[0xff])
-            .chain(&length.unwrap_or(u64::MAX).to_le_bytes())
-            .fold(0xcbf29ce484222325u64, |h, &b| {
-                (h ^ b as u64).wrapping_mul(0x100000001b3)
-            });
+        let segment = fnv1a64(
+            id.iter()
+                .chain(&[0xff])
+                .chain(&length.unwrap_or(u64::MAX).to_le_bytes()),
+        );
         self.0 = self.0.wrapping_add(segment);
     }
+}
+
+// FNV-1a 64 of a run of bytes
+pub fn fnv1a64<'a>(bytes: impl IntoIterator<Item = &'a u8>) -> u64 {
+    bytes.into_iter().fold(0xcbf29ce484222325u64, |h, &b| {
+        (h ^ b as u64).wrapping_mul(0x100000001b3)
+    })
 }
 
 impl std::fmt::Display for GraphHash {

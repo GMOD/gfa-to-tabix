@@ -6,8 +6,11 @@
 # checks (claims7.py --own, whole and by claims7-seqs.sh a sequence at a
 # time, which must check the same claims), the audit (audit7.py, given the fixture), the
 # blocks rows expanded against their tiles' ref rows (expand7.py), the
-# reader written from the spec alone (spec8.py) and walks-truth.py's rebuild
-# of every line against the GFA; runs them too on files that use the
+# reader written from the spec alone (spec8.py), walks-truth.py's rebuild
+# of every line against the GFA and, on a file that states revisited:i:0,
+# the events writer and check-events.py's recomputation of its rows; runs
+# broken-events.sh, which must see check-events.py fail each planted fault;
+# runs them too on files that use the
 # format's room for additions, a tag on every row and on the #walks line, a
 # unit of an unknown kind, an unknown header line and each legal variant of
 # repack.py, tag-hole on a file with #hole lines too, and on one without the #walks line's graph:Z: and leftout:i:,
@@ -26,6 +29,8 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 failed=0
 bash "$S/broken.sh" || failed=1
+bash "$REPO/scripts/broken-events.sh" "$B" > "$dir/broken-events.log" 2>&1 ||
+  { grep -v ' fails: \| refuses a path ' "$dir/broken-events.log"; failed=1; }
 bash "$REPO/scripts/check-dialect.sh" "$B" || failed=1
 # runs the six checks on walk file $2, built from the GFA $3, all but
 # walks-truth.py's rebuild where $4 is `norebuild`
@@ -45,6 +50,15 @@ checks() {
     { echo "$label: spec8:"; echo "$out" | sed -n '/^== disagreed ==/,$p'; echo "$out" | grep -E 'Traceback|Error|^spec8'; failed=1; }
   [ "${4:-}" = norebuild ] ||
     out=$(python3 -I "$REPO/scripts/walks-truth.py" rebuild "$f" "$gfa" 2>&1) || { echo "$label: $out"; failed=1; }
+  if gzip -dc "$f" | head -1 | grep -q $'\trevisited:i:0\(\t\|$\)'; then
+    if out=$("$B" events "$f" -o "$dir/events" 2>&1); then
+      out=$(python3 -I "$REPO/scripts/check-events.py" "$f" "$dir/events.events.gz" --procs 2 2>&1) ||
+        { echo "$label: check-events:"; echo "$out"; failed=1; }
+    else
+      echo "$label: events: $out"; failed=1
+    fi
+    rm -f "$dir"/events.events.gz*
+  fi
 }
 check() {
   local gfa=$1 refs=$2 label="$1 ${*:3}"

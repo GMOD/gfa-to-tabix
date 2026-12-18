@@ -177,6 +177,13 @@ lines never overlap. A short alignment far from the long ones either side of
 it is left out.
 Then: gfa-to-tabix OUT.gfa.gz --walks --refs REFERENCE";
 
+const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
+(docs/events-format.md): for each reference sequence, which haplotypes step \
+the reference tile by tile, and each place a path leaves the sequence and \
+rejoins it by 1,000 bp or more, or on the other strand, with the haplotypes \
+that take it. Read from the walk file alone; it must state format:i:8 and \
+revisited:i:0.";
+
 #[derive(Subcommand)]
 pub enum Command {
     #[command(about = "Write everything a JBrowse graph track reads", long_about = BUILD_ABOUT, args_override_self = true)]
@@ -237,6 +244,14 @@ pub enum Command {
         /// The GFA to write
         #[arg(short, long = "out", value_name = "OUT.gfa.gz")]
         out: String,
+    },
+    #[command(about = "Write a walk file's events file: its large events and coverage, per reference sequence", long_about = EVENTS_ABOUT, args_override_self = true)]
+    Events {
+        /// The walk file, its .idx beside it
+        walks: String,
+        /// Output prefix. Default: the walk file, so WALKS.events.gz
+        #[arg(short, long = "out", value_name = "PREFIX")]
+        out: Option<String>,
     },
     #[command(about = "Write the coarse tier: the graph with small variants folded", long_about = FOLD_ABOUT, args_override_self = true)]
     Fold {
