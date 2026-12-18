@@ -337,3 +337,29 @@ ext/SOURCES.txt).
   chr1 144.4 Mb 299 (65% against 63%). 17q21.31 38–42 against ~11%. 1q21
   431 (93%) against Porubsky's 98% (GRCh38 misoriented) and HGSVC3's 65%.
   Labels now give both counts where they differ by more than 10%
+
+## 10–50 Mb windows and v10, 18 December
+
+Pictures `ada:~/work/events-side-1218/png/v10/` and `png/v11/`.
+
+- **v10: a skip counts only haplotypes on rows whose missing bases are
+  under T.** At 17q21.31 all 186 haplotypes of the "178 hap." skip over
+  KANSL1 reach it through rows with 198–256 kb missing, so it is not
+  drawn; nor is chr17's "228 hap." at 21.89–22.04 Mb (583 kb–1.02 Mb
+  missing). Inversion counts keep switch rows with missing bases: the
+  17q21.31 flip is confirmed by Porubsky 2022 and happens inside the
+  missing bases
+- **Windows of 20 and 50 Mb** (chr17:30–50, chr1:120–170, chr8:0–20),
+  graph layout against the reference pinned to an even scale. The graph
+  layout reads better at both 10 and 100 kb: pinned capsules stack into
+  towers and labels collide. 10 kb reads to about 20 Mb (32–57 KB gzip'd
+  read) and is marginal at 50 Mb (117 KB). So a reader reads coarse and
+  fine rows up to 20 Mb windows and coarse only past that
+- **Rule found:** a switch across mostly unaligned reference is dropped
+  whatever its own sequence (a 10.5 kb one bridged chr1's centromere at
+  10 kb)
+- **Ruling: "inversion" labels need B ≥ half of E.** chr17 36–38 Mb at
+  10 kb gives 11–34, 76–190 and 62–181 in a segmental-duplication region
+  with no outside check. Their arcs stay drawn, unlabelled. 8p23.1
+  (120–222), chr1 144.4 Mb (299–341), 1q21 (454), 17q21.31 (42) and chr17
+  159–185 keep theirs
