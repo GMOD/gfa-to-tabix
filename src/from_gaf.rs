@@ -882,7 +882,10 @@ fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Conti
 // go in every walk that has them, which moves those walks, so each then
 // corrects itself alone, by indels no other walk has where it can. Sharing the
 // corrections too would move the others again, and that does not settle: 18
-// mouse strains' chr9 put a third of their small indels in the graph.
+// mouse strains' chr9 put a third of their small indels in the graph. A walk
+// alone settles again too: its first picks are the largest since it was last
+// corrected, often well before where it passed DRIFT, so with them in from the
+// start it can pass DRIFT the other way in between.
 fn choose_small(contigs: &mut Contigs) {
     let (mut seen, mut shared) = (HashSet::new(), HashSet::new());
     let mut needed = HashSet::new();

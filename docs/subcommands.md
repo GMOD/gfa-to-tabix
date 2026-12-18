@@ -272,8 +272,8 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   or ends in
 - Smaller indels stay out of the graph until they add up to 1 kb, and then
   some go in too, the largest first, so a node usually sits within 1 kb of where
-  the alignment places it. A W line ends at most 49 bp before its alignment
-  does, and never after it
+  the alignment places it. Some also go in at a W line's end, so that it ends
+  at most 49 bp before its alignment does, and never after it
 - A small indel in the graph can be missing from a walk that has it, so read
   nothing into a difference of under 50 bp between two walks
 - A cut segment's first part keeps its id. The other parts and the insertions
