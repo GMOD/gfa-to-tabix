@@ -298,3 +298,22 @@ reader and critic review of v7c and a Fable build plan.
 - **Open rulings:** pggb (scope is `revisited:i:0` for now); H is the
   haplotypes other than the reference's; 10 kb windows between 5 Mb and
   a whole chromosome are not drawn yet
+
+## v8 drawing, 18 December
+
+Pictures `ada:~/work/events-side-1218/png/v8/`; `check8.py` fails v7c
+and passes v8.
+
+- **Inversions:** switches that each span at least T and overlap by more
+  than half form a group, labelled with the haplotypes carrying at least
+  one `+-` and one `-+` in it: 8p23.1 120 (the best single pair gives 66),
+  chr1 144.4 Mb 299, 17q21.31 38. The false chr17 36.38 Mb and amylase
+  labels are gone. A new label, chr1 1q21 146.1–149.6 Mb "inversion, 431
+  hap.", has no outside check yet
+- **Own sequence under T is a skip;** chr1 "381 hap." is a skip. Large own
+  sequence across mostly unaligned reference is dropped (chr17 "352 hap."
+  at 43.24–43.33 Mb spans the 66 kb unaligned stretch)
+- **One width function,** w(n) = 0.5 + 7.5·√(n/463) px, keyed by three
+  sample strokes
+- **8p23.1 now lies flat** under bandage-core's layout once the short
+  capsules are gone, so it reads as a line with arcs
