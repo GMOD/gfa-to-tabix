@@ -2391,3 +2391,14 @@ Where the findings have come from so far, and the rule each gives:
   tagged graph folding as its path-anchored twin, ported to `fold.rs`.
   `parity-fold.sh` pins core 10.2.3, from before the change, so the
   fixture is not among its cases
+- **2026-12-18, no whole-chromosome overview of a walk file.** The user
+  asked for megabase and whole-chromosome views of the hosted HPRC v2.1
+  MC GRCh38 walk file, relayed from another session. Today's reader
+  refuses the all-haplotype cut of 5 Mb in 94 of 100 windows. Computing
+  events itself is a median 1.7 s per 5 Mb window, but a whole chromosome
+  reads all of its units: chr1 is 146.9 MB of the file and 15.2 s wall,
+  110 s CPU from local disk. Source: the user. Drawn from exact events,
+  merged by the reader, chr1 and chr17 read as one reference line with
+  the centromere as a knot (`ada:~/work/chrom-render-1218/`). Fix: open,
+  a precomputed events level under ADR 0011
+  (`agent-docs/ideas/waiting-on-a-call/walk-file-overview-tier.md`)
