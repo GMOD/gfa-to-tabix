@@ -1,6 +1,6 @@
 ---
 name: walk-file-overview-tier
-description: Walk files have no zoomed-out version, so megabase views are refused or take minutes. A December prototype built a coarse level from the walk file alone (each place a haplotype leaves and rejoins the reference by at least a threshold, with haplotype counts) that draws 5 Mb in under 2 s and loses no VCF allele of 10 kb or more; its pictures do not yet show a reversal, and no unit kind has been specified or reviewed.
+description: Walk files have no zoomed-out level, so megabase views are refused or slow. A December prototype and a drafted `events` unit (3.5 MB for the whole GRCh38 file) were not taken on 2026-12-18. ADR 0011's trigger is not met, and a reader can compute the same events from the existing rows in a median 1.7 s per 5 Mb. Reopen only on an issues-log entry from a consumer on a hosted file.
 metadata:
   repo: gfa-to-tabix, gfa-tabix-js
 ---
@@ -83,3 +83,32 @@ https://claude.ai/artifact/9ihTavvnhsW3FD6gKYgGs5
 - AMY1's copy number is not made readable by merging
 - No unit kind, row or pyramid of thresholds is specified. Adding one is a
   format change: ADR 0011 and three fresh reviews
+
+## Ruling, 18 December: no format change
+
+- **Not taken.** ADR 0011 needs an issues-log entry from a user or a
+  consumer on a hosted file at 1–10 Mb. There is none. The nearest,
+  2026-11-25 (HLA class II on jb2hubs), ruled that the cost is in how a
+  reader builds a cut
+- **Shipping unchanged is close.** A reader that computes events from
+  `route`, `walk` and `departure` rows without expanding steps takes, for
+  a 5 Mb window, a median 1.7 s, p90 5.4 s and worst 18.7 s, with MHC at
+  33 s (Python, one process, local disk; JavaScript and HTTP not
+  measured). It fetches a median 2.0 MB
+- **What a unit would have cost and held:** rows
+  `leavePos leaveStrand rejoinPos rejoinStrand ownBp haps`, in classes of
+  1, 10 and 100 kb, with `haps` listing haplotype indices (`i*k` for a
+  haplotype that takes the event k times). That is 3,516,019 bytes gzip'd
+  for the whole file, against 1,793,239 for counts alone. Counts alone are
+  not enough, because counts of overlapping events don't add
+- **Reversal needs path order.** Strand switches alternate along every
+  path: no exception in 74,905 traversals on 11,655 paths. Pairing
+  switches by rank from haplotype lists recovers the reversed stretches in
+  only 5,719 of 10,114 haplotype-sequences, so a reader computing events
+  from walk rows, which have path order, can mark reversal and a file of
+  events cannot
+- **Draft, scripts and results:** `ada:~/work/spec-draft-1218/`
+  (`DRAFT-NOT-ACCEPTED.md`, `results/levels.json`, `results/wintime.jsonl`,
+  `results/reversal.json`)
+- **Next is reader work, with no format change:**
+  `../../todo/reader-side-events-for-wide-views.md`
