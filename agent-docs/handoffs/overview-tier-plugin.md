@@ -33,7 +33,15 @@ Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
   deploys; jb2hubs loads 13.5.0 in the same deploy that sets
   `eventsLocation`; whatever regenerates the hosted walk file rebuilds the
   events file
-- **Left:** owner's BEFORE/AFTER page; then
+- **Owner's page:** https://claude.ai/artifact/QN3qmEz8CDkXqjZVPYFgoa (files in
+  the session scratchpad `page/`); one call open: ship unaligned (my pick)
+  or align to the ruler first
+- **Cut fault branches, not for release alone:** graph-fold
+  `reversed-record-inversion` d247609 (event found, picture unchanged),
+  bandage-core `key-chosen-haplotypes` 39306182, plugin
+  `chosen-haplotypes` 0013679a ("8 chosen haplotypes of 463 in the file").
+  Fable is planning the drawing fix (own-bp node joining the records)
+- **Left:** the owner's answer; then
   core minor release, plugin 13.5.0, events file hosted beside the walk
   file, jb2hubs `eventsLocation`, `behind.tsv`; graph-walks `docs/api.md`
   gains a line on `getHeader().holes`
