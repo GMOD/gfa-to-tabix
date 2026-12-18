@@ -5,9 +5,9 @@
 # Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
-# copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>: fly,
-# arabidopsis, rice, dog) is swept too, over gate-windows-<id>.jsonl and its own walk file, each skipped, saying so,
-# where the page has no such dataset with a walk file. jb2hubs' claimsGate.sh refuses a deploy whose page reads walks
+# copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>, one
+# per gate-windows-<id>.jsonl) is swept too, over those windows and the walk file its page reads, and a windows file
+# whose dataset the page has no walk file for fails the gate. jb2hubs' claimsGate.sh refuses a deploy whose page reads walks
 # for a dataset with no windows here. Exits 0 only when the sweep passes and every plant goes red on the
 # check it targets (a plant red only elsewhere fails the gate). With --hubs it is red on jb2hubs main 0235109, on
 # row-place at CYP2D6 (4 haplotypes inserting 14 kb at 42,134,095 drawn in the row of 38 inserting it 8 kb left),
@@ -35,23 +35,31 @@ while [ $# -gt 0 ]; do
 done
 local_walks=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz
 [ -f "$local_walks" ] && export WALKS=${WALKS:-$local_walks}
-# each other walk dataset's walk file: ada's copy of the build where it exists, else the hosted file
-declare -A walks_of=(
-  [fly]=fly_pangenome/fly-dm6-mc3.dm6
-  [arabidopsis]=arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10
-  [rice]=rice_pangenome/rice-agis1-mc.Nipponbare
-  [dog]=dog_pangenome/dog-canfam4-mc.canFam4
-)
-datasets=(fly arabidopsis rice dog)
-for id in "${datasets[@]}"; do
-  file=${walks_of[$id]#*/}.walks.gz
-  build=${file%%.*}
-  if [ -f "/mnt/sdb/cdiesh/mc/$build/walks/$file" ]; then
-    walks_of[$id]=/mnt/sdb/cdiesh/mc/$build/walks/$file
-  else
-    walks_of[$id]=https://jbrowse.org/demos/${walks_of[$id]}.walks.gz
-  fi
+# each other walk dataset: one per gate-windows-<id>.jsonl here, so a dataset given windows is swept with no list to
+# edit. Its walk file is the one the page reads (walksUrl in the jb2hubs checkout), ada's copy of the build where it
+# exists; a windows file whose dataset the page has no walk file for fails the gate, since a page it cannot read passes
+datasets=()
+for f in "$here"/gate-windows-*.jsonl; do
+  f=${f##*/gate-windows-}
+  datasets+=("${f%.jsonl}")
 done
+declare -A walks_of=()
+if [ -n "$hubs" ]; then
+  for id in "${datasets[@]}"; do
+    url=$(cd "$hubs" && node -e "import('./src/pangenome/pangenomeDataset.ts').then(m => console.log(m.PANGENOME_DATASETS.find(d => d.id === process.argv[1])?.walksUrl ?? ''))" "$id")
+    if [ -z "$url" ]; then
+      echo "claims gate: gate-windows-$id.jsonl has windows, but $hubs has no $id dataset with a walk file to sweep them on" >&2
+      exit 1
+    fi
+    file=${url##*/}
+    build=${file%%.*}
+    if [ -f "/mnt/sdb/cdiesh/mc/$build/walks/$file" ]; then
+      walks_of[$id]=/mnt/sdb/cdiesh/mc/$build/walks/$file
+    else
+      walks_of[$id]=$url
+    fi
+  done
+fi
 declare -A swept=()
 work=$(mktemp -d "${TMPDIR:-/tmp}/claims-gate.XXXXXX")
 cat > "$work/package.json" <<EOF
@@ -84,14 +92,8 @@ if [ -n "$hubs" ]; then
   for id in "${datasets[@]}"; do
     swept[$id]=0
     HUBS_DATASET=$id WALKS=${walks_of[$id]} JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-$id.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-$id.jsonl" > "$work/gate-$id.log" 2>&1 || swept[$id]=$?
-    if grep -q "HUBS_DATASET $id is no dataset with a walk file" "$work/gate-$id.log"; then
-      swept[$id]=skipped
-      rm -f "$work/gate-$id.jsonl"
-      echo "$id: skipped, the page has no $id dataset with a walk file"
-    else
-      echo "$id: $(tail -1 "$work/gate-$id.log")"
-      [ "${swept[$id]}" = 0 ] || status=${swept[$id]}
-    fi
+    echo "$id: $(tail -1 "$work/gate-$id.log")"
+    [ "${swept[$id]}" = 0 ] || status=${swept[$id]}
   done
 fi
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
@@ -99,7 +101,7 @@ tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
 for id in "${datasets[@]}"; do
-  [ ! -f "$work/gate-$id.jsonl" ] || [ "${swept[$id]:-0}" = 0 ] || [ "${swept[$id]:-0}" = skipped ] || reds "$work/gate-$id.jsonl" | sed "s/^/red on $id: /"
+  [ ! -f "$work/gate-$id.jsonl" ] || [ "${swept[$id]:-0}" = 0 ] || reds "$work/gate-$id.jsonl" | sed "s/^/red on $id: /"
 done
 window() { printf '{"kind":"window","i":0,"windowKind":"uniform","id":"%s","wide":"%s","belowBp":50,"lit":[],"record":null,"asked":"%s"}\n' "$1" "${1##*:}" "${ASKED:-}"; }
 # <name> <fault or env:NAME=VALUE> <route> <zoom on|off> <window id> <red key>...: the plant must exit 1 with a
@@ -329,7 +331,6 @@ if [ -n "$hubs" ]; then
   on() {
     local id=$1 was=${WALKS-}
     shift
-    [ "${swept[$id]}" != skipped ] || return 0
     export HUBS_DATASET=$id WALKS=${walks_of[$id]}
     plant "$1" "$2" forms off "$3" "forms|page|page:$4"
     unset HUBS_DATASET
@@ -366,7 +367,7 @@ fi
 others=
 if [ -n "$hubs" ]; then
   for id in "${datasets[@]}"; do
-    if [ "${swept[$id]}" = skipped ]; then others+=", $id's skipped"; else others+=" and $(grep -c . "$here/gate-windows-$id.jsonl") of $id's"; fi
+    others+=" and $(grep -c . "$here/gate-windows-$id.jsonl") of $id's"
   done
 fi
 echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$others on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
