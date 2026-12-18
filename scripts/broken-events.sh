@@ -8,8 +8,9 @@
 #   a dropped event, a shifted breakpoint, a changed haplotype index, a
 #   dropped *k, missingBp zeroed, a strand switch under 1 kb removed, a
 #   cover row dropped, two cover rows merged, a wrong walks:Z: hash, and
-#   two event rows swapped, and an events unit written as a plain gzip
-#   member rather than BGZF blocks.
+#   two event rows swapped, a unit written as a plain gzip member rather
+#   than BGZF blocks, an event of 100 kb or more moved to the fine unit, and
+#   one under 100 kb moved to the coarse unit.
 # Last, two broken walk files, which the writer and the checker must each
 # refuse: one #haplotype line renamed, so that a path is listed under none;
 # and a header unit stating revisited:i:1 under a directory that states
@@ -38,38 +39,50 @@ src, dst, fault = sys.argv[1:]
 data = open(src, 'rb').read()
 idx = [l.split('\t') for l in open(src + '.idx').read().split('\n')[:-1]]
 header = gzip.decompress(data[:int(idx[1][2])]).decode()
-seqs = []
+seqs = []  # [seq, length, {kind: [#unit line, rows]}]
 for line, length in zip(idx[2::2], idx[3::2]):
     o, n = int(line[1]), int(line[2])
-    entry = gzip.decompress(data[o:o + n]).decode().split('\n')[1].split('\t')
-    unit = gzip.decompress(data[int(entry[6]):int(entry[6]) + int(entry[7])]).decode().split('\n')
-    seqs.append([line[0], int(length[2]), unit[0], [r.split('\t') for r in unit[1:-1]]])
-rows = seqs[0][3]
-ev = [r for r in rows if r[3] == 'event']
-cov = [r for r in rows if r[3] == 'cover']
+    units = {}
+    for entry in gzip.decompress(data[o:o + n]).decode().split('\n')[1:-1]:
+        e = entry.split('\t')
+        unit = gzip.decompress(data[int(e[6]):int(e[6]) + int(e[7])]).decode().split('\n')
+        units[e[4]] = [unit[0], [r.split('\t') for r in unit[1:-1]]]
+    seqs.append([line[0], int(length[2]), units])
+coarse, fine = seqs[0][2]['coarse'][1], seqs[0][2]['fine'][1]
+ev = [(rows, r) for rows in (coarse, fine) for r in rows if r[3] == 'event']
+cov = [r for r in coarse if r[3] == 'cover']
 def first(test):
-    return next(r for r in ev if test(r))
+    return next((rows, r) for rows, r in ev if test(r))
+def size(r):
+    return max(int(r[8]) - int(r[9]), int(r[6]) - int(r[4]))
+def insert(rows, r):
+    rows.append(r)
+    rows.sort(key=lambda r: (r[3] != 'cover', int(r[1]), int(r[2]), '\t'.join(r).encode()))
 if fault == 'dropped-event':
-    rows.remove(first(lambda r: r[5] == r[7] and int(r[8]) == 0))
+    rows, r = first(lambda r: r[5] == r[7] and int(r[8]) == 0); rows.remove(r)
 elif fault == 'shifted-breakpoint':
-    r = first(lambda r: r[5] == r[7]); r[4] = str(int(r[4]) + 1)
+    _, r = first(lambda r: r[5] == r[7]); r[4] = str(int(r[4]) + 1)
 elif fault == 'haplotype-index':
-    r = first(lambda r: r[10].isdigit()); r[10] = str(int(r[10]) + 1)
+    _, r = first(lambda r: r[10].isdigit()); r[10] = str(int(r[10]) + 1)
 elif fault == 'dropped-k':
-    r = first(lambda r: '*' in r[10]); r[10] = r[10].split('*')[0]
+    _, r = first(lambda r: '*' in r[10]); r[10] = r[10].split('*')[0]
 elif fault == 'missing-zeroed':
-    r = first(lambda r: r[9] != '0'); r[9] = '0'
+    _, r = first(lambda r: r[9] != '0'); r[9] = '0'
 elif fault == 'small-switch-removed':
-    rows.remove(first(lambda r: r[5] != r[7] and int(r[6]) - int(r[4]) < 1000))
+    rows, r = first(lambda r: r[5] != r[7] and int(r[6]) - int(r[4]) < 1000); rows.remove(r)
 elif fault == 'cover-dropped':
-    rows.remove(cov[-1])
+    coarse.remove(cov[-1])
 elif fault == 'cover-merged':
-    cov[0][2] = cov[1][2]; rows.remove(cov[1])
+    cov[0][2] = cov[1][2]; coarse.remove(cov[1])
 elif fault == 'wrong-hash':
     h = header.rstrip('\n').rsplit(':', 1)[1]
     header = header.replace(h, '%016x' % (int(h, 16) ^ 1))
 elif fault == 'out-of-order':
-    i, j = rows.index(ev[0]), rows.index(ev[1]); rows[i], rows[j] = rows[j], rows[i]
+    i, j = fine.index(ev[-2][1]), fine.index(ev[-1][1]); fine[i], fine[j] = fine[j], fine[i]
+elif fault == 'large-row-in-fine':
+    rows, r = first(lambda r: size(r) >= 100000); rows.remove(r); insert(fine, r)
+elif fault == 'small-row-in-coarse':
+    rows, r = first(lambda r: size(r) < 100000); rows.remove(r); insert(coarse, r)
 elif fault not in ('none', 'plain-gzip'):
     sys.exit(f'plant.py: no fault {fault}')
 def bgzf(text):
@@ -84,11 +97,14 @@ def bgzf(text):
     return out
 packed = bgzf(header.encode())
 directory = [header.rstrip('\n'), f'#header\t0\t{len(packed)}']
-for seq, n, line, rs in seqs:
-    unit = (line + '\n' + ''.join('\t'.join(r) + '\n' for r in rs)).encode()
-    unit = gzip.compress(unit, mtime=0) if fault == 'plain-gzip' else bgzf(unit)
-    table = bgzf(f'#unit\t{seq}\t0\t{n}\ttable\t.\n#entry\t{seq}\t0\t{n}\tevents\t.\t{len(packed)}\t{len(unit)}\n'.encode())
-    packed += unit
+for seq, n, units in seqs:
+    table = f'#unit\t{seq}\t0\t{n}\ttable\t.\n'
+    for kind, (line, rs) in units.items():
+        unit = (line + '\n' + ''.join('\t'.join(r) + '\n' for r in rs)).encode()
+        unit = gzip.compress(unit, mtime=0) if fault == 'plain-gzip' else bgzf(unit)
+        table += f'#entry\t{seq}\t0\t{n}\t{kind}\t.\t{len(packed)}\t{len(unit)}\n'
+        packed += unit
+    table = bgzf(table.encode())
     directory += [f'{seq}\t{len(packed)}\t{len(table)}', f'#length\t{seq}\t{n}']
     packed += table
 packed += bytes.fromhex('1f8b08040000000000ff0600424302001b0003000000000000000000')
@@ -97,7 +113,7 @@ open(dst, 'wb').write(packed)
 open(dst + '.idx', 'w').write('\n'.join(directory) + '\n')
 EOF
 for fault in dropped-event shifted-breakpoint haplotype-index dropped-k missing-zeroed small-switch-removed \
-             cover-dropped cover-merged wrong-hash out-of-order plain-gzip; do
+             cover-dropped cover-merged wrong-hash out-of-order plain-gzip large-row-in-fine small-row-in-coarse; do
   if ! python3 -I "$dir/plant.py" "$dir/good.events.gz" "$dir/$fault.events.gz" "$fault" > "$dir/log" 2>&1; then
     echo "broken-events: $fault: could not plant it: $(tail -1 "$dir/log")"; failed=1; continue
   fi

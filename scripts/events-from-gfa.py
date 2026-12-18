@@ -13,6 +13,7 @@ import gzip, random, sys
 from collections import defaultdict
 
 FLOOR = 1000
+COARSE = 100_000
 
 
 def gen(seed, out):
@@ -47,7 +48,7 @@ def gen(seed, out):
     off = []
     for _ in range(12):
         nid += 1
-        ln = rnd.choice([1, 30, 400, 999, 1000, 1001, 2600, 8000])
+        ln = rnd.choice([1, 30, 400, 999, 1000, 1001, 2600, 8000, 99999, 100000])
         lines.append(f'S\t{nid}\t*\tLN:i:{ln}')
         length[nid] = ln
         off.append(nid)
@@ -235,19 +236,37 @@ def expect(gfa, ref, tile):
         ev.sort()
         rows += [t[2].decode() for t in ev]
         out[name] = rows
-    return out
+    return out, holes
 
 
 def cmp(gfa, ref, tile, events):
-    want = expect(gfa, ref, int(tile))
+    want, holes = expect(gfa, ref, int(tile))
+
+    def inside(name, x, y):
+        return sum(max(0, min(y, v) - max(x, u)) for u, v in holes.get(name, []))
     got = defaultdict(list)
+    bad = 0
+    kind = None
     for l in gzip.open(events, 'rt'):
         l = l.rstrip('\n')
-        if l.startswith('#unit') and l.split('\t')[4] == 'events':
-            got[l.split('\t')[1]]
+        if l.startswith('#unit'):
+            kind = l.split('\t')[4]
+            if kind in ('coarse', 'fine'):
+                got[l.split('\t')[1]]
         elif not l.startswith('#'):
-            got[l.split('\t')[0]].append(l)
-    bad = 0
+            f = l.split('\t')
+            if f[3] == 'event':
+                large = max(int(f[8]) - int(f[9]), int(f[6]) - int(f[4]) - inside(f[0], int(f[4]), int(f[6]))) >= COARSE
+                if kind != ('coarse' if large else 'fine'):
+                    bad = 1
+                    print(f'  in the {kind} unit:', l)
+            got[f[0]].append(l)
+    # cover rows first, then event rows of both units in one order
+    for name, rows in got.items():
+        cover = [r for r in rows if r.split('\t')[3] == 'cover']
+        ev = [r for r in rows if r.split('\t')[3] == 'event']
+        ev.sort(key=lambda r: (int(r.split('\t')[1]), int(r.split('\t')[2]), r.encode()))
+        got[name] = cover + ev
     for name in sorted(set(want) | set(got)):
         w, g = want.get(name, []), got.get(name, [])
         if w != g:

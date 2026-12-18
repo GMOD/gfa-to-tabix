@@ -1,7 +1,8 @@
 // gfa-to-tabix events: a walk file's events file (docs/events-format.md,
-// ADR 0019), read from the walk file alone. One `events` unit per reference
-// sequence: its `cover` rows, then its `event` rows, in the walk file's
-// container (units.rs).
+// ADR 0019), read from the walk file alone. Per reference sequence, in the
+// walk file's container (units.rs): a `coarse` unit of its `cover` rows and
+// its `event` rows of 100 kb or more, then a `fine` unit of its other `event`
+// rows where it has any.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, File};
@@ -17,6 +18,10 @@ use crate::units::UnitFile;
 
 // The least size of an event the file holds
 const FLOOR: u64 = 1000;
+
+// The least size of an event in a sequence's `coarse` unit; smaller ones
+// are in its `fine` unit
+const COARSE: u64 = 100_000;
 
 // An event, the way round with the lesser leavePos, `+` first on a tie;
 // strands are b'+' or b'-', which sort that way
@@ -283,11 +288,15 @@ impl Sequence<'_> {
             .sum()
     }
 
+    // The larger of ownBp - missingBp and the span less the holes in it
+    fn size(&self, key: &Key) -> u64 {
+        let span = key.rejoin - key.leave - self.holes_inside(key.leave, key.rejoin);
+        key.own.saturating_sub(key.missing).max(span)
+    }
+
     // An event is kept where its size is FLOOR or more, or its strands differ
     fn kept(&self, key: &Key) -> bool {
-        let span = key.rejoin - key.leave - self.holes_inside(key.leave, key.rejoin);
-        key.leave_strand != key.rejoin_strand
-            || key.own.saturating_sub(key.missing).max(span) >= FLOOR
+        key.leave_strand != key.rejoin_strand || self.size(key) >= FLOOR
     }
 
     // Checks a unit's #unit line against its table entry and returns its rows
@@ -485,12 +494,7 @@ fn haps_text(haps: &BTreeMap<u32, u32>) -> String {
 
 // The `events` unit's rows of one sequence: its cover rows, then its event
 // rows in order of start, end and text
-fn sequence_rows(
-    walks: &Walks,
-    name: &str,
-    table: &[u8],
-    threads: usize,
-) -> Result<(u64, Vec<u8>, usize, usize), String> {
+fn sequence_rows(walks: &Walks, name: &str, table: &[u8], threads: usize) -> Result<Rows, String> {
     let what = format!("{}: {name}'s table", walks.path);
     let mut lines = table.split(|&b| b == b'\n').filter(|l| !l.is_empty());
     let head = cols(lines.next().unwrap_or_default());
@@ -610,14 +614,14 @@ fn sequence_rows(
             }
         }
     }
-    let mut text = Vec::new();
+    let mut coarse = Vec::new();
     for (start, end, haps) in &cover {
         let haps: BTreeMap<u32, u32> = haps.iter().map(|&h| (h, 1)).collect();
-        text.extend_from_slice(
+        coarse.extend_from_slice(
             format!("{name}\t{start}\t{end}\tcover\t{}\n", haps_text(&haps)).as_bytes(),
         );
     }
-    let mut rows: Vec<(u64, u64, Vec<u8>)> = events
+    let mut rows: Vec<(u64, u64, Vec<u8>, bool)> = events
         .iter()
         .map(|(key, haps)| {
             let start = key.leave.saturating_sub(1);
@@ -632,14 +636,40 @@ fn sequence_rows(
                 key.missing,
                 haps_text(haps)
             );
-            (start, end, line.into_bytes())
+            (start, end, line.into_bytes(), sequence.size(key) >= COARSE)
         })
         .collect();
     rows.sort_unstable();
-    for (_, _, line) in &rows {
-        text.extend_from_slice(line);
+    let mut fine = Vec::new();
+    let mut coarse_events = 0;
+    for (_, _, line, large) in &rows {
+        if *large {
+            coarse.extend_from_slice(line);
+            coarse_events += 1;
+        } else {
+            fine.extend_from_slice(line);
+        }
     }
-    Ok((length, text, cover.len(), rows.len()))
+    Ok(Rows {
+        length,
+        coarse,
+        fine,
+        covers: cover.len(),
+        coarse_events,
+        fine_events: rows.len() - coarse_events,
+    })
+}
+
+// A sequence's two units' rows
+struct Rows {
+    length: u64,
+    // cover rows, then event rows of COARSE or more
+    coarse: Vec<u8>,
+    // event rows under COARSE, none for no unit
+    fine: Vec<u8>,
+    covers: usize,
+    coarse_events: usize,
+    fine_events: usize,
 }
 
 pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
@@ -649,20 +679,28 @@ pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
     let header = format!("#events\twalks:Z:{}\n", walks.hash);
     let mut out = UnitFile::create(&path, header.as_bytes(), threads)?;
     let mut file = File::open(&walks.path).map_err(|e| format!("{}: {e}", walks.path))?;
-    let (mut covers, mut events) = (0, 0);
+    let (mut covers, mut coarse, mut fine) = (0, 0, 0);
     for (name, offset, length) in &walks.sequences {
         let table = read_unit(&mut file, &walks.path, *offset, *length)?;
-        let (bp, text, c, e) = sequence_rows(&walks, name, &table, threads)?;
-        out.begin(name.as_bytes(), (0, bp), "events", ".")?;
-        out.write(&text)?;
+        let rows = sequence_rows(&walks, name, &table, threads)?;
+        let bp = rows.length;
+        out.begin(name.as_bytes(), (0, bp), "coarse", ".")?;
+        out.write(&rows.coarse)?;
         out.end()?;
+        if !rows.fine.is_empty() {
+            out.begin(name.as_bytes(), (0, bp), "fine", ".")?;
+            out.write(&rows.fine)?;
+            out.end()?;
+        }
         out.table(name.as_bytes(), bp)?;
-        covers += c;
-        events += e;
+        covers += rows.covers;
+        coarse += rows.coarse_events;
+        fine += rows.fine_events;
     }
     out.finish()?;
     eprintln!(
-        "{} sequences, {covers} cover rows, {events} event rows -> {path} (+ .idx), walks:Z:{}",
+        "{} sequences, {covers} cover rows, {coarse} event rows of 100 kb or more in coarse \
+         units, {fine} under 100 kb in fine units -> {path} (+ .idx), walks:Z:{}",
         walks.sequences.len(),
         walks.hash
     );

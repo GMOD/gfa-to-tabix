@@ -89,9 +89,12 @@ fn events_of(walks: &str, out: &str) -> Output {
     tool().args(["events", walks, "-o", out]).output().unwrap()
 }
 
-// Each sequence's `events` unit rows, without the #unit line, after checking
-// the header and directory: one table per sequence listing one events unit
-fn read_events(prefix: &str) -> (String, BTreeMap<String, Vec<String>>) {
+type Units = BTreeMap<String, Vec<(String, Vec<String>)>>;
+
+// Each sequence's units, by kind, with their rows without the #unit line,
+// after checking the header and directory: each table lists a `coarse`
+// unit, then a `fine` unit or none, each over the whole sequence
+fn read_units(prefix: &str) -> (String, Units) {
     let data = fs::read(format!("{prefix}.events.gz")).unwrap();
     let directory = fs::read_to_string(format!("{prefix}.events.gz.idx")).unwrap();
     let unit = |offset: &str, length: &str| {
@@ -112,18 +115,33 @@ fn read_events(prefix: &str) -> (String, BTreeMap<String, Vec<String>>) {
             .skip(1)
             .map(|l| l.split('\t').collect())
             .collect();
-        assert_eq!(entries.len(), 1, "{table}");
-        assert_eq!(
-            &entries[0][1..6],
-            [pair[0][0], "0", pair[1][2], "events", "."]
+        let kinds: Vec<&str> = entries.iter().map(|e| e[4]).collect();
+        assert!(
+            kinds == ["coarse"] || kinds == ["coarse", "fine"],
+            "{table}"
         );
-        let text = unit(entries[0][6], entries[0][7]);
-        units.insert(
-            pair[0][0].to_string(),
-            text.lines().skip(1).map(String::from).collect(),
-        );
+        let mut seq = Vec::new();
+        for e in &entries {
+            assert_eq!(&e[1..6], [pair[0][0], "0", pair[1][2], e[4], "."]);
+            let text = unit(e[6], e[7]);
+            seq.push((
+                e[4].to_string(),
+                text.lines().skip(1).map(String::from).collect(),
+            ));
+        }
+        units.insert(pair[0][0].to_string(), seq);
     }
     (header, units)
+}
+
+// Each sequence's rows, its coarse unit's then its fine unit's
+fn read_events(prefix: &str) -> (String, BTreeMap<String, Vec<String>>) {
+    let (header, units) = read_units(prefix);
+    let rows = units
+        .into_iter()
+        .map(|(seq, units)| (seq, units.into_iter().flat_map(|(_, rows)| rows).collect()))
+        .collect();
+    (header, rows)
 }
 
 fn rows(prefix: &str) -> Vec<String> {
@@ -643,4 +661,49 @@ fn walks_z_does_not_detect_a_change_that_keeps_every_length() {
     );
     fs::remove_dir_all(&a).unwrap();
     fs::remove_dir_all(&b).unwrap();
+}
+
+// Node 2 is 200,000 bp. A skips it: an event of 200 kb, in the coarse unit
+// with the cover row. B adds node 9, 99,999 bp: under 100 kb, in the fine
+// unit. C walks node 1 reversed and then 2: a strand switch of size
+// 6,000, which goes by size to the fine unit
+#[test]
+fn events_of_100_kb_or_more_are_in_the_coarse_unit_and_the_rest_in_the_fine() {
+    let dir = scratch();
+    let walks = walk_file(
+        &dir,
+        &gfa(
+            &[(1, 6000), (2, 200_000), (3, 6000), (9, 99_999)],
+            &[
+                "GRCh38 0 chr 0 >1>2>3",
+                "A 1 a 0 >1>3",
+                "B 1 b 0 >1>9>2>3",
+                "C 1 c 0 <1>2>3",
+            ],
+        ),
+        &["--tile", "1000000"],
+    );
+    let out = dir.join("e").to_str().unwrap().to_string();
+    assert!(events_of(&walks, &out).status.success());
+    let (_, units) = read_units(&out);
+    assert_eq!(
+        units["GRCh38#0#chr"],
+        [
+            (
+                "coarse".to_string(),
+                tabbed(&[
+                    "GRCh38#0#chr 0    212000 cover 0,1,2",
+                    "GRCh38#0#chr 5999 206001 event 6000 + 206000 + 0 0 0",
+                ])
+            ),
+            (
+                "fine".to_string(),
+                tabbed(&[
+                    "GRCh38#0#chr 0    6001   event 0    - 6000 + 0     0 2",
+                    "GRCh38#0#chr 5999 6001   event 6000 + 6000 + 99999 0 1",
+                ])
+            ),
+        ]
+    );
+    fs::remove_dir_all(&dir).unwrap();
 }

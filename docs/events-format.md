@@ -22,8 +22,9 @@ gfa-to-tabix events hprc-v2.1-mc-grch38.GRCh38.walks.gz
 <walk file>.events.gz
   header      the walk file it was built from
   per reference sequence:
-    events    the sequence's cover rows, then its event rows
-    table     where the events unit's bytes are
+    coarse    the sequence's cover rows, then its event rows of 100 kb or more
+    fine      its other event rows, where it has any
+    table     where the two units' bytes are
   BGZF EOF block
 
 <walk file>.events.gz.idx
@@ -37,18 +38,24 @@ sequence of `#entry` lines, and a directory of `#header`, sequence and
 [The directory](walks-format.md#the-directory) give them. Lines follow
 [Text](walks-format.md#text).
 
-- **One `events` unit per reference sequence,** `#unit seq 0 <length> events .`,
-  where `length` is the walk file's length of the sequence. Every sequence
-  of the walk file has one, in the walk file's order
-- **The table** lists that one unit. The `#length` line states the same
-  length as the table
+- **Two units per reference sequence,** `#unit seq 0 <length> coarse .`
+  and `#unit seq 0 <length> fine .`, where `length` is the walk file's
+  length of the sequence. Every sequence of the walk file has a `coarse`
+  unit, in the walk file's order. A sequence with no event row under
+  100 kb has no `fine` unit
+- **The table** lists the `coarse` unit, then the `fine` unit where there
+  is one. The `#length` line states the same length as the table
+- **A whole-chromosome view fetches the `coarse` unit alone;** a window of
+  1 to 10 Mb fetches both. On the hosted GRCh38 file chr1's `coarse` unit
+  is 44,095 bytes and its `fine` unit 292,741
 - **Haplotypes are numbers:** a haplotype is the number of its `#haplotype`
   line in the walk file's header, counted from 0. The reference has no
   `#haplotype` line and is in no row's `haps`
 - **A reader also reads the walk file's directory and header unit:** the
   directory for the hash, and the header unit for the haplotypes' names,
-  how many there are, and the holes. That is one request more than the
-  events file's own
+  how many there are, and the holes. Those are two requests more than
+  the events file's own, and a graph track that reads the walk file makes
+  them anyway
 
 ## Header
 
@@ -78,8 +85,10 @@ GRCh38 walk file's is `545a221ac3925a11`.
 ## Rows
 
 Every line after the `#unit` line begins `seq start end kind`, 0-based and
-half-open as in BED. An `events` unit holds its `cover` rows, then its
-`event` rows.
+half-open as in BED. A `coarse` unit holds the sequence's `cover` rows,
+then its `event` rows of size 100,000 or more. A `fine` unit holds its
+other `event` rows, size 1,000 to 99,999 and strand switches under 1,000.
+A strand switch goes by its size like any other row.
 
 ### cover
 
@@ -154,8 +163,10 @@ step.
   no more than the sequence's length. It bounds the two breakpoints; for a
   strand switch or a `- -` row it states nothing about the reference
   between them
-- **Order:** event rows are in order of `start`, then `end`, then their
-  bytes
+- **Unit:** a row of size 100,000 or more is in the `coarse` unit, and
+  any other in the `fine` unit
+- **Order:** in each unit, event rows are in order of `start`, then `end`,
+  then their bytes
 
 | Strands | The event |
 |---|---|
@@ -188,6 +199,8 @@ A reader:
   `nodes`, `route` and `walk` rows in that sequence's tiles and detail
   units, its `departure` rows, the header's `#haplotype` and `#hole` lines,
   the sequence's length and the floor of 1,000 bp, and nothing else
+- **The unit an event row is in** is determined by its size and the
+  boundary of 100,000 bp, and nothing else
 - **The cover rows of a sequence** are determined by which paths have a
   `walk` or `abridged` row in each of its tiles and their detail units, the
   tiles' extents and the `#haplotype` lines, and nothing else
@@ -249,11 +262,13 @@ piece's routes are in its detail unit and its haplotype is in its tile's
 1 to 6 of 6,000 bp, 7 of 3,000), built with `--walks --refs GRCh38 --tile
 10000`. The walk file's haplotypes are `D#1`, `H#1`, `I#1` and `Q#0`,
 numbered 0 to 3, and its tiles' extents are 0–12000, 12000–24000 and
-24000–30000. `tests/events.rs` checks the unit:
+24000–30000. No event reaches 100 kb, so the `coarse` unit holds the
+`cover` row alone. `tests/events.rs` checks the units:
 
 ```
-#unit  GRCh38#0#chr  0  30000  events  .
+#unit  GRCh38#0#chr  0  30000  coarse  .
 GRCh38#0#chr  0      30000  cover  0,1,2,3
+#unit  GRCh38#0#chr  0  30000  fine    .
 GRCh38#0#chr  0      24001  event  0      -  24000  -  0     0  0
 GRCh38#0#chr  5999   12001  event  6000   +  12000  +  6000  0  3
 GRCh38#0#chr  5999   18001  event  6000   +  18000  -  0     0  2
@@ -293,7 +308,8 @@ W  U       1  u    0       3000    >8>9
   a departure over missing bases, own bases on another reference sequence,
   a strand switch under 1 kb and at one position, a haplotype that takes
   an event twice either way round, a jump back, cover rows that skip
-  stretches and span holes, routes in detail units, two walk files with
+  stretches and span holes, rows of 100 kb or more in the `coarse` unit
+  and the rest in the `fine` unit, routes in detail units, two walk files with
   one directory and different events, the same bytes on 1 and 8 threads,
   and the refusals
 - [scripts/check-events.py](../scripts/check-events.py) recomputes every

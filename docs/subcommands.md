@@ -314,4 +314,4 @@ gfa-to-tabix events hprc-v2.1-mc-grch38.GRCh38.walks.gz
 - It refuses a walk file that does not state `format:i:8` and
   `revisited:i:0`, and one with a path listed under no `#haplotype` line
 - On ada, the hosted HPRC v2.1 MC GRCh38 walk file takes 15 s and 234 MB at
-  24 threads, and gives 3.6 MB
+  24 threads, and gives 3.6 MB, of which chr1's `coarse` unit is 44 KB

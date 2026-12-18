@@ -10,10 +10,12 @@
 #   length, #header, and per walk sequence, in the walk file's order, its
 #   table's line and a #length line stating the walk file's length;
 # - the data file: BGZF blocks end to end; the header unit, then per
-#   sequence one events unit and its table, which lists it, each starting a
+#   sequence its units and its table, which lists them, each starting a
 #   block, then the BGZF EOF block, with no gap;
-# - each events unit: its #unit line, its cover rows and its event rows, row
-#   by row, and the order of the event rows (start, end, then bytes).
+# - per sequence a coarse unit, of its cover rows and its event rows of
+#   100 kb or more, then a fine unit of its other event rows where it has
+#   any, which its table lists in that order: each unit's #unit line and
+#   rows, row by row, and the order of its event rows (start, end, bytes).
 # A route's leave and rejoin come from the tile's ref rows, a walk row takes
 # a route once per choice that names it, and a departure record counts once
 # per path, hapStart, leavePos and rejoinPos, whatever bins repeat it.
@@ -31,6 +33,7 @@ from collections import defaultdict
 from multiprocessing import Pool
 
 FLOOR = 1000
+COARSE = 100_000
 EOF = bytes.fromhex('1f8b08040000000000ff0600424302001b0003000000000000000000')
 
 
@@ -107,9 +110,13 @@ def inside_holes(holes, a, b):
     return sum(max(0, min(b, y) - max(a, x)) for x, y in holes)
 
 
-def keep(key, holes):
+def size(key, holes):
     lv, ls, rj, rs, own, miss = key
-    return ls != rs or max(own - miss, rj - lv - inside_holes(holes, lv, rj)) >= FLOOR
+    return max(own - miss, rj - lv - inside_holes(holes, lv, rj))
+
+
+def keep(key, holes):
+    return key[1] != key[3] or size(key, holes) >= FLOOR
 
 
 W = {}
@@ -275,9 +282,14 @@ def expected(walks, procs):
         for key, counts in found[seq].items():
             lv, ls, rj, rs, own, miss = key
             s, e = max(lv - 1, 0), min(rj + 1, n)
-            ev.append((s, e, f'{seq}\t{s}\t{e}\tevent\t{lv}\t{ls}\t{rj}\t{rs}\t{own}\t{miss}\t{haps_column(counts)}'))
+            ev.append((s, e, f'{seq}\t{s}\t{e}\tevent\t{lv}\t{ls}\t{rj}\t{rs}\t{own}\t{miss}\t{haps_column(counts)}',
+                       size(key, holes.get(seq, [])) >= COARSE))
         ev.sort(key=lambda t: (t[0], t[1], t[2].encode()))
-        result.append((seq, n, rows + [t[2] for t in ev]))
+        units = [('coarse', rows + [t[2] for t in ev if t[3]])]
+        fine = [t[2] for t in ev if not t[3]]
+        if fine:
+            units.append(('fine', fine))
+        result.append((seq, n, units))
     header = f'#events\twalks:Z:{fnv(raw)}'
     return header, result
 
@@ -315,7 +327,7 @@ def main():
     lines = idx[2:]
     if len(lines) != 2 * len(want):
         disagree('directory', f'{len(lines)} sequence and #length lines for {len(want)} sequences')
-    for k, (seq, n, rows) in enumerate(want):
+    for k, (seq, n, units) in enumerate(want):
         if 2 * k + 1 >= len(lines):
             break
         line, length = lines[2 * k], lines[2 * k + 1]
@@ -324,40 +336,51 @@ def main():
             continue
         toff, tlen = int(line[1]), int(line[2])
         table = gzip.decompress(data[toff:toff + tlen]).decode().split('\n')
-        entry = table[1].split('\t') if len(table) > 1 else []
-        if (table[0] != f'#unit\t{seq}\t0\t{n}\ttable\t.' or len(table) != 3 or table[2] != ''
-                or entry[:6] != ['#entry', seq, '0', str(n), 'events', '.']):
-            disagree('table', f'{seq}: {table}')
+        entries = [e.split('\t') for e in table[1:-1]]
+        kinds = [k for k, _ in units]
+        if (table[0] != f'#unit\t{seq}\t0\t{n}\ttable\t.' or table[-1] != ''
+                or [e[:6] for e in entries] != [['#entry', seq, '0', str(n), k, '.'] for k in kinds]):
+            disagree('table', f'{seq}: {table}, want units {kinds}')
             continue
-        uoff, ulen = int(entry[6]), int(entry[7])
-        for name, a in (('events unit', uoff), ('table', toff), ('end of table', toff + tlen)):
+        for name, a in (('table', toff), ('end of table', toff + tlen)):
             if a not in blocks:
                 disagree('BGZF', f'{seq}: the {name} at byte {a} does not start a BGZF block')
-        if uoff != at or uoff + ulen != toff:
-            disagree('table', f'{seq}: the events unit at {uoff}+{ulen} and table at {toff} do not follow byte {at}')
+        for entry, (kind, rows) in zip(entries, units):
+            uoff, ulen = int(entry[6]), int(entry[7])
+            if uoff not in blocks:
+                disagree('BGZF', f'{seq}: the {kind} unit at byte {uoff} does not start a BGZF block')
+            if uoff != at:
+                disagree('table', f'{seq}: the {kind} unit at {uoff} does not follow byte {at}')
+            at = uoff + ulen
+            got = gzip.decompress(data[uoff:uoff + ulen]).decode().split('\n')
+            if got[0] != f'#unit\t{seq}\t0\t{n}\t{kind}\t.' or got[-1] != '':
+                disagree('unit', f'{seq}: #unit line {got[0]!r}')
+            got = got[1:-1]
+            ev = [r.split('\t') for r in got if r.split('\t')[3:4] == ['event']]
+            order = [(int(r[1]), int(r[2]), '\t'.join(r).encode()) for r in ev]
+            if order != sorted(order):
+                i = next(i for i in range(1, len(order)) if order[i] < order[i - 1])
+                disagree('order', f'{seq} {kind}: event row {i} comes before the one above it')
+            if got != rows:
+                gs, ws = set(got), set(rows)
+                for r in sorted(ws - gs, key=lambda r: (r.split('\t')[3], r)):
+                    disagree(f'missing {r.split(chr(9))[3]} in {kind}', f'{seq}: {r}')
+                for r in sorted(gs - ws, key=lambda r: (r.split('\t')[3], r)):
+                    disagree(f'extra {r.split(chr(9))[3]} in {kind}', f'{seq}: {r}')
+                if gs == ws:
+                    disagree('order', f'{seq} {kind}: the rows are right and their order is not')
+        if at != toff:
+            disagree('table', f'{seq}: the table at {toff} does not follow byte {at}')
         at = toff + tlen
-        got = gzip.decompress(data[uoff:uoff + ulen]).decode().split('\n')
-        if got[0] != f'#unit\t{seq}\t0\t{n}\tevents\t.' or got[-1] != '':
-            disagree('unit', f'{seq}: #unit line {got[0]!r}')
-        got = got[1:-1]
-        ev = [r.split('\t') for r in got if r.split('\t')[3:4] == ['event']]
-        order = [(int(r[1]), int(r[2]), '\t'.join(r).encode()) for r in ev]
-        if order != sorted(order):
-            i = next(i for i in range(1, len(order)) if order[i] < order[i - 1])
-            disagree('order', f'{seq}: event row {i} comes before the one above it: {got[i]}')
-        if got != rows:
-            gs, ws = set(got), set(rows)
-            for r in sorted(ws - gs, key=lambda r: (r.split('\t')[3], r)):
-                disagree('missing ' + r.split('\t')[3], f'{seq}: {r}')
-            for r in sorted(gs - ws, key=lambda r: (r.split('\t')[3], r)):
-                disagree('extra ' + r.split('\t')[3], f'{seq}: {r}')
-            if gs == ws:
-                disagree('order', f'{seq}: the rows are right and their order is not')
     if data[at:] != EOF:
         disagree('file', f'bytes from {at} are not the BGZF EOF block alone')
-    nev = sum(1 for _, _, rows in want for r in rows if r.split('\t')[3] == 'event')
-    ncov = sum(1 for _, _, rows in want for r in rows if r.split('\t')[3] == 'cover')
-    print(f'{len(want)} sequences, {ncov} cover rows, {nev} event rows expected; walks:Z:{header.rsplit(":", 1)[1]}')
+    count = defaultdict(int)
+    for _, _, units in want:
+        for kind, rows in units:
+            for r in rows:
+                count[kind, r.split('\t')[3]] += 1
+    print(f'{len(want)} sequences, {count["coarse", "cover"]} cover rows, {count["coarse", "event"]} event rows '
+          f'in coarse units and {count["fine", "event"]} in fine units expected; walks:Z:{header.rsplit(":", 1)[1]}')
     if not bad:
         print('agreed: every row, the order, the header, the hash, the tables and the directory')
         return 0

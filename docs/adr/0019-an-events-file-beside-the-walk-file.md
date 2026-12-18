@@ -14,11 +14,13 @@
     It is the first side file
   - the walk file, walk format 8 and the hosted files' bytes do not
     change. `docs/walks-format.md` does not mention events files
-  - per reference sequence, one `events` unit: `cover` rows, which
-    haplotypes step the reference tile by tile, then `event` rows, each
-    place a path leaves the sequence and rejoins it by 1,000 bp or more,
-    or on the other strand, with the haplotypes that take it and how many
-    times
+  - per reference sequence, a `coarse` unit and a `fine` unit. `cover`
+    rows, which haplotypes step the reference tile by tile, are in
+    `coarse`. `event` rows, each place a path leaves the sequence and
+    rejoins it by 1,000 bp or more, or on the other strand, with the
+    haplotypes that take it and how many times, are in `coarse` from a
+    size of 100 kb and in `fine` below it. A whole-chromosome view
+    fetches `coarse` alone
   - the events file's header is one line, `#events walks:Z:<hash>`, which
     names its walk file by FNV-1a 64 over every byte of the walk
     directory. This is the pairing rule
@@ -29,7 +31,7 @@
   - merging, pairing switches into reversed stretches, stubs, hiding rare
     events and labels stay with the reader
 - **Rejects:** a unit kind inside the walk file; a pyramid of units capped
-  by row count; a Tabix-indexed BED file; counts without haplotypes; any
+  by row count; one unit per sequence holding every row; a Tabix-indexed BED file; counts without haplotypes; any
   row that marks a stretch walked in reverse
 - **Applies** [ADR 0011](0011-format-7-is-frozen.md)'s trigger, scope and
   burden through ADR 0016's route for later additions
@@ -55,10 +57,11 @@
 
 ```
 #events  walks:Z:545a221ac3925a11
-#unit  GRCh38#0#chr1  0       248956422  events  .
+#unit  GRCh38#0#chr1  0       248956422  coarse  .
 GRCh38#0#chr1  0       131955  cover  228,275,343,351,399,407
 GRCh38#0#chr1  131955  328563  cover  .
 …
+#unit  GRCh38#0#chr1  0       248956422  fine    .
 GRCh38#0#chr1  10001   10003   event  10002  +  10002  +  1800  0  399
 …
 ```
@@ -87,8 +90,9 @@ GRCh38#0#chr1  10001   10003   event  10002  +  10002  +  1800  0  399
   bytes, all 195 sequences. The hosted CHM13-referenced file is not built
 - **Need:** cost-only, in ADR 0016's terms. The walk file's rows hold
   every event; the events file saves a reader the cost of computing them
-- **Burden:** against shipping unchanged, chr1's overview is one unit of
-  337,063 bytes against 146.9 MB and 15.2 s. Below 1 kb, and for reversed
+- **Burden:** against shipping unchanged, chr1's whole-chromosome
+  overview is one `coarse` unit of 44,095 bytes, and with `fine` 336,836,
+  against 146.9 MB and 15.2 s. Below 1 kb, and for reversed
   stretches, a reader still reads the walk file
 - **Checker evidence:** below
 
@@ -139,7 +143,7 @@ more requests when a reader opens it, its directory and its header; and a
 walk file hosted without its events file, which a reader must say it
 lacks rather than draw an empty chromosome.
 
-## Container: the walk file's, one flat unit per sequence
+## Container: the walk file's, two units per sequence
 
 - **The walk file's container,** `UnitFile` unchanged: a reader of walk
   files already reads it, and a sequence's unit is one range request
@@ -148,14 +152,38 @@ lacks rather than draw an empty chromosome.
   90,211 more; the same rows as a Tabix-indexed BGZF BED file, 3,747,374
   bytes plus a 130,028-byte `.tbi`. Not taken: larger, and a reader of
   walk files already reads the unit container
-- **No pyramid.** Draft v2's pyramid capped at 4,096 rows a unit was
-  5,675,591 bytes against 3.44 MB flat, since its rows repeat across
-  levels. chr1's flat unit, the largest, was 323,458 bytes and parsed in
-  18 ms in Node; the prototype's chr1, with `cover` and `missingBp`, was
-  339,467 bytes and parsed in a median 31.5 ms
-- **As built:** 3,629,247 bytes and a directory of 15,242, for 195
-  sequences, 1,755 `cover` rows and 237,708 event rows. chr1's unit is
-  337,063 bytes and chr17's 158,706
+- **The coarse tier is not weighed down by the fine rows.** With one unit
+  per sequence, a whole-chromosome view of chr1 fetched all 337,063 bytes
+  of it, though it draws rows of 100 kb or more alone. What a reader
+  fetched to open and draw chr1 whole, with one unit:
+
+  | Request | Bytes | A graph track reading the walk file fetches it anyway |
+  |---|---|---|
+  | events `.idx` | 15,242 | no |
+  | walk `.idx`, for the hash | 8,149 | yes |
+  | walk header unit, for names, holes and the count | 1,367 | yes |
+  | chr1's events table | 95 | no |
+  | chr1's events unit | 337,063 | no |
+  | in all, 5 requests | 361,916 | |
+
+  With the split, the table is 113 bytes and the unit is `coarse`,
+  44,095 bytes: 68,972 bytes in the same 5 requests, of which 53,456 are
+  the events file's own
+- **Two classes, not a pyramid.** One boundary, at 100 kb, the size the
+  whole-chromosome pictures were drawn from, splits each sequence in two:
+  `coarse` holds the `cover` rows and the 32,463 event rows of 100 kb or
+  more, 446,178 bytes in 195 units; `fine` holds the other 205,245, in
+  3,155,359 bytes and 50 units. Each row is in one unit, so the file does
+  not grow: 3,622,778 bytes and a directory of 15,248, against 3,629,247
+  with one unit per sequence. Draft v2's pyramid, capped at 4,096 rows a
+  unit, was 5,675,591 bytes, since its rows repeat across levels, and a
+  reader had to choose a level by row count rather than by the size it
+  draws
+- **Measured on chr1 and chr17:** chr1's `coarse` unit is 44,095 bytes
+  (117 `cover` rows and 3,571 event rows) and its `fine` 292,741 (20,920
+  rows); chr17's are 21,332 (67 and 1,642) and 136,663 (9,004). The two
+  units' rows, merged in row order, are byte-identical to the one-unit
+  file's in all 195 sequences
 
 ## Why not deconstruct's bubbles
 <!-- record -->
@@ -258,13 +286,14 @@ byte-identical to the writer's (`ada:~/work/events-vs-standard-1218/`:
   later change to the rows is a new name and, if readers must tell the
   two apart, a new header word
 - **The writer is `gfa-to-tabix events`,** which reads the walk file
-  alone: 15.4 s wall and 234 MB peak memory on ada for the hosted GRCh38
-  file at 24 threads, 23.0 s at 8 and 120 s at 1, the same bytes at each
+  alone: 13.2 s wall and 232 MB peak memory on ada for the hosted GRCh38
+  file at 24 threads, the same bytes at 1 and 8 threads (before the split
+  into two units: 23.0 s at 8 threads and 120 s at 1)
 
 ## Checker evidence
 
-- **Against the prototype:** the 195 sequences' unit rows are
-  byte-identical to `ada:~/work/events-side-1218/out/<chrom>.events.tsv.gz`
+- **Against the prototype:** the 195 sequences' rows, the two units
+  merged in row order, are byte-identical to `ada:~/work/events-side-1218/out/<chrom>.events.tsv.gz`
   less its first line, 237,708 event rows in all. The prototype wrote −1
   for a departure path under no `#haplotype` line; no row of it holds −1,
   and the writer refuses such a path
@@ -278,7 +307,8 @@ byte-identical to the writer's (`ada:~/work/events-vs-standard-1218/`:
   each: a dropped event, a shifted breakpoint, a changed haplotype index,
   a dropped `*k`, `missingBp` zeroed, a strand switch under 1 kb removed,
   a `cover` row dropped, two `cover` rows merged, a wrong hash, two event
-  rows swapped, and a unit written as plain gzip rather than BGZF. The
+  rows swapped, a unit written as plain gzip rather than BGZF, a row of
+  100 kb or more moved to `fine` and one under 100 kb moved to `coarse`. The
   writer and the checker refuse a path listed under no `#haplotype` line
   and a header unit that states another `revisited` than the directory
 - **[events-fuzz.sh](../../scripts/events-fuzz.sh)** compares the events
