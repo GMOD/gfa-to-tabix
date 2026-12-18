@@ -1,6 +1,6 @@
 ---
 name: comparison-behind-row-gfa-tabix
-description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.2.1 out, because 14.2.0 and 14.2.1 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
+description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.2.2 out, because 14.2.0, 14.2.1 and 14.2.2 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
 metadata:
   repo: gfa-to-tabix
 ---
@@ -8,7 +8,7 @@ metadata:
 # The comparison stays measured at @gmod/gfa-tabix 14.1.2
 
 Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
-14.2.1 (14.2.0 until 2026-12-17), so CI passes `check-versions.py` and runs `check-walks.sh` after it.
+14.2.2 (14.2.0 until 2026-12-17, 14.2.1 until 2026-12-18), so CI passes `check-versions.py` and runs `check-walks.sh` after it.
 
 - **No run is owed for 14.2.0.** The comparison times `getCutForRange`. Between
   the two tags the changes in `src/` are in the structural forms
@@ -19,6 +19,8 @@ Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
 - **No run is owed for 14.2.1.** Its `src/` changes are in `walkDepartures.ts`
   and `runEvents` in `walkRuns.ts`, which only `getFormsForRange` and the
   forms checks call, not a cut
+- **No run is owed for 14.2.2.** Its `src/` change is in `walkDepartures.ts`
+  alone, which only the forms read calls, not a cut
 - **At the next release, patch releases included,** the check fails again,
   since a row allows one exact pair. Read the diff the same
   way: if a cut doesn't change, update the row; if it does, re-measure and
