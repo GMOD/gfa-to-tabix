@@ -160,6 +160,11 @@ Added 2026-12-02 (plugin main 7912005b).
 - jbrowse-plugin-list's `pnpm dep` updates the plugins, then commits,
   pushes, uploads and invalidates in one step
 - The plugin's `pnpm version` pushes the branch it runs on
+- A branch made with `git worktree add -b X origin/main` tracks main, and
+  the global `push.default` follows the upstream, so `git push origin X`
+  lands on main. It did so in the plugin on 2026-12-16 (reverted in
+  b1ae74f2) and twice before. Make branches with `--no-track` and push with
+  both sides named: `git push origin X:refs/heads/X`
 - jb2hubs' website build needs `NODE_OPTIONS=--max-old-space-size=8192`, and
   its `deploy.sh` needs the `myserver` ssh alias, which ada has
 
