@@ -212,3 +212,28 @@ scripts `merge4.py`, `render4.mjs`, `check4.py`.
   uneven under per-node compression; bowing joins off the backbone turned
   the 8p23.1 loop into a fan of arcs; a join over unknown bases at
   17q21.31 (186 hap.) can read as a deletion
+
+## v5 drawing, after two more reviews, 18 December
+
+Pictures `ada:~/work/events-side-1218/png/v5/`, scripts `merge5.py`,
+`render5.mjs`, `check5.py`.
+
+- **Three false statements in v4, now removed:**
+  - minimum cover thinned whole nodes from one end tile (chr17 0–3.08 Mb
+    drawn at 13, true on 2% of its bases). Reference nodes now split
+    where cover steps by 93 or more
+  - at 8p23.1, round trips through the repeats drew as skips. A forward
+    join's skip count is now the haplotypes it lists that are absent from
+    cover inside its span; under 5 makes it a revisit, drawn without a
+    count
+  - "186 hap." at 17q21.31 sat on the inversion but counted a join over
+    unknown bases. An inversion is now labelled once, with the union over
+    its switches: 42 at 17q21.31, 222 at 8p23.1
+- **`check5.py`** fails a count that holds on under 75% of a node, a skip
+  count above what cover allows, or a label on a revisit. It fails every
+  v4 picture and passes v5
+- **Still open:** merging strand switches within a UCSC segmental
+  duplication block moved ends by up to 1.33 Mb at chr1 1q21 and labels
+  "454 hap." with no outside check, so it should not be drawn as one
+  inversion until one exists; 8p23.1's inversion bends but does not close
+  into a loop; whole chromosomes at 100 kb still read largely as a line
