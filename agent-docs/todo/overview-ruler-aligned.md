@@ -1,6 +1,6 @@
 ---
 name: overview-ruler-aligned
-description: In JBrowse the overview is a force layout whose Mb ticks sit under the view's ruler without matching it; both 12-18 reviews read it against the ruler; try a ruler-aligned overview after v1 ships with a "not to scale with the ruler" title.
+description: Decided 12-18: the overview in the JBrowse track is ruler-aligned and the force layout leaves the track; being finished on bandage-core overview-ruler and plugin overview before the owner's BEFORE/AFTER.
 metadata:
   repo: jbrowse-plugin-graphgenomeviewer, bandage-core
 ---
@@ -28,3 +28,13 @@ Taken 2026-12-18, after the first JBrowse pictures of the overview tier
   (`walk-file-overview-tier.md`, "10–50 Mb windows and v10"), so measure
   that first. A visible change: naive reader, critic, then BEFORE/AFTER to
   the owner
+
+## Decided, 18 December
+
+The owner called the force layout at chr8:7–13 Mb "very crazy". A ruler
+prototype (core branch `overview-ruler`, a0d6491f) went to a first-time
+reader and a critic; both judged it clearly better, and the critic advised
+dropping force from the track. Fixes, all removals: no push-out loops for
+narrow arcs (chr1 1q21 read as "80"), capsules within half their length of
+their insertion point, straight capsule legs. Pictures
+`ada:~/work/overview-ruler-1218/`.
