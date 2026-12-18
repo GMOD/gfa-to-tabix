@@ -9,7 +9,7 @@ repository = "https://github.com/GMOD/gfa-to-tabix"
 readme = "README.md"
 keywords = ["pangenome", "gfa", "tabix", "bioinformatics"]
 categories = ["science", "command-line-utilities"]
-exclude = ["tests", ".github", "scripts", "docs"]
+exclude = ["tests", ".github", "scripts", "docs", "agent-docs"]
 
 [dependencies]
 clap = { version = "4.6.7", features = ["derive", "wrap_help"] }
