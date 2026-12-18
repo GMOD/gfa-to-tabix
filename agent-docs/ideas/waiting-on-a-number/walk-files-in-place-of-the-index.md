@@ -47,8 +47,8 @@ per graph ([docs/placement/](../../../docs/placement/)).
   and a jump beside a fragment was not rechecked here
 - **Haplotypes jumping between repeat copies:** now the placement question,
   `../waiting-on-a-call/pggb-placement-rule.md`
-- **Zoomed out:** the coarse tier, alleles and bubbles exist only for the
-  index. Still so: the overview-tier study for walk files is is
+- **Zoomed out:** the coarse tier and bubbles exist only for the index.
+  Still so: the overview-tier study for walk files is
   `../waiting-on-a-call/walk-file-overview-tier.md`, and
   `../waiting-on-someone-else/lanes-coarse-table.md` waits on it
 - **Carriers:** a walk-drawn graph coloured no node by its samples, so the

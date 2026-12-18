@@ -9,7 +9,7 @@ metadata:
 
 Few-haplotype views at 1–10 Mb reach 26,000–440,000 nodes
 (`docs/node-cap-study.md`), so readers refuse them; the index has a coarse
-tier, alleles and bubbles, and the walk file has none. Readers ignore unit
+tier and bubbles, and the walk file has none. Readers ignore unit
 kinds they do not know, so a tier could be added later without breaking
 format 8 files.
 
