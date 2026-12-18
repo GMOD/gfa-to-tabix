@@ -45,9 +45,10 @@ sequence of `#entry` lines, and a directory of `#header`, sequence and
   100 kb has no `fine` unit
 - **The table** lists the `coarse` unit, then the `fine` unit where there
   is one. The `#length` line states the same length as the table
-- **A whole-chromosome view fetches the `coarse` unit alone;** a window of
-  1 to 10 Mb fetches both. On the hosted GRCh38 file chr1's `coarse` unit
-  is 44,095 bytes and its `fine` unit 292,741
+- **A whole-chromosome view fetches the `coarse` unit alone;** a narrower
+  window that draws events under 100 kb fetches `fine` too. Where it
+  stops is the reader's choice. On the hosted GRCh38 file chr1's `coarse`
+  unit is 44,095 bytes and its `fine` unit 292,741
 - **Haplotypes are numbers:** a haplotype is the number of its `#haplotype`
   line in the walk file's header, counted from 0. The reference has no
   `#haplotype` line and is in no row's `haps`
