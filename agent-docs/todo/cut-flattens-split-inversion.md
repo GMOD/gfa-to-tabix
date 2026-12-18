@@ -44,3 +44,15 @@ Diagnosis scripts `ada:~/work/cut-17q21-diag-1218/`.
   (it skips placeholder ends today), pills above and below; outside checks
   for the chr8 and HG00099/HG00133 joins. Release needs core's graph-fold
   floor raised to the new release
+- **Turn drawn, 12-18:** core 4d0073ef puts the hollow node into the
+  reversed run over the band and the one out of it under, both links as
+  turns; plugin 05d1f398 adds core's turn row to the key (it was never
+  shown). Outside checks agree: HG01123#1 turns at 17q21.31 in the events
+  file; the HG00099/HG00133 233 kb joins and HG01123's chr8 81 kb join are
+  same-strand and draw no turn. No callset holds HG01123. A first reader
+  now sees unlabelled loops, not a straight line: not false, not yet an
+  inversion at a glance
+- **Follow-up, not in this release:** label a cut's turn loop with what it
+  is and how many shown haplotypes take it ("inversion, 1 of 8 hap."), as
+  the overview labels its inversions; new text, so reader, critic and
+  BEFORE/AFTER
