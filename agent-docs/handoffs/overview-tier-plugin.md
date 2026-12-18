@@ -1,0 +1,33 @@
+---
+name: overview-tier-plugin
+description: Live state of the overview tier from core renderer to JBrowse release: branches, pictures, reviews done, what is left before the owner's BEFORE/AFTER and the releases.
+metadata:
+  repo: bandage-core, jbrowse-plugin-graphgenomeviewer, jb2hubs
+---
+
+# Overview tier: core and plugin, 2026-12-18
+
+Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
+
+- **bandage-core** branch `overview-tier`, worktree
+  `.claude/worktrees/overview-tier`, not pushed. Standalone pictures
+  `ada:~/work/overview-fixes-1218/png/`
+- **Plugin** branch `overview` in jbrowse-plugin-graphgenomeviewer, worktree
+  `.claude/worktrees/overview`, not pushed; builds only with core linked
+  (ada `~/work/plugin-overview-1218/`, `DEVELOPING.md`). Rename to
+  `core-next` when pushing so core's CI builds it
+- **Review material** `ada:~/work/plugin-overview-1218/review/`
+  (before-/after- stills, `panzoom.mp4`), made by the plugin's
+  `scripts/overview-shots.mjs`
+- **Reviews done:** core renders (critic + two naive readers, fixed); JBrowse
+  pictures (naive reader + critic). Fixes in flight: dim while stale,
+  white canvas, top title "not to scale with the ruler", force load in the
+  track menu, named read errors, singular captions
+- **Open:** the 44–47 Mb cut at 17q21.31 draws no inversion and keys "1 to
+  9 haplotypes" while the overview shows "inversion, 42 hap."; diagnosis
+  under way (pre-existing cut behaviour)
+- **Left:** retake AFTER, Fable go/no-go, owner's BEFORE/AFTER page; then
+  core minor release, plugin 13.5.0, events file hosted beside the walk
+  file, jb2hubs `eventsLocation`, `behind.tsv`; graph-walks `docs/api.md`
+  gains a line on `getHeader().holes`
+- Ruler alignment deferred: `todo/overview-ruler-aligned.md`
