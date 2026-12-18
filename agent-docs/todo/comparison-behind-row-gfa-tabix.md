@@ -28,3 +28,7 @@ Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
 - **A re-measurement starts from nothing.** `ada:~/work/gfaidx-compare` is gone,
   so `docs/comparison/scripts/setup.sh` has to fetch and build everything.
   `prepare.sh` keeps 50 GB free, and `times.sh` waits for a load under 3
+- **gfa-to-tabix's row moved to 6.3.0 on 2026-12-18.** 6.3.0 adds the
+  `events` subcommand and moves FNV-1a into a shared function in `gfa.rs`;
+  walk files and the index are the same bytes, which the tests hold, so
+  nothing the comparison times changed
