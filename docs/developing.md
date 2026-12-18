@@ -30,7 +30,10 @@ CI runs these on every push:
   while a re-measurement is owed, and a new release of a listed tool fails
   the check again
 - `scripts/check-walks.sh`: builds every walk fixture and runs the release
-  checks on each file, after showing that those checks fail on broken files
+  checks on each file, after showing that those checks fail on broken files.
+  On each file that states `revisited:i:0` it also writes the events file and
+  recomputes it with `scripts/check-events.py`, after `scripts/broken-events.sh`
+  shows that check fails on planted faults
 - `scripts/gfa-tabix-rebuild.mjs`: @gmod/gfa-tabix cuts each
   reference sequence of every fixture's walk files whole and must give back
   every path, placement and departure that the GFA defines
@@ -113,6 +116,8 @@ JBrowse has since dropped them for this tool.
   tags, numbers, lines and names
 - [ADR 0018](adr/0018-a-length-line-in-the-directory.md): the directory
   holds each reference sequence's length on a `#length` line
+- [ADR 0019](adr/0019-an-events-file-beside-the-walk-file.md), proposed: an
+  events file beside the walk file holds its large events and its coverage
 
 ## Records: agent-docs and the issues log
 

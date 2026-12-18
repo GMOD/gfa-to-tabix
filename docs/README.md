@@ -13,6 +13,7 @@ For what the tool is and how to run it, see the [README](../README.md).
 | write a program that reads or writes walk files | [Walk format 8](walks-format.md), the specification |
 | make walk files | [Writing walk files](walks-writer.md) |
 | make walk files from assemblies | [Walks from assemblies: two routes](walks-from-assemblies.md) |
+| draw a whole chromosome of a walk file, from its events file | [Events files](events-format.md) |
 | host walk files, or open them in a viewer | [Reading walk files](walks-reading.md) |
 | make the files a JBrowse graph track reads | [Subcommands](subcommands.md) |
 | choose between gfa-to-tabix, gbz-base and gfaidx | [Comparison](comparison.md), with methods in [Comparison details](comparison-details.md) |
