@@ -1,6 +1,6 @@
 ---
 name: walk-file-overview-tier
-description: Walk files have no zoomed-out level, so megabase views are refused or slow. A December prototype and a drafted `events` unit (3.5 MB for the whole GRCh38 file) were not taken on 2026-12-18. ADR 0011's trigger is not met, and a reader can compute the same events from the existing rows in a median 1.7 s per 5 Mb. Reopen only on an issues-log entry from a consumer on a hosted file.
+description: Walk files have no zoomed-out level, so megabase views are refused or slow. A December prototype and a drafted `events` unit (3.5 MB for the whole GRCh38 file) were not taken on 2026-12-18. ADR 0011's trigger is not met, and a reader can compute the same events from the existing rows in a median 1.7 s per 5 Mb. That covers 1–10 Mb windows only. Whole-chromosome views were reopened the same day at the user's request.
 metadata:
   repo: gfa-to-tabix, gfa-tabix-js
 ---
@@ -110,5 +110,22 @@ https://claude.ai/artifact/9ihTavvnhsW3FD6gKYgGs5
 - **Draft, scripts and results:** `ada:~/work/spec-draft-1218/`
   (`DRAFT-NOT-ACCEPTED.md`, `results/levels.json`, `results/wintime.jsonl`,
   `results/reversal.json`)
-- **Next is reader work, with no format change:**
+- **Next is reader work, with no format change, for 1–10 Mb only:**
   `../../todo/reader-side-events-for-wide-views.md`
+
+## Reopened, 18 December: whole-chromosome views
+
+- **The ruling above does not cover whole chromosomes.** A reader that
+  computes events must read the whole sequence's tiles and departures.
+  Decoding chr1 from local disk took 15.2 s wall and 110 s CPU (chr17:
+  6.6 s and 44 s; `spec-draft-1218/logs/events2.log`), before any
+  transfer. A precomputed level per sequence would cost a median 13.4 KB
+  per chromosome at 100 kb and over (37.9 KB for chr1)
+- **The user asked for chromosome-scale overviews,** relayed through
+  another session. That is a user trigger under ADR 0011 once it is
+  logged
+- **First, check readability.** Draw chr1 and chr17 whole from the events
+  (`ada:~/work/chrom-render-1218/`). Only if the picture is readable:
+  log the request, reopen the draft as a pyramid of thresholds, weigh a
+  side file against a unit kind, and run three fresh Fable reviews
+  against shipping unchanged

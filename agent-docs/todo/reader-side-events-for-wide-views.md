@@ -1,6 +1,6 @@
 ---
 name: reader-side-events-for-wide-views
-description: For 1–10 Mb views, compute "where haplotypes leave and rejoin the reference by ≥ T" in the reader from route, walk and departure rows without expanding steps (Python prototype: median 1.7 s per 5 Mb), and mark reversed stretches from path order; no format change.
+description: For 1–10 Mb views (not whole chromosomes), compute "where haplotypes leave and rejoin the reference by ≥ T" in the reader from route, walk and departure rows without expanding steps (Python prototype: median 1.7 s per 5 Mb), and mark reversed stretches from path order; no format change.
 metadata:
   repo: gfa-tabix-js
 ---
@@ -20,5 +20,8 @@ compute the same events itself.
 - Before showing any picture: check against the raw VCF as the prototype
   did (0 of 5,865 alleles of 10 kb or more lost), and do the naive-reader
   and critic reviews with BEFORE/AFTER.
+- Not for whole-chromosome views: computing them needs the whole
+  sequence's tiles and departures (chr1: 15 s wall, 110 s CPU from local
+  disk, before transfer). That case is reopened in the idea file.
 - Worst windows (MHC 33 s, 8p23.1 24 s, chr22 centromere 29 MB of detail
   units) stay slow. Profile them before reopening the format question.
