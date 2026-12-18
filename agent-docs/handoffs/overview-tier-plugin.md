@@ -46,3 +46,22 @@ Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
   file, jb2hubs `eventsLocation`, `behind.tsv`; graph-walks `docs/api.md`
   gains a line on `getHeader().holes`
 - Ruler alignment deferred: `todo/overview-ruler-aligned.md`
+
+## State at 12-18 evening
+
+- **Layout:** ruler only. Core `overview-ruler` (a0d6491f, af70a3d9,
+  07f38ac2, plus the "IO" fix in flight) on `overview-tier`; force path
+  removed. Plugin `overview` 60036f1a lays it on the view's ruler and
+  redraws per pan frame
+- **Cut fix:** graph-fold `length-only-junctions` (5b4287f, 431b03a); core
+  `elsewhere-join` (a29d68d1, 4d0073ef) on `key-chosen-haplotypes`; plugin
+  `elsewhere-join` 05d1f398 (turn row in the key)
+- **Combined review build** (throwaway, ada only):
+  `ada:~/work/overview-ruler-1218/review-build/`, material in `review2/`
+- **Owner's page** updated with both BEFORE/AFTERs and a release call
+- **Release order once approved:** graph-fold patch; core merges
+  `overview-tier`+`overview-ruler` and `elsewhere-join`, bumps graph-fold,
+  minor release (plugin branch pushed as `core-next` for core's CI); plugin
+  merges `overview` and `elsewhere-join`, bumps core, 13.5.0; host events
+  file; retake one still against the hosted URL; jb2hubs config + 13.5.0 in
+  one deploy; `behind.tsv`; graph-walks api.md holes line
