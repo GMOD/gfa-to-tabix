@@ -8,9 +8,12 @@
 #   a dropped event, a shifted breakpoint, a changed haplotype index, a
 #   dropped *k, missingBp zeroed, a strand switch under 1 kb removed, a
 #   cover row dropped, two cover rows merged, a wrong walks:Z: hash, and
-#   two event rows swapped.
-# Last, the walk file with one #haplotype line renamed, so that a path is
-# listed under none: the writer must refuse it, and so must the checker.
+#   two event rows swapped, and an events unit written as a plain gzip
+#   member rather than BGZF blocks.
+# Last, two broken walk files, which the writer and the checker must each
+# refuse: one #haplotype line renamed, so that a path is listed under none;
+# and a header unit stating revisited:i:1 under a directory that states
+# revisited:i:0.
 # Exits 1 on any failure, naming it.
 # Usage: scripts/broken-events.sh target/release/gfa-to-tabix
 set -u
@@ -67,7 +70,7 @@ elif fault == 'wrong-hash':
     header = header.replace(h, '%016x' % (int(h, 16) ^ 1))
 elif fault == 'out-of-order':
     i, j = rows.index(ev[0]), rows.index(ev[1]); rows[i], rows[j] = rows[j], rows[i]
-elif fault != 'none':
+elif fault not in ('none', 'plain-gzip'):
     sys.exit(f'plant.py: no fault {fault}')
 def bgzf(text):
     out = b''
@@ -82,7 +85,8 @@ def bgzf(text):
 packed = bgzf(header.encode())
 directory = [header.rstrip('\n'), f'#header\t0\t{len(packed)}']
 for seq, n, line, rs in seqs:
-    unit = bgzf((line + '\n' + ''.join('\t'.join(r) + '\n' for r in rs)).encode())
+    unit = (line + '\n' + ''.join('\t'.join(r) + '\n' for r in rs)).encode()
+    unit = gzip.compress(unit, mtime=0) if fault == 'plain-gzip' else bgzf(unit)
     table = bgzf(f'#unit\t{seq}\t0\t{n}\ttable\t.\n#entry\t{seq}\t0\t{n}\tevents\t.\t{len(packed)}\t{len(unit)}\n'.encode())
     packed += unit
     directory += [f'{seq}\t{len(packed)}\t{len(table)}', f'#length\t{seq}\t{n}']
@@ -93,7 +97,7 @@ open(dst, 'wb').write(packed)
 open(dst + '.idx', 'w').write('\n'.join(directory) + '\n')
 EOF
 for fault in dropped-event shifted-breakpoint haplotype-index dropped-k missing-zeroed small-switch-removed \
-             cover-dropped cover-merged wrong-hash out-of-order; do
+             cover-dropped cover-merged wrong-hash out-of-order plain-gzip; do
   if ! python3 -I "$dir/plant.py" "$dir/good.events.gz" "$dir/$fault.events.gz" "$fault" > "$dir/log" 2>&1; then
     echo "broken-events: $fault: could not plant it: $(tail -1 "$dir/log")"; failed=1; continue
   fi
@@ -125,6 +129,22 @@ if python3 -I "$REPO/docs/departures/scripts/broken/corrupt.py" "$W" "$dir/unlis
   out=$(python3 -I "$CHECK" "$dir/unlisted.walks.gz" "$dir/good.events.gz" --procs 2 2>&1)
   if [ $? = 0 ] || grep -q Traceback <<< "$out"; then
     echo "broken-events: check-events.py takes a path listed under no #haplotype line:"; echo "$out"; failed=1
+  fi
+else
+  echo "broken-events: corrupt.py: $(tail -1 "$dir/log")"; failed=1
+fi
+# a header unit that states revisited:i:1 under a directory that states revisited:i:0
+if python3 -I "$REPO/docs/departures/scripts/broken/corrupt.py" "$W" "$dir/revisited.walks.gz" \
+     --all $'\trevisited:i:0\t' $'\trevisited:i:1\t' --idx $'\trevisited:i:1\t' $'\trevisited:i:0\t' > "$dir/log" 2>&1; then
+  if "$B" events "$dir/revisited.walks.gz" -o "$dir/revisited" > "$dir/log" 2>&1 ||
+     ! grep -q 'header does not state revisited:i:0' "$dir/log"; then
+    echo "broken-events: the writer takes a header that does not state revisited:i:0: $(tail -1 "$dir/log")"; failed=1
+  else
+    echo "broken-events: the writer refuses a header that does not state revisited:i:0"
+  fi
+  out=$(python3 -I "$CHECK" "$dir/revisited.walks.gz" "$dir/good.events.gz" --procs 2 2>&1)
+  if [ $? = 0 ] || grep -q Traceback <<< "$out"; then
+    echo "broken-events: check-events.py takes a header that does not state revisited:i:0:"; echo "$out"; failed=1
   fi
 else
   echo "broken-events: corrupt.py: $(tail -1 "$dir/log")"; failed=1

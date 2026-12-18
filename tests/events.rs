@@ -177,10 +177,7 @@ fn walks_two_refs_scaled_by_1000_gives_five_events_and_one_cover_row() {
     let hash = directory.iter().fold(0xcbf29ce484222325u64, |h, &b| {
         (h ^ b as u64).wrapping_mul(0x100000001b3)
     });
-    assert_eq!(
-        header,
-        format!("#events\ttile:i:10000\tfloor:i:1000\twalks:Z:{hash:016x}\n")
-    );
+    assert_eq!(header, format!("#events\twalks:Z:{hash:016x}\n"));
     assert_eq!(
         rows(&out),
         tabbed(&[
@@ -482,4 +479,168 @@ fn a_walk_file_not_of_format_8_is_refused() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("does not state format:i:8"), "{stderr}");
     fs::remove_dir_all(&dir).unwrap();
+}
+
+// The walk file of tests/data/<name> for reference REF at `tile`, and its
+// events file's rows of every sequence, one after another
+fn fixture_rows(name: &str, tile: &str) -> (PathBuf, Vec<String>) {
+    let dir = scratch();
+    let output = tool()
+        .arg(format!("{}/tests/data/{name}", env!("CARGO_MANIFEST_DIR")))
+        .arg("-o")
+        .arg(dir.join("w"))
+        .args(["--walks", "--refs", "REF", "--tile", tile])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let walks = dir.join("w.REF.walks.gz").to_str().unwrap().to_string();
+    let out = dir.join("e").to_str().unwrap().to_string();
+    let output = events_of(&walks, &out);
+    assert!(output.status.success(), "{output:?}");
+    let (_, units) = read_events(&out);
+    (dir, units.into_values().flatten().collect())
+}
+
+// events-size.gfa: REF's lines are 0-6000 and 14500-21000, a hole of 8,500.
+// Y adds node 9, 1,200 bp, between 1's end and 3's start: a span of 9,000
+// less the hole is 500, so its size is its own 1,200. Z skips the same
+// stretch with nothing of its own: size 500, no row
+#[test]
+fn size_is_the_larger_of_own_bp_and_the_span_less_holes() {
+    for tile in ["10000", "1000000"] {
+        let (dir, got) = fixture_rows("events-size.gfa", tile);
+        assert_eq!(
+            got,
+            tabbed(&[
+                "REF#0#chr 0    21000 cover 0,1",
+                "REF#0#chr 5999 15001 event 6000 + 15000 + 1200 0 0",
+            ]),
+            "--tile {tile}"
+        );
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+// events-tworef.gfa: X leaves chrA at 1's end, walks chrB's 3 and 4 and
+// rejoins chrA at 2's start, so its chrA event's ownBp counts 12,000 bp on
+// chrB. T leaves chrA after 1 for chrB's 4 and never returns: no row
+#[test]
+fn own_bp_counts_bases_on_another_reference_sequence() {
+    let (dir, got) = fixture_rows("events-tworef.gfa", "10000");
+    assert_eq!(
+        got,
+        tabbed(&[
+            "REF#0#chrA 0    12000 cover 0,1",
+            "REF#0#chrA 5999 6001  event 6000 + 6000 + 12000 0 1",
+            "REF#0#chrB 0    12000 cover 0,1",
+        ])
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+// events-misc.gfa: K's contig a skips 2 and 3 forward, and its contig b
+// skips them walking backward: one event, taken twice. E's contigs e and f
+// start and end off the reference: no event. E turns on node 1's start
+// (`<1>1`) and on node 5's end (`>5<5`): a switch at one position, which
+// reads the same both ways. At --tile 10000, K alone steps tile 10000
+#[test]
+fn a_haplotype_takes_an_event_in_either_direction_and_turns_at_one_position() {
+    let events = [
+        "REF#0#chr 0     1     event 0     - 0     + 0 0 0",
+        "REF#0#chr 5999  18001 event 6000  + 18000 + 0 0 1*2",
+        "REF#0#chr 29999 30000 event 30000 + 30000 - 0 0 0",
+    ];
+    for (tile, cover) in [
+        (
+            "10000",
+            &[
+                "REF#0#chr 0     12000 cover 0,1",
+                "REF#0#chr 12000 24000 cover 1",
+                "REF#0#chr 24000 30000 cover 0,1",
+            ][..],
+        ),
+        ("1000000", &["REF#0#chr 0 30000 cover 0,1"][..]),
+    ] {
+        let (dir, got) = fixture_rows("events-misc.gfa", tile);
+        let mut want = tabbed(cover);
+        want.extend(tabbed(&events));
+        assert_eq!(got, want, "--tile {tile}");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+// events-cover.gfa: REF's lines are 5000-17000 and 40000-52000. Cover rows
+// need not start at 0 or abut, and depend on the tile: at --tile 1000000
+// one row spans the hole. Q's line ends after node 2, so Q is not in the
+// last row, with no event: that is no deletion. P steps over the hole and
+// takes no event
+#[test]
+fn cover_rows_follow_the_tiles() {
+    for (tile, want) in [
+        (
+            "10000",
+            &[
+                "REF#0#chr 5000  17000 cover 0,1",
+                "REF#0#chr 40000 52000 cover 0",
+            ][..],
+        ),
+        ("1000000", &["REF#0#chr 5000 52000 cover 0,1"][..]),
+    ] {
+        let (dir, got) = fixture_rows("events-cover.gfa", tile);
+        assert_eq!(got, tabbed(want), "--tile {tile}");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+// events-back.gfa: J walks 5 then 1, a `- -` event from 0 to 30,000 whose
+// start end, clipped to the sequence, runs over tile 10000 where J steps no
+// node
+#[test]
+fn a_jump_back_states_nothing_of_the_reference_between_its_ends() {
+    let (dir, got) = fixture_rows("events-back.gfa", "10000");
+    assert_eq!(
+        got,
+        tabbed(&[
+            "REF#0#chr 0     12000 cover 0",
+            "REF#0#chr 12000 24000 cover .",
+            "REF#0#chr 24000 30000 cover 0",
+            "REF#0#chr 0     30000 event 0 - 30000 - 0 0 0",
+        ])
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+// events-pair-a.gfa and events-pair-b.gfa swap the walks of HB and HC,
+// which have the same length. The walk files' directories are the same
+// bytes, so the events files state the same walks:Z:, and their rows
+// differ: the hash does not detect a change that keeps every length
+#[test]
+fn walks_z_does_not_detect_a_change_that_keeps_every_length() {
+    let (a, rows_a) = fixture_rows("events-pair-a.gfa", "1000000");
+    let (b, rows_b) = fixture_rows("events-pair-b.gfa", "1000000");
+    let read = |dir: &Path, name: &str| fs::read(dir.join(name)).unwrap();
+    assert!(read(&a, "w.REF.walks.gz.idx") == read(&b, "w.REF.walks.gz.idx"));
+    assert!(read(&a, "w.REF.walks.gz") != read(&b, "w.REF.walks.gz"));
+    let walks_z = |dir: &Path| {
+        let text = fs::read_to_string(dir.join("e.events.gz.idx")).unwrap();
+        text.lines()
+            .next()
+            .unwrap()
+            .split('\t')
+            .nth(1)
+            .unwrap()
+            .to_string()
+    };
+    assert!(walks_z(&a).starts_with("walks:Z:"));
+    assert_eq!(walks_z(&a), walks_z(&b));
+    assert_ne!(rows_a, rows_b);
+    assert_eq!(
+        rows_a[1..],
+        tabbed(&[
+            "REF#0#chr 11999 12001 event 12000 + 12000 + 3000 0 2,3",
+            "REF#0#chr 17999 18001 event 18000 + 18000 + 3000 0 0,1",
+        ])
+    );
+    fs::remove_dir_all(&a).unwrap();
+    fs::remove_dir_all(&b).unwrap();
 }

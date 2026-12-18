@@ -1,7 +1,12 @@
 # ADR 0019: An events file beside the walk file holds its large events and its coverage
 
-- **Status:** proposed, 2026-12-18. It needs three fresh reviews before it
-  is accepted
+- **Status:** accepted, 2026-12-18. Three fresh reviews of this text and
+  [Events files](../events-format.md), of the need, the specification and
+  a reader (`ada:~/work/review-events-spec-1218/`,
+  `review-events-reader-1218/`, and the need review's findings), each ruled
+  accept after named fixes. The fixes are applied: the header, the pairing
+  rule's statement, the wording of the page, the numbers, and the checks
+  below
 - **Decides:**
   - a walk file can have an events file beside it,
     `<walk file>.events.gz` and its directory `<walk file>.events.gz.idx`,
@@ -14,9 +19,11 @@
     place a path leaves the sequence and rejoins it by 1,000 bp or more,
     or on the other strand, with the haplotypes that take it and how many
     times
-  - the events file names its walk file by `walks:Z:`, FNV-1a 64 over
-    every byte of the walk directory. This is the pairing rule
-    [ADR 0016](0016-format-8-is-frozen.md) left to the first side file
+  - the events file's header is one line, `#events walks:Z:<hash>`, which
+    names its walk file by FNV-1a 64 over every byte of the walk
+    directory. This is the pairing rule
+    [ADR 0016](0016-format-8-is-frozen.md) left to the first side file.
+    The 1 kb floor is a rule of the page, not a tag
   - `gfa-to-tabix events` writes it only for a walk file that states
     `revisited:i:0`
   - merging, pairing switches into reversed stretches, stubs, hiding rare
@@ -25,8 +32,7 @@
   by row count; a Tabix-indexed BED file; counts without haplotypes; any
   row that marks a stretch walked in reverse
 - **Applies** [ADR 0011](0011-format-7-is-frozen.md)'s trigger, scope and
-  burden through ADR 0016's route for later additions. Like ADR 0011, it
-  needs three fresh reviews
+  burden through ADR 0016's route for later additions
 
 ## Context
 
@@ -48,7 +54,7 @@
 ## Decision
 
 ```
-#events  tile:i:65536  floor:i:1000  walks:Z:545a221ac3925a11
+#events  walks:Z:545a221ac3925a11
 #unit  GRCh38#0#chr1  0       248956422  events  .
 GRCh38#0#chr1  0       131955  cover  228,275,343,351,399,407
 GRCh38#0#chr1  131955  328563  cover  .
@@ -68,8 +74,9 @@ GRCh38#0#chr1  10001   10003   event  10002  +  10002  +  1800  0  399
   size of 1,000 or more, size being the larger of `ownBp − missingBp` and
   the breakpoints' distance less holes, and kept at any size where the
   strands differ; `haps` as `i` or `i*k`
-- **refused:** a walk file that does not state `format:i:8` or
-  `revisited:i:0`, and a path listed under no `#haplotype` line
+- **refused:** a walk file whose directory or header unit does not state
+  `format:i:8` or `revisited:i:0`, and a path listed under no
+  `#haplotype` line
 
 ## What ADR 0011's rules say
 
@@ -78,6 +85,8 @@ GRCh38#0#chr1  10001   10003   event  10002  +  10002  +  1800  0  399
   relied on
 - **Scope:** the local copy of the hosted GRCh38 walk file, 1,580,961,534
   bytes, all 195 sequences. The hosted CHM13-referenced file is not built
+- **Need:** cost-only, in ADR 0016's terms. The walk file's rows hold
+  every event; the events file saves a reader the cost of computing them
 - **Burden:** against shipping unchanged, chr1's overview is one unit of
   337,063 bytes against 146.9 MB and 15.2 s. Below 1 kb, and for reversed
   stretches, a reader still reads the walk file
@@ -85,11 +94,23 @@ GRCh38#0#chr1  10001   10003   event  10002  +  10002  +  1800  0  399
 
 ## The pairing rule
 
-- `walks:Z:` is FNV-1a 64 over every byte of the walk directory as served.
-  The directory states the data file's length and every table's offset
-  and length, so the same rows compressed again hash apart, as
+- `walks:Z:` is FNV-1a 64 (offset basis `cbf29ce484222325`, prime
+  `100000001b3`) over every byte of the walk directory as stored, after
+  any transfer decoding
+- **What it detects:** a change to any walk unit's offset or length, which
+  the directory's tables and `bytes:i:` follow, and a change to any
+  directory byte. So the same rows compressed differently hash apart, as
   [Later additions](../walks-format.md#later-additions) says a file beside
   a walk file is about the walk file's bytes
+- **What it does not detect:** a change to the rows that keeps every
+  unit's length. The spec review found two walk files, with two
+  haplotypes' walks of one length swapped, whose directories are the same
+  bytes and whose events differ (`tests/data/events-pair-a.gfa` and
+  `-b.gfa`, `walks_z_does_not_detect_a_change_that_keeps_every_length`).
+  Hosted names keep their bytes (ADR 0016), so a hosted pair cannot drift
+  that way; the page lists it among what a reader may not conclude
+- **A changed walk directory means a rebuilt events file under a new
+  name**
 - **Measured on two directories only:** the hosted format 8 and format 7
   GRCh38 directories on ada hash apart, `545a221ac3925a11` and
   `07474716ef336ec9`. No two `--refs` files of one GFA and no two
@@ -125,15 +146,14 @@ lacks rather than draw an empty chromosome.
 - **Measured by the route review on draft v2's rows:** the event rows
   gzip'd one unit per sequence, 3,440,131 bytes, and the `cover` rows
   90,211 more; the same rows as a Tabix-indexed BGZF BED file, 3,747,374
-  bytes plus a 130,028-byte `.tbi`. Not taken: larger, a second index
-  file to fetch, and a reader of walk files already reads the unit
-  container
+  bytes plus a 130,028-byte `.tbi`. Not taken: larger, and a reader of
+  walk files already reads the unit container
 - **No pyramid.** Draft v2's pyramid capped at 4,096 rows a unit was
   5,675,591 bytes against 3.44 MB flat, since its rows repeat across
   levels. chr1's flat unit, the largest, was 323,458 bytes and parsed in
   18 ms in Node; the prototype's chr1, with `cover` and `missingBp`, was
   339,467 bytes and parsed in a median 31.5 ms
-- **As built:** 3,629,277 bytes and a directory of 15,268, for 195
+- **As built:** 3,629,247 bytes and a directory of 15,242, for 195
   sequences, 1,755 `cover` rows and 237,708 event rows. chr1's unit is
   337,063 bytes and chr17's 158,706
 
@@ -174,10 +194,10 @@ byte-identical to the writer's (`ada:~/work/events-vs-standard-1218/`:
 
 - **`ownBp` included missing bases.** 2,338 draft events reached 100 kb
   only through missing bases, such as a 36 Mb "insertion" at chr9 41.2 Mb
-  that is an assembly gap. Now `missingBp` is a column and part of the
-  key, and size takes `ownBp − missingBp`: 25,871 rows of the hosted file
-  have missing bases, and 2,218 reach an `ownBp` of 100 kb only through
-  them. Test: `a_departure_over_missing_bases_keeps_them_apart`; planted
+  made of bases the graph lacks. Now `missingBp` is a column and part of
+  the key, and size takes `ownBp − missingBp`: 25,871 rows of the hosted
+  file have missing bases, and 2,218 have an `ownBp` of 100 kb or more but
+  a size under 100 kb once missing bases are removed. Test: `a_departure_over_missing_bases_keeps_them_apart`; planted
   fault: `missing-zeroed`
 - **"cover less the event's haplotypes" is not an upper bound.** In
   10,077 haplotype-event pairs of draft v2's rows of the hosted file, the
@@ -189,7 +209,7 @@ byte-identical to the writer's (`ada:~/work/events-vs-standard-1218/`:
   8,500 bp with the hole and 500 without
 - **Strand switches were sized by breakpoint distance,** dropping 87 under
   1 kb. Now every switch has a row: 10,248 in the hosted file, 186 of them
-  under 1 kb. Test: `a_strand_switch_under_1_kb_has_a_row`; planted fault:
+  under 1 kb by size. Test: `a_strand_switch_under_1_kb_has_a_row`; planted fault:
   `small-switch-removed`
 
 ## What the file does not hold
@@ -217,16 +237,22 @@ byte-identical to the writer's (`ada:~/work/events-vs-standard-1218/`:
   with an end passed more than once is the writer's placement, not a jump
   the haplotype makes. An events file would state both as facts
 - So a walk file whose reference revisits nodes, as pggb graphs' usually
-  do, gets no events file.
-  Making one for them needs a rule for marking placement choices in the
-  rows, and is left open
+  do, gets no events file
+- **pggb is the next open item:** events whose two ends the reference
+  passes once, from departures' `leavePasses` and `rejoinPasses` and the
+  `ref` rows' `passes`, with `cover` stated as a bound over the lines the
+  tiles hold. A measurement on pggb chrY of how many events that keeps is
+  owed before it is specified
 
 ## Consequences
 
 - **A rebuilt events file gets a new name.** A hosted name keeps its bytes:
-  an events file rebuilt for a writer fix is hosted beside the old one
-  under another name, and readers are pointed at it. The default name,
-  `<walk file>.events.gz`, is for the first build
+  an events file rebuilt for a writer fix or for a changed walk directory
+  is hosted beside the old one under another name, and readers are
+  pointed at it. The default name, `<walk file>.events.gz`, is for the
+  first build
+- **Gates before hosting:** JavaScript timing over HTTP, and the
+  CHM13-referenced file built and checked
 - **No format number, version, writer name or date** is in the bytes, as
   for the walk file ([Header rules](../walks-format.md#header-rules)). A
   later change to the rows is a new name and, if readers must tell the
@@ -245,27 +271,38 @@ byte-identical to the writer's (`ada:~/work/events-vs-standard-1218/`:
 - **[check-events.py](../../scripts/check-events.py)** recomputes every row
   from the walk file with no code shared with the writer, and agrees on
   the whole hosted file's events file: every row, the order, the header,
-  the hash, the tables and the directory (63 s at 20 processes)
-- **[broken-events.sh](../../scripts/broken-events.sh)** plants ten faults
-  in the events file of `tests/data/events.gfa`, and `check-events.py`
-  fails each: a dropped event, a shifted breakpoint, a changed haplotype
-  index, a dropped `*k`, `missingBp` zeroed, a strand switch under 1 kb
-  removed, a `cover` row dropped, two `cover` rows merged, a wrong hash
-  and two event rows swapped. The writer and the checker refuse a path
-  listed under no `#haplotype` line. `scripts/check-walks.sh` runs it, and
-  runs the writer and the checker on its 78 walk files that state
-  `revisited:i:0`
+  the hash, the tables, the directory and the BGZF blocks (65 s at 20
+  processes)
+- **[broken-events.sh](../../scripts/broken-events.sh)** plants faults in
+  the events file of `tests/data/events.gfa`, and `check-events.py` fails
+  each: a dropped event, a shifted breakpoint, a changed haplotype index,
+  a dropped `*k`, `missingBp` zeroed, a strand switch under 1 kb removed,
+  a `cover` row dropped, two `cover` rows merged, a wrong hash, two event
+  rows swapped, and a unit written as plain gzip rather than BGZF. The
+  writer and the checker refuse a path listed under no `#haplotype` line
+  and a header unit that states another `revisited` than the directory
+- **[events-fuzz.sh](../../scripts/events-fuzz.sh)** compares the events
+  files of random GFAs, at four tile and abridging settings, with rows the
+  spec review's `events-from-gfa.py` computes from the GFA alone, with no
+  walk file: 400 files agreed in the review, and `check-walks.sh` runs 100
+  seeds
+- **`scripts/check-walks.sh`** runs both, and the writer and the checker
+  on its 78 walk files that state `revisited:i:0`
 - **`tests/events.rs`** holds the worked example of
   [Events files](../events-format.md#example), each fault above, a route in
   a detail unit, a haplotype taking an event twice by routes and by
-  departure records, the same bytes on 1 and 8 threads, and the refusals
+  departure records, the reviewers' cases (`events-size.gfa`,
+  `events-tworef.gfa`, `events-misc.gfa`, `events-cover.gfa`,
+  `events-back.gfa` and the pairing pair), the same bytes on 1 and 8
+  threads, and the refusals
 
 ## Not checked
 <!-- record -->
 
 - the CHM13-referenced hosted file, and any file with holes beyond the
-  test fixtures
-- the pairing rule beyond two directories
+  test fixtures and the fuzz
+- the pairing rule beyond two directories and the review's pair
 - reader timing in JavaScript over HTTP for the built file
+- pggb chrY
 - the event lists against the VCF beyond chr1 and chr17, and `*k` counts
   against anything

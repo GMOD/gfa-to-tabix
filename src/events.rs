@@ -52,8 +52,6 @@ impl Key {
 // What the walk file's directory and header give
 struct Walks {
     path: String,
-    // tile:i:
-    tile: u64,
     // FNV-1a 64 of the directory's bytes, as 16 hex digits
     hash: String,
     // the walk file's sequences in file order, each with its table
@@ -92,6 +90,22 @@ fn tags<'a>(line: &'a str, name: &str) -> Option<&'a str> {
     line.split('\t').skip(1).find_map(|t| t.strip_prefix(name))
 }
 
+// Refuses a `#walks` line that does not state format:i:8 and revisited:i:0
+fn stated(path: &str, place: &str, line: &str) -> Result<(), String> {
+    if !line.starts_with("#walks\t") || tags(line, "format:i:") != Some("8") {
+        return Err(format!(
+            "{path}: not a walk file of format 8: its {place} does not state format:i:8"
+        ));
+    }
+    if tags(line, "revisited:i:") != Some("0") {
+        return Err(format!(
+            "{path}: its {place} does not state revisited:i:0. An events file is written only for a \
+             walk file whose reference passes every node once (ADR 0019)"
+        ));
+    }
+    Ok(())
+}
+
 impl Walks {
     fn open(path: &str) -> Result<Walks, String> {
         let index = format!("{path}.idx");
@@ -99,21 +113,11 @@ impl Walks {
         let hash = format!("{:016x}", fnv1a64(&directory));
         let text = String::from_utf8(directory).map_err(|_| format!("{index}: not text"))?;
         let mut lines = text.lines();
-        let first = lines.next().unwrap_or_default();
-        if !first.starts_with("#walks\t") || tags(first, "format:i:") != Some("8") {
-            return Err(format!(
-                "{path}: not a walk file of format 8: its directory's first line does not state format:i:8"
-            ));
-        }
-        if tags(first, "revisited:i:") != Some("0") {
-            return Err(format!(
-                "{path}: does not state revisited:i:0. An events file is written only for a walk file \
-                 whose reference passes every node once (ADR 0019)"
-            ));
-        }
-        let tile = tags(first, "tile:i:")
-            .and_then(|t| t.parse().ok())
-            .ok_or_else(|| format!("{index}: no tile:i:"))?;
+        stated(
+            path,
+            "directory's first line",
+            lines.next().unwrap_or_default(),
+        )?;
         let mut header = None;
         let mut sequences = Vec::new();
         for line in lines {
@@ -138,6 +142,7 @@ impl Walks {
         let mut file = File::open(path).map_err(|e| format!("{path}: {e}"))?;
         let header = read_unit(&mut file, path, offset, length)?;
         let header = String::from_utf8(header).map_err(|_| format!("{path}: header not text"))?;
+        stated(path, "header", header.lines().next().unwrap_or_default())?;
         let mut haplotypes = HashMap::new();
         let mut holes: HashMap<String, Vec<(u64, u64)>> = HashMap::new();
         for line in header.lines() {
@@ -156,7 +161,6 @@ impl Walks {
         }
         Ok(Walks {
             path: path.to_string(),
-            tile,
             hash,
             sequences,
             haplotypes,
@@ -642,10 +646,7 @@ pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
     let walks = Walks::open(walks)?;
     let threads = thread::available_parallelism().map_or(4, |n| n.get());
     let path = format!("{prefix}.events.gz");
-    let header = format!(
-        "#events\ttile:i:{}\tfloor:i:{FLOOR}\twalks:Z:{}\n",
-        walks.tile, walks.hash
-    );
+    let header = format!("#events\twalks:Z:{}\n", walks.hash);
     let mut out = UnitFile::create(&path, header.as_bytes(), threads)?;
     let mut file = File::open(&walks.path).map_err(|e| format!("{}: {e}", walks.path))?;
     let (mut covers, mut events) = (0, 0);

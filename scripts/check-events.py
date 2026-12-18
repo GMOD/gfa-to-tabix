@@ -4,19 +4,21 @@
 # with gfa-to-tabix's writer (src/events.rs). It recomputes every row from
 # the walk file's directory, header, tables, tile, detail and departures
 # units, and compares:
-# - the header line, its tile:i:, floor:i:1000 and walks:Z:, FNV-1a 64 over
-#   every byte of the walk directory;
+# - the header line, `#events walks:Z:`, FNV-1a 64 over every byte of the
+#   walk directory;
 # - the directory: line 1 the header line with bytes:i: the data file's
 #   length, #header, and per walk sequence, in the walk file's order, its
 #   table's line and a #length line stating the walk file's length;
-# - the data file: the header unit, then per sequence one events unit and
-#   its table, which lists it, then the BGZF EOF block, with no gap;
+# - the data file: BGZF blocks end to end; the header unit, then per
+#   sequence one events unit and its table, which lists it, each starting a
+#   block, then the BGZF EOF block, with no gap;
 # - each events unit: its #unit line, its cover rows and its event rows, row
 #   by row, and the order of the event rows (start, end, then bytes).
 # A route's leave and rejoin come from the tile's ref rows, a walk row takes
 # a route once per choice that names it, and a departure record counts once
 # per path, hapStart, leavePos and rejoinPos, whatever bins repeat it.
-# Refuses a walk file that does not state format:i:8 and revisited:i:0.
+# Refuses a walk file whose directory's first line or header unit's #walks
+# line does not state format:i:8 and revisited:i:0.
 # Prints what disagreed, at most --show of each kind, and exits 1 on any
 # disagreement.
 #
@@ -24,6 +26,7 @@
 import gzip
 import os
 import sys
+import zlib
 from collections import defaultdict
 from multiprocessing import Pool
 
@@ -36,6 +39,30 @@ def fnv(data):
     for b in data:
         h = ((h ^ b) * 0x100000001b3) & 0xFFFFFFFFFFFFFFFF
     return '%016x' % h
+
+
+def bgzf_blocks(data):
+    """The byte offsets where BGZF blocks start, the end included, and what is
+    wrong, if anything: each member must carry the BC extra field, its BSIZE
+    must give its length, and it must inflate to its ISIZE and CRC."""
+    starts, at = {0}, 0
+    while at < len(data):
+        head = data[at:at + 18]
+        if (len(head) < 18 or head[:4] != b'\x1f\x8b\x08\x04' or head[10:12] != b'\x06\x00'
+                or head[12:14] != b'BC' or head[14:16] != b'\x02\x00'):
+            return starts, f'the member at byte {at} is not a BGZF block'
+        size = int.from_bytes(head[16:18], 'little') + 1
+        block = data[at:at + size]
+        try:
+            body = zlib.decompress(block[18:-8], -15)
+        except zlib.error:
+            return starts, f'the BGZF block at byte {at} does not inflate'
+        if (len(block) != size or len(body) != int.from_bytes(block[-4:], 'little')
+                or zlib.crc32(body) != int.from_bytes(block[-8:-4], 'little')):
+            return starts, f'the BGZF block at byte {at} has the wrong length or CRC'
+        at += size
+        starts.add(at)
+    return starts, None
 
 
 def piece(path, offset, length):
@@ -187,14 +214,14 @@ def expected(walks, procs):
     """The header line and, per sequence in the walk file's order, (length, rows)."""
     raw = open(walks + '.idx', 'rb').read()
     idx = [l.split('\t') for l in raw.decode().split('\n') if l]
-    tags = dict(t.split(':', 1) for t in idx[0][1:])
-    if tags.get('format') != 'i:8':
-        raise Refuse('the walk file does not state format:i:8')
-    if tags.get('revisited') != 'i:0':
-        raise Refuse('the walk file does not state revisited:i:0')
-    tile = int(tags['tile'][2:])
     head = next(l for l in idx if l[0] == '#header')
     hlines = text(walks, int(head[1]), int(head[2])).splitlines()
+    for place, line in (('directory', idx[0]), ('header', hlines[0].split('\t'))):
+        tags = dict(t.split(':', 1) for t in line[1:] if ':' in t)
+        if line[0] != '#walks' or tags.get('format') != 'i:8':
+            raise Refuse(f'the walk file\'s {place} does not state format:i:8')
+        if tags.get('revisited') != 'i:0':
+            raise Refuse(f'the walk file\'s {place} does not state revisited:i:0')
     haps = {}
     holes = defaultdict(list)
     for l in hlines:
@@ -251,7 +278,7 @@ def expected(walks, procs):
             ev.append((s, e, f'{seq}\t{s}\t{e}\tevent\t{lv}\t{ls}\t{rj}\t{rs}\t{own}\t{miss}\t{haps_column(counts)}'))
         ev.sort(key=lambda t: (t[0], t[1], t[2].encode()))
         result.append((seq, n, rows + [t[2] for t in ev]))
-    header = f'#events\ttile:i:{tile}\tfloor:i:{FLOOR}\twalks:Z:{fnv(raw)}'
+    header = f'#events\twalks:Z:{fnv(raw)}'
     return header, result
 
 
@@ -274,6 +301,9 @@ def main():
         bad[kind].append(message)
 
     data = open(events, 'rb').read()
+    blocks, problem = bgzf_blocks(data)
+    if problem:
+        disagree('BGZF', problem)
     idx = [l.split('\t') for l in open(events + '.idx').read().split('\n')[:-1]]
     if idx[0] != header.split('\t') + [f'bytes:i:{len(data)}']:
         disagree('directory line 1', f'{idx[0]} != {header} bytes:i:{len(data)}')
@@ -300,6 +330,9 @@ def main():
             disagree('table', f'{seq}: {table}')
             continue
         uoff, ulen = int(entry[6]), int(entry[7])
+        for name, a in (('events unit', uoff), ('table', toff), ('end of table', toff + tlen)):
+            if a not in blocks:
+                disagree('BGZF', f'{seq}: the {name} at byte {a} does not start a BGZF block')
         if uoff != at or uoff + ulen != toff:
             disagree('table', f'{seq}: the events unit at {uoff}+{ulen} and table at {toff} do not follow byte {at}')
         at = toff + tlen

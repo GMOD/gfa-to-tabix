@@ -9,7 +9,9 @@
 # reader written from the spec alone (spec8.py), walks-truth.py's rebuild
 # of every line against the GFA and, on a file that states revisited:i:0,
 # the events writer and check-events.py's recomputation of its rows; runs
-# broken-events.sh, which must see check-events.py fail each planted fault;
+# broken-events.sh, which must see check-events.py fail each planted fault,
+# and events-fuzz.sh over seeds 1 to $EVENTS_SEEDS (100 by default), which
+# compares random GFAs' events files with rows computed from the GFA alone;
 # runs them too on files that use the
 # format's room for additions, a tag on every row and on the #walks line, a
 # unit of an unknown kind, an unknown header line and each legal variant of
@@ -29,8 +31,10 @@ dir=$(mktemp -d)
 trap 'rm -rf "$dir"' EXIT
 failed=0
 bash "$S/broken.sh" || failed=1
+bash "$REPO/scripts/events-fuzz.sh" "$B" 1 "${EVENTS_SEEDS:-100}" > "$dir/events-fuzz.log" 2>&1 ||
+  { grep -v '^events-fuzz: [0-9]* events files agree' "$dir/events-fuzz.log"; failed=1; }
 bash "$REPO/scripts/broken-events.sh" "$B" > "$dir/broken-events.log" 2>&1 ||
-  { grep -v ' fails: \| refuses a path ' "$dir/broken-events.log"; failed=1; }
+  { grep -v ' fails: \| refuses a ' "$dir/broken-events.log"; failed=1; }
 bash "$REPO/scripts/check-dialect.sh" "$B" || failed=1
 # runs the six checks on walk file $2, built from the GFA $3, all but
 # walks-truth.py's rebuild where $4 is `norebuild`

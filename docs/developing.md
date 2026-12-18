@@ -116,7 +116,7 @@ JBrowse has since dropped them for this tool.
   tags, numbers, lines and names
 - [ADR 0018](adr/0018-a-length-line-in-the-directory.md): the directory
   holds each reference sequence's length on a `#length` line
-- [ADR 0019](adr/0019-an-events-file-beside-the-walk-file.md), proposed: an
+- [ADR 0019](adr/0019-an-events-file-beside-the-walk-file.md): an
   events file beside the walk file holds its large events and its coverage
 
 ## Records: agent-docs and the issues log
