@@ -166,3 +166,26 @@ outputs: `ada:~/work/review-need-1218/`, `review-route-1218/`,
   a checker that fails on a broken file; JavaScript timing over HTTP; one
   file with holes; and a ruling on `revisited:i:0` only, which leaves out
   pggb
+
+## The side-file prototype and its pictures, 18 December
+
+- **Built:** `ada:~/work/events-side-1218/out/`, one gzip'd TSV per
+  sequence, with cover rows, `missingBp` in the event key and every strand
+  switch kept. 3,628,114 bytes in all; chr1 339,467 and chr17 159,716;
+  chr1 parses in a median 31.5 ms in Node. Built from the walk file alone
+  in 294 s at 8 processes. Paired by FNV-1a 64 of the served walk
+  directory, `545a221ac3925a11`
+- **Drawing that passed the first-time reader and critic reviews:** the
+  reference straight by position with Mb ticks and the centromere marked,
+  changes as arcs (skips above, walk-backs and strand turns below),
+  stretches with no haplotype and missing bases cut out as a `//` labelled
+  with their size, width and shade by haplotype count, and a caption
+  giving the number of hidden changes. Script: `scripts/draw3.py`,
+  pictures: `png/v2/`
+- **Still wrong:** merged breakpoints move by up to 152 kb; the reference
+  width is a ceiling at tile resolution; the chr9 centromere is a dense
+  cluster of labels; a 186-haplotype join over unknown bases at 17q21.31
+  can still read as a deletion
+- **Waiting on the owner:** whether to build the file in gfa-to-tabix and
+  the view in the reader, then whether to host it
+  (https://claude.ai/artifact/XbBAqqY94d2QmVzs3PoMNF)
