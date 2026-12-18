@@ -317,3 +317,23 @@ and passes v8.
   sample strokes
 - **8p23.1 now lies flat** under bandage-core's layout once the short
   capsules are gone, so it reads as a line with arcs
+
+## Events against standard tooling and published inversions, 18 December
+
+`ada:~/work/events-vs-standard-1218/` (results.jsonl, out/examples3.jsonl,
+ext/SOURCES.txt).
+
+- **vg deconstruct, chr1 and chr17 at 10 and 100 kb:** carrier agreement
+  is a median 1.0 at ordinary sites and 0.10 at large top-level sites, whose
+  whole-path alleles sum several events. 0 event rows contradict a
+  spanning site's REF calls. The VCF holds no strand switches, missing
+  bases or walk-backs, and has no inversion allele at 8p23.1 or 17q21.31.
+  gfatools bubble: 24 s and 4 GB for the genome, no haplotypes
+- **A row's haplotypes take that change at exactly that length;** one
+  change spans several rows (chr1 at 10 kb: 9,821 rows in 2,727 groups)
+- **Inversions** against Porubsky et al. 2022 and HGSVC3, 5 shared
+  samples: all four locations are known inversions. 8p23.1 both-switch
+  120 (26%) undercounts the known ~50%; either-switch 222 matches 4 of 5.
+  chr1 144.4 Mb 299 (65% against 63%). 17q21.31 38–42 against ~11%. 1q21
+  431 (93%) against Porubsky's 98% (GRCh38 misoriented) and HGSVC3's 65%.
+  Labels now give both counts where they differ by more than 10%
