@@ -376,3 +376,27 @@ Pictures `ada:~/work/events-side-1218/png/v10/` and `png/v11/`.
   headless Chrome; all levels 362 KB, 134–189 ms. Under review before main
 - **Hosting gates met:** HTTP timing and CHM13. Hosting still waits for the
   plugin to draw from the file and the BEFORE/AFTER review
+
+## Core renderer reviewed, plugin started, 18 December
+
+- **bandage-core `overview-tier`** (worktree `.claude/worktrees/overview-tier`)
+  draws the overview through its own Canvas2D and SVG path; non-overview
+  figures byte-identical. Pictures `ada:~/work/overview-tier-1218/png/final/`
+- **Critic (Opus) found two false statements:** the caption's "breakpoints
+  moved up to" left out switch moves (8p23.1 says 81 kb, true 93 kb; the
+  prototype had it too), and events spanning the whole window are counted
+  but never printed. Also a straight wedge key for √ widths (reads ~2× off),
+  leaders past other labels (chr1 311/370), and over-and-under turn arcs
+  closing into loops the B ≥ E/2 rule declines to call inversions
+- **Decided:** fix all of those; over-and-under only for labelled
+  inversion groups, other turns under; three width strokes; turn key
+  "turns to the other strand"; capsule swatch with its joins; round ticks.
+  No type or size text in labels (the first reader asked; mark and key give
+  the type, and it adds text). No centromere label. Fixes in
+  `ada:~/work/overview-fixes-1218/`
+- **Plugin plan:** LinearGraphDisplay only; adapter slot `eventsLocation`,
+  unset by default, no probing; RPC `GetGraphOverview` runs overviewGraph and
+  layoutOverview in the worker; 'all' up to 20 Mb, else 'coarse'; core's own
+  key and caption; SVG export; no hover in v1. Branch `overview` in
+  jbrowse-plugin-graphgenomeviewer, data half first. Risks to watch in the
+  pan/zoom video: layout jitter on each settle, and fitting the track height
