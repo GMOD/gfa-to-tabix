@@ -22,10 +22,10 @@ or reading") failed the deploy on it. Any line for these windows, or for
 SRGAP2's "Nothing draws legibly at this window.", meets the same gate: say on
 its BEFORE/AFTER page that it brings back a sentence the 12-14 cut removed.
 
-`checkPangenomeGraphs`' row rule fails such a window ("shows no rows, though 0
-of 462 … are in no row"), and on main it fails unlisted SRGAP2: the page draws
-no panel where the only row is the reference's, and `mapShown` waits for
-`.ui-lanes, .ui-refused, .ui-no-graph`, none of which comes. The fix belongs in
-the check: a window whose only row is the reference's expects no panel.
+No graph shows at these windows either: `PangenomeRegionBox` opens the graph
+on a row (or, where rows are withheld, on a picked haplotype), and a window
+with only the reference's row has neither, so `graphed` is undefined.
+Drawing it there (not yet tried) would answer them with a picture, not a
+sentence.
 
 Any line for them is a visible change: BEFORE/AFTER to the owner first.
