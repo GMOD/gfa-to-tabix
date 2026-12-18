@@ -33,6 +33,8 @@ jobs:
       - run: python3 scripts/check-claims.py
       - run: python3 docs/comparison/scripts/tables.py --check
       - run: python3 docs/comparison/scripts/check-versions.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: scripts/check-walks.sh target/release/gfa-to-tabix
 
   parity:

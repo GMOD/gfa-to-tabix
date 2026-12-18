@@ -14,6 +14,7 @@ fails it too.
 error.
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -26,7 +27,12 @@ GITHUB = "https://api.github.com/repos/fawaz-dabbaghieh/gfaidx/releases/latest"
 
 
 def fetched(url, field):
-    request = urllib.request.Request(url, headers={"User-Agent": "check-versions"})
+    headers = {"User-Agent": "check-versions"}
+    # CI runners share IPs, so GitHub's unauthenticated limit runs out there
+    token = os.environ.get("GITHUB_TOKEN")
+    if token and url.startswith("https://api.github.com/"):
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.load(response)[field].lstrip("v")
 
