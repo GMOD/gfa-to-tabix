@@ -58,7 +58,14 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
 2. graph-fold `open-ends` (0d2baab end rule rechecked after drops, 955fabb
    `beyond` ends with missing bp open and nodes carry `missingBp`, f60993e
    zero-length end node), on 2a33105; rebase onto walker-credit's release.
-   Three Fable reviews, then 4.4.0. Open for core: chr10:46.80 gains seven
+   Three Fable reviews, then 5.0.0, not 4.4.0: released core 32.0.0 takes
+   `^4.2.1` and would draw a wholly missing node as solid sequence (my call,
+   12-19). Review 1 (12-19, scratch `ada:~/claude-scratch/review-oe-1`): go on
+   0d2baab and f60993e, go-with-changes on 955fabb. A partial walker's
+   `Math.min(missing, inserted)` can mark a node wholly missing
+   (`walk-branches.ts:88-91`); `missingBp` is only a per-carrier bound;
+   `foldProblems` never recomputes it; four mutants survive all but goldens.
+   Being fixed on open-ends; reviews 2 and 3 then read the fixed branch. Open for core: chr10:46.80 gains seven
    wholly missing 0.5-1.1 Mb branches leaving past the window's edge inside the
    read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
    clustered node's `missingBp` is a lower bound. A short end run holding an
