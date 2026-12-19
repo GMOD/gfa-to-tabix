@@ -92,11 +92,19 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    `ada:~/claude-scratch/huge-branches/pics`; rejected: a page-window filter,
    capping in graph-fold). Built at 46be9a77; 752e27c0 fixes hollow nodes
    dropping the Thickness key (`passesUncounted` treated a fold's hollow node
-   as an unread one; not live on main or cut-fixes). Green on 4.3.0. Open
-   (Fable call running, `ada:~/claude-scratch/thin-hollow`): hollow nodes of
-   1-8 haplotypes now draw as thin grey lines that read as links; core's
-   hollow rule matches walks by haplotype name; chr10's 1.1 Mb node holding
-   696 bp draws solid. Renders `ada:~/claude-scratch/cap-thick/pics`. Then one core release with `cut-fixes`, and the owner
+   as an unread one; not live on main or cut-fixes). Green on 4.3.0. Renders
+   `ada:~/claude-scratch/cap-thick/pics`. Settled by Fable
+   (`ada:~/claude-scratch/thin-hollow`), being built as three commits: the
+   hollow test requires every walk of a haplotype to lack (latent bug);
+   hollow where every walk holds under the fold threshold, so chr10's 1.1 Mb
+   node holding 696 bp is hollow; and, for the owner to approve since it
+   changes every folded picture and splits the key into Node and Link
+   thickness, folded node widths [6, 14] px against links' [1, 14]. Without
+   the floor, nodes of 1-8 of 455 haplotypes draw as hairlines that read as
+   links. Not fixed: a node holding over the threshold but little of its
+   length (chr1's 297,519 bp holding 14,922) draws solid; the true picture is
+   a graph-fold split.
+   Then one core release with `cut-fixes`, and the owner
    BEFORE/AFTER page (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28,
    chr10:46.80, chr15:20.29, chr1:2.63, 17q21.31 retaken) after naive reader,
    critic and a Fable go/no-go.
