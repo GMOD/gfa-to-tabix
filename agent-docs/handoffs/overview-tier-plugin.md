@@ -192,3 +192,51 @@ age guard). Before them: rebase core `walker-credit` on the new
 `coarse-cut-2`, retake the stills, naive reader and critic, one Fable
 go/no-go, the claims gate, and the owner's BEFORE/AFTER page. After: a
 check over a fixed list of fold10000 windows (one piece, no outside allele)
+
+### 12-19 night: built, nothing pushed or released (session ended on tokens)
+
+Branch tips, all local worktrees under `<repo>/.claude/worktrees/<branch>`:
+
+- **graph-fold `walker-credit-2`** 746f89f on e81d3b1 (163f0f5 dropped).
+  `passedNodes` entries are `{ node, reversed }`; every zero-length node the
+  input steps is listed. `test/walkers.ts` takes truth from the input: 0
+  missed, 0 extra, 0 wrong way (163f0f5: 81, 94, 86). Golden: 5,225 cases
+  change, `passedNodes` only. `preversion` green; core 32.0.0 green against
+  the tarball. `ada:~/claude-scratch/impl-wc-1219/`
+- **core `coarse-cut-2`** 1e9cbb66 (stranded exits + parity golden),
+  8f713bac (flank segments), 117d6859 (moved stubs), c3464f34 (fold's count
+  in the hidden line, `Graph.variantFold`), 8c2b8e89 (rank row where drawn).
+  2,260 windows: 11 in pieces, then 0; none changed otherwise.
+  chr1:2.7-3.0 Mb fine tier: 335 off-reference nodes again (branch 104).
+  `ada:~/claude-scratch/impl-cc-1219/`
+- **core `walker-credit`** e742e1b7, 5c601e3e rebased onto 8c2b8e89 (the
+  release branch). Each half is green alone (3,427 tests); the rebased
+  whole has not been run. e742e1b7's message still states the dropped
+  track rule for zero-length nodes: reword before tagging
+- **reader `coarse-cut-2`** 5aa3a6a (`mv:i:1` exception in `docs/api.md`)
+- **gfa-to-tabix `fold-stranded`** f32303f (the port, Rust test; 214 tests,
+  fmt, clippy green). Not reviewed beyond its source patch
+
+Open before core's release:
+
+- **The fold's hidden count covers the whole cut,** not the view: at
+  chr1:1-30 Mb it says 103 where 88 are in view (the cut runs to 50.3 Mb).
+  The walk-thread fold already counts the cut on released. A line saying
+  more is hidden than the picture hides is false: limit both to the view,
+  or reword, before release
+- Fix 5 (rank row) is held by its unit test only; confirm at chr13:108 Mb
+  in the plugin render
+- Pre-existing, not this release: a step's direction from `turnedBp` and
+  more-bp-each-way disagree in 190 corpus steps (as on 4.3.0); under
+  `inversions: 'box'` a walk drawn through z's inverted copy lists z (102
+  pairs; core does not box)
+
+Still owed, in order: run the rebased core suite and gfa-to-tabix/core
+parity together; retake BEFORE/AFTER (pairs and builds in
+`ada:~/claude-scratch/beforeafter-1219/`, laptop copies in this session's
+scratchpad); naive reader and critic; one Fable go/no-go of all five
+branches; the claims gate; the owner's BEFORE/AFTER page; then graph-fold
+4.4.0, @gmod/gfa-tabix 14.4.0, gfa-to-tabix (port), core's parity pin,
+core 32.1.0, plugin 13.6.0 (ranges, lockfile, age guard). Tell the
+video-tours session when coarse-cut-2 lands. Hosted tier rebuild with the
+port: the owner's call
