@@ -92,21 +92,39 @@ plugin `OverviewCanvas.tsx`, `60036f1a`, the scene assertions.
 5. Host the events file, retake a still from published packages, jb2hubs
    `eventsLocation` with the plugin in one deploy
 
-## Branch tips, 12-18 night (nothing pushed or released)
+## Branch tips, 12-19 (nothing pushed or released)
 
-- **graph-fold `walker-credit` de28373:** every walk reading ≥1 bp of a
-  node is among its walkers; corpus test holds 0 violations (12,253 on
-  main). Adds passed-only steps; rewrites "a copy read elsewhere is no
-  pass". 61 corpus over-counts (walker of a node it does not read) are as
-  on main, unfiled. Owed: second review, how core draws the added steps,
-  semver (minor likely)
-- **graph-walks `coarse-cut` 659a574, core `coarse-cut` ed70d26c (on
-  `cut-fixes` 3c50a738; adds `cut` option and drops the "nodes by rank 1
-  to 0" key row), plugin `coarse-cut` 3eeebed3 (on `cut-fixes` 8dd68d08):**
-  the coarse tier's false alleles. Drops check
-  `ada:~/work/coarse-cut-fix-1218/drops.jsonl`: 1,048 dropped, 0 true lost.
-  Owed: review before release
-- **Checks in flight when written:** reviews of both, and core's claims
-  gate on the new graph-fold (`ada:~/work/fold-downstream-1218/`)
-- **Then:** graph-fold, @gmod/gfa-tabix, core (cut fixes + coarse fix),
-  plugin 13.6.0; overview redesign after
+Two Fable reviews 12-19 sent both fixes back; the reworks below replace
+the 12-18 tips (`walker-credit` de28373, the `coarse-cut` branches).
+
+- **graph-fold `walker-credit-2`** 46ea3bd, e81d3b1 on main (2a33105
+  dropped: it broke `foldProblems` and undrew a ≥ threshold detour).
+  A read the track has no step for goes in new optional
+  `FoldedWalk.passedNodes`, never in `tracks[].sequence` (core draws every
+  sequence entry as a stop). Rule on reference nodes:
+  `length - skippedBp - clippedBp + passedBp > 0`. Corpus: 0 missed,
+  0 wrongly counted; drawn output equal to 4.3.0. In flight: a zero-length
+  node counts the walks that step it (my call: "0 haplotypes" under
+  visible threads reads false), and core branch `walker-credit` off
+  `coarse-cut-2` reading `passedNodes` and the rule. Then one Fable review
+  of the field, then 4.4.0
+- **`coarse-cut-2` on all three** (reader 7edee1f, core 9059d724 9108c3e0,
+  plugin bf147f00): the anchored cut's header carries `wb:i:1` and core
+  reads it as `Graph.wholeBubbles`, turning off only `leavesCut` (bridges
+  stay); `foldedCut`'s `cut` option is gone; key row rule limited to rank;
+  moved stubs kept. Hosted tier, 1,180 windows split into pieces: 181 on
+  released, 2 now. chr4:45.5-50.5 Mb still floats a 32 kb allele
+  (foldVariants' way back to the reference loops through the allele;
+  shared with gfa-to-tabix's fold, `foldParity.test.ts`); file it.
+  Plugin still needs its floors raised and age-guard entries after the
+  reader and core are on npm
+- **Claims gate on core `coarse-cut`:** with graph-fold 4.3.0 red on the
+  chr22 depth row and 26 own-cut claims at chr1:103.61 Mb; with the
+  graph-fold fix chr22 passes and the 26 remain, so they come from core's
+  branch. Bisect in flight (`ada:~/work/own-cut-103-1219/`). Core cannot
+  release until it is green
+- **Still owed before release:** BEFORE/AFTER of core and plugin figures
+  on the final tips (rGFA tracks without walks may fold short dead-end
+  alleles at fine zoom too); the full gate; then graph-fold 4.4.0,
+  @gmod/gfa-tabix 14.3.1, core 32.1.0, plugin 13.6.0. The video-tours
+  session waits on `coarse-cut-2` landing for an off-cut arc idea
