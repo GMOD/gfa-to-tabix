@@ -154,3 +154,15 @@ the 12-18 tips (`walker-credit` de28373, the `coarse-cut` branches).
   walks); full core `preversion` with the gate; then graph-fold 4.4.0,
   @gmod/gfa-tabix 14.3.1, core 32.1.0, plugin 13.6.0 (raise floors, age
   guard). Tell the video-tours session when coarse-cut-2 lands
+
+### 12-19 evening, in flight
+
+- ada `~/src/gfa-to-tabix` is on c5f160f (the fixed own-cut check)
+- Fable review of graph-fold `walker-credit-2` + core 7cc2ae60, including
+  the 228 zero-length pairs and 4.4.0 against core 32.0.0's `^4.2.1`:
+  `ada:~/claude-scratch/review-wc-1219/`
+- Fable go/no-go of the unreviewed `coarse-cut-2` rework (reader 7edee1f,
+  core 9059d724 9108c3e0, plugin bf147f00), including chr4:45.5 Mb, which
+  released drew joined and the rework floats: `ada:~/claude-scratch/review-cc2-1219/`
+- BEFORE (13.5.0) / MIDDLE (cut-fixes) / AFTER (full stack) stills and the
+  rGFA fine-zoom question: `ada:~/claude-scratch/beforeafter-1219/`
