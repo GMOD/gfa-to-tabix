@@ -77,8 +77,13 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    field has no consumer. Decided (my call, 12-19, all three reviews): drop
    `FoldedNode.missingBp` and its machinery, keep the opening rule and 0 bp
    node, reject `missingBp > ownBp`, a throwing pass bound in `chain()`,
-   `docs/upgrading-to-5.0.md`; being built. Breaking markers go on at the
-   rebase onto walker-credit's release, which drops a9c3f65. Open for core: chr10:46.80 gains seven
+   `docs/upgrading-to-5.0.md`. Built at 12bcb9a (d9baabe..12bcb9a, 288
+   tests, nine mutants killed, window goldens unchanged; `held` counts loaded
+   sequence only, not length-only steps, my call). Core reads no
+   `FoldedNode.missingBp`. Left for the rebase onto walker-credit's release:
+   drop a9c3f65, mark 955fabb and f60993e breaking, regenerate goldens, rerun
+   the real windows; then 5.0.0. Core fixtures stating `missingBp > ownBp`
+   now come back unfolded. Open for core: chr10:46.80 gains seven
    wholly missing 0.5-1.1 Mb branches leaving past the window's edge inside the
    read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
    clustered node's `missingBp` is a lower bound. A short end run holding an
