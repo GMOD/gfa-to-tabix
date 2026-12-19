@@ -190,7 +190,28 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
   first; chr1:2.63 72 of 354 on another copy of a tandem array. Agree: chr7
   (a tandem dup, 24.6 of 62.8 kb novel), chr2, chr16. Whether to ship, change
   or hold the drawing: Fable review (`review-leftout-fable`) and an
-  independent Opus read (`review-leftout-opus`) in flight. Core 3b992955
+  independent Opus read (`review-leftout-opus`) done; both say not as built.
+  Fable: the place the record stops is true (407/407 against the GFA); what
+  fails is "where the sequence parts from GRCh38" and "not GRCh38". Its fixes,
+  all removals: (1) hollow is the left-out bp alone, the held steps either
+  side stay solid nodes (156 of 371 partly held nodes draw solid with over
+  half left out; solid is keyed as held off the path), dropping the 1 kb
+  hollow rule and the "N bp here, M bp of it" hover; (2) row text never calls
+  left-out bp "its own" (core `departures.ts`, live: "658 kb of its own, 658
+  kb of it left out of graph" is false at chr10:46.80); (3) the page puts no
+  hollow branch on a thread in a "No change of 1 kb or more" row (chr10:46.80
+  after-page). Opus: joined records (4.3, chr7, chr2, chr16, chr10:133.41) are
+  placed right; the two worst falsehoods (chr10:46.80 inversion, chr15's 9.6
+  kb) are open ends past the window, graph-fold 5 only; an end whose walk is
+  on GRCh38 for under 90% of its last 200 bp flags 7 of 8 bad distinct ends
+  and 3 of 15 good (thresholds post hoc, 7 windows): state no departure there,
+  as `placementChoice` does; docs say the haplotype's copy is what is missing.
+  **My call (12-19):** hold core's release; build Fable's three removals and
+  Opus's docs line; validate the end-on-reference signal on a fresh sample of
+  windows and adopt the gate if it holds; the open-end question goes to the
+  owner page with BEFORE/AFTER (chr15, chr10:46.80, chr1), one checkbox. The
+  owner said 12-19 "we are low on tokens ... no more subagents after that":
+  this session started none after the three in flight. Core 3b992955
   (local) fixes test comments that had chr10:133.41 and chr2:205.04 going
   back over the reference; their records are forward.
 - AFTER-page harness: `ada:~/claude-scratch/after-page` (jb2hubs change-gate
@@ -208,6 +229,11 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
   `templates.tsv` before the jb2hubs deploy.
 - Plugin branch `not-in-graph` (608270a6, local, unpushed until core is on
   npm): `foldedNodeTip` adds `notInFileText`. Owes a HoverTooltip test.
+- The plugin's "four unpushed key-column commits" are on origin/main and in
+  13.5.0: no owner call left there.
+- walker-credit (session b09c9e) went idle 12-19 16:22 with its fixes
+  committed locally, nothing pushed or released, one blocker left: graph-fold
+  5.0.0 still waits on it.
 - Page with packages alone (`after-page/shots`, mixed states, retake):
   chr15:20.29 draws its 29 kb departures past the edge; chr7, chr2 heading
   only, chr16, chr1 "Changes here are not listed." with no graph, as live.
