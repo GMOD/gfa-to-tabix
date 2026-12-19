@@ -117,6 +117,16 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    links. Not fixed: a node holding over the threshold but little of its
    length (chr1's 297,519 bp holding 14,922) draws solid; the true picture is
    a graph-fold split.
+   Built (12-19): 2435072b (hollow per walk), b9626f30 (hollow under the
+   threshold; also hollows chr2:205.04's 16,449 bp node holding 371), and
+   the floor as 5cd39d36 (87a1c261's clamp reverted in e0537189): new
+   `scale.zero` on width scales, false on the folded node channel only, so
+   width = 6 + 8·n/most and the key wedge matches (test). 3445 tests green on
+   4.3.0. Renders `ada:~/claude-scratch/floor-hollow/pics/5cd39d36`. For the
+   owner page: 17q21.31 and chr7 1-haplotype nodes go 7 to 10 px; HLA-II's
+   2-haplotype reference stretches thinner but less so than before; chr1's
+   1-haplotype rings heavy; 0 bp deletion stubs read as dark blobs. Not yet
+   reviewed (naive reader, critic, Fable go/no-go owed).
    Then one core release with `cut-fixes`, and the owner
    BEFORE/AFTER page (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28,
    chr10:46.80, chr15:20.29, chr1:2.63, 17q21.31 retaken) after naive reader,
