@@ -65,7 +65,12 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    `Math.min(missing, inserted)` can mark a node wholly missing
    (`walk-branches.ts:88-91`); `missingBp` is only a per-carrier bound;
    `foldProblems` never recomputes it; four mutants survive all but goldens.
-   Being fixed on open-ends; reviews 2 and 3 then read the fixed branch. Open for core: chr10:46.80 gains seven
+   Fixed at 1f07f7e (`missingBp` never above any walk's lack, recomputed in
+   `foldProblems`, mutants caught). Review 3 (go with changes,
+   `review-oe-3`): replace the number with a boolean `allMissing`, since no
+   haplotype has that quantity and core reads `ends`; mark 955fabb and
+   f60993e breaking for cliff; drop a9c3f65; add `docs/upgrading-to-5.0.md`;
+   seven doc sentences to fix. Review 2 running. Open for core: chr10:46.80 gains seven
    wholly missing 0.5-1.1 Mb branches leaving past the window's edge inside the
    read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
    clustered node's `missingBp` is a lower bound. A short end run holding an
@@ -85,9 +90,13 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    off-backbone `continuesPastRead` node drawing at most span/8 in layout and
    `meanDepth`, true bp everywhere else (renders
    `ada:~/claude-scratch/huge-branches/pics`; rejected: a page-window filter,
-   capping in graph-fold). Being built, with a bug found there: any hollow
-   node drops the Thickness key and draws a 1-haplotype node as thick as the
-   reference. Then one core release with `cut-fixes`, and the owner
+   capping in graph-fold). Built at 46be9a77; 752e27c0 fixes hollow nodes
+   dropping the Thickness key (`passesUncounted` treated a fold's hollow node
+   as an unread one; not live on main or cut-fixes). Green on 4.3.0. Open
+   (Fable call running, `ada:~/claude-scratch/thin-hollow`): hollow nodes of
+   1-8 haplotypes now draw as thin grey lines that read as links; core's
+   hollow rule matches walks by haplotype name; chr10's 1.1 Mb node holding
+   696 bp draws solid. Renders `ada:~/claude-scratch/cap-thick/pics`. Then one core release with `cut-fixes`, and the owner
    BEFORE/AFTER page (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28,
    chr10:46.80, chr15:20.29, chr1:2.63, 17q21.31 retaken) after naive reader,
    critic and a Fable go/no-go.
