@@ -70,7 +70,15 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    `review-oe-3`): replace the number with a boolean `allMissing`, since no
    haplotype has that quantity and core reads `ends`; mark 955fabb and
    f60993e breaking for cliff; drop a9c3f65; add `docs/upgrading-to-5.0.md`;
-   seven doc sentences to fix. Review 2 running. Open for core: chr10:46.80 gains seven
+   seven doc sentences to fix. Review 2 (publish after changes,
+   `review-oe-2`): no false fold on valid input across seven windows and
+   12,000 fuzzed graphs; `foldProblems` misassigns a walk's two ends sharing a
+   far position; `missingBp > ownBp` input yields an unflagged whole node; the
+   field has no consumer. Decided (my call, 12-19, all three reviews): drop
+   `FoldedNode.missingBp` and its machinery, keep the opening rule and 0 bp
+   node, reject `missingBp > ownBp`, a throwing pass bound in `chain()`,
+   `docs/upgrading-to-5.0.md`; being built. Breaking markers go on at the
+   rebase onto walker-credit's release, which drops a9c3f65. Open for core: chr10:46.80 gains seven
    wholly missing 0.5-1.1 Mb branches leaving past the window's edge inside the
    read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
    clustered node's `missingBp` is a lower bound. A short end run holding an
