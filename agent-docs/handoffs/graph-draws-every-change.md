@@ -93,11 +93,25 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    critic and a Fable go/no-go.
 4. Plugin: key row and hover, on the same owner page. Its main holds another
    session's four unpushed key-column commits: the owner's call.
-5. jb2hubs `change-gate` (not yet a branch: stopped 12-18 while exploring;
-   scripts in `ada:~/claude-scratch/change-gate`) (from the start, against released packages, the
-   named loci as expected failures), then `graph-whole`: adopt releases,
-   delete `readWhole`'s past-edge filter, strand-aware route test, gate green,
-   the graph at heading-only windows; owner BEFORE/AFTER; one deploy.
+5. jb2hubs `change-gate` (54421204d64c, pushed, not reviewed):
+   `scripts/checkPangenomeChanges.mjs`, node-only, judging the page worker's
+   `painted()` against `getFormsForRange`; wired into `pangenomeGate.sh`.
+   HPRC run 511-546 s on ada; 13 of 13 planted faults fail it. Against
+   released packages it lists 26 windows in
+   `scripts/pangenomeUndrawnChanges.json`, among them the examples gstt1, kir,
+   nphp1, smn, defb, 17q21.31, chr16:32.28, plus dog amy2b and rice pstol1.
+   Spot-checked: missing-sequence joins, gstt1's walker-credit site, and
+   haplotypes cut by `readWhole`'s past-edge filter. `loaded: false`
+   departures are not held to a branch, since gfa-tabix says they state no
+   change (my call 12-19). Not judged yet: changes spanning the whole window,
+   `leavePasses`/`rejoinPasses` placement, chr16's four converse flags,
+   chr4:189.69's tandem copy drawn as two threads. Leftover on ada:
+   `~/claude-scratch/change-gate-2/jb2hubs` (detached worktree), and the
+   earlier session's uncommitted `~/src/jb2hubs-wt-change-gate` on a local
+   branch also named `change-gate`: never push it. Then `graph-whole`: adopt
+   releases, delete `readWhole`'s past-edge filter, strand-aware route test,
+   the gate's list empty, the graph at heading-only windows; owner
+   BEFORE/AFTER; one deploy.
 
 Waiting on this thread: the video-tours session holds an arc in place of
 the tip (`looseEnds.ts`) until not-in-graph lands, then offers it as one more
