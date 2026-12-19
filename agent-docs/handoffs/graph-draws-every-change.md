@@ -176,9 +176,20 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
   counted (3,086 in 32 windows, dropped today), `covered` used both ways
   (chr16's two converse lines are the check's), `loaded: false` judged
   (17q21.31's inversion haplotypes undrawn, unreported), refusals a listed
-  state, every thread end judged. Being fixed on `change-gate`
-  (`ada:~/claude-scratch/change-gate-3`). chr14:104.24 HG03831#2 drawn on the
-  reference across its own spanning departure: being traced.
+  state, every thread end judged. Fixed at `change-gate` b1ec29dd484b
+  (pushed; `ada:~/claude-scratch/change-gate-3`), not yet re-reviewed: ask
+  the same reviewer to check the fixes (`review-change-gate-1`'s plants all
+  fail now, 22 of 22). The list is 53 windows, 143 problem lines (90 "no
+  thread leaves and rejoins there", 38 thread ends with no tip, 10 changes
+  not drawn, 3 unloaded not drawn, 1 record, 1 converse) plus per-window
+  `spanned` (3,051 haplotypes, 31 windows), unloaded counts and a `drawn`
+  state (refused: amy1, arabidopsis knob, rpp1, rpp5). 456 s. chr14:104.24
+  was the check's error: HG03831#2's spanning departure is another contig.
+  Newly seen false pictures: no tip at chr13:83.91 (201 haplotypes after a
+  5.1 kb deletion), MHC-HLA (18), rice PSTOL1 (16), chr16 (50); chr16
+  NA20129#1's second pass in two unjoined pieces; 17q21.31's 39 inversion
+  carriers undrawn. Holes: departures no record names where no call; the 1
+  kb drawn margin; KIR's truth shares the runs reader; breaks under 1 kb.
 - Outside check done (`ada:~/claude-scratch/outside-notinfile/claims.jsonl`,
   407 claims at seven windows, each haplotype's HPRC r2 assembly by minimap2
   plus the 63.6 GB source GFA's W lines): every bp and every hollow-or-solid
