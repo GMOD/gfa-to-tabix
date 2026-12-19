@@ -1,6 +1,6 @@
 ---
 name: joined-gap-drops-a-walker
-description: bandage-core's record join across a clipped gap (elsewhere-join) drops the joined haplotype from the walkers of the reference node it leaves 1 bp short of, so a node at chr22:23.97 Mb says "463 haplotypes" where 464 walk it; the claims gate is red on it and core's minor release is held.
+description: graph-fold folds a short backwards run beside a kept jump into inserted bp and drops the walk's pass over the reference it reads; bandage-core's new record join exposes it at chr22:23.97 Mb, where a node says "463 haplotypes" and 464 walk it; the claims gate is red on it and core's minor release is held.
 metadata:
   repo: bandage-core, graph-fold
 ---
@@ -25,12 +25,27 @@ other step passed; the claims gate's sweep is red on one row. Released
   `walkedBy` though it walks all but 1 bp of it
 - **Not the cause:** the gate's own graph-fold pin (4.2.0); the sweep run
   with `--fold` 4.3.0 is red on the same row
-- **Not known:** whether the folded track loses its step on the node in
-  graph-fold's runs fold or in `foldedGraph`'s count (`through`,
-  threadFold.ts); whether the cut route does the same (the row is on runs)
-- **Wanted:** a haplotype that leaves a node into a joined gap counts as
-  walking it, as it did as two records; no 1 bp node from a join. A toy:
-  two records of one contig, the first ending 1 bp short of a reference
-  node's end, a stated gap between them
+- **Cause (Opus, 12-18; not yet checked by a second reader):** in
+  graph-fold, not the join. HG02583#1's second record opens by reading
+  23,971,740 back to 23,969,581, 2,159 bp, then goes on forward. Joined,
+  that run sits beside the kept gap and under the fold, and
+  `detoursOf` (prepare-walks.ts ~139) counts it as inserted bp while
+  `foldGap` (run-visits.ts:180) skips `passedBetween` for a detour that
+  jumps reference, so the folded track has no step on the node. Apart, the
+  run opens its own track and keeps its step. The cut route does the same
+- **Smallest input, graph-fold alone:** nodes a 1000, b 1000, c 100,
+  d 1000; ref and h2 `a b c d`; h1 `a -c d`; threshold 200: h1's track is
+  `a d`, 100 inserted bp on a, no step on b~c. No gap or length-only node
+  is needed. `ada:~/work/joined-gap-walker-1218/scratch/gfmin.mjs`
+- **Wanted:** graph-fold keeps or credits the pass over reference a short
+  backwards run reads beside a kept jump, so a count of a node's walkers
+  holds every haplotype that reads 1 bp of it; then a core test on
+  `toyTables` (ref, h2 `a b c d`; h1 records `a` and `-c d`, departure
+  1000 to 2100 reversed) at folds 50 and 200
+- **Declined:** refusing the join where a facing record starts or ends
+  with a backwards run under the fold; the join would depend on the fold
+  size and the miss stays where there is no gap
+- **Also seen, unchecked:** the toy's drawn path at fold 50 reads
+  `a+>c+>d+` though h1 reads c backwards
 - **Held by this:** bandage-core's minor, plugin 13.5.0, the events file
   and the demo switch. graph-fold 4.3.0 is released
