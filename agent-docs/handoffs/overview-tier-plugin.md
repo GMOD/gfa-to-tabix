@@ -41,7 +41,16 @@ design, an engineering salvage) agreed on the faults:
   through the same pane (core `e9d489ba:src/overview/overviewLayout.ts`,
   `overviewGfa`), with the key saying it is built from changes against
   GRCh38. pggb gets no overview that way
-- **Measuring first:** fold sizes ~30/100/300 kb, whole chr1, chr8, chr17
+- **Measured 12-18** (`ada:~/work/fold-overview-measure-1218/`): a whole
+  chr1 cut of a 30 kb tier is 1,374 nodes, 207 kB, ~250 ms; size is no
+  bar. Blockers: the coarse cut's false alleles
+  (`todo/coarse-tier-draws-outside-alleles.md`), and inversions are absent
+  from the .sv graph. In the base-level graph the hosted walk file comes
+  from, 221 haplotypes read 8p23.1's reference reversed and 42 read
+  17q21.31's, through non-reference nodes; 1 reference-to-reference link
+  switches strand in each. So an overview's inversions come from the walks:
+  turn links keyed as haplotypes turning (owner approved 12-18)
+- **Earlier plan:** fold sizes ~30/100/300 kb, whole chr1, chr8, chr17
   and 5–50 Mb windows: nodes, bytes, cut and layout time, a still each.
   `ada:~/work/fold-overview-measure-1218/`
 
@@ -68,13 +77,16 @@ plugin `OverviewCanvas.tsx`, `60036f1a`, the scene assertions.
 
 ## Release order
 
+0. The coarse tier's false alleles, branches `coarse-cut` (core off
+   `cut-fixes`, plugin, graph-walks); they ride the releases below
 1. graph-fold 4.3.1: the walker-credit fix with the four-node toy as its
    test, after a second reader confirms the cause
-2. Core: the join, key line and label fix alone, off a branch without
-   `overviewScene`; full `preversion` and claims gate
-3. Plugin: settle main's four unpushed key-column commits (another
-   session's; owner's call), rebase, push `core-next` for core's CI, release
-   the cut fixes with CI on the published core
+2. Core: `cut-fixes` 3c50a738 (join, key line, turnRise, label naming and
+   fix; matches the owner's approved cut-after still); full `preversion`
+   and claims gate
+3. Plugin 13.6.0 (13.5.0, out, already has the key column): `cut-fixes`
+   8dd68d08, push it as `core-next` for core's CI, release with CI on the
+   published core
 4. Overview: core then plugin, after naive reader, critic and the owner's
    BEFORE/AFTER in JBrowse
 5. Host the events file, retake a still from published packages, jb2hubs
