@@ -155,14 +155,40 @@ the 12-18 tips (`walker-credit` de28373, the `coarse-cut` branches).
   @gmod/gfa-tabix 14.3.1, core 32.1.0, plugin 13.6.0 (raise floors, age
   guard). Tell the video-tours session when coarse-cut-2 lands
 
-### 12-19 evening, in flight
+### 12-19 evening: reviews in, fixes being built
 
-- ada `~/src/gfa-to-tabix` is on c5f160f (the fixed own-cut check)
-- Fable review of graph-fold `walker-credit-2` + core 7cc2ae60, including
-  the 228 zero-length pairs and 4.4.0 against core 32.0.0's `^4.2.1`:
-  `ada:~/claude-scratch/review-wc-1219/`
-- Fable go/no-go of the unreviewed `coarse-cut-2` rework (reader 7edee1f,
-  core 9059d724 9108c3e0, plugin bf147f00), including chr4:45.5 Mb, which
-  released drew joined and the rework floats: `ada:~/claude-scratch/review-cc2-1219/`
-- BEFORE (13.5.0) / MIDDLE (cut-fixes) / AFTER (full stack) stills and the
-  rGFA fine-zoom question: `ada:~/claude-scratch/beforeafter-1219/`
+Reviews: Fable on walker-credit (`ada:~/claude-scratch/review-wc-1219/`),
+Fable on coarse-cut-2 (`review-cc2-1219/`), Opus on zero-length nodes
+(`opus-zero-1219/`) and on chr4 (`opus-float-1219/`), BEFORE/AFTER stills
+(`beforeafter-1219/`, pairs in its `out/`). Corrections to the above: against
+the real releases (reader 14.3.0, core 32.0.0) 537 of the 1,180 windows are
+false, 226 in pieces and 381 with an allele from outside the window (the 181
+was against the first-round reader); chr4:45.5 Mb was false on released too.
+
+Decided (my calls, each after a Fable and an Opus read):
+
+- **Zero-length reference nodes** count the walks whose input steps them,
+  not the drawn track; direction in `passedNodes` made exact, also for
+  overlapping both-ways reads (86 corpus pairs); core's link test skipped at
+  0 bp. 163f0f5 is replaced. Being built: `ada:~/claude-scratch/impl-wc-1219/`
+- **chr4:** `strandedExits` in core and gfa-to-tabix's fold (branch
+  `fold-stranded`), parity golden; no tier rebuild in this release
+- **Flank pieces** (chr15:28.4, chr19:51.47 and six more): a reference
+  segment wholly outside the window that no kept link reaches is not drawn;
+  not "drop any piece", which would hide a floating allele
+- **Moved stubs** (`mv:i:1`) stay judged by `leavesCut` under `wb:i:1`: the
+  branch folded 231 linked stubs at chr1:2.7-3.0 Mb on the demo's fine tier
+- **The fold's own count** joins the key's "N variants under X hidden" line
+  for graphs without walks; at chr1:1-30 Mb the branch said nothing and
+  released said 11 while hundreds were folded
+- **Rank key row** only where a non-reference node is drawn (chr13:108 Mb)
+- Being built: `ada:~/claude-scratch/impl-cc-1219/`
+
+Release, revised: graph-fold 4.4.0; @gmod/gfa-tabix 14.4.0 (new
+`formatSubgraph` argument, not a patch); gfa-to-tabix with the port, then
+core's parity pin (`.github/actions/gfa-to-tabix`, v5.0.0 today); core
+32.1.0 (`^4.4.0`, `^14.4.0`); plugin 13.6.0 (`package.json` ranges, lockfile,
+age guard). Before them: rebase core `walker-credit` on the new
+`coarse-cut-2`, retake the stills, naive reader and critic, one Fable
+go/no-go, the claims gate, and the owner's BEFORE/AFTER page. After: a
+check over a fixed list of fold10000 windows (one piece, no outside allele)
