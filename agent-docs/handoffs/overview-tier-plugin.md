@@ -1,148 +1,81 @@
 ---
 name: overview-tier-plugin
-description: Live state of the overview tier from core renderer to JBrowse release: branches, pictures, reviews done, what is left before the owner's BEFORE/AFTER and the releases.
+description: The overview tier is held and being redesigned as a coarse fold of the graph drawn by the track's own pane; what is out, what is kept, the plan the owner approved 12-18 and its release order.
 metadata:
-  repo: bandage-core, jbrowse-plugin-graphgenomeviewer, jb2hubs
+  repo: bandage-core, jbrowse-plugin-graphgenomeviewer, graph-fold, jb2hubs
 ---
 
-# Overview tier: core and plugin, 2026-12-18
+# Overview tier: held for redesign, 2026-12-18 late
 
-Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
+Plan history: `ideas/waiting-on-a-call/walk-file-overview-tier.md`. Git
+history holds the earlier versions of this handoff.
 
-- **bandage-core** branch `overview-tier`, worktree
-  `.claude/worktrees/overview-tier`, not pushed. Standalone pictures
-  `ada:~/work/overview-fixes-1218/png/`
-- **Plugin** branch `overview` in jbrowse-plugin-graphgenomeviewer, worktree
-  `.claude/worktrees/overview`, not pushed; builds only with core linked
-  (ada `~/work/plugin-overview-1218/`, `DEVELOPING.md`). Rename to
-  `core-next` when pushing so core's CI builds it
-- **Review material** `ada:~/work/plugin-overview-1218/review/`
-  (before-/after- stills, `panzoom.mp4`), made by the plugin's
-  `scripts/overview-shots.mjs`
-- **Reviews done:** core renders (critic + two naive readers, fixed); JBrowse
-  pictures (naive reader + critic), fixed: dim while stale, white canvas,
-  top title "not to scale with the ruler", force load in the track menu,
-  named read errors, singular captions
-- **Open:** the 44–47 Mb cut at 17q21.31 draws no inversion and keys "1 to
-  9 haplotypes" while the overview shows "inversion, 42 hap."; cause and fix
-  in `todo/cut-flattens-split-inversion.md`; graph-fold fix and key line
-  being built (`ada:~/work/cut-17q21-fix-1218/`)
-- **Fable go/no-go: go.** Release gates it set: plugin CI green on the
-  published core (not the linked build); after hosting, retake one still
-  against the hosted URL (ranges, CORS, pairing hash) before jb2hubs
-  deploys; jb2hubs loads 13.5.0 in the same deploy that sets
-  `eventsLocation`; whatever regenerates the hosted walk file rebuilds the
-  events file
-- **Owner's page:** https://claude.ai/artifact/QN3qmEz8CDkXqjZVPYFgoa (files in
-  the session scratchpad `page/`); one call open: ship unaligned (my pick)
-  or align to the ruler first
-- **Cut fault branches, not for release alone:** graph-fold
-  `reversed-record-inversion` d247609 (event found, picture unchanged),
-  bandage-core `key-chosen-haplotypes` 39306182, plugin
-  `chosen-haplotypes` 0013679a ("8 chosen haplotypes of 463 in the file").
-  Fable is planning the drawing fix (own-bp node joining the records)
-- **Left:** the owner's answer; then
-  core minor release, plugin 13.5.0, events file hosted beside the walk
-  file, jb2hubs `eventsLocation`, `behind.tsv`; graph-walks `docs/api.md`
-  gains a line on `getHeader().holes`
-- Ruler alignment deferred: `todo/overview-ruler-aligned.md`
+## Why it is held
 
-## State at 12-18 evening
+The owner rejected the ruler-only overview (straight rainbow line with arcs,
+key along the bottom). Three Fable reviews (an audit, a first-principles
+design, an engineering salvage) agreed on the faults:
 
-- **Layout:** ruler only. Core `overview-ruler` (a0d6491f, af70a3d9,
-  07f38ac2, plus the "IO" fix in flight) on `overview-tier`; force path
-  removed. Plugin `overview` 60036f1a lays it on the view's ruler and
-  redraws per pan frame
-- **Cut fix:** graph-fold `length-only-junctions` (5b4287f, 431b03a); core
-  `elsewhere-join` (a29d68d1, 4d0073ef) on `key-chosen-haplotypes`; plugin
-  `elsewhere-join` 05d1f398 (turn row in the key)
-- **Combined review build** (throwaway, ada only):
-  `ada:~/work/overview-ruler-1218/review-build/`, material in `review2/`
-- **Owner's page** updated with both BEFORE/AFTERs and a release call
-- **Release order once approved:** graph-fold patch; core merges
-  `overview-tier`+`overview-ruler` and `elsewhere-join`, bumps graph-fold,
-  minor release (plugin branch pushed as `core-next` for core's CI); plugin
-  merges `overview` and `elsewhere-join`, bumps core, 13.5.0; host events
-  file; retake one still against the hosted URL; jb2hubs config + 13.5.0 in
-  one deploy; `behind.tsv`; graph-walks api.md holes line
+- **An owner request was reversed without asking.** 3d5f803 records "a
+  Bandage-style graph, not a straight reference with arcs"; c9fb414 and core
+  af70a3d9 turned "very crazy" about one force picture into removing the
+  force path. Graph genomes cannot always be linearized
+- **The overview ignored the track's conventions:** no reference strip, key
+  at the bottom where the track has a right column (plugin `GRAPH_TRACK.md`)
+- **What it leaves out vanished from the screen:** core 07cfd36e and
+  adefa995 deleted the "N rarer changes / joins not drawn" caption with no
+  hover to replace it; revisits appear nowhere. adb0d8b4 dropped stacked
+  capsules and unlabelled turns uncounted
+- **graph-fold 4.3.0 went to npm before core's claims gate ran**, which then
+  failed (`todo/joined-gap-drops-a-walker.md`)
 
-## Final reviews, 12-18 evening
+## Approved plan (owner, 12-18)
 
-- **Fable go/no-go: go once the owner ticks.** Order changes: graph-fold is
-  a minor (431b03a is a feat), 4.3.0; core raises its floor to ^4.3.0 and
-  adds it to `minimumReleaseAgeExclude`; run core's full `preversion`
-  (claims gate included) on the merged branch; `core-next` is the *merged*
-  plugin branch (overview + elsewhere-join, gfa-tabix ^14.3.0), deleted
-  after the plugin release; step 6 one commit so revert restores 13.4.0;
-  after hosting, retake chr17:44–47 Mb from published packages and
-  spot-check 8p23.1 and 1q21 cuts for a turn without an events row; fix
-  jb2hubs `checkPangenomeGraphs` (SRGAP2) before its deploy; make the walk
-  file's rebuild also rebuild the events file
-- **Critic: fix the page first.** Arrowhead into the 167 kb node from both
-  ends (checking); "8 chosen haplotypes" over "1 to 9 haplotypes" (9
-  counts GRCh38) → "GRCh38 and 8 chosen haplotypes of 463 in the file";
-  retake the shots taken before 014216f8; page: narrow the lede, explain
-  the HG00099/HG00133 233 kb pair, "four joins checked", lost thickness
-  row wherever a hollow node draws, deletions 5b4287f now hides, declined
-  asks in one line
+- **Past 5 Mb the track draws a coarse fold of the graph itself** through
+  its own pane: stress layout, staggered rainbow reference strip, right key
+  column, morph on re-cut. The events file is annotation only (widths,
+  hover, gaps where the graph lacks sequence)
+- **The key states what is not drawn** ("variants under N kb not drawn (M
+  here)"), changing with zoom
+- **Fallback if the fold is too big or tangles:** the events-built graph
+  through the same pane (core `e9d489ba:src/overview/overviewLayout.ts`,
+  `overviewGfa`), with the key saying it is built from changes against
+  GRCh38. pggb gets no overview that way
+- **Measuring first:** fold sizes ~30/100/300 kb, whole chr1, chr8, chr17
+  and 5–50 Mb windows: nodes, bytes, cut and layout time, a still each.
+  `ada:~/work/fold-overview-measure-1218/`
 
-## Final tips, 12-18 night (session stopped on a usage limit)
+## Out, and fine
 
-- **Simplified per owner** ("solve problems for readers"): overview title
-  only, no caption; key = position, sequence not in the reference,
-  skipped, inversion (eye), 3 widths; one capsule per column; only
-  labelled inversions draw, one eye each, narrow ones label-only. Cut:
-  no pills; clipped gap crossed by a turn link; turn arcs bow by chord
-  (`turnRise`); "inversion, N of M hap." on graph-fold-reported inversions
-- **Tips:** core `overview-ruler` 2c8f5bf5; core `elsewhere-join` 6fc8a1ed
-  (has key line ae3b3747); plugin `overview` 7d949878, `elsewhere-join`
-  96b433fc; graph-fold `length-only-junctions` 431b03a. Combined build and
-  final material `ada:~/work/overview-ruler-1218/final/`; owner's page
-  updated
-- **Left:** a last strict first-time-reader check of `final/`; the owner's
-  release call; then the release order above with the go/no-go's changes.
-  Known: the 5 Mb handover jumps (cut not on the ruler, black eye to grey);
-  chr1 454 ring reads as a blob; chr8 eye lopsided; jargon todo
-  `todo/graph-track-controls-jargon.md`
+gfa-to-tabix 6.3.0 (`events`), @gmod/gfa-tabix 14.3.0 (`getEvents`),
+graph-fold 4.3.0: rows and readers, no drawing. The chr22 miscount predates
+4.3.0. Published core 32.0.0 and plugin 13.4.0 lock graph-fold 4.2.1.
 
-## Review of the final tips, 12-18 late
+## Kept from the branches
 
-- **First-time-reader check of `final/` run:** worst reads were the chr8
-  eye (lopsided, a count range) and the chr1 blob; nothing new and false.
-  Code review of the six late core commits found two faults, fixed below
-- **Core `eye-open` 92b80b7b** (on `overview-ruler`): an inversion narrower
-  than twice the line and the eye's stroke together is its label alone; the
-  chr1 454 hap. blob is gone. The old test pinned the blob as "a ring"
-- **Core `inversion-label-true` b8c0448a** (on `elsewhere-join`): a link is
-  an inversion's turn only at the stretch's own edge, and the eye's count
-  is of the haplotypes walking the drawn link. Before, an overlapping
-  inversion's turns took the first inversion's name and count. No new test
-  holds the overlapping case; one is owed before release
-- **Not fixed:** the overview eye takes its most common turn in and most
-  common turn out, which can come from different haplotypes (chr8: in at
-  7.6→12.2 Mb, out at 8.0→12.3 Mb). "N of M hap." counts in M every shown
-  haplotype with a walk in the window, spanning the inversion or not
-- **Release merges take these two branches** in place of `overview-ruler`
-  and `elsewhere-join`. Plugin `main` has moved (key column, bd2189bb, 3
-  commits not pushed, another session's): rebase the plugin branches first
-- **Build and material:** `ada:~/work/eye-open-1218/` (`build/`, `final/`);
-  core lint, format, typecheck green there; its one failing test,
-  `index.test.ts`, is the build's linked graph-fold. Owner's page updated;
-  the release call is still open
+Core: `overviewGraph.ts`, `overviewFaults.ts`, `types.ts`; the 17q21.31
+record join (`fad3bdeb`, graph-fold `5b4287f`, `431b03a`); chosen-haplotypes
+key line (`39306182`, `ae3b3747`); inversion-label fix `b8c0448a` with test
+`cd361161`. `turnRise` `227a381f` and the naming `6fc8a1ed` need rework or
+the owner's sign-off. Plugin: `eventsLocation`, `getOverviewRows`
+(`7a4a4531`), `GetGraphOverview` (`2f8aacf5`), chosen-haplotypes
+`0013679a`, turn row and hover (`05d1f398`, `96b433fc`).
 
-## Release attempt, 12-18 night: stopped at core's claims gate
+Dropped: core `overviewScene.ts` and its test, `a0d6491f`, `af70a3d9`,
+`07f38ac2`, `adb0d8b4`, `2c8f5bf5`, `e7002d9e`, `014216f8`, `92b80b7b`;
+plugin `OverviewCanvas.tsx`, `60036f1a`, the scene assertions.
+`todo/overview-ruler-aligned.md` is deleted with this handoff.
 
-- **Out:** graph-fold 4.3.0 (main 73cecd0, on npm)
-- **Stopped:** core's `preversion` on `overview-release` (the two review
-  branches merged, graph-fold ^4.3.0, 6b15df5e); lint, format, typecheck,
-  tests, build, smoke green; claims gate red on one row,
-  `todo/joined-gap-drops-a-walker.md`. Core's local main was put back to
-  origin; the merge is on `overview-release`, not pushed
-- **Overlapping-inversion test** written (cd361161), fails on the old code
-- **Plugin:** local branch `core-next` (origin/main + `overview` +
-  `elsewhere-join`), not pushed: its pre-push hook typechecks, which needs
-  the new core. Plugin local main still holds another session's three
-  unpushed commits; the owner has not said whether to include them
-- **Next:** fix the dropped walker, rerun core's `pnpm version minor` from
-  main fast-forwarded to `overview-release` (run `pnpm install` in the main
-  checkout first, or tests run on the old graph-fold), then the plugin
+## Release order
+
+1. graph-fold 4.3.1: the walker-credit fix with the four-node toy as its
+   test, after a second reader confirms the cause
+2. Core: the join, key line and label fix alone, off a branch without
+   `overviewScene`; full `preversion` and claims gate
+3. Plugin: settle main's four unpushed key-column commits (another
+   session's; owner's call), rebase, push `core-next` for core's CI, release
+   the cut fixes with CI on the published core
+4. Overview: core then plugin, after naive reader, critic and the owner's
+   BEFORE/AFTER in JBrowse
+5. Host the events file, retake a still from published packages, jb2hubs
+   `eventsLocation` with the plugin in one deploy
