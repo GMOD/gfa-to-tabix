@@ -91,3 +91,22 @@ plugin `OverviewCanvas.tsx`, `60036f1a`, the scene assertions.
    BEFORE/AFTER in JBrowse
 5. Host the events file, retake a still from published packages, jb2hubs
    `eventsLocation` with the plugin in one deploy
+
+## Branch tips, 12-18 night (nothing pushed or released)
+
+- **graph-fold `walker-credit` de28373:** every walk reading ≥1 bp of a
+  node is among its walkers; corpus test holds 0 violations (12,253 on
+  main). Adds passed-only steps; rewrites "a copy read elsewhere is no
+  pass". 61 corpus over-counts (walker of a node it does not read) are as
+  on main, unfiled. Owed: second review, how core draws the added steps,
+  semver (minor likely)
+- **graph-walks `coarse-cut` 659a574, core `coarse-cut` ed70d26c (on
+  `cut-fixes` 3c50a738; adds `cut` option and drops the "nodes by rank 1
+  to 0" key row), plugin `coarse-cut` 3eeebed3 (on `cut-fixes` 8dd68d08):**
+  the coarse tier's false alleles. Drops check
+  `ada:~/work/coarse-cut-fix-1218/drops.jsonl`: 1,048 dropped, 0 true lost.
+  Owed: review before release
+- **Checks in flight when written:** reviews of both, and core's claims
+  gate on the new graph-fold (`ada:~/work/fold-downstream-1218/`)
+- **Then:** graph-fold, @gmod/gfa-tabix, core (cut fixes + coarse fix),
+  plugin 13.6.0; overview redesign after
