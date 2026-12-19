@@ -80,9 +80,14 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    implied depth); its diff is in `ada:~/claude-scratch/not-in-graph-2`.
    Waits on graph-fold 5.0.0: `^5.0.0`, five tests (HLA-II counts, four
    `looseEnds` tests, the short reversed run), the three edge loci as fixtures.
-   Open: chr10:46.80 gains seven 0.5-1.1 Mb departures 800 bp past the page
-   window, in the read's context, that squeeze the window (a Fable call is
-   settling it). Then one core release with `cut-fixes`, and the owner
+   chr10:46.80's seven 0.5-1.1 Mb departures past the edge squeezed the
+   window: settled (Fable, my call 12-19) as a drawn-length cap, an
+   off-backbone `continuesPastRead` node drawing at most span/8 in layout and
+   `meanDepth`, true bp everywhere else (renders
+   `ada:~/claude-scratch/huge-branches/pics`; rejected: a page-window filter,
+   capping in graph-fold). Being built, with a bug found there: any hollow
+   node drops the Thickness key and draws a 1-haplotype node as thick as the
+   reference. Then one core release with `cut-fixes`, and the owner
    BEFORE/AFTER page (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28,
    chr10:46.80, chr15:20.29, chr1:2.63, 17q21.31 retaken) after naive reader,
    critic and a Fable go/no-go.
