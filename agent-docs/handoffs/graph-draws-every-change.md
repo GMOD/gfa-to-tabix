@@ -153,6 +153,42 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    the gate's list empty, the graph at heading-only windows; owner
    BEFORE/AFTER; one deploy.
 
+## 12-19 evening (session eb1d3f)
+
+- Core `not-in-graph` CI green at cb2d5371 (the HLA-II open-node test has
+  60 s).
+- Trial rebase of open-ends onto walker-credit-2 163f0f5, not pushed:
+  laptop graph-fold branch `open-ends-trial`; ada
+  `~/claude-scratch/oe-trial/graph-fold` branch `t2` (60a597c) adds the
+  oxfmt of `docs/result.md` and goldens regenerated at each commit
+  (`bin/regolden.sh` as `rebase -x`). Conflicts: goldens, and
+  `docs/result.md` (kept walker-credit's text plus open-ends' `clippedBp`
+  clause). With 2a33105 gone two open-ends tests change: read-ends "keeps its
+  own sequence…" draws `a ins:a:3200:p p~q`, "the outermost comes back at the
+  end the walk starts at" `a ins:a:3050:p p~q` (the end run still comes
+  back). Each commit's golden count equals its message (97, 721, 3,130, 231,
+  395, 52); 292 tests, lint, format, typecheck green. Core 5cd39d36 linked to
+  it (`oe-trial/core`) draws the six loci byte-identical to
+  `floor-hollow/pics/5cd39d36`; all nine owner loci in `oe-trial/pics/trial-1`.
+  For 5.0.0: replay on walker-credit's release the same way.
+- jb2hubs change-gate review (Fable, `ada:~/claude-scratch/review-change-gate-1`):
+  go with changes. Before the filter deletion: spanning departures kept and
+  counted (3,086 in 32 windows, dropped today), `covered` used both ways
+  (chr16's two converse lines are the check's), `loaded: false` judged
+  (17q21.31's inversion haplotypes undrawn, unreported), refusals a listed
+  state, every thread end judged. Being fixed on `change-gate`
+  (`ada:~/claude-scratch/change-gate-3`). chr14:104.24 HG03831#2 drawn on the
+  reference across its own spanning departure: being traced.
+- Outside check of the not-in-file claims against the HPRC assemblies in
+  flight (`ada:~/claude-scratch/outside-notinfile/claims.jsonl`).
+- AFTER-page harness: `ada:~/claude-scratch/after-page` (jb2hubs change-gate
+  clone, website's core linked to `oe-trial/core`, `astro dev` on port 4391,
+  `shot.mjs <base> <out> name=region…`).
+- Video tours told 12-19: K12's 7.1 kb deletion (CFT073#1, 93 bp own,
+  missingBp 0, leaving past the left edge) changes only by the node floor with
+  small sites on; with them off the 0 bp end node takes the tip. It refilms on
+  released packages once core and graph-fold 5 are out: tell it then.
+
 Waiting on this thread: the video-tours session holds an arc in place of
 the tip (`looseEnds.ts`) until not-in-graph lands, then offers it as one more
 pair on the owner page. Tell it when core lands, and what the branch draws for
