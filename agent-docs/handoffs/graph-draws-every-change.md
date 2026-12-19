@@ -179,8 +179,20 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
   state, every thread end judged. Being fixed on `change-gate`
   (`ada:~/claude-scratch/change-gate-3`). chr14:104.24 HG03831#2 drawn on the
   reference across its own spanning departure: being traced.
-- Outside check of the not-in-file claims against the HPRC assemblies in
-  flight (`ada:~/claude-scratch/outside-notinfile/claims.jsonl`).
+- Outside check done (`ada:~/claude-scratch/outside-notinfile/claims.jsonl`,
+  407 claims at seven windows, each haplotype's HPRC r2 assembly by minimap2
+  plus the 63.6 GB source GFA's W lines): every bp and every hollow-or-solid
+  matches the GFA, but 118 disagree with the assembly by 1 kb or more on the
+  place or nature of the stretch. chr10:46.80 all 29: an inversion of
+  GRCh38 46.84-47.46 Mb between segdups, clipped; chr15:20.29 16 of 19: the
+  stretch starts with 9.6 kb of GRCh38 20,310,432-20,320,026, so the
+  haplotypes leave 9.6 kb later than drawn; chr10:133.41: 3.5 kb of reference
+  first; chr1:2.63 72 of 354 on another copy of a tandem array. Agree: chr7
+  (a tandem dup, 24.6 of 62.8 kb novel), chr2, chr16. Whether to ship, change
+  or hold the drawing: Fable review (`review-leftout-fable`) and an
+  independent Opus read (`review-leftout-opus`) in flight. Core 3b992955
+  (local) fixes test comments that had chr10:133.41 and chr2:205.04 going
+  back over the reference; their records are forward.
 - AFTER-page harness: `ada:~/claude-scratch/after-page` (jb2hubs change-gate
   clone, website's core linked to `oe-trial/core`, `astro dev` on port 4391,
   `shot.mjs <base> <out> name=region…`).
