@@ -70,16 +70,22 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
    clustered node's `missingBp` is a lower bound. A short end run holding an
    insertion over the threshold is still dropped to `outerBp`.
-3. Core `not-in-graph` off `cut-fixes` with `hollow-node-1218` (stopped
-   unfinished 12-18 for tokens: pushed fb19e121 draws the joined gap's stretch,
-   d9f8774a joins on agreeing facing ends; uncommitted work in its worktree on
-   hoverText, index, nodeWidths, graphPaint, threadFold, threadFoldGaps.test,
-   threadFoldRuns, last on walkRuns' PathEnd placement; not reviewed): the join rule,
-   hollow paint, arrow tip, hover. One core release carrying `cut-fixes` too,
-   so turnRise and the naming reach the owner on the same BEFORE/AFTER page
-   (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28, chr10:46.80,
-   chr15:20.29, chr1:2.63, 17q21.31 retaken) after naive reader, critic and a
-   Fable go/no-go.
+3. Core `not-in-graph` (eef75705, pushed; green on graph-fold 4.3.0, not
+   reviewed): the record join, hollow only where every walk lacks all of its
+   own (read from each walk's end, not graph-fold's `missingBp`), solid hover
+   plus `notInFileText`, 0 bp end nodes counted and unlabelled. The four
+   hosted cuts hold as tests. With open-ends linked: chr10:46.80's 12 kb
+   deletion is tipped; chr15:20.29 and chr1:2.63 draw. The previous session's
+   `gapFolds` and hollow-width changes were rejected (they merged alleles and
+   implied depth); its diff is in `ada:~/claude-scratch/not-in-graph-2`.
+   Waits on graph-fold 5.0.0: `^5.0.0`, five tests (HLA-II counts, four
+   `looseEnds` tests, the short reversed run), the three edge loci as fixtures.
+   Open: chr10:46.80 gains seven 0.5-1.1 Mb departures 800 bp past the page
+   window, in the read's context, that squeeze the window (a Fable call is
+   settling it). Then one core release with `cut-fixes`, and the owner
+   BEFORE/AFTER page (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28,
+   chr10:46.80, chr15:20.29, chr1:2.63, 17q21.31 retaken) after naive reader,
+   critic and a Fable go/no-go.
 4. Plugin: key row and hover, on the same owner page. Its main holds another
    session's four unpushed key-column commits: the owner's call.
 5. jb2hubs `change-gate` (not yet a branch: stopped 12-18 while exploring;
