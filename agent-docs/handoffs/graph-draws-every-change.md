@@ -184,6 +184,22 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
 - AFTER-page harness: `ada:~/claude-scratch/after-page` (jb2hubs change-gate
   clone, website's core linked to `oe-trial/core`, `astro dev` on port 4391,
   `shot.mjs <base> <out> name=region…`).
+- Core d47a4c20 (pushed): key row, hover and lifted-walk key say `left out of
+  graph`, as released `departures.ts` does, in place of the 12-18-rejected
+  `length known, sequence not in the file`. 3445 green on 4.3.0. Against the
+  trial graph-fold eight fail: the five owed (HLA-II, four `looseEnds`), the
+  two `threadFoldGaps` fixtures stating `missingBp > ownBp`, and
+  `index.test`'s entry walk (the symlinked path; recheck on npm 5.0.0).
+  Gotcha: the trial graph-fold also says 4.3.0, so vitest's cache served it
+  under 4.3.0's name until `.vitest-cache`/`.vite` were moved aside
+  (`oe-trial/moved-caches`). Add `left out of graph` to the claims sweep's
+  `templates.tsv` before the jb2hubs deploy.
+- Plugin branch `not-in-graph` (608270a6, local, unpushed until core is on
+  npm): `foldedNodeTip` adds `notInFileText`. Owes a HoverTooltip test.
+- Page with packages alone (`after-page/shots`, mixed states, retake):
+  chr15:20.29 draws its 29 kb departures past the edge; chr7, chr2 heading
+  only, chr16, chr1 "Changes here are not listed." with no graph, as live.
+  graph-whole is what changes them.
 - Video tours told 12-19: K12's 7.1 kb deletion (CFT073#1, 93 bp own,
   missingBp 0, leaving past the left edge) changes only by the node floor with
   small sites on; with them off the 0 bp end node takes the tip. It refilms on
