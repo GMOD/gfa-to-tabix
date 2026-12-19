@@ -152,12 +152,13 @@ const FOLD_ABOUT: &str =
 folded into the reference: the coarse tier a graph track draws once zoomed out
 past the fine index. It keeps the backbone, every allele whose own length or the
 reference it replaces reaches BP, and the shortest way from each one's ends back
-to the backbone. The graph track folds each cut it draws the same way, at ten of
-the linear view's pixels, so a tier folded at BP and handed over at BP / 10 bp
-per pixel draws close to what the fine cut drew just below the handover. Not
-exactly: the way back from a big allele to the backbone can run through part of
-a small allele in one fold and not the other. --layout should match the fine
-index's.";
+to the backbone, or from the segment beside it nearest the backbone where those
+ways lead only back into it. The graph track folds each cut it draws the same
+way, at ten of the linear view's pixels, so a tier folded at BP and handed over
+at BP / 10 bp per pixel draws close to what the fine cut drew just below the
+handover. Not exactly: the way back from a big allele to the backbone can run
+through part of a small allele in one fold and not the other. --layout should
+match the fine index's.";
 
 const FROM_GAF_ABOUT: &str =
     "Write OUT.gfa.gz, a base-level GFA that --walks reads, from a minigraph rGFA,

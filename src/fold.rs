@@ -7,9 +7,12 @@
 // One is big when its length, or the reference between the backbone it
 // hangs from, reaches `below`. The fold keeps the backbone, every big allele,
 // and from each big allele's two ends the shortest way back to the backbone.
-// Kept segments keep their ids, and a run of one allele's segments that no kept
-// link branches off merges into its first, so folding the result again at a
-// larger size comes close to folding the original at that size. The two differ
+// A way back stops at what is kept, which can be the allele it started from,
+// so a kept piece left apart from the backbone also keeps the way back from
+// the segment beside it nearest the backbone. Kept segments keep their ids,
+// and a run of one allele's segments that no kept link branches off merges
+// into its first, so folding the result again at a larger size comes close to
+// folding the original at that size. The two differ
 // where the way back from a big allele to the backbone runs through part of a
 // small allele in one fold and not the other.
 
@@ -110,15 +113,16 @@ fn skipped(a: &Node, a_side: Side, b: &Node, b_side: Side) -> i64 {
     (at(b, b_side) - at(a, a_side)).abs()
 }
 
+fn find(parent: &mut [usize], mut i: usize) -> usize {
+    while parent[i] != i {
+        parent[i] = parent[parent[i]];
+        i = parent[i];
+    }
+    i
+}
+
 fn alleles(nodes: &[Node], edges: &[Edge]) -> Vec<usize> {
     let mut parent: Vec<usize> = (0..nodes.len()).collect();
-    fn find(parent: &mut [usize], mut i: usize) -> usize {
-        while parent[i] != i {
-            parent[i] = parent[parent[i]];
-            i = parent[i];
-        }
-        i
-    }
     for e in edges {
         if continues(&nodes[e.from], e.from_side, &nodes[e.to], e.to_side) {
             let (a, b) = (find(&mut parent, e.from), find(&mut parent, e.to));
@@ -219,6 +223,61 @@ fn nearest_outside(
         }
     }
     best
+}
+
+// For each kept piece that no kept link joins to the backbone, the segment
+// beside it nearest the backbone, ties to the lower id. An allele's ends can
+// both lead into a short run whose own way back runs through the allele, so
+// that the ways back from its ends stop at the allele itself, while a link
+// from its middle leads on. A way back from the nearest segment beside a piece
+// never re-enters it, and stops at a piece that is nearer the backbone.
+fn stranded_exits(nodes: &[Node], links: &[Vec<Link>], kept: &[bool], dist: &[u64]) -> Vec<usize> {
+    let mut parent: Vec<usize> = (0..nodes.len()).collect();
+    for (i, at) in links.iter().enumerate() {
+        for &(other, _, _) in at {
+            if kept[i] && kept[other] {
+                let (a, b) = (find(&mut parent, i), find(&mut parent, other));
+                parent[a] = b;
+            }
+        }
+    }
+    let mut anchored = vec![false; nodes.len()];
+    for (i, node) in nodes.iter().enumerate() {
+        if kept[i] && node.backbone() {
+            let piece = find(&mut parent, i);
+            anchored[piece] = true;
+        }
+    }
+    let mut exits: HashMap<usize, usize> = HashMap::new();
+    for i in 0..nodes.len() {
+        let piece = find(&mut parent, i);
+        if !kept[i] || anchored[piece] {
+            continue;
+        }
+        for &(j, _, _) in &links[i] {
+            if !kept[j] && dist[j] != u64::MAX {
+                let best = exits.entry(piece).or_insert(j);
+                if dist[j] < dist[*best]
+                    || (dist[j] == dist[*best] && nodes[j].name < nodes[*best].name)
+                {
+                    *best = j;
+                }
+            }
+        }
+    }
+    exits.into_values().collect()
+}
+
+// Keeps the way back to the backbone from `from`, up to the first kept segment
+fn keep_way_back(from: Option<usize>, kept: &mut [bool], nodes: &[Node], pred: &[Option<usize>]) {
+    let mut next = from;
+    while let Some(n) = next {
+        if kept[n] {
+            break;
+        }
+        kept[n] = true;
+        next = if nodes[n].backbone() { None } else { pred[n] };
+    }
 }
 
 // Shortest bp from every node back to the backbone, and the neighbour that way
@@ -365,15 +424,12 @@ pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
     let (dist, pred) = distances(&nodes, &links);
     for group in big {
         for (i, side) in ends(group, &nodes, &links, &allele) {
-            let mut next = nearest_outside(i, side, &links, &allele, &dist, &nodes);
-            while let Some(n) = next {
-                if kept[n] {
-                    break;
-                }
-                kept[n] = true;
-                next = if nodes[n].backbone() { None } else { pred[n] };
-            }
+            let from = nearest_outside(i, side, &links, &allele, &dist, &nodes);
+            keep_way_back(from, &mut kept, &nodes, &pred);
         }
+    }
+    for from in stranded_exits(&nodes, &links, &kept, &dist) {
+        keep_way_back(Some(from), &mut kept, &nodes, &pred);
     }
 
     let kept_edges: Vec<&Edge> = edges
@@ -765,6 +821,60 @@ mod tests {
             })
             .collect();
         assert_eq!(folded_on(&untagged, 5000, Some("ref#0#chr")), folded);
+    }
+
+    // Hosted fold10000 at chr4:45.5-50.5 Mb folded under 27,027 bp: both ends
+    // of a 32,562 bp allele led only into a 161 bp run whose way back ran
+    // through the allele. Here x1 to x3 end into r1 and r2, and y joins x3 to b
+    #[test]
+    fn an_allele_whose_ends_loop_back_into_it_stays_joined() {
+        let g = rgfa(
+            &[
+                ("a", 1000, "chr", 0, 0),
+                ("b", 1000, "chr", 1000, 0),
+                ("c", 1000, "chr", 2000, 0),
+                ("r1", 50, "hg1", 0, 1),
+                ("r2", 50, "hg1", 50, 1),
+                ("x1", 300, "hg2", 0, 2),
+                ("x2", 300, "hg2", 300, 2),
+                ("x3", 300, "hg2", 600, 2),
+                ("y", 100, "hg3", 0, 1),
+            ],
+            &[
+                "a + b +",
+                "b + c +",
+                "r1 + r2 +",
+                "r1 + x1 +",
+                "x1 + x2 +",
+                "x2 + x3 +",
+                "x3 + r2 +",
+                "b + y +",
+                "y + x3 +",
+            ],
+        );
+        assert_eq!(
+            folded(&g, 500),
+            written(
+                &[
+                    ("a", 2000, "chr", 0, 0),
+                    ("c", 1000, "chr", 2000, 0),
+                    ("r1", 50, "hg1", 0, 1),
+                    ("r2", 50, "hg1", 50, 1),
+                    ("x1", 600, "hg2", 0, 2),
+                    ("x3", 300, "hg2", 600, 2),
+                    ("y", 100, "hg3", 0, 1),
+                ],
+                &[
+                    "a + c +",
+                    "r1 + r2 +",
+                    "r1 + x1 +",
+                    "x1 + x3 +",
+                    "x3 + r2 +",
+                    "a + y +",
+                    "y + x3 +",
+                ],
+            )
+        );
     }
 
     #[test]

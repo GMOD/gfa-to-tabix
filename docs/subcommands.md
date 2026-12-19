@@ -176,7 +176,9 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 
 - The fold keeps the backbone, every allele whose own length or the reference it
   replaces reaches `bp`, and the shortest way from each one's ends back to the
-  backbone. The reference between kept alleles becomes one segment
+  backbone, or from the segment beside it nearest the backbone where those ways
+  lead only back into it. The reference between kept alleles becomes one
+  segment
 - `--layout` and `--max-component` should match the fine index's, so a tier
   window returns what a fine window does. `--reference` takes a plain GFA's
   reference, as for the index
