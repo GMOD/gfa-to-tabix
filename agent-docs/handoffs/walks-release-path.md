@@ -33,8 +33,9 @@ Run everything on ada. A scratch path below is `ada:~/claude-scratch/…`.
    reword it.
 
    **Then:** core suite plus parity; BEFORE/AFTER retake
-   (`beforeafter-1219`); naive reader, critic, one Fable go/no-go; claims
-   gate; owner page; then graph-fold 4.4.0 → @gmod/gfa-tabix 14.4.0 →
+   (`beforeafter-1219`), confirming the rank-row fix at chr13:108 Mb, which
+   only its unit test holds; naive reader, critic, one Fable go/no-go of all
+   five branches, the unreviewed port included; claims gate; owner page; then graph-fold 4.4.0 → @gmod/gfa-tabix 14.4.0 →
    gfa-to-tabix port and core's parity pin → core 32.1.0 → plugin 13.6.0.
 2. **B: graph-fold 5.0.0, which is open-ends replayed on the 4.4.0 tag.**
    - **Proven on walker-credit-2's old tip 163f0f5:** laptop branch
@@ -81,7 +82,9 @@ Run everything on ada. A scratch path below is `ada:~/claude-scratch/…`.
 
 Put each on one BEFORE/AFTER page after the reviews:
 
-- A: the hosted tier rebuild with gfa-to-tabix's port.
+- A: the hosted tier rebuild with gfa-to-tabix's port, which files four
+  alleles on the GRCh38 coarse track (chr1:2.65, chr2:87.43, chr5:0.74,
+  chr16:15.36 Mb).
 - B: the 6 px node floor and split Node/Link thickness key rows (core
   5cd39d36).
 - B: where a walk is off GRCh38 at its drawn end, a hollow node or no node.
