@@ -25,7 +25,18 @@ its BEFORE/AFTER page that it brings back a sentence the 12-14 cut removed.
 No graph shows at these windows either: `PangenomeRegionBox` opens the graph
 on a row (or, where rows are withheld, on a picked haplotype), and a window
 with only the reference's row has neither, so `graphed` is undefined.
-Drawing it there (not yet tried) would answer them with a picture, not a
-sentence.
+Drawing it there was tried and rejected the same day (jb2hubs branch
+`quiet-graph`, 36b71ef, not merged): the graph drew one straight line under
+"Changes under 1 kb are left out." where the walk file holds larger changes.
+In 60 random 40 kb HPRC windows, 43 had no row and 3 of those drew a single
+line over a change of 1 kb or more: HG03017#2's 62,760 bp insertion at
+chr7:13,504,664-13,544,663 (2 nodes, no branch), HG03209#1's 336 bp replaced
+by 16,449 bp at chr2:205,042,278-205,082,277, and 11 and 34 kb deletions past
+the right edge at chr7:62,782,097-62,822,096. A quiet window has
+`unplaced = false`, so none of `answerParts`' tests for a graph without rows
+runs, and `pastEdge` haplotypes drop silently from the drawing. Not checked:
+whether a window with rows draws such an insertion as no branch when its
+carrier is in a row. A first-time reader also could not tell "no change" from
+"no change of 1 kb or more" in the straight line.
 
 Any line for them is a visible change: BEFORE/AFTER to the owner first.
