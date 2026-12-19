@@ -1,6 +1,6 @@
 ---
 name: jb2hubs-graph-drops-clipped-and-edge-changes
-description: The pangenome page's graph draws no branch for a change of 1 kb or more whose sequence the HPRC graph lacks (missingBp > 0) or whose far end lies past the window; live at chr15:20.29 Mb, chr10:133.41 Mb (graph-only) and chr10:46.80 Mb (beside rows). Diagnosed 2026-12-18; refusal and a per-change gate being built on jb2hubs branch graph-refuse, drawing it right after.
+description: The pangenome page's graph draws no branch for a change of 1 kb or more whose sequence the HPRC graph lacks (missingBp > 0) or whose far end lies past the window; live at chr15:20.29 Mb, chr10:133.41 Mb (graph-only) and chr10:46.80 Mb (beside rows). Diagnosed 2026-12-18; the owner wants the drawing fixed, not the graph refused.
 metadata:
   repo: jb2hubs
 ---
@@ -41,24 +41,18 @@ Neither gate catches it: `checkPangenomeGraphs`' `graphRule` fails only where
 no row takes an off-reference node, per page and on examples only; the claims
 sweep holds strings and the page's case, not each change to a branch.
 
-## Chosen fix (2026-12-18, after a Fable review)
+## Fix: draw it right
 
-1. Refuse the graph, with the page's existing notes, wherever a held
-   haplotype has a change of 1 kb or more (`ownBp` or reference span), leaving
-   or rejoining in the window, whose painted thread has no off-reference node
-   or link between its ends, strand included, and no edge arrow. The trigger is
-   the outcome, not the causes above, so it also covers
-   `graph-fold-end-runs-left-undrawn.md`, `joined-gap-drops-a-walker.md` and
-   FLNA's strand. Count refusals over the examples and ~300 random windows
-   first; an example locus that loses its graph goes to the owner.
-2. A gate that holds each such change to a branch, its truth read from the
-   walk file's departures apart from the fold, failing on five planted faults
-   (refusal off, an edge deleted, a second change removed, an inversion drawn
-   forward, the edge arrow suppressed) and on a rise in the examples' refusal
-   rate.
-3. Then draw it right in graph-fold and bandage-core: the edge arrow for a
-   far end past the window (an existing key mark), and a new mark for sequence
-   the graph lacks, which goes to the owner as a before/after.
+The owner, 2026-12-18: "aim for the ideal fix not interim solutions". A
+refusal of the graph where it would miss a change (jb2hubs branch
+`graph-refuse`, started and stopped unfinished) is dropped. Case (a) is what
+core `elsewhere-join`'s hollow "not in graph" node draws
+(`cut-flattens-split-inversion.md`), released behind graph-fold's walker
+credit fix (`joined-gap-drops-a-walker.md`). Still needed: a drawing for a
+change whose far end lies past the window, the page drawing the graph at
+heading-only windows, and a gate that holds each change of 1 kb or more to a
+branch, its truth read from the walk file apart from the fold, failing on
+planted faults.
 
 The diagnosis judged a haplotype drawn if any of its changes branched, so
 "examples draw every row's change" is an upper bound. chr1:2,632,022 loses two
