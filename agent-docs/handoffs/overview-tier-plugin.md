@@ -128,3 +128,29 @@ the 12-18 tips (`walker-credit` de28373, the `coarse-cut` branches).
   alleles at fine zoom too); the full gate; then graph-fold 4.4.0,
   @gmod/gfa-tabix 14.3.1, core 32.1.0, plugin 13.6.0. The video-tours
   session waits on `coarse-cut-2` landing for an off-cut arc idea
+
+### 12-19 late, when usage ran out (no agents running)
+
+- **graph-fold `walker-credit-2`** now 46ea3bd, e81d3b1, 163f0f5 (a
+  zero-length node's walkers are the walks whose folded tracks step it).
+  Corpus 0 missed, 0 wrong. Open: in 228 pairs the drawn track and the
+  input disagree on a zero-length node (91 counted where the fold fills a
+  short skip, 137 not where a dropped run steps it); the corpus check is
+  self-referential there. Decide, or accept and document (folding.md
+  already says the dropped-run case adds no walker)
+- **core `walker-credit`** 7cc2ae60 off `coarse-cut-2` 9108c3e0: counts
+  `passedNodes` and the rule; chr22 toy from the joined-gap todo added;
+  core figures byte-identical. Needs `^4.4.0` after release (typechecks
+  only against the tarball, `ada:~/work/walker-credit-core-1219/`).
+  Seen: a haplotype known only from `passedNodes` read backwards is listed
+  "runs through this opposite to ref" with no thread drawn; core's link
+  rule `skippedBp >= length` leaves zero-length nodes' walkers off their
+  links
+- **Claims gate:** the 26 own-cut reds were the check's (4abab97); ada's
+  `~/src/gfa-to-tabix` needs a pull before the next gate run
+- **Next:** one Fable review of `passedNodes` + the zero-length rule +
+  core 7cc2ae60; BEFORE/AFTER of core and plugin figures on the final tips
+  (coarse-cut-2 may fold short dead-end alleles on rGFA tracks without
+  walks); full core `preversion` with the gate; then graph-fold 4.4.0,
+  @gmod/gfa-tabix 14.3.1, core 32.1.0, plugin 13.6.0 (raise floors, age
+  guard). Tell the video-tours session when coarse-cut-2 lands
