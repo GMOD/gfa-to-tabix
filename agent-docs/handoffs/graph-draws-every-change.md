@@ -63,7 +63,11 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
    clustered node's `missingBp` is a lower bound. A short end run holding an
    insertion over the threshold is still dropped to `outerBp`.
-3. Core `not-in-graph` off `cut-fixes` with `hollow-node-1218`: the join rule,
+3. Core `not-in-graph` off `cut-fixes` with `hollow-node-1218` (stopped
+   unfinished 12-18 for tokens: pushed fb19e121 draws the joined gap's stretch,
+   d9f8774a joins on agreeing facing ends; uncommitted work in its worktree on
+   hoverText, index, nodeWidths, graphPaint, threadFold, threadFoldGaps.test,
+   threadFoldRuns, last on walkRuns' PathEnd placement; not reviewed): the join rule,
    hollow paint, arrow tip, hover. One core release carrying `cut-fixes` too,
    so turnRise and the naming reach the owner on the same BEFORE/AFTER page
    (chr7:13.5, chr10:133.41, chr2:205.04, chr16:32.28, chr10:46.80,
@@ -71,7 +75,8 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    Fable go/no-go.
 4. Plugin: key row and hover, on the same owner page. Its main holds another
    session's four unpushed key-column commits: the owner's call.
-5. jb2hubs `change-gate` (from the start, against released packages, the
+5. jb2hubs `change-gate` (not yet a branch: stopped 12-18 while exploring;
+   scripts in `ada:~/claude-scratch/change-gate`) (from the start, against released packages, the
    named loci as expected failures), then `graph-whole`: adopt releases,
    delete `readWhole`'s past-edge filter, strand-aware route test, gate green,
    the graph at heading-only windows; owner BEFORE/AFTER; one deploy.
@@ -79,3 +84,12 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
 Open: an outside check for sequence the graph lacks (the source GFA's W
 lines or an assembly-based callset) before stage 3's owner page; `recordJoin`
 ignores `leavePasses`/`rejoinPasses`.
+
+## Left in place
+
+jb2hubs worktrees `quiet-window` (reverted note), `quiet-graph` (rejected
+prototype, 36b71ef) and `graph-refuse` (dropped refusal, unfinished): none
+merged; delete with the owner's go-ahead. ada: `~/claude-scratch/graph-loss`,
+`graph-loss-plan`, `gf-open-ends`, `change-gate`, `exec`, `quiet-graph`;
+`~/scratch-quietreview`. The owner's brief: claude.ai artifact
+1yVzuWVgDePCDouUvJh94F.
