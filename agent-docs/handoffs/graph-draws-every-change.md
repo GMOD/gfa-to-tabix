@@ -48,10 +48,21 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
 
 ## Stages
 
-1. graph-fold `walker-credit` (2a33105) → 4.3.1, after a second reader
-   confirms the cause (`todo/joined-gap-drops-a-walker.md`).
-2. graph-fold `open-ends` off 4.3.1: the two end gates above and
-   `todo/graph-fold-end-runs-left-undrawn.md`; three Fable reviews; 4.4.0.
+1. graph-fold `walker-credit` → 4.3.1. Cause confirmed by a second reader
+   12-18 (reproduced on ada; the todo's "first record stops at 23,971,740" is
+   23,969,110). Another session owns this branch and committed de28373 at
+   21:39 ("every walk is on each reference node it reads 1 bp or more of");
+   `walker-credit-4.3.1` (a9c3f65, on 2a33105) is stale, do not release it.
+   walker-credit changes a visible fold: `a:300` drew a 3,200 bp replacement
+   at 2,500 and now folds to two 1,500 bp insertions.
+2. graph-fold `open-ends` (0d2baab end rule rechecked after drops, 955fabb
+   `beyond` ends with missing bp open and nodes carry `missingBp`, f60993e
+   zero-length end node), on 2a33105; rebase onto walker-credit's release.
+   Three Fable reviews, then 4.4.0. Open for core: chr10:46.80 gains seven
+   wholly missing 0.5-1.1 Mb branches leaving past the window's edge inside the
+   read's context; chr1:2.75 Mb's cluster grows from 5 to 171 haplotypes; a
+   clustered node's `missingBp` is a lower bound. A short end run holding an
+   insertion over the threshold is still dropped to `outerBp`.
 3. Core `not-in-graph` off `cut-fixes` with `hollow-node-1218`: the join rule,
    hollow paint, arrow tip, hover. One core release carrying `cut-fixes` too,
    so turnRise and the naming reach the owner on the same BEFORE/AFTER page
