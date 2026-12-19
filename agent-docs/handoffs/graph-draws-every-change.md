@@ -88,6 +88,12 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
    delete `readWhole`'s past-edge filter, strand-aware route test, gate green,
    the graph at heading-only windows; owner BEFORE/AFTER; one deploy.
 
+Waiting on this thread: the video-tours session holds an arc in place of
+the tip (`looseEnds.ts`) until not-in-graph lands, then offers it as one more
+pair on the owner page. Tell it when core lands, and what the branch draws for
+the pggb K12 cut chr:1,004,500-1,004,961 (node 416848+, a 7.1 kb deletion past
+the edge, today a '93 bp' stub).
+
 Open: an outside check for sequence the graph lacks (the source GFA's W
 lines or an assembly-based callset) before stage 3's owner page; `recordJoin`
 ignores `leavePasses`/`rejoinPasses`.
