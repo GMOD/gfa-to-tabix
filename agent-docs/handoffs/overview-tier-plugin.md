@@ -129,3 +129,20 @@ Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
   core lint, format, typecheck green there; its one failing test,
   `index.test.ts`, is the build's linked graph-fold. Owner's page updated;
   the release call is still open
+
+## Release attempt, 12-18 night: stopped at core's claims gate
+
+- **Out:** graph-fold 4.3.0 (main 73cecd0, on npm)
+- **Stopped:** core's `preversion` on `overview-release` (the two review
+  branches merged, graph-fold ^4.3.0, 6b15df5e); lint, format, typecheck,
+  tests, build, smoke green; claims gate red on one row,
+  `todo/joined-gap-drops-a-walker.md`. Core's local main was put back to
+  origin; the merge is on `overview-release`, not pushed
+- **Overlapping-inversion test** written (cd361161), fails on the old code
+- **Plugin:** local branch `core-next` (origin/main + `overview` +
+  `elsewhere-join`), not pushed: its pre-push hook typechecks, which needs
+  the new core. Plugin local main still holds another session's three
+  unpushed commits; the owner has not said whether to include them
+- **Next:** fix the dropped walker, rerun core's `pnpm version minor` from
+  main fast-forwarded to `overview-release` (run `pnpm install` in the main
+  checkout first, or tests run on the old graph-fold), then the plugin
