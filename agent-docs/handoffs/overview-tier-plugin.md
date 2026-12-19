@@ -104,3 +104,28 @@ Plan and rulings: `ideas/waiting-on-a-call/walk-file-overview-tier.md`.
   Known: the 5 Mb handover jumps (cut not on the ruler, black eye to grey);
   chr1 454 ring reads as a blob; chr8 eye lopsided; jargon todo
   `todo/graph-track-controls-jargon.md`
+
+## Review of the final tips, 12-18 late
+
+- **First-time-reader check of `final/` run:** worst reads were the chr8
+  eye (lopsided, a count range) and the chr1 blob; nothing new and false.
+  Code review of the six late core commits found two faults, fixed below
+- **Core `eye-open` 92b80b7b** (on `overview-ruler`): an inversion narrower
+  than twice the line and the eye's stroke together is its label alone; the
+  chr1 454 hap. blob is gone. The old test pinned the blob as "a ring"
+- **Core `inversion-label-true` b8c0448a** (on `elsewhere-join`): a link is
+  an inversion's turn only at the stretch's own edge, and the eye's count
+  is of the haplotypes walking the drawn link. Before, an overlapping
+  inversion's turns took the first inversion's name and count. No new test
+  holds the overlapping case; one is owed before release
+- **Not fixed:** the overview eye takes its most common turn in and most
+  common turn out, which can come from different haplotypes (chr8: in at
+  7.6→12.2 Mb, out at 8.0→12.3 Mb). "N of M hap." counts in M every shown
+  haplotype with a walk in the window, spanning the inversion or not
+- **Release merges take these two branches** in place of `overview-ruler`
+  and `elsewhere-join`. Plugin `main` has moved (key column, bd2189bb, 3
+  commits not pushed, another session's): rebase the plugin branches first
+- **Build and material:** `ada:~/work/eye-open-1218/` (`build/`, `final/`);
+  core lint, format, typecheck green there; its one failing test,
+  `index.test.ts`, is the build's linked graph-fold. Owner's page updated;
+  the release call is still open
