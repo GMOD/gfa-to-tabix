@@ -43,7 +43,7 @@ fold=$(ls -d "$pnpm"/@jbrowse+graph-fold@*/node_modules/@jbrowse/graph-fold)
 core=$(ls -d "$pnpm"/@jbrowse+bandage-core@*/node_modules/@jbrowse/bandage-core)
 reader=$(ls -d "$pnpm"/@gmod+gfa-tabix@*/node_modules/@gmod/gfa-tabix)
 case $fault in
-  cut) from='read: kinds.map(kind => kind !== undefined),' to='read: kinds.map(() => false),' files="$fold/esm/fold.js $fold/dist/fold.js" ;;
+  cut) from='read: kind !== undefined,' to='read: false,' files="$fold/esm/prepare-walks.js $fold/dist/prepare-walks.js" ;;
   length) from='branchNode(name, detour.inserted, detour)' to='branchNode(name, Math.min(detour.inserted, refPos(refNames.length) - refPos(detour.left)), detour)' files="$fold/esm/fold.js $fold/dist/fold.js" ;;
   range) from='haplotypes: haplotypesIn(tally.walks),' to='haplotypes: haplotypesIn(tally.walks), maxLength: sizes.reduce((a, b) => Math.min(a, b), Infinity),' files="$fold/esm/fold.js $fold/dist/fold.js" ;;
   sitelength) from='having.set(length, (having.get(length) ??' to='having.set(length + 1, (having.get(length + 1) ??' files=$(grep -lF "$from" "$core"/dist/chunks/*.js) ;;

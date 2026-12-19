@@ -310,8 +310,17 @@ const readRuns = async (w, belowBp, context, unabridged) => {
   const fold = foldRuns26(runs, belowBp)
   return fold.folded ? { runs, abridged, fold, claims: print.plugin(fold.graph, fold.events, region(w), abridged), lengths: printedLengths(runs, belowBp, fold.graph) } : { abridged, refusal: fold.reason }
 }
+// a piece's own bp past its last reference step zeroed where the read's cut
+// sets them: at the window's edge, at a beyond departure not read whole, and
+// on a side the read trimmed. Bp the walk file states at a record's end, as at
+// a gap the graph leaves out, stay: zeroed, they joined records core rightly
+// keeps apart (chr1:103.61 Mb, HG01243#2's 2 bp beside an 11,094 bp gap)
 const zeroCut = runs => {
-  const zero = side => runs.walks[side].kinds.map((k, p) => gt.END_KINDS[k] !== 'beyond' || runs.walks[side].missingBp[p] > 0)
+  const trimmed = { before: runs.walks.trimmedBefore, after: runs.walks.trimmedAfter }
+  const zero = side =>
+    runs.walks[side].kinds.map((k, p) =>
+      gt.END_KINDS[k] === 'beyond' ? runs.walks[side].missingBp[p] > 0 : gt.END_KINDS[k] === 'edge' || (trimmed[side]?.[p] ?? 0) > 0,
+    )
   const lead = zero('before')
   const tail = zero('after')
   return { ...runs, walks: { ...runs.walks, leadBp: runs.walks.leadBp.map((bp, p) => (lead[p] ? 0 : bp)), tailBp: runs.walks.tailBp.map((bp, p) => (tail[p] ? 0 : bp)) } }
