@@ -237,7 +237,11 @@ if [ -n "$hubs" ]; then
   page widenedfrom widenedfrom "$chr5wide" region-widened
   # abridgedcount and abridgedgroups wait for a window: every gate window whose graph abridges a walk folds to over
   # 25 nodes, where the page shows no graph
-  plant genelength genelength forms off "$cfh" 'forms|page|page:gene-coverage'
+  # a gene labelled as whole where the drawing holds part of it: only a core that words a part held on the label
+  # ("(partly in view)", up to 32.0.0) can say so; from 32.1.0 a label is the name alone, and the amount is the hover's
+  if grep -rqF 'partly in view' "$hubs/node_modules/@jbrowse/bandage-core/dist/labelLayout.js" 2>/dev/null; then
+    plant genelength genelength forms off "$cfh" 'forms|page|page:gene-coverage'
+  fi
   page graphfloor graphfloor "$chr4" floor
   page graphfold graphfold "$chr4" graph-fold
   page rowsonly rowsonly "$chr7" graph-rows-only
