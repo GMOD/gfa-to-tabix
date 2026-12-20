@@ -45,6 +45,7 @@ Then tell the video-tours session that step 1 is on npm.
 - `gene-thin`: from 500 bp/px, one gene name per 120 px column, the longest. Exons stay drawn; hover adds "(k not named at this zoom)". ACTB at 10 Mb goes from 45 names to 10. It gives core a blank-named copy of a gene to suppress its name; a core option would be cleaner, later.
 - `relative-tier`: shorthand locations keep the config's `baseUri` across a snapshot rebuild, so the E. coli tutorial tracks draw. The test fails without the fix.
 - Both are on coarse-cut-2: rebase onto 13.6.0 and run the suite once. Bundles and shots are in `ada:~/claude-scratch/gene-thin/` and `stocktake-1220/{gt,rt}-*`.
+- Next after 13.7.0 (core 32.2.0, plugin 13.8.0; owner open to it 12-20): a spec slot `labels.genes: Shown & { spacingPx?, by?: 'length' | <annotation field> }` beside `labels.loops`, so core's label layout thins names and the plugin's blank-name copies go. `by` lets MANE or biotype win over long lncRNAs (the desert names LINC02228). Default = 13.7.0's behaviour. Show as rendered pairs: ACTB 10 Mb, desert 1 Mb.
 - Do not edit the hosted E. coli config: it lives on jbrowse.org's main build, and 13.7.0 fixes it through `/latest/`.
 
 ## Step 3: heading-only pages (jb2hubs `graph-whole`)
