@@ -1,6 +1,6 @@
 ---
 name: walks-release-path
-description: Start here. 12-20 night - jbrowse.org moves from plugin 13.5.0 to 13.10.1 at 00:00 UTC; chr7:13.5's false thread and run-together gene names are fixed in core 32.3.1; ACTB keeps its name once jb2hubs' kept-gene-names branch deploys; the heading-only pages are still held by a red claims gate.
+description: Start here. 12-20 night - jbrowse.org moves from plugin 13.5.0 to 13.11.0 at 00:00 UTC; chr7:13.5's false thread and run-together gene names are fixed in core 32.3.1; ACTB keeps its name once jb2hubs' kept-gene-names branch deploys; the heading-only pages are still held by a red claims gate.
 metadata:
   repo: graph-fold, bandage-core, gfa-tabix, gfa-to-tabix, jbrowse-plugin-graphgenomeviewer, jb2hubs
 ---
@@ -26,7 +26,7 @@ Screenshot harness: `ada:~/claude-scratch/stocktake-1220/` (`shoot-cand.mjs urls
   - a thread fold joins walk records across a gap the graph leaves out only where the strand turns. At chr7:13,506,579, HG03017#2's 62.8 kb drew as one thread along GRCh38 in 32.1.0-32.3.0; it is "2 pieces here" again, as on 13.5.0. The 17q21.31 turn is kept.
   - names side by side in a row stand 12.4 px apart; "ACTB RNF216" and "GOLGA6L2PWRN4" read as one name before. No view lost a name.
 
-jbrowse.org's `/latest/` updates from jbrowse-plugin-list's nightly deploy (00:00 UTC). Another session plans plugin 13.11.0 (`pinnedLeaders`) after 13.10.1.
+jbrowse.org's `/latest/` updates from jbrowse-plugin-list's nightly deploy (00:00 UTC). Plugin 13.11.0 (another session, `pinnedLeaders`) sits on 13.10.1 and is what tonight's deploy serves.
 
 ## Owed, in order
 
