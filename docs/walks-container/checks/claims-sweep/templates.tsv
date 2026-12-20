@@ -240,6 +240,7 @@ deletion from {ref}	bc26-deletion-key	no
 skips {bp} of {ref}	bc29-skip-hover	no
 off {ref}'s path	bc29-off-path	no
 skips part of {ref}	bc29-skip-key	no
+turns to read {ref} backwards	bc32-turn-key	no
 continues outside the region	bc26-line-end	yes
 link direction	bc32-link-heads	no
 Thickness	bc-width-keys	no
@@ -310,6 +311,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] link direction	bc32-link-heads	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
+[svg text] turns to read {ref} backwards	bc32-turn-key	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	

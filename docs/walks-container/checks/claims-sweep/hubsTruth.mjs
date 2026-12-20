@@ -1011,11 +1011,12 @@ export function pageTruth(strings, read, shown = {}) {
     check('region-widened', text, 'region', isWindow(regionOf(text), asked) && (window.start < asked.start || window.end > asked.end) && crossesAsked, [`asked ${asked?.start}-${asked?.end}, read ${window.start}-${window.end}, ${crossesAsked ? 'a run crosses its edge' : 'no run crosses its edge'}`])
   }
   // a gene the drawing holds some but under 98% of is labelled "{gene} (partly
-  // in view)" (bandage-core 29.0.0) or "{gene} (part shown)" (28.4.0), and one
-  // it holds whole by its name alone, or one it holds none of, pinned where its
-  // walks run (29.0.0): what it holds is the stretch the drawn reference walks,
-  // at least the gene within the window drawn and at most within the cut's 1 kb
-  // either side and a node of up to 1,024 bp past that
+  // in view)" (bandage-core 29.0.0 to 32.0.0) or "{gene} (part shown)"
+  // (28.4.0); from 32.1.0 every gene is labelled by its name alone, which says
+  // the gene is on the page and nothing of how much of it is drawn, the hover
+  // saying that. What a suffix claims it holds is the stretch the drawn
+  // reference walks, at least the gene within the window drawn and at most
+  // within the cut's 1 kb either side and a node of up to 1,024 bp past that
   const drawn = shown.drawnRegion
   const WHOLE = 0.98
   const PARTLY = ' (partly in view)'
@@ -1029,7 +1030,7 @@ export function pageTruth(strings, read, shown = {}) {
     const overlap = (a, b) => (gene ? Math.max(0, Math.min(gene.end, b) - Math.max(gene.start, a)) : Number.NaN)
     const reach = CUT_CONTEXT_BP + NODE_BP
     const span = drawn ? [overlap(drawn.start, drawn.end), overlap(drawn.start - reach, drawn.end + reach)] : [Number.NaN, Number.NaN]
-    const ok = !!gene && (suffix ? span[0] < WHOLE * length && (suffix === PART || span[1] > 0) : span[1] >= WHOLE * length || span[0] === 0)
+    const ok = !!gene && (!suffix || (span[0] < WHOLE * length && (suffix === PART || span[1] > 0)))
     check('gene-coverage', s.text, name, ok, [gene ? `${name} ${gene.start}-${gene.end}, ${amount(length)}; drawn ${drawn?.start}-${drawn?.end} holds ${span[0]}–${span[1]} bp` : `no gene ${name} on the page`], [suffix ? 0 : 1, span[0] / length >= WHOLE ? 1 : 0, span[1] / length >= WHOLE ? 1 : 0])
   }
   genesNamedTruth(strings, shown, check)
