@@ -32,7 +32,7 @@ Release order and state:
 1. graph-fold 4.4.0: on npm.
 2. reader 14.4.0 (`~/src/graph-walks` main = coarse-cut-2): `pnpm version minor`, its claims gate running.
 3. gfa-to-tabix 6.3.1: `fold-stranded` rebased onto main; the version bump is committed on local main, with the behind.tsv row moved. Push after the reader's tag; pushing Cargo.toml releases.
-4. core 32.1.0 from `walker-credit` (with a docs rewrap on top), before tagging:
+4. core 32.1.0 from `walker-credit`, with a docs rewrap and, at the owner's 12-20 ask, gene labels as names alone (no "(partly in view)"; the hover keeps the amount). The plugin branch carries the matching test. Before tagging:
    - `^4.4.0` and `^14.4.0` (package.json lines 63 and 60), lockfile, age-guard entries;
    - `.github/actions/gfa-to-tabix/action.yml` VERSION and SHA256 to the 6.3.1 musl tarball, once its assets exist;
    - core's CI runs plugin main's suite. Its "anchored cut equals the cut worked out from the whole graph" test expects the old reader (659a574 drops alleles outside the window). If it is red, push the plugin branch with reader ^14.4.0 as `core-next`, which that job tests in place of main.
