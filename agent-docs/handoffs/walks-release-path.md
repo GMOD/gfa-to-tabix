@@ -23,9 +23,71 @@ with this file, this file and the latest dated section win.
 
 Run everything on ada; a scratch path below is `ada:~/claude-scratch/…`.
 Branches that exist only on the laptop reach ada as git bundles, as in
-`beforeafter-1219/bundles`, or are pushed first. Pull ada's
-`~/src/gfa-to-tabix` before running the claims gate, or 26 own-cut claims go
-red from the check itself (4abab97).
+`beforeafter-1219/bundles`, or are pushed first. A jb2hubs bundle of the
+whole history is 2.2 GB: send `<base>..<branch>` onto a clone ada has.
+Pull ada's `~/src/gfa-to-tabix` before running the claims gate, or 26
+own-cut claims go red from the check itself (4abab97).
+
+## 12-19, second session: where each step stands
+
+This section wins over the steps below where they differ.
+
+- **Step 1.** e742e1b7 reworded (its headline stated the dropped zero-length
+  rule): core `walker-credit` 2d818c8b, same tree as 5c601e3e. The rebased
+  whole is green against graph-fold 746f89f packed (3,435 tests).
+  - **Blocker fixed:** the hidden line counts sites whose reference is drawn
+    in view, for both folds (193a6964). At chr1:1-30 Mb it says 89 where it
+    said 103, matching a recount; panned to 30-50 Mb it says 14. A
+    coarse-tier cut states no number (63a19bee, plugin `coarse-cut-2`
+    1a034ea6): the tier folded under 10 kb at build and records none of it.
+    Run in `view-count-1219/`.
+  - **In flight there:** an inversion's two links counting as one site
+    (87 at chr1:1-30 Mb); "Zoom in to draw them" only under the automatic
+    fold; the plugin's key column held still as the line comes and goes.
+  - **Parity** (`parity-1219/`): core's `foldParity.test.ts` passes 19 of 19
+    against a `fold-stranded` build, with the pin set to 6.3.0 in scratch
+    only. It fails "ends that loop back into the allele" against `main`, so
+    the port is needed.
+  - **A's owner page also asks** whether a true coarse-tier count is worth a
+    tier format change. `todo/fold-parity-pin-stale.md` (pre-existing, not
+    this release).
+  - **Still owed:** the BEFORE/AFTER retake, naive reader, critic, Fable
+    go/no-go, claims gate, owner page, releases.
+- **Step 3.** Removals 2 and 4 are done on core `not-in-graph` 56f5df9b:
+  - row text says "N off GRCh38's path, M of it left out of graph", and "of
+    its own" only where the graph holds all of it;
+  - `docs/drawing.md` says the haplotype's copy is what is missing.
+
+  Its full suite is green on graph-fold 4.3.0.
+
+  Removal 1 was planned by Fable (`plan-leftout-1219/`). Its points:
+  - **Joined records:** solid held side (stepped + trimmed bp), then hollow
+    of exactly `missingBp`, then solid held side, all `lengthOnly`. No join
+    where held bp between two gaps reach the threshold, which drops two
+    unconfirmed chr1:2.63 loops. Hover "X: N bp left out of graph" only.
+    b9626f30's threshold rule goes. graph-fold `RunsStretches.lengthOnlyBefore`
+    takes several nodes. Being built: core on `not-in-graph`, graph-fold
+    branch `split-stretches` off 746f89f, in `leftout-join-1219/`.
+  - **Open ends:** graph-fold 5.0.0 opens up to two nodes per `beyond` end,
+    the held part (clustered) then the missing part (`lengthOnly`, clustered
+    only with missing nodes), and core passes first-held + missing as
+    `ownBp`. Build it after the replay onto v4.4.0. "Held first" is false at
+    chr15:20.29 and chr10:46.80, where the gap starts at the edge, and chr1
+    ends alternate held and missing.
+  - **Page** (removal 3): jb2hubs `graph-whole` 9bae16369039, local. Off
+    `change-gate` b1ec29dd484b. `leftOutWhy` judges runs over the window
+    ± `CONTEXT_BP`, so a change in the drawn margin sets its haplotype apart
+    as `past`. The website's 1,084 tests are green.
+- **Step 5.** Fable re-check of `change-gate` (`review-change-gate-2/`): go
+  with changes. Being built in `change-gate-4/`:
+  - hold a walk drawn along the reference to a piece on the window;
+  - excuse a thread end only by a change of 1 kb or more, a far end past
+    the span, an unloaded departure or a contig end;
+  - read the truth over the window, not the span;
+  - judge or list the 1 kb margin (69 lines).
+
+  The list judges the worker's drawing at 356 windows; the page shows it at
+  70 today.
 
 ## Order
 
