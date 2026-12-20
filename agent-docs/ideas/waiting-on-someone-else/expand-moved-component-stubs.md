@@ -17,6 +17,11 @@ metadata:
   giants are satellite tangles no budget could draw, and `--max-component`
   already draws mid-size components whole
 
+- Cutting a giant into pieces filed under the reference doesn't draw it:
+  measured on pggb chrY and chr22, the giants hang from one place and
+  their pieces stay giant
+  ([ADR 0020](../../../docs/adr/0020-giant-components-are-not-cut.md))
+
 ## The proposal
 
 File the moved components' rows under a sibling sequence, such as

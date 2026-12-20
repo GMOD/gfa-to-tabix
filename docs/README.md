@@ -25,5 +25,6 @@ For what the tool is and how to run it, see the [README](../README.md).
 - [Issues log](issues-log.md): bugs and review findings on the walks format
 - The studies and measurements behind the decisions:
   [node-cap-study.md](node-cap-study.md), [placement/](placement/),
-  [departures/](departures/README.md) and
-  [walks-container/](walks-container/README.md)
+  [departures/](departures/README.md),
+  [walks-container/](walks-container/README.md) and
+  [giant-cut/](giant-cut/README.md)

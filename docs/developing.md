@@ -118,6 +118,10 @@ JBrowse has since dropped them for this tool.
   holds each reference sequence's length on a `#length` line
 - [ADR 0019](adr/0019-an-events-file-beside-the-walk-file.md): an
   events file beside the walk file holds its large events and its coverage
+- [ADR 0020](adr/0020-giant-components-are-not-cut.md): giant components
+  are not cut, and the index does not file by community
+- [ADR 0021](adr/0021-format-8-keeps-its-tiles-row-order-and-rows.md): walk
+  format 8 keeps its fixed tiles, its walk-row order and a row per piece
 
 ## Records: agent-docs and the issues log
 

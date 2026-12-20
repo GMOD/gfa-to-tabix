@@ -38,6 +38,12 @@ parts of the preprint that are not in this repo yet.
   repeated nodes of `../waiting-on-a-call/index-wide-intervals-on-pggb.md`.
   Its cost is in `docs/comparison-details.md`: every region query reads the
   member of links between communities whole
+  - Cutting giant components so their pieces file under narrow reference
+    spans was measured on pggb chrY and chr22 and rejected: the giants are
+    giant in one place, and 0.03-12% of their nodes become drawable
+    ([ADR 0020](../../../docs/adr/0020-giant-components-are-not-cut.md)).
+    A reference-free mode stays gfaidx's, unless a user asks for a hosted
+    assembly graph
 - **Node-first postings with predicted occurrences.** For each node, `.pdx`
   lists the paths and steps that visit it. An occurrence that follows from
   the previous node in the same path costs at most one bit, and a path
