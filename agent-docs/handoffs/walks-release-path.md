@@ -35,7 +35,7 @@ All are laptop worktrees at `<repo>/.claude/worktrees/<branch>`, none pushed unl
 
 ## Step 1: release the built round
 
-1. **Allele check.** At chr15:18.6-23.6 Mb (coarse), the branch stops drawing 89 off-reference nodes. All must be alleles under the 42,735 bp fold, or lie outside the view. It was running in `ada:~/claude-scratch/lossy-check-1219/`; rerun it if it left no answer. The owner asked whether the removal is lossy; this check answers that.
+1. **Allele check: done** (`ada:~/claude-scratch/lossy-check-1219/`). At chr15:18.6-23.6 Mb (coarse) the branch stops drawing 89 off-reference nodes. Each haplotype's own run among them is under the 42,735 bp fold; the largest is 37,663 bp. The one run over it, s384670 at 47 kb, is still drawn. So the fold follows its rule. But the 89 sit in 11 groups, and six of those, 59-282 kb of sequence across up to 23 contigs, hang off 20.10 and 20.34 Mb and now draw nothing or almost nothing. That is a hotspot of many small alleles which the per-allele fold hides at this zoom, as it hides every other hotspot. The released build showed this one only by accident, as misplaced fragments. The owner asked whether the removal is lossy: by the rule no, by the picture yes for hotspots. It belongs with the zoomed-out question below.
 2. **One go/no-go review of all five branches.** It was stopped mid-run on 12-19; rerun it. The retake pairs in `beforeafter-1219b/cmp/` predate 802b719a. Three changes there are unexplained:
    - `cand-chr10-38mb` gains a "4 Mb" label;
    - `fine-chr1-2.7mb`'s hidden count goes from 213 to 557;
@@ -51,7 +51,7 @@ All are laptop worktrees at `<repo>/.claude/worktrees/<branch>`, none pushed unl
 
    No hosted tier rebuild.
 
-**Open, the owner's call.** Past about 5 Mb the coarse tier draws mostly a flat line, because every variant under about 200 kb is hidden there. Keep it as it is, or show "zoom in to see the graph"? The second reverses the 12-18 request for a Bandage-style graph there. Asked on 12-19; no answer yet.
+**Open, the owner's call.** Past about 5 Mb the coarse tier draws mostly a flat line, because every variant under about 200 kb is hidden there, hotspots of many small alleles included. Keep it as it is, or show "zoom in to see the graph"? The second reverses the 12-18 request for a Bandage-style graph there. Asked on 12-19; no answer yet.
 
 ## Step 2: heading-only pages draw a graph (jb2hubs `graph-whole`)
 
