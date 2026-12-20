@@ -50,7 +50,9 @@ The plan and its 67-row inventory are in
   them. It says "Changes here are not listed." exactly where its read meets
   its rule (`complexOf`). The rule's share is of the haplotypes aligned in
   the window in no row the page would show, counted from the sweep's own
-  lists (`inRows`): no call, not read whole, left out of the reference row,
+  lists (`inRows`): no call, not read whole, left out of the reference row
+  (for a stretch most walk and it does not, or, from jb2hubs 9bdc6d13, for a
+  change of 1 kb or more wholly in the 1 kb the graph is cut past an edge),
   a list under minCarriers and a list past those drawn each leave one out;
   with no row besides the reference's, only no call and not read whole do.
   Beside the message: no map, no allele card, nothing naming a row or

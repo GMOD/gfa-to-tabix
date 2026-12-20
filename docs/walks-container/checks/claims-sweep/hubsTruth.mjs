@@ -56,6 +56,9 @@ const UNITS = { bp: 1, kb: 1e3, Mb: 1e6 }
 // longest node of the HPRC graphs (vg chop 1024)
 const CUT_CONTEXT_BP = 1000
 const NODE_BP = 1024
+// the page's graph folds every change under this into the reference
+// (jb2hubs' FOLD_BELOW_BP), so one in the cut past the window draws nothing
+const FOLD_BP = 1000
 // an amount as bandage-core's gene note writes it: "57.9 kb"
 const amount = bp => (bp >= 999_500 ? `${+(bp / 1e6).toFixed(1)} Mb` : bp >= 999.5 ? `${+(bp / 1e3).toFixed(1)} kb` : `${bp} bp`)
 const written = n => Number(n.toPrecision(3))
@@ -256,7 +259,11 @@ export function haplotypeFacts(read) {
 //                the page's), less those not read whole
 //   left out     a haplotype with an empty list whose walks leave a stretch
 //                more than half the placed haplotypes walk, read whole or
-//                not, or more than half of those read whole
+//                not, or more than half of those read whole; or one with a
+//                run wholly past an edge, in the 1 kb the graph is cut past
+//                it, with a side of the floor and 1 kb or more, which the
+//                graph draws on the thread its row would light (a deletion
+//                ending where the window starts among them)
 const twoFigures = n => {
   const r = Number(n.toPrecision(2))
   return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : r >= 100 ? `~${r} bp` : `${r} bp`
@@ -430,7 +437,9 @@ export function writtenLists(read, alleles = []) {
     }
     return at < win.end ? [...gaps, [at, win.end]] : gaps
   }
-  const leftOut = new Set(lists.filter(l => l.items.length === 0 && holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b))).map(l => l.h))
+  const cut = { start: win.start - CUT_CONTEXT_BP, end: win.end + CUT_CONTEXT_BP }
+  const drawnPast = h => joinedOf(read.departures.get(h) ?? []).some(r => !touchesWin(r, win) && touchesWin(r, cut) && Math.max(r.ref, r.alt) >= Math.max(floor, FOLD_BP))
+  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
   return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
@@ -614,7 +623,7 @@ function rowsTruth(model, shown, read, check, L) {
       // the first row: each member placed, read whole, with a call throughout
       // and with no change of the floor or more
       const wrong = members.filter(h => !read.reader.placed.has(h) || L.notWhole.includes(h) || L.leftOut.has(h) || !walksPlaces(h) || reaching(h).length > 0)
-      check('first-row', r.about, 'reference', wrong.length === 0, [`${wrong.length} of its ${members.length} not placed, not read whole, with no call somewhere or with a change of ${floor} bp or more${wrong.length ? `: ${wrong.slice(0, 3).map(h => `${h} ${reaching(h).slice(0, 1).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join('') || 'no call somewhere'}`).join(', ')}` : ''}`], undefined, src)
+      check('first-row', r.about, 'reference', wrong.length === 0, [`${wrong.length} of its ${members.length} not placed, not read whole, left out, with no call somewhere or with a change of ${floor} bp or more${wrong.length ? `: ${wrong.slice(0, 3).map(h => `${h} ${reaching(h).slice(0, 1).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join('') || (L.leftOut.has(h) ? 'left out' : 'no call somewhere')}`).join(', ')}` : ''}`], undefined, src)
       const marked = members.filter(h => read.reader.marked?.has(h))
       check('row-reference-marks', r.about, 'reference', marked.length === 0, [`${marked.length} with a mark of gfa-tabix's haplotypeMarks at the floor${marked.length ? `: ${marked.slice(0, 3).join(', ')}` : ''}`], undefined, src)
     } else {

@@ -101,14 +101,20 @@ const CASES = [
   { name: 'a deletion and a like copy 20 bp past it as one change', window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: '18 kb replaced by 18 kb' },
   { name: 'a joined run across the window\'s start, written with its edge', window: { start: 40_000, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)])], alleles: [NULL], says: '18 kb replaced by 18 kb, starting before this window' },
   // GSTM1's departures read in three windows: its own, one whose end cuts the deletion (chr1:109,550,001-109,695,000)
-  // and one starting past it (chr1:109,702,366-109,850,000); the 82's deletion and copy are one change in each
+  // and one starting past it (chr1:109,702,366-109,850,000); the 82's deletion and copy are one change in each. Past
+  // it the 30 deleting it alone end 9 bp short of the window, in the 1 kb the graph is cut past its start, so they are
+  // in no row, and with 30 of 206 so the window's changes are not listed
   ...[{ start: 0, end: 100_000 }, { start: 0, end: 40_000 }, { start: 48_454, end: 150_000 }].map((window, k) => ({
     name: `GSTM1's departures in its ${['own window', 'window ending in the deletion', 'window starting past the deletion'][k]}`,
     window,
     haplotypes: [...many(150, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'COPY', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)]), ...many(6, 'ONLY', [change(48_465, 48_465, 18_447)])],
     alleles: [NULL],
-    says: ['18 kb replaced by 18 kb', '18 kb replaced by 18 kb, ending after this window', '18 kb replaced by 18 kb, starting before this window'][k],
+    says: ['18 kb replaced by 18 kb', '18 kb replaced by 18 kb, ending after this window', 'Changes here are not listed.'][k],
   })),
+  // in the 1 kb the graph is cut past the window's end, 5 insert 1.2 kb, which the graph draws on their thread, and 5
+  // insert 214 bp, which it folds into the reference, as do 14 of 25 dogs past FGF4's window: the 1.2 kb are in no
+  // row, the 214 bp in the reference's
+  { name: 'changes past the window in the 1 kb the graph is cut past it', window: { start: 10_000, end: 30_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(15_000, 17_000, 0)]), ...many(5, 'NEAR', [change(30_726, 30_726, 214)]), ...many(5, 'FAR', [change(30_500, 30_500, 1200)])], says: 'No change of 50 bp or more' },
   // one name over a deletion with its copy beside it and over one replacement of the same sizes
   { name: 'joined runs and single replacements under one name', window: { start: 0, end: 100_000 }, haplotypes: [...many(150, 'REF'), ...many(20, 'PAIR', [change(30_000, 48_445, 0), change(48_465, 48_465, 18_447)]), ...many(10, 'ONE', [change(30_000, 48_445, 18_447)])], says: '18,445 bp replaced by 18,447 bp' },
   // two ~300 bp deletions the ruler cannot tell apart, named to the bp by their first bases

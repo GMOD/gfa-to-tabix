@@ -280,6 +280,10 @@ if [ -n "$hubs" ]; then
   page oneplace oneplace "$cyp2d6" row-place
   caseplant runningend runningend row-place
   caseplant jitter50 jitter50 row-members
+  # a change wholly past the window, in the 1 kb the graph is cut past it, sets its haplotypes apart from the reference
+  # row where the graph draws it, 1 kb or more, and only there
+  caseplant marginfloor marginfloor row-members
+  caseplant nomargin nomargin row-members
   # every row drawn where there are at most COMPLETE_PANEL_SIZE
   caseplant capcliff capcliff rows-drawn
   # a place a haplotype passes twice has no call

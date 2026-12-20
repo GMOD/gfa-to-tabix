@@ -34,6 +34,10 @@
 #   alleletext    the allele card says of the allele what its entry does not
 #   citationyear  each allele card's citations a year later than their entries
 #   genedouble    the graph pins each gene twice, so it names more genes than the page has
+#   marginfloor   a change in the 1 kb the graph is cut past the window sets its haplotype apart at the rows' floor,
+#                 though the graph folds one under 1 kb into the reference: 14 of FGF4's 25 dogs, and its rows withheld
+#   nomargin      a change in that 1 kb leaves its haplotype in the reference row, which lights its thread as it
+#                 draws the change
 #   allelemoved   each cited allele's mark drawn 2 kb on from where its haplotypes make it
 #   smallpieces   pieces under 50 bp on both sides never join, so a repeat's change split small vanishes
 #   edgenarrow    a change past the window's edge that a second read holds whole sized as the window's read has it
@@ -190,7 +194,9 @@ case $fault in
           : sizes' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
   citationyear) plant "$p/PangenomeRegionBox.tsx" '              {c.label}' '              {c.label.replace(/\d{4}/, y => String(Number(y) + 1))}' ;;
-  genedouble) plant "$p/pangenomeGraphLayout.worker.ts" '    genes: pinned(genes, graph.referencePath),' '    genes: pinned([...genes, ...genes], graph.referencePath),' ;;
+  genedouble) plant "$p/pangenomeGraphLayout.worker.ts" 'genes: pinned(genes, graph.referencePath)' 'genes: pinned([...genes, ...genes], graph.referencePath)' ;;
+  marginfloor) plant "$p/pangenomeWalkForms.ts" 'touches(run, window) ? floorBp : Math.max(floorBp, FOLD_BELOW_BP)' 'floorBp' ;;
+  nomargin) plant "$p/pangenomeWalkForms.ts" 'const touching = joinedRuns(departures).filter(run => touches(run, drawn))' 'const touching = joinedRuns(departures).filter(run => touches(run, window))' ;;
   allelemoved) plant "$p/pangenomePanels.ts" '      marks: r.marks,' '      marks: r.marks.map(m => (cited(r)(m) ? { ...m, start: m.start + 2000, end: m.end + 2000 } : m)),' ;;
   smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
@@ -272,7 +278,10 @@ case $fault in
     false &&'
     plant "$p/PangenomeRegionBox.tsx" '      asksTooFew ||
       (unplaced &&' '      false &&
-      (unplaced &&' ;;
+      (unplaced &&'
+    # SMN has no launch, and from jb2hubs 26623ec5 a window with none draws no graph at all: drawn here regardless
+    ! grep -qF 'walksUrl && open && !asksTooFew' "$p/PangenomeRegionBox.tsx" ||
+      plant "$p/PangenomeRegionBox.tsx" 'walksUrl && open && !asksTooFew' 'walksUrl && !asksTooFew' ;;
   pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
   syntenylink)
     # a page with lanes of a locus' own links to them alone
