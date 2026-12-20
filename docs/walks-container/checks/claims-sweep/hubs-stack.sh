@@ -52,4 +52,11 @@ cat > "$dir/package.json" <<EOF
 }
 EOF
 (cd "$dir" && nice -n 10 npx -y pnpm@10 install --package-import-method copy --store-dir "${STORE:?}" >/dev/null)
+# The page imports jb2hubs' workspace package hubtools by name (config/jbrowse.ts, hubtools/hubPath), and gate.sh
+# imports the page's datasets with plain node, so the copied hubtools/src is installed as that package
+if [ -d "$dir/hubtools/src" ]; then
+  [ -f "$dir/hubtools/package.json" ] ||
+    printf '{"name":"hubtools","type":"module","exports":{".":"./src/index.ts","./*":"./src/*.ts"}}\n' > "$dir/hubtools/package.json"
+  ln -sfn "$(cd "$dir" && pwd)/hubtools" "$dir/node_modules/hubtools"
+fi
 [ -z "${4:-}" ] || bash "$(dirname "$0")/hubs-plant.sh" "$dir" "$4"
