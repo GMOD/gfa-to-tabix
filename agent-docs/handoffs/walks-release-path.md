@@ -1,11 +1,34 @@
 ---
 name: walks-release-path
-description: Start here. Course-corrected 2026-12-19 late. Ship the built round, then make jb2hubs' heading-only pages draw a graph, then freeze features. Branch tips, what each step still owes, the owner's one open question, and what was dropped.
+description: Start here. 12-20 stock-take: the zoomed-out view draws a flat line by design, genes swamp wide views, most pages are blank. Look at what users see first; fix those three; ship the built round with one review. Branch tips, steps, what was dropped.
 metadata:
   repo: graph-fold, bandage-core, gfa-tabix, gfa-to-tabix, jbrowse-plugin-graphgenomeviewer, jb2hubs
 ---
 
-# Release path (12-19 late, course-corrected)
+# Release path (12-20 stock-take)
+
+## Take stock first
+
+The owner, 12-20: "we keep doing tons of work only for it to come up with subpar results". In a month the repo gained 773 commits, mostly handoffs. Five repos carry unreleased branches that depend on each other. A user still sees three problems:
+
+1. **Zoomed out, the graph is a flat line.** This comes from the design, not a bug. The coarse fold judges each allele alone against a threshold that grows with the zoom (42.7 kb at 5 Mb). Most variation is small, so nearly all of it folds away. A hotspot with 23 haplotypes and 59-282 kb of insertions (chr15:20.10 and 20.34 Mb) draws as plain reference. By `correctness-over-coverage`, a flat line there tells the reader "no variation", and that is false. The owner finds it "frequently unexpected".
+2. **Too many genes on wide views.** Gene pins (plugin `src/GraphGenomeView/genes/`, core `genes/genePins`) have no density cap, so a multi-megabase view is swamped. The owner suggests downsampling.
+3. **Most jb2hubs pages show only a heading** (step 2 below).
+
+The rules for this session:
+- Open with a picture of what users see today. Before any code, take screenshots of the *released* viewer: jb2hubs HPRC plus one pggb hub, 5 loci (ACTB, chr15:20.1 Mb, a chr1 locus, a chrY locus and one gene desert), at 50 kb, 1 Mb and 10 Mb. Put them on one artifact page. Judge every later change by that page.
+- Work only on the three problems above, plus finishing step 1. Anything else waits for outside users.
+- One review per release, and no new gates. Keep the handoff under 100 lines.
+
+### Fixing the flat line (the plan to bring to the owner)
+
+My recommendation: fold by region, not by allele. On the coarse tier, merge neighbouring bubbles that are each under the threshold into one bubble. It spans their reference extent, and its drawn length is the largest total extra sequence any one haplotype carries through it. The picture stays a graph and stays true to the file: a hotspot shows as one fat bubble, and a quiet region stays a line. Hover gives the count of folded alleles and haplotypes. This is a new mark and a graph-fold change, so a Fable plan comes first. The plan names the fold's output shape, a pinned test at chr15:20.10 Mb, and a BEFORE/AFTER at 5 and 20 Mb. The owner approves it on one page before anything is built. The fallback is a "zoom in to see variation" message. Never draw a flat line where the file has variation.
+
+### Gene downsampling
+
+This is a plugin-only patch. On wide views, draw at most one gene label per ~N px, chosen by gene length (or MANE/protein-coding where the track says so), and give the count of the rest in hover. Show BEFORE/AFTER on the stock-take page first. It can ship on its own with step 1's plugin release or after it.
+
+## Context (12-19 late, course-corrected)
 
 An independent Opus check found most in-flight work invisible to users. Meanwhile most loci on jb2hubs' HPRC page show only a heading: typed ACTB shows its heading, "Open in JBrowse", and the Files and Method folds. The owner: "lets course correct. you can do whatever is needed". The calls that followed are in the memory note `course-correction-1219`:
 - the viewer is true to the graph file, not to the assemblies;
@@ -51,7 +74,7 @@ All are laptop worktrees at `<repo>/.claude/worktrees/<branch>`, none pushed unl
 
    No hosted tier rebuild.
 
-**Open, the owner's call.** Past about 5 Mb the coarse tier draws mostly a flat line, because every variant under about 200 kb is hidden there, hotspots of many small alleles included. Keep it as it is, or show "zoom in to see the graph"? The second reverses the 12-18 request for a Bandage-style graph there. Asked on 12-19; no answer yet.
+**The flat line is answered above.** Step 1 still ships: it replaces misplaced fragments and a swap drawn as a deletion, both false pictures, with a correct but empty one. The region fold fixes the emptiness next.
 
 ## Step 2: heading-only pages draw a graph (jb2hubs `graph-whole`)
 
