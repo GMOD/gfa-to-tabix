@@ -1,6 +1,6 @@
 ---
 name: walks-release-path
-description: Start here. 12-20 session 2 - stock-take screenshots taken, the review said GO and the round is releasing in order, gene thinning and the E. coli fix wait as plugin 13.7.0, the region fold is dropped, heading-only pages deploy after their gate.
+description: Start here. 12-20 session 2 - stock-take screenshots taken, the review said GO and the round is releasing in order, gene thinning and the E. coli fix ship as plugin 13.7.0, the region fold is dropped, heading-only pages deploy after their gate.
 metadata:
   repo: graph-fold, bandage-core, gfa-tabix, gfa-to-tabix, jbrowse-plugin-graphgenomeviewer, jb2hubs
 ---
@@ -12,7 +12,6 @@ metadata:
 The owner judges by what a first-time user sees. Work only on what changes the stock-take pictures. Owner pages:
 - stock-take, 26 screenshots of the released viewer: claude.ai artifact `4WZ9YvHSrbsZ14Z2uyjaMv`
 - results: `UuG98FyMw3sK7Eq1tTJvUK`
-- approvals: `SoMqcvNp45apjUqRcHMYXu`
 
 Stock-take verdict, released plugin 13.5.0:
 - HPRC: 6 of 15 panels good, 6 a flat line, 3 swamped by gene names.
@@ -41,7 +40,7 @@ Release order and state:
 
 Then tell the video-tours session that step 1 is on npm.
 
-## Step 2: plugin 13.7.0 (owner's yes pending: the decisions came relayed by the release-review session)
+## Step 2: plugin 13.7.0, right after 13.6.0 (owner's yes, 12-20)
 
 - `gene-thin`: from 500 bp/px, one gene name per 120 px column, the longest. Exons stay drawn; hover adds "(k not named at this zoom)". ACTB at 10 Mb goes from 45 names to 10. It gives core a blank-named copy of a gene to suppress its name; a core option would be cleaner, later.
 - `relative-tier`: shorthand locations keep the config's `baseUri` across a snapshot rebuild, so the E. coli tutorial tracks draw. The test fails without the fix.
@@ -67,7 +66,7 @@ Owed, after the round lands:
 - add `left out of graph` and "N off GRCh38's path, M of it left out of graph" to gfa-to-tabix's claims `templates.tsv`;
 - one deploy (`deploy.sh` unmodified, from ada).
 
-Then show the owner the ACTB BEFORE/AFTER.
+No yes needed first. After the deploy, add the ACTB pair to the results page (`UuG98FyMw3sK7Eq1tTJvUK`).
 
 ## The flat line: next idea, not planned
 
