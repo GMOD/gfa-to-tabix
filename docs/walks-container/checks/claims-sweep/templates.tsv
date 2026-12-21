@@ -314,6 +314,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
 [svg text] turns to read {ref} backwards	bc32-turn-key	no	none	
 [svg text] inversion	bc32-turn-key	no	none	
+[svg text] walk runs backwards along the node	bc-lane-heads	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	
