@@ -61,7 +61,7 @@ metadata:
   large inversions (walk file only): `mouse-inversions-coarse-tier.md`.
   The rebuild neither loses nor restores them; the fix is events marks
 
-## Released (12-21, 23:40 UTC)
+## Released (12-21, 23:20 UTC)
 
 - **Core 33.6.1** (2f677562) and **plugin 13.16.0** (24f8466e) are on npm;
   jbrowse.org serves npm's 13.16.0 bytes. The page-freeze gate passes on the
