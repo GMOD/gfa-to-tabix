@@ -1,14 +1,14 @@
-// node genomewide.mjs <out dir>: every whole-chromosome view and every 10 Mb view of GRCh38's primary
+// EVENTS_FILE=<events file> node genomewide.mjs <out dir>: every whole-chromosome view and every 10 Mb view of GRCh38's primary
 // chromosomes on the hosted HPRC fold10000 tier, cut and folded as the plugin's LinearGraphDisplay cuts a coarse
 // tier (snapped cut at twice the view, FOLD_PX of the view), with core2's withWalkEvents drawing the events
 // file's marks at a 1388 px track. Writes <out>/{whole,10mb}.tsv (one line per view: view, cut, marks, nodes,
 // links) and <out>/{whole,10mb}-rows.tsv (the drawn rows, as markcheck.py reads them)
 import fs from 'node:fs'
 import zlib from 'node:zlib'
-const CORE = '/home/cdiesh/claude-scratch/events-marks/core2/dist'
+const CORE = '/home/cdiesh/claude-scratch/events-marks/core3/dist'
 const GT = '/home/cdiesh/claude-scratch/chr15-fragments/gt/node_modules/@gmod'
 const TIER = '/home/cdiesh/claude-scratch/chr15-fragments/data/hprc-v2.1-mc-grch38.fold10000.graph.bed.gz'
-const EVENTS = '/home/cdiesh/work/events-reader-1218/hosted/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz.events.gz'
+const EVENTS = process.env.EVENTS_FILE ?? '/home/cdiesh/work/events-reader-1218/hosted/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz.events.gz'
 const WIDTH = 1388
 const FOLD_PX = 10
 const { loadGraph } = await import(`${CORE}/pipeline.js`)

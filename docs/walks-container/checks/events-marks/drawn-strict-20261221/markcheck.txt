@@ -1,0 +1,12 @@
+ok   chr15:20000001-30000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr15:25000001-35000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr22:17000001-27000000	chr22:22,322,969+..22,903,368+	span 580,399	own 3,743..3,743	rows 1	haps 1	size=1
+ok   chr22:17000001-27000000	chr22:22,358,249+..22,904,983+	span 546,734	own 19..19	rows 1	haps 1	size=1
+ok   chr22:17000001-27000000	chr22:22,358,255+..22,893,781+	span 535,526	own 5..5	rows 1	haps 1	size=1
+
+chr15:20000001-30000000: marks 1, size=32
+chr15:25000001-35000000: marks 1, size=32
+chr22:17000001-27000000: marks 3, size=3
+all: size=67 nested=0 no-record=0 uncalled=0 ref=0 size-off=0
+|ALT-REF - row| over 67 size calls (tolerance < 1000): 0:26 1:36 2-9:0 10-99:2 100-999:3 1000-9999:0 10000+:0; max 477
+rows 29, marks 5, red marks 0, red verdicts 0; events 0.3s, VCF 18.0s over 22,383 lines, 2,768 MB, longest 1,816.9 MB

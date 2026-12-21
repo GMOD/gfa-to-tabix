@@ -1,0 +1,2 @@
+rule	the innermost VCF record holding a row that calls its haplotype calls an ALT with ALT-REF within max(1%, 1,000 bp) of ownBp less the span, for 90% of a mark's haplotypes; marks are + + rows with missingBp 0, under half their span uncovered, of 60,000 bp or more, by their haplotypes stepping no reference inside
+counts	2115 candidate marks, 715 confirmed, 6193 event rows kept
