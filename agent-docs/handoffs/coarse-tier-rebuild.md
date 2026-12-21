@@ -71,3 +71,37 @@ metadata:
    hosted-files.tsv in one commit; then check-tier.sh and live pairs.
    The new plugin on today's contig tiers is guarded (no pick)
 4. `../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`
+
+## Owed first: a comprehensive review of the whole coarse tier concept
+
+The owner asks that whoever picks this up starts with a review of the
+coarse tier as a concept, not only its open defects. It grew by patches:
+a fold under 10 kb, anchored filing, a 37.7 px collapse, rings and arches
+drawn larger than scale, walk-event marks from a second file, and (planned)
+`inverted` rows from a third. Judge it whole, with fresh independent
+reviewers and no anchoring on this file's conclusions:
+
+- **Purpose:** what a reader needs from a whole-chromosome view of a
+  pangenome, and whether a folded graph tier is the right source for it at
+  all, against the walk file, the events file or a summary built for the
+  purpose. Compare PangyPlot (`~/src/vendor/pangyplot`) and other tools
+- **Truth:** what the tier can and cannot claim. Sites it folds away, sites
+  only walks hold (HPRC chr8:39.37 Mb's 155 kb deletion, every large mouse
+  inversion), the key's "Not every change is drawn at this zoom", and
+  whether a first-time reader can tell what is missing
+- **Layers:** tier marks, rings and arches, walk-event marks and inverted
+  rows. Is any change drawn twice or by two rules? Could one source and one
+  rule replace them?
+- **Build:** contig against anchored layout and choosing by reference-link
+  depth (`../todo/build-layout-by-reference-link-depth.md`), the fold
+  threshold, pggb graphs (chrY), and building HPRC's tier from the
+  base-level graph (`../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`)
+- **Checks:** whether check-tier.sh, the file check, the dropped-site check
+  and the claims sweep fail when the picture is false, with planted faults
+- **Cost:** draw time and bytes per whole-chromosome view on all eight
+  pangenomes
+
+Deliver one recommendation (keep, simplify or replace), the evidence for
+it, and BEFORE/AFTER pairs for the owner wherever a picture would change.
+Format changes follow the usual rule: an alarm, three fresh reviews, the
+owner's go-ahead.
