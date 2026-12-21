@@ -1,6 +1,6 @@
 ---
 name: coarse-tier-rebuild
-description: 12-21 - the eight anchored fold10000 tiers are uploaded but not switched on; core 33.6.1 and plugin 13.16.0 must be out first; the review of the whole coarse tier concept is under way, with a tier built from walk events as its prototype.
+description: 12-21 - core 33.6.1, plugin 13.16.0 and the eight anchored tiers are live. The concept review says keep the tier, add confirmed large changes at build and check each build against its source; three questions wait on the owner.
 metadata:
   repo: gfa-to-tabix, bandage-core, jbrowse-plugin-graphgenomeviewer, jb2hubs
 ---
@@ -61,111 +61,67 @@ metadata:
   large inversions (walk file only): `mouse-inversions-coarse-tier.md`.
   The rebuild neither loses nor restores them; the fix is events marks
 
-## Release state (12-21, 22:35 UTC)
+## Released (12-21, 23:40 UTC)
 
-- **Core 33.6.0 is on npm but is not the version to ship:** three of its
-  coarse-view rules leaked into fine cuts (sites under ~38 px drawn as
-  smudges, short inversions stretched to 18 px, skips painted under nodes).
-  13a7307b on core's main fixes it (`src/pickedFold.ts`, `isPicked`);
-  33.6.1 is being released from ada
-  (`~/claude-scratch/release-1316-figs/core-release`, log beside it)
-- **Plugin branch `release-1316`** (310e76c0, pushed; worktree
-  `.claude/worktrees/release-1316`): the Add track tests on rc.2's one-page
-  form, a gate that no longer draws the live plugin when a candidate file is
-  missing, and `legend.counts: false` honoured. On ada with the fixed core:
-  1,679 unit and 51 end-to-end tests pass, 6 skipped as in CI. Left: bump
-  core to ^33.6.1, fast-forward main (`git push --no-verify origin
-  release-1316:main`), Push and Gates green, release 13.16.0, `pnpm dep` in
-  ~/src/jbrowse-plugin-list, compare the hosted esm.js with npm's
-- **Figures looked at:** against 13.15.0 on rc.2, 23 of 28 are identical and
-  force_kiv2_*, force_mhc and force_founders differ in the key's off-path
-  swatch only. The "18 redrawn" came from a stale `img/`
-- **pane-fit at chr7-102451348** went red once in Gates and passed alone on
-  ada; rerun it before believing it
-- **jb2hubs** worktree `anchored-coarse-tiers`: e3187874b9aa, one commit on
-  origin/main, not pushed. After 13.16.0 is live: push, `upload.sh`, commit
-  its stamps, check the eight live config.json, run check-tier.sh, take live
-  pairs for the owner page. Not before: 13.15.0 draws the anchored tiers as a
-  plain line
-- **panbandage `core-next`** 8e3669ec, CI green: bump to ^33.6.1, merge into
-  its main, then delete `core-next` there and in the plugin repo
-- **The owner's local plugin `main`** holds 383ebee3 and ca3f5f90, not on
-  origin. ca3f5f90 is superseded: core renamed its setting to
-  `strip.collapsed`, which plugin main already reads. The cleanup session is
-  asking the owner about both; leave them
-- **Waiting on our versions:** the short-range key session (also on both
-  `core-next` branches being gone, and on our claims gate being finished),
-  the lane-strip session, the cleanup session
-- **jb2hubs site build:** broken by mangled files in
-  `~/src/jb2hubs/node_modules`. Fix: delete both node_modules and reinstall
-  with the frozen lockfile. Asked the owner 12-21, no answer yet
-- **Owner page:** https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM. Its
-  two coarse-tier calls were approved 12-21; the inverted-row format call
-  is open, and may not be needed (below)
-- **Small, open:** two rings overlap near THSD4 (chr15); deletion length
-  labels touch their arch; some inverted sites draw as small unkeyed dots;
-  the inversion glyph is a short grey dash on wide views
+- **Core 33.6.1** (2f677562) and **plugin 13.16.0** (24f8466e) are on npm;
+  jbrowse.org serves npm's 13.16.0 bytes. The page-freeze gate passes on the
+  hosted build (69cfa6d4 mended its `--published` mode)
+- **All eight configs read the anchored tiers** (jb2hubs c1694eb0faaa, stamps
+  de7e671d6757), each live config.json compared with main. Rollback: the old
+  tier files are still hosted. `check-tier.sh` on the files as served: six
+  pass, fly 1 of 96 windows and tomato 3 of 611, as before the upload
+- **Upload race:** two sessions ran `upload.sh` seconds apart and the older
+  configs won, while the stamps said otherwise. Run it from an up-to-date
+  main only, and compare the live configs with main afterwards
+- **panbandage** main is 89d2ead6; both remote `core-next` branches are gone
 
-## Concept review, in progress (12-21)
+## Concept review: the verdict (12-21)
 
-Brief, reviewers' folders and a prototype:
-`ada:~/claude-scratch/coarse-concept-1221/`.
+**Keep the coarse tier; add confirmed large changes when it is built; hold
+each build to its source graph. No format change.** Page, with pairs:
+https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM. Three questions wait on
+the owner there: this design, the key in the corner on whole chromosomes
+(marks on chr1 stand a median 155 px off today, 12 px then), and reinstalling
+jb2hubs' node_modules. Nothing below is built until the first is answered.
 
-- **A first-time reader** misreads position first: the ruler spans the full
-  width, the drawing stops at the key column. Whole chr1's marks stand a
-  median 155 px from their coordinate; `legend.placement: corner` cuts that
-  to 12 px. It departs from the owner's key column, so it is their call
-- **The purpose review** says build wide views from the walks, not by folding
-  the graph. A prototype does that with no reader, format or drawing change:
-  `events-tier/ev2gfa2.py` writes the events rows as an rGFA and
-  `gfa-to-tabix` indexes it. The picture keeps its form and gains large
-  inversions (8p23.1, the fly's 3R). Of 185 VCF sites of 50 kb or more it
-  draws 78 against 71 and holds 157 against 145. Taken unfiltered it drew
-  tangles and false mouse inversions, so its rows need a rule
-- **What that would mean for the inverted rows:** the audited inversions of
-  `mouse-inversions-coarse-tier.md` could go into such a tier as links, with
-  no new row kind. Not decided
-- **The review of layers, checks and cost** (`machinery/`) says simplify: 31
-  draw-or-drop rules, of which "largest per 24 px column" supplies all but
-  about 280 of 5,161 marks; three exceptions (re-read, live, smudge) change
-  138, 6 and 3; 37 of 42 drawn inversions keep one of their two breakpoint
-  links; the walk-event overlay draws nothing on whole HPRC chromosomes. No
-  check compares a tier with its source: `check-tier.sh` passes 9 of 11
-  planted faults, a tier with every change missing among them. A real pggb
-  chromosome has no layout after 600 s
-- **Still out:** a check of the prototype's marks against published callsets
-  (`truth/`)
+Evidence, all in `ada:~/claude-scratch/coarse-concept-1221/`:
 
-## Owed first: a comprehensive review of the whole coarse tier concept
+| 185 VCF sites of 50 kb or more | today | recommended | from walks only |
+|---|---|---|---|
+| in the file | 145 | 158 | 157 |
+| drawn | 71 | 75 | 78 |
 
-The owner asks that whoever picks this up starts with a review of the
-coarse tier as a concept, not only its open defects. It grew by patches:
-a fold under 10 kb, anchored filing, a 37.7 px collapse, rings and arches
-drawn larger than scale, walk-event marks from a second file, and (planned)
-`inverted` rows from a third. Judge it whole, with fresh independent
-reviewers and no anchoring on this file's conclusions:
+- **From walks only is not safe:** 56 of its 194 inversions are contradicted
+  (46 of mouse's 72), 5 of today's 50 (`truth/verdicts.jsonl`). No rule on
+  the events rows alone separates them
+- **Prototype of the recommended tier:** `events-tier/addtier.py`, output
+  `gfa4/`, `tiers4/`. It adds 38 human, 6 mouse, 3 fly and 2 arabidopsis
+  inversions with an outside record and 138 changes from the confirmed events
+  file, and takes out 22 human skips at least half on N gaps
+- **Source check:** `ada:~/claude-scratch/improve-1221/tiersrc3.py`, by the
+  "Coarse tier and snarl-awareness improvements" session, fails all 9 planted
+  faults `check-tier.sh` passes. It needs the added changes and the gaps as
+  allowed differences, and a plant that drops one skip. Not run on dog, fly
+  and rice
+- **Same folder, for the build:** the fold drops deletions of 10 kb or more
+  whose route runs through several short segments (HPRC 12, mouse 26, tomato
+  314 walked by a haplotype)
+- **Layers** (`machinery/`): 31 draw-or-drop rules; the pick supplies all but
+  about 280 of 5,161 marks. The walk-event overlay draws nothing on whole
+  HPRC chromosomes and can go once its changes are in the tier. 37 of 42
+  drawn inversions keep one of their two breakpoint links
 
-- **Purpose:** what a reader needs from a whole-chromosome view of a
-  pangenome, and whether a folded graph tier is the right source for it at
-  all, against the walk file, the events file or a summary built for the
-  purpose. Compare PangyPlot (`~/src/vendor/pangyplot`) and other tools
-- **Truth:** what the tier can and cannot claim. Sites it folds away, sites
-  only walks hold (HPRC chr8:39.37 Mb's 155 kb deletion, every large mouse
-  inversion), the key's "Not every change is drawn at this zoom", and
-  whether a first-time reader can tell what is missing
-- **Layers:** tier marks, rings and arches, walk-event marks and inverted
-  rows. Is any change drawn twice or by two rules? Could one source and one
-  rule replace them?
-- **Build:** contig against anchored layout and choosing by reference-link
-  depth (`../todo/build-layout-by-reference-link-depth.md`), the fold
-  threshold, pggb graphs (chrY), and building HPRC's tier from the
-  base-level graph (`../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`)
-- **Checks:** whether check-tier.sh, the file check, the dropped-site check
-  and the claims sweep fail when the picture is false, with planted faults
-- **Cost:** draw time and bytes per whole-chromosome view on all eight
-  pangenomes
+## Open
 
-Deliver one recommendation (keep, simplify or replace), the evidence for
-it, and BEFORE/AFTER pairs for the owner wherever a picture would change.
-Format changes follow the usual rule: an alarm, three fresh reviews, the
-owner's go-ahead.
+- Rings are being replaced by the "Circularized UI elements" session (core
+  34.0.0); the owner finds them ugly
+- The inversion glyph is a thin grey line, easy to miss; 242 sites draw as
+  unkeyed blobs under 6 px; the key does not name a ring; deletion length
+  labels touch their arch
+- pggb: a 16-assembly chromosome has no layout after 600 s
+- Whole HPRC chromosomes fetch genes they do not draw
+  (`../todo/whole-chromosome-fetches-genes-it-does-not-draw.md`)
+- jb2hubs site build: delete both node_modules in ~/src/jb2hubs and reinstall
+  with the frozen lockfile, after the owner's go-ahead
+- Local worktrees named core-next remain: the plugin's holds 16 commits of
+  12-18 that main lacks; ask before removing it

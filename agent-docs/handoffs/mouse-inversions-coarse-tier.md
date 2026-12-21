@@ -146,6 +146,16 @@ not list it. Owed, from a Sonnet review:
 - Waits on the owner's go-ahead on the format, on the page
   https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM
 
+## The format change is probably not needed (12-21)
+
+The concept review (`coarse-tier-rebuild.md`) recommends writing confirmed
+inversions into the coarse tier as ordinary links when it is built, with no
+new row kind. The plugin draws them as it stands: mouse chr3 DBA/2J, 8p23.1
+and 17q21.31 are on the owner's page. An outside check of the prototype's
+mouse inversions found 46 of 72 false, so only those with an outside record
+go in: 6 for mouse, DBA/2J chr3 among them. **Write no format code.** If the
+owner accepts the design, this handoff goes and the plan below with it.
+
 ## Next, for whoever picks this up
 
 0. First, the comprehensive review of the coarse tier concept in
