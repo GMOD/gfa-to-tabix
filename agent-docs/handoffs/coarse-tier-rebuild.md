@@ -44,16 +44,24 @@ metadata:
 - `scripts/check-tier.sh` is on main (487250e): hosted contig tiers red,
   main's anchored tiers green save fly chr3R:20-22 Mb
   (`../todo/allele-spanning-cut-drawn-detached.md`)
-- bandage-core and plugin `overview-marks` (off 33.2.1 / 13.13.0): keep the
-  largest site per 12 px column, draw a kept site under 37.7 px, key line,
-  strip-tick key entry; plan `ada:~/claude-scratch/overview-plan-1221/`,
-  work `ada:~/claude-scratch/overview-impl-1221/`. Rebase on core 33.3.0
-  (`ref-ticks`, another session); exon outline step held for that rebase
+- bandage-core and plugin `overview-marks` (on 33.3.1 / 13.14.1, to be
+  rebased onto 33.4.0): per 24 px column the largest site is kept; sites
+  too small for their own size draw as rings of three size steps, deletions
+  as open arches, inversions floored; the pick applies to anchored cuts only.
+  Three review rounds (naive reader, critic, Fable go/no-go "go with named
+  fixes": `ada:~/claude-scratch/overview-{critic-1221,critic-r2,gonogo}/`).
+  Round 4 left: rings and key in step on zoom (with a video), the off-path
+  key glyph, grey spikes, a fine-tier pair, rebase and retake as
+  `ada:~/claude-scratch/overview-impl-1221/pairs-r4/`
 
 ## Owed, in order
 
 1. overview-marks pairs at HPRC chr1, chr8, tomato chr1
 2. Naive reader and critic on the AFTER pictures, one Fable go/no-go
 3. The owner's BEFORE/AFTER page (25 views, PangyPlot beside HPRC)
-4. Core and plugin releases, `pnpm dep`, then the tier upload
+4. Release order (go/no-go): upload the eight tiers under new names and
+   check SHA256SUMS (inert), release core, release the plugin on it,
+   `pnpm dep`, then at once switch jb2hubs `coarse.uri` and
+   hosted-files.tsv in one commit; then check-tier.sh and live pairs.
+   The new plugin on today's contig tiers is guarded (no pick)
 5. `../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`
