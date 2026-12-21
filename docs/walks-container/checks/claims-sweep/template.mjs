@@ -9,7 +9,7 @@ export function templater(samples, references = []) {
   const sampleWord = samples.length > 0 ? new RegExp(`\\b(?:${samples.map(escape).join('|')})\\b`, 'g') : undefined
   return text => {
     const named = text
-      .replace(/[A-Za-z0-9_.#-]+:[\d,]+-[\d,]+/g, '{range}')
+      .replace(/[A-Za-z0-9_.#-]+:[\d,.]+-[\d,.]+(?: [kM]b\b)?/g, '{range}')
       .replace(/[A-Za-z0-9_.-]+#\d+#[A-Za-z0-9_.-]+/g, '{walk}')
       .replace(/\b[A-Za-z0-9_.-]+#\d+\b/g, '{hap}')
       .replace(/\b\d+~\d+\b/g, '{node}')
