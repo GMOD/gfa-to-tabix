@@ -121,3 +121,27 @@ not list it. Owed, from a Sonnet review:
 - BXD demo 14's owed fixes landed in bxd-jbrowse 2a4f4bd, save the key's
   "1 to 19 haplotypes" beside "of 18": the plugin served from jbrowse.org
   (13.14.2) ignores `legend.counts: false`
+
+## Prototype, outside sources and audit (12-21)
+
+- Prototype and checker: `ada:~/claude-scratch/inverted-proto-1221/`;
+  outside sources (HGSVC3, HPRC winnowmap, Ferraj 2023) and timing:
+  `ada:~/claude-scratch/inverted-verify-1221/`; an independent audit with
+  its own implementation: `ada:~/claude-scratch/inverted-audit/` (11 GB).
+  The audit matches every mouse row (1,148) and every HPRC row (2,489)
+- Decided from the audit:
+  - the row is `seq start end inverted ends haps`, coarse (100 kb or more)
+    only: no `steppedBp`, no fine rows. HPRC has 644
+  - carve per haplotype, not per contig; `?` marks an end where any step
+    touching that coordinate borders missing bases
+  - the label counts strains ("N strains"; "N assemblies" where one strain
+    has two, as CAST and CAST_T2T), not haplotypes
+  - mouse rows that turn on a run of Ns in the strain assembly are withheld:
+    80 of 144 coarse stretches, 12 of the 13 over 1 Mb; DBA/2J chr3 is clean
+  - chr21 is not evidence: its "agreeing" haplotypes also align forwards
+- Known false cases the rule still has: a contig lying mostly inside an
+  inversion marks its normal part (no HPRC coarse row does); a duplication
+  split over two contigs gets a row (27 of 6,928 HPRC coarse stretches);
+  inversions under 10 kb apart merge into one row
+- Waits on the owner's go-ahead on the format, on the page
+  https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM
