@@ -125,8 +125,16 @@ Brief, reviewers' folders and a prototype:
 - **What that would mean for the inverted rows:** the audited inversions of
   `mouse-inversions-coarse-tier.md` could go into such a tier as links, with
   no new row kind. Not decided
-- **Still out:** the review of layers, checks and cost (`machinery/`), and a
-  check of the prototype's marks against published callsets (`truth/`)
+- **The review of layers, checks and cost** (`machinery/`) says simplify: 31
+  draw-or-drop rules, of which "largest per 24 px column" supplies all but
+  about 280 of 5,161 marks; three exceptions (re-read, live, smudge) change
+  138, 6 and 3; 37 of 42 drawn inversions keep one of their two breakpoint
+  links; the walk-event overlay draws nothing on whole HPRC chromosomes. No
+  check compares a tier with its source: `check-tier.sh` passes 9 of 11
+  planted faults, a tier with every change missing among them. A real pggb
+  chromosome has no layout after 600 s
+- **Still out:** a check of the prototype's marks against published callsets
+  (`truth/`)
 
 ## Owed first: a comprehensive review of the whole coarse tier concept
 
