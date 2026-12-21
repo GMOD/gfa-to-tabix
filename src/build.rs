@@ -256,8 +256,7 @@ fn bubble_file(
     }
 }
 
-// The PanSN sample of the first reference segment among the contig index's
-// rows, as `GRCh38` from `GRCh38#0#chr1`; None for a bare name.
+// The PanSN sample of the first reference segment among the index's rows, as `GRCh38` from `GRCh38#0#chr1`; None for a bare name.
 fn reference_sample(rows: &[Row]) -> Option<String> {
     let text = rows.iter().map(Row::text).find(|line| {
         let mut columns = line.split('\t').skip(3);
@@ -285,8 +284,8 @@ fn has_csi(path: &str) -> bool {
 
 struct Built<'a> {
     base: &'a str,
-    // the contig layout's prefix, beside the anchored index
-    contig: String,
+    // the contig layout's prefix, beside an rGFA's anchored index
+    contig: Option<String>,
     sample: Option<String>,
     assembly: String,
     tier: i64,
@@ -305,7 +304,7 @@ impl Built<'_> {
             ("reference", self.sample.clone().map_or(Json::Null, text)),
             ("format", format()),
             ("index", text(base)),
-            ("contig", text(&self.contig)),
+            ("contig", self.contig.clone().map_or(Json::Null, text)),
             (
                 "tier",
                 object([
@@ -477,21 +476,25 @@ pub fn run(options: &Options) -> Result<(), String> {
     let flipped = &flipped;
     let (sample, bubbles) = thread::scope(|scope| {
         let bubbles = scope.spawn(move || bubble_file(route, gfatools, snarls, flipped, prefix));
-        // The fine index is anchored, with the contig layout beside it
+        // The fine index is anchored. An rGFA's contig layout is written
+        // beside it; a plain GFA's is left out, since a base-level graph's
+        // second index costs as much memory again as the first
         let fine = scope.spawn(|| {
-            crate::write_graph(
+            let rows = crate::write_graph(
                 graph,
                 placed,
                 Layout::Anchored,
                 options.max_component,
                 prefix,
-            )
-            .map(drop)
-        });
-        let contig = scope.spawn(|| {
-            let contig = format!("{prefix}.contig");
-            let rows = crate::write_graph(graph, placed, Layout::Contig, None, &contig)?;
+            )?;
             Ok::<_, String>(reference_sample(&rows))
+        });
+        let contig = scope.spawn(|| match route {
+            Route::Rgfa => {
+                let contig = format!("{prefix}.contig");
+                crate::write_graph(graph, placed, Layout::Contig, None, &contig).map(drop)
+            }
+            Route::Paths => Ok(()),
         });
         let coarse = scope.spawn(|| {
             let tier_prefix = format!("{prefix}.fold{tier}");
@@ -504,15 +507,15 @@ pub fn run(options: &Options) -> Result<(), String> {
                 &tier_prefix,
             )
         });
-        joined(fine)?;
-        let sample = joined(contig)?;
+        let sample = joined(fine)?;
+        joined(contig)?;
         joined(coarse)?;
         Ok::<_, String>((sample, joined(bubbles)?))
     })?;
 
     let built = Built {
         base: basename(prefix),
-        contig: format!("{}.contig", basename(prefix)),
+        contig: (route == Route::Rgfa).then(|| format!("{}.contig", basename(prefix))),
         assembly: options
             .assembly
             .clone()

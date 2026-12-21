@@ -25,7 +25,7 @@ gfa-to-tabix build ecoli.gfa.gz --reference K12 --snarls ecoli.snarls.vcf -o eco
 | File                               | Holds                                              |
 | ---------------------------------- | -------------------------------------------------- |
 | `hprc.graph.bed.gz`                | the fine index, anchored layout                    |
-| `hprc.contig.graph.bed.gz`         | the contig layout                                  |
+| `hprc.contig.graph.bed.gz`         | the contig layout, for an rGFA                     |
 | `hprc.fold10000.graph.bed.gz`      | the coarse tier ([fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference)) |
 | `hprc.bubbles.bed.gz`              | the bubbles ([bubbles](#bubbles-a-plain-gfas-bubble-file-from-a-snarl-vcf)) |
 | `hprc.graph.json`                  | the [manifest](#the-manifest-paths-of-the-files-build-wrote) |
@@ -88,7 +88,9 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 and holds a graph track and, with a bubble file, two bubble tracks. The fine
 index and the tier are in the anchored layout for every graph, so a cut of
 either returns the alleles that meet the reference in it and no others. A
-graph track written by hand lists the file and its index:
+plain GFA gets no `.contig` file, since on a base-level graph a second index
+takes as much memory again as the first. A graph track written by hand lists
+the file and its index:
 
 ```json
 {

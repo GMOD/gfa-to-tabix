@@ -122,7 +122,7 @@ const BUILD_ABOUT: &str =
     "Write everything a JBrowse graph track reads, from one read of the graph (gz
 accepted; - reads stdin):
   PREFIX.graph.bed.gz                the fine index, anchored
-  PREFIX.contig.graph.bed.gz         the contig layout
+  PREFIX.contig.graph.bed.gz         an rGFA's contig layout
   PREFIX.foldBP.graph.bed.gz         the coarse tier, as `fold` writes it
   PREFIX.bubbles.bed.gz              `gfatools bubble` for an rGFA, --snarls for a plain GFA
   PREFIX.graph.json                  a manifest naming the files above

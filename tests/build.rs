@@ -143,7 +143,7 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
   "reference": "ref",
   "format": 2,
   "index": "my-graph.v1",
-  "contig": "my-graph.v1.contig",
+  "contig": null,
   "tier": {
     "prefix": "my-graph.v1.fold50",
     "foldBelowBp": 50,
@@ -229,15 +229,12 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
         gunzip(&dir.join("my-graph.v1.bubbles.bed.gz")),
         "ref#1#chr\t4\t6\t4\t2\t0\t1\t2\t.\t.\t.\t1@4,4\n"
     );
-    for kind in ["graph", "contig.graph", "fold50.graph"] {
+    for kind in ["graph", "fold50.graph"] {
         assert!(dir.join(format!("my-graph.v1.{kind}.bed.gz.tbi")).exists());
     }
+    assert!(!dir.join("my-graph.v1.contig.graph.bed.gz").exists());
     // a plain GFA's index and tier are anchored, as an rGFA's are
-    for (file, layout) in [
-        ("graph", "anchored"),
-        ("contig.graph", "contig"),
-        ("fold50.graph", "anchored"),
-    ] {
+    for (file, layout) in [("graph", "anchored"), ("fold50.graph", "anchored")] {
         let text = gunzip(&dir.join(format!("my-graph.v1.{file}.bed.gz")));
         assert!(
             text.lines()
@@ -595,8 +592,8 @@ fn a_partly_tagged_graph_with_no_paths_skips_gfatools() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
-// Every graph's fine index is anchored, with the contig layout beside it,
-// each the file the bare command writes in that layout.
+// Every graph's fine index is anchored, the file the bare command writes, and
+// an rGFA's contig layout beside it is the bare command's contig layout.
 #[test]
 fn build_writes_the_indexes_the_bare_command_writes() {
     for (gfa, reference) in [
@@ -614,10 +611,13 @@ fn build_writes_the_indexes_the_bare_command_writes() {
         args.extend(reference);
         let output = build(&dir, &args, None);
         assert!(output.status.success(), "{gfa}: {output:?}");
-        for (layout, built) in [
-            ("anchored", "out.graph.bed.gz"),
-            ("contig", "out.contig.graph.bed.gz"),
-        ] {
+        let mut built = vec![("anchored", "out.graph.bed.gz")];
+        if reference.is_empty() {
+            built.push(("contig", "out.contig.graph.bed.gz"));
+        } else {
+            assert!(!dir.join("out.contig.graph.bed.gz").exists(), "{gfa}");
+        }
+        for (layout, built) in built {
             let output = spawn(
                 Command::new(BINARY)
                     .args([&gfa, "--layout", layout, "-o"])
