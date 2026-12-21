@@ -1,0 +1,495 @@
+ok   chr15:20000001-30000000	chr15:23,291,222+..23,428,294+	span 137,072	own 518,025..518,056	rows 2	haps 2	size=1 nested=1
+ok   chr15:20000001-30000000	chr15:23,291,222+..23,430,051+	span 138,829	own 639,926..639,991	rows 3	haps 3	size=3
+ok   chr15:20000001-30000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr1:116000001-126000000	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	rows 74	haps 137	nested=137
+ok   chr1:116000001-126000000	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	rows 1	haps 1	nested=1
+RED  chr14:97043719-107043718	chr14:105,589,314+..106,129,665+	span 540,351	own 65,899..65,899	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,062,148+	span 472,779	own 185,047..185,047	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,129,665+	span 540,296	own 204,949..204,949	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,184,890+	span 595,521	own 185,709..185,709	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,280,672+	span 691,303	own 18,513..97,563	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,327,190+	span 737,821	own 173,510..173,510	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,373,662+	span 784,293	own 158,486..158,486	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,374,044+	span 784,675	own 159,949..159,949	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,593,063+	span 1,003,694	own 158,090..253,185	rows 3	haps 3	no-record=3
+RED  chr14:97043719-107043718	chr14:105,589,369+..106,762,090+	span 1,172,721	own 157,279..157,279	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,707+..106,411,046+	span 701,339	own 18,168..18,168	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,707+..106,762,089+	span 1,052,382	own 5,991..5,991	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,708+..106,280,672+	span 570,964	own 8,858..8,858	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,883+..106,762,089+	span 1,052,206	own 4,560..4,560	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,953+..106,775,253+	span 1,065,300	own 4,055..4,055	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,955+..106,280,672+	span 570,717	own 171,307..171,307	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,955+..106,411,046+	span 701,091	own 16,598..16,598	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,709,955+..106,593,063+	span 883,108	own 158,801..158,801	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,743,320+..106,359,792+	span 616,472	own 4,983..4,983	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,271+..106,280,672+	span 536,401	own 8,478..8,478	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,538+..106,184,899+	span 440,361	own 2,133..2,133	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,538+..106,359,790+	span 615,252	own 2,775..2,775	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,538+..106,421,710+	span 677,172	own 2,701..2,701	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,327,188+	span 582,649	own 25,120..25,120	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,327,190+	span 582,651	own 23,747..24,639	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,359,790+	span 615,251	own 6,305..6,305	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,359,791+	span 615,252	own 7,485..7,485	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,373,661+	span 629,122	own 6,381..6,381	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,421,377+	span 676,838	own 67,603..67,603	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,421,708+	span 677,169	own 6,279..6,279	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,421,711+	span 677,172	own 7,728..7,728	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,593,063+	span 848,524	own 11,761..62,390	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,744,539+..106,810,457+	span 1,065,918	own 6,352..6,352	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,570+..106,301,388+	span 556,818	own 5,226..5,226	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,675+..106,335,082+	span 590,407	own 4,716..4,716	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,184,898+	span 440,166	own 14,326..14,326	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,184,900+	span 440,168	own 3,950..3,950	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,280,672+	span 535,940	own 17,166..24,300	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,301,388+	span 556,656	own 3,031..3,031	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,327,188+	span 582,456	own 8,034..23,391	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,327,190+	span 582,458	own 22,401..22,401	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,335,079+	span 590,347	own 12,206..12,206	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,359,790+	span 615,058	own 4,483..4,483	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,359,793+	span 615,061	own 3,932..3,932	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,360,104+	span 615,372	own 4,626..4,626	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,360,105+	span 615,373	own 4,515..4,515	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,411,046+	span 666,314	own 18,448..18,448	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,593,063+	span 848,331	own 18,370..18,370	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,605,791+	span 861,059	own 4,414..4,414	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,744,732+..106,813,773+	span 1,069,041	own 8,810..8,810	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,856,794+..106,335,079+	span 478,285	own 12,771..12,771	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,856,794+..106,470,264+	span 613,470	own 7,149..7,149	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,856,794+..106,593,065+	span 736,271	own 10,853..10,853	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,856,794+..106,775,253+	span 918,459	own 7,546..7,546	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,856,794+..106,813,773+	span 956,979	own 9,923..10,920	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,858,022+..106,327,190+	span 469,168	own 21,162..21,162	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,327,188+	span 468,691	own 22,991..22,991	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,327,190+	span 468,693	own 8,765..22,970	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,359,793+	span 501,296	own 4,845..4,845	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,359,794+	span 501,297	own 4,821..4,821	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,373,662+	span 515,165	own 5,796..5,796	rows 1	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,421,377+	span 562,880	own 5,420..66,636	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,858,497+..106,593,063+	span 734,566	own 5,245..61,106	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,860,268+..106,421,710+	span 561,442	own 2,592..2,592	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,415+..106,359,790+	span 499,375	own 3,743..3,743	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,415+..106,373,662+	span 513,247	own 6,125..6,125	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,415+..106,374,044+	span 513,629	own 5,184..5,184	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,415+..106,593,063+	span 732,648	own 17,559..17,559	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,667+..106,327,190+	span 466,523	own 19,734..19,734	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,667+..106,359,790+	span 499,123	own 3,600..3,600	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,667+..106,373,764+	span 513,097	own 3,546..3,546	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,667+..106,421,377+	span 560,710	own 64,717..64,717	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,667+..106,421,710+	span 561,043	own 2,683..2,683	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,860,667+..106,593,063+	span 732,396	own 7,010..7,049	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,862,771+..106,359,963+	span 497,192	own 10,825..10,825	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,862,788+..106,593,063+	span 730,275	own 4,867..4,867	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,862,816+..106,593,063+	span 730,247	own 1,619..1,619	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,049+..106,301,388+	span 438,339	own 1,117..1,117	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,049+..106,593,063+	span 730,014	own 15,552..15,552	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,230+..106,421,715+	span 558,485	own 1,219..1,219	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,248+..106,327,188+	span 463,940	own 3,702..3,702	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,248+..106,327,190+	span 463,942	own 4,363..4,363	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,256+..106,327,188+	span 463,932	own 18,011..18,560	rows 4	haps 4	no-record=4
+RED  chr14:97043719-107043718	chr14:105,863,256+..106,359,790+	span 496,534	own 1,035..1,035	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,256+..106,359,796+	span 496,540	own 1,012..1,012	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,256+..106,373,662+	span 510,406	own 926..926	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,863,264+..106,593,063+	span 729,799	own 55,191..55,213	rows 2	haps 2	no-record=2
+RED  chr14:97043719-107043718	chr14:105,863,857+..106,421,708+	span 557,851	own 0..0	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,247+..106,359,793+	span 495,546	own 6..6	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,248+..106,421,710+	span 557,462	own 1..1	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,251+..106,421,708+	span 557,457	own 27..27	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,262+..106,762,091+	span 897,829	own 17..17	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,262+..106,762,092+	span 897,830	own 1..1	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,263+..106,762,090+	span 897,827	own 9..9	rows 1	haps 1	no-record=1
+RED  chr14:97043719-107043718	chr14:105,864,264+..106,593,063+	span 728,799	own 14,313..14,324	rows 2	haps 2	no-record=2
+RED  chr22:17000001-27000000	chr22:18,185,021+..18,638,907+	span 453,886	own 19,959..20,355	rows 2	haps 2	no-record=2
+RED  chr22:17000001-27000000	chr22:18,185,021+..18,638,909+	span 453,888	own 18,994..20,601	rows 13	haps 14	no-record=14
+RED  chr22:17000001-27000000	chr22:18,185,021+..18,731,181+	span 546,160	own 50,915..52,541	rows 24	haps 28	no-record=28
+RED  chr22:17000001-27000000	chr22:18,185,021+..18,732,418+	span 547,397	own 50,548..51,947	rows 27	haps 30	no-record=30
+RED  chr22:17000001-27000000	chr22:18,185,984+..18,873,008+	span 687,024	own 323..323	rows 1	haps 10	no-record=10
+RED  chr22:17000001-27000000	chr22:18,220,478+..18,731,181+	span 510,703	own 99,574..99,574	rows 1	haps 1	no-record=1
+RED  chr22:17000001-27000000	chr22:18,220,478+..18,732,418+	span 511,940	own 99,012..99,012	rows 1	haps 1	no-record=1
+RED  chr22:17000001-27000000	chr22:18,220,478+..18,845,835+	span 625,357	own 22,319..22,335	rows 5	haps 6	no-record=6
+RED  chr22:17000001-27000000	chr22:18,235,265+..18,732,418+	span 497,153	own 197,129..198,312	rows 3	haps 3	no-record=3
+RED  chr22:17000001-27000000	chr22:18,239,129+..18,731,181+	span 492,052	own 188,372..190,973	rows 13	haps 13	no-record=13
+RED  chr22:17000001-27000000	chr22:18,239,129+..18,732,418+	span 493,289	own 188,992..193,168	rows 31	haps 31	no-record=31
+RED  chr22:17000001-27000000	chr22:18,239,129+..18,734,248+	span 495,119	own 330,216..330,216	rows 1	haps 1	no-record=1
+RED  chr22:17000001-27000000	chr22:18,239,129+..18,834,715+	span 595,586	own 185,278..185,278	rows 1	haps 1	no-record=1
+RED  chr22:17000001-27000000	chr22:18,239,129+..18,845,835+	span 606,706	own 112,437..113,056	rows 66	haps 77	no-record=77
+RED  chr22:17000001-27000000	chr22:18,239,129+..18,863,193+	span 624,064	own 129,536..130,405	rows 21	haps 23	no-record=23
+ok   chr22:17000001-27000000	chr22:22,031,474+..22,903,368+	span 871,894	own 3,740..3,740	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,162,675+..22,903,368+	span 740,693	own 3,703..3,703	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,196,266+..22,903,368+	span 707,102	own 3,753..3,753	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,322,967+..22,893,781+	span 570,814	own 0..0	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,322,969+..22,903,368+	span 580,399	own 3,743..3,743	rows 1	haps 1	size=1
+ok   chr22:17000001-27000000	chr22:22,358,249+..22,904,983+	span 546,734	own 19..19	rows 1	haps 1	size=1
+ok   chr22:17000001-27000000	chr22:22,358,254+..22,893,780+	span 535,526	own 8..8	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,358,255+..22,893,781+	span 535,526	own 5..5	rows 1	haps 1	size=1
+ok   chr22:17000001-27000000	chr22:22,362,874+..22,893,780+	span 530,906	own 18,453..18,453	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,362,874+..22,904,983+	span 542,109	own 13,629..18,485	rows 2	haps 2	nested=2
+ok   chr22:17000001-27000000	chr22:22,362,874+..22,906,353+	span 543,479	own 19,628..19,628	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,362,874+..22,918,451+	span 555,577	own 7,312..7,312	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,395,485+..22,903,368+	span 507,883	own 3,736..3,736	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,410,226+..22,906,353+	span 496,127	own 1,417..1,417	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,410,227+..22,903,368+	span 493,141	own 3,806..3,806	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,428,026+..22,904,983+	span 476,957	own 0..0	rows 1	haps 1	nested=1
+ok   chr22:17000001-27000000	chr22:22,428,029+..22,893,780+	span 465,751	own 4..4	rows 1	haps 1	nested=1
+
+chr15:20000001-30000000: marks 3, size=36 nested=1
+chr1:116000001-126000000: marks 2, nested=138
+chr14:97043719-107043718: marks 95, no-record=113
+chr22:17000001-27000000: marks 32, size=3 nested=15 no-record=241
+all: size=39 nested=154 no-record=354 uncalled=0 ref=0 size-off=0
+|ALT-REF - row| over 39 size calls (tolerance < 1000): 0:13 1:21 2-9:1 10-99:1 100-999:3 1000-9999:0 10000+:0; max 477
+red: chr14:97043719-107043718 chr14:105589314+..106129665+ own 65899 HG01934#2 no-record record  ref  LV  allele  ALT-REF  row -474452 inside .16342 ref2934 alt423
+red: chr14:97043719-107043718 chr14:105589369+..106062148+ own 185047 NA18943#2 no-record record  ref  LV  allele  ALT-REF  row -287732 inside .16938 ref0 alt0
+red: chr14:97043719-107043718 chr14:105589369+..106129665+ own 204949 HG00733#1 no-record record  ref  LV  allele  ALT-REF  row -335347 inside .8746 ref10760 alt185
+red: chr14:97043719-107043718 chr14:105589369+..106184890+ own 185709 NA20799#1 no-record record  ref  LV  allele  ALT-REF  row -409812 inside .20937 ref0 alt0
+red: chr14:97043719-107043718 chr14:105589369+..106280672+ own 18513 HG04160#1 no-record record  ref  LV  allele  ALT-REF  row -672790 inside .5715 ref15938 alt1720
+red: chr14:97043719-107043718 chr14:105589369+..106280672+ own 97563 HG02027#2 no-record record  ref  LV  allele  ALT-REF  row -593740 inside .6345 ref15412 alt1616
+red: chr14:97043719-107043718 chr14:105589369+..106327190+ own 173510 HG01243#2 no-record record  ref  LV  allele  ALT-REF  row -564311 inside .7466 ref15055 alt1765
+red: chr14:97043719-107043718 chr14:105589369+..106373662+ own 158486 HG03831#1 no-record record  ref  LV  allele  ALT-REF  row -625807 inside .26391 ref0 alt0
+red: chr14:97043719-107043718 chr14:105589369+..106374044+ own 159949 HG01952#1 no-record record  ref  LV  allele  ALT-REF  row -624726 inside .23623 ref2346 alt482
+red: chr14:97043719-107043718 chr14:105589369+..106593063+ own 158090 NA19338#2 no-record record  ref  LV  allele  ALT-REF  row -845604 inside .22442 ref9343 alt625
+red: chr14:97043719-107043718 chr14:105589369+..106593063+ own 162634 NA18971#1 no-record record  ref  LV  allele  ALT-REF  row -841060 inside .3871 ref26381 alt2158
+red: chr14:97043719-107043718 chr14:105589369+..106593063+ own 253185 HG002#1 no-record record  ref  LV  allele  ALT-REF  row -750509 inside .32410 ref0 alt0
+red: chr14:97043719-107043718 chr14:105589369+..106762090+ own 157279 HG04187#2 no-record record  ref  LV  allele  ALT-REF  row -1015442 inside .11791 ref26390 alt1971
+red: chr14:97043719-107043718 chr14:105709707+..106411046+ own 18168 NA18620#1 no-record record  ref  LV  allele  ALT-REF  row -683171 inside .19938 ref3768 alt654
+red: chr14:97043719-107043718 chr14:105709707+..106762089+ own 5991 HG01978#2 no-record record  ref  LV  allele  ALT-REF  row -1046391 inside .37155 ref0 alt0
+red: chr14:97043719-107043718 chr14:105709708+..106280672+ own 8858 HG01934#2 no-record record  ref  LV  allele  ALT-REF  row -562106 inside .18138 ref2068 alt170
+red: chr14:97043719-107043718 chr14:105709883+..106762089+ own 4560 HG02984#2 no-record record  ref  LV  allele  ALT-REF  row -1047646 inside .28310 ref8124 alt704
+red: chr14:97043719-107043718 chr14:105709953+..106775253+ own 4055 HG02027#1 no-record record  ref  LV  allele  ALT-REF  row -1061245 inside .17653 ref18301 alt1939
+red: chr14:97043719-107043718 chr14:105709955+..106280672+ own 171307 HG01891#2 no-record record  ref  LV  allele  ALT-REF  row -399410 inside .20352 ref0 alt0
+red: chr14:97043719-107043718 chr14:105709955+..106411046+ own 16598 HG03834#2 no-record record  ref  LV  allele  ALT-REF  row -684493 inside .11405 ref11622 alt1309
+red: chr14:97043719-107043718 chr14:105709955+..106593063+ own 158801 NA18940#1 no-record record  ref  LV  allele  ALT-REF  row -724307 inside .29389 ref0 alt0
+red: chr14:97043719-107043718 chr14:105743320+..106359792+ own 4983 HG00408#2 no-record record  ref  LV  allele  ALT-REF  row -611489 inside .12521 ref8493 alt743
+red: chr14:97043719-107043718 chr14:105744271+..106280672+ own 8478 HG02145#1 no-record record  ref  LV  allele  ALT-REF  row -527923 inside .6349 ref11680 alt1111
+red: chr14:97043719-107043718 chr14:105744538+..106184899+ own 2133 NA18945#2 no-record record  ref  LV  allele  ALT-REF  row -438228 inside .11463 ref4598 alt614
+red: chr14:97043719-107043718 chr14:105744538+..106359790+ own 2775 HG02976#1 no-record record  ref  LV  allele  ALT-REF  row -612477 inside .7080 ref12958 alt1614
+red: chr14:97043719-107043718 chr14:105744538+..106421710+ own 2701 HG03050#1 no-record record  ref  LV  allele  ALT-REF  row -674471 inside .4575 ref17899 alt1810
+red: chr14:97043719-107043718 chr14:105744539+..106327188+ own 25120 HG00290#1 no-record record  ref  LV  allele  ALT-REF  row -557529 inside .20023 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744539+..106327190+ own 23747 HG02293#1 no-record record  ref  LV  allele  ALT-REF  row -558904 inside .20023 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744539+..106327190+ own 24639 HG02965#2 no-record record  ref  LV  allele  ALT-REF  row -558012 inside .3425 ref15020 alt1578
+red: chr14:97043719-107043718 chr14:105744539+..106359790+ own 6305 HG02486#2 no-record record  ref  LV  allele  ALT-REF  row -608946 inside .21652 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744539+..106359791+ own 7485 HG02514#1 no-record record  ref  LV  allele  ALT-REF  row -607767 inside .13034 ref7609 alt1009
+red: chr14:97043719-107043718 chr14:105744539+..106373661+ own 6381 HG02809#2 no-record record  ref  LV  allele  ALT-REF  row -622741 inside .21194 ref878 alt56
+red: chr14:97043719-107043718 chr14:105744539+..106421377+ own 67603 NA19036#1 no-record record  ref  LV  allele  ALT-REF  row -609235 inside .9065 ref13116 alt2102
+red: chr14:97043719-107043718 chr14:105744539+..106421708+ own 6279 HG01496#1 no-record record  ref  LV  allele  ALT-REF  row -670890 inside .2446 ref20157 alt1681
+red: chr14:97043719-107043718 chr14:105744539+..106421711+ own 7728 HG03050#2 no-record record  ref  LV  allele  ALT-REF  row -669444 inside .9714 ref13320 alt1250
+red: chr14:97043719-107043718 chr14:105744539+..106593063+ own 11761 HG01175#1 no-record record  ref  LV  allele  ALT-REF  row -836763 inside .8272 ref18257 alt1618
+red: chr14:97043719-107043718 chr14:105744539+..106593063+ own 62390 HG02735#1 no-record record  ref  LV  allele  ALT-REF  row -786134 inside .1976 ref24501 alt1670
+red: chr14:97043719-107043718 chr14:105744539+..106810457+ own 6352 NA20282#1 no-record record  ref  LV  allele  ALT-REF  row -1059566 inside .6345 ref28018 alt2890
+red: chr14:97043719-107043718 chr14:105744570+..106301388+ own 5226 NA20799#2 no-record record  ref  LV  allele  ALT-REF  row -551592 inside .19454 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744675+..106335082+ own 4716 HG01258#1 no-record record  ref  LV  allele  ALT-REF  row -585691 inside .4388 ref14877 alt1324
+red: chr14:97043719-107043718 chr14:105744732+..106184898+ own 14326 NA18508#1 no-record record  ref  LV  allele  ALT-REF  row -425840 inside .16661 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106184900+ own 3950 HG02809#2 no-record record  ref  LV  allele  ALT-REF  row -436218 inside .16661 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106280672+ own 17166 HG01433#1 no-record record  ref  LV  allele  ALT-REF  row -518774 inside .4342 ref13588 alt1166
+red: chr14:97043719-107043718 chr14:105744732+..106280672+ own 24300 HG02514#2 no-record record  ref  LV  allele  ALT-REF  row -511640 inside .19096 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106301388+ own 3031 HG04160#2 no-record record  ref  LV  allele  ALT-REF  row -553625 inside .19443 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106327188+ own 23391 HG00099#1 no-record record  ref  LV  allele  ALT-REF  row -559065 inside .16710 ref2939 alt360
+red: chr14:97043719-107043718 chr14:105744732+..106327188+ own 8034 NA20850#2 no-record record  ref  LV  allele  ALT-REF  row -574422 inside .20009 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106327190+ own 22401 HG01361#1 no-record record  ref  LV  allele  ALT-REF  row -560057 inside .4773 ref14344 alt892
+red: chr14:97043719-107043718 chr14:105744732+..106335079+ own 12206 NA18505#2 no-record record  ref  LV  allele  ALT-REF  row -578141 inside .13018 ref6868 alt699
+red: chr14:97043719-107043718 chr14:105744732+..106359790+ own 4483 HG02583#2 no-record record  ref  LV  allele  ALT-REF  row -610575 inside .21638 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106359793+ own 3932 HG03209#1 no-record record  ref  LV  allele  ALT-REF  row -611129 inside .21638 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106360104+ own 4626 HG03369#2 no-record record  ref  LV  allele  ALT-REF  row -610746 inside .9314 ref11034 alt1335
+red: chr14:97043719-107043718 chr14:105744732+..106360105+ own 4515 HG03540#2 no-record record  ref  LV  allele  ALT-REF  row -610858 inside .21683 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106411046+ own 18448 HG00320#1 no-record record  ref  LV  allele  ALT-REF  row -647866 inside .3209 ref18551 alt1320
+red: chr14:97043719-107043718 chr14:105744732+..106593063+ own 18370 HG03540#1 no-record record  ref  LV  allele  ALT-REF  row -829961 inside .28133 ref0 alt0
+red: chr14:97043719-107043718 chr14:105744732+..106605791+ own 4414 NA19036#2 no-record record  ref  LV  allele  ALT-REF  row -856645 inside .15191 ref12672 alt1374
+red: chr14:97043719-107043718 chr14:105744732+..106813773+ own 8810 HG02630#1 no-record record  ref  LV  allele  ALT-REF  row -1060231 inside .9733 ref24951 alt2628
+red: chr14:97043719-107043718 chr14:105856794+..106335079+ own 12771 NA21144#1 no-record record  ref  LV  allele  ALT-REF  row -465514 inside .1615 ref14368 alt1368
+red: chr14:97043719-107043718 chr14:105856794+..106470264+ own 7149 HG00597#2 no-record record  ref  LV  allele  ALT-REF  row -606321 inside .3365 ref17020 alt1403
+red: chr14:97043719-107043718 chr14:105856794+..106593065+ own 10853 HG03804#2 no-record record  ref  LV  allele  ALT-REF  row -725418 inside .5885 ref17783 alt1231
+red: chr14:97043719-107043718 chr14:105856794+..106775253+ own 7546 NA19338#2 no-record record  ref  LV  allele  ALT-REF  row -910913 inside .17739 ref14550 alt1114
+red: chr14:97043719-107043718 chr14:105856794+..106813773+ own 10920 HG01252#2 no-record record  ref  LV  allele  ALT-REF  row -946059 inside .34078 ref0 alt0
+red: chr14:97043719-107043718 chr14:105856794+..106813773+ own 9923 HG00099#2 no-record record  ref  LV  allele  ALT-REF  row -947056 inside .31331 ref2701 alt46
+red: chr14:97043719-107043718 chr14:105858022+..106327190+ own 21162 HG03579#1 no-record record  ref  LV  allele  ALT-REF  row -448006 inside .14748 ref1665 alt250
+red: chr14:97043719-107043718 chr14:105858497+..106327188+ own 22991 HG00232#2 no-record record  ref  LV  allele  ALT-REF  row -445700 inside .1629 ref14358 alt629
+red: chr14:97043719-107043718 chr14:105858497+..106327190+ own 22970 HG00133#1 no-record record  ref  LV  allele  ALT-REF  row -445723 inside .6791 ref9214 alt611
+red: chr14:97043719-107043718 chr14:105858497+..106327190+ own 8765 HG03834#2 no-record record  ref  LV  allele  ALT-REF  row -459928 inside .11402 ref4772 alt442
+red: chr14:97043719-107043718 chr14:105858497+..106359793+ own 4845 HG00344#1 no-record record  ref  LV  allele  ALT-REF  row -496451 inside .1380 ref16237 alt628
+red: chr14:97043719-107043718 chr14:105858497+..106359794+ own 4821 HG00126#1 no-record record  ref  LV  allele  ALT-REF  row -496476 inside .2077 ref15410 alt758
+red: chr14:97043719-107043718 chr14:105858497+..106373662+ own 5796 NA18944#1 no-record record  ref  LV  allele  ALT-REF  row -509369 inside .3183 ref14342 alt1196
+red: chr14:97043719-107043718 chr14:105858497+..106373662+ own 5796 NA18944#2 no-record record  ref  LV  allele  ALT-REF  row -509369 inside .18721 ref0 alt0
+red: chr14:97043719-107043718 chr14:105858497+..106421377+ own 5420 HG00280#2 no-record record  ref  LV  allele  ALT-REF  row -557460 inside .20876 ref0 alt0
+red: chr14:97043719-107043718 chr14:105858497+..106421377+ own 66636 NA18944#2 no-record record  ref  LV  allele  ALT-REF  row -496244 inside .18721 ref2130 alt25
+red: chr14:97043719-107043718 chr14:105858497+..106593063+ own 5245 HG04199#2 no-record record  ref  LV  allele  ALT-REF  row -729321 inside .3860 ref19208 alt1672
+red: chr14:97043719-107043718 chr14:105858497+..106593063+ own 61106 HG03710#1 no-record record  ref  LV  allele  ALT-REF  row -673460 inside .2590 ref21225 alt925
+red: chr14:97043719-107043718 chr14:105860268+..106421710+ own 2592 NA18747#2 no-record record  ref  LV  allele  ALT-REF  row -558850 inside .20660 ref0 alt0
+red: chr14:97043719-107043718 chr14:105860415+..106359790+ own 3743 NA19338#1 no-record record  ref  LV  allele  ALT-REF  row -495632 inside .14121 ref3677 alt221
+red: chr14:97043719-107043718 chr14:105860415+..106373662+ own 6125 HG01530#1 no-record record  ref  LV  allele  ALT-REF  row -507122 inside .3908 ref13720 alt867
+red: chr14:97043719-107043718 chr14:105860415+..106374044+ own 5184 NA18505#1 no-record record  ref  LV  allele  ALT-REF  row -508445 inside .2073 ref15082 alt1400
+red: chr14:97043719-107043718 chr14:105860415+..106593063+ own 17559 HG03270#2 no-record record  ref  LV  allele  ALT-REF  row -715089 inside .4533 ref18427 alt1554
+red: chr14:97043719-107043718 chr14:105860667+..106327190+ own 19734 HG01255#2 no-record record  ref  LV  allele  ALT-REF  row -446789 inside .1799 ref13180 alt1411
+red: chr14:97043719-107043718 chr14:105860667+..106359790+ own 3600 HG00673#1 no-record record  ref  LV  allele  ALT-REF  row -495523 inside .6991 ref10142 alt886
+red: chr14:97043719-107043718 chr14:105860667+..106373764+ own 3546 HG02630#1 no-record record  ref  LV  allele  ALT-REF  row -509551 inside .7479 ref10011 alt1025
+red: chr14:97043719-107043718 chr14:105860667+..106421377+ own 64717 HG03130#2 no-record record  ref  LV  allele  ALT-REF  row -495993 inside .20650 ref0 alt0
+red: chr14:97043719-107043718 chr14:105860667+..106421710+ own 2683 HG04157#2 no-record record  ref  LV  allele  ALT-REF  row -558360 inside .17350 ref2937 alt364
+red: chr14:97043719-107043718 chr14:105860667+..106593063+ own 7010 HG01784#2 no-record record  ref  LV  allele  ALT-REF  row -725386 inside .4021 ref19846 alt647
+red: chr14:97043719-107043718 chr14:105860667+..106593063+ own 7049 HG03195#2 no-record record  ref  LV  allele  ALT-REF  row -725347 inside .4059 ref18713 alt1742
+red: chr14:97043719-107043718 chr14:105862771+..106359963+ own 10825 HG03583#1 no-record record  ref  LV  allele  ALT-REF  row -486367 inside .17864 ref0 alt0
+red: chr14:97043719-107043718 chr14:105862788+..106593063+ own 4867 HG02886#1 no-record record  ref  LV  allele  ALT-REF  row -725408 inside .12507 ref10661 alt1164
+red: chr14:97043719-107043718 chr14:105862816+..106593063+ own 1619 NA19443#2 no-record record  ref  LV  allele  ALT-REF  row -728628 inside .15799 ref7453 alt1074
+red: chr14:97043719-107043718 chr14:105863049+..106301388+ own 1117 NA20870#1 no-record record  ref  LV  allele  ALT-REF  row -437222 inside .15591 ref0 alt0
+red: chr14:97043719-107043718 chr14:105863049+..106593063+ own 15552 HG03041#1 no-record record  ref  LV  allele  ALT-REF  row -714462 inside .812 ref22054 alt1415
+red: chr14:97043719-107043718 chr14:105863230+..106421715+ own 1219 HG00128#2 no-record record  ref  LV  allele  ALT-REF  row -557266 inside .15745 ref4480 alt161
+red: chr14:97043719-107043718 chr14:105863248+..106327188+ own 3702 NA19159#1 no-record record  ref  LV  allele  ALT-REF  row -460238 inside .16123 ref0 alt0
+red: chr14:97043719-107043718 chr14:105863248+..106327190+ own 4363 NA19468#2 no-record record  ref  LV  allele  ALT-REF  row -459579 inside .4548 ref10547 alt1028
+red: chr14:97043719-107043718 chr14:105863256+..106327188+ own 18011 HG02886#1 no-record record  ref  LV  allele  ALT-REF  row -445921 inside .5769 ref9387 alt967
+red: chr14:97043719-107043718 chr14:105863256+..106327188+ own 18124 HG00329#2 no-record record  ref  LV  allele  ALT-REF  row -445808 inside .3998 ref11841 alt284
+red: chr14:97043719-107043718 chr14:105863256+..106327188+ own 18230 HG02145#2 no-record record  ref  LV  allele  ALT-REF  row -445702 inside .12337 ref3519 alt267
+red: chr14:97043719-107043718 chr14:105863256+..106327188+ own 18560 NA19036#2 no-record record  ref  LV  allele  ALT-REF  row -445372 inside .14208 ref1717 alt198
+red: chr14:97043719-107043718 chr14:105863256+..106359790+ own 1035 HG01099#2 no-record record  ref  LV  allele  ALT-REF  row -495499 inside .5025 ref11396 alt1331
+red: chr14:97043719-107043718 chr14:105863256+..106359796+ own 1012 HG02056#2 no-record record  ref  LV  allele  ALT-REF  row -495528 inside .2466 ref14521 alt765
+red: chr14:97043719-107043718 chr14:105863256+..106373662+ own 926 NA18971#2 no-record record  ref  LV  allele  ALT-REF  row -509480 inside .6684 ref10753 alt791
+red: chr14:97043719-107043718 chr14:105863264+..106593063+ own 55191 HG00128#1 no-record record  ref  LV  allele  ALT-REF  row -674608 inside .8343 ref15152 alt752
+red: chr14:97043719-107043718 chr14:105863264+..106593063+ own 55213 HG02273#1 no-record record  ref  LV  allele  ALT-REF  row -674586 inside .24247 ref0 alt0
+red: chr14:97043719-107043718 chr14:105863857+..106421708+ own 0 HG02514#1 no-record record  ref  LV  allele  ALT-REF  row -557851 inside .13031 ref6554 alt709
+red: chr14:97043719-107043718 chr14:105864247+..106359793+ own 6 HG02080#1 no-record record  ref  LV  allele  ALT-REF  row -495540 inside .9641 ref7137 alt827
+red: chr14:97043719-107043718 chr14:105864248+..106421710+ own 1 HG00741#1 no-record record  ref  LV  allele  ALT-REF  row -557461 inside .14394 ref5509 alt334
+red: chr14:97043719-107043718 chr14:105864251+..106421708+ own 27 HG01784#1 no-record record  ref  LV  allele  ALT-REF  row -557430 inside .14937 ref5141 alt159
+red: chr14:97043719-107043718 chr14:105864262+..106762091+ own 17 HG01358#2 no-record record  ref  LV  allele  ALT-REF  row -897812 inside .9892 ref20320 alt1630
+red: chr14:97043719-107043718 chr14:105864262+..106762092+ own 1 HG02647#1 no-record record  ref  LV  allele  ALT-REF  row -897829 inside .10593 ref19180 alt2069
+red: chr14:97043719-107043718 chr14:105864263+..106762090+ own 9 HG03471#1 no-record record  ref  LV  allele  ALT-REF  row -897818 inside .4462 ref25028 alt2352
+red: chr14:97043719-107043718 chr14:105864264+..106593063+ own 14313 NA18971#2 no-record record  ref  LV  allele  ALT-REF  row -714486 inside .12342 ref10949 alt809
+red: chr14:97043719-107043718 chr14:105864264+..106593063+ own 14324 HG01981#2 no-record record  ref  LV  allele  ALT-REF  row -714475 inside .21046 ref2662 alt392
+red: chr22:17000001-27000000 chr22:18185021+..18638907+ own 19959 NA18879#2 no-record record  ref  LV  allele  ALT-REF  row -433927 inside .2398 ref3672 alt1180
+red: chr22:17000001-27000000 chr22:18185021+..18638907+ own 20355 NA20129#2 no-record record  ref  LV  allele  ALT-REF  row -433531 inside .4480 ref2192 alt578
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 18994 HG02129#1 no-record record  ref  LV  allele  ALT-REF  row -434894 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 19360 HG01993#1 no-record record  ref  LV  allele  ALT-REF  row -434528 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 19462 HG02165#1 no-record record  ref  LV  allele  ALT-REF  row -434426 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20197 NA18608#1 no-record record  ref  LV  allele  ALT-REF  row -433691 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20201 NA18943#1 no-record record  ref  LV  allele  ALT-REF  row -433687 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20201 NA18952#1 no-record record  ref  LV  allele  ALT-REF  row -433687 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20205 NA18747#1 no-record record  ref  LV  allele  ALT-REF  row -433683 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20235 NA18960#1 no-record record  ref  LV  allele  ALT-REF  row -433653 inside .7250 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20288 HG02922#2 no-record record  ref  LV  allele  ALT-REF  row -433600 inside .1687 ref4045 alt1518
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20290 NA18522#1 no-record record  ref  LV  allele  ALT-REF  row -433598 inside .1687 ref4045 alt1518
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20371 HG02055#1 no-record record  ref  LV  allele  ALT-REF  row -433517 inside .3827 ref2680 alt743
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20374 HG03130#2 no-record record  ref  LV  allele  ALT-REF  row -433514 inside .3197 ref3047 alt1006
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20592 HG03579#1 no-record record  ref  LV  allele  ALT-REF  row -433296 inside .2588 ref3509 alt1153
+red: chr22:17000001-27000000 chr22:18185021+..18638909+ own 20601 HG02723#1 no-record record  ref  LV  allele  ALT-REF  row -433287 inside .3819 ref2831 alt600
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 50915 HG03516#2 no-record record  ref  LV  allele  ALT-REF  row -495245 inside .5047 ref2354 alt548
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 50921 HG02622#2 no-record record  ref  LV  allele  ALT-REF  row -495239 inside .5179 ref2190 alt580
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51244 HG02155#2 no-record record  ref  LV  allele  ALT-REF  row -494916 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51244 NA18940#2 no-record record  ref  LV  allele  ALT-REF  row -494916 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51246 NA18948#2 no-record record  ref  LV  allele  ALT-REF  row -494914 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51270 NA18983#1 no-record record  ref  LV  allele  ALT-REF  row -494890 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51355 HG01175#2 no-record record  ref  LV  allele  ALT-REF  row -494805 inside .3834 ref3372 alt743
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51364 HG03942#2 no-record record  ref  LV  allele  ALT-REF  row -494796 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51378 HG02135#1 no-record record  ref  LV  allele  ALT-REF  row -494782 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51380 HG00741#1 no-record record  ref  LV  allele  ALT-REF  row -494780 inside .3822 ref3373 alt754
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51383 NA18945#2 no-record record  ref  LV  allele  ALT-REF  row -494777 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51384 HG02056#2 no-record record  ref  LV  allele  ALT-REF  row -494776 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51384 HG03688#1 no-record record  ref  LV  allele  ALT-REF  row -494776 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51385 NA18906#2 no-record record  ref  LV  allele  ALT-REF  row -494775 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51386 NA18945#1 no-record record  ref  LV  allele  ALT-REF  row -494774 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51387 HG00706#2 no-record record  ref  LV  allele  ALT-REF  row -494773 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51387 HG02015#1 no-record record  ref  LV  allele  ALT-REF  row -494773 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51404 HG04187#2 no-record record  ref  LV  allele  ALT-REF  row -494756 inside .4920 ref2430 alt599
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51406 HG02040#2 no-record record  ref  LV  allele  ALT-REF  row -494754 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51410 HG02135#2 no-record record  ref  LV  allele  ALT-REF  row -494750 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51410 NA18976#1 no-record record  ref  LV  allele  ALT-REF  row -494750 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51416 HG00609#2 no-record record  ref  LV  allele  ALT-REF  row -494744 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51425 NA18570#1 no-record record  ref  LV  allele  ALT-REF  row -494735 inside .3803 ref3263 alt883
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51428 HG03369#1 no-record record  ref  LV  allele  ALT-REF  row -494732 inside .3396 ref3375 alt1178
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51443 HG00408#2 no-record record  ref  LV  allele  ALT-REF  row -494717 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 51849 HG03486#2 no-record record  ref  LV  allele  ALT-REF  row -494311 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 52511 HG02178#2 no-record record  ref  LV  allele  ALT-REF  row -493649 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18731181+ own 52541 HG01106#2 no-record record  ref  LV  allele  ALT-REF  row -493619 inside .7949 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50548 HG03471#1 no-record record  ref  LV  allele  ALT-REF  row -496849 inside .3946 ref3347 alt763
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50686 NA21093#2 no-record record  ref  LV  allele  ALT-REF  row -496711 inside .3929 ref3459 alt668
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50705 HG00140#2 no-record record  ref  LV  allele  ALT-REF  row -496692 inside .3929 ref3468 alt659
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50706 NA18747#2 no-record record  ref  LV  allele  ALT-REF  row -496691 inside .3929 ref3455 alt672
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50707 NA21102#1 no-record record  ref  LV  allele  ALT-REF  row -496690 inside .2574 ref3919 alt1563
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50708 HG01123#2 no-record record  ref  LV  allele  ALT-REF  row -496689 inside .3010 ref4030 alt1016
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50709 HG00253#2 no-record record  ref  LV  allele  ALT-REF  row -496688 inside .3929 ref3474 alt653
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50709 HG01252#2 no-record record  ref  LV  allele  ALT-REF  row -496688 inside .3706 ref3523 alt827
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50709 HG01346#2 no-record record  ref  LV  allele  ALT-REF  row -496688 inside .3706 ref3523 alt827
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50732 NA20762#1 no-record record  ref  LV  allele  ALT-REF  row -496665 inside .4688 ref2634 alt734
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50734 HG002#2 no-record record  ref  LV  allele  ALT-REF  row -496663 inside .3929 ref3462 alt665
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50735 NA20806#2 no-record record  ref  LV  allele  ALT-REF  row -496662 inside .2959 ref4305 alt792
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50754 NA19776#2 no-record record  ref  LV  allele  ALT-REF  row -496643 inside .5781 ref1980 alt295
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50834 HG02615#2 no-record record  ref  LV  allele  ALT-REF  row -496563 inside .5154 ref2347 alt555
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50847 HG03139#2 no-record record  ref  LV  allele  ALT-REF  row -496550 inside .5154 ref2351 alt551
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50854 HG03209#1 no-record record  ref  LV  allele  ALT-REF  row -496543 inside .5259 ref2226 alt571
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 50868 HG02583#2 no-record record  ref  LV  allele  ALT-REF  row -496529 inside .5154 ref2355 alt547
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51121 NA21110#1 no-record record  ref  LV  allele  ALT-REF  row -496276 inside .4006 ref3158 alt892
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51147 HG02280#2 no-record record  ref  LV  allele  ALT-REF  row -496250 inside .3227 ref3848 alt981
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51154 NA19036#2 no-record record  ref  LV  allele  ALT-REF  row -496243 inside .2515 ref4046 alt1495
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51158 HG02809#2 no-record record  ref  LV  allele  ALT-REF  row -496239 inside .3940 ref3347 alt769
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51219 HG03927#2 no-record record  ref  LV  allele  ALT-REF  row -496178 inside .4008 ref3252 alt796
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51240 HG01981#1 no-record record  ref  LV  allele  ALT-REF  row -496157 inside .3929 ref3462 alt665
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51848 HG02074#2 no-record record  ref  LV  allele  ALT-REF  row -495549 inside .4663 ref2689 alt704
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51851 HG00558#1 no-record record  ref  LV  allele  ALT-REF  row -495546 inside .3908 ref3295 alt853
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51873 HG00597#1 no-record record  ref  LV  allele  ALT-REF  row -495524 inside .5781 ref1981 alt294
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51876 NA18971#2 no-record record  ref  LV  allele  ALT-REF  row -495521 inside .8056 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51903 HG00097#2 no-record record  ref  LV  allele  ALT-REF  row -495494 inside .3711 ref3640 alt705
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51947 HG03041#2 no-record record  ref  LV  allele  ALT-REF  row -495450 inside .6758 ref939 alt359
+red: chr22:17000001-27000000 chr22:18185021+..18732418+ own 51947 HG03050#1 no-record record  ref  LV  allele  ALT-REF  row -495450 inside .5154 ref2355 alt547
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG00099#1 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG00133#2 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG00423#1 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG00621#2 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG02109#1 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG02273#1 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG02293#2 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG02717#1 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 HG03669#2 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18185984+..18873008+ own 323 NA19159#1 no-record record  ref  LV  allele  ALT-REF  row -686701 inside .12931 ref0 alt0
+red: chr22:17000001-27000000 chr22:18220478+..18731181+ own 99574 HG03816#1 no-record record  ref  LV  allele  ALT-REF  row -411129 inside .6943 ref0 alt0
+red: chr22:17000001-27000000 chr22:18220478+..18732418+ own 99012 HG04184#2 no-record record  ref  LV  allele  ALT-REF  row -412928 inside .7050 ref0 alt0
+red: chr22:17000001-27000000 chr22:18220478+..18845835+ own 22319 HG00099#2 no-record record  ref  LV  allele  ALT-REF  row -603038 inside .2459 ref6520 alt1982
+red: chr22:17000001-27000000 chr22:18220478+..18845835+ own 22319 HG02735#2 no-record record  ref  LV  allele  ALT-REF  row -603038 inside .3000 ref6481 alt1480
+red: chr22:17000001-27000000 chr22:18220478+..18845835+ own 22322 HG02583#1 no-record record  ref  LV  allele  ALT-REF  row -603035 inside .2743 ref6659 alt1559
+red: chr22:17000001-27000000 chr22:18220478+..18845835+ own 22323 HG04204#1 no-record record  ref  LV  allele  ALT-REF  row -603034 inside .1550 ref6819 alt2592
+red: chr22:17000001-27000000 chr22:18220478+..18845835+ own 22326 NA19338#2 no-record record  ref  LV  allele  ALT-REF  row -603031 inside .852 ref7581 alt2528
+red: chr22:17000001-27000000 chr22:18220478+..18845835+ own 22335 HG03583#1 no-record record  ref  LV  allele  ALT-REF  row -603022 inside .10961 ref0 alt0
+red: chr22:17000001-27000000 chr22:18235265+..18732418+ own 197129 NA18959#2 no-record record  ref  LV  allele  ALT-REF  row -300024 inside .6763 ref0 alt0
+red: chr22:17000001-27000000 chr22:18235265+..18732418+ own 197148 HG02074#1 no-record record  ref  LV  allele  ALT-REF  row -300005 inside .6763 ref0 alt0
+red: chr22:17000001-27000000 chr22:18235265+..18732418+ own 198312 NA19443#1 no-record record  ref  LV  allele  ALT-REF  row -298841 inside .6763 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 188372 HG03017#2 no-record record  ref  LV  allele  ALT-REF  row -303680 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 189666 HG005#2 no-record record  ref  LV  allele  ALT-REF  row -302386 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 189827 NA18508#1 no-record record  ref  LV  allele  ALT-REF  row -302225 inside .1705 ref3427 alt1158
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 189852 NA18948#1 no-record record  ref  LV  allele  ALT-REF  row -302200 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 189932 NA20905#1 no-record record  ref  LV  allele  ALT-REF  row -302120 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190049 HG00658#1 no-record record  ref  LV  allele  ALT-REF  row -302003 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190210 HG04115#2 no-record record  ref  LV  allele  ALT-REF  row -301842 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190213 HG00253#1 no-record record  ref  LV  allele  ALT-REF  row -301839 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190268 HG00642#2 no-record record  ref  LV  allele  ALT-REF  row -301784 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190407 HG02071#2 no-record record  ref  LV  allele  ALT-REF  row -301645 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190846 HG00639#1 no-record record  ref  LV  allele  ALT-REF  row -301206 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190962 HG02630#2 no-record record  ref  LV  allele  ALT-REF  row -301090 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18731181+ own 190973 HG01099#2 no-record record  ref  LV  allele  ALT-REF  row -301079 inside .6290 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 188992 HG02630#1 no-record record  ref  LV  allele  ALT-REF  row -304297 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189112 HG02572#1 no-record record  ref  LV  allele  ALT-REF  row -304177 inside .1850 ref3486 alt1061
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189118 NA20827#2 no-record record  ref  LV  allele  ALT-REF  row -304171 inside .1355 ref4344 alt698
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189218 HG06807#2 no-record record  ref  LV  allele  ALT-REF  row -304071 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189350 NA19043#2 no-record record  ref  LV  allele  ALT-REF  row -303939 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189445 HG02257#2 no-record record  ref  LV  allele  ALT-REF  row -303844 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189456 HG02698#2 no-record record  ref  LV  allele  ALT-REF  row -303833 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189585 HG02668#1 no-record record  ref  LV  allele  ALT-REF  row -303704 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189586 NA20503#1 no-record record  ref  LV  allele  ALT-REF  row -303703 inside .824 ref4133 alt1440
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189598 HG00235#1 no-record record  ref  LV  allele  ALT-REF  row -303691 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189714 NA19391#1 no-record record  ref  LV  allele  ALT-REF  row -303575 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189809 HG02083#1 no-record record  ref  LV  allele  ALT-REF  row -303480 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189834 HG02841#2 no-record record  ref  LV  allele  ALT-REF  row -303455 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189920 NA20870#2 no-record record  ref  LV  allele  ALT-REF  row -303369 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189933 HG00323#1 no-record record  ref  LV  allele  ALT-REF  row -303356 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 189973 HG01167#1 no-record record  ref  LV  allele  ALT-REF  row -303316 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190051 HG02886#2 no-record record  ref  LV  allele  ALT-REF  row -303238 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190088 HG00321#1 no-record record  ref  LV  allele  ALT-REF  row -303201 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190096 NA20809#1 no-record record  ref  LV  allele  ALT-REF  row -303193 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190105 HG02055#2 no-record record  ref  LV  allele  ALT-REF  row -303184 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190115 HG01784#2 no-record record  ref  LV  allele  ALT-REF  row -303174 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190117 NA20799#1 no-record record  ref  LV  allele  ALT-REF  row -303172 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190125 HG01123#1 no-record record  ref  LV  allele  ALT-REF  row -303164 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190145 HG02698#1 no-record record  ref  LV  allele  ALT-REF  row -303144 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190241 HG04160#1 no-record record  ref  LV  allele  ALT-REF  row -303048 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190372 HG02668#2 no-record record  ref  LV  allele  ALT-REF  row -302917 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190383 NA19468#2 no-record record  ref  LV  allele  ALT-REF  row -302906 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190821 HG01106#1 no-record record  ref  LV  allele  ALT-REF  row -302468 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 190885 HG00544#2 no-record record  ref  LV  allele  ALT-REF  row -302404 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 191001 HG03516#1 no-record record  ref  LV  allele  ALT-REF  row -302288 inside .3495 ref2353 alt549
+red: chr22:17000001-27000000 chr22:18239129+..18732418+ own 193168 HG02280#1 no-record record  ref  LV  allele  ALT-REF  row -300121 inside .6397 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18734248+ own 330216 HG02647#2 no-record record  ref  LV  allele  ALT-REF  row -164903 inside .6572 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18834715+ own 185278 HG00232#2 no-record record  ref  LV  allele  ALT-REF  row -410308 inside .827 ref6981 alt2168
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112437 HG03540#2 no-record record  ref  LV  allele  ALT-REF  row -494269 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112448 HG03050#2 no-record record  ref  LV  allele  ALT-REF  row -494258 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112492 HG03804#2 no-record record  ref  LV  allele  ALT-REF  row -494214 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112507 HG02984#1 no-record record  ref  LV  allele  ALT-REF  row -494199 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112521 HG03942#1 no-record record  ref  LV  allele  ALT-REF  row -494185 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112522 HG02391#2 no-record record  ref  LV  allele  ALT-REF  row -494184 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112522 HG02514#2 no-record record  ref  LV  allele  ALT-REF  row -494184 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112523 NA18940#1 no-record record  ref  LV  allele  ALT-REF  row -494183 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112531 HG04228#1 no-record record  ref  LV  allele  ALT-REF  row -494175 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112536 HG02258#2 no-record record  ref  LV  allele  ALT-REF  row -494170 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112548 HG04199#2 no-record record  ref  LV  allele  ALT-REF  row -494158 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112549 HG00232#1 no-record record  ref  LV  allele  ALT-REF  row -494157 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112552 HG00706#1 no-record record  ref  LV  allele  ALT-REF  row -494154 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112561 HG02027#2 no-record record  ref  LV  allele  ALT-REF  row -494145 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112594 HG02080#2 no-record record  ref  LV  allele  ALT-REF  row -494112 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112595 HG02392#1 no-record record  ref  LV  allele  ALT-REF  row -494111 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112598 HG03704#2 no-record record  ref  LV  allele  ALT-REF  row -494108 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112632 HG02165#2 no-record record  ref  LV  allele  ALT-REF  row -494074 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112640 HG03239#2 no-record record  ref  LV  allele  ALT-REF  row -494066 inside .1287 ref7682 alt1339
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112647 HG01530#1 no-record record  ref  LV  allele  ALT-REF  row -494059 inside .2387 ref6249 alt1672
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112654 NA21309#2 no-record record  ref  LV  allele  ALT-REF  row -494052 inside .4284 ref4893 alt1131
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112682 NA19240#1 no-record record  ref  LV  allele  ALT-REF  row -494024 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112690 HG02922#1 no-record record  ref  LV  allele  ALT-REF  row -494016 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112696 HG02965#2 no-record record  ref  LV  allele  ALT-REF  row -494010 inside .3588 ref5345 alt1375
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112713 NA19159#2 no-record record  ref  LV  allele  ALT-REF  row -493993 inside .1212 ref7001 alt2095
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112730 HG00741#2 no-record record  ref  LV  allele  ALT-REF  row -493976 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112734 HG04187#1 no-record record  ref  LV  allele  ALT-REF  row -493972 inside .2332 ref6302 alt1674
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112736 HG03579#2 no-record record  ref  LV  allele  ALT-REF  row -493970 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112770 HG00639#2 no-record record  ref  LV  allele  ALT-REF  row -493936 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112773 HG02178#1 no-record record  ref  LV  allele  ALT-REF  row -493933 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112774 HG01361#1 no-record record  ref  LV  allele  ALT-REF  row -493932 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112776 HG01934#2 no-record record  ref  LV  allele  ALT-REF  row -493930 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112778 NA20282#1 no-record record  ref  LV  allele  ALT-REF  row -493928 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112779 HG01928#2 no-record record  ref  LV  allele  ALT-REF  row -493927 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112779 HG02148#1 no-record record  ref  LV  allele  ALT-REF  row -493927 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112780 HG02293#1 no-record record  ref  LV  allele  ALT-REF  row -493926 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112780 NA19682#1 no-record record  ref  LV  allele  ALT-REF  row -493926 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112809 HG01496#2 no-record record  ref  LV  allele  ALT-REF  row -493897 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112813 HG02451#1 no-record record  ref  LV  allele  ALT-REF  row -493893 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112814 HG02145#1 no-record record  ref  LV  allele  ALT-REF  row -493892 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112869 HG00735#2 no-record record  ref  LV  allele  ALT-REF  row -493837 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112873 HG03874#2 no-record record  ref  LV  allele  ALT-REF  row -493833 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112886 HG01978#2 no-record record  ref  LV  allele  ALT-REF  row -493820 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112886 NA20346#2 no-record record  ref  LV  allele  ALT-REF  row -493820 inside .1596 ref7173 alt1539
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112889 NA18952#2 no-record record  ref  LV  allele  ALT-REF  row -493817 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112892 HG01252#1 no-record record  ref  LV  allele  ALT-REF  row -493814 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112897 HG005#1 no-record record  ref  LV  allele  ALT-REF  row -493809 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112898 HG02129#2 no-record record  ref  LV  allele  ALT-REF  row -493808 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112902 HG02523#2 no-record record  ref  LV  allele  ALT-REF  row -493804 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112906 HG00290#1 no-record record  ref  LV  allele  ALT-REF  row -493800 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112908 HG01358#2 no-record record  ref  LV  allele  ALT-REF  row -493798 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112912 NA18943#2 no-record record  ref  LV  allele  ALT-REF  row -493794 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112915 HG01099#1 no-record record  ref  LV  allele  ALT-REF  row -493791 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112918 HG01167#2 no-record record  ref  LV  allele  ALT-REF  row -493788 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112920 HG01258#1 no-record record  ref  LV  allele  ALT-REF  row -493786 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112923 HG01884#1 no-record record  ref  LV  allele  ALT-REF  row -493783 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112924 HG03834#2 no-record record  ref  LV  allele  ALT-REF  row -493782 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112926 HG00673#2 no-record record  ref  LV  allele  ALT-REF  row -493780 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112929 HG01784#1 no-record record  ref  LV  allele  ALT-REF  row -493777 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112929 HG02148#2 no-record record  ref  LV  allele  ALT-REF  row -493777 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112930 HG00323#2 no-record record  ref  LV  allele  ALT-REF  row -493776 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112930 HG01943#1 no-record record  ref  LV  allele  ALT-REF  row -493776 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112932 NA20752#1 no-record record  ref  LV  allele  ALT-REF  row -493774 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112934 HG00146#2 no-record record  ref  LV  allele  ALT-REF  row -493772 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112936 HG01150#2 no-record record  ref  LV  allele  ALT-REF  row -493770 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112936 HG06807#1 no-record record  ref  LV  allele  ALT-REF  row -493770 inside .2287 ref6733 alt1288
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112937 HG01928#1 no-record record  ref  LV  allele  ALT-REF  row -493769 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112937 HG01943#2 no-record record  ref  LV  allele  ALT-REF  row -493769 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112937 HG01952#1 no-record record  ref  LV  allele  ALT-REF  row -493769 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112940 HG01081#2 no-record record  ref  LV  allele  ALT-REF  row -493766 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112940 HG01530#2 no-record record  ref  LV  allele  ALT-REF  row -493766 inside .1579 ref6330 alt2399
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112940 HG02300#1 no-record record  ref  LV  allele  ALT-REF  row -493766 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112941 HG00733#1 no-record record  ref  LV  allele  ALT-REF  row -493765 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112951 NA20799#2 no-record record  ref  LV  allele  ALT-REF  row -493755 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112956 HG01074#2 no-record record  ref  LV  allele  ALT-REF  row -493750 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 112962 NA18976#2 no-record record  ref  LV  allele  ALT-REF  row -493744 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18845835+ own 113056 HG03710#2 no-record record  ref  LV  allele  ALT-REF  row -493650 inside .10308 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 129536 HG00133#1 no-record record  ref  LV  allele  ALT-REF  row -494528 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 129555 HG01081#1 no-record record  ref  LV  allele  ALT-REF  row -494509 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 129887 NA20503#2 no-record record  ref  LV  allele  ALT-REF  row -494177 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 129992 HG00738#1 no-record record  ref  LV  allele  ALT-REF  row -494072 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130009 NA20870#1 no-record record  ref  LV  allele  ALT-REF  row -494055 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130012 HG01981#2 no-record record  ref  LV  allele  ALT-REF  row -494052 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130017 HG03453#2 no-record record  ref  LV  allele  ALT-REF  row -494047 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130017 NA19909#1 no-record record  ref  LV  allele  ALT-REF  row -494047 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130035 NA19835#2 no-record record  ref  LV  allele  ALT-REF  row -494029 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130038 HG02559#1 no-record record  ref  LV  allele  ALT-REF  row -494026 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130041 HG02273#2 no-record record  ref  LV  allele  ALT-REF  row -494023 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130047 HG02004#2 no-record record  ref  LV  allele  ALT-REF  row -494017 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130048 HG01258#2 no-record record  ref  LV  allele  ALT-REF  row -494016 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130055 HG01071#1 no-record record  ref  LV  allele  ALT-REF  row -494009 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130064 HG02602#1 no-record record  ref  LV  allele  ALT-REF  row -494000 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130069 HG02602#2 no-record record  ref  LV  allele  ALT-REF  row -493995 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130083 HG03195#1 no-record record  ref  LV  allele  ALT-REF  row -493981 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130083 NA20129#1 no-record record  ref  LV  allele  ALT-REF  row -493981 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130087 HG03470#1 no-record record  ref  LV  allele  ALT-REF  row -493977 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130092 HG00738#2 no-record record  ref  LV  allele  ALT-REF  row -493972 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130093 HG01192#1 no-record record  ref  LV  allele  ALT-REF  row -493971 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130201 NA18906#1 no-record record  ref  LV  allele  ALT-REF  row -493863 inside .10997 ref0 alt0
+red: chr22:17000001-27000000 chr22:18239129+..18863193+ own 130405 HG01891#1 no-record record  ref  LV  allele  ALT-REF  row -493659 inside .10997 ref0 alt0
+no-record: 354 haplotypes; 148 called ref or ALT at a top-level record inside the span, 206 called only "." there
+rows 433, marks 132, red marks 110, red verdicts 354; events 0.3s, VCF 21.2s over 103,791 lines, 3,550 MB, longest 1,816.9 MB
