@@ -1,0 +1,168 @@
+ok   chr1:100000001-110000000	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	rows 74	haps 136	nested=136
+ok   chr1:100000001-110000000	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	rows 1	haps 1	nested=1
+ok   chr1:110000001-120000000	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	rows 74	haps 136	nested=136
+ok   chr1:110000001-120000000	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	rows 1	haps 1	nested=1
+ok   chr1:120000001-130000000	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	rows 74	haps 136	nested=136
+ok   chr1:120000001-130000000	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	rows 1	haps 1	nested=1
+RED  chr1:120000001-130000000	chr1:144,081,119+..144,870,468+	span 789,349	own 159..159	rows 1	haps 1	no-record=1
+ok   chr1:130000001-140000000	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	rows 74	haps 136	nested=136
+ok   chr1:130000001-140000000	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	rows 1	haps 1	nested=1
+RED  chr1:130000001-140000000	chr1:144,081,119+..144,870,468+	span 789,349	own 159..159	rows 1	haps 1	no-record=1
+RED  chr1:140000001-150000000	chr1:144,081,119+..144,870,468+	span 789,349	own 159..159	rows 1	haps 1	no-record=1
+RED  chr1:150000001-160000000	chr1:144,081,119+..144,870,468+	span 789,349	own 159..159	rows 1	haps 1	no-record=1
+RED  chr2:80000001-90000000	chr2:90,228,182+..90,228,182+	span 0	own 438,898..513,893	rows 2	haps 2	uncalled=2
+RED  chr2:90000001-100000000	chr2:90,228,182+..90,228,182+	span 0	own 438,898..513,893	rows 2	haps 2	uncalled=2
+RED  chr2:100000001-110000000	chr2:90,228,182+..90,228,182+	span 0	own 438,898..513,893	rows 2	haps 2	uncalled=2
+ok   chr2:110000001-120000000	chr2:135,071,998+..135,726,004+	span 654,006	own 0..0	rows 1	haps 1	size=1
+ok   chr2:120000001-130000000	chr2:135,071,998+..135,726,004+	span 654,006	own 0..0	rows 1	haps 1	size=1
+ok   chr2:130000001-140000000	chr2:135,071,998+..135,726,004+	span 654,006	own 0..0	rows 1	haps 1	size=1
+ok   chr2:140000001-150000000	chr2:135,071,998+..135,726,004+	span 654,006	own 0..0	rows 1	haps 1	size=1
+ok   chr7:40000001-50000000	chr7:56,686,217+..57,137,555+	span 451,338	own 35..35	rows 1	haps 1	size=1
+ok   chr7:50000001-60000000	chr7:56,686,217+..57,137,555+	span 451,338	own 35..35	rows 1	haps 1	size=1
+ok   chr7:50000001-60000000	chr7:76,433,172+..76,946,359+	span 513,187	own 4,949..4,949	rows 1	haps 1	size=1
+ok   chr7:60000001-70000000	chr7:56,686,217+..57,137,555+	span 451,338	own 35..35	rows 1	haps 1	size=1
+ok   chr7:60000001-70000000	chr7:76,433,172+..76,946,359+	span 513,187	own 4,949..4,949	rows 1	haps 1	size=1
+ok   chr7:70000001-80000000	chr7:56,686,217+..57,137,555+	span 451,338	own 35..35	rows 1	haps 1	size=1
+ok   chr7:70000001-80000000	chr7:76,433,172+..76,946,359+	span 513,187	own 4,949..4,949	rows 1	haps 1	size=1
+ok   chr7:80000001-90000000	chr7:76,433,172+..76,946,359+	span 513,187	own 4,949..4,949	rows 1	haps 1	size=1
+ok   chr7:120000001-130000000	chr7:144,337,696+..144,339,420+	span 1,724	own 482,999..482,999	rows 1	haps 1	size=1
+ok   chr7:130000001-140000000	chr7:144,337,696+..144,339,420+	span 1,724	own 482,999..482,999	rows 1	haps 1	size=1
+ok   chr7:140000001-150000000	chr7:144,337,696+..144,339,420+	span 1,724	own 482,999..482,999	rows 1	haps 1	size=1
+RED  chr7:140000001-150000000	chr7:150,973,073+..152,769,885+	span 1,796,812	own 100..100	rows 1	haps 1	uncalled=1
+ok   chr7:149345974-159345973	chr7:144,337,696+..144,339,420+	span 1,724	own 482,999..482,999	rows 1	haps 1	size=1
+RED  chr7:149345974-159345973	chr7:150,973,073+..152,769,885+	span 1,796,812	own 100..100	rows 1	haps 1	uncalled=1
+RED  chr8:1-10000000	chr8:7,284,554+..7,774,501+	span 489,947	own 15,974..54,274	rows 6	haps 8	uncalled=8
+RED  chr8:1-10000000	chr8:7,284,972+..7,774,501+	span 489,529	own 7,963..15,590	rows 2	haps 2	uncalled=2
+RED  chr8:1-10000000	chr8:7,557,472+..8,010,377+	span 452,905	own 35,500..35,500	rows 1	haps 1	uncalled=1
+RED  chr8:10000001-20000000	chr8:7,284,554+..7,774,501+	span 489,947	own 15,974..54,274	rows 6	haps 8	uncalled=8
+RED  chr8:10000001-20000000	chr8:7,284,972+..7,774,501+	span 489,529	own 7,963..15,590	rows 2	haps 2	uncalled=2
+RED  chr8:10000001-20000000	chr8:7,557,472+..8,010,377+	span 452,905	own 35,500..35,500	rows 1	haps 1	uncalled=1
+RED  chr8:20000001-30000000	chr8:7,284,554+..7,774,501+	span 489,947	own 15,974..54,274	rows 6	haps 8	uncalled=8
+RED  chr8:20000001-30000000	chr8:7,284,972+..7,774,501+	span 489,529	own 7,963..15,590	rows 2	haps 2	uncalled=2
+RED  chr8:20000001-30000000	chr8:7,557,472+..8,010,377+	span 452,905	own 35,500..35,500	rows 1	haps 1	uncalled=1
+RED  chr9:30000001-40000000	chr9:42,157,122+..42,684,115+	span 526,993	own 8,832..8,832	rows 1	haps 1	no-record=1
+RED  chr9:40000001-50000000	chr9:42,157,122+..42,684,115+	span 526,993	own 8,832..8,832	rows 1	haps 1	no-record=1
+RED  chr9:50000001-60000000	chr9:42,157,122+..42,684,115+	span 526,993	own 8,832..8,832	rows 1	haps 1	no-record=1
+RED  chr9:60000001-70000000	chr9:42,157,122+..42,684,115+	span 526,993	own 8,832..8,832	rows 1	haps 1	no-record=1
+ok   chr15:20000001-30000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr15:30000001-40000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr15:40000001-50000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr16:20000001-30000000	chr16:30,311,847+..33,912,805+	span 3,600,958	own 149..149	rows 1	haps 1	size=1
+ok   chr16:30000001-40000000	chr16:30,311,847+..33,912,805+	span 3,600,958	own 149..149	rows 1	haps 1	size=1
+ok   chr16:40000001-50000000	chr16:30,311,847+..33,912,805+	span 3,600,958	own 149..149	rows 1	haps 1	size=1
+RED  chr21:1-10000000	chr21:8,260,892+..8,988,741+	span 727,849	own 89,351..89,351	rows 1	haps 1	no-record=1
+RED  chr21:10000001-20000000	chr21:8,260,892+..8,988,741+	span 727,849	own 89,351..89,351	rows 1	haps 1	no-record=1
+RED  chr21:20000001-30000000	chr21:8,260,892+..8,988,741+	span 727,849	own 89,351..89,351	rows 1	haps 1	no-record=1
+ok   chrY:1-10000000	chrY:9,403,713+..9,453,713+	span 50,000	own 448,038..914,817	rows 46	haps 47	size=47
+ok   chrY:1-10000000	chrY:11,573,821+..11,587,747+	span 13,926	own 756,653..756,653	rows 1	haps 1	nested=1
+ok   chrY:1-10000000	chrY:11,587,747+..11,587,747+	span 0	own 433,035..841,613	rows 55	haps 57	nested=57
+ok   chrY:1-10000000	chrY:11,587,747+..11,588,128+	span 381	own 690,490..690,490	rows 1	haps 1	nested=1
+ok   chrY:1-10000000	chrY:11,587,747+..11,589,338+	span 1,591	own 600,421..769,022	rows 4	haps 4	nested=4
+ok   chrY:10000001-20000000	chrY:9,403,713+..9,453,713+	span 50,000	own 448,038..914,817	rows 46	haps 47	size=47
+ok   chrY:10000001-20000000	chrY:11,573,821+..11,587,747+	span 13,926	own 756,653..756,653	rows 1	haps 1	nested=1
+ok   chrY:10000001-20000000	chrY:11,587,747+..11,587,747+	span 0	own 433,035..841,613	rows 55	haps 57	nested=57
+ok   chrY:10000001-20000000	chrY:11,587,747+..11,588,128+	span 381	own 690,490..690,490	rows 1	haps 1	nested=1
+ok   chrY:10000001-20000000	chrY:11,587,747+..11,589,338+	span 1,591	own 600,421..769,022	rows 4	haps 4	nested=4
+ok   chrY:20000001-30000000	chrY:9,403,713+..9,453,713+	span 50,000	own 448,038..914,817	rows 46	haps 47	size=47
+ok   chrY:20000001-30000000	chrY:11,573,821+..11,587,747+	span 13,926	own 756,653..756,653	rows 1	haps 1	nested=1
+ok   chrY:20000001-30000000	chrY:11,587,747+..11,587,747+	span 0	own 433,035..841,613	rows 55	haps 57	nested=57
+ok   chrY:20000001-30000000	chrY:11,587,747+..11,588,128+	span 381	own 690,490..690,490	rows 1	haps 1	nested=1
+ok   chrY:20000001-30000000	chrY:11,587,747+..11,589,338+	span 1,591	own 600,421..769,022	rows 4	haps 4	nested=4
+
+chr1:100000001-110000000: marks 2, nested=137
+chr1:110000001-120000000: marks 2, nested=137
+chr1:120000001-130000000: marks 3, nested=137 no-record=1
+chr1:130000001-140000000: marks 3, nested=137 no-record=1
+chr1:140000001-150000000: marks 1, no-record=1
+chr1:150000001-160000000: marks 1, no-record=1
+chr2:80000001-90000000: marks 1, uncalled=2
+chr2:90000001-100000000: marks 1, uncalled=2
+chr2:100000001-110000000: marks 1, uncalled=2
+chr2:110000001-120000000: marks 1, size=1
+chr2:120000001-130000000: marks 1, size=1
+chr2:130000001-140000000: marks 1, size=1
+chr2:140000001-150000000: marks 1, size=1
+chr7:40000001-50000000: marks 1, size=1
+chr7:50000001-60000000: marks 2, size=2
+chr7:60000001-70000000: marks 2, size=2
+chr7:70000001-80000000: marks 2, size=2
+chr7:80000001-90000000: marks 1, size=1
+chr7:120000001-130000000: marks 1, size=1
+chr7:130000001-140000000: marks 1, size=1
+chr7:140000001-150000000: marks 2, size=1 uncalled=1
+chr7:149345974-159345973: marks 2, size=1 uncalled=1
+chr8:1-10000000: marks 3, uncalled=11
+chr8:10000001-20000000: marks 3, uncalled=11
+chr8:20000001-30000000: marks 3, uncalled=11
+chr9:30000001-40000000: marks 1, no-record=1
+chr9:40000001-50000000: marks 1, no-record=1
+chr9:50000001-60000000: marks 1, no-record=1
+chr9:60000001-70000000: marks 1, no-record=1
+chr15:20000001-30000000: marks 1, size=32
+chr15:30000001-40000000: marks 1, size=32
+chr15:40000001-50000000: marks 1, size=32
+chr16:20000001-30000000: marks 1, size=1
+chr16:30000001-40000000: marks 1, size=1
+chr16:40000001-50000000: marks 1, size=1
+chr21:1-10000000: marks 1, no-record=1
+chr21:10000001-20000000: marks 1, no-record=1
+chr21:20000001-30000000: marks 1, no-record=1
+chrY:1-10000000: marks 5, size=47 nested=63
+chrY:10000001-20000000: marks 5, size=47 nested=63
+chrY:20000001-30000000: marks 5, size=47 nested=63
+all: size=256 nested=737 no-record=11 uncalled=41 ref=0 size-off=0
+|ALT-REF - row| over 256 size calls (tolerance < 1000): 0:196 1:54 2-9:0 10-99:6 100-999:0 1000-9999:0 10000+:0; max 21
+red: chr1:120000001-130000000 chr1:144081119+..144870468+ own 159 NA18943#1 no-record record  ref  LV  allele  ALT-REF  row -789190 inside .52037 ref0 alt0
+red: chr1:130000001-140000000 chr1:144081119+..144870468+ own 159 NA18943#1 no-record record  ref  LV  allele  ALT-REF  row -789190 inside .52037 ref0 alt0
+red: chr1:140000001-150000000 chr1:144081119+..144870468+ own 159 NA18943#1 no-record record  ref  LV  allele  ALT-REF  row -789190 inside .52037 ref0 alt0
+red: chr1:150000001-160000000 chr1:144081119+..144870468+ own 159 NA18943#1 no-record record  ref  LV  allele  ALT-REF  row -789190 inside .52037 ref0 alt0
+red: chr2:80000001-90000000 chr2:90228182+..90228182+ own 438898 NA19835#2 uncalled record  ref  LV  allele  ALT-REF  row 438898
+red: chr2:80000001-90000000 chr2:90228182+..90228182+ own 513893 NA19043#1 uncalled record  ref  LV  allele  ALT-REF  row 513893
+red: chr2:90000001-100000000 chr2:90228182+..90228182+ own 438898 NA19835#2 uncalled record  ref  LV  allele  ALT-REF  row 438898
+red: chr2:90000001-100000000 chr2:90228182+..90228182+ own 513893 NA19043#1 uncalled record  ref  LV  allele  ALT-REF  row 513893
+red: chr2:100000001-110000000 chr2:90228182+..90228182+ own 438898 NA19835#2 uncalled record  ref  LV  allele  ALT-REF  row 438898
+red: chr2:100000001-110000000 chr2:90228182+..90228182+ own 513893 NA19043#1 uncalled record  ref  LV  allele  ALT-REF  row 513893
+red: chr7:140000001-150000000 chr7:150973073+..152769885+ own 100 HG00658#1 uncalled record  ref  LV  allele  ALT-REF  row -1796712
+red: chr7:149345974-159345973 chr7:150973073+..152769885+ own 100 HG00658#1 uncalled record  ref  LV  allele  ALT-REF  row -1796712
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 15974 HG03369#1 uncalled record  ref  LV  allele  ALT-REF  row -473973
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 23682 HG01243#2 uncalled record  ref  LV  allele  ALT-REF  row -466265
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 23682 HG03225#1 uncalled record  ref  LV  allele  ALT-REF  row -466265
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 23683 HG03270#2 uncalled record  ref  LV  allele  ALT-REF  row -466264
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 23685 NA18906#2 uncalled record  ref  LV  allele  ALT-REF  row -466262
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 23685 NA19240#1 uncalled record  ref  LV  allele  ALT-REF  row -466262
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 54200 HG02583#1 uncalled record  ref  LV  allele  ALT-REF  row -435747
+red: chr8:1-10000000 chr8:7284554+..7774501+ own 54274 HG02486#2 uncalled record  ref  LV  allele  ALT-REF  row -435673
+red: chr8:1-10000000 chr8:7284972+..7774501+ own 15590 NA19468#1 uncalled record  ref  LV  allele  ALT-REF  row -473939
+red: chr8:1-10000000 chr8:7284972+..7774501+ own 7963 HG03050#1 uncalled record  ref  LV  allele  ALT-REF  row -481566
+red: chr8:1-10000000 chr8:7557472+..8010377+ own 35500 HG01258#1 uncalled record  ref  LV  allele  ALT-REF  row -417405
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 15974 HG03369#1 uncalled record  ref  LV  allele  ALT-REF  row -473973
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 23682 HG01243#2 uncalled record  ref  LV  allele  ALT-REF  row -466265
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 23682 HG03225#1 uncalled record  ref  LV  allele  ALT-REF  row -466265
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 23683 HG03270#2 uncalled record  ref  LV  allele  ALT-REF  row -466264
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 23685 NA18906#2 uncalled record  ref  LV  allele  ALT-REF  row -466262
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 23685 NA19240#1 uncalled record  ref  LV  allele  ALT-REF  row -466262
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 54200 HG02583#1 uncalled record  ref  LV  allele  ALT-REF  row -435747
+red: chr8:10000001-20000000 chr8:7284554+..7774501+ own 54274 HG02486#2 uncalled record  ref  LV  allele  ALT-REF  row -435673
+red: chr8:10000001-20000000 chr8:7284972+..7774501+ own 15590 NA19468#1 uncalled record  ref  LV  allele  ALT-REF  row -473939
+red: chr8:10000001-20000000 chr8:7284972+..7774501+ own 7963 HG03050#1 uncalled record  ref  LV  allele  ALT-REF  row -481566
+red: chr8:10000001-20000000 chr8:7557472+..8010377+ own 35500 HG01258#1 uncalled record  ref  LV  allele  ALT-REF  row -417405
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 15974 HG03369#1 uncalled record  ref  LV  allele  ALT-REF  row -473973
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 23682 HG01243#2 uncalled record  ref  LV  allele  ALT-REF  row -466265
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 23682 HG03225#1 uncalled record  ref  LV  allele  ALT-REF  row -466265
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 23683 HG03270#2 uncalled record  ref  LV  allele  ALT-REF  row -466264
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 23685 NA18906#2 uncalled record  ref  LV  allele  ALT-REF  row -466262
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 23685 NA19240#1 uncalled record  ref  LV  allele  ALT-REF  row -466262
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 54200 HG02583#1 uncalled record  ref  LV  allele  ALT-REF  row -435747
+red: chr8:20000001-30000000 chr8:7284554+..7774501+ own 54274 HG02486#2 uncalled record  ref  LV  allele  ALT-REF  row -435673
+red: chr8:20000001-30000000 chr8:7284972+..7774501+ own 15590 NA19468#1 uncalled record  ref  LV  allele  ALT-REF  row -473939
+red: chr8:20000001-30000000 chr8:7284972+..7774501+ own 7963 HG03050#1 uncalled record  ref  LV  allele  ALT-REF  row -481566
+red: chr8:20000001-30000000 chr8:7557472+..8010377+ own 35500 HG01258#1 uncalled record  ref  LV  allele  ALT-REF  row -417405
+red: chr9:30000001-40000000 chr9:42157122+..42684115+ own 8832 HG03130#2 no-record record  ref  LV  allele  ALT-REF  row -518161 inside .17779 ref0 alt0
+red: chr9:40000001-50000000 chr9:42157122+..42684115+ own 8832 HG03130#2 no-record record  ref  LV  allele  ALT-REF  row -518161 inside .17779 ref0 alt0
+red: chr9:50000001-60000000 chr9:42157122+..42684115+ own 8832 HG03130#2 no-record record  ref  LV  allele  ALT-REF  row -518161 inside .17779 ref0 alt0
+red: chr9:60000001-70000000 chr9:42157122+..42684115+ own 8832 HG03130#2 no-record record  ref  LV  allele  ALT-REF  row -518161 inside .17779 ref0 alt0
+red: chr21:1-10000000 chr21:8260892+..8988741+ own 89351 NA18971#1 no-record record  ref  LV  allele  ALT-REF  row -638498 inside .3736 ref0 alt0
+red: chr21:10000001-20000000 chr21:8260892+..8988741+ own 89351 NA18971#1 no-record record  ref  LV  allele  ALT-REF  row -638498 inside .3736 ref0 alt0
+red: chr21:20000001-30000000 chr21:8260892+..8988741+ own 89351 NA18971#1 no-record record  ref  LV  allele  ALT-REF  row -638498 inside .3736 ref0 alt0
+no-record: 11 haplotypes; 0 called ref or ALT at a top-level record inside the span, 11 called only "." there
+rows 725, marks 70, red marks 25, red verdicts 52; events 0.3s, VCF 29.3s over 243,153 lines, 6,264 MB, longest 1,816.9 MB

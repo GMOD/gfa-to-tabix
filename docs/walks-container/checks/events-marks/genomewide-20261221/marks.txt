@@ -1,0 +1,22 @@
+ok	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	haps 136	nested=136
+ok	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	haps 1	nested=1
+RED	chr1:144,081,119+..144,870,468+	span 789,349	own 159..159	haps 1	no-record=1
+ok	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	haps 32	size=32
+ok	chr16:30,311,847+..33,912,805+	span 3,600,958	own 149..149	haps 1	size=1
+RED	chr2:90,228,182+..90,228,182+	span 0	own 438,898..513,893	haps 2	uncalled=2
+ok	chr2:135,071,998+..135,726,004+	span 654,006	own 0..0	haps 1	size=1
+RED	chr21:8,260,892+..8,988,741+	span 727,849	own 89,351..89,351	haps 1	no-record=1
+ok	chr7:56,686,217+..57,137,555+	span 451,338	own 35..35	haps 1	size=1
+ok	chr7:76,433,172+..76,946,359+	span 513,187	own 4,949..4,949	haps 1	size=1
+ok	chr7:144,337,696+..144,339,420+	span 1,724	own 482,999..482,999	haps 1	size=1
+RED	chr7:150,973,073+..152,769,885+	span 1,796,812	own 100..100	haps 1	uncalled=1
+RED	chr8:7,284,554+..7,774,501+	span 489,947	own 15,974..54,274	haps 8	uncalled=8
+RED	chr8:7,284,972+..7,774,501+	span 489,529	own 7,963..15,590	haps 2	uncalled=2
+RED	chr8:7,557,472+..8,010,377+	span 452,905	own 35,500..35,500	haps 1	uncalled=1
+RED	chr9:42,157,122+..42,684,115+	span 526,993	own 8,832..8,832	haps 1	no-record=1
+ok	chrY:9,403,713+..9,453,713+	span 50,000	own 448,038..914,817	haps 47	size=47
+ok	chrY:11,573,821+..11,587,747+	span 13,926	own 756,653..756,653	haps 1	nested=1
+ok	chrY:11,587,747+..11,587,747+	span 0	own 433,035..841,613	haps 57	nested=57
+ok	chrY:11,587,747+..11,588,128+	span 381	own 690,490..690,490	haps 1	nested=1
+ok	chrY:11,587,747+..11,589,338+	span 1,591	own 600,421..769,022	haps 4	nested=4
+21 marks, 8 red
