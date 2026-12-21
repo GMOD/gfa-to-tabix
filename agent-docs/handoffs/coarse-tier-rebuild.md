@@ -52,14 +52,18 @@ metadata:
   as open arches, inversions floored; the pick applies to anchored cuts only.
   Three review rounds (naive reader, critic, Fable go/no-go "go with named
   fixes": `ada:~/claude-scratch/overview-{critic-1221,critic-r2,gonogo}/`).
-  Round 4 left: rings and key in step on zoom (with a video), the off-path
-  key glyph, grey spikes, a fine-tier pair, rebase and retake as
-  `ada:~/claude-scratch/overview-impl-1221/pairs-r4/`
+  Rounds 4-7 done (round 7: exons restored below 4.5 px gene spacing, ring
+  labels dropped, key heading over arches, ring links follow the ring):
+  `ada:~/claude-scratch/overview-impl-1221/pairs-r7/`, `r7/zoom-r7.mp4`.
+  Still open: GOLGA8S nodes drawn 1-3 px smaller than live at chr15 10 Mb,
+  two overlapping rings near THSD4, arch length labels touching the arch
+- Mouse inversions: the coarse tier, rebuilt or not, holds none of mouse's
+  large inversions (walk file only): `mouse-inversions-coarse-tier.md`.
+  The rebuild neither loses nor restores them; the fix is events marks
 
 ## Owed, in order
 
-1. overview-marks pairs at HPRC chr1, chr8, tomato chr1
-2. Naive reader and critic on the AFTER pictures, one Fable go/no-go
+1. Round 7 inversion check (no inversion the tier holds is ringed)
 3. The owner's BEFORE/AFTER page (25 views, PangyPlot beside HPRC)
 4. Release order (go/no-go): upload the eight tiers under new names and
    check SHA256SUMS (inert), release core, release the plugin on it,
