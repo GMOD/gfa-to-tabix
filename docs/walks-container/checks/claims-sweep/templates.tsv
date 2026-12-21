@@ -277,11 +277,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
 [figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
 [h2] {range}	hubs-answer	no	truth:pageRegion	
-[p[aria-live]] {range}	hubs-answer	no	truth:pageRegion	
 [img@alt] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
 [img@alt] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
 [img@alt] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
-[img@alt] Graph of {range}	hubs-graph	no	truth:pageRegion	
 [img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	truth:pageRegion	
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
 [li] deletion	hubs-legend	no	none	
