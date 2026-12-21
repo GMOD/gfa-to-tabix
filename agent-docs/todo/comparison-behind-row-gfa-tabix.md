@@ -1,6 +1,6 @@
 ---
 name: comparison-behind-row-gfa-tabix
-description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.3.0 out, because 14.2.0 through 14.3.0 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
+description: behind.tsv lets the comparison stay measured at @gmod/gfa-tabix 14.1.2 with 14.4.0 out, because 14.2.0 through 14.4.0 changed nothing the comparison times; re-measure at the next release that changes a cut, which needs the harness set up on ada again.
 metadata:
   repo: gfa-to-tabix
 ---
@@ -24,6 +24,10 @@ Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
 - **No run is owed for 14.3.0.** It adds `getEvents` (`walkEvents.ts`) and
   lets `walkContainer.ts` read an `#events` directory and keep the raw
   `.idx` bytes; a cut reads the same units and its claims gate passed
+- **No run is owed for 14.4.0.** Its `src/` changes are in `rgfaBed.ts`
+  (`anchoredCut` drops alleles hanging outside the window and keeps moved
+  stubs) and `gfaTabixFile.ts`'s rGFA cut, which writes `wb:i:1`; the
+  comparison times only `WalkFile.getCutForRange`, which neither touches
 - **At the next release, patch releases included,** the check fails again,
   since a row allows one exact pair. Read the diff the same
   way: if a cut doesn't change, update the row; if it does, re-measure and
