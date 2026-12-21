@@ -1,0 +1,48 @@
+#!/bin/bash
+# build-coarse-tiers.sh <gfa-to-tabix binary> <out dir> [name ...]
+#
+# Builds the eight hosted coarse tiers, `fold --below 10000 --layout anchored`,
+# from the sources jb2hubs website/pangenome-config/hosted-files.tsv names (the
+# paths are ada's), one at a time, as <out>/<name>.anchored.fold10000.graph.bed.gz
+# and .tbi. Each source is held to its recorded sha256 first; each tier is then
+# run through check-tier.sh against its source, its windows in
+# <out>/<name>.check.jsonl and its verdict in <out>/<name>.check.log. Writes
+# <out>/SHA256SUMS. Exits 1 if a source's sha256 differs or a build fails; a
+# check that fails is reported, not fatal: on main 0e76e7b, fly chr3R:20-22 Mb
+# and tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows, one piece) cut a
+# piece with no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
+set -uo pipefail
+bin=$(realpath "$1"); out=$2; shift 2
+here=$(cd "$(dirname "$0")" && pwd)
+M=/mnt/sdb/cdiesh
+# name  source  sha256  fold options
+tiers=$(cat <<TSV
+hprc-v2.1-mc-grch38	$M/hprc-sv/hprc-v2.1-mc-grch38.sv.gfa.gz	c5a3be2a218e086d7454895cccd0761a5a61c5f273b022827ac81d6d043cd22d	
+fly-dm6-mc3	$M/mc/fly-dm6-mc3/out/fly-dm6-mc3.gfa.gz	79193e805ad0f15354eb1f85a11bc3392cba3f1da20f7cb1ef75d5b9de99e17e	--reference dm6
+rice-agis1-mc	$M/mc/rice-agis1-mc/out/rice-agis1-mc.gfa.gz	7b216b02658722d0d1184ce2b2cdeab1a3bd5d3f340ee266c5dcbab9c0ccb3dc	--reference Nipponbare
+arabidopsis-tair10-mc	$M/mc/arabidopsis-tair10-mc/out/arabidopsis-tair10-mc.gfa.gz	6c1e3a223770601662682bc7068ada990be6ea674ec0c086bb6c367ddca7a5a8	--reference TAIR10
+dog-canfam4-mc	$M/mc/dog-canfam4-mc/out/dog-canfam4-mc.gfa.gz	0e6da4c6db08d6b8a27c05bf10e9720c36662eda677c6b3ec6a994cd93a9cf55	--reference canFam4
+bovine-arsucd12-minigraph	$M/bovinePangenome/bovine-arsucd12-minigraph.rgfa.gz	a99c2b55373fe9269b4c0c8ebf75b9ff403a8cbc78a5fa5cb69964945e4d5cb6	
+mouse-mm39-minigraph	$M/mousePangenome/out/mouse-mm39-minigraph.rgfa.gz	b888af1c2c5defbcb6e53bfac6f97b4e311d5609fe39acfacfff35487d5d0251	
+tomato-microtom-minigraph	$M/tomatoPangenome/build/tomato-microtom-minigraph.rgfa.gz	c1782d278fbf776c99394a89a652ff0d552d4a59bf9ddf99579f65714ad8626c	
+TSV
+)
+mkdir -p "$out"
+"$bin" --version > "$out/builder.txt"
+status=0
+while IFS=$'\t' read -r name src sum opts; do
+  [ $# -gt 0 ] && [[ " $* " != *" $name "* ]] && continue
+  got=$(sha256sum "$src" | cut -d' ' -f1)
+  if [ "$got" != "$sum" ]; then echo "$name: source sha256 $got, recorded $sum"; status=1; continue; fi
+  # shellcheck disable=SC2086
+  if ! /usr/bin/time -v "$bin" fold "$src" --below 10000 $opts --layout anchored \
+      -o "$out/$name.anchored.fold10000" > "$out/$name.build.log" 2>&1; then
+    echo "$name: build failed, $out/$name.build.log"; status=1; continue
+  fi
+  # shellcheck disable=SC2086
+  "$here/check-tier.sh" "$out/$name.anchored.fold10000.graph.bed.gz" "$src" $opts \
+    --out "$out/$name.check.jsonl" > "$out/$name.check.log" 2>&1
+  echo "$name: built; check-tier exit $? ($out/$name.check.log)"
+done <<< "$tiers"
+(cd "$out" && sha256sum ./*.anchored.fold10000.graph.bed.gz* > SHA256SUMS)
+exit $status
