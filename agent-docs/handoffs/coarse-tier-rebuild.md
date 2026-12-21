@@ -71,8 +71,10 @@ metadata:
   tier files are still hosted. `check-tier.sh` on the files as served: six
   pass, fly 1 of 96 windows and tomato 3 of 611, as before the upload
 - **Upload race:** two sessions ran `upload.sh` seconds apart and the older
-  configs won, while the stamps said otherwise. Run it from an up-to-date
-  main only, and compare the live configs with main afterwards
+  configs won, while the stamps said otherwise. Since jb2hubs fa1c3b8146f0
+  it refuses when a live file is neither the checkout's nor the stamp's;
+  `--check` only compares. check-pangenome-launches passed on the
+  re-uploaded configs: all 152 launches
 - **panbandage** main is 89d2ead6; both remote `core-next` branches are gone
 
 ## Concept review: the verdict (12-21)
