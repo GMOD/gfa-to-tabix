@@ -145,3 +145,20 @@ not list it. Owed, from a Sonnet review:
   inversions under 10 kb apart merge into one row
 - Waits on the owner's go-ahead on the format, on the page
   https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM
+
+## Next, for whoever picks this up
+
+1. The owner's go-ahead on the format (the page above). Nothing is written
+   in any repo until then
+2. ADR beside 0019 that reverses its "no row marks a reversed stretch",
+   then the row in `src/events.rs` from the prototype, with the audit's
+   changes; the independent checker and its eight plants go in as a check
+   that fails when broken
+3. A gap guard for mouse: the strain assemblies' N runs (the audit's
+   scripts find them), and rows turning on one withheld
+4. Reader (@gmod/gfa-tabix), core (rail from the row, "N strains"), plugin;
+   then the mouse build script writes an events file, jb2hubs hosts it
+   (hosted-files.tsv rows), and BXD demo 14's stopgap track
+   `pangenome_graph_wide` goes
+5. BEFORE/AFTER pairs for the owner: mouse chr3 DBA/2J and chr17, HPRC
+   17q21.31 and 8p23.1, at whole-chromosome zoom
