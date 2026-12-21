@@ -1,6 +1,6 @@
 ---
 name: walks-release-path
-description: Start here. 12-21 - jbrowse.org serves plugin 13.12.0 (core 33.0.0) since 01:02 UTC; genomes.jbrowse.org's gene pages draw their graph and pass keptGeneNames; the flat line and the chr13 label stay owed, with a list of what was seen but not fixed.
+description: Start here. 12-21 - jbrowse.org serves plugin 13.12.2 (core 33.0.1, no join across sequence the graph lacks) since 05:11 UTC; genomes.jbrowse.org's gene pages draw their graph and pass keptGeneNames; the flat line, the chr13 label and three other sessions' held work stay owed.
 metadata:
   repo: graph-fold, bandage-core, gfa-tabix, gfa-to-tabix, jbrowse-plugin-graphgenomeviewer, jb2hubs
 ---
@@ -15,12 +15,14 @@ The owner judges by what a first-time user sees. Owner pages:
 
 Owner rules: pictures, not tick boxes; a pair has BEFORE and AFTER written large, one above the other, cropped to what changed; anything without a rendered AFTER says "no picture yet". Routine calls are ours.
 
-Screenshot harness: `ada:~/claude-scratch/stocktake-1220/` (`shoot-cand.mjs urls.tsv outdir N [<plugin checkout> <dist>]`; without the last two it uses jbrowse.org's own plugin; with them, the 4th argument must hold `scripts/serveCandidate.mjs`, which only the plugin repo has). Hover cards by real pointer: `ada:~/claude-scratch/live-1312/shoot-hover.mjs`. Live page shots: `ada:~/claude-scratch/land-graph-whole/{page-shot,open-href}.mjs`.
+Screenshot harness: `ada:~/claude-scratch/stocktake-1220/` (`shoot-cand.mjs urls.tsv outdir N [<plugin checkout> <dist>]`; without the last two it uses jbrowse.org's own plugin; with them, the 4th argument must hold `scripts/serveCandidate.mjs`, which only the plugin repo has). Hover cards by real pointer: `ada:~/claude-scratch/live-1312/shoot-hover.mjs`; a haplotype picked out, with its threads and cards dumped: `ada:~/claude-scratch/live-13122/shoot.mjs`. The plugin repo sets `push.default=upstream`: a worktree branch made from origin/main pushes to main. Live page shots: `ada:~/claude-scratch/land-graph-whole/{page-shot,open-href}.mjs`.
 
 ## Live
 
-- jbrowse.org `/latest/` serves plugin 13.12.0 (13.11.0 on core 33.0.0, which is 32.3.1 plus one hit-test change). jbrowse-plugin-list's nightly had not run since 12-19; another session ran `pnpm dep` there at 01:02 UTC on 12-21. Do not assume the nightly moves it.
-- On 13.12.0 the deletion hover cards at RHD, ACTB and chr15 50 kb read word for word as on 13.8.0, which were checked against HPRC's raw VCF.
+- jbrowse.org `/latest/` serves plugin 13.12.2 (13.12.1 on core 33.0.1) since 05:11 UTC; the hosted bundle is byte-identical to npm's. jbrowse-plugin-list's nightly had not run since 12-19: deploy with `pnpm dep` in ~/src/jbrowse-plugin-list after `pnpm update-plugins` shows only the plugins meant to move. 13.12.0 (01:02) and 13.12.1 (03:00) were live before it.
+- Core 33.0.1 removes the thread fold's join of two walk records across 1 kb or more of a haplotype's own sequence the graph lacks, on either strand. 32.1.0-33.0.0 drew it as one unbroken thread, the ends read as touching: GSTT1's HG02583#1 across 15,804 bp (live 01:02-05:11), and HG01123#1's 17q21.31 inversion across 167 kb and 176 kb. 17q21.31 at 1.3 Mb now asks to zoom in to 230 kb, as on 13.5.0; drawing the whole inversion truthfully needs the held not-in-graph node, the owner's call. Pictures: `ada:~/claude-scratch/{gstt1-turn,no-gap-join,live-13122}/`.
+- Core's preversion now also runs jb2hubs' check-pangenome-changes on the packed core (`scripts/hubs-changes-gate.sh`, about 13 min from the laptop): HPRC's 333 windows held to the walk file and to jb2hubs' `scripts/pangenomeUndrawnChanges.json`. The claims sweep never read what a drawing leaves out or invents, so the GSTT1 join shipped unseen.
+- On 13.12 the deletion hover cards at RHD, ACTB and chr15 50 kb read word for word as on 13.8.0, which were checked against HPRC's raw VCF.
 - jb2hubs main 33c064d0, deployed to production on 12-21: the graph-whole page (gene pages draw their graph; changes under 1 kb past an edge stay in the rows), and a typed gene's launch writes `keptGeneNames`. ACTB at 1 Mb is named live, 11 of 43 genes against 10.
 - gfa-to-tabix d78a893's claims gate models the graph-whole page's 1 kb margin rule.
 
@@ -28,13 +30,17 @@ Screenshot harness: `ada:~/claude-scratch/stocktake-1220/` (`shoot-cand.mjs urls
 
 1. **Flat line.** At the 50 kb desert a 212 bp deletion in 33% of haplotypes vanishes. Measure keeping alleles by how many haplotypes carry them; AFTERs at the desert 50 kb and chr15 10 Mb.
 2. The chr13 "146 kb" length label lost by 2 px (RUNS_ON_PX).
-3. jb2hubs' website pins bandage-core ^32.0.0 (on 32.0.0). The bandage-core 33 rollout session is taking it to ^33 on a branch, through deploy:staging's full gate and a review, and asks before production; it brings the site 32.3.1's join rule and name gap. Its staging should leave GSTM1's page, ACTB's one arc (2,430 bp at chr7:5,515,790) and ACTB's `keptGeneNames` launch as they are.
+3. Left by sessions that have ended or are waiting, each to finish:
+   - jb2hubs' website pins bandage-core ^32.0.0. Branch `core-33` (b141628b, ^33.0.0) failed staging's pangenome gate at gstt1 only; take it to ^33.0.1 and through deploy:staging's full gate before production. Staging should leave GSTM1's page, ACTB's one arc (2,430 bp at chr7:5,515,790) and ACTB's `keptGeneNames` launch as they are.
+   - ggbandage 0.5.0 (core 33, GitHub-only) sits on a local branch `release-0.5.0`, unpushed: move it to core 33.0.1 and drop any NEWS line claiming the gap join.
+   - The inversion-lane work (one flat lane per inversion, keyed "inversion") is on ~/src/bandage-core's local main, unpushed, and the plugin's `inversion-key` branch (renamed from `core-next`, which core CI tests in place of plugin main). It changes what the picture shows, so it needs its own pairs and the owner's yes before core 33.1.0.
 
 ## Seen, not fixed
 
 - chr7:13.5's 62.8 kb is now named nowhere (13.8.0-13.10.0's link hover said it, with a false "all of the haplotypes drawn"). Drawing it is the held not-in-graph hollow node: a new mark, the owner's call.
 - A deletion card can show two totals: "6 of 463 haplotypes" and "1% of the 464 haplotypes drawn" (GRCh38 counts in 464; one haplotype has no walk across). A reader read "of the 464 haplotypes drawn" two ways.
 - `eventPlaces` in core's foldedHover can put a length-only insertion's label on the plain reference link joining its ends; under `nodes` that link would hover. Not reached by pointer at ACTB 1 Mb.
+- At GSTT1 on 13.12.2, HG02583#1's 2.2 kb inversion inside the window is labelled "continues past the window"; its node card says 91 haplotypes reverse the stretch where the VCF's whole-stretch alleles give 89, plus HG02583#1, 90.
 - At ACTB 10 Mb, RNF216 sits about 5 px above TNRC18 in the next column; node names written on their node keep no gap.
 - Ranking: the readthrough RBAK-RBAKDN is named over RBAK; a coding-first rule would fix it. The `labels.genes` spec slot was dropped: no picture needed it.
 
