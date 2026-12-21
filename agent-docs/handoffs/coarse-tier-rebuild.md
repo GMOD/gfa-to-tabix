@@ -41,8 +41,9 @@ metadata:
 
 ## In flight
 
-- gfa-to-tabix `tier-check` off main: scripts/check-tier.sh fails on outside
-  alleles, floating pieces, unjoined abutting reference nodes, excess pieces
+- `scripts/check-tier.sh` is on main (487250e): hosted contig tiers red,
+  main's anchored tiers green save fly chr3R:20-22 Mb
+  (`../todo/allele-spanning-cut-drawn-detached.md`)
 - bandage-core and plugin `overview-marks` (off 33.2.1 / 13.13.0): keep the
   largest site per 12 px column, draw a kept site under 37.7 px, key line,
   strip-tick key entry; plan `ada:~/claude-scratch/overview-plan-1221/`,
@@ -51,7 +52,7 @@ metadata:
 
 ## Owed, in order
 
-1. Tier check on main; overview-marks pairs at HPRC chr1, chr8, tomato chr1
+1. overview-marks pairs at HPRC chr1, chr8, tomato chr1
 2. Naive reader and critic on the AFTER pictures, one Fable go/no-go
 3. The owner's BEFORE/AFTER page (25 views, PangyPlot beside HPRC)
 4. Core and plugin releases, `pnpm dep`, then the tier upload
