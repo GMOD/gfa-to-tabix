@@ -148,6 +148,8 @@ not list it. Owed, from a Sonnet review:
 
 ## Next, for whoever picks this up
 
+0. First, the comprehensive review of the coarse tier concept in
+   `coarse-tier-rebuild.md`: its verdict may change where these rows belong
 1. The owner's go-ahead on the format (the page above). Nothing is written
    in any repo until then
 2. ADR beside 0019 that reverses its "no row marks a reversed stretch",
