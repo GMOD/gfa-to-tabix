@@ -14,6 +14,8 @@ metadata:
   meeting the reference outside the view, floating pieces, and miss alleles
   over the key's size. HPRC's is anchored and clean. Audit:
   `ada:~/claude-scratch/coarse-review-1221-audit/`
+- Large inversions in the mouse tier stay missing after the rebuild: the rGFA
+  has no breakpoint links for them, only walks (`mouse-inversions-coarse-tier.md`)
 - Anchored tiers built with main pass the tier check in every window
   (mouse 0/2,016, rice 0/273, dog 0/1,713):
   `ada:~/claude-scratch/fbp-review-a/`
