@@ -69,13 +69,17 @@ metadata:
   `.tbi`, README), size and sha256 checked; the old files are untouched
   and serve as the rollback. gfa-to-tabix 136ca1a is the build script,
   6a57283 the tomato todo
-- **Plugin:** origin/main da84735b (main 8ac77d15, v13.15.0 merged, our 14
-  commits, core ^33.6.0); tests pass locally. 13.16.0 is not released:
-  Push is red on "Boot the bundle on hosted JBrowse releases" for host
-  `main`, as is released 13.15.0. jbrowse.org/code/jb2/main was redeployed
-  at 19:48 UTC and sits at "Loading..." with no JBrowseSession. Wait for
-  it to load, rerun Push, then `ci-green`, release 13.16.0 and `pnpm dep`
-  in ~/src/jbrowse-plugin-list
+- **Plugin:** origin/main 323c35c7: da84735b (main 8ac77d15, v13.15.0
+  merged, our 14 commits, core ^33.6.0) plus two commits that run every
+  host check on v5.0.0-rc.2 alone, the owner's call. jbrowse.org's hosted
+  main hung at "Loading..." after a faulty webpack build at 19:48 UTC, so
+  Push and Gates were red on da84735b and on 13.15.0 alike. On rc.2
+  host-compat, host-names and the pan-steady gate pass locally. 13.16.0
+  is not released: watch Push and Gates on 323c35c7, review the figures
+  check's changed figures (18 were redrawn on da84735b, unseen: tube maps,
+  walk_rows_kiv2, force_mhc, maize) and show the owner real changes, then
+  `ci-green`, release 13.16.0 and `pnpm dep` in ~/src/jbrowse-plugin-list.
+  The release agent's state: `ada:~/claude-scratch/coarse-release-1221/STATE.md`
 - **Plugin checkout:** the owner's local plugin `main` holds two unpushed
   commits, 383ebee3 "Bump deps" and ca3f5f90, that origin/main does not.
   The release agent pushed with `--no-verify`, since the pre-push hook
