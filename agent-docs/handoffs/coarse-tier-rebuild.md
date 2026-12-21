@@ -1,6 +1,6 @@
 ---
 name: coarse-tier-rebuild
-description: 12-21 - the eight hosted fold10000 tiers are to be rebuilt anchored with gfa-to-tabix main, together with a bandage-core drawing change so whole chromosomes show their large sites; the filing-by-points change was dropped after three reviews; nothing is uploaded yet.
+description: 12-21 - the eight anchored fold10000 tiers are uploaded but not switched on; core 33.6.1 and plugin 13.16.0 must be out first; the review of the whole coarse tier concept is under way, with a tier built from walk events as its prototype.
 metadata:
   repo: gfa-to-tabix, bandage-core, jbrowse-plugin-graphgenomeviewer, jb2hubs
 ---
@@ -61,55 +61,72 @@ metadata:
   large inversions (walk file only): `mouse-inversions-coarse-tier.md`.
   The rebuild neither loses nor restores them; the fix is events marks
 
-## Release state (12-21, 21:00 UTC)
+## Release state (12-21, 22:35 UTC)
 
-- **Done:** core 33.6.0 on npm (tag v33.6.0, be7f5066), carrying
-  overview-marks, strip.walks.show and strip.collapsed. The eight anchored
-  tiers are uploaded as `<old prefix>.anchored.fold10000.graph.bed.gz` (+
-  `.tbi`, README), size and sha256 checked; the old files are untouched
-  and serve as the rollback. gfa-to-tabix 136ca1a is the build script,
-  6a57283 the tomato todo
-- **Plugin:** origin/main 323c35c7: da84735b (main 8ac77d15, v13.15.0
-  merged, our 14 commits, core ^33.6.0) plus two commits that run every
-  host check on v5.0.0-rc.2 alone, the owner's call. jbrowse.org's hosted
-  main hung at "Loading..." after a faulty webpack build at 19:48 UTC, so
-  Push and Gates were red on da84735b and on 13.15.0 alike. On rc.2
-  host-compat, host-names and the pan-steady gate pass locally. 13.16.0
-  is not released: watch Push and Gates on 323c35c7, review the figures
-  check's changed figures (18 were redrawn on da84735b, unseen: tube maps,
-  walk_rows_kiv2, force_mhc, maize) and show the owner real changes, then
-  `ci-green`, release 13.16.0 and `pnpm dep` in ~/src/jbrowse-plugin-list.
-  The release agent's state: `ada:~/claude-scratch/coarse-release-1221/STATE.md`
-- **Plugin checkout:** the owner's local plugin `main` holds two unpushed
-  commits, 383ebee3 "Bump deps" and ca3f5f90, that origin/main does not.
-  The release agent pushed with `--no-verify`, since the pre-push hook
-  checks that working tree
-- **core-next:** plugin `core-next` 80e65d6f and panbandage `core-next`
-  c26c6911 (~/src/BandageJS, routes the `ring`/`tube` key motifs) are
-  pushed. Merge panbandage's into its main, then delete both
-- **Then:** commit the jb2hubs worktree
-  `~/src/jb2hubs/.claude/worktrees/anchored-coarse-tiers` (all eight
-  `coarse.uri`, 16 hosted-files.tsv rows; check-hosted-files is green),
-  rebase onto origin/main, push, `upload.sh` (configs only), check each
-  live config.json, run check-tier.sh and take live pairs. Do not switch
-  before 13.16.0 is live: the anchored tiers draw a plain line on 13.15.0
-- **Waiting on our versions:** the "Short-range key" session (core
-  short-range, and the claims-sweep `{range}` pattern fix that removes
-  ca6c915's duplicate rows), the "Graph legend" session (core and plugin
-  `lane-strip`, needed by BXD demo 10) and the strip.collapsed session
+- **Core 33.6.0 is on npm but is not the version to ship:** three of its
+  coarse-view rules leaked into fine cuts (sites under ~38 px drawn as
+  smudges, short inversions stretched to 18 px, skips painted under nodes).
+  13a7307b on core's main fixes it (`src/pickedFold.ts`, `isPicked`);
+  33.6.1 is being released from ada
+  (`~/claude-scratch/release-1316-figs/core-release`, log beside it)
+- **Plugin branch `release-1316`** (310e76c0, pushed; worktree
+  `.claude/worktrees/release-1316`): the Add track tests on rc.2's one-page
+  form, a gate that no longer draws the live plugin when a candidate file is
+  missing, and `legend.counts: false` honoured. On ada with the fixed core:
+  1,679 unit and 51 end-to-end tests pass, 6 skipped as in CI. Left: bump
+  core to ^33.6.1, fast-forward main (`git push --no-verify origin
+  release-1316:main`), Push and Gates green, release 13.16.0, `pnpm dep` in
+  ~/src/jbrowse-plugin-list, compare the hosted esm.js with npm's
+- **Figures looked at:** against 13.15.0 on rc.2, 23 of 28 are identical and
+  force_kiv2_*, force_mhc and force_founders differ in the key's off-path
+  swatch only. The "18 redrawn" came from a stale `img/`
+- **pane-fit at chr7-102451348** went red once in Gates and passed alone on
+  ada; rerun it before believing it
+- **jb2hubs** worktree `anchored-coarse-tiers`: e3187874b9aa, one commit on
+  origin/main, not pushed. After 13.16.0 is live: push, `upload.sh`, commit
+  its stamps, check the eight live config.json, run check-tier.sh, take live
+  pairs for the owner page. Not before: 13.15.0 draws the anchored tiers as a
+  plain line
+- **panbandage `core-next`** 8e3669ec, CI green: bump to ^33.6.1, merge into
+  its main, then delete `core-next` there and in the plugin repo
+- **The owner's local plugin `main`** holds 383ebee3 and ca3f5f90, not on
+  origin. ca3f5f90 is superseded: core renamed its setting to
+  `strip.collapsed`, which plugin main already reads. The cleanup session is
+  asking the owner about both; leave them
+- **Waiting on our versions:** the short-range key session (also on both
+  `core-next` branches being gone, and on our claims gate being finished),
+  the lane-strip session, the cleanup session
 - **jb2hubs site build:** broken by mangled files in
-  `~/src/jb2hubs/node_modules` (unified, remark-parse, rehype-raw,
-  rehype-stringify; a `return` split off). Fix: delete both node_modules
-  and reinstall with the frozen lockfile, after the owner's go-ahead.
-  Configs go live through upload.sh without it
+  `~/src/jb2hubs/node_modules`. Fix: delete both node_modules and reinstall
+  with the frozen lockfile. Asked the owner 12-21, no answer yet
 - **Owner page:** https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM. Its
   two coarse-tier calls were approved 12-21; the inverted-row format call
-  is open. Add live pairs after the switch
+  is open, and may not be needed (below)
 - **Small, open:** two rings overlap near THSD4 (chr15); deletion length
-  labels touch their arch; GOLGA8S at 10 Mb draws 1-3 px thinner than
-  live; some inverted sites draw as small unkeyed dots; inversion glyph is
-  a short grey dash on wide views; BXD demo 14's key still says "1 to 19
-  haplotypes" beside "of 18" (the plugin ignores `legend.counts: false`)
+  labels touch their arch; some inverted sites draw as small unkeyed dots;
+  the inversion glyph is a short grey dash on wide views
+
+## Concept review, in progress (12-21)
+
+Brief, reviewers' folders and a prototype:
+`ada:~/claude-scratch/coarse-concept-1221/`.
+
+- **A first-time reader** misreads position first: the ruler spans the full
+  width, the drawing stops at the key column. Whole chr1's marks stand a
+  median 155 px from their coordinate; `legend.placement: corner` cuts that
+  to 12 px. It departs from the owner's key column, so it is their call
+- **The purpose review** says build wide views from the walks, not by folding
+  the graph. A prototype does that with no reader, format or drawing change:
+  `events-tier/ev2gfa2.py` writes the events rows as an rGFA and
+  `gfa-to-tabix` indexes it. The picture keeps its form and gains large
+  inversions (8p23.1, the fly's 3R). Of 185 VCF sites of 50 kb or more it
+  draws 78 against 71 and holds 157 against 145. Taken unfiltered it drew
+  tangles and false mouse inversions, so its rows need a rule
+- **What that would mean for the inverted rows:** the audited inversions of
+  `mouse-inversions-coarse-tier.md` could go into such a tier as links, with
+  no new row kind. Not decided
+- **Still out:** the review of layers, checks and cost (`machinery/`), and a
+  check of the prototype's marks against published callsets (`truth/`)
 
 ## Owed first: a comprehensive review of the whole coarse tier concept
 
