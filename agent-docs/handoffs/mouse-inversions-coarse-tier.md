@@ -102,3 +102,22 @@ not list it. Owed, from a Sonnet review:
    113,652 and 110,090 bp inside Rob's, not about 110 kb at each
 5. Name DBA/2J in the `README.md` bullet; re-render figure 14 and its
    `links.json` entry
+
+## Taken over (12-21)
+
+- Plan: `~/claude-scratch/mouse-inversions-coarse-1221/plan.md` (this
+  machine): a new events row kind `inverted`, each haplotype's reversed
+  stretch in path order, drawn as core's rail. **Format change.**
+- Three Fable reviews, all ACCEPT WITH CHANGES (`review-{A,B,C}.md` beside
+  the plan). Agreed: a row may not span reference its path does not step;
+  inverted duplications get no row, by the row's own rule; the ADR reverses
+  0019's "no row marks a reversed stretch"; the check and the row are one
+  rule; the count is a floor ("at least N"); ends at `missingBp` > 0 are
+  not breakpoints. C found the plan's chr17 rail and chr12 count do not
+  come from the draft row (all six chr17 haplotypes read 7,402,954-8,205,815)
+- Step 0, a scratch prototype and an independent checker with three plants,
+  runs on ada in `~/claude-scratch/inverted-proto-1221/`. The owner's
+  go-ahead on the format follows its numbers
+- BXD demo 14's owed fixes landed in bxd-jbrowse 2a4f4bd, save the key's
+  "1 to 19 haplotypes" beside "of 18": the plugin served from jbrowse.org
+  (13.14.2) ignores `legend.counts: false`
