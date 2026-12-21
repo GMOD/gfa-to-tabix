@@ -417,6 +417,21 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] AMY2B makes the pancreatic amylase that digests starch.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Most dogs carry extra copies of it in tandem, which wolves lack, while dingoes and Arctic dogs carry few or none, a trace of dogs living beside early farmers.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here each extra copy lengthens a haplotype by about {bp}; canFam4 has one copy.	hubs-allele	no	consistency:pageAlleles	
+[a] Rimbault et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {change} {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {change} {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The two lie {bp} apart, so a haplotype with both is drawn as one change of {bp}.	hubs-allele	no	consistency:pageAlleles	
+[a] Weich et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Genes	hubs-allele	no	consistency:pageAlleles	
+[a] Karyadi et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} element about {bp} upstream of KITLG repeats in tandem.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] More copies go with more intense black or brown pigment.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Every black Standard Poodle tested that had squamous cell carcinoma of the digit carried four copies or more on at least one chromosome. canFam4 has three copies.	hubs-allele	no	consistency:pageAlleles	
+[a] Bannasch et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Nat Ecol Evol	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {gene} sets where a dog's coat is yellow and where it is black.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Dogs with a black saddle lack the first exon the gene uses during hair growth, and so does canFam4, a German Shepherd, so a haplotype with the exon is drawn as an insertion.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Yellow dogs and white Arctic wolves share a form with the exon that probably came from an extinct canid.	hubs-allele	no	consistency:pageAlleles	
 [a] Samano et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Genome Res	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The {gene}¹ allele of the eye color gene garnet carries a {bp} blood retrotransposon in an intron.	hubs-allele	no	consistency:pageAlleles	
