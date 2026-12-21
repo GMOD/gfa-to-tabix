@@ -307,6 +307,9 @@ impl Graph {
             ));
         }
         let node = self.node(cols[1]) as usize;
+        if self.declared[node] {
+            return Err(format!("segment {} has two S lines", text(cols[1])));
+        }
         let (mut name, mut offset, mut rank, mut ln) = (None, None, None, None);
         for tag in &cols[3..] {
             match tag.get(..5) {
@@ -542,6 +545,16 @@ mod tests {
                 (2, false, 2, true)
             ]
         );
+    }
+
+    #[test]
+    fn a_segment_with_two_s_lines_is_refused_and_one_named_by_a_link_first_is_not() {
+        let read = |gfa: &str| Graph::read(gfa.as_bytes()).map(|_| ());
+        assert_eq!(
+            read("S\ta\tACGT\nS\tb\tG\nS\ta\tACGT\n"),
+            Err("line 3: segment a has two S lines".into())
+        );
+        assert_eq!(read("L\ta\t+\tb\t+\t0M\nS\ta\tACGT\nS\tb\tG\n"), Ok(()));
     }
 
     #[test]
