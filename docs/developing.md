@@ -64,10 +64,13 @@ isn't in CI, because a run takes over an hour.
   rules say (see C135 in
   [claims7.md](departures/claims7.md))
 
-`scripts/check-tier.sh <tier.graph.bed.gz> <source graph> [--reference NAME]`
-cuts a coarse tier as the graph track does, through @gmod/gfa-tabix 14.4.0
-and bandage-core 33.0.1 from npm, over tiles of 2, 5 and 20 Mb on each
-reference sequence of 2 Mb or more in the source graph. It fails when a cut
+`scripts/check-tier.sh <tier.graph.bed.gz> <source graph> [--reference NAME]
+[--whole chr7,chr8]` cuts a coarse tier as the graph track does, through
+@gmod/gfa-tabix 14.4.0 and bandage-core 33.0.1 from npm, over tiles of 2, 5
+and 20 Mb on each reference sequence of 2 Mb or more in the source graph, and
+whole: the longest and the shortest of those and each one `--whole` names.
+`--out` records each cut's kept nodes, the bytes of the rows the reader took
+and its time. It fails when a cut
 draws an allele whose component meets the reference only before or only
 after the cut, a piece holding no node of the reference, or the reference
 in pieces inside the cut where the source's reference runs on. It isn't in

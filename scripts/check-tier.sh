@@ -1,5 +1,5 @@
 #!/bin/sh
-# check-tier.sh <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME] [--sizes a,b,c] [--out windows.jsonl]
+# check-tier.sh <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME] [--sizes a,b,c] [--whole a,b] [--out windows.jsonl]
 #
 # Installs the reader and core a graph track runs, as published on npm, into
 # $CHECK_TIER_MODULES (default a folder under $TMPDIR), and runs

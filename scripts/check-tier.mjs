@@ -15,7 +15,10 @@
 // source graph gives the reference sequences, their lengths and their
 // breaks: an rGFA's SR:i:0 segments, or the W and P lines of the reference
 // sample. The windows are fixed by the source: tiles of 2, 5 and 20 Mb over
-// every reference sequence of 2 Mb or more.
+// every reference sequence of 2 Mb or more, and whole-sequence cuts of the
+// longest and the shortest of those and of each one --whole names. Each
+// window's kept nodes, the bytes of the rows the reader took and the cut's
+// time go to --out, and a whole-sequence cut's to stdout too.
 //
 // Each window [s, e) is cut as jbrowse-plugin-graphgenomeviewer 13.12.2
 // does at 1388 px: the snapped wide cut (host.ts snappedCut, HOLD_TIMES 2),
@@ -24,7 +27,7 @@
 // (model.ts wantedFoldBp).
 //
 // Usage: check-tier.mjs <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME]
-//          [--sizes 2000000,5000000,20000000] [--out windows.jsonl]
+//          [--sizes 2000000,5000000,20000000] [--whole chr7,chr8] [--out windows.jsonl]
 // Run it through check-tier.sh, which installs the published packages.
 // Exits 1 when any window has a fault, 2 on a usage or input error.
 import { spawn } from 'node:child_process'
@@ -40,7 +43,7 @@ const WIDTH = 1388
 
 function usage(message) {
   console.error(`check-tier: ${message}`)
-  console.error('usage: check-tier.mjs <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME] [--sizes a,b,c] [--out windows.jsonl]')
+  console.error('usage: check-tier.mjs <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME] [--sizes a,b,c] [--whole a,b] [--out windows.jsonl]')
   process.exit(2)
 }
 
@@ -55,6 +58,7 @@ const option = name => {
 const reference = option('--reference')
 const sizes = (option('--sizes') ?? '2000000,5000000,20000000').split(',').map(Number)
 const outPath = option('--out')
+const wholeNames = (option('--whole') ?? '').split(',').filter(Boolean)
 if (args.length !== 2) usage('give a tier and its source graph')
 const [tierPath, sourcePath] = args
 for (const path of [tierPath, sourcePath]) if (!existsSync(path)) usage(`no file ${path}`)
@@ -205,11 +209,22 @@ async function readTier(path) {
   return { nodes, pointsOf: id => (nodes.get(id)?.rank > 0 ? (points.get(find(id)) ?? []) : []) }
 }
 
+// the bytes of the rows the reader took for the cut in hand
+const read = { bytes: 0 }
 function openTabix(path) {
   const csi = existsSync(`${path}.csi`)
   const file = new TabixIndexedFile(csi ? { path, csiPath: `${path}.csi` } : { path, tbiPath: `${path}.tbi` })
   return {
-    getLines: (ref, s, e, o) => file.getLines(ref, s, e, o),
+    getLines: async (ref, s, e, o = {}) => {
+      const lines = await file.getLines(ref, s, e, {
+        ...o,
+        lineCallback: (line, offset) => {
+          read.bytes += line.length + 1
+          o.lineCallback?.(line, offset)
+        },
+      })
+      return lines
+    },
     getHeaderLines: async () => (await file.getHeader()).split('\n').filter(Boolean),
     getReferenceSequenceNames: o => file.getReferenceSequenceNames(o),
   }
@@ -305,35 +320,63 @@ for (const [name, end] of tierEnd) {
 }
 if (mismatch) process.exit(2)
 
+// The windows: tiles of each size over every reference sequence of 2 Mb or
+// more, then whole-sequence cuts of the longest and the shortest of those and
+// of each sequence --whole names, as a view of the whole chromosome cuts it.
+const sequences = [...source]
+  .filter(([ref, stretches]) => stretches.at(-1)[1] >= 2e6 && tierSequences.has(ref))
+  .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+const windows = []
+for (const [ref, stretches] of sequences) {
+  const length = stretches.at(-1)[1]
+  for (const size of sizes) {
+    for (let s = 0; s + size <= length; s += size) windows.push({ ref, s, e: s + size })
+  }
+}
+const bySize = [...sequences].sort((a, b) => b[1].at(-1)[1] - a[1].at(-1)[1] || (a[0] < b[0] ? -1 : 1))
+const whole = new Set([bySize[0]?.[0], bySize.at(-1)?.[0]].filter(Boolean))
+for (const name of wholeNames) {
+  const found = sequences.find(([ref]) => ref === name || ref.endsWith(`#${name}`))
+  if (!found) usage(`--whole ${name} names no reference sequence of 2 Mb or more in the tier`)
+  whole.add(found[0])
+}
+for (const ref of whole) windows.push({ ref, s: 0, e: source.get(ref).at(-1)[1], whole: true })
+
 const out = outPath ? createWriteStream(outPath) : null
 const totals = { windows: 0, faulty: 0, outside: 0, floating: 0, split: 0 }
 const shown = { outside: 0, floating: 0, split: 0 }
-for (const [ref, stretches] of [...source].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+for (const { ref, s, e, whole: isWhole } of windows) {
+  const stretches = source.get(ref)
   const length = stretches.at(-1)[1]
-  if (length < 2e6 || !tierSequences.has(ref)) continue
   const breaks = []
   for (let i = 1; i < stretches.length; i++) breaks.push([stretches[i - 1][1], stretches[i][0]])
-  for (const size of sizes) {
-    for (let s = 0; s + size <= length; s += size) {
-      const e = s + size
-      const cut = cutOf(s, e, length)
-      const below = Math.round((FOLD_PX * (size / WIDTH) * snapLevel(size)) / size)
-      const text = await new GfaTabixFile({ graph: tabix }).getGraphForRange(ref, cut.start, cut.end, { hops: 1 })
-      const graph = foldedCut(loadGraph(text, 'w', {}), below, { region: cut }).graph
-      const { faults, beyond } = judge(graph, ref, cut, tier, breaks)
-      totals.windows++
-      const counts = Object.fromEntries(Object.entries(faults).map(([k, v]) => [k, v.length]))
-      if (counts.outside + counts.floating + counts.split) totals.faulty++
-      for (const kind of Object.keys(shown)) {
-        totals[kind] += counts[kind]
-        if (counts[kind] && shown[kind] < 3) {
-          shown[kind]++
-          console.log(`${kind}\t${ref}:${s + 1}-${e}\t${JSON.stringify(faults[kind].slice(0, 3))}`)
-        }
-      }
-      out?.write(`${JSON.stringify({ ref, s, e, cut: [cut.start, cut.end], below, nodes: graph.nodes.length, ...faults, splitBeyondCut: beyond })}\n`)
+  const size = e - s
+  const cut = cutOf(s, e, length)
+  const below = Math.round((FOLD_PX * (size / WIDTH) * snapLevel(size)) / size)
+  read.bytes = 0
+  const started = performance.now()
+  const text = await new GfaTabixFile({ graph: tabix }).getGraphForRange(ref, cut.start, cut.end, { hops: 1 })
+  const graph = foldedCut(loadGraph(text, 'w', {}), below, { region: cut }).graph
+  const ms = Math.round(performance.now() - started)
+  const { faults, beyond } = judge(graph, ref, cut, tier, breaks)
+  totals.windows++
+  const counts = Object.fromEntries(Object.entries(faults).map(([k, v]) => [k, v.length]))
+  if (counts.outside + counts.floating + counts.split) totals.faulty++
+  for (const kind of Object.keys(shown)) {
+    totals[kind] += counts[kind]
+    if (counts[kind] && (shown[kind] < 3 || isWhole)) {
+      shown[kind]++
+      console.log(`${kind}\t${ref}:${s + 1}-${e}\t${JSON.stringify(faults[kind].slice(0, 3))}`)
     }
   }
+  if (isWhole) {
+    console.log(
+      `whole\t${ref}\t${length} bp\t${graph.nodes.length} nodes\t${read.bytes} bytes\t${ms} ms\t` +
+        `${counts.outside} outside, ${counts.floating} floating, ${counts.split} splits`,
+    )
+  }
+  const row = { ref, s, e, whole: !!isWhole, cut: [cut.start, cut.end], below, nodes: graph.nodes.length, bytes: read.bytes, ms }
+  out?.write(`${JSON.stringify({ ...row, ...faults, splitBeyondCut: beyond })}\n`)
 }
 out?.end()
 console.log(
