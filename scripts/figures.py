@@ -21,7 +21,7 @@ from pathlib import Path
 
 FIGURES = Path(__file__).resolve().parent.parent / "docs" / "figures"
 REF = "GRCh38"
-QUERY = ("chr1", 12, 18)
+QUERY = ("chr1", 22, 27)
 
 BLUE = ("#e8eef7", "#a9bfe2", "#4a6fa5")
 ORANGE = ("#fde6cf", "#f3c08f", "#c77a2b")
@@ -71,7 +71,7 @@ def overview_svg(node_lines, link_lines, prefix):
     for bp in range(lo, hi + 1, 10):
         c.line(x_of(bp), axis, x_of(bp), axis + 5)
         c.say(x_of(bp), axis + 18, str(bp), 12, MUTED, font=SANS, anchor="middle")
-    c.say(e1, axis + 35.5, f"{alt} filed under {seq} {nodes[alt][1]}-{nodes[alt][2]}", 11, MUTED, font=SANS, anchor="end")
+    c.say((e0 + e1) / 2, top - 12, f"{alt} filed under {seq} {nodes[alt][1]}-{nodes[alt][2]}", 11, MUTED, font=SANS, anchor="middle")
 
     box = {n: (x_of(int(nodes[n][1])) + 5, x_of(int(nodes[n][2])) - 5, ref_y) for n in ref}
     into, out_ = next(a for a, b in edges if b == alt), next(b for a, b in edges if a == alt)

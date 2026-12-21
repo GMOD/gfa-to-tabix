@@ -55,21 +55,28 @@ own coordinates in two cases: the `contig` layout, and
 **`anchored`** (default):
 
 - The tool files a reference node (rank 0) under its coordinate
-- The tool files every other node under the reference interval its bubble
-  hangs from. The nodes joined to it without passing through the reference form one
-  component, whose interval runs from the first to the last reference node it
-  links to
-- The tool files a link under the interval that covers what both of its nodes
-  reach. A node in a component reaches the component's interval, and a
-  reference node reaches its coordinate, the components hanging from it and
-  the reference nodes it links to
+- The tool files every other node under the points where its bubble meets
+  the reference. The nodes joined to it without passing through the
+  reference form one component, and each link from the component to a
+  reference node meets the reference at one point: the end of that node the
+  link leaves or enters, as the link's strand on it says. The component's
+  interval runs from its first point to its last, a base wider on each side,
+  so a window that starts or ends at a point returns it
+- The tool files a link with a node off the reference where that node's
+  component is, and a link between two reference nodes under the points where
+  it leaves and enters them, so a deletion is filed from where it leaves the
+  reference to where it rejoins it
+- The points where a row's component meets a reference sequence set the
+  interval it is filed under, and nothing else does: a small bubble between
+  two long reference nodes is filed under a few bases, not under either node
 - One region query then returns the whole graph under a region, however
-  deeply alleles nest. A window inside a large bubble returns every allele of
-  that bubble
-- The query returns every link with a node under the region and every link
-  between the nodes those lead to. It also returns links of neither kind, so a
-  reader keeps a link when one of its nodes came back as a node row, or when
-  both are far ends of links it kept
+  deeply alleles nest: every reference node in it, every component that
+  meets the reference in it or on both sides of it, and their links. A window
+  inside a large bubble returns every allele of that bubble
+- Every link the query returns has a node off the reference that the query
+  returns, or meets the reference in the region or on both sides of it. Its
+  other node can be a reference node beside the region, which no node row of
+  the query returns
 - A link between two reference nodes on opposite sides of the region, such as a
   deletion that spans it, touches no node under the region. The query returns
   it all the same, and a reader that wants it drawn keeps it too
@@ -255,10 +262,10 @@ there reads it. Rows sort by start, so wide rows lie scattered through the file
 and a reader reads a separate compressed block for each.
 
 - **Minigraph-Cactus and rGFA graphs:** the reference passes each node once,
-  so no interval spans megabases for a repeat's sake. An interval still runs
-  from the start of the first reference node its component links to to the
-  end of the last, so a small bubble between two long reference nodes is
-  filed under both of them whole, and every window on either returns it
+  so no interval spans megabases for a repeat's sake. An interval runs from
+  where a component leaves the reference to where it rejoins it, so only an
+  allele that rejoins far from where it left is filed wide: on HPRC v2.1's SV
+  rGFA, at most 1.04 Mb, and a median 201 bp for a node off the reference
 - **Giant components:** without `--max-component`, a window under a pggb
   component of millions of nodes returns all of it. The default limit caps
   a window's node rows, though its link rows can still run to tens of

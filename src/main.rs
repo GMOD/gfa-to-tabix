@@ -140,10 +140,10 @@ fn index_rows(
 ) -> (anchor::Spans, Vec<bed::Row>, Vec<bed::Row>, usize) {
     let spans = match layout {
         Layout::Anchored => anchor::anchored(graph, placed, max_component),
-        Layout::Contig => anchor::by_contig(placed),
+        Layout::Contig => anchor::by_contig(graph, placed),
     };
     let nodes = bed::node_rows(graph, placed, &spans, layout);
-    let (links, skipped) = bed::link_rows(graph, placed, &spans, layout);
+    let (links, skipped) = bed::link_rows(graph, placed, &spans);
     (spans, nodes, links, skipped)
 }
 

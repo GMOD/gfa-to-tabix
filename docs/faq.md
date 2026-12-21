@@ -145,9 +145,9 @@ a narrower one usually fits
 
 ### Why does a query return nodes from outside my region?
 
-The index files a node that is off the reference under the whole stretch of
-reference its bubble spans. A region inside a large bubble therefore returns
-all of that bubble's alleles
+The index files a node that is off the reference under the stretch from where
+its bubble leaves the reference to where it rejoins it. A region inside a
+large bubble therefore returns all of that bubble's alleles
 ([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
 
 ### Why is a haplotype missing or in pieces in my region?

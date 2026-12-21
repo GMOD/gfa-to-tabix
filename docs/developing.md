@@ -1,6 +1,6 @@
 # Developing
 
-## Checks: CI on every push, and the window check run by hand
+## Checks: CI on every push, and the checks run by hand
 
 CI runs these on every push:
 
@@ -63,6 +63,16 @@ isn't in CI, because a run takes over an hour.
   the check on windows inside a `#hole`, which the reader now reads as the
   rules say (see C135 in
   [claims7.md](departures/claims7.md))
+
+`scripts/check-tier.sh <tier.graph.bed.gz> <source graph> [--reference NAME]`
+cuts a coarse tier as the graph track does, through @gmod/gfa-tabix 14.4.0
+and bandage-core 33.0.1 from npm, over tiles of 2, 5 and 20 Mb on each
+reference sequence of 2 Mb or more in the source graph. It fails when a cut
+draws an allele whose component meets the reference only before or only
+after the cut, a piece holding no node of the reference, or the reference
+in pieces inside the cut where the source's reference runs on. It isn't in
+CI, because it reads the whole source graph. On the hosted tiers of
+2026-12-21 it fails mouse's and rice's, which are in the `contig` layout
 
 ## JBrowse's graph build scripts, and how gfa-to-tabix's output compares
 

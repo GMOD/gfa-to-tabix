@@ -18,27 +18,28 @@ gfa-to-tabix hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc     # rGFA
 gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli     # plain GFA
 ```
 
-## A node off the reference is filed under the reference its bubble spans
+## A node off the reference is filed under the points where its bubble meets the reference
 
 A bubble is a place where paths part and meet again. In
 [overview.gfa](figures/overview.gfa), node s5 comes from CHM13 and has no chr1
-coordinate. Its bubble leaves the reference at s2 and rejoins it at s4, so the
-tool files s5 under chr1 10-40, from the start of s2 to the end of s4:
+coordinate. Its bubble leaves the reference at the end of s2, chr1 20, and
+rejoins it at the start of s4, chr1 30, so the tool files s5 under chr1 19-31:
+from the first point to the last, with a base added on each side:
 
-![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
+![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box labelled s5 filed under chr1 19-31 encloses s5 and s3, from where s5's link leaves s2 to where its link enters s4, and its foot on the chr1 axis is a thick line from 19 to 31. The region chr1:23-27 is a yellow band across s3. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s3 and s5, which the query returns, are lit yellow; s5's filed range, chr1 19 31, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
 
-A query of chr1:13-18 therefore returns s5 beside s2, with the links around them:
+A query of chr1:23-27, between the two points, therefore returns s5 beside
+s3, with the links that leave the reference to s5 and come back:
 
 ```
-$ tabix example.graph.bed.gz chr1:13-18
-chr1  0   40  L  s1+  s2+  chr1   0   10  0  chr1   10  20  0
-chr1  0   40  L  s2+  s3+  chr1   10  20  0  chr1   20  30  0
-chr1  0   40  L  s2+  s5+  chr1   10  20  0  CHM13  10  25  1
-chr1  10  20  N  s2   0    chr1   10  20
-chr1  10  40  L  s3+  s4+  chr1   20  30  0  chr1   30  40  0
-chr1  10  40  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
-chr1  10  40  N  s5   1    CHM13  10  25
+$ tabix example.graph.bed.gz chr1:23-27
+chr1  19  31  L  s2+  s5+  chr1   10  20  0  CHM13  10  25  1
+chr1  19  31  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
+chr1  19  31  N  s5   1    CHM13  10  25
+chr1  20  30  N  s3   0    chr1   20  30
 ```
+
+A query of chr1:13-18 returns s2 alone: s5 meets chr1 at neither base.
 
 | Columns | Node row | Link row |
 |---|---|---|
@@ -46,8 +47,9 @@ chr1  10  40  N  s5   1    CHM13  10  25
 | 4 | `N` | `L` |
 | 5 on | the node's name, its rank and its own coordinate, such as CHM13 10 to 25 for s5 | the two nodes with their strands, then each one's own coordinate and rank |
 
-Rank is 0 for a node on the reference and higher for one off it. A link's
-interval can be wider than its two nodes, so that a query inside a bubble
+Rank is 0 for a node on the reference and higher for one off it. A link is
+filed where its bubble is, and a link between two reference nodes under the
+points where it leaves and rejoins the reference, so a query inside a bubble
 returns every link of the bubble
 ([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
 

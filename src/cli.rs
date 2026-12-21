@@ -53,9 +53,10 @@ pub struct Cli {
     #[arg(long, conflicts_with = "walks")]
     pub reference: Option<String>,
 
-    /// anchored (default) files every node under the reference interval its
-    /// bubble hangs from, so one query returns the whole graph under a
-    /// region. contig files every node under its coordinate, as 0.1.0 did
+    /// anchored (default) files every node off the reference under the points
+    /// where its bubble meets the reference, so one query returns the whole
+    /// graph under a region. contig files every node under its coordinate, as
+    /// 0.1.0 did
     #[arg(long, value_enum, conflicts_with = "walks")]
     pub layout: Option<Layout>,
 
@@ -120,17 +121,15 @@ pub const WALK_OPTION_MAX: u64 = 1 << 40;
 const BUILD_ABOUT: &str =
     "Write everything a JBrowse graph track reads, from one read of the graph (gz
 accepted; - reads stdin):
-  PREFIX.graph.bed.gz                the fine index: anchored for an rGFA, contig for a plain GFA
-  PREFIX.contig.graph.bed.gz         an rGFA's contig layout
+  PREFIX.graph.bed.gz                the fine index, anchored
+  PREFIX.contig.graph.bed.gz         the contig layout
   PREFIX.foldBP.graph.bed.gz         the coarse tier, as `fold` writes it
   PREFIX.bubbles.bed.gz              `gfatools bubble` for an rGFA, --snarls for a plain GFA
   PREFIX.graph.json                  a manifest naming the files above
   PREFIX.config.json                 the JBrowse tracks, ready to merge into a config
-Each .bed.gz gets a .tbi, or a .csi when a row lies past 512 Mb. A plain GFA's
-index and tier are in the contig layout, since the anchored layout files a
-segment under every reference position its branch spans. An rGFA's bubbles need
-gfatools on PATH; when it is missing, fails or crashes, the build notes why and
-writes no bubble file.";
+Each .bed.gz gets a .tbi, or a .csi when a row lies past 512 Mb. An rGFA's
+bubbles need gfatools on PATH; when it is missing, fails or crashes, the build
+notes why and writes no bubble file.";
 
 const BUBBLES_ABOUT: &str =
     "Write PREFIX.bubbles.bed.gz (+ .tbi) from a `vg deconstruct` snarl VCF (gz

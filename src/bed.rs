@@ -14,7 +14,7 @@ use noodles_csi::binning_index::index::reference_sequence::{bin::Chunk, index::B
 use noodles_csi::{self as csi, binning_index::index::header::Builder};
 use noodles_tabix as tabix;
 
-use crate::anchor::{Span, Spans, widen};
+use crate::anchor::{Span, Spans};
 use crate::gfa::{Graph, strand};
 use crate::parallel_bgzf;
 use crate::place::{Node, Placed};
@@ -113,20 +113,13 @@ pub fn node_rows(graph: &Graph, placed: &Placed, spans: &Spans, layout: Layout) 
 }
 
 // Every link row states both of its nodes in full after the interval it is
-// filed under. By contig a link gets one row under each node's coordinate.
-// Anchored, it gets one row per reference sequence, under the interval that
-// covers both nodes' anchors there. Returns the rows and the links left out
-// because a node has no coordinate.
-pub fn link_rows(
-    graph: &Graph,
-    placed: &Placed,
-    spans: &Spans,
-    layout: Layout,
-) -> (Vec<Row>, usize) {
+// filed under, one row per interval `spans` files the link under. Returns the
+// rows and the links left out because a node has no coordinate.
+pub fn link_rows(graph: &Graph, placed: &Placed, spans: &Spans) -> (Vec<Row>, usize) {
     let nodes = &placed.nodes;
     let mut rows = Vec::new();
     let mut skipped = 0;
-    for link in &graph.links {
+    for (link, filed) in graph.links.iter().zip(&spans.links) {
         let (source, target) = (link.source as usize, link.target as usize);
         let (Some(a), Some(b)) = (&nodes[source], &nodes[target]) else {
             skipped += 1;
@@ -150,21 +143,7 @@ pub fn link_rows(
             (Some(a), Some(b)) => [Some(placed.carrier_tag(a)), Some(placed.carrier_tag(b))],
             _ => [None, None],
         };
-        let ends = spans.links[source].iter().chain(&spans.links[target]);
-        match layout {
-            Layout::Contig => rows.extend(ends.map(|&span| row(spans, span, &rest, &carriers))),
-            Layout::Anchored => {
-                let mut covering: Vec<Span> = Vec::new();
-                for &span in ends {
-                    widen(&mut covering, span);
-                }
-                rows.extend(
-                    covering
-                        .into_iter()
-                        .map(|span| row(spans, span, &rest, &carriers)),
-                );
-            }
-        }
+        rows.extend(filed.iter().map(|&span| row(spans, span, &rest, &carriers)));
     }
     (rows, skipped)
 }

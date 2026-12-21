@@ -285,8 +285,7 @@ fn has_csi(path: &str) -> bool {
 
 struct Built<'a> {
     base: &'a str,
-    // the contig layout's prefix: beside an rGFA's anchored index, or a plain
-    // GFA's one index
+    // the contig layout's prefix, beside the anchored index
     contig: String,
     sample: Option<String>,
     assembly: String,
@@ -460,9 +459,9 @@ pub fn run(options: &Options) -> Result<(), String> {
         }
         Err(why) => Err(why),
     };
-    let (name, default_tier, tier_layout) = match route {
-        Route::Rgfa => ("rgfa", 10000, Layout::Anchored),
-        Route::Paths => ("paths", 50, Layout::Contig),
+    let (name, default_tier) = match route {
+        Route::Rgfa => ("rgfa", 10000),
+        Route::Paths => ("paths", 50),
     };
     eprintln!("{name} graph: {}", options.graph);
     let tier = options.tier.unwrap_or(default_tier);
@@ -478,25 +477,19 @@ pub fn run(options: &Options) -> Result<(), String> {
     let flipped = &flipped;
     let (sample, bubbles) = thread::scope(|scope| {
         let bubbles = scope.spawn(move || bubble_file(route, gfatools, snarls, flipped, prefix));
-        // An rGFA's fine index is anchored, with the contig layout beside it. A
-        // plain GFA has the one index, in the contig layout: the anchored one
-        // files a segment under every reference position its branch spans.
-        let fine = scope.spawn(|| match route {
-            Route::Rgfa => crate::write_graph(
+        // The fine index is anchored, with the contig layout beside it
+        let fine = scope.spawn(|| {
+            crate::write_graph(
                 graph,
                 placed,
                 Layout::Anchored,
                 options.max_component,
                 prefix,
             )
-            .map(drop),
-            Route::Paths => Ok(()),
+            .map(drop)
         });
         let contig = scope.spawn(|| {
-            let contig = match route {
-                Route::Rgfa => format!("{prefix}.contig"),
-                Route::Paths => prefix.to_string(),
-            };
+            let contig = format!("{prefix}.contig");
             let rows = crate::write_graph(graph, placed, Layout::Contig, None, &contig)?;
             Ok::<_, String>(reference_sample(&rows))
         });
@@ -506,7 +499,7 @@ pub fn run(options: &Options) -> Result<(), String> {
                 graph,
                 placed,
                 tier,
-                tier_layout,
+                Layout::Anchored,
                 options.max_component,
                 &tier_prefix,
             )
@@ -519,10 +512,7 @@ pub fn run(options: &Options) -> Result<(), String> {
 
     let built = Built {
         base: basename(prefix),
-        contig: match route {
-            Route::Rgfa => format!("{}.contig", basename(prefix)),
-            Route::Paths => basename(prefix).to_string(),
-        },
+        contig: format!("{}.contig", basename(prefix)),
         assembly: options
             .assembly
             .clone()

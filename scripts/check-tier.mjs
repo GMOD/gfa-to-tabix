@@ -1,0 +1,343 @@
+#!/usr/bin/env node
+// Cuts a coarse tier the way the graph track does, through the published
+// reader and core, and fails when a cut draws something false:
+//
+// - outside: a node off the reference whose component meets the window's
+//   reference sequence only before the cut, or only after it
+// - floating: a drawn piece that holds no node of the window's reference
+// - split: two drawn reference nodes next to each other on the sequence, in
+//   different pieces of the drawn reference, meeting inside the cut, where
+//   the source graph's reference runs on unbroken from one to the other
+//
+// Where a component meets the reference is read from the whole tier file,
+// row by row, by this script: each link from a node off the reference to a
+// reference node meets it at that node's end the link leaves or enters. The
+// source graph gives the reference sequences, their lengths and their
+// breaks: an rGFA's SR:i:0 segments, or the W and P lines of the reference
+// sample. The windows are fixed by the source: tiles of 2, 5 and 20 Mb over
+// every reference sequence of 2 Mb or more.
+//
+// Each window [s, e) is cut as jbrowse-plugin-graphgenomeviewer 13.12.2
+// does at 1388 px: the snapped wide cut (host.ts snappedCut, HOLD_TIMES 2),
+// @gmod/gfa-tabix's getGraphForRange with hops 1, bandage-core's loadGraph,
+// then foldedCut at FOLD_PX bp per pixel of the snapped level
+// (model.ts wantedFoldBp).
+//
+// Usage: check-tier.mjs <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME]
+//          [--sizes 2000000,5000000,20000000] [--out windows.jsonl]
+// Run it through check-tier.sh, which installs the published packages.
+// Exits 1 when any window has a fault, 2 on a usage or input error.
+import { spawn } from 'node:child_process'
+import { createReadStream, createWriteStream, existsSync } from 'node:fs'
+import { createInterface } from 'node:readline'
+import { createGunzip } from 'node:zlib'
+import { TabixIndexedFile } from '@gmod/tabix'
+import { GfaTabixFile } from '@gmod/gfa-tabix'
+import { loadGraph } from '@jbrowse/bandage-core/pipeline'
+import { foldedCut, FOLD_PX } from '@jbrowse/bandage-core/foldedCut'
+
+const WIDTH = 1388
+
+function usage(message) {
+  console.error(`check-tier: ${message}`)
+  console.error('usage: check-tier.mjs <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME] [--sizes a,b,c] [--out windows.jsonl]')
+  process.exit(2)
+}
+
+const args = process.argv.slice(2)
+const option = name => {
+  const i = args.indexOf(name)
+  if (i < 0) return undefined
+  const [, value] = args.splice(i, 2)
+  if (value === undefined) usage(`${name} needs a value`)
+  return value
+}
+const reference = option('--reference')
+const sizes = (option('--sizes') ?? '2000000,5000000,20000000').split(',').map(Number)
+const outPath = option('--out')
+if (args.length !== 2) usage('give a tier and its source graph')
+const [tierPath, sourcePath] = args
+for (const path of [tierPath, sourcePath]) if (!existsSync(path)) usage(`no file ${path}`)
+
+async function* lines(path) {
+  let input = createReadStream(path)
+  const head = await new Promise((resolve, reject) => {
+    const probe = createReadStream(path, { start: 0, end: 1 })
+    const parts = []
+    probe.on('data', d => parts.push(d)).on('end', () => resolve(Buffer.concat(parts))).on('error', reject)
+  })
+  if (head[0] === 0x1f && head[1] === 0x8b) input = input.pipe(createGunzip())
+  yield* createInterface({ input, crlfDelay: Infinity })
+}
+
+// The source's reference: for each sequence, its stretches [start, end), from
+// which its length and its breaks follow. awk cuts the lines down to the
+// columns needed before Node sees them: with --reference, the reference's W
+// lines, or failing those its P lines and the lengths of their segments; with
+// none, the SR:i:0 segments' tags.
+async function awkLines(path, program, each) {
+  const child = spawn('sh', ['-c', 'gzip -dcf -- "$1" | awk -F "\\t" -v OFS="\\t" "$2"', 'sh', path, program], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  for await (const line of createInterface({ input: child.stdout, crlfDelay: Infinity })) each(line.split('\t'))
+  const code = await new Promise(resolve => child.on('close', resolve))
+  if (code !== 0) usage(`reading ${path} failed (exit ${code})`)
+}
+
+const TAGS = `ln = length($3); sn = ""; so = ""; sr = ""
+  for (i = 4; i <= NF; i++) {
+    if ($i ~ /^LN:i:/) ln = substr($i, 6)
+    else if ($i ~ /^SN:Z:/) sn = substr($i, 6)
+    else if ($i ~ /^SO:i:/) so = substr($i, 6)
+    else if ($i ~ /^SR:i:/) sr = substr($i, 6)
+  }`
+
+async function sourceReference(path) {
+  const stretches = new Map()
+  const add = (name, start, end) => {
+    if (!stretches.has(name)) stretches.set(name, [])
+    stretches.get(name).push([start, end])
+  }
+  if (reference === undefined) {
+    await awkLines(path, `$1 == "S" { ${TAGS}; if (sr == "0" && sn != "") print sn, so, ln }`, c =>
+      add(c[0], +c[1], +c[1] + +c[2]),
+    )
+    if (!stretches.size) usage(`${path} has no SR:i:0 segments; name the reference with --reference`)
+  } else {
+    const named = name => name === reference || name.startsWith(`${reference}#`)
+    await awkLines(path, '$1 == "W" { print $2 "#" $3 "#" $4, $5, $6 }', c => {
+      if (named(c[0])) add(c[0], +c[1], +c[2])
+    })
+    if (!stretches.size) {
+      const paths = []
+      const needed = new Set()
+      await awkLines(path, '$1 == "P" { print $2, $3 }', c => {
+        if (!named(c[0])) return
+        paths.push(c)
+        for (const step of c[1].split(',')) needed.add(step.slice(0, -1))
+      })
+      const lengths = new Map()
+      await awkLines(path, `$1 == "S" { ${TAGS}; print $2, ln }`, c => {
+        if (needed.has(c[0])) lengths.set(c[0], +c[1])
+      })
+      for (const [name, steps] of paths) {
+        const range = /^(.*):(\d+)-(\d+)$/.exec(name)
+        const start = range ? +range[2] : 0
+        let bp = 0
+        for (const step of steps.split(',')) bp += lengths.get(step.slice(0, -1)) ?? 0
+        add(range ? range[1] : name, start, start + bp)
+      }
+    }
+    if (!stretches.size) usage(`no W or P line of ${path} names ${reference}`)
+  }
+  const merged = new Map()
+  for (const [name, list] of stretches) {
+    list.sort((a, b) => a[0] - b[0])
+    const out = []
+    for (const [s, e] of list) {
+      if (out.length && s <= out.at(-1)[1]) out.at(-1)[1] = Math.max(out.at(-1)[1], e)
+      else out.push([s, e])
+    }
+    merged.set(name, out)
+  }
+  return merged
+}
+
+// The whole tier, parsed by column: each node's own coordinate and rank, each
+// link once, and the points where each component off the reference meets a
+// reference node.
+async function readTier(path) {
+  const nodes = new Map()
+  const links = new Map()
+  let anchored = false
+  for await (const line of lines(path)) {
+    if (!line) continue
+    if (line[0] === '#') {
+      anchored ||= line.includes('layout:Z:anchored')
+      continue
+    }
+    const c = line.split('\t')
+    if (c[3] === 'N') {
+      if (!nodes.has(c[4])) {
+        nodes.set(
+          c[4],
+          anchored
+            ? { rank: +c[5], ref: c[6], start: +c[7], end: +c[8] }
+            : { rank: +c[5], ref: c[0], start: +c[1], end: +c[2] },
+        )
+      }
+    } else if (c[3] === 'L') {
+      const key = `${c[4]} ${c[5]}`
+      if (!links.has(key)) {
+        links.set(key, { a: c[4].slice(0, -1), as: c[4].at(-1), b: c[5].slice(0, -1), bs: c[5].at(-1) })
+      }
+    }
+  }
+  const parent = new Map()
+  const find = x => {
+    let r = x
+    while (parent.get(r) !== r) r = parent.get(r)
+    while (parent.get(x) !== r) {
+      const up = parent.get(x)
+      parent.set(x, r)
+      x = up
+    }
+    return r
+  }
+  for (const [id, n] of nodes) if (n.rank > 0) parent.set(id, id)
+  const pairs = [...links.values()].filter(l => nodes.has(l.a) && nodes.has(l.b))
+  for (const l of pairs) {
+    if (nodes.get(l.a).rank > 0 && nodes.get(l.b).rank > 0) parent.set(find(l.a), find(l.b))
+  }
+  const points = new Map()
+  const meet = (allele, ref, at) => {
+    const root = find(allele)
+    if (!points.has(root)) points.set(root, [])
+    points.get(root).push([ref, at])
+  }
+  for (const l of pairs) {
+    const [A, B] = [nodes.get(l.a), nodes.get(l.b)]
+    // a link leaves its source from the end its strand says, and enters its
+    // target at the start, or the end when reversed
+    if (A.rank > 0 && B.rank === 0) meet(l.a, B.ref, l.bs === '+' ? B.start : B.end)
+    if (B.rank > 0 && A.rank === 0) meet(l.b, A.ref, l.as === '+' ? A.end : A.start)
+  }
+  return { nodes, pointsOf: id => (nodes.get(id)?.rank > 0 ? (points.get(find(id)) ?? []) : []) }
+}
+
+function openTabix(path) {
+  const csi = existsSync(`${path}.csi`)
+  const file = new TabixIndexedFile(csi ? { path, csiPath: `${path}.csi` } : { path, tbiPath: `${path}.tbi` })
+  return {
+    getLines: (ref, s, e, o) => file.getLines(ref, s, e, o),
+    getHeaderLines: async () => (await file.getHeader()).split('\n').filter(Boolean),
+    getReferenceSequenceNames: o => file.getReferenceSequenceNames(o),
+  }
+}
+
+const snapLevel = span => 2 ** (Math.ceil(Math.log2(span) * 2 - 1e-9) / 2)
+function cutOf(s, e, length) {
+  const level = snapLevel(e - s) * 2
+  const centre = Math.round((s + e) / level) * (level / 2)
+  return {
+    start: Math.max(0, Math.round(centre - 0.75 * level)),
+    end: Math.min(length, Math.round(centre + 0.75 * level)),
+  }
+}
+
+// A node's span on its own sequence, before the cut clipped it.
+const span = n => {
+  const start = n.unclipped?.start ?? n.stable?.start
+  return { start, end: start + (n.unclipped?.length ?? n.length) }
+}
+
+function judge(graph, ref, cut, tier, breaks) {
+  const onRef = n => n.stable?.rank === 0 && n.stable.refName === ref
+  const ids = new Set(graph.nodes.map(n => n.id))
+  const parent = new Map(graph.nodes.map(n => [n.id, n.id]))
+  const find = x => {
+    while (parent.get(x) !== x) x = parent.get(x)
+    return x
+  }
+  for (const edge of graph.edges) {
+    if (ids.has(edge.from) && ids.has(edge.to)) parent.set(find(edge.from), find(edge.to))
+  }
+  const faults = { outside: [], floating: [], split: [] }
+  const beyond = []
+  for (const n of graph.nodes) {
+    if (onRef(n) || tier.nodes.get(n.name)?.rank === 0) continue
+    const at = tier.pointsOf(n.name).filter(p => p[0] === ref).map(p => p[1])
+    if (at.length && (at.every(p => p < cut.start) || at.every(p => p > cut.end))) {
+      faults.outside.push([n.name, n.length, Math.min(...at), Math.max(...at)])
+    }
+  }
+  const anchoredPieces = new Set(graph.nodes.filter(onRef).map(n => find(n.id)))
+  const pieces = new Map()
+  for (const n of graph.nodes) {
+    const root = find(n.id)
+    if (anchoredPieces.has(root)) continue
+    if (!pieces.has(root)) pieces.set(root, [])
+    pieces.get(root).push(n.name)
+  }
+  for (const names of pieces.values()) faults.floating.push([names.length, names.slice(0, 5)])
+  // the drawn reference's pieces: reference nodes joined by drawn links
+  // between reference nodes. On a pggb graph the reference passes a repeat's
+  // node at each copy and the node has the coordinate of its first pass, so
+  // two nodes next to each other by coordinate can be joined through it.
+  const refParent = new Map(graph.nodes.filter(onRef).map(n => [n.id, n.id]))
+  const refFind = x => {
+    while (refParent.get(x) !== x) x = refParent.get(x)
+    return x
+  }
+  for (const edge of graph.edges) {
+    if (refParent.has(edge.from) && refParent.has(edge.to)) refParent.set(refFind(edge.from), refFind(edge.to))
+  }
+  const backbone = graph.nodes.filter(onRef).sort((a, b) => span(a).start - span(b).start)
+  for (let i = 1; i < backbone.length; i++) {
+    const [a, b] = [backbone[i - 1], backbone[i]]
+    if (refFind(a.id) === refFind(b.id)) continue
+    const [from, to] = [span(a).end, span(b).start]
+    // a break in the source's reference between the two excuses the gap
+    const broken = breaks.some(([gapStart, gapEnd]) => gapStart <= to && gapEnd >= from)
+    if (broken) continue
+    // a reference node past the cut, drawn as the far end of a link, is not
+    // the reference the cut draws
+    const inCut = from <= cut.end && to >= cut.start
+    ;(inCut ? faults.split : beyond).push([a.name, b.name, from, to])
+  }
+  return { faults, beyond }
+}
+
+const [source, tier] = await Promise.all([sourceReference(sourcePath), readTier(tierPath)])
+const tabix = openTabix(tierPath)
+const tierSequences = new Set((await tabix.getReferenceSequenceNames()) ?? [])
+const tierEnd = new Map()
+for (const n of tier.nodes.values()) {
+  if (n.rank === 0) tierEnd.set(n.ref, Math.max(tierEnd.get(n.ref) ?? 0, n.end))
+}
+let mismatch = 0
+for (const [name, end] of tierEnd) {
+  const stretches = source.get(name)
+  if (!stretches || end > stretches.at(-1)[1]) {
+    console.error(`check-tier: the tier's reference ${name} runs to ${end}, past the source's ${stretches ? stretches.at(-1)[1] : 'nothing'}`)
+    mismatch++
+  }
+}
+if (mismatch) process.exit(2)
+
+const out = outPath ? createWriteStream(outPath) : null
+const totals = { windows: 0, faulty: 0, outside: 0, floating: 0, split: 0 }
+const shown = { outside: 0, floating: 0, split: 0 }
+for (const [ref, stretches] of [...source].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
+  const length = stretches.at(-1)[1]
+  if (length < 2e6 || !tierSequences.has(ref)) continue
+  const breaks = []
+  for (let i = 1; i < stretches.length; i++) breaks.push([stretches[i - 1][1], stretches[i][0]])
+  for (const size of sizes) {
+    for (let s = 0; s + size <= length; s += size) {
+      const e = s + size
+      const cut = cutOf(s, e, length)
+      const below = Math.round((FOLD_PX * (size / WIDTH) * snapLevel(size)) / size)
+      const text = await new GfaTabixFile({ graph: tabix }).getGraphForRange(ref, cut.start, cut.end, { hops: 1 })
+      const graph = foldedCut(loadGraph(text, 'w', {}), below, { region: cut }).graph
+      const { faults, beyond } = judge(graph, ref, cut, tier, breaks)
+      totals.windows++
+      const counts = Object.fromEntries(Object.entries(faults).map(([k, v]) => [k, v.length]))
+      if (counts.outside + counts.floating + counts.split) totals.faulty++
+      for (const kind of Object.keys(shown)) {
+        totals[kind] += counts[kind]
+        if (counts[kind] && shown[kind] < 3) {
+          shown[kind]++
+          console.log(`${kind}\t${ref}:${s + 1}-${e}\t${JSON.stringify(faults[kind].slice(0, 3))}`)
+        }
+      }
+      out?.write(`${JSON.stringify({ ref, s, e, cut: [cut.start, cut.end], below, nodes: graph.nodes.length, ...faults, splitBeyondCut: beyond })}\n`)
+    }
+  }
+}
+out?.end()
+console.log(
+  `${totals.faulty} of ${totals.windows} windows fail: ${totals.outside} outside alleles, ` +
+    `${totals.floating} floating pieces, ${totals.split} splits in the reference`,
+)
+process.exit(totals.faulty ? 1 : 0)

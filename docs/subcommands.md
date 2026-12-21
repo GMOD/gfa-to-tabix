@@ -85,12 +85,10 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 
 `<prefix>.config.json` is ready to merge into a JBrowse config. It loads the
 [graph genome viewer plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
-and holds a graph track and, with a bubble file, two bubble tracks. For a plain
-GFA, `<prefix>.graph.bed.gz` and the tier are in the contig layout and no
-`.contig` file is written, since in the anchored layout the tool files a
-segment under every reference position its branch spans, which on pggb's
-collapsed repeats is megabases. A graph track written by hand lists the file
-and its index:
+and holds a graph track and, with a bubble file, two bubble tracks. The fine
+index and the tier are in the anchored layout for every graph, so a cut of
+either returns the alleles that meet the reference in it and no others. A
+graph track written by hand lists the file and its index:
 
 ```json
 {

@@ -32,7 +32,10 @@ and each costs a reader a compressed block.
 
 - **Cause:** `widen` in `src/anchor.rs` keeps one minimum and maximum per
   reference sequence, so a component attached at 1 Mb and 40 Mb files as 1-40 Mb.
-  A reference node's links share the interval of its deletion link
+  Up to 6.3.1 a component spanned the whole of each reference node it linked
+  to, and a reference node's links shared the interval of its deletion link;
+  the widths below are from then. Rows are now filed by the
+  [points where they meet the reference](../index-details.md#layouts-which-reference-interval-a-row-is-filed-under)
 - **Minigraph-Cactus and rGFA graphs:** the reference passes each node once, so
   no interval spans megabases for a repeat's sake. An interval still runs from
   the start of the first reference node its component links to to the end of

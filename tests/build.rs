@@ -143,7 +143,7 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
   "reference": "ref",
   "format": 2,
   "index": "my-graph.v1",
-  "contig": "my-graph.v1",
+  "contig": "my-graph.v1.contig",
   "tier": {
     "prefix": "my-graph.v1.fold50",
     "foldBelowBp": 50,
@@ -229,21 +229,24 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
         gunzip(&dir.join("my-graph.v1.bubbles.bed.gz")),
         "ref#1#chr\t4\t6\t4\t2\t0\t1\t2\t.\t.\t.\t1@4,4\n"
     );
-    for kind in ["graph", "fold50.graph"] {
+    for kind in ["graph", "contig.graph", "fold50.graph"] {
         assert!(dir.join(format!("my-graph.v1.{kind}.bed.gz.tbi")).exists());
     }
-    // a plain GFA's one index is the contig layout
-    let index = gunzip(&dir.join("my-graph.v1.graph.bed.gz"));
-    assert!(
-        index.lines().next().unwrap().contains("layout:Z:contig"),
-        "{index}"
-    );
-    // a plain GFA's tier is in the contig layout, as the track's fine index is
-    let tier = gunzip(&dir.join("my-graph.v1.fold50.graph.bed.gz"));
-    assert!(
-        tier.lines().next().unwrap().contains("layout:Z:contig"),
-        "{tier}"
-    );
+    // a plain GFA's index and tier are anchored, as an rGFA's are
+    for (file, layout) in [
+        ("graph", "anchored"),
+        ("contig.graph", "contig"),
+        ("fold50.graph", "anchored"),
+    ] {
+        let text = gunzip(&dir.join(format!("my-graph.v1.{file}.bed.gz")));
+        assert!(
+            text.lines()
+                .next()
+                .unwrap()
+                .contains(&format!("layout:Z:{layout}")),
+            "{file}: {text}"
+        );
+    }
     fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -275,14 +278,13 @@ fn a_segment_the_reference_reads_reversed_is_written_forward() {
     assert!(links.contains("\t1+\t2+\t"), "{links}");
     assert!(links.contains("\t2+\t4+\t"), "{links}");
     assert!(!links.contains('-'), "{links}");
-    assert!(!dir.join("out.contig.graph.bed.gz").exists());
     assert_eq!(
         gunzip(&dir.join("out.bubbles.bed.gz")),
         "ref#1#chr\t4\t6\t4\t2\t0\t1\t2\t.\t.\t.\t1@4,4\n"
     );
     assert_eq!(
         rows(&gunzip(&dir.join("out.fold50.graph.bed.gz")), "N"),
-        "ref#1#chr\t0\t9\t1\t0\n"
+        "ref#1#chr\t0\t9\t1\t0\tref#1#chr\t0\t9\n"
     );
     fs::remove_dir_all(&dir).unwrap();
 }
@@ -362,8 +364,8 @@ fn without_gfatools_an_rgfa_from_stdin_builds_with_no_bubbles() {
     );
     assert_eq!(
         rows(&gunzip(&dir.join("out.graph.bed.gz")), "N"),
-        "chr1\t0\t13\ts3\t1\tb#1#c\t100\t103\n\
-         chr1\t0\t8\ts1\t0\tchr1\t0\t8\n\
+        "chr1\t0\t8\ts1\t0\tchr1\t0\t8\n\
+         chr1\t7\t9\ts3\t1\tb#1#c\t100\t103\n\
          chr1\t8\t13\ts2\t0\tchr1\t8\t13\n"
     );
     fs::remove_dir_all(&dir).unwrap();
@@ -593,8 +595,10 @@ fn a_partly_tagged_graph_with_no_paths_skips_gfatools() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+// Every graph's fine index is anchored, with the contig layout beside it,
+// each the file the bare command writes in that layout.
 #[test]
-fn build_writes_the_contig_index_the_bare_command_writes() {
+fn build_writes_the_indexes_the_bare_command_writes() {
     for (gfa, reference) in [
         ("alleles.gfa", &[][..]),
         ("paths.gfa", &["--reference", "ref#1"]),
@@ -610,31 +614,28 @@ fn build_writes_the_contig_index_the_bare_command_writes() {
         args.extend(reference);
         let output = build(&dir, &args, None);
         assert!(output.status.success(), "{gfa}: {output:?}");
-        let output = spawn(
-            Command::new(BINARY)
-                .args([&gfa, "--layout", "contig", "-o"])
-                .arg(dir.join("index"))
-                .args(reference)
-                .stdin(Stdio::null())
-                .stdout(Stdio::piped())
-                .stderr(Stdio::piped()),
-        )
-        .wait_with_output()
-        .unwrap();
-        assert!(output.status.success(), "{gfa}: {output:?}");
-        // an rGFA's contig layout sits beside its anchored index; a plain
-        // GFA's is its one index
-        let contig = if reference.is_empty() {
-            "out.contig.graph.bed.gz"
-        } else {
-            assert!(!dir.join("out.contig.graph.bed.gz").exists(), "{gfa}");
-            "out.graph.bed.gz"
-        };
-        assert_eq!(
-            fs::read(dir.join(contig)).unwrap(),
-            fs::read(dir.join("index.graph.bed.gz")).unwrap(),
-            "{gfa}"
-        );
+        for (layout, built) in [
+            ("anchored", "out.graph.bed.gz"),
+            ("contig", "out.contig.graph.bed.gz"),
+        ] {
+            let output = spawn(
+                Command::new(BINARY)
+                    .args([&gfa, "--layout", layout, "-o"])
+                    .arg(dir.join(layout))
+                    .args(reference)
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::piped())
+                    .stderr(Stdio::piped()),
+            )
+            .wait_with_output()
+            .unwrap();
+            assert!(output.status.success(), "{gfa}: {output:?}");
+            assert_eq!(
+                fs::read(dir.join(built)).unwrap(),
+                fs::read(dir.join(format!("{layout}.graph.bed.gz"))).unwrap(),
+                "{gfa} {layout}"
+            );
+        }
         fs::remove_dir_all(&dir).unwrap();
     }
 }
