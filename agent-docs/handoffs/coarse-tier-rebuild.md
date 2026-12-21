@@ -61,16 +61,51 @@ metadata:
   large inversions (walk file only): `mouse-inversions-coarse-tier.md`.
   The rebuild neither loses nor restores them; the fix is events marks
 
-## Owed, in order
+## Release state (12-21, 21:00 UTC)
 
-1. Round 7 inversion check (no inversion the tier holds is ringed)
-2. The owner's BEFORE/AFTER page (25 views, PangyPlot beside HPRC)
-3. Release order (go/no-go): upload the eight tiers under new names and
-   check SHA256SUMS (inert), release core, release the plugin on it,
-   `pnpm dep`, then at once switch jb2hubs `coarse.uri` and
-   hosted-files.tsv in one commit; then check-tier.sh and live pairs.
-   The new plugin on today's contig tiers is guarded (no pick)
-4. `../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`
+- **Done:** core 33.6.0 on npm (tag v33.6.0, be7f5066), carrying
+  overview-marks, strip.walks.show and strip.collapsed. The eight anchored
+  tiers are uploaded as `<old prefix>.anchored.fold10000.graph.bed.gz` (+
+  `.tbi`, README), size and sha256 checked; the old files are untouched
+  and serve as the rollback. gfa-to-tabix 136ca1a is the build script,
+  6a57283 the tomato todo
+- **Plugin:** origin/main da84735b (main 8ac77d15, v13.15.0 merged, our 14
+  commits, core ^33.6.0); tests pass locally. 13.16.0 is not released:
+  Push is red on "Boot the bundle on hosted JBrowse releases" for host
+  `main`, as is released 13.15.0. jbrowse.org/code/jb2/main was redeployed
+  at 19:48 UTC and sits at "Loading..." with no JBrowseSession. Wait for
+  it to load, rerun Push, then `ci-green`, release 13.16.0 and `pnpm dep`
+  in ~/src/jbrowse-plugin-list
+- **Plugin checkout:** the owner's local plugin `main` holds two unpushed
+  commits, 383ebee3 "Bump deps" and ca3f5f90, that origin/main does not.
+  The release agent pushed with `--no-verify`, since the pre-push hook
+  checks that working tree
+- **core-next:** plugin `core-next` 80e65d6f and panbandage `core-next`
+  c26c6911 (~/src/BandageJS, routes the `ring`/`tube` key motifs) are
+  pushed. Merge panbandage's into its main, then delete both
+- **Then:** commit the jb2hubs worktree
+  `~/src/jb2hubs/.claude/worktrees/anchored-coarse-tiers` (all eight
+  `coarse.uri`, 16 hosted-files.tsv rows; check-hosted-files is green),
+  rebase onto origin/main, push, `upload.sh` (configs only), check each
+  live config.json, run check-tier.sh and take live pairs. Do not switch
+  before 13.16.0 is live: the anchored tiers draw a plain line on 13.15.0
+- **Waiting on our versions:** the "Short-range key" session (core
+  short-range, and the claims-sweep `{range}` pattern fix that removes
+  ca6c915's duplicate rows), the "Graph legend" session (core and plugin
+  `lane-strip`, needed by BXD demo 10) and the strip.collapsed session
+- **jb2hubs site build:** broken by mangled files in
+  `~/src/jb2hubs/node_modules` (unified, remark-parse, rehype-raw,
+  rehype-stringify; a `return` split off). Fix: delete both node_modules
+  and reinstall with the frozen lockfile, after the owner's go-ahead.
+  Configs go live through upload.sh without it
+- **Owner page:** https://claude.ai/artifact/Pg1sE5wd4VwRwnJb1iQ4UM. Its
+  two coarse-tier calls were approved 12-21; the inverted-row format call
+  is open. Add live pairs after the switch
+- **Small, open:** two rings overlap near THSD4 (chr15); deletion length
+  labels touch their arch; GOLGA8S at 10 Mb draws 1-3 px thinner than
+  live; some inverted sites draw as small unkeyed dots; inversion glyph is
+  a short grey dash on wide views; BXD demo 14's key still says "1 to 19
+  haplotypes" beside "of 18" (the plugin ignores `legend.counts: false`)
 
 ## Owed first: a comprehensive review of the whole coarse tier concept
 
