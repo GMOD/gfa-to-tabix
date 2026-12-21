@@ -64,10 +64,10 @@ metadata:
 ## Owed, in order
 
 1. Round 7 inversion check (no inversion the tier holds is ringed)
-3. The owner's BEFORE/AFTER page (25 views, PangyPlot beside HPRC)
-4. Release order (go/no-go): upload the eight tiers under new names and
+2. The owner's BEFORE/AFTER page (25 views, PangyPlot beside HPRC)
+3. Release order (go/no-go): upload the eight tiers under new names and
    check SHA256SUMS (inert), release core, release the plugin on it,
    `pnpm dep`, then at once switch jb2hubs `coarse.uri` and
    hosted-files.tsv in one commit; then check-tier.sh and live pairs.
    The new plugin on today's contig tiers is guarded (no pick)
-5. `../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`
+4. `../ideas/waiting-on-a-number/hprc-tier-from-base-level-graph.md`
