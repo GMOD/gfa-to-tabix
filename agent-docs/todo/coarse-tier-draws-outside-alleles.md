@@ -1,6 +1,6 @@
 ---
 name: coarse-tier-draws-outside-alleles
-description: The hosted HPRC graph track's coarse tier (fold10000, past 1000 bp/px) draws alleles from outside the window and keeps short alleles with a dangling end; users see both in plugin 13.4.0 and 13.5.0; a cut-side fix is being built, the tier-side root fixes are not.
+description: The hosted HPRC graph track's coarse tier (fold10000, past 1000 bp/px) draws alleles from outside the window and keeps short alleles with a dangling end; outside alleles are dropped at cut time since reader 14.4.0 on anchored tiers; filing by landing points was built and dropped 12-21; the seven contig-layout tiers still draw them until rebuilt anchored.
 metadata:
   repo: graph-walks, bandage-core, jbrowse-plugin-graphgenomeviewer, gfa-to-tabix
 ---
@@ -31,3 +31,10 @@ in JBrowse.
 - **Not built:** file an allele by where it lands (`anchor.rs`), and keep
   both ends of an allele in a fold tier; both change tier bytes and need
   the hosted tiers rebuilt
+
+## 12-21
+
+Filing by landing points was built (`file-by-points`) and dropped after
+three reviews: no picture changes, and cut edges lose a backbone link. The
+remaining fault is the seven contig-layout hosted tiers; see
+`../handoffs/coarse-tier-rebuild.md`.
