@@ -253,6 +253,10 @@ if [ -n "$hubs" ]; then
   page rowdrawn rowdrawn "$chr4" row-drawn
   page rowsdrawn rowsdrawn "$chr5wide" rows-drawn
   page region region "$chr4" region
+  # the live region's and the graph's alt text's window, which an Arabidopsis page prints bare ("Chr3:2,216,251-2,238,750.",
+  # "Graph of Chr3:2216251-2238750."), where HPRC's heading and alt text carry a title and lit rows
+  HUBS_DATASET=arabidopsis WALKS=${walks_of[arabidopsis]:-} page liveregion liveregion "TAIR10#0#Chr3:2205000-2250000" region
+  HUBS_DATASET=arabidopsis WALKS=${walks_of[arabidopsis]:-} page altregion altregion "TAIR10#0#Chr3:2205000-2250000" region
   plant regionwide regionwide forms on "$chr2" 'forms|page|page:region-wide'
   page placewords placewords "$fcgr" row-name
   page edgewords edgewords "$gstm1end" row-name

@@ -26,6 +26,8 @@
 #   rowdrawn      the map draws one row fewer than the page holds
 #   rowsdrawn     the largest row with a change left undrawn
 #   region        the heading names a window one base off the one read
+#   liveregion    the live region speaks a window one base off the one read
+#   altregion     the graph's alt text names a window one base off the one drawn
 #   regionwide    "A window over 300 kb opens in JBrowse only" where the page's limit is 150 kb
 #   placewords    each change's place in a name 20 kb on from where its haplotypes make it
 #   edgewords     a change running past the window's start said to end after it, and the other way
@@ -169,6 +171,8 @@ case $fault in
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
     others.length <= completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
+  liveregion) plant "$p/pangenomeProse.ts" '${title ?? formatRegion(region)}. ${said}' '${formatRegion({ ...region, end: region.end + 1 })}. ${said}' ;;
+  altregion) plant "$p/PangenomeGraph.tsx" '${drawn.chrom}:${drawn.start + 1}-${drawn.end}' '${drawn.chrom}:${drawn.start + 1}-${drawn.end + 1}' ;;
   region) plant "$p/PangenomeRegionBox.tsx" "{answer.title ?? located}{' '}" "{answer.title ?? located.replace(/,(\\d{3})-/, (_, d) => \`,\${String(Number(d) + 1).padStart(3, '0')}-\`)}{' '}" ;;
   regionwide)
     # jb2hubs states it from WIDE_WINDOW_NOTE in pangenomeWindow.ts since its pangenome-gate branch, in the box before
