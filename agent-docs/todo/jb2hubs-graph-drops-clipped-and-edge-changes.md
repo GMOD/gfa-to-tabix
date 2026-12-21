@@ -18,8 +18,9 @@ A change of 1 kb or more draws no branch in the page's graph when:
   `joinRecords` joins the two pieces only when `hopsTo` finds the gap under
   `FOLD_BELOW_BP`, graph-fold 4.2.1 `prepare-walks.ts` `openEnd` opens a
   branch only for a `beyond` end with `missingBp === 0`, and `foldedGraph`
-  drops `graph.gaps`. HG03017#2's 62,760 bp insertion at chr7:13,506,579
-  folds to 2 nodes, 1 edge, no branch.
+  drops `graph.gaps`. HG03017#2's 62,760 bp at chr7:13,506,579 folds to 2
+  nodes, 1 edge, no branch (no new bases there: an N gap between copies of
+  the flanks, see walks-release-path.md).
 - **its far end lies past the window**, sequence in the graph or not: the
   carrier's thread stops at the line with no arch.
 

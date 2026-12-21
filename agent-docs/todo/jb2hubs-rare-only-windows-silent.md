@@ -29,8 +29,9 @@ Drawing it there was tried and rejected the same day (jb2hubs branch
 `quiet-graph`, 36b71ef, not merged): the graph drew one straight line under
 "Changes under 1 kb are left out." where the walk file holds larger changes.
 In 60 random 40 kb HPRC windows, 43 had no row and 3 of those drew a single
-line over a change of 1 kb or more: HG03017#2's 62,760 bp insertion at
-chr7:13,504,664-13,544,663 (2 nodes, no branch), HG03209#1's 336 bp replaced
+line over a change of 1 kb or more: HG03017#2's 62,760 bp at
+chr7:13,504,664-13,544,663 (2 nodes, no branch; since found to hold no new
+bases, an N gap between copies of the flanks), HG03209#1's 336 bp replaced
 by 16,449 bp at chr2:205,042,278-205,082,277, and 11 and 34 kb deletions past
 the right edge at chr7:62,782,097-62,822,096. A quiet window has
 `unplaced = false`, so none of `answerParts`' tests for a graph without rows

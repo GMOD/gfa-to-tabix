@@ -199,7 +199,8 @@ The fault: `todo/jb2hubs-graph-drops-clipped-and-edge-changes.md`. The owner,
   stretch starts with 9.6 kb of GRCh38 20,310,432-20,320,026, so the
   haplotypes leave 9.6 kb later than drawn; chr10:133.41: 3.5 kb of reference
   first; chr1:2.63 72 of 354 on another copy of a tandem array. Agree: chr7
-  (a tandem dup, 24.6 of 62.8 kb novel), chr2, chr16. Whether to ship, change
+  (a 38 kb tandem copy around 24.6 kb of N, no new bases: see
+  walks-release-path.md), chr2, chr16. Whether to ship, change
   or hold the drawing: Fable review (`review-leftout-fable`) and an
   independent Opus read (`review-leftout-opus`) done; both say not as built.
   Fable: the place the record stops is true (407/407 against the GFA); what
