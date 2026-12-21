@@ -1,0 +1,4 @@
+drawn: exit 0, 19 s: rows 93, marks 5, red marks 0, red verdicts 0; events 0.5s, VCF 18.3s over 16,913 lines, 2,748 MB, longest 1,816.9 MB
+missing: red, 20 s: plant missing: chr9:41181682+..41786331- own 36062198 missing 36062198 haps 329: no-record=1
+centromere: red, 21 s: plant centromere: chr17:21990656+..26716639+ own 324706 missing 324706 haps 248: no-record=1
+size: red, 17 s: plant size: chr15:23291222+..23428294+ own 568056 missing 0 haps 333: size-off=1

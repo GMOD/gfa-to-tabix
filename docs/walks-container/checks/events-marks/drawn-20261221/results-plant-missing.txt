@@ -1,0 +1,16 @@
+ok   chr15:20000001-30000000	chr15:23,291,222+..23,428,294+	span 137,072	own 518,025..518,056	rows 2	haps 2	size=1 nested=1
+ok   chr15:20000001-30000000	chr15:23,291,222+..23,430,051+	span 138,829	own 639,926..639,991	rows 3	haps 3	size=3
+ok   chr15:20000001-30000000	chr15:30,071,314+..30,547,357+	span 476,043	own 6,962..6,997	rows 13	haps 32	size=32
+ok   chr1:116000001-126000000	chr1:120,456,995+..120,930,987+	span 473,992	own 151,626..158,356	rows 74	haps 136	nested=136
+ok   chr1:116000001-126000000	chr1:120,456,995+..120,935,572+	span 478,577	own 156,586..156,586	rows 1	haps 1	nested=1
+RED  plant:missing	chr9:41,181,682+..41,786,331-	span 604,649	own 36,062,198..36,062,198	rows 1	haps 1	no-record=1
+
+chr15:20000001-30000000: marks 3, size=36 nested=1
+chr1:116000001-126000000: marks 2, nested=137
+plant:missing: marks 1, no-record=1
+all: size=36 nested=138 no-record=1 uncalled=0 ref=0 size-off=0
+|ALT-REF - row| over 36 size calls (tolerance < 1000): 0:13 1:21 2-9:1 10-99:1 100-999:0 1000-9999:0 10000+:0; max 21
+red: plant:missing chr9:41181682+..41786331- own 36062198 HG04160#1 no-record record  ref  LV  allele  ALT-REF  row 35457549 inside .1 ref46609 alt1706
+no-record: 1 haplotypes; 1 called ref or ALT at a top-level record inside the span, 0 called only "." there
+plant missing: chr9:41181682+..41786331- own 36062198 missing 36062198 haps 329: no-record=1
+rows 94, marks 6, red marks 1, red verdicts 1; events 0.5s, VCF 19.0s over 76,218 lines, 2,851 MB, longest 1,816.9 MB
