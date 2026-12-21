@@ -41,7 +41,8 @@ CI runs these on every push:
   JBrowse scripts it replaced, which name a row's assemblies where the index
   has bits (`scripts/index-rows.py` turns the bits into names)
 - `scripts/parity-fold.sh`: `fold` against the fold bandage-core runs in the
-  graph track, byte for byte
+  graph track, byte for byte but for which end a link is read from on one
+  fixture
 
 `scripts/check-windows.sh <gfa-to-tabix binary> <gfa-tabix-js checkout>`
 holds @gmod/gfa-tabix's cut over windows to `scripts/window-oracle.py`. It
