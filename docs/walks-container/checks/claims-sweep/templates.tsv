@@ -318,6 +318,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] link direction	bc32-link-heads	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
+[svg text] skips {ref} past the region's edge	bc29-skip-key	no	none	
 [svg text] turns to read {ref} backwards	bc32-turn-key	no	none	
 [svg text] inversion	bc32-turn-key	no	none	
 [svg text] walk runs backwards along the node	bc-lane-heads	no	none	
