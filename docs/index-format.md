@@ -9,7 +9,7 @@ nodes that are not on the reference.
 |---|---|
 | **Holds** | one row per node and one per link; no bases and no haplotype paths |
 | **Files** | `<prefix>.graph.bed.gz` and its `.tbi` |
-| **Coordinates** | the reference genome's, except under [`--layout contig`](index-details.md#layouts-which-reference-interval-a-row-is-filed-under) and for [giant components](index-details.md#giant-components---max-component-filed-under-their-own-coordinates), whose nodes have their own |
+| **Coordinates** | the reference genome's, with [a few exceptions](index-details.md#layouts-which-reference-interval-a-row-is-filed-under) |
 | **Is it Tabix?** | Yes. `tabix`, htslib and any Tabix library read it |
 | **Written from** | an rGFA, or a plain GFA with paths ([inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)) |
 
@@ -27,30 +27,16 @@ tool files s5 under chr1 10-40, from the start of s2 to the end of s4:
 
 ![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](figures/overview.svg)
 
-A query of chr1:13-18 therefore returns s5 beside s2, with the links around them:
-
-```
-$ tabix example.graph.bed.gz chr1:13-18
-chr1  0   40  L  s1+  s2+  chr1   0   10  0  chr1   10  20  0
-chr1  0   40  L  s2+  s3+  chr1   10  20  0  chr1   20  30  0
-chr1  0   40  L  s2+  s5+  chr1   10  20  0  CHM13  10  25  1
-chr1  10  20  N  s2   0    chr1   10  20
-chr1  10  40  L  s3+  s4+  chr1   20  30  0  chr1   30  40  0
-chr1  10  40  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
-chr1  10  40  N  s5   1    CHM13  10  25
-```
-
-Rank is 0 for a node on the reference and higher for one off it. A link's
-interval can be wider than its two nodes, so that a query inside a bubble
-returns every link of the bubble
-([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
+The query `tabix example.graph.bed.gz chr1:13-18` therefore returns the two
+yellow rows, s2 and s5. It also returns
+[the links around them](#the-whole-query-nodes-and-links).
 
 ## The header, node rows and link rows
 
 The file is tab-separated: header lines, then one row per node and one per
 link. Columns 1 to 3 are the interval the row is filed under, 0-based and
-half-open as in BED, and column 4 is the kind of row.
-The first rows of `paths.graph.bed.gz` from
+half-open as in BED, and column 4 is the kind of row. The first rows of
+`paths.graph.bed.gz` from
 `gfa-to-tabix tests/data/paths.gfa --reference ref -o paths`, with each tab
 shown as two spaces:
 
@@ -108,6 +94,23 @@ leaves out columns 7 to 9 and the `SB:H:` tag follows `rank`.
 
 Columns 15 and 16 have the same tag name, so a reader takes them by position.
 Rows read from rGFA tags have no `SB:H:` tag.
+
+### The whole query, nodes and links
+
+```
+$ tabix example.graph.bed.gz chr1:13-18
+chr1  0   40  L  s1+  s2+  chr1   0   10  0  chr1   10  20  0
+chr1  0   40  L  s2+  s3+  chr1   10  20  0  chr1   20  30  0
+chr1  0   40  L  s2+  s5+  chr1   10  20  0  CHM13  10  25  1
+chr1  10  20  N  s2   0    chr1   10  20
+chr1  10  40  L  s3+  s4+  chr1   20  30  0  chr1   30  40  0
+chr1  10  40  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
+chr1  10  40  N  s5   1    CHM13  10  25
+```
+
+A link's interval can be wider than its two nodes, so that a query inside a
+bubble returns every link of the bubble
+([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
 
 ## Options
 

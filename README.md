@@ -2,7 +2,16 @@
 
 gfa-to-tabix indexes a pangenome graph by genome coordinate, so a genome browser
 can fetch any region of it from a static web host without downloading the whole
-graph. It reads a GFA and writes two kinds of file:
+graph.
+
+A node off the reference has no reference position, so gfa-to-tabix files it
+under the stretch of reference between where paths leave to reach it and where
+they rejoin, with the nodes at both ends. A `tabix` query of chr1:13-18 then
+returns the reference node s2 and the CHM13 node s5, with the links around them:
+
+![Reference nodes s1 to s4 in a row along chr1, 0 to 40, and CHM13's node s5 above them, linked from s2 and into s4. A box encloses s2, s3, s4 and s5, and its foot on the chr1 axis is a thick line from 10 to 40, labelled s5 filed under chr1 10-40. The region chr1:13-18 is a yellow band across s2. On the right, the node rows of example.graph.bed.gz, whole, under the column heads filed under, node, rank and own coordinate. The rows of s2 and s5, which the query returns, are lit yellow; s5's filed range, chr1 10 40, sits in a chip like the box, and its own coordinate is CHM13 10 25](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/overview.svg)
+
+The tool reads a GFA and writes two kinds of file:
 
 | | Node and link index | Walk file |
 |---|---|---|
@@ -10,7 +19,7 @@ graph. It reads a GFA and writes two kinds of file:
 | **Files** | `out.graph.bed.gz` + `.tbi` | `out.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
 | **Command** | `gfa-to-tabix graph.gfa -o out` | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
-| **Input** | an rGFA from minigraph or Minigraph-Cactus, or a plain GFA with P or W lines | a GFA with P or W lines, integer node ids and its small variants, as `vg convert -f` or pggb writes |
+| **Input** | an rGFA from minigraph or Minigraph-Cactus, or a plain GFA with P or W lines | a GFA with P or W lines and integer node ids, as `vg convert -f` or pggb writes |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
 
 In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads
