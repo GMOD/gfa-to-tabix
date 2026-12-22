@@ -508,7 +508,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 {n} variants under {bp} hidden	bc-threadfold-key	no
 {n} variant under {bp} hidden, {n} in most haplotypes	bc-threadfold-key	no
 {n} variant under {bp} hidden	bc-threadfold-key	no
-Not every change is drawn at this zoom	bc-threadfold-key	yes
+{n} haplotypes break off near {bp}: the graph lacks {bp} of each	bc-threadfold-key	no
+{n} haplotypes break off near {bp}: the graph lacks {bp}–{bp} of each	bc-threadfold-key	no
+{n} haplotypes break off between {n} and {bp}: the graph lacks {bp} of each	bc-threadfold-key	no
+{n} haplotypes break off between {n} and {bp}: the graph lacks {bp}–{bp} of each	bc-threadfold-key	no
+{n} haplotype breaks off near {bp}: the graph lacks {bp} of it	bc-threadfold-key	no
 # hubs-method: jb2hubs' closed Method fold on each /pangenomes/<id> page, static Astro markup that hubsPage.mjs does not render, so
 # no sweep sees these yet; listed so a sweep that renders the page finds them. Its haplotype counts are held outside the sweep by
 # jb2hubs' check-pangenome-assets, which reads them again from each walk-file or sidecar header.

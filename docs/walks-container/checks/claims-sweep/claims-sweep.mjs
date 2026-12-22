@@ -455,6 +455,41 @@ const exitHeld = (c, deletions) => {
   return said && (link === undefined) === (c.part !== 'ends') ? (said() ? 'same' : 'differs') : undefined
 }
 
+// The key's "347 haplotypes break off near 2.65 Mb: the graph lacks 10.1–320 kb
+// of each", held to the walk file's runs of the window: the haplotypes with a
+// fragment that departs past it through `belowBp` or more the graph lacks, from a
+// base `belowBp` or more inside the reference read, and the least and most bp.
+// A key that says it of none, or leaves it out where some do, differs
+const BREAKS = /^([\d,]+) haplotypes? breaks? off (.+): the graph lacks (.+) of (?:it|each)$/
+const breaksHeld = (claims, runs, belowBp) => {
+  const { walks, stretches } = runs
+  const reference = walks.names.findIndex(name => haplotypeName(name) === haplotypeName(runs.refName))
+  const spans = [...stretches.starts].flatMap((start, k) => (k >= walks.offsets[reference] && k < walks.offsets[reference + 1] ? [[start, start + stretches.bp[k]]] : []))
+  const [from, to] = [Math.min(...spans.map(([s]) => s)), Math.max(...spans.map(([, e]) => e))]
+  const broken = walks.names.flatMap((name, p) =>
+    walks.offsets[p] === walks.offsets[p + 1]
+      ? []
+      : ['before', 'after'].flatMap(side => {
+          const { kinds, missingBp } = walks[side]
+          const k = side === 'before' ? walks.offsets[p] : walks.offsets[p + 1] - 1
+          const at = stretches.starts[k] + ((side === 'after') === (stretches.against[k] === 0) ? stretches.bp[k] : 0)
+          return gt.END_KINDS[kinds[p]] === 'beyond' && missingBp[p] >= belowBp && at - from >= belowBp && to - at >= belowBp ? [{ haplotype: haplotypeName(name), missingBp: missingBp[p], at }] : []
+        }),
+  )
+  const text = claims.find(c => c.surface === 'plugin-key' && c.part === 'breaks')?.text
+  const [, count, where, lacks] = BREAKS.exec(text ?? '') ?? []
+  const missing = broken.map(b => b.missingBp)
+  const places = [...(where ?? '').matchAll(/[\d.]+/g)].map(([n]) => Number(n) * (where.endsWith('Mb') ? 1e6 : 1e3))
+  const same =
+    broken.length === 0
+      ? text === undefined
+      : count !== undefined &&
+        Number(count.replaceAll(',', '')) === new Set(broken.map(b => b.haplotype)).size &&
+        lacks === formatBpSpan(Math.min(...missing), Math.max(...missing)) &&
+        places.every(place => broken.some(b => Math.abs(b.at - place) <= (to - from) / 10))
+  return { c: { surface: 'plugin-key', part: 'breaks', text: text ?? 'no haplotype said to break off', scope: 'site', kind: 'window', el: 'drawing', span: null }, verdict: same ? 'same' : 'differs', matched: 'self', atEdge: false, there: broken.slice(0, 3).map(b => `${b.haplotype} at ${b.at} lacks ${b.missingBp}`) }
+}
+
 const compare = (narrow, other, walkers, deletions) => {
   const els = byElement(other)
   const printed = new Map()
@@ -749,6 +784,10 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
             const held = name === 'bare' ? ofHollow(claims) : notHollow(claims)
             record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined, deletionsOf(other.fold)))
           }
+        }
+        if (route === 'runs' || route === 'cut') {
+          const { runs } = route === 'runs' ? a : await attempt(readRuns(w, belowBp, gt.CUT_PRESETS.browser.context, new Set()))
+          if (runs) record(route, id, 'breaks', "the walk file's runs", [breaksHeld(claims, runs, belowBp)])
         }
         if (route === 'runs') {
           const c = foldRuns26(zeroCut(a.runs), belowBp)
