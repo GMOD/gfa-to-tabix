@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>gfa-to-tabix stores a pangenome graph in order along the genome</title>
+<rect width="900" height="420" rx="12" fill="#ffffff"/>
+<text x="450" y="52" font-size="21" fill="#1f2328" font-weight="600" text-anchor="middle">gfa-to-tabix stores a pangenome graph in order along the genome</text>
+<path d="M110,250 L230,322 L340,322 L280,250 Z" fill="#f6f8fa"/>
+<path d="M280,250 L340,322 L450,322 L450,250 Z" fill="#f6f8fa"/>
+<path d="M620,250 L560,322 L670,322 L790,250 Z" fill="#f6f8fa"/>
+<rect x="110" y="90" width="680" height="160" rx="12" fill="#f6f8fa"/>
+<path d="M450,250 L450,322 L560,322 L620,250 Z" fill="#fff1d6"/>
+<rect x="450" y="90" width="170" height="160" fill="#fff1d6" stroke="#9a6700" stroke-width="2"/>
+<rect x="130" y="150" width="130" height="60" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="300" y="150" width="130" height="60" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="462" y="150" width="46" height="60" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="562" y="150" width="46" height="60" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="640" y="150" width="130" height="60" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="509.0" y="105" width="52" height="28" rx="4" fill="#ddeaff" stroke="#0969da" stroke-width="1.5"/>
+<path d="M118,166 L501.0,166 C513.0,166 503.0,119 515.0,119 L555.0,119 C567.0,119 557.0,166 569.0,166 L782,166" fill="none" stroke="#0969da" stroke-width="4" stroke-linecap="round"/>
+<path d="M118,180 L782,180" fill="none" stroke="#8c959f" stroke-width="4" stroke-linecap="round"/>
+<path d="M118,194 L256,194 C291,246 431,246 466,194 L782,194" fill="none" stroke="#cf222e" stroke-width="4" stroke-linecap="round"/>
+<rect x="232" y="322" width="106" height="44" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="342" y="322" width="106" height="44" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<rect x="452" y="322" width="106" height="44" rx="4" fill="#9a6700" stroke="#9a6700"/>
+<rect x="562" y="322" width="106" height="44" rx="4" fill="#e6eaef" stroke="#c3cad3"/>
+<text x="96" y="185" font-size="15" fill="#59636e" text-anchor="end">graph</text>
+<text x="216" y="349.0" font-size="15" fill="#59636e" text-anchor="end">file</text>
+<text x="505.0" y="390" font-size="15" fill="#9a6700" font-weight="600" text-anchor="middle">fetch only this part</text>
+</svg>
