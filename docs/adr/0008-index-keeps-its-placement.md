@@ -1,6 +1,11 @@
 # ADR 0008: The node and link index keeps its placement
 
-- **Status:** accepted, 2026-10-30
+- **Status:** accepted, 2026-10-30. Superseded in part, 2026-12-22: a path
+  graph's graph track now reads its walk file and a coarse tier, on the hosted
+  pages and in the config `build` writes. What this record held against walk
+  files is met: [ADR 0009](0009-departure-records.md)'s records state the
+  detours and deletions across a window, and `fold` writes a path graph's
+  coarse tier. The index keeps its format and placement
 - **Decides:** that the index gets no new placement for path graphs, and
   which product a path graph's graph track reads meanwhile
 - **Measured by:** graph-walks 4.4's own cuts, the walk reader's

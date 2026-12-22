@@ -4,7 +4,7 @@ What each subcommand writes:
 
 | Subcommand              | Writes                                                           |
 | ----------------------- | ---------------------------------------------------------------- |
-| [build](#build-every-file-a-jbrowse-graph-track-reads) | the index, contig layout, coarse tier, bubbles, manifest and JBrowse config, from one read of the graph |
+| [build](#build-every-file-a-jbrowse-graph-track-reads) | the index, walk file, coarse tier, bubbles, manifest and JBrowse config |
 | [bubbles](#bubbles-a-plain-gfas-bubble-file-from-a-snarl-vcf) | a plain GFA's bubbles, from a snarl VCF |
 | [fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference) | the coarse tier: the graph with small variants folded |
 | [paths](#paths-one-row-per-bubble-and-sample-from-minigraph-calls) | one row per bubble and sample, from `minigraph --call` |
@@ -26,19 +26,45 @@ gfa-to-tabix build ecoli.gfa.gz --reference K12 --snarls ecoli.snarls.vcf -o eco
 | ---------------------------------- | -------------------------------------------------- |
 | `hprc.graph.bed.gz`                | the fine index, anchored layout                    |
 | `hprc.contig.graph.bed.gz`         | the contig layout                                  |
+| `ecoli.K12.walks.gz`               | a plain GFA's [walk file](walks-format-in-brief.md) |
 | `hprc.fold10000.graph.bed.gz`      | the coarse tier ([fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference)) |
 | `hprc.bubbles.bed.gz`              | the bubbles ([bubbles](#bubbles-a-plain-gfas-bubble-file-from-a-snarl-vcf)) |
 | `hprc.graph.json`                  | the [manifest](#the-manifest-paths-of-the-files-build-wrote) |
 | `hprc.config.json`                 | the tracks ([JBrowse config](#the-jbrowse-config-build-writes-and-a-graph-track-written-by-hand)) |
 
-For a plain GFA, such as `ecoli` above, the fine index and the coarse tier are
-in the contig layout, and there is no `.contig` file.
+For a plain GFA, such as `ecoli` above, the fine index is in the contig layout,
+and there is no `.contig` file. The graph track draws from the walk file up
+close and from the coarse tier zoomed out:
+
+| Graph | Up close | Coarse tier | Drawn past |
+| --- | --- | --- | --- |
+| rGFA | the fine index | folded under 10,000 bp, anchored layout | 1,000 bp per pixel |
+| plain GFA whose reference passes no segment twice, as Minigraph-Cactus writes | the walk file | folded under 10,000 bp, anchored layout | 1,000 bp per pixel |
+| plain GFA whose reference passes a segment twice, as pggb writes | the walk file | folded under 50 bp, contig layout | 5 bp per pixel |
+| plain GFA with no walk file | the fine index | folded under 50 bp, contig layout | 5 bp per pixel |
+
+The track folds small variants out of the walks it draws only where the
+reference passes no segment twice, so elsewhere the tier has to take over
+sooner.
+
+`build` writes no walk file, and notes why, where
+
+- the graph comes from stdin, since the walk file takes several reads of it
+- a segment's name is not an integer
+- the reference paths are of more than one sample, or the sample has more than
+  one haplotype in the graph
+- every path is the reference's
+- `--walks` refuses the graph for another reason
 
 Each `.bed.gz` gets a `.tbi`, or a `.csi` when a row lies past the 512 Mb a
 Tabix index holds. The config then sets
 `"csi": true` on each track whose files have one.
 
-- `--tier N` folds under N bp: default 10000 for an rGFA, 50 for a plain GFA
+- `--tier N` folds under N bp in place of the size above, and the track draws
+  the tier past N / 10 bp per pixel
+- The tier leaves out links that jump an assembly gap, as
+  [`fold --drop-n-skips`](#fold) does, where the reference's segments state
+  their sequence
 - `--max-component N` applies to the fine index and the coarse tier, as for
   the index; default 10000
 - `--assembly` sets the JBrowse assembly the tracks sit on. Default the
@@ -55,7 +81,9 @@ Tabix index holds. The config then sets
 - A plain GFA's bubbles come from `--snarls`, a `vg deconstruct -a` snarl VCF;
   without one there is no bubble file
 - `zstd -dc graph.gfa.zst | gfa-to-tabix build - -o graph` reads other
-  compression
+  compression, with no walk file
+- The walk file and the tier are what `--walks --refs` and
+  `fold --drop-n-skips` write, byte for byte
 
 <a id="the-manifest"></a>
 
@@ -71,6 +99,7 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
   "format": 2,
   "index": "hprc",
   "contig": "hprc.contig",
+  "walks": null,
   "tier": { "prefix": "hprc.fold10000", "foldBelowBp": 10000, "format": 2 },
   "bubbles": "hprc.bubbles.bed.gz"
 }
@@ -79,6 +108,7 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 - `reference`: the PanSN sample of the first reference segment (`GRCh38` from
   `GRCh38#0#chr1`), `null` when the backbone names have no sample
 - `index`, `contig`, `tier.prefix`: prefixes of `.graph.bed.gz` files
+- `walks`: the walk file, whose directory is beside it with `.idx` added
 - `format` is the format of `index` and `contig`, and `tier.format` is the
   format of the tier
 
@@ -88,12 +118,8 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 
 `<prefix>.config.json` is ready to merge into a JBrowse config. It loads the
 [graph genome viewer plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
-and holds a graph track and, with a bubble file, two bubble tracks. For a plain
-GFA, `<prefix>.graph.bed.gz` and the tier are in the contig layout and no
-`.contig` file is written, since in the anchored layout the tool files a
-segment under every reference position its branch spans, which on pggb's
-collapsed repeats is megabases. A graph track written by hand lists the file
-and its index:
+and holds a graph track and, with a bubble file, two bubble tracks. A graph
+track written by hand lists the file and its index:
 
 ```json
 {
@@ -133,8 +159,23 @@ and its index:
 
 - `coarse` names the coarse tier
   ([fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference))
-- The adapter takes walk files in `walksUri`; see
-  [readers](walks-reading.md#readers-and-hosted-hprc-files)
+- The adapter takes a walk file in `walksUri`, as a full address
+  ([readers](walks-reading.md#readers-and-hosted-hprc-files)), or in
+  `walksLocation`, which can be relative to the config, as `build` writes it:
+
+  ```json
+  "adapter": {
+    "type": "GfaTabixAdapter",
+    "walksLocation": { "uri": "ecoli.K12.walks.gz" },
+    "coarse": {
+      "uri": "ecoli.fold10000",
+      "foldBelowBp": 10000,
+      "format": 2
+    }
+  }
+  ```
+- A track with a walk file doesn't read the fine index. To color segments by how
+  many assemblies have them, add a second track on the fine index's `uri`
 
 <a id="bubbles"></a>
 
@@ -203,9 +244,17 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 - A link that skips less than `bp` along one sequence goes where the tier joins
   its two ends in less than `bp` without it. Otherwise it stays, since the change
   it is part of would be cut in two
-- `--layout` and `--max-component` should match the fine index's, so a tier
-  window returns what a fine window does. `--reference` takes a plain GFA's
-  reference, as for the index
+- `--layout anchored`, the default, suits a tier: a window then reads a large
+  allele whose ends lie past it, which the contig layout files elsewhere. The
+  exception is a graph whose reference passes many segments twice, as some
+  pggb graphs do, where the anchored layout files a segment under megabases.
+  `--max-component` should match the fine index's. `--reference` takes a plain
+  GFA's reference, as for the index
+- **A tier leaves out some large changes.** Of the changes of 10 kb or more that
+  haplotypes carry on four fly and Arabidopsis chromosomes, 3% to 7% are missing
+  from tiers folded under 10,000 bp, most of them near centromeres. Most start or
+  end inside another large allele. The walk file has them, so they show once the
+  view is zoomed in to it
 - `--drop-n-skips` leaves out links that jump reference at least half N. Such a
   link is a gap in the assembly, which a track would draw as a deletion. N is
   counted in the segments' sequence, so a GFA whose reference segments are `*`

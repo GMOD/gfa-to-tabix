@@ -19,6 +19,12 @@ Review C of 12-21 (`ada:~/claude-scratch/fbp-review-c/`, `out/depth.jsonl`,
   position in the anchored filing: chrY 4,017, bovine29 16.5, fly 0.1-0.2,
   HPRC rGFA 0.05. The writer knows it before writing a byte
 
+Since 12-22 `build` tells the two apart by whether the reference passes a segment
+twice: a tier is anchored where it passes none, contig elsewhere. What is left is a
+graph such as bovine29, whose reference repeats 27,474 segments and whose anchored
+tier is still far better: 1 of 40 windows of 14 kb at fault against contig's 20
+(`ada:~/claude-scratch/design-a-1222/`).
+
 To do: measure it on more graphs (pggb HPRC chromosomes, a cactus human
 chromosome) to place a threshold between ~17 and ~4,000; `build` picks
 contig above it and logs why. Fly, dog and arabidopsis are built with

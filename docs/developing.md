@@ -125,8 +125,9 @@ JBrowse has since dropped them for this tool.
   rows and the answers htslib's `tabix` gives from each index
 - `bubbles` matches `snarls_to_bubble_bed.py` as of the same commit
 - `build` replaced `build_pangenome_graph.sh`, which read the graph four
-  times. `build` parses it once and writes the files concurrently, about
-  three times faster on a chr22 SV rGFA
+  times. `build` parses it once for all but the walk file, whose writer reads
+  the GFA itself, and writes the files concurrently, about three times faster on
+  a chr22 SV rGFA
 
 ## Design decisions: the ADRs
 

@@ -134,9 +134,9 @@ the file has; see
 | ------------------------- | ------------------------------------------------------------- | ---------------------------------------------- |
 | Written by                | minigraph, Minigraph-Cactus `*.sv.gfa.gz`                     | pggb, odgi, `vg convert -f`                    |
 | Node coordinates from     | the `SN`, `SO` and `SR` tags                                  | the reference's P or W lines                   |
-| Assemblies with each node | not in the index, whatever paths the file has                 | an `SB:H:` bitmask on every row                |
+| Assemblies with each node | not in the index, whatever paths the file has                 | an `SB:H:` bitmask on every row, but in a coarse tier's |
 | `build`'s bubbles         | `gfatools bubble`, when on PATH                               | a `vg deconstruct -a` VCF, given as `--snarls` |
-| `build --tier` default    | 10000 bp                                                      | 50 bp                                          |
+| `build --tier` default    | 10000 bp                                                      | 10000 bp, or 50 bp where [the reference passes a segment twice](subcommands.md#build) |
 | Walk files (`--walks`)    | from its P or W lines, where it has them; minigraph's has none | from a base-level graph with integer node ids  |
 
 Each kind has its own rules for coordinates, path names and what the tool

@@ -118,17 +118,18 @@ pub struct Cli {
 pub const WALK_OPTION_MAX: u64 = 1 << 40;
 
 const BUILD_ABOUT: &str =
-    "Write everything a JBrowse graph track reads, from one read of the graph (gz
-accepted; - reads stdin):
+    "Write everything a JBrowse graph track reads (gz accepted; - reads stdin, with
+no walk file):
   PREFIX.graph.bed.gz                the fine index: anchored for an rGFA, contig for a plain GFA
   PREFIX.contig.graph.bed.gz         an rGFA's contig layout
+  PREFIX.REFERENCE.walks.gz          a plain GFA's walk file, as --walks writes it
   PREFIX.foldBP.graph.bed.gz         the coarse tier, as `fold` writes it
   PREFIX.bubbles.bed.gz              `gfatools bubble` for an rGFA, --snarls for a plain GFA
   PREFIX.graph.json                  a manifest naming the files above
   PREFIX.config.json                 the JBrowse tracks, ready to merge into a config
-Each .bed.gz gets a .tbi, or a .csi when a row lies past 512 Mb. A plain GFA's
-index and tier are in the contig layout, since the anchored layout files a
-segment under every reference position its branch spans. An rGFA's bubbles need
+Each .bed.gz gets a .tbi, or a .csi when a row lies past 512 Mb. The track draws
+a plain GFA from its walk file up close; when the graph can have none, the build
+notes why and the track draws from the fine index. An rGFA's bubbles need
 gfatools on PATH; when it is missing, fails or crashes, the build notes why and
 writes no bubble file.";
 
@@ -159,8 +160,7 @@ without it. The graph track folds each cut it draws the same
 way, at ten of the linear view's pixels, so a tier folded at BP and handed over
 at BP / 10 bp per pixel draws close to what the fine cut drew just below the
 handover. Not exactly: the way back from a big allele to the backbone can run
-through part of a small allele in one fold and not the other. --layout should
-match the fine index's.";
+through part of a small allele in one fold and not the other.";
 
 const FROM_GAF_ABOUT: &str =
     "Write OUT.gfa.gz, a base-level GFA that --walks reads, from a minigraph rGFA,
@@ -207,8 +207,9 @@ pub enum Command {
         /// A `vg deconstruct -a` snarl VCF: a plain GFA's bubbles
         #[arg(long, value_name = "VCF")]
         snarls: Option<String>,
-        /// Fold variants under BP into the coarse tier. Default 10000 for an
-        /// rGFA, 50 for a plain GFA
+        /// Fold variants under BP into the coarse tier. Default 10000, or 50 for
+        /// a plain GFA with no walk file or whose reference passes a segment
+        /// twice
         #[arg(long, value_name = "BP", value_parser = value_parser!(i64).range(1..))]
         tier: Option<i64>,
         /// A component of more than N nodes keeps its own coordinates, as for

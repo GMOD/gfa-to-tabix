@@ -31,7 +31,7 @@ use flate2::read::MultiGzDecoder;
 
 use bed::Layout;
 use cli::{Cli, Command};
-use gfa::Graph;
+use gfa::{Graph, Link};
 
 #[cfg(target_env = "musl")]
 #[global_allocator]
@@ -115,15 +115,16 @@ fn index(cli: Cli) -> Result<(), String> {
         if refs.is_empty() {
             return Err("--refs names no sample".into());
         }
+        let default = walks::Options::new(refs);
         let options = walks::Options {
-            refs,
-            tile: cli.tile.unwrap_or(65536),
+            tile: cli.tile.unwrap_or(default.tile),
             sequences: cli.sequences,
-            stay: cli.stay.unwrap_or(311),
+            stay: cli.stay.unwrap_or(default.stay),
             budget: routes::Budget {
-                cost: cli.abridge_steps.unwrap_or(1_000_000),
-                bytes: cli.abridge_bytes.unwrap_or(3_000_000),
+                cost: cli.abridge_steps.unwrap_or(default.budget.cost),
+                bytes: cli.abridge_bytes.unwrap_or(default.budget.bytes),
             },
+            ..default
         };
         return walks::run(&gfa, &prefix, &options);
     }
@@ -235,26 +236,28 @@ fn report(
 
 fn write_tier(
     graph: &Graph,
+    links: &[Link],
     placed: &place::Placed,
     below: i64,
     layout: Layout,
     max_component: Option<u64>,
     prefix: &str,
 ) -> Result<(), String> {
-    let (tier, placed) = folded_tier(graph, placed, below)?;
+    let (tier, placed) = folded_tier(graph, links, placed, below)?;
     write_graph(&tier, &placed, layout, max_component, prefix).map(drop)
 }
 
 fn folded_tier(
     graph: &Graph,
+    links: &[Link],
     placed: &place::Placed,
     below: i64,
 ) -> Result<(Graph, place::Placed), String> {
-    let folded = Graph::read(io::Cursor::new(fold::fold(graph, placed, below)))?;
+    let folded = Graph::read(io::Cursor::new(fold::fold(graph, links, placed, below)))?;
     eprintln!(
         "{} segments, {} links -> fold under {below} bp",
         graph.segment_count(),
-        graph.links.len()
+        links.len()
     );
     // the fold states coordinates as rGFA tags, so the tier is placed from
     // them, whatever placed the graph it was folded from
@@ -312,7 +315,10 @@ fn run(cli: Cli) -> Result<(), String> {
             };
             let (mut graph, mut placed) = place_graph(&gfa, graph, reference.as_deref())?;
             if drop_n_skips {
-                let dropped = edits::drop_n_skips(&mut graph, &placed)?;
+                let kept = edits::without_n_skips(&graph, &placed)
+                    .map_err(|e| format!("--drop-n-skips: {e}"))?;
+                let dropped = graph.links.len() - kept.len();
+                graph.links = kept;
                 eprintln!("{dropped} links that jump reference at least half N left out");
             }
             let changes = match &add {
@@ -326,7 +332,7 @@ fn run(cli: Cli) -> Result<(), String> {
                 }
                 None => Vec::new(),
             };
-            let (tier, tier_placed) = folded_tier(&graph, &placed, below)?;
+            let (tier, tier_placed) = folded_tier(&graph, &graph.links, &placed, below)?;
             edits::crowded(&tier, &tier_placed, &changes, below as u64)
                 .map_err(|e| format!("{}: {e}", add.unwrap_or_default()))?;
             write_graph(&tier, &tier_placed, layout, max_component.0, &out).map(drop)

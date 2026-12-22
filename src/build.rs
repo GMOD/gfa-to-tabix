@@ -1,7 +1,9 @@
-// Everything a JBrowse graph track reads, from one read of the graph. Ports
-// jbrowse-components' build_pangenome_graph.sh, which read the graph four times.
+// Everything a JBrowse graph track reads: the files the hosted pages read, made
+// the way theirs are. One read of the graph gives all but the walk file, whose
+// writer reads the GFA itself. Ports jbrowse-components'
+// build_pangenome_graph.sh.
 
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::io::{self, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -9,8 +11,11 @@ use std::thread::{self, JoinHandle};
 
 use crate::bed::{self, Layout, Line, Row};
 use crate::bubbles;
-use crate::gfa::Graph;
+use crate::edits;
+use crate::gfa::{self, Graph, haplotype, sample};
 use crate::json::{Json, object, text};
+use crate::place::Placed;
+use crate::walks;
 
 const PLUGIN_URL: &str = "https://jbrowse.org/plugins/jbrowse-plugin-graphgenomeviewer/latest/dist/jbrowse-plugin-graphgenomeviewer.esm.js";
 
@@ -256,6 +261,70 @@ fn bubble_file(
     }
 }
 
+// The reference sample a plain GFA's walk file is written for, or why a track
+// could not draw from one. A walk file is one sample's, and a track that reads
+// it has nothing else at close zoom.
+fn walk_reference(gfa: &str, graph: &Graph, placed: &Placed) -> Result<String, String> {
+    if gfa == "-" {
+        return Err("it takes several reads of the GFA, and stdin gives one".into());
+    }
+    if let Some(id) = graph.node_ids.iter().find(|id| !walks::takes_id(id)) {
+        return Err(format!(
+            "it takes integer segment names, and {} is not one",
+            gfa::text(id)
+        ));
+    }
+    let backbone: BTreeSet<u32> = placed
+        .nodes
+        .iter()
+        .flatten()
+        .filter(|node| node.rank == 0)
+        .map(|node| node.sequence)
+        .collect();
+    let samples: BTreeSet<&[u8]> = backbone
+        .iter()
+        .map(|&name| sample(&placed.sequences[name as usize]))
+        .collect();
+    let (Some(&reference), 1) = (samples.first(), samples.len()) else {
+        return Err(format!(
+            "it is one reference sample's, and the reference paths here name {}",
+            samples.len()
+        ));
+    };
+    let (own, others): (Vec<&[u8]>, Vec<&[u8]>) = graph
+        .paths
+        .iter()
+        .map(|path| haplotype(&path.name))
+        .partition(|name| sample(name) == reference);
+    let own: BTreeSet<&[u8]> = own.into_iter().collect();
+    if own.len() > 1 {
+        return Err(format!(
+            "a track draws one haplotype as the reference, and {} has {}",
+            gfa::text(reference),
+            own.len()
+        ));
+    }
+    if others.is_empty() {
+        return Err("the graph has no path but the reference's".into());
+    }
+    Ok(gfa::text(reference))
+}
+
+// Whether the reference's paths pass a segment more than once, which a walk
+// file's header states as `revisited`. The graph track folds small changes out
+// of the walks it draws only where none is
+fn passes_twice(graph: &Graph, reference: &str) -> bool {
+    let mut seen = vec![false; graph.node_ids.len()];
+    graph
+        .paths
+        .iter()
+        .filter(|path| sample(&path.name) == reference.as_bytes())
+        .flat_map(|path| &path.steps)
+        .map(|step| step.node() as usize)
+        .filter(|&node| graph.lengths[node] != Some(0))
+        .any(|node| std::mem::replace(&mut seen[node], true))
+}
+
 // The PanSN sample of the first reference segment among the contig index's
 // rows, as `GRCh38` from `GRCh38#0#chr1`; None for a bare name.
 fn reference_sample(rows: &[Row]) -> Option<String> {
@@ -288,6 +357,9 @@ struct Built<'a> {
     // the contig layout's prefix: beside an rGFA's anchored index, or a plain
     // GFA's one index
     contig: String,
+    // the walk file, which the graph track draws from up close where there is
+    // one, in place of the fine index
+    walks: Option<String>,
     sample: Option<String>,
     assembly: String,
     tier: i64,
@@ -307,6 +379,7 @@ impl Built<'_> {
             ("format", format()),
             ("index", text(base)),
             ("contig", text(&self.contig)),
+            ("walks", self.walks.clone().map_or(Json::Null, text)),
             (
                 "tier",
                 object([
@@ -341,16 +414,28 @@ impl Built<'_> {
         };
         let csi = |on: bool| on.then_some(("csi", Json::Bool(true)));
         let format = || ("format", Json::Number(2));
-        let mut graph_adapter = vec![("type", text("GfaTabixAdapter")), ("uri", text(base))];
-        graph_adapter.push(format());
-        graph_adapter.extend(csi(self.csi.graph));
+        let mut graph_adapter = vec![("type", text("GfaTabixAdapter"))];
+        // JBrowse resolves a relative file against the config only in an object
+        // with a `uri`, so the walk file is not named by the `walksUri` prefix
+        let fine_csi = match &self.walks {
+            Some(walks) => {
+                let location = object([("uri", text(walks))]);
+                graph_adapter.push(("walksLocation", location));
+                false
+            }
+            None => {
+                graph_adapter.extend([("uri", text(base)), format()]);
+                graph_adapter.extend(csi(self.csi.graph));
+                self.csi.graph
+            }
+        };
         graph_adapter.extend(pansn());
         let mut coarse = vec![
             ("uri", text(format!("{base}.fold{}", self.tier))),
             ("foldBelowBp", Json::Number(self.tier)),
         ];
         coarse.push(format());
-        if self.csi.coarse != self.csi.graph {
+        if self.csi.coarse != fine_csi {
             coarse.push(("csi", Json::Bool(self.csi.coarse)));
         }
         graph_adapter.push(("coarse", object(coarse)));
@@ -424,6 +509,34 @@ fn write_json(path: &str, value: &Json) -> Result<(), String> {
     fs::write(path, value.pretty()).map_err(|e| format!("{path}: {e}"))
 }
 
+struct Walks {
+    path: String,
+    // whether the reference passes a segment more than once
+    twice: bool,
+}
+
+// The walk file `--walks --refs` writes, or a note of why there is none, as for
+// the bubbles: the track then draws from the fine index
+fn walk_file(options: &Options, reference: Result<(bool, String), String>) -> Option<Walks> {
+    let written = reference.and_then(|(twice, reference)| {
+        let path = format!("{}.{reference}.walks.gz", options.prefix);
+        let refs = walks::Options::new(vec![reference]);
+        match walks::run(&options.graph, &options.prefix, &refs) {
+            Ok(()) => Ok(Walks { path, twice }),
+            Err(why) => {
+                for part in [&path, &format!("{path}.idx")] {
+                    // most errors come before either is begun
+                    let _ = fs::remove_file(part);
+                }
+                Err(why)
+            }
+        }
+    });
+    written
+        .map_err(|why| eprintln!("note: no walk file for this graph: {why}"))
+        .ok()
+}
+
 pub fn run(options: &Options) -> Result<(), String> {
     let prefix = options.prefix.as_str();
     let forced = options.reference.is_some() || options.snarls.is_some();
@@ -439,10 +552,14 @@ pub fn run(options: &Options) -> Result<(), String> {
         }
     };
     let mut sniffer = Sniffer::new(crate::open_input(&options.graph)?, tee);
-    let graph = Graph::read(BufReader::with_capacity(1 << 20, &mut sniffer))?;
+    let graph = Graph::read_counting_n(BufReader::with_capacity(1 << 20, &mut sniffer))?;
     let tagged = sniffer.finish();
     let (mut graph, placed) =
         crate::place_graph(&options.graph, graph, options.reference.as_deref())?;
+    let walk_reference = (!placed.from_tags).then(|| {
+        walk_reference(&options.graph, &graph, &placed)
+            .map(|reference| (passes_twice(&graph, &reference), reference))
+    });
     // The rows need no paths, which hold most of a pggb graph's memory.
     graph.paths = Vec::new();
     let route = if placed.from_tags && options.snarls.is_none() {
@@ -460,12 +577,11 @@ pub fn run(options: &Options) -> Result<(), String> {
         }
         Err(why) => Err(why),
     };
-    let (name, default_tier, tier_layout) = match route {
-        Route::Rgfa => ("rgfa", 10000, Layout::Anchored),
-        Route::Paths => ("paths", 50, Layout::Contig),
+    let name = match route {
+        Route::Rgfa => "rgfa",
+        Route::Paths => "paths",
     };
     eprintln!("{name} graph: {}", options.graph);
-    let tier = options.tier.unwrap_or(default_tier);
 
     let flipped: HashSet<&[u8]> = graph
         .node_ids
@@ -476,7 +592,7 @@ pub fn run(options: &Options) -> Result<(), String> {
         .collect();
     let (graph, placed, snarls) = (&graph, &placed, options.snarls.as_deref());
     let flipped = &flipped;
-    let (sample, bubbles) = thread::scope(|scope| {
+    let (sample, bubbles, walks, tier) = thread::scope(|scope| {
         let bubbles = scope.spawn(move || bubble_file(route, gfatools, snarls, flipped, prefix));
         // An rGFA's fine index is anchored, with the contig layout beside it. A
         // plain GFA has the one index, in the contig layout: the anchored one
@@ -500,21 +616,37 @@ pub fn run(options: &Options) -> Result<(), String> {
             let rows = crate::write_graph(graph, placed, Layout::Contig, None, &contig)?;
             Ok::<_, String>(reference_sample(&rows))
         });
+        // The walk file comes first, since what the tier has to draw depends on
+        // it: everything past 5 bp per pixel, or only past 1,000 where the track
+        // can fold the walks it draws up to there
         let coarse = scope.spawn(|| {
-            let tier_prefix = format!("{prefix}.fold{tier}");
+            let walks = walk_reference.and_then(|reference| walk_file(options, reference));
+            let folds = matches!(walks, Some(Walks { twice: false, .. }));
+            let (default_tier, layout) = if route == Route::Rgfa || folds {
+                (10000, Layout::Anchored)
+            } else {
+                (50, Layout::Contig)
+            };
+            let tier = options.tier.unwrap_or(default_tier);
+            let links = edits::without_n_skips(graph, placed);
+            if let Err(why) = &links {
+                eprintln!("note: {why}, so the coarse tier keeps any link across an assembly gap");
+            }
             crate::write_tier(
                 graph,
+                links.as_ref().unwrap_or(&graph.links),
                 placed,
                 tier,
-                tier_layout,
+                layout,
                 options.max_component,
-                &tier_prefix,
-            )
+                &format!("{prefix}.fold{tier}"),
+            )?;
+            Ok::<_, String>((walks, tier))
         });
         joined(fine)?;
         let sample = joined(contig)?;
-        joined(coarse)?;
-        Ok::<_, String>((sample, joined(bubbles)?))
+        let (walks, tier) = joined(coarse)?;
+        Ok::<_, String>((sample, joined(bubbles)?, walks, tier))
     })?;
 
     let built = Built {
@@ -523,6 +655,7 @@ pub fn run(options: &Options) -> Result<(), String> {
             Route::Rgfa => format!("{}.contig", basename(prefix)),
             Route::Paths => basename(prefix).to_string(),
         },
+        walks: walks.map(|walks| basename(&walks.path).to_string()),
         assembly: options
             .assembly
             .clone()

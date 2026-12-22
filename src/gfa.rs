@@ -9,6 +9,7 @@ pub struct Placement {
     pub rank: i64,
 }
 
+#[derive(Clone, Copy)]
 pub struct Link {
     pub source: u32,
     pub source_reversed: bool,

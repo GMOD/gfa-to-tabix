@@ -35,6 +35,22 @@ pub struct Options {
     pub budget: routes::Budget,
 }
 
+impl Options {
+    // What --walks writes given --refs alone, and what `build` writes
+    pub fn new(refs: Vec<String>) -> Options {
+        Options {
+            refs,
+            tile: 65536,
+            sequences: false,
+            stay: 311,
+            budget: routes::Budget {
+                cost: 1_000_000,
+                bytes: 3_000_000,
+            },
+        }
+    }
+}
+
 const NONE: u32 = u32::MAX;
 // Set on a placement taken from a path off the reference: rank 1.
 const OFF_REFERENCE: u32 = 1 << 31;
@@ -51,6 +67,11 @@ fn push_u64(out: &mut Vec<u8>, mut n: u64) {
         }
     }
     out.extend_from_slice(&digits[at..]);
+}
+
+// Whether --walks reads a segment of this name
+pub fn takes_id(bytes: &[u8]) -> bool {
+    node_id(bytes).is_ok()
 }
 
 fn node_id(bytes: &[u8]) -> Result<u32, String> {

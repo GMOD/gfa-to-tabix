@@ -144,9 +144,10 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
   "format": 2,
   "index": "my-graph.v1",
   "contig": "my-graph.v1",
+  "walks": "my-graph.v1.ref.walks.gz",
   "tier": {
-    "prefix": "my-graph.v1.fold50",
-    "foldBelowBp": 50,
+    "prefix": "my-graph.v1.fold10000",
+    "foldBelowBp": 10000,
     "format": 2
   },
   "bubbles": "my-graph.v1.bubbles.bed.gz"
@@ -175,14 +176,15 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
       ],
       "adapter": {{
         "type": "GfaTabixAdapter",
-        "uri": "my-graph.v1",
-        "format": 2,
+        "walksLocation": {{
+          "uri": "my-graph.v1.ref.walks.gz"
+        }},
         "assemblyNameToPanSN": {{
           "hg": "ref"
         }},
         "coarse": {{
-          "uri": "my-graph.v1.fold50",
-          "foldBelowBp": 50,
+          "uri": "my-graph.v1.fold10000",
+          "foldBelowBp": 10000,
           "format": 2
         }}
       }},
@@ -229,7 +231,7 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
         gunzip(&dir.join("my-graph.v1.bubbles.bed.gz")),
         "ref#1#chr\t4\t6\t4\t2\t0\t1\t2\t.\t.\t.\t1@4,4\n"
     );
-    for kind in ["graph", "fold50.graph"] {
+    for kind in ["graph", "fold10000.graph"] {
         assert!(dir.join(format!("my-graph.v1.{kind}.bed.gz.tbi")).exists());
     }
     // a plain GFA's one index is the contig layout
@@ -238,10 +240,10 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
         index.lines().next().unwrap().contains("layout:Z:contig"),
         "{index}"
     );
-    // a plain GFA's tier is in the contig layout, as the track's fine index is
-    let tier = gunzip(&dir.join("my-graph.v1.fold50.graph.bed.gz"));
+    // its tier is anchored, since the reference passes no segment twice
+    let tier = gunzip(&dir.join("my-graph.v1.fold10000.graph.bed.gz"));
     assert!(
-        tier.lines().next().unwrap().contains("layout:Z:contig"),
+        tier.lines().next().unwrap().contains("layout:Z:anchored"),
         "{tier}"
     );
     fs::remove_dir_all(&dir).unwrap();
@@ -281,8 +283,8 @@ fn a_segment_the_reference_reads_reversed_is_written_forward() {
         "ref#1#chr\t4\t6\t4\t2\t0\t1\t2\t.\t.\t.\t1@4,4\n"
     );
     assert_eq!(
-        rows(&gunzip(&dir.join("out.fold50.graph.bed.gz")), "N"),
-        "ref#1#chr\t0\t9\t1\t0\n"
+        rows(&gunzip(&dir.join("out.fold10000.graph.bed.gz")), "N"),
+        "ref#1#chr\t0\t9\t1\t0\tref#1#chr\t0\t9\n"
     );
     fs::remove_dir_all(&dir).unwrap();
 }
@@ -308,6 +310,7 @@ fn without_gfatools_an_rgfa_from_stdin_builds_with_no_bubbles() {
   "format": 2,
   "index": "out",
   "contig": "out.contig",
+  "walks": null,
   "tier": {
     "prefix": "out.fold10000",
     "foldBelowBp": 10000,
@@ -637,6 +640,208 @@ fn build_writes_the_contig_index_the_bare_command_writes() {
         );
         fs::remove_dir_all(&dir).unwrap();
     }
+}
+
+fn bare(args: &[&str]) {
+    let output = spawn(
+        Command::new(BINARY)
+            .args(args)
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped()),
+    )
+    .wait_with_output()
+    .unwrap();
+    assert!(output.status.success(), "{args:?}: {output:?}");
+}
+
+// The tier `fold` writes with the options the hosted ones are made with, and
+// the walk file --walks writes: `build` differs from them in nothing
+#[test]
+fn build_writes_the_walk_file_and_tier_the_bare_commands_write() {
+    for (gfa, reference, sample, below, layout) in [
+        ("paths.gfa", "ref#1", "ref", "10000", "anchored"),
+        (
+            "cactus.gfa",
+            "GI262359905",
+            "GI262359905",
+            "10000",
+            "anchored",
+        ),
+        ("ecoli_pggb_subgraph.gfa", "K12", "K12", "10000", "anchored"),
+        // R passes 2 and 3 twice
+        ("walks-repeat.gfa", "R", "R", "50", "contig"),
+    ] {
+        let dir = scratch();
+        let gfa = fixture(gfa);
+        let at = |name: &str| dir.join(name).to_str().unwrap().to_string();
+        let output = build(
+            &dir,
+            &[&gfa, "-o", &at("out"), "--reference", reference],
+            None,
+        );
+        assert!(output.status.success(), "{gfa}: {output:?}");
+        bare(&[&gfa, "--walks", "--refs", sample, "-o", &at("bare")]);
+        #[rustfmt::skip]
+        bare(&["fold", &gfa, "--reference", reference, "--below", below, "--layout", layout,
+            "--drop-n-skips", "-o", &at(&format!("bare.fold{below}"))]);
+        for file in [
+            format!("{sample}.walks.gz"),
+            format!("{sample}.walks.gz.idx"),
+            format!("fold{below}.graph.bed.gz"),
+        ] {
+            assert_eq!(
+                fs::read(dir.join(format!("out.{file}"))).unwrap(),
+                fs::read(dir.join(format!("bare.{file}"))).unwrap(),
+                "{gfa} {file}"
+            );
+        }
+        // the switch reads the graph, and the header is what a reader reads
+        let walks = gunzip(&dir.join(format!("out.{sample}.walks.gz")));
+        assert_eq!(
+            walks.lines().next().unwrap().contains("\trevisited:i:0\t"),
+            below == "10000",
+            "{gfa}"
+        );
+        let config = read(&dir.join("out.config.json"));
+        assert!(
+            config.contains(&format!("\"uri\": \"out.{sample}.walks.gz\"")),
+            "{config}"
+        );
+        assert!(!config.contains("\"uri\": \"out\""), "{config}");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+// Each of these built before there was a walk file, and builds the same now
+#[test]
+fn a_graph_no_walk_file_suits_keeps_the_fine_index_and_says_why() {
+    let paths = read(Path::new(&fixture("paths.gfa")));
+    let named = |from: &str, to: &str| paths.replace(from, to);
+    for (gfa, args, why) in [
+        (
+            "S\ta\tAAAA\nS\tb\tCC\nL\ta\t+\tb\t+\t0M\nP\tref\ta+,b+\t*\nP\talt\ta+\t*\n".into(),
+            &["--reference", "ref"][..],
+            "it takes integer segment names, and a is not one",
+        ),
+        (
+            read(Path::new(&fixture("diploid.gfa"))),
+            &["--reference", "ref#1"],
+            "a track draws one haplotype as the reference, and ref has 2",
+        ),
+        (
+            read(Path::new(&fixture("genome.gfa"))),
+            &["--reference", "chr1,chr2"],
+            "it is one reference sample's, and the reference paths here name 2",
+        ),
+        (
+            named("alt#1#ctg", "ref#1#ctg"),
+            &[],
+            "the graph has no path but the reference's",
+        ),
+    ] {
+        let dir = scratch();
+        let graph = dir.join("graph.gfa");
+        fs::write(&graph, gfa).unwrap();
+        let prefix = dir.join("out");
+        let mut all = vec![graph.to_str().unwrap(), "-o", prefix.to_str().unwrap()];
+        all.extend(args);
+        falls_back(&dir, &build(&dir, &all, None), why);
+    }
+    let dir = scratch();
+    let prefix = dir.join("out");
+    let args = ["-", "-o", prefix.to_str().unwrap(), "--reference", "ref"];
+    let output = build(&dir, &args, Some(&fixture("paths.gfa")));
+    falls_back(
+        &dir,
+        &output,
+        "it takes several reads of the GFA, and stdin gives one",
+    );
+}
+
+fn falls_back(dir: &Path, output: &Output, why: &str) {
+    assert!(output.status.success(), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    let note = format!("note: no walk file for this graph: {why}\n");
+    assert!(stderr.contains(&note), "{stderr}");
+    assert!(read(&dir.join("out.graph.json")).contains("\"walks\": null"));
+    let config = read(&dir.join("out.config.json"));
+    assert!(config.contains("\"uri\": \"out\""), "{config}");
+    assert!(config.contains("\"uri\": \"out.fold50\""), "{config}");
+    assert!(!config.contains("walksLocation"), "{config}");
+    let tier = gunzip(&dir.join("out.fold50.graph.bed.gz"));
+    assert!(tier.lines().next().unwrap().contains("layout:Z:contig"));
+    let left: Vec<_> = fs::read_dir(dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .filter(|name| name.contains("walks"))
+        .collect();
+    assert_eq!(left, Vec::<String>::new());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+// The walk writer refuses some graphs the index takes, and `build` goes on
+#[test]
+fn an_error_from_the_walk_writer_is_a_note() {
+    let dir = scratch();
+    let graph = dir.join("graph.gfa");
+    // the reference stays below 2^53, where a walk file's coordinates end, and
+    // the other path does not
+    fs::write(
+        &graph,
+        "S\t1\tAAAA\nS\t2\tCC\nL\t1\t+\t2\t+\t0M\nW\tref\t1\tchr\t0\t6\t>1>2\n\
+         W\talt\t1\tctg\t9007199254740992\t9007199254740996\t>1\n",
+    )
+    .unwrap();
+    let prefix = dir.join("out");
+    let args = [
+        graph.to_str().unwrap(),
+        "-o",
+        prefix.to_str().unwrap(),
+        "--reference",
+        "ref",
+    ];
+    let output = build(&dir, &args, None);
+    let why = format!(
+        "{}: line 5: path alt#1#ctg ends at 9007199254740996, past 2^53, the highest coordinate a \
+         walk file states",
+        graph.display()
+    );
+    falls_back(&dir, &output, &why);
+}
+
+// N under a reference link is an assembly gap. The fine index keeps the link,
+// as the graph states it
+#[test]
+fn the_tier_leaves_out_a_link_across_an_assembly_gap() {
+    let dir = scratch();
+    let graph = dir.join("gap.gfa");
+    let (bases, gap) = ("A".repeat(20_000), "N".repeat(20_000));
+    let text = |middle: &str| {
+        format!(
+            "S\t1\t{bases}\nS\t2\t{middle}\nS\t3\t{bases}\n\
+             L\t1\t+\t2\t+\t0M\nL\t2\t+\t3\t+\t0M\nL\t1\t+\t3\t+\t0M\n\
+             W\tref\t0\tchr\t0\t60000\t>1>2>3\nW\talt\t0\tctg\t0\t40000\t>1>3\n"
+        )
+    };
+    let prefix = dir.join("out");
+    let args = [
+        graph.to_str().unwrap(),
+        "-o",
+        prefix.to_str().unwrap(),
+        "--reference",
+        "ref",
+    ];
+    for (middle, kept) in [(&gap, false), (&bases, true)] {
+        fs::write(&graph, text(middle)).unwrap();
+        let output = build(&dir, &args, None);
+        assert!(output.status.success(), "{output:?}");
+        let tier = rows(&gunzip(&dir.join("out.fold10000.graph.bed.gz")), "L");
+        assert_eq!(tier.contains("\t1+\t3+\t"), kept, "{tier}");
+        let fine = rows(&gunzip(&dir.join("out.graph.bed.gz")), "L");
+        assert!(fine.contains("\t1+\t3+\t"), "{fine}");
+    }
+    fs::remove_dir_all(&dir).unwrap();
 }
 
 #[test]

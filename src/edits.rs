@@ -288,11 +288,14 @@ pub fn crowded(
     Ok(())
 }
 
-// Takes out the links between two reference segments, read one way, that jump
-// at least half N. Returns how many
-pub fn drop_n_skips(graph: &mut Graph, placed: &Placed) -> Result<usize, String> {
-    let bases = graph.n_bases.take().expect("read with its N bases counted");
-    let mut skips: Vec<bool> = Vec::with_capacity(graph.links.len());
+// The links but those between two reference segments, read one way, that jump
+// at least half N: a gap in the reference's assembly, not a deletion. An error
+// names a reference segment that states no sequence to count N in
+pub fn without_n_skips(graph: &Graph, placed: &Placed) -> Result<Vec<Link>, String> {
+    let bases = graph
+        .n_bases
+        .as_ref()
+        .expect("read with its N bases counted");
     let by_sequence = reference(placed);
     // the N before each reference segment, along its sequence
     let mut n_before: HashMap<u32, Vec<u64>> = HashMap::new();
@@ -301,7 +304,7 @@ pub fn drop_n_skips(graph: &mut Graph, placed: &Placed) -> Result<usize, String>
         for &(_, _, node) in segments {
             let n = bases.get(node as usize).copied().flatten().ok_or_else(|| {
                 format!(
-                    "--drop-n-skips counts N in the segments' sequence, and segment {} states none",
+                    "segment {} states no sequence to count N in",
                     text(&graph.node_ids[node as usize])
                 )
             })?;
@@ -309,12 +312,12 @@ pub fn drop_n_skips(graph: &mut Graph, placed: &Placed) -> Result<usize, String>
         }
         n_before.insert(sequence, sums);
     }
-    for link in &graph.links {
+    let jumps_n = |link: &Link| {
         let ends = (
             placed.nodes[link.source as usize].as_ref(),
             placed.nodes[link.target as usize].as_ref(),
         );
-        let gap = match ends {
+        match ends {
             (Some(a), Some(b))
                 if a.rank == 0
                     && b.rank == 0
@@ -331,13 +334,14 @@ pub fn drop_n_skips(graph: &mut Graph, placed: &Placed) -> Result<usize, String>
                 }
             }
             _ => false,
-        };
-        skips.push(gap);
-    }
-    let dropped = skips.iter().filter(|&&gap| gap).count();
-    let mut gaps = skips.into_iter();
-    graph.links.retain(|_| !gaps.next().expect("one per link"));
-    Ok(dropped)
+        }
+    };
+    Ok(graph
+        .links
+        .iter()
+        .filter(|link| !jumps_n(link))
+        .copied()
+        .collect())
 }
 
 #[cfg(test)]
@@ -369,7 +373,7 @@ mod tests {
         let (mut graph, mut placed) = crate::place_graph("test", graph, None).unwrap();
         let changes = parse(&list.replace(' ', "\t"))?;
         add(&mut graph, &mut placed, &changes, below)?;
-        let (tier, placed) = crate::folded_tier(&graph, &placed, below as i64)?;
+        let (tier, placed) = crate::folded_tier(&graph, &graph.links, &placed, below as i64)?;
         crowded(&tier, &placed, &changes, below)?;
         Ok(rows(&tier, &placed))
     }
@@ -562,11 +566,8 @@ mod tests {
             link,
         ]);
         let graph = Graph::read_counting_n(text.as_bytes()).unwrap();
-        let (mut graph, placed) = crate::place_graph("test", graph, None).unwrap();
-        let before = graph.links.len();
-        let dropped = drop_n_skips(&mut graph, &placed)?;
-        assert_eq!(graph.links.len(), before - dropped);
-        Ok(dropped)
+        let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
+        Ok(graph.links.len() - without_n_skips(&graph, &placed)?.len())
     }
 
     #[test]
@@ -579,7 +580,7 @@ mod tests {
         assert_eq!(jumping(N, N, "L r3 + r2 + 0M"), Ok(0));
         assert_eq!(
             jumping("*", N, "L r1 + r4 + 0M").unwrap_err(),
-            "--drop-n-skips counts N in the segments' sequence, and segment r2 states none"
+            "segment r2 states no sequence to count N in"
         );
     }
 }

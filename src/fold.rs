@@ -25,7 +25,7 @@ use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
 use crate::fold_routes::{First, State, Way, keep_routes, side_of, state_of, ways_back};
-use crate::gfa::{Graph, strand};
+use crate::gfa::{self, Graph, strand};
 use crate::place::Placed;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
@@ -300,10 +300,11 @@ fn rgfa(nodes: &[Node], out_nodes: &[OutNode], out_edges: &[OutEdge]) -> Vec<u8>
     text
 }
 
-// The folded graph as rGFA text, every segment `*` with its length and place in
+// The graph folded over `links`, its own or those of them a tier keeps, as
+// rGFA text, every segment `*` with its length and place in
 // the tags, which `gfa-to-tabix` files it by.
-pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
-    let work = prepare(graph, placed);
+pub fn fold(graph: &Graph, links: &[gfa::Link], placed: &Placed, below: i64) -> Vec<u8> {
+    let work = prepare(graph, links, placed);
     if below <= 0 || !work.nodes.iter().any(Node::backbone) {
         let out_nodes: Vec<OutNode> = (0..work.nodes.len()).map(|i| (i, None)).collect();
         let out_edges: Vec<OutEdge> = work
@@ -338,7 +339,7 @@ pub struct Work<'a> {
     pub allele: Vec<usize>,
 }
 
-fn prepare<'a>(graph: &'a Graph, placed: &'a Placed) -> Work<'a> {
+fn prepare<'a>(graph: &'a Graph, links: &[gfa::Link], placed: &'a Placed) -> Work<'a> {
     let mut compact: Vec<Option<usize>> = vec![None; graph.node_ids.len()];
     let mut nodes: Vec<Node> = Vec::new();
     for (i, node) in placed.nodes.iter().enumerate() {
@@ -353,8 +354,7 @@ fn prepare<'a>(graph: &'a Graph, placed: &'a Placed) -> Work<'a> {
             });
         }
     }
-    let edges: Vec<Edge> = graph
-        .links
+    let edges: Vec<Edge> = links
         .iter()
         .filter_map(|l| {
             let (a, b) = (compact[l.source as usize]?, compact[l.target as usize]?);
@@ -561,7 +561,7 @@ mod tests {
     fn folded_on(text: &str, below: i64, reference: Option<&str>) -> String {
         let graph = Graph::read(text.as_bytes()).unwrap();
         let (graph, placed) = crate::place_graph("test", graph, reference).unwrap();
-        String::from_utf8(fold(&graph, &placed, below)).unwrap()
+        String::from_utf8(fold(&graph, &graph.links, &placed, below)).unwrap()
     }
 
     fn twice(text: &str, first: i64, below: i64) -> String {
