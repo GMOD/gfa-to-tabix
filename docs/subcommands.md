@@ -189,15 +189,20 @@ whole chromosome fits.
 gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 ```
 
-- The fold keeps the backbone, every allele whose own length or the reference it
-  replaces reaches `bp`, and the shortest way from each one's ends back to the
-  backbone, or from the segment beside it nearest the backbone where those ways
-  lead only back into it. The reference between kept alleles becomes one
+- The fold keeps the backbone and every allele whose own length or the reference
+  it replaces reaches `bp`. The reference between kept alleles becomes one
   segment
+- From each of those alleles, both ways along it, it keeps a way back to the
+  backbone that a haplotype could take: into each segment by one end and out by
+  the other. Of several it takes the one that changes sequence the fewest times,
+  then the shortest
 - It also keeps small alleles that are large together: a route that leaves the
   backbone, runs through several of them and rejoins it, where the route's own
   length or the reference it replaces reaches `bp`. Of the routes between the
   same two places it keeps the largest
+- A link that skips less than `bp` along one sequence goes where the tier joins
+  its two ends in less than `bp` without it. Otherwise it stays, since the change
+  it is part of would be cut in two
 - `--layout` and `--max-component` should match the fine index's, so a tier
   window returns what a fine window does. `--reference` takes a plain GFA's
   reference, as for the index

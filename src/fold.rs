@@ -6,13 +6,15 @@
 // An allele is a run of segments contiguous on one stable sequence at one rank.
 // One is big when its length, or the reference between the backbone it
 // hangs from, reaches `below`. The fold keeps the backbone, every big allele,
-// and from each big allele's two ends the shortest way back to the backbone.
-// A way back stops at what is kept, which can be the allele it started from,
-// so a kept piece left apart from the backbone also keeps the way back from
-// the segment beside it nearest the backbone. Alleles too small on their own
-// can make a route through several of them that is large: of the routes that
-// reach `below` between the same two places on the backbone, the fold keeps the
-// largest (fold_routes.rs). Kept segments keep their ids,
+// and from each big allele, both ways along it, a way back to the backbone. A way
+// back goes into each segment by one side and out by the other, as a haplotype
+// does, and starts at the outermost of the allele's segments that has one. Of
+// several the fold takes the one that changes sequence the fewest times, then the
+// shortest. Alleles too small on their own can make a route through several of
+// them that is large: of the routes that reach `below` between the same two
+// places on the backbone, the fold keeps the largest (fold_routes.rs). A link
+// that skips under `below` along one sequence goes where what is kept joins its
+// two ends in under `below` without it. Kept segments keep their ids,
 // and a run of one allele's segments that no kept link branches off merges
 // into its first, so folding the result again at a larger size comes close to
 // folding the original at that size. The two differ
@@ -22,6 +24,7 @@
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 
+use crate::fold_routes::{First, State, Way, keep_routes, side_of, state_of, ways_back};
 use crate::gfa::{Graph, strand};
 use crate::place::Placed;
 
@@ -101,7 +104,7 @@ pub fn at(n: &Node, side: Side) -> i64 {
 
 // whether a link reads one stable sequence straight on: the earlier segment's
 // end joined to the later one's start, where the two abut
-fn continues(a: &Node, a_side: Side, b: &Node, b_side: Side) -> bool {
+pub fn continues(a: &Node, a_side: Side, b: &Node, b_side: Side) -> bool {
     one_sequence(a, b)
         && ((a_side == Side::End && b_side == Side::Start && at(a, Side::End) == b.start)
             || (b_side == Side::End && a_side == Side::Start && at(b, Side::End) == a.start))
@@ -165,156 +168,107 @@ fn content(group: &[usize], nodes: &[Node], links: &[Vec<Link>], allele: &[usize
     }
 }
 
-// Where an allele meets the rest of the graph: each side of its first and last
-// segment, in its stable sequence's order, that no link to the allele's own
-// segments uses
-fn ends(
-    group: &[usize],
-    nodes: &[Node],
-    links: &[Vec<Link>],
-    allele: &[usize],
-) -> Vec<(usize, Side)> {
-    let start = |i: usize| nodes[i].start;
-    let end = |i: usize| nodes[i].start + nodes[i].length;
-    let (mut first, mut last) = (group[0], group[0]);
-    for &i in group {
-        if start(i) < start(first) {
-            first = i;
-        }
-        if end(i) > end(last) {
-            last = i;
-        }
-    }
-    let mut out = Vec::new();
-    let mut outermost = vec![first];
-    if last != first {
-        outermost.push(last);
-    }
-    for i in outermost {
-        for side in [Side::Start, Side::End] {
-            if !links[i]
-                .iter()
-                .any(|&(other, s, _)| s == side && allele[other] == allele[i])
-            {
-                out.push((i, side));
-            }
-        }
-    }
-    out
+// What the fold keeps: segments, the links its ways back and routes run through,
+// and the links under `below` that stay. A link is the two states it leaves and
+// enters by, the lower first
+pub struct Keep {
+    pub segments: Vec<bool>,
+    ways: HashSet<(State, State)>,
+    small: HashSet<(State, State)>,
 }
 
-// The neighbour off one end of an allele nearest the backbone, ties to the
-// lower id so the choice is the same for any order nodes arrive in
-fn nearest_outside(
-    i: usize,
-    side: Side,
-    links: &[Vec<Link>],
-    allele: &[usize],
-    dist: &[u64],
-    nodes: &[Node],
-) -> Option<usize> {
-    let mut best: Option<usize> = None;
-    for &(j, s, _) in &links[i] {
-        if s == side
-            && allele[j] != allele[i]
-            && dist[j] != u64::MAX
-            && best.is_none_or(|b| {
-                dist[j] < dist[b] || (dist[j] == dist[b] && nodes[j].name < nodes[b].name)
-            })
-        {
-            best = Some(j);
+impl Keep {
+    // Keeps a way back from a state to where it lands, and every link on it
+    pub fn way_back(&mut self, from: State, ways: &[Option<Way>]) {
+        let mut next = Some(from);
+        while let Some(state) = next {
+            let way = ways[state].expect("a way back runs through states with one");
+            let into = way
+                .next
+                .map_or(state_of(way.landing.0, way.landing.1), |s| s ^ 1);
+            self.segments[state / 2] = true;
+            self.ways.insert((state.min(into), state.max(into)));
+            next = way.next;
         }
     }
-    best
-}
 
-// For each kept piece that no kept link joins to the backbone, the segment
-// beside it nearest the backbone, ties to the lower id. An allele's ends can
-// both lead into a short run whose own way back runs through the allele, so
-// that the ways back from its ends stop at the allele itself, while a link
-// from its middle leads on. A way back from the nearest segment beside a piece
-// never re-enters it, and stops at a piece that is nearer the backbone.
-fn stranded_exits(nodes: &[Node], links: &[Vec<Link>], kept: &[bool], dist: &[u64]) -> Vec<usize> {
-    let mut parent: Vec<usize> = (0..nodes.len()).collect();
-    for (i, at) in links.iter().enumerate() {
-        for &(other, _, _) in at {
-            if kept[i] && kept[other] {
-                let (a, b) = (find(&mut parent, i), find(&mut parent, other));
-                parent[a] = b;
+    fn holds(&self, work: &Work, below: i64, a: State, b: State) -> bool {
+        let skip = skip_between(work, a, b);
+        self.segments[a / 2]
+            && self.segments[b / 2]
+            && (skip == 0 || skip >= below || self.small.contains(&(a.min(b), a.max(b))))
+    }
+
+    // Whether a walk of under `below` through what is kept joins two ends of
+    // segments. One that runs `through` leaves the first and enters the second,
+    // so it stands in for a link between them in any longer walk; any other may
+    // set out or arrive inside the segments
+    fn near(&self, work: &Work, below: i64, a: State, b: State, through: bool) -> bool {
+        // an end of a segment, and whether the walk goes on into the segment
+        let mut heap = BinaryHeap::from([Reverse((0, a, false))]);
+        if !through {
+            heap.push(Reverse((0, a, true)));
+        }
+        let mut seen = HashSet::new();
+        while let Some(Reverse((bp, end, inward))) = heap.pop() {
+            if end == b && (inward || !through) {
+                return true;
             }
-        }
-    }
-    let mut anchored = vec![false; nodes.len()];
-    for (i, node) in nodes.iter().enumerate() {
-        if kept[i] && node.backbone() {
-            let piece = find(&mut parent, i);
-            anchored[piece] = true;
-        }
-    }
-    let mut exits: HashMap<usize, usize> = HashMap::new();
-    for i in 0..nodes.len() {
-        let piece = find(&mut parent, i);
-        if !kept[i] || anchored[piece] {
-            continue;
-        }
-        for &(j, _, _) in &links[i] {
-            if !kept[j] && dist[j] != u64::MAX {
-                let best = exits.entry(piece).or_insert(j);
-                if dist[j] < dist[*best]
-                    || (dist[j] == dist[*best] && nodes[j].name < nodes[*best].name)
-                {
-                    *best = j;
+            if !seen.insert((end, inward)) {
+                continue;
+            }
+            if inward {
+                let bp = bp + work.nodes[end / 2].length;
+                if bp < below {
+                    heap.push(Reverse((bp, end ^ 1, false)));
+                }
+            } else {
+                for &(j, side, there) in &work.links[end / 2] {
+                    let into = state_of(j, there);
+                    if side == side_of(end) && self.holds(work, below, end, into) {
+                        heap.push(Reverse((bp, into, true)));
+                    }
                 }
             }
         }
-    }
-    exits.into_values().collect()
-}
-
-// Keeps the way back to the backbone from `from`, up to the first kept segment
-fn keep_way_back(from: Option<usize>, kept: &mut [bool], nodes: &[Node], pred: &[Option<usize>]) {
-    let mut next = from;
-    while let Some(n) = next {
-        if kept[n] {
-            break;
-        }
-        kept[n] = true;
-        next = if nodes[n].backbone() { None } else { pred[n] };
+        false
     }
 }
 
-// Shortest bp from every node back to the backbone, and the neighbour that way
-// lies through, ties to the lower id
-fn distances(nodes: &[Node], links: &[Vec<Link>]) -> (Vec<u64>, Vec<Option<usize>>) {
-    let mut dist = vec![u64::MAX; nodes.len()];
-    let mut pred: Vec<Option<usize>> = vec![None; nodes.len()];
-    let mut heap: BinaryHeap<Reverse<(u64, &[u8], usize)>> = BinaryHeap::new();
-    for (i, node) in nodes.iter().enumerate() {
-        if node.backbone() {
-            dist[i] = 0;
-            heap.push(Reverse((0, node.name, i)));
+fn skip_between(work: &Work, a: State, b: State) -> i64 {
+    skipped(
+        &work.nodes[a / 2],
+        side_of(a),
+        &work.nodes[b / 2],
+        side_of(b),
+    )
+}
+
+// A link that skips under `below` is a small change only where what is kept
+// brings its two ends that near each other without it, and where a way back or a
+// route runs through it, only where a walk stands in for it. On the backbone the
+// reference does. Off it, each that is not stays, the shortest first, ties to the
+// lower names
+fn keep_far_skips(work: &Work, below: i64, keep: &mut Keep) {
+    let name = |s: State| (work.nodes[s / 2].name, s % 2);
+    let mut skips: Vec<(i64, State, State)> = work
+        .edges
+        .iter()
+        .filter(|e| keep.segments[e.from] && keep.segments[e.to] && !work.nodes[e.from].backbone())
+        .map(|e| {
+            let (a, b) = (state_of(e.from, e.from_side), state_of(e.to, e.to_side));
+            let (a, b) = if name(b) < name(a) { (b, a) } else { (a, b) };
+            (skip_between(work, a, b), a, b)
+        })
+        .filter(|&(skip, _, _)| skip > 0 && skip < below)
+        .collect();
+    skips.sort_unstable_by_key(|&(skip, a, b)| (skip, name(a), name(b)));
+    for (_, a, b) in skips {
+        let link = (a.min(b), a.max(b));
+        if !keep.near(work, below, a, b, keep.ways.contains(&link)) {
+            keep.small.insert(link);
         }
     }
-    while let Some(Reverse((d0, _, i))) = heap.pop() {
-        if d0 > dist[i] {
-            continue;
-        }
-        for &(other, _, _) in &links[i] {
-            if nodes[other].backbone() {
-                continue;
-            }
-            let d = d0 + nodes[other].length as u64;
-            if d < dist[other] {
-                dist[other] = d;
-                pred[other] = Some(i);
-                heap.push(Reverse((d, nodes[other].name, other)));
-            } else if d == dist[other] && pred[other].is_some_and(|p| nodes[i].name < nodes[p].name)
-            {
-                pred[other] = Some(i);
-            }
-        }
-    }
-    (dist, pred)
 }
 
 // a segment, with the length of the run merged into it
@@ -366,9 +320,15 @@ pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
             .collect();
         return rgfa(&work.nodes, &out_nodes, &out_edges);
     }
-    let mut kept = keep(&work, below);
-    crate::fold_routes::keep_routes(&work, below, &mut kept);
-    fold_kept(&work, below, &kept)
+    let mut keep = keep(&work, below);
+    keep_routes(&work, below, &mut keep);
+    keep_far_skips(&work, below, &mut keep);
+    let held = |e: &Edge| {
+        let (a, b) = (state_of(e.from, e.from_side), state_of(e.to, e.to_side));
+        keep.holds(&work, below, a, b)
+    };
+    let edges: Vec<&Edge> = work.edges.iter().filter(|e| held(e)).collect();
+    merge_runs(&work.nodes, &edges, &keep.segments, &work.allele)
 }
 
 pub struct Work<'a> {
@@ -420,9 +380,8 @@ fn prepare<'a>(graph: &'a Graph, placed: &'a Placed) -> Work<'a> {
     }
 }
 
-// The segments today's fold keeps: the backbone, every allele of `below` or
-// more, and the ways back
-fn keep(work: &Work, below: i64) -> Vec<bool> {
+// The backbone, every allele of `below` or more, and the ways back
+fn keep(work: &Work, below: i64) -> Keep {
     let Work {
         nodes,
         links,
@@ -441,49 +400,38 @@ fn keep(work: &Work, below: i64) -> Vec<bool> {
             .push(i);
     }
 
-    let mut kept = vec![false; nodes.len()];
-    let mut big: Vec<&Vec<usize>> = Vec::new();
+    let backbone: Vec<bool> = nodes.iter().map(Node::backbone).collect();
+    let ways = ways_back(work, &backbone, First::Turns);
+    let mut keep = Keep {
+        segments: backbone,
+        ways: HashSet::new(),
+        small: HashSet::new(),
+    };
     for root in &order {
         let group = &members[root];
-        if content(group, nodes, links, allele) >= below {
-            for &i in group {
-                kept[i] = true;
-            }
-            if !nodes[group[0]].backbone() {
-                big.push(group);
+        if nodes[group[0]].backbone() || content(group, nodes, links, allele) < below {
+            continue;
+        }
+        for &i in group {
+            keep.segments[i] = true;
+        }
+        // each way along it, from the outermost segment with a way back
+        for side in [Side::Start, Side::End] {
+            let outward = |i: usize| match side {
+                Side::Start => -nodes[i].start,
+                Side::End => at(&nodes[i], side),
+            };
+            let outermost = group
+                .iter()
+                .map(|&i| (outward(i), nodes[i].name, state_of(i, side)))
+                .filter(|&(_, _, state)| ways[state].is_some())
+                .max();
+            if let Some((_, _, state)) = outermost {
+                keep.way_back(state, &ways);
             }
         }
     }
-
-    let (dist, pred) = distances(nodes, links);
-    for group in big {
-        for (i, side) in ends(group, nodes, links, allele) {
-            let from = nearest_outside(i, side, links, allele, &dist, nodes);
-            keep_way_back(from, &mut kept, nodes, &pred);
-        }
-    }
-    for from in stranded_exits(nodes, links, &kept, &dist) {
-        keep_way_back(Some(from), &mut kept, nodes, &pred);
-    }
-
-    kept
-}
-
-fn fold_kept(work: &Work, below: i64, kept: &[bool]) -> Vec<u8> {
-    let Work {
-        nodes,
-        edges,
-        allele,
-        ..
-    } = work;
-    let kept_edges: Vec<&Edge> = edges
-        .iter()
-        .filter(|e| {
-            let skip = skipped(&nodes[e.from], e.from_side, &nodes[e.to], e.to_side);
-            kept[e.from] && kept[e.to] && !(skip > 0 && skip < below)
-        })
-        .collect();
-    merge_runs(nodes, &kept_edges, kept, allele)
+    keep
 }
 
 fn merge_runs(nodes: &[Node], edges: &[&Edge], kept: &[bool], allele: &[usize]) -> Vec<u8> {
@@ -510,11 +458,8 @@ fn merge_runs(nodes: &[Node], edges: &[&Edge], kept: &[bool], allele: &[usize]) 
             && degree[&key(a.0, a.1)] == 1
             && degree[&key(b.0, b.1)] == 1
         {
-            let (left, right) = if nodes[a.0].start < nodes[b.0].start {
-                (a, b)
-            } else {
-                (b, a)
-            };
+            // by side, as a segment of no length starts where the next one does
+            let (left, right) = if a.1 == Side::End { (a, b) } else { (b, a) };
             next.insert(
                 left.0,
                 Step {
@@ -869,7 +814,8 @@ mod tests {
 
     // Hosted fold10000 at chr4:45.5-50.5 Mb folded under 27,027 bp: both ends
     // of a 32,562 bp allele led only into a 161 bp run whose way back ran
-    // through the allele. Here x1 to x3 end into r1 and r2, and y joins x3 to b
+    // through the allele. Here x1 to x3 end into r1 and r2, which lead nowhere
+    // else and fold, and y joins x3 to b
     #[test]
     fn an_allele_whose_ends_loop_back_into_it_stays_joined() {
         let g = rgfa(
@@ -902,21 +848,11 @@ mod tests {
                 &[
                     ("a", 2000, "chr", 0, 0),
                     ("c", 1000, "chr", 2000, 0),
-                    ("r1", 50, "hg1", 0, 1),
-                    ("r2", 50, "hg1", 50, 1),
                     ("x1", 600, "hg2", 0, 2),
                     ("x3", 300, "hg2", 600, 2),
                     ("y", 100, "hg3", 0, 1),
                 ],
-                &[
-                    "a + c +",
-                    "r1 + r2 +",
-                    "r1 + x1 +",
-                    "x1 + x3 +",
-                    "x3 + r2 +",
-                    "a + y +",
-                    "y + x3 +",
-                ],
+                &["a + c +", "x1 + x3 +", "a + y +", "y + x3 +",],
             )
         );
     }
@@ -1012,5 +948,194 @@ mod tests {
             "y + s5 +",
         ];
         assert_eq!(folded(&rgfa(&segments, &links), 10_000).lines().count(), 2);
+    }
+
+    // s1>x>y>s3 skips 500 kb of chr1, and x and y lie 400 bp apart on one contig
+    #[test]
+    fn a_large_change_keeps_a_small_skip_along_its_own_contig() {
+        let segments = [
+            ("s1", 100_000, "chr1", 0, 0),
+            ("s2", 500_000, "chr1", 100_000, 0),
+            ("s3", 100_000, "chr1", 600_000, 0),
+            ("x", 300, "HG1#1#c", 0, 1),
+            ("y", 300, "HG1#1#c", 700, 1),
+        ];
+        let links = ["s1 + s2 +", "s2 + s3 +", "s1 + x +", "x + y +", "y + s3 +"];
+        let text = rgfa(&segments, &links);
+        assert_eq!(folded(&text, 10_000), written(&segments, &links));
+        assert_eq!(twice(&text, 10_000, 200_000), folded(&text, 200_000));
+        assert_eq!(folded(&text, 500_001).lines().count(), 2);
+    }
+
+    #[test]
+    fn a_big_allele_keeps_the_small_skip_its_way_back_takes() {
+        let g = rgfa(
+            &[
+                ("s1", 100_000, "chr1", 0, 0),
+                ("s2", 100_000, "chr1", 100_000, 0),
+                ("b", 20_000, "HG1#1#c", 0, 1),
+                ("x", 300, "HG1#1#c", 20_400, 1),
+            ],
+            &["s1 + s2 +", "s1 + b +", "b + x +", "x + s2 +"],
+        );
+        assert_eq!(folded(&g, 10_000), format!("H\tVN:Z:1.0\n{g}"));
+    }
+
+    // x is the shorter way from b's end to the reference, but only by going into
+    // it and out again by its start, which no haplotype does: y's end is the way
+    #[test]
+    fn a_way_back_leaves_a_segment_by_its_other_side() {
+        let segments = [
+            ("s1", 100_000, "chr1", 0, 0),
+            ("s2", 100_000, "chr1", 100_000, 0),
+            ("s3", 100_000, "chr1", 200_000, 0),
+            ("b", 20_000, "HG1#1#c", 0, 1),
+            ("x", 300, "HG2#1#c", 0, 1),
+            ("y", 900, "HG3#1#c", 0, 1),
+        ];
+        let links = [
+            "s1 + s2 +",
+            "s2 + s3 +",
+            "s1 + b +",
+            "b + x +",
+            "x - s2 +",
+            "x + y +",
+            "y + s3 +",
+        ];
+        let folded = folded(&rgfa(&segments, &links), 10_000);
+        for link in ["b\t+\tx\t+", "x\t+\ty\t+", "y\t+\ts3\t+"] {
+            assert!(folded.contains(link), "{link} in {folded}");
+        }
+    }
+
+    // b1 and b2, 400 bp apart on one contig, stand on either side of s2, whose
+    // 500 kb only the link between them skips
+    #[test]
+    fn a_small_skip_between_ends_that_are_far_apart_without_it_stays() {
+        let segments = [
+            ("s1", 100_000, "chr1", 0, 0),
+            ("s2", 500_000, "chr1", 100_000, 0),
+            ("s3", 100_000, "chr1", 600_000, 0),
+            ("b1", 20_000, "HG1#1#c", 0, 1),
+            ("b2", 20_000, "HG1#1#c", 20_400, 1),
+        ];
+        let links = [
+            "s1 + s2 +",
+            "s2 + s3 +",
+            "s1 + b1 +",
+            "b1 + s2 +",
+            "s2 + b2 +",
+            "b2 + s3 +",
+            "b1 + b2 +",
+        ];
+        let text = rgfa(&segments, &links);
+        assert_eq!(folded(&text, 10_000), written(&segments, &links));
+        assert_eq!(folded(&text, 1_000), written(&segments, &links));
+    }
+
+    #[test]
+    fn a_small_repeat_at_an_alleles_end_folds() {
+        let g = rgfa(
+            &[
+                ("s1", 100_000, "chr1", 0, 0),
+                ("b", 20_000, "HG1#1#c", 0, 1),
+                ("t", 500, "HG1#1#c", 20_000, 1),
+            ],
+            &["s1 + b +", "b + t +", "t + t +"],
+        );
+        assert_eq!(
+            folded(&g, 10_000),
+            written(
+                &[
+                    ("s1", 100_000, "chr1", 0, 0),
+                    ("b", 20_500, "HG1#1#c", 0, 1)
+                ],
+                &["s1 + b +"],
+            )
+        );
+    }
+
+    // b's own end is a dead end, t, and m, inside it, leads on to s2 through y
+    #[test]
+    fn a_big_allele_that_ends_nowhere_keeps_its_way_on_from_inside() {
+        let g = rgfa(
+            &[
+                ("s1", 100_000, "chr1", 0, 0),
+                ("s2", 100_000, "chr1", 100_000, 0),
+                ("m", 20_000, "HG1#1#c", 0, 1),
+                ("t", 500, "HG1#1#c", 20_000, 1),
+                ("y", 300, "HG2#1#c", 0, 1),
+            ],
+            &["s1 + s2 +", "s1 + m +", "m + t +", "m + y +", "y + s2 +"],
+        );
+        assert_eq!(folded(&g, 10_000), format!("H\tVN:Z:1.0\n{g}"));
+    }
+
+    #[test]
+    fn a_small_deletion_inside_a_big_allele_folds() {
+        let g = rgfa(
+            &[
+                ("s1", 100_000, "chr1", 0, 0),
+                ("s2", 100_000, "chr1", 100_000, 0),
+                ("b1", 20_000, "HG1#1#c", 0, 1),
+                ("b2", 400, "HG1#1#c", 20_000, 1),
+                ("b3", 20_000, "HG1#1#c", 20_400, 1),
+            ],
+            &[
+                "s1 + s2 +",
+                "s1 + b1 +",
+                "b1 + b2 +",
+                "b2 + b3 +",
+                "b1 + b3 +",
+                "b3 + s2 +",
+            ],
+        );
+        assert_eq!(
+            folded(&g, 10_000),
+            written(
+                &[
+                    ("s1", 100_000, "chr1", 0, 0),
+                    ("s2", 100_000, "chr1", 100_000, 0),
+                    ("b1", 40_400, "HG1#1#c", 0, 1),
+                ],
+                &["s1 + s2 +", "s1 + b1 +", "b1 + s2 +"],
+            )
+        );
+    }
+
+    // each step through a segment of no length costs nothing, and the way back
+    // from it ran round its own link forever
+    #[test]
+    fn a_segment_of_no_length_that_links_to_itself_folds() {
+        let segments = [
+            ("s1", 1000, "chr1", 0, 0),
+            ("s2", 1000, "chr1", 1000, 0),
+            ("b", 200, "alt1", 0, 1),
+            ("a", 0, "alt2", 0, 1),
+            ("c", 30, "alt2", 0, 1),
+        ];
+        let links = [
+            "s1 + s2 +",
+            "s1 + b +",
+            "b + a +",
+            "a + a +",
+            "a + c +",
+            "c + s2 +",
+        ];
+        let out = folded(&rgfa(&segments, &links), 100);
+        assert_eq!(out, written(&segments, &links));
+    }
+
+    #[test]
+    fn a_reference_segment_of_no_length_merges_with_its_neighbours() {
+        let g = rgfa(
+            &[
+                ("a", 100, "chr", 0, 0),
+                ("z", 0, "chr", 100, 0),
+                ("b", 100, "chr", 100, 0),
+            ],
+            &["a + z +", "z + b +"],
+        );
+        assert_eq!(folded(&g, 50), written(&[("a", 200, "chr", 0, 0)], &[]));
     }
 }

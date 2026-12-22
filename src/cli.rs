@@ -151,10 +151,11 @@ const FOLD_ABOUT: &str =
     "Write PREFIX.graph.bed.gz (+ .tbi) for the graph with every variant under BP
 folded into the reference: the coarse tier a graph track draws once zoomed out
 past the fine index. It keeps the backbone, every allele whose own length or the
-reference it replaces reaches BP, and the shortest way from each one's ends back
-to the backbone, or from the segment beside it nearest the backbone where those
-ways lead only back into it. It keeps small alleles too where one route through
-several of them reaches BP. The graph track folds each cut it draws the same
+reference it replaces reaches BP, and from each of those, both ways along it, a
+way back to the backbone that a haplotype could take. It keeps small alleles too
+where one route through several of them reaches BP. A link that skips less than BP
+along one sequence goes only where the tier joins its two ends in less than BP
+without it. The graph track folds each cut it draws the same
 way, at ten of the linear view's pixels, so a tier folded at BP and handed over
 at BP / 10 bp per pixel draws close to what the fine cut drew just below the
 handover. Not exactly: the way back from a big allele to the backbone can run
