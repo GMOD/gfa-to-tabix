@@ -1,7 +1,7 @@
 ---
 name: fold-drops-deletions-through-short-segments
 description:
-  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, and the hosted tiers are rebuilt; the site's switch to them waits on a gate run. Both still cut some of the changes they kept, which 6.4.1 mends in the fold; core's half, the plugin and tiers folded by 6.4.1 are to land. Some smaller losses remain.
+  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, but cut some of the changes they kept, which 6.4.1 and 34.3.1 mend. The plugin on 34.3.1 and the site's switch to tiers folded by 6.4.1 are to land, together. Some smaller losses remain.
 metadata:
   repo: bandage-core, gfa-to-tabix
 ---
@@ -93,32 +93,22 @@ side by side. In mouse 522 of the 540 places have no such neighbours within 1 kb
 295 none within 10 kb. It also needs walks, which the rGFA sources lack. Of the two
 flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
 
-## Where it stands (12-21, 22:02 EST)
+## Where it stands (12-22)
 
-- **bandage-core 34.1.0**, on npm, has the port, `largeRoutes` in `src/foldVariants.ts`.
-  `parity-fold.sh` runs against it, with two fixtures that core 33.7.0 fails
-- **The hosted tiers** are uploaded as `<name>.routes.fold10000`, and jb2hubs
-  10104e9e6cba points the eight configs at them. The tiers before stay hosted
-- The owner approved before-and-after shots of human, mouse, fly and arabidopsis.
-  Dog, cattle, rice and tomato were shot after that: dog, cattle and rice draw as
-  before in the views taken, and tomato gains a few marks
+- **gfa-to-tabix 6.4.1 and bandage-core 34.3.1** are released and fold alike.
+  `parity-fold.sh` runs against 34.3.1, with a fixture for each fault: core 33.7.0
+  fails the two chained ones, and 34.2.0 the small skip
+- **The live tiers** are `<name>.routes.fold10000`, folded by 6.4.0. The eight folded by
+  6.4.1 are `<name>.joined.fold10000`. The older tiers stay hosted
 
 ## Left to land
 
-1. The plugin on core 34.1.0, live under `latest/` ("Visualization bugs and misleading
-   output" has it, and ggbandage's bundle)
-2. The configs go live with the /pangenomes gate run of "Population-specific SV walk
-   patterns", after 22:50 EST
-3. Fly chr2L:6-8 Mb draws a flat arch with a narrow one crowded against it near
+1. The plugin on core 34.3.1 and the eight configs on the `.joined.` tiers, together:
+   with either alone the view still loses the links of the next section
+2. Fly chr2L:6-8 Mb draws a flat arch with a narrow one crowded against it near
    6.43 Mb, about an 18 kb stretch (6,426,911-6,445,118) that a link skips, where the
    tier before drew a taller arch and a loop under the line. Not traced: the layout
    may be at fault, not the tier
-
-4. bandage-core's half of the next section, on its branch `fold-sided-ways`, then the
-   plugin on it and the eight tiers folded by 6.4.1, together: with either alone the
-   view still loses those links. Then move the pins in `parity-fold.sh`,
-   `check-tier.sh` and core's `.github/actions/gfa-to-tabix`, and add a fixture with a
-   small skip along one contig, which core 34.2.0 fails
 
 ## The fold cut what it kept (12-21)
 

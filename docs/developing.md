@@ -68,7 +68,7 @@ isn't in CI, because a run takes over an hour.
 
 `scripts/check-tier.sh <tier.graph.bed.gz> <source graph> [--reference NAME]
 [--whole chr7,chr8] [--out windows.jsonl]` cuts a coarse tier as the graph
-track does, through @gmod/gfa-tabix 14.4.1 and bandage-core 34.1.0 from npm,
+track does, through @gmod/gfa-tabix 14.4.1 and bandage-core 34.3.1 from npm,
 with the fold's pick of the largest site in each column.
 It isn't in CI, because it reads the whole source graph.
 
