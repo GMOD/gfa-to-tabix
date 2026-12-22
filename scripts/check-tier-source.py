@@ -66,6 +66,12 @@ def index_link(c):
     return link(a, c[4][-1], b, c[5][-1])
 
 
+def index_node(c):
+    """A node row states its own coordinate only where that is not where it is filed"""
+    at = c[6:9] if len(c) > 8 else c[:3]
+    return at[0], int(c[5]), int(at[1]), int(at[2])
+
+
 def joins(k):
     """Whether a link reads one sequence straight on"""
     return k[0][:3] == k[1][:3] and k[0][3] != k[1][3]
@@ -116,7 +122,7 @@ def source_of(args, chromosome):
         for row in run.stdout:
             c = row.rstrip("\n").split("\t", 14)
             if c[3] == "N":
-                segments[c[4]] = (c[6], int(c[5]), int(c[7]), int(c[8]))
+                segments[c[4]] = index_node(c)
             elif c[6].split("#")[-1] == c[10].split("#")[-1] == chromosome:
                 links.add(index_link(c))
     if run.returncode:
@@ -206,10 +212,11 @@ def check(args, n_bases, chromosome):
         if row[0] == "#":
             continue
         c = row.rstrip("\n").split("\t")
-        of = c[6].split("#")[-1]
-        if c[3] == "N" and chromosome in (None, of):
-            tier[c[4]] = (c[6], int(c[5]), int(c[7]), int(c[8]))
-        elif c[3] == "L" and (chromosome is None or of == c[10].split("#")[-1] == chromosome):
+        if c[3] == "N":
+            node = index_node(c)
+            if chromosome in (None, node[0].split("#")[-1]):
+                tier[c[4]] = node
+        elif chromosome is None or c[6].split("#")[-1] == c[10].split("#")[-1] == chromosome:
             tier_links.add(index_link(c))
 
     shared = {e[:3] for k in tier_links - added if not joins(k) for e in k}
