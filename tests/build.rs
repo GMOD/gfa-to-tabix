@@ -737,10 +737,9 @@ fn a_graph_no_walk_file_suits_keeps_the_fine_index_and_says_why() {
             "it is one reference sample's, and the reference paths here name 2",
         ),
         (
-            named("ref#1#chr", "chr6:101-115"),
-            &["--reference", "chr6:101-115"],
-            "it is named for the reference, and chr6:101-115 has a character other than letters, \
-             digits and _.+-",
+            named("ref#1#chr", "50%"),
+            &["--reference", "50%"],
+            "it is named for the reference, and 50% has one of / \\ ? %",
         ),
         (
             named("alt#1#ctg", "ref#1#ctg"),
@@ -765,6 +764,44 @@ fn a_graph_no_walk_file_suits_keeps_the_fine_index_and_says_why() {
         &output,
         "it takes several reads of the GFA, and stdin or a pipe gives one",
     );
+}
+
+// `samtools faidx` names a cut locus `chr6:101-115`, and pggb's DRB1 example has
+// `gi|568815592:32578768-32589835`. JBrowse reads `a:b` as a scheme and `./a:b` as
+// a file beside the config
+#[test]
+fn a_locus_named_by_its_range_gets_a_walk_file() {
+    for (reference, prefix) in [
+        ("chr6:101-115", "out"),
+        ("gi|568815592:32578768-32589835", "out"),
+        ("ref", "chr6:101-115"),
+    ] {
+        let dir = scratch();
+        let graph = dir.join("graph.gfa");
+        let gfa = read(Path::new(&fixture("paths.gfa"))).replace("ref#1#chr", reference);
+        fs::write(&graph, gfa).unwrap();
+        let out = dir.join(prefix);
+        #[rustfmt::skip]
+        let args = [graph.to_str().unwrap(), "-o", out.to_str().unwrap(), "--reference", reference];
+        let output = build(&dir, &args, None);
+        assert!(output.status.success(), "{output:?}");
+        let walks = format!("{prefix}.{reference}.walks.gz");
+        assert!(dir.join(&walks).exists() && dir.join(format!("{walks}.idx")).exists());
+        let manifest = read(&dir.join(format!("{prefix}.graph.json")));
+        assert!(
+            manifest.contains(&format!("\"walks\": \"{walks}\"")),
+            "{manifest}"
+        );
+        let config = read(&dir.join(format!("{prefix}.config.json")));
+        assert!(
+            config.contains(&format!("\"uri\": \"./{walks}\"")),
+            "{config}"
+        );
+        let dot = if prefix.contains(':') { "./" } else { "" };
+        let tier = format!("\"uri\": \"{dot}{prefix}.fold10000\"");
+        assert!(config.contains(&tier), "{config}");
+        fs::remove_dir_all(dir).unwrap();
+    }
 }
 
 // Opened a second time, a named pipe whose writer is done blocks for ever

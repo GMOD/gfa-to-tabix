@@ -292,13 +292,11 @@ fn walk_reference(gfa: &str, graph: &Graph, placed: &Placed) -> Result<String, S
             samples.len()
         ));
     };
-    // The file is named for the sample. A `:` in a relative address reads as a
-    // scheme's end, and the graph track takes no manifest naming such a file
-    let plain = |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-');
-    if !reference.iter().all(plain) {
+    // The file is named for the sample, and a web address ends a file's name at
+    // each of these or reads it as another
+    if reference.iter().any(|b| b"/\\?%".contains(b)) {
         return Err(format!(
-            "it is named for the reference, and {} has a character other than letters, digits \
-             and _.+-",
+            "it is named for the reference, and {} has one of / \\ ? %",
             gfa::text(reference)
         ));
     }
@@ -350,6 +348,16 @@ fn reference_sample(rows: &[Row]) -> Option<String> {
 
 fn basename(prefix: &str) -> &str {
     prefix.rsplit('/').next().unwrap_or(prefix)
+}
+
+// The address of a file beside the config. A `:` in one with no directory would
+// end a scheme, as in `chr6:101-115.graph.bed.gz`
+fn beside(name: &str) -> Json {
+    if name.contains(':') {
+        text(format!("./{name}"))
+    } else {
+        text(name)
+    }
 }
 
 // Which files the tracks read have a `.csi` index rather than a `.tbi`
@@ -431,19 +439,19 @@ impl Built<'_> {
         // with a `uri`, so the walk file is not named by the `walksUri` prefix
         let fine_csi = match &self.walks {
             Some(walks) => {
-                let location = object([("uri", text(walks))]);
+                let location = object([("uri", beside(walks))]);
                 graph_adapter.push(("walksLocation", location));
                 false
             }
             None => {
-                graph_adapter.extend([("uri", text(base)), format()]);
+                graph_adapter.extend([("uri", beside(base)), format()]);
                 graph_adapter.extend(csi(self.csi.graph));
                 self.csi.graph
             }
         };
         graph_adapter.extend(pansn());
         let mut coarse = vec![
-            ("uri", text(format!("{base}.fold{}", self.tier))),
+            ("uri", beside(&format!("{base}.fold{}", self.tier))),
             ("foldBelowBp", Json::Number(self.tier)),
         ];
         coarse.push(format());
@@ -470,7 +478,7 @@ impl Built<'_> {
             let adapter = || {
                 let mut fields = vec![
                     ("type", text("MinigraphBubbleAdapter")),
-                    ("uri", text(format!("{base}.bubbles.bed.gz"))),
+                    ("uri", beside(&format!("{base}.bubbles.bed.gz"))),
                 ];
                 fields.extend(csi(self.csi.bubbles));
                 fields.extend(pansn());

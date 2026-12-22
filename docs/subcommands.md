@@ -54,8 +54,8 @@ sooner.
 - a segment's name is not an integer
 - the reference paths are of more than one sample, or the sample has more than
   one haplotype in the graph
-- the reference's sample name has a character other than letters, digits and
-  `_.+-`, such as the `:` of `chr6:101-115`, since the file is named for it
+- the reference's sample name has a `/`, `\`, `?` or `%`, since the file is named
+  for it
 - every path is the reference's
 - `--walks` refuses the graph for another reason
 
