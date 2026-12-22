@@ -257,7 +257,10 @@ export async function hubsPage(dir, walksPath) {
   const id = process.env.HUBS_DATASET ?? 'hprc'
   const chosen = m.PANGENOME_DATASETS.find(d => d.id === id)
   if (!chosen?.walksUrl) throw new Error(`HUBS_DATASET ${id} is no dataset with a walk file`)
-  const dataset = { ...chosen, walksUrl }
+  // jb2hubs withholds the windows of a `wrongCopy` locus (C4, FCGR, GSTM1), where the graph itself lines haplotypes up
+  // with the wrong gene copy, a fault no check against the walk file can see. The reader is still held to the walk
+  // file there, and the plants that need those windows still run; its own tests hold that the page shows nothing
+  const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined })) }
   // the page's name for its reference, and the walk file's, which the graph's words use
   const references = [dataset.reference.label, ...(await m.walkFile(walksUrl).getHeader()).references]
   const examples = m.pangenomeExamples(dataset)

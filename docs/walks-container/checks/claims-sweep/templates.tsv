@@ -576,6 +576,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-note] The graph shows the paths haplotypes take here.	hubs-answer	yes	consistency:pageComplex	
 [p.ui-note] The graph is not drawn here.	hubs-answer	yes	consistency:pageGraph	
 [p.ui-hint] Nothing draws legibly at this window.	hubs-answer	yes	none	
+[p.ui-hint] This graph mixes up near-identical gene copies here, so it is not shown.	hubs-answer	yes	none	
 [img@alt] Graph of {range}.	hubs-graph	no	truth:pageRegion	
 [dd] A form fewer than {n} haplotypes share has no row of its own	hubs-method	no	none	
 [a] Small et al.	hubs-allele	no	consistency:pageAlleles	
