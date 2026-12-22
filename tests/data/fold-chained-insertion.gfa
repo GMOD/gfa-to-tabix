@@ -1,0 +1,44 @@
+S	s1	*	LN:i:100000	SN:Z:chr1	SO:i:0	SR:i:0
+S	s2	*	LN:i:100000	SN:Z:chr1	SO:i:100000	SR:i:0
+S	a0	*	LN:i:900	SN:Z:HG0#1#c	SO:i:0	SR:i:1
+S	a1	*	LN:i:900	SN:Z:HG1#1#c	SO:i:0	SR:i:1
+S	a2	*	LN:i:900	SN:Z:HG2#1#c	SO:i:0	SR:i:1
+S	a3	*	LN:i:900	SN:Z:HG3#1#c	SO:i:0	SR:i:1
+S	a4	*	LN:i:900	SN:Z:HG4#1#c	SO:i:0	SR:i:1
+S	a5	*	LN:i:900	SN:Z:HG5#1#c	SO:i:0	SR:i:1
+S	a6	*	LN:i:900	SN:Z:HG6#1#c	SO:i:0	SR:i:1
+S	a7	*	LN:i:900	SN:Z:HG7#1#c	SO:i:0	SR:i:1
+S	a8	*	LN:i:900	SN:Z:HG8#1#c	SO:i:0	SR:i:1
+S	a9	*	LN:i:900	SN:Z:HG9#1#c	SO:i:0	SR:i:1
+S	a10	*	LN:i:900	SN:Z:HG10#1#c	SO:i:0	SR:i:1
+S	a11	*	LN:i:900	SN:Z:HG11#1#c	SO:i:0	SR:i:1
+S	a12	*	LN:i:900	SN:Z:HG12#1#c	SO:i:0	SR:i:1
+S	a13	*	LN:i:900	SN:Z:HG13#1#c	SO:i:0	SR:i:1
+S	a14	*	LN:i:900	SN:Z:HG14#1#c	SO:i:0	SR:i:1
+S	a15	*	LN:i:900	SN:Z:HG15#1#c	SO:i:0	SR:i:1
+S	a16	*	LN:i:900	SN:Z:HG16#1#c	SO:i:0	SR:i:1
+S	a17	*	LN:i:900	SN:Z:HG17#1#c	SO:i:0	SR:i:1
+S	a18	*	LN:i:900	SN:Z:HG18#1#c	SO:i:0	SR:i:1
+S	a19	*	LN:i:900	SN:Z:HG19#1#c	SO:i:0	SR:i:1
+L	s1	+	s2	+	0M
+L	s1	+	a0	+	0M
+L	a0	+	a1	+	0M
+L	a1	+	a2	+	0M
+L	a2	+	a3	+	0M
+L	a3	+	a4	+	0M
+L	a4	+	a5	+	0M
+L	a5	+	a6	+	0M
+L	a6	+	a7	+	0M
+L	a7	+	a8	+	0M
+L	a8	+	a9	+	0M
+L	a9	+	a10	+	0M
+L	a10	+	a11	+	0M
+L	a11	+	a12	+	0M
+L	a12	+	a13	+	0M
+L	a13	+	a14	+	0M
+L	a14	+	a15	+	0M
+L	a15	+	a16	+	0M
+L	a16	+	a17	+	0M
+L	a17	+	a18	+	0M
+L	a18	+	a19	+	0M
+L	a19	+	s2	+	0M

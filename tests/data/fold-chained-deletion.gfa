@@ -1,0 +1,10 @@
+S	s1	*	LN:i:100000	SN:Z:chr1	SO:i:0	SR:i:0
+S	s2	*	LN:i:500000	SN:Z:chr1	SO:i:100000	SR:i:0
+S	s3	*	LN:i:100000	SN:Z:chr1	SO:i:600000	SR:i:0
+S	x	*	LN:i:300	SN:Z:HG1#1#c	SO:i:0	SR:i:1
+S	y	*	LN:i:300	SN:Z:HG2#1#c	SO:i:0	SR:i:2
+L	s1	+	s2	+	0M
+L	s2	+	s3	+	0M
+L	s1	+	x	+	0M
+L	x	+	y	+	0M
+L	y	+	s3	+	0M

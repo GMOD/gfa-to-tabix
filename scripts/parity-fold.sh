@@ -9,7 +9,7 @@
 set -uo pipefail
 
 binary=$1
-version=${2:-33.7.0}
+version=${2:-34.1.0}
 data=$(dirname "$0")/../tests/data
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -91,6 +91,8 @@ rgfa.gfa - same-end
 ecoli_rgfa_slice.gfa - either-end
 cactus.gfa GI262359905 same-end
 fold.gfa - same-end
+fold-chained-deletion.gfa - same-end
+fold-chained-insertion.gfa - same-end
 ecoli_pggb_subgraph.gfa K12 same-end
 paths.gfa ref same-end
 CASES

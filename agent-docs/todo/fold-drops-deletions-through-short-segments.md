@@ -1,7 +1,7 @@
 ---
 name: fold-drops-deletions-through-short-segments
 description:
-  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 keeps them; bandage-core's port and the hosted tiers are still to do. Two smaller losses remain.
+  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, and the hosted tiers are rebuilt; the site's switch to them waits on a gate run. Two smaller losses remain.
 metadata:
   repo: bandage-core, gfa-to-tabix
 ---
@@ -93,19 +93,26 @@ side by side. In mouse 522 of the 540 places have no such neighbours within 1 kb
 295 none within 10 kb. It also needs walks, which the rGFA sources lack. Of the two
 flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
 
+## Where it stands (12-21, 22:02 EST)
+
+- **bandage-core 34.1.0**, on npm, has the port, `largeRoutes` in `src/foldVariants.ts`.
+  `parity-fold.sh` runs against it, with two fixtures that core 33.7.0 fails
+- **The hosted tiers** are uploaded as `<name>.routes.fold10000`, and jb2hubs
+  10104e9e6cba points the eight configs at them. The tiers before stay hosted
+- The owner approved before-and-after shots of human, mouse, fly and arabidopsis.
+  Dog, cattle, rice and tomato were shot after that: dog, cattle and rice draw as
+  before in the views taken, and tomato gains a few marks
+
 ## Left to land
 
-1. **bandage-core:** the port is `largeRoutes` in `src/foldVariants.ts`, branch
-   `fold-routes` in `ada:~/claude-scratch/chained-fold-1221/core`, on 89184b94. Its
-   suite passes against 6.4.0. It goes out as the minor version after 34.0.0, whose
-   release must finish first; then the plugin and panbandage take it, and the session
-   "Visualization bugs and misleading output" bundles it into ggbandage
-2. **Here:** move `parity-fold.sh`'s pin to that core and add the two fixtures of
-   `src/fold.rs`'s tests to it
-3. **The hosted tiers:** rebuild under new names, with before-and-after JBrowse shots of
-   chr15:24.45 and chr20:25.98 Mb and of a fly or arabidopsis view, whose tiers grow
-   most. No order breaks a page: an old tier in a new viewer looks as before, and a new
-   tier in an old viewer draws some of the places
+1. The plugin on core 34.1.0, live under `latest/` ("Visualization bugs and misleading
+   output" has it, and ggbandage's bundle)
+2. The configs go live with the /pangenomes gate run of "Population-specific SV walk
+   patterns", after 22:50 EST
+3. Fly chr2L:6-8 Mb draws a flat arch with a narrow one crowded against it near
+   6.43 Mb, about an 18 kb stretch (6,426,911-6,445,118) that a link skips, where the
+   tier before drew a taller arch and a loop under the line. Not traced: the layout
+   may be at fault, not the tier
 
 ## Not covered
 
@@ -114,12 +121,12 @@ flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
 - **A second loss:** a route through a kept allele and a dropped one,
   where the allele stays and the deletion it makes does not. Counting ends and size
   strictly: 18 in cattle, 102 in mouse, 1,062 in tomato, 53 in fly
-- Dog was not run (66.8M segments, about 50 GB). Rice has no cost figures. Fly's and
+- Dog has no counts of what was lost. Rice has no cost figures. Fly's and
   arabidopsis' were measured just before a last correction, which refuses a route that
   repeats a segment; it moved cattle by 13 rows and HPRC, mouse and tomato by none
 - The largest places can be assembly or alignment errors. HPRC's top two, on chr14
   and chr2, are in IGH and IGK, have one haplotype each and no VCF allele their size
-- No JBrowse screenshots: "draws" means core's folded graph holds the change
+- In the counts above, "draws" means core's folded graph holds the change
 
 Data, scripts and per-place lists (`*.sites.jsonl`):
 `ada:~/claude-scratch/chained-fold-1221/`.
