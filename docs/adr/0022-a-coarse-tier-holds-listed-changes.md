@@ -34,6 +34,10 @@ Building the tier from the haplotypes' walks alone was tried and turned down: of
 the 194 inversions of 50 kb or more it gave in human, mouse, fly and Arabidopsis,
 other evidence contradicts 56, 46 of them in mouse.
 
+An `inverted` row kind in the events file was drafted, reviewed and audited for the
+same inversions (`ada:~/claude-scratch/inverted-audit/`), and is not needed: a list
+adds them with no new row for a reader to learn.
+
 ## What a listed change has to show
 
 - **An inversion:** an outside record it overlaps by 0.8 or more both ways, or an
