@@ -17,8 +17,8 @@ compare without their ids. It fails on:
   missing   reference, or an allele or skip of --below or more, that the graph has
             and the tier lacks; a listed link the tier lacks
   gaps      with --drop-n-skips, a kept skip over reference at least half N
-  crowded   reference under a tenth of --below beside a listed end, where a
-            listed change most likely repeats one of the graph's
+  crowded   reference under a tenth of --below beside a listed end that none of the
+            graph's own changes shares, where it most likely repeats one of them
   the list  a line without a source, or one the graph holds already
 """
 
@@ -144,7 +144,7 @@ def alleles_of(segments, links):
             else:
                 run = [start, stop]
                 runs.append((key, run))
-            run_at[*key, start, "S"] = run_at[*key, stop, "E"] = run
+            run_at[(*key, start, "S")] = run_at[(*key, stop, "E")] = run
     return runs, run_at
 
 
@@ -212,6 +212,7 @@ def check(args, n_bases, chromosome):
         elif c[3] == "L" and (chromosome is None or of == c[10].split("#")[-1] == chromosome):
             tier_links.add(index_link(c))
 
+    shared = {e[:3] for k in tier_links - added if not joins(k) for e in k}
     held = collections.defaultdict(list)
     for name, node in tier.items():
         sequence, rank, start, stop = node
@@ -224,7 +225,8 @@ def check(args, n_bases, chromosome):
         ends = run and run is run_at.get((sequence, rank, stop, "E"))
         if not starts or not (ends or rank == 0 and (start in cuts or stop in cuts)):
             problems["invented"].append(f"segment {name} {sequence}:{start}-{stop}")
-        if rank == 0 and stop - start < args.below / 10 and {start, stop} & set(cuts):
+        alone = [at for at in {start, stop} & set(cuts) if (sequence, 0, at) not in shared]
+        if rank == 0 and stop - start < args.below / 10 and alone:
             problems["crowded"].append(f"{stop - start} bp of reference at {sequence}:{start}-{stop}")
         held[sequence, rank].append((start, stop))
     for k in tier_links - links - added:

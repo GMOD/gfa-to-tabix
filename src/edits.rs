@@ -224,8 +224,9 @@ fn cut(
 }
 
 // A tier's reference segment shorter than a px at the handover with a listed
-// change at one end: the change ends that near another the graph holds, so it
-// is most likely the same one, drawn twice
+// change at one end: the change ends that near another, so it is most likely
+// the same one, drawn twice. A listed end on one the graph's own changes
+// share is no such case, however short its segments are
 pub fn crowded(
     tier: &Graph,
     placed: &Placed,
@@ -233,6 +234,34 @@ pub fn crowded(
     below: u64,
 ) -> Result<(), String> {
     let least = below / 10;
+    let sequence = |node: &Node| &placed.sequences[node.sequence as usize];
+    let on_reference = |i: u32, reversed: bool, leaving: bool| {
+        let node = placed.nodes[i as usize].as_ref()?;
+        let at = if reversed == leaving {
+            node.start
+        } else {
+            node.end
+        };
+        (node.rank == 0).then(|| (sequence(node), at))
+    };
+    let listed: HashSet<(&Vec<u8>, u64, u64)> = changes
+        .iter()
+        .map(|change| (&change.sequence, change.start, change.end))
+        .collect();
+    let mut shared = HashSet::new();
+    for link in &tier.links {
+        let from = on_reference(link.source, link.source_reversed, true);
+        let to = on_reference(link.target, link.target_reversed, false);
+        let ours = match (from, to) {
+            (Some((a, x)), Some((b, y))) => {
+                a == b && (x == y || listed.contains(&(a, x.min(y), x.max(y))))
+            }
+            _ => false,
+        };
+        if !ours {
+            shared.extend(from.into_iter().chain(to));
+        }
+    }
     for (i, node) in placed.nodes.iter().enumerate() {
         let Some(node) = node
             .as_ref()
@@ -240,15 +269,15 @@ pub fn crowded(
         else {
             continue;
         };
-        let sequence = &placed.sequences[node.sequence as usize];
-        for change in changes.iter().filter(|c| c.sequence == *sequence) {
+        let name = sequence(node);
+        for change in changes.iter().filter(|c| c.sequence == *name) {
             for (at, other) in [(node.start, node.end), (node.end, node.start)] {
-                if at == change.start || at == change.end {
+                if (at == change.start || at == change.end) && !shared.contains(&(name, at)) {
                     return Err(format!(
                         "line {}: {}:{at} is {} bp from {other}, where another change of the tier \
                          ends (segment {}); list it there, or leave it out",
                         change.line,
-                        text(sequence),
+                        text(name),
                         node.end - node.start,
                         text(&tier.node_ids[i]),
                     ));
@@ -503,6 +532,21 @@ mod tests {
              list it there, or leave it out"
         );
         assert!(tier(&held, "chr 106 380 skip", 50).is_ok());
+        // the graph's own changes meet at 100 and at 103, so one listed there adds no third
+        let close = held.replace(
+            "S\tr2\t*\tLN:i:200\tSN:Z:chr\tSO:i:100\tSR:i:0\n",
+            &gfa(&[
+                "S r2 * LN:i:3 SN:Z:chr SO:i:100 SR:i:0",
+                "S r2b * LN:i:197 SN:Z:chr SO:i:103 SR:i:0",
+                "S a * LN:i:90 SN:Z:alt SO:i:0 SR:i:1",
+                "L r2 + r2b + 0M",
+                "L r2 + a + 0M",
+                "L a + r2b - 0M",
+            ]),
+        );
+        let close = close.replace("L\tr2\t+\tr3\t+", "L\tr2b\t+\tr3\t+");
+        let rows = tier(&close, "chr 103 380 skip", 50).unwrap();
+        assert!(rows.contains(&"r2+ r3.380+".to_string()), "{rows:?}");
     }
 
     // r1 to r5, 10 bp each, r2 and r3 as given, with a link from r1 to r4
