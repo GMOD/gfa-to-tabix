@@ -21,9 +21,10 @@ counts. That repo lands from its primary checkout.
 ## Reshoot every graph figure once, after the next plugin release
 
 `node scripts/check-graph-figures.ts` in `website/` lists them with the `jb-shoot`
-command: all were drawn by plugin 13.2.1 to 13.5.0, against 13.23.1 live on 12-22.
+command: all were drawn by plugin 13.2.1 to 13.5.0, against 13.24.0 live on 12-22.
 Wait for the plugin release that takes bandage-core's `tube-fold-strand` (the patch after
 35.2.0, from its own session). It changes folded tube maps, so waiting shoots them once.
+The plugin's own `img/` wants the same: ten of its figures moved with 13.24.0.
 
 - `pangenome/bovine_whole_chromosome` and `pangenome/hprc_whole_chromosome` are the two
   that show a coarse tier; the configs have read the 6.4.1 tiers since 12-22
