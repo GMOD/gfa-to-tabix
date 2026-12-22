@@ -141,6 +141,8 @@ JBrowse has since dropped them for this tool.
   are not cut, and the index does not file by community
 - [ADR 0021](adr/0021-format-8-keeps-its-tiles-row-order-and-rows.md): walk
   format 8 keeps its fixed tiles, its walk-row order and a row per piece
+- [ADR 0022](adr/0022-a-coarse-tier-holds-listed-changes.md): a coarse tier
+  can hold listed large changes its graph has no link for
 
 ## Records: agent-docs and the issues log
 
