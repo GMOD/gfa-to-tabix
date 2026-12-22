@@ -424,6 +424,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] AMY2B makes the pancreatic amylase that digests starch.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Most dogs carry extra copies of it in tandem, which wolves lack, while dingoes and Arctic dogs carry few or none, a trace of dogs living beside early farmers.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Here each extra copy lengthens a haplotype by about {bp}; canFam4 has one copy.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AMY2B makes amylase, the enzyme that digests starch.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Most dogs carry extra copies of it side by side, which most wolves lack.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] That fits dogs adapting to a starchy diet beside early farmers: dingoes and Arctic dogs, from places farming reached late or never, carry few or none.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Each copy is about {bp} of DNA, and the reference dog has one.	hubs-allele	no	consistency:pageAlleles	
 [a] Rimbault et al.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A {change} {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A {change} {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
