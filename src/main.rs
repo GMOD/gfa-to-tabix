@@ -7,6 +7,7 @@ mod departures;
 mod edits;
 mod events;
 mod fold;
+mod fold_routes;
 mod from_gaf;
 mod gfa;
 mod intern;

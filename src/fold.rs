@@ -9,7 +9,10 @@
 // and from each big allele's two ends the shortest way back to the backbone.
 // A way back stops at what is kept, which can be the allele it started from,
 // so a kept piece left apart from the backbone also keeps the way back from
-// the segment beside it nearest the backbone. Kept segments keep their ids,
+// the segment beside it nearest the backbone. Alleles too small on their own
+// can make a route through several of them that is large: of the routes that
+// reach `below` between the same two places on the backbone, the fold keeps the
+// largest (fold_routes.rs). Kept segments keep their ids,
 // and a run of one allele's segments that no kept link branches off merges
 // into its first, so folding the result again at a larger size comes close to
 // folding the original at that size. The two differ
@@ -22,14 +25,14 @@ use std::collections::{BinaryHeap, HashMap, HashSet};
 use crate::gfa::{Graph, strand};
 use crate::place::Placed;
 
-#[derive(Clone, Copy, PartialEq)]
-enum Side {
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum Side {
     Start,
     End,
 }
 
 impl Side {
-    fn flip(self) -> Side {
+    pub fn flip(self) -> Side {
         match self {
             Side::Start => Side::End,
             Side::End => Side::Start,
@@ -37,32 +40,32 @@ impl Side {
     }
 }
 
-struct Node<'a> {
-    name: &'a [u8],
-    sequence: &'a [u8],
-    start: i64,
-    length: i64,
-    rank: i64,
+pub struct Node<'a> {
+    pub name: &'a [u8],
+    pub sequence: &'a [u8],
+    pub start: i64,
+    pub length: i64,
+    pub rank: i64,
 }
 
 impl Node<'_> {
-    fn backbone(&self) -> bool {
+    pub fn backbone(&self) -> bool {
         self.rank == 0
     }
 }
 
-struct Edge {
-    from: usize,
-    from_side: Side,
-    from_strand: u8,
-    to: usize,
-    to_side: Side,
-    to_strand: u8,
+pub struct Edge {
+    pub from: usize,
+    pub from_side: Side,
+    pub from_strand: u8,
+    pub to: usize,
+    pub to_side: Side,
+    pub to_strand: u8,
 }
 
 // (the segment at the other end, the side the link leaves this one by, the side
 // it lands on there)
-type Link = (usize, Side, Side);
+pub type Link = (usize, Side, Side);
 
 // both ends of a link, on each segment's own forward strand: `L a + b +` leaves
 // a's end and enters b's start
@@ -89,7 +92,7 @@ fn one_sequence(a: &Node, b: &Node) -> bool {
     a.sequence == b.sequence && a.rank == b.rank
 }
 
-fn at(n: &Node, side: Side) -> i64 {
+pub fn at(n: &Node, side: Side) -> i64 {
     match side {
         Side::Start => n.start,
         Side::End => n.start + n.length,
@@ -113,7 +116,7 @@ fn skipped(a: &Node, a_side: Side, b: &Node, b_side: Side) -> i64 {
     (at(b, b_side) - at(a, a_side)).abs()
 }
 
-fn find(parent: &mut [usize], mut i: usize) -> usize {
+pub fn find(parent: &mut [usize], mut i: usize) -> usize {
     while parent[i] != i {
         parent[i] = parent[parent[i]];
         i = parent[i];
@@ -346,6 +349,36 @@ fn rgfa(nodes: &[Node], out_nodes: &[OutNode], out_edges: &[OutEdge]) -> Vec<u8>
 // The folded graph as rGFA text, every segment `*` with its length and place in
 // the tags, which `gfa-to-tabix` files it by.
 pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
+    let work = prepare(graph, placed);
+    if below <= 0 || !work.nodes.iter().any(Node::backbone) {
+        let out_nodes: Vec<OutNode> = (0..work.nodes.len()).map(|i| (i, None)).collect();
+        let out_edges: Vec<OutEdge> = work
+            .edges
+            .iter()
+            .map(|e| {
+                (
+                    work.nodes[e.from].name,
+                    e.from_strand,
+                    work.nodes[e.to].name,
+                    e.to_strand,
+                )
+            })
+            .collect();
+        return rgfa(&work.nodes, &out_nodes, &out_edges);
+    }
+    let mut kept = keep(&work, below);
+    crate::fold_routes::keep_routes(&work, below, &mut kept);
+    fold_kept(&work, below, &kept)
+}
+
+pub struct Work<'a> {
+    pub nodes: Vec<Node<'a>>,
+    pub edges: Vec<Edge>,
+    pub links: Vec<Vec<Link>>,
+    pub allele: Vec<usize>,
+}
+
+fn prepare<'a>(graph: &'a Graph, placed: &'a Placed) -> Work<'a> {
     let mut compact: Vec<Option<usize>> = vec![None; graph.node_ids.len()];
     let mut nodes: Vec<Node> = Vec::new();
     for (i, node) in placed.nodes.iter().enumerate() {
@@ -373,28 +406,29 @@ pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
             ))
         })
         .collect();
-    if below <= 0 || !nodes.iter().any(Node::backbone) {
-        let out_nodes: Vec<OutNode> = (0..nodes.len()).map(|i| (i, None)).collect();
-        let out_edges: Vec<OutEdge> = edges
-            .iter()
-            .map(|e| {
-                (
-                    nodes[e.from].name,
-                    e.from_strand,
-                    nodes[e.to].name,
-                    e.to_strand,
-                )
-            })
-            .collect();
-        return rgfa(&nodes, &out_nodes, &out_edges);
-    }
-
     let mut links: Vec<Vec<Link>> = vec![Vec::new(); nodes.len()];
     for e in &edges {
         links[e.from].push((e.to, e.from_side, e.to_side));
         links[e.to].push((e.from, e.to_side, e.from_side));
     }
     let allele = alleles(&nodes, &edges);
+    Work {
+        nodes,
+        edges,
+        links,
+        allele,
+    }
+}
+
+// The segments today's fold keeps: the backbone, every allele of `below` or
+// more, and the ways back
+fn keep(work: &Work, below: i64) -> Vec<bool> {
+    let Work {
+        nodes,
+        links,
+        allele,
+        ..
+    } = work;
     let mut order: Vec<usize> = Vec::new();
     let mut members: HashMap<usize, Vec<usize>> = HashMap::new();
     for (i, &root) in allele.iter().enumerate() {
@@ -411,7 +445,7 @@ pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
     let mut big: Vec<&Vec<usize>> = Vec::new();
     for root in &order {
         let group = &members[root];
-        if content(group, &nodes, &links, &allele) >= below {
+        if content(group, nodes, links, allele) >= below {
             for &i in group {
                 kept[i] = true;
             }
@@ -421,17 +455,27 @@ pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
         }
     }
 
-    let (dist, pred) = distances(&nodes, &links);
+    let (dist, pred) = distances(nodes, links);
     for group in big {
-        for (i, side) in ends(group, &nodes, &links, &allele) {
-            let from = nearest_outside(i, side, &links, &allele, &dist, &nodes);
-            keep_way_back(from, &mut kept, &nodes, &pred);
+        for (i, side) in ends(group, nodes, links, allele) {
+            let from = nearest_outside(i, side, links, allele, &dist, nodes);
+            keep_way_back(from, &mut kept, nodes, &pred);
         }
     }
-    for from in stranded_exits(&nodes, &links, &kept, &dist) {
-        keep_way_back(Some(from), &mut kept, &nodes, &pred);
+    for from in stranded_exits(nodes, links, &kept, &dist) {
+        keep_way_back(Some(from), &mut kept, nodes, &pred);
     }
 
+    kept
+}
+
+fn fold_kept(work: &Work, below: i64, kept: &[bool]) -> Vec<u8> {
+    let Work {
+        nodes,
+        edges,
+        allele,
+        ..
+    } = work;
     let kept_edges: Vec<&Edge> = edges
         .iter()
         .filter(|e| {
@@ -439,7 +483,7 @@ pub fn fold(graph: &Graph, placed: &Placed, below: i64) -> Vec<u8> {
             kept[e.from] && kept[e.to] && !(skip > 0 && skip < below)
         })
         .collect();
-    merge_runs(&nodes, &kept_edges, &kept, &allele)
+    merge_runs(nodes, &kept_edges, kept, allele)
 }
 
 fn merge_runs(nodes: &[Node], edges: &[&Edge], kept: &[bool], allele: &[usize]) -> Vec<u8> {
@@ -902,5 +946,71 @@ mod tests {
                 &["a + c +", "a + x +", "x + c +"],
             )
         );
+    }
+
+    // s1>x>y>s3 skips 500 kb of chr1, and each of x and y is 300 bp
+    #[test]
+    fn a_deletion_through_two_small_alleles_is_kept_whole() {
+        let segments = [
+            ("s1", 100_000, "chr1", 0, 0),
+            ("s2", 500_000, "chr1", 100_000, 0),
+            ("s3", 100_000, "chr1", 600_000, 0),
+            ("x", 300, "HG1#1#c", 0, 1),
+            ("y", 300, "HG2#1#c", 0, 2),
+        ];
+        let links = ["s1 + s2 +", "s2 + s3 +", "s1 + x +", "x + y +", "y + s3 +"];
+        let text = rgfa(&segments, &links);
+        assert_eq!(folded(&text, 10_000), written(&segments, &links));
+        assert_eq!(twice(&text, 10_000, 200_000), folded(&text, 200_000));
+        assert_eq!(folded(&text, 200_000), written(&segments, &links));
+        assert_eq!(folded(&text, 500_001).lines().count(), 2);
+    }
+
+    #[test]
+    fn an_insertion_of_twenty_small_alleles_is_kept_whole() {
+        let names: Vec<(String, String)> = (0..20)
+            .map(|i| (format!("a{i}"), format!("HG{i}#1#c")))
+            .collect();
+        let mut segments = vec![
+            ("s1", 100_000, "chr1", 0, 0),
+            ("s2", 100_000, "chr1", 100_000, 0),
+        ];
+        segments.extend(
+            names
+                .iter()
+                .map(|(n, s)| (n.as_str(), 900, s.as_str(), 0, 1)),
+        );
+        let mut links = vec!["s1 + s2 +".to_string(), "s1 + a0 +".into()];
+        links.extend((1..20).map(|i| format!("a{} + a{i} +", i - 1)));
+        links.push("a19 + s2 +".into());
+        let links: Vec<&str> = links.iter().map(String::as_str).collect();
+        let text = rgfa(&segments, &links);
+        assert_eq!(folded(&text, 10_000), written(&segments, &links));
+        assert_eq!(folded(&text, 18_001).lines().count(), 2);
+    }
+
+    // two small alleles side by side are two small changes, not one large one
+    #[test]
+    fn small_alleles_that_no_one_route_joins_still_fold() {
+        let segments = [
+            ("s1", 100_000, "chr1", 0, 0),
+            ("s2", 9000, "chr1", 100_000, 0),
+            ("s3", 100, "chr1", 109_000, 0),
+            ("s4", 9000, "chr1", 109_100, 0),
+            ("s5", 100_000, "chr1", 118_100, 0),
+            ("x", 300, "HG1#1#c", 0, 1),
+            ("y", 300, "HG2#1#c", 0, 1),
+        ];
+        let links = [
+            "s1 + s2 +",
+            "s2 + s3 +",
+            "s3 + s4 +",
+            "s4 + s5 +",
+            "s1 + x +",
+            "x + s3 +",
+            "s3 + y +",
+            "y + s5 +",
+        ];
+        assert_eq!(folded(&rgfa(&segments, &links), 10_000).lines().count(), 2);
     }
 }
