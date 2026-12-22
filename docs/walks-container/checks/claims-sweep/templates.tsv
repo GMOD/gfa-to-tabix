@@ -528,7 +528,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dt] Forms	hubs-method	no	none	
 [dd] Read from each haplotype's walk through the graph	hubs-method	no	none	
 [dt] Left out	hubs-method	no	none	
-[dd] {sample}, a second reference	hubs-method	no	none	
+[dd] {sample}, a second reference; at CFH / CFHR, {n} haplotypes the graph draws wrongly; at HP, {n} haplotypes the graph draws wrongly; at PGA{n}/{n}/{n}, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
+[dd] at Cyp28d1, {n} haplotypes the graph draws wrongly; at Cyp6g1, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
+[dd] at GL7 / GW7, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dt] Rows	hubs-method	no	none	
 [dt] Terms	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
@@ -552,7 +554,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] Minigraph-Cactus (cactus v4.{n}, patched), built by the JBrowse team	hubs-method	no	none	
 [dd] canFam4	hubs-method	no	none	
 [dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
-[dd] the Greenland wolf mCanLor1, the same wolf as {sample}	hubs-method	no	none	
+[dd] the Greenland wolf mCanLor1, the same wolf as {sample}; at AMY2B, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
 [summary] {n} haplotype is drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
 [summary] {n} haplotypes are drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	

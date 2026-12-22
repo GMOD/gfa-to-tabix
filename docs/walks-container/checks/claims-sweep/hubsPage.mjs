@@ -260,7 +260,8 @@ export async function hubsPage(dir, walksPath) {
   // jb2hubs withholds the windows of a `wrongCopy` locus (C4, FCGR, GSTM1), where the graph itself lines haplotypes up
   // with the wrong gene copy, a fault no check against the walk file can see. The reader is still held to the walk
   // file there, and the plants that need those windows still run; its own tests hold that the page shows nothing
-  const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined })) }
+  // there. `misread` haplotypes, left out at CFHR, HP and others for the same fault, are read here too
+  const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined, misread: undefined })) }
   // the page's name for its reference, and the walk file's, which the graph's words use
   const references = [dataset.reference.label, ...(await m.walkFile(walksUrl).getHeader()).references]
   const examples = m.pangenomeExamples(dataset)
