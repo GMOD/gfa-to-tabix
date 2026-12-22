@@ -36,6 +36,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: scripts/check-walks.sh target/release/gfa-to-tabix
+      - run: python3 scripts/check-tier-source-plants.py target/release/gfa-to-tabix
 
   parity:
     name: Byte parity with the JBrowse scripts and bandage-fold

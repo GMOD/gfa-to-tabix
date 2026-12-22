@@ -1,16 +1,18 @@
 #!/bin/bash
 # build-coarse-tiers.sh <gfa-to-tabix binary> <out dir> [name ...]
 #
-# Builds the eight hosted coarse tiers, `fold --below 10000 --layout anchored`,
-# from the sources jb2hubs website/pangenome-config/hosted-files.tsv names (the
-# paths are ada's), one at a time, as <out>/<name>.anchored.fold10000.graph.bed.gz
-# and .tbi. Each source is held to its recorded sha256 first; each tier is then
-# run through check-tier.sh against its source, its windows in
-# <out>/<name>.check.jsonl and its verdict in <out>/<name>.check.log. Writes
-# <out>/SHA256SUMS. Exits 1 if a source's sha256 differs or a build fails; a
-# check that fails is reported, not fatal: on main 0e76e7b, fly chr3R:20-22 Mb
-# and tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows, one piece) cut a
-# piece with no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
+# Builds the eight hosted coarse tiers from the sources jb2hubs
+# website/pangenome-config/hosted-files.tsv names (the paths are ada's), one at a
+# time, as <out>/<name>.fold10000.graph.bed.gz and .tbi:
+# `fold --below 10000 --layout anchored --drop-n-skips`, with --add for a name
+# coarse-tier-lists/ has a list of. Each source is held to its recorded sha256
+# first. Each tier then goes through check-tier-source.py, against its graph and
+# list, and check-tier.sh, on the windows a track cuts: <out>/<name>.source.log,
+# <name>.check.log and <name>.check.jsonl. Writes <out>/SHA256SUMS. Exits 1 if a
+# source's sha256 differs, a build fails or check-tier-source.py does; a window
+# check-tier.sh fails is reported, not fatal: on 0e76e7b, fly chr3R:20-22 Mb and
+# tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows, one piece) cut a piece with no
+# reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
 set -uo pipefail
 bin=$(realpath "$1"); out=$2; shift 2
 here=$(cd "$(dirname "$0")" && pwd)
@@ -34,15 +36,24 @@ while IFS=$'\t' read -r name src sum opts; do
   [ $# -gt 0 ] && [[ " $* " != *" $name "* ]] && continue
   got=$(sha256sum "$src" | cut -d' ' -f1)
   if [ "$got" != "$sum" ]; then echo "$name: source sha256 $got, recorded $sum"; status=1; continue; fi
+  edits=(--drop-n-skips)
+  [ -f "$here/coarse-tier-lists/$name.tsv" ] && edits+=(--add "$here/coarse-tier-lists/$name.tsv")
   # shellcheck disable=SC2086
-  if ! /usr/bin/time -v "$bin" fold "$src" --below 10000 $opts --layout anchored \
-      -o "$out/$name.anchored.fold10000" > "$out/$name.build.log" 2>&1; then
+  if ! /usr/bin/time -v "$bin" fold "$src" --below 10000 $opts --layout anchored "${edits[@]}" \
+      -o "$out/$name.fold10000" > "$out/$name.build.log" 2>&1; then
     echo "$name: build failed, $out/$name.build.log"; status=1; continue
   fi
+  # a plain GFA's coordinates come from its own index, the contig-layout one it is
+  # published with, read a chromosome at a time
+  index=(); [ -n "$opts" ] && index=(--index "$M/mc/$name/publish/$name.graph.bed.gz")
+  if ! "$here/check-tier-source.py" "$out/$name.fold10000.graph.bed.gz" "$src" --below 10000 \
+      "${edits[@]}" "${index[@]}" > "$out/$name.source.log" 2>&1; then
+    echo "$name: does not hold its graph and list, $out/$name.source.log"; status=1; continue
+  fi
   # shellcheck disable=SC2086
-  "$here/check-tier.sh" "$out/$name.anchored.fold10000.graph.bed.gz" "$src" $opts \
+  "$here/check-tier.sh" "$out/$name.fold10000.graph.bed.gz" "$src" $opts \
     --out "$out/$name.check.jsonl" > "$out/$name.check.log" 2>&1
   echo "$name: built; check-tier exit $? ($out/$name.check.log)"
 done <<< "$tiers"
-(cd "$out" && sha256sum ./*.anchored.fold10000.graph.bed.gz* > SHA256SUMS)
+(cd "$out" && sha256sum ./*.fold10000.graph.bed.gz* > SHA256SUMS)
 exit $status

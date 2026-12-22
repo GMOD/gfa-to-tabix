@@ -182,6 +182,27 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 - `--layout` and `--max-component` should match the fine index's, so a tier
   window returns what a fine window does. `--reference` takes a plain GFA's
   reference, as for the index
+- `--drop-n-skips` leaves out links that jump reference at least half N. Such a
+  link is a gap in the assembly, which a track would draw as a deletion. N is
+  counted in the segments' sequence, so a GFA whose reference segments are `*`
+  is refused
+- `--add <list>` adds large changes that haplotypes carry and the graph has no
+  link for, such as an inversion whose ends lie in repeats. **Such a tier is no
+  longer the graph alone:** a listed change is in the tier and absent from the
+  fine index, so a track shows it zoomed out and not zoomed in
+  - a line is `sequence start end skip|inversion`, tab-separated, 0-based and
+    half-open, then anything: the hosted tiers' lists
+    (`scripts/coarse-tier-lists/`) give the haplotypes and the source
+  - a skip is one link, from the reference ending at `start` to that starting at
+    `end`. An inversion is two, into the far end of the stretch and out of its
+    near end. A reference segment holding an end is cut there, and the part from
+    the cut on is named `<segment>.<position>`
+  - a line the graph can't take is refused, by number: an end at a sequence's end
+    or where no reference segment is, a change under `--below`, one the graph
+    holds already, or one that ends within a tenth of `--below` of another
+- Both options change the graph before the fold, so a tier is the fold of the
+  graph and its list. `scripts/check-tier-source.py` holds a tier to that, with
+  code of its own
 - The graph track folds each cut it draws the same way, at ten of the linear
   view's pixels. A tier folded at N and handed over at N / 10 bp per pixel
   looks close to the fine cut just below the handover. The track's config
