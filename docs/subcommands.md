@@ -62,6 +62,10 @@ Tabix index holds. The config then sets
 
 - `--tier N` folds under N bp in place of the size above, and the track draws
   the tier past N / 10 bp per pixel
+- **`--tier 1000` suits a small genome whose haplotypes differ a lot,** such as a
+  bacterium's. In a Minigraph-Cactus graph of five _E. coli_ strains, a 1.3 Mb
+  view draws from the walk file in 35 s, and from the tier `--tier 1000` writes
+  in 4 s. The track then draws haplotypes only up to 100 bp per pixel
 - The tier leaves out links that jump an assembly gap, as
   [`fold --drop-n-skips`](#fold) does, where the reference's segments state
   their sequence
