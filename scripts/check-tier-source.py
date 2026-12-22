@@ -15,7 +15,9 @@ compare without their ids. It fails on:
   invented  a tier segment the graph's segments do not tile, a tier link in neither
             the graph nor the list, a skip under --below
   missing   reference, or an allele or skip of --below or more, that the graph has
-            and the tier lacks; a listed link the tier lacks
+            and the tier lacks; two places on the reference that a route of --below
+            or more joins through segments the tier lacks, and that no route of the
+            tier's joins; a listed link the tier lacks
   gaps      with --drop-n-skips, a kept skip over reference at least half N
   crowded   reference under a tenth of --below beside a listed end that none of the
             graph's own changes shares, where it most likely repeats one of them
@@ -27,6 +29,7 @@ import bisect
 import collections
 import gc
 import gzip
+import heapq
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -154,6 +157,84 @@ def alleles_of(segments, links):
     return runs, run_at
 
 
+def routes_missing(segments, links, is_held, below):
+    """Pairs of reference ends that a segment the tier lacks and its shortest way
+    back from each side join by --below or more, and that no route the tier holds
+    joins so. Ties between ways go by name, as the fold's do"""
+    at = {}
+    for name, (sequence, rank, start, stop) in segments.items():
+        at[sequence, rank, start, "S"] = at[sequence, rank, stop, "E"] = name
+    lacking = {n for n, s in segments.items() if s[1] and not is_held(s)}
+    length = {n: segments[n][3] - segments[n][2] for n in lacking}
+    # by the end left: the end entered and its segment
+    leads, held_leads = collections.defaultdict(list), collections.defaultdict(list)
+    for k in links:
+        for a, b in (k, k[::-1]):
+            m, n = at[a], at[b]
+            if m in lacking:
+                leads[m, a[3]].append((n, b))
+            elif n not in lacking and not (a[1] == 0 and b[1] == 0):
+                held_leads[a].append((n, b))
+    other = {"S": "E", "E": "S"}
+    # (bp, landing's name, its side backwards for S before E, next segment, side), landing, next
+    ways, heap = {}, []
+
+    def offer(state, bp, landing, following):
+        key = (bp, at[landing], landing[3] == "E", *((following[0], following[1] == "E") if following else ("", False)))
+        if state not in ways or key < ways[state][0]:
+            ways[state] = key, landing, following
+            heapq.heappush(heap, (key, state))
+
+    for state, ends in leads.items():
+        for n, end_of in ends:
+            if n not in lacking:
+                offer(state, 0, end_of, None)
+    while heap:
+        key, state = heapq.heappop(heap)
+        if ways[state][0] != key:
+            continue
+        name, side = state
+        for n, end_of in leads.get((name, other[side]), ()):
+            if n in lacking:
+                offer((n, end_of[3]), key[0] + length[name], ways[state][1], state)
+
+    def size(bp, a, b):
+        return max(bp, abs(a[2] - b[2]) if a[0] == b[0] else 0)
+
+    def holds(a, b):
+        """Whether some route through segments the tier holds joins a to b"""
+        stack, steps = [(a, 0, ())], 0
+        while stack and steps < 200_000:
+            leaving, bp, seen = stack.pop()
+            for n, entered in held_leads.get(leaving, ()):
+                steps += 1
+                if entered == b and size(bp, a, b) >= below and seen:
+                    return True
+                sequence, rank, start, stop = segments[n]
+                if rank and n not in seen:
+                    out = (sequence, rank, stop, "E") if entered[3] == "S" else (sequence, rank, start, "S")
+                    stack.append((out, bp + stop - start, (*seen, n)))
+        return False
+
+    pairs = {}
+    for name in lacking:
+        if (name, "S") not in ways or (name, "E") not in ways:
+            continue
+        (first, a, after_a), (last, b, after_b) = ways[name, "S"], ways[name, "E"]
+        bp = length[name] + first[0] + last[0]
+        if a[1] or b[1] or size(bp, a, b) < below:
+            continue
+        route = [name]
+        for following in (after_a, after_b):
+            while following:
+                route.append(following[0])
+                following = ways[following][2]
+        if len(set(route)) == len(route):
+            ends = min((a, b), (b, a))
+            pairs[ends] = max(pairs.get(ends, 0), size(bp, a, b))
+    return [(a, b, bp) for (a, b), bp in pairs.items() if not holds(a, b)]
+
+
 def check(args, n_bases, chromosome):
     gc.disable()
     changes, _ = read_list(args.add) if args.add else ([], [])
@@ -254,15 +335,21 @@ def check(args, n_bases, chromosome):
         for (_, stop), (start, _) in zip(spans, spans[1:]):
             if rank == 0 and start < stop:
                 problems["invented"].append(f"reference twice at {sequence}:{start}-{stop}")
+
+    def is_held(segment):
+        sequence, rank, start, stop = segment
+        spans = held.get((sequence, rank), [])
+        first = max(0, bisect.bisect_left(spans, (start, 0)) - 1)
+        last = bisect.bisect_left(spans, (stop, 0))
+        return sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last]) >= stop - start
+
+    for a, b, bp in routes_missing(segments, links, is_held, args.below):
+        problems["missing"].append(f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {bp} bp")
     for (sequence, rank), run in runs:
         start, stop = run
         if rank and size(run) < args.below:
             continue
-        spans = held.get((sequence, rank), [])
-        first = max(0, bisect.bisect_left(spans, (start, 0)) - 1)
-        last = bisect.bisect_left(spans, (stop, 0))
-        covered = sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last])
-        if covered < stop - start:
+        if not is_held((sequence, rank, start, stop)):
             what = "allele" if rank else "reference"
             problems["missing"].append(f"{what} {sequence}:{start}-{stop}, {size(run)} bp")
     counts = f"{len(segments)} segments, {len(links)} links, {len(here)} listed"

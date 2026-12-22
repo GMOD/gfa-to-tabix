@@ -15,10 +15,12 @@ from pathlib import Path
 BINARY = sys.argv[1]
 CHECK = Path(__file__).with_name("check-tier-source.py")
 BELOW = "1000"
-# r2 is an assembly gap, a1 a 1.5 kb insertion, a2 one that folds
+# r2 is an assembly gap, a1 a 1.5 kb insertion, a2 one that folds, and b1 and c1,
+# 100 bp each, one route past r4's 4 kb
 REFERENCE = [("r1", 0, 3000), ("r2", 3000, 5000), ("r3", 5000, 8000), ("r4", 8000, 12000), ("r5", 12000, 20000)]
-ALLELES = [("a1", 0, 1500), ("a2", 1500, 1700)]
-LINKS = ["r1+r2+", "r2+r3+", "r3+r4+", "r4+r5+", "r1+r3+", "r3+r5+", "r3+a1+", "a1+r4+", "r4+a2+", "a2+r5+"]
+ALLELES = [("a1", "alt", 0, 1500), ("a2", "alt", 1500, 1700), ("b1", "alt2", 0, 100), ("c1", "alt3", 0, 100)]
+LINKS = ["r1+r2+", "r2+r3+", "r3+r4+", "r4+r5+", "r1+r3+", "r3+r5+", "r3+a1+", "a1+r4+", "r4+a2+", "a2+r5+", "r3+b1+", "b1+c1+",
+         "c1+r5+"]
 LIST = ["chr 13000 15000 skip 3 callset DEL-1", "chr 16000 18500 inversion 2 callset INV-1"]
 
 
@@ -28,9 +30,9 @@ def gfa(reference=REFERENCE, links=LINKS):
     for name, start, end in reference:
         bases = "N" * (end - start) if name == "r2" else "".join(draw.choices("ACGT", k=end - start))
         lines.append(f"S\t{name}\t{bases}\tSN:Z:chr\tSO:i:{start}\tSR:i:0")
-    for name, start, end in ALLELES:
+    for name, sequence, start, end in ALLELES:
         bases = "".join(draw.choices("ACGT", k=end - start))
-        lines.append(f"S\t{name}\t{bases}\tSN:Z:alt\tSO:i:{start}\tSR:i:1")
+        lines.append(f"S\t{name}\t{bases}\tSN:Z:{sequence}\tSO:i:{start}\tSR:i:1")
     for link in links:
         a, b = link[:-1].replace("-", "+").rsplit("+", 1)
         lines.append(f"L\t{a}\t{link[len(a)]}\t{b}\t{link[-1]}\t0M")
@@ -107,6 +109,7 @@ def main():
         "a listed end moved 200 bp": ("missing", swap("13000", "13200")),
         "one strand of an inversion wrong": ("missing", changed(lambda r: one(r, 5, "r5.16000+", lambda r: is_link(r, "r5.15000+", "r5.16000-")))),
         "an allele missing": ("missing", without(lambda r: "a1" in {c.rstrip("+-") for c in r[4:6]})),
+        "a route of small alleles missing": ("missing", without(lambda r: {"b1", "c1"} & {c.rstrip("+-") for c in r[4:6]})),
         "a skip that is no gap missing": ("missing", without(lambda r: is_link(r, "r1+", "r5+"))),
         "a gap drawn as a skip": ("gaps", fold(graph, "gap", "--add", listed)),
         "a stretch of reference missing": ("missing", without(lambda r: r[3:5] == ["N", "r4"])),

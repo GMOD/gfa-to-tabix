@@ -1,7 +1,7 @@
 ---
 name: fold-drops-deletions-through-short-segments
 description:
-  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 keeps them; bandage-core's port, the hosted tiers and the source check are still to do. Two smaller losses remain.
+  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 keeps them; bandage-core's port and the hosted tiers are still to do. Two smaller losses remain.
 metadata:
   repo: bandage-core, gfa-to-tabix
 ---
@@ -49,8 +49,9 @@ affected. A graph-file track without walks loses them at every zoom.
 - `scripts/coarse-tier-lists/` added one by hand, chr15:84.43 Mb, and lost it in 6.4.0,
   whose fold keeps it
 - `check-tier.sh` looks for false drawing and reads only the reference from the
-  source. `check-tier-source.py` looks for what is missing, but sizes each allele
-  alone too. Both pass every tier above
+  source, so it passes every tier above. `check-tier-source.py` looks for what is
+  missing, and since 12-21 for these routes: it fails the hosted HPRC, cattle, mouse and
+  tomato tiers and passes the four folded by 6.4.0
 
 ## The fix, in gfa-to-tabix 6.4.0
 
@@ -101,8 +102,7 @@ flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
    "Visualization bugs and misleading output" bundles it into ggbandage
 2. **Here:** move `parity-fold.sh`'s pin to that core and add the two fixtures of
    `src/fold.rs`'s tests to it
-3. **`check-tier-source.py`:** require these routes, before any tier is rebuilt
-4. **The hosted tiers:** rebuild under new names, with before-and-after JBrowse shots of
+3. **The hosted tiers:** rebuild under new names, with before-and-after JBrowse shots of
    chr15:24.45 and chr20:25.98 Mb and of a fly or arabidopsis view, whose tiers grow
    most. No order breaks a page: an old tier in a new viewer looks as before, and a new
    tier in an old viewer draws some of the places
