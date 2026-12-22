@@ -30,5 +30,9 @@ Left:
 2. The anchored layout's arch leaves the strand just short of its rounded end, which
    shows as a knob now that the arch is thin (UGT2B17). The shape is older than the width
 
+Neither is worth doing on its own. The label is at the deletion's near end on purpose,
+since in the middle it reads as the line's length (`openSkipSpots`), and a second one is
+clutter now that the key names the thin line.
+
 [bandage-core-lit-skip-jog](bandage-core-lit-skip-jog.md) is the same question for short
 skips.

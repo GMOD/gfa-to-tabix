@@ -1,6 +1,6 @@
 ---
 name: jbrowse-components-pangenome-tutorials
-description: jbrowse-components' pangenome tutorials still describe the jb2hubs page's counts, shares, headline and allele-card counts, which remove-claims took out, and not its "too complex" message. Every graph figure was drawn by plugin 13.2.1 to 13.5.0 and wants one sweep after the next plugin release.
+description: jbrowse-components' pangenome tutorials still describe the jb2hubs page's counts, shares, headline and allele-card counts, which remove-claims took out, and not its "too complex" message. The graph figures of the pages being rewritten are still from plugin 13.2.1 to 13.5.0.
 metadata:
   repo: jbrowse-components
 ---
@@ -18,20 +18,17 @@ Where it cannot summarize a window, it shows only "This region is too
 complex for this page to summarize." Retake any screenshot that shows
 counts. That repo lands from its primary checkout.
 
-## Reshoot every graph figure once, after the next plugin release
+## The graph figures
 
-`node scripts/check-graph-figures.ts` in `website/` lists them with the `jb-shoot`
-command: all were drawn by plugin 13.2.1 to 13.5.0, against 13.24.0 live on 12-22.
-Wait for the plugin release that takes bandage-core's `tube-fold-strand` (the patch after
-35.2.0, from its own session). It changes folded tube maps, so waiting shoots them once.
-The plugin's own `img/` wants the same: ten of its figures moved with 13.24.0.
+The cattle, rice, tomato and graph view figures were drawn again by plugin 13.24.1 on
+12-22. `node scripts/check-graph-figures.ts` in `website/` still lists:
 
-- `pangenome/bovine_whole_chromosome` and `pangenome/hprc_whole_chromosome` are the two
-  that show a coarse tier; the configs have read the 6.4.1 tiers since 12-22
-- The cattle one shows no change along chr23, and the live view draws nine skips and
-  six insertions. Its 210 px track is too short for the key, which takes the pane from
-  about 38 Mb of 52 on: make the track taller or turn the key off, and mend the caption, "as
-  one line"
-- ggbandage's gallery says 84% of haplotypes take the edge past GSTM1's loop. That is
-  the graph's count; about 82 of the 462 have the gene all the same (jb2hubs branch
-  `takedown-false-copies`), so the page should say so
+- Arabidopsis, dog, fly, mouse, C. elegans, cactus and pggb figures and tours. The
+  tutorial session is rewriting those pages around stacked genomes, which deletes most of
+  them. Reshoot what is left once its branches land
+- `paper/hprc_rows_graph_vs_minimap2`, left alone on purpose: the paper is in proof and
+  the picture is the same
+
+ggbandage's gallery says 84% of haplotypes take the edge past GSTM1's loop. That is the
+graph's count; about 82 of the 462 have the gene all the same (jb2hubs branch
+`takedown-false-copies`), so the page should say so.
