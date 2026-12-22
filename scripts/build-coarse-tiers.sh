@@ -1,9 +1,12 @@
 #!/bin/bash
 # build-coarse-tiers.sh <gfa-to-tabix binary> <out dir> [name ...]
 #
-# Builds the eight hosted coarse tiers from the sources jb2hubs
-# website/pangenome-config/hosted-files.tsv names (the paths are ada's), one at a
-# time, as <out>/<name>.fold10000.graph.bed.gz and .tbi:
+# Builds the twelve hosted coarse tiers from the sources jb2hubs
+# website/pangenome-config/hosted-files.tsv names (the paths are ada's): the eight
+# the jb2hubs pangenomes read, and four minigraph graphs that only
+# jbrowse-components' demos and tutorials read. Rebuild all twelve with one
+# version: jb2hubs' `pnpm check-hosted-files` fails while configs read tiers of
+# two. One at a time, as <out>/<name>.fold10000.graph.bed.gz and .tbi:
 # `fold --below 10000 --layout anchored --drop-n-skips`, with --add for a name
 # coarse-tier-lists/ has a list of. Each source is held to its recorded sha256
 # first. Each tier then goes through check-tier-source.py, against its graph and
@@ -27,6 +30,10 @@ dog-canfam4-mc	$M/mc/dog-canfam4-mc/out/dog-canfam4-mc.gfa.gz	0e6da4c6db08d6b8a2
 bovine-arsucd12-minigraph	$M/bovinePangenome/bovine-arsucd12-minigraph.rgfa.gz	a99c2b55373fe9269b4c0c8ebf75b9ff403a8cbc78a5fa5cb69964945e4d5cb6	
 mouse-mm39-minigraph	$M/mousePangenome/out/mouse-mm39-minigraph.rgfa.gz	b888af1c2c5defbcb6e53bfac6f97b4e311d5609fe39acfacfff35487d5d0251	
 tomato-microtom-minigraph	$M/tomatoPangenome/build/tomato-microtom-minigraph.rgfa.gz	c1782d278fbf776c99394a89a652ff0d552d4a59bf9ddf99579f65714ad8626c	
+arabidopsis-tair10-minigraph	$M/arabidopsisPangenome/build/arabidopsis-tair10-minigraph.rgfa.gz	bca4ff97974a551dc4af39eba797bd05dac892849213b8c6e42b885862c200b8	
+celegans-ce11-minigraph	$M/celegans_pangenome/build/celegans-ce11-minigraph.rgfa.gz	daf1aa04f26d0c21f99fcbb7eb394f4efeb73e65c4a4fce4392b241ce3571af4	
+fly-dm6-minigraph	$M/flyPangenome/build/fly-dm6-minigraph.rgfa.gz	4e50691a92046725c636b46054e6486e5c7121f3f1cca7250cc2944ebe9b00ed	
+rice-agis1-minigraph	$M/ricePangenome/build/rice-agis1-minigraph.rgfa.gz	51221e3c48007c1631f3c010c9abbed4af4387a044ae70f95486f8e8bb3b6d06	
 TSV
 )
 mkdir -p "$out"

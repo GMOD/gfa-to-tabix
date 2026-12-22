@@ -1,7 +1,7 @@
 ---
 name: fold-drops-deletions-through-short-segments
 description:
-  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, but cut some of the changes they kept, which 6.4.1 and 34.3.1 mend. The site has drawn tiers folded by 6.4.1 with the plugin's 13.23.0 since 12-22. The HPRC demo config in jbrowse-components still names an older tier, and some smaller losses remain.
+  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, but cut some of the changes they kept, which 6.4.1 and 34.3.1 mend. The site has drawn tiers folded by 6.4.1 with the plugin's 13.23.0 since 12-22, and so have jbrowse-components' demos and tutorials. Some smaller losses remain.
 metadata:
   repo: bandage-core, gfa-to-tabix
 ---
@@ -102,14 +102,14 @@ flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
   under `jbrowse.org/pangenome/`, drawn by the plugin's 13.23.0 on core 35.0.0. Seen on
   the live pages on 12-22: cattle chr2:132.6 Mb, dog chr13:37.5-41 Mb, mouse
   chr3:64.5 Mb and HPRC chr12:131.4 Mb. The older tiers stay hosted
+- **jbrowse-components' demos and tutorials** read `joined` tiers too, since 12-22, with
+  four more graphs refolded: the minigraph ones of arabidopsis, C. elegans, fly and rice.
+  jb2hubs' `pnpm check-hosted-files` fails while the configs read tiers of two versions.
+  The v5 paper's `hprc_cnv.json` and `paper_hprc.json` keep the old HPRC tier on purpose
 
 ## Left to land
 
-1. `jbrowse.org/demos/hprc/config.json`, from `demos/hprc/` in jbrowse-components, names
-   `hprc-v2.1-mc-grch38.fold10000`, a tier from before 6.4.0. The tutorials and the
-   plugin's gates read that config, so run the gates on the new tier before it changes,
-   and change the README's recipe beside it
-2. Fly chr2L:6-8 Mb draws a flat arch with a narrow one crowded against it near
+1. Fly chr2L:6-8 Mb draws a flat arch with a narrow one crowded against it near
    6.43 Mb, about an 18 kb stretch (6,426,911-6,445,118) that a link skips, where the
    tier before drew a taller arch and a loop under the line. Not traced: the layout
    may be at fault, not the tier

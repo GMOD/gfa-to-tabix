@@ -1,32 +1,25 @@
 ---
 name: bandage-core-lit-skips-as-wide-as-sequence
-description: A highlighted haplotype's strand is as thick along a deletion as along sequence, so a strand level over the exons it skips can be read as carrying them. At RHD the plugin on bandage-core 35.0.0 labels it `skips 70.3 kb`, at one end only. The owner has been asked whether highlighted deletions should be thinner everywhere.
+description: A highlighted haplotype's strand is as thick along a deletion as along sequence. bandage-core branch thin-lit-skips draws it at 0.4 of the width and keys it, reviewed and tested on 12-22; it waits on the owner seeing the before and after page.
 metadata:
   repo: bandage-core, jbrowse-plugin-graphgenomeviewer
 ---
 
 # A highlighted deletion is drawn as thick as sequence
 
-With GRCh38 and HG00099#1 highlighted in the Ordered layout at
-chr1:25,260,000-25,300,000, the strand of the 86 haplotypes that lack RHD runs level
-above the reference over RSRP1's and RHD's exons. A fresh reader's go/no-go on 12-22:
+Built on bandage-core's `thin-lit-skips`: a lifted walk's lane is 0.4 as wide along
+reference it skips, whether the deletion ends in view or past the window, and the key
+has the skip's row whenever a lifted walk skips. A reader told nothing said rightly who
+has RHD, GSTM1, CFHR3 and CFHR1; a critic preferred it at all five loci shown.
 
-- No-go without a label: a flat band over exons reads as sequence, where the arc of a
-  deletion with both ends in view reads as a jump
-- Go, narrowly, once it said `skips 70.3 kb` where it leaves the reference. A reader who
-  looks first at the right end, 850 px from the label, can still take it for sequence
+Once the owner has said yes to the pictures: land the branch, release core, bump the
+plugin, `pnpm dep` in jbrowse-plugin-list, reshoot the figures it moves.
 
-Left:
+Left, whichever way that goes:
 
-1. **Thinner than sequence along every highlighted deletion, arcs included**, so that
-   thickness means sequence. Asked of the owner 12-22. It changes every highlighted
-   deletion: BEFORE/AFTER first
-2. The label again near the far end, or kept in view along the band
-3. The key's mark for the skip is a thin pale line where the strand drawn is thick and in
-   its colour
-4. The arrow at the strand's end stands on the node's line and not on the strand: at RHD
-   10 px above it, half of it hidden. `looseEndAt` (`src/renderer/looseEnds.ts`) takes the
-   tip from the node's segments. True of any highlighted strand that leaves the window
+1. The `skips 70.3 kb` label again near the far end, or kept in view along the strand
+2. The anchored layout's arch leaves the strand just short of its rounded end, which
+   shows as a knob now that the arch is thin (UGT2B17). The shape is older than the width
 
 [bandage-core-lit-skip-jog](bandage-core-lit-skip-jog.md) is the same question for short
 skips.
