@@ -271,6 +271,15 @@ pub enum Command {
         /// The fine index's --max-component
         #[arg(long, value_name = "N", default_value = "10000", value_parser = component_limit)]
         max_component: ComponentLimit,
+        /// Large changes to add before the fold, which the graph has no link for:
+        /// a line each, tab-separated, `sequence start end skip|inversion`, 0-based and
+        /// half-open, then anything. A line the graph can't take is refused
+        #[arg(long, value_name = "TSV")]
+        add: Option<String>,
+        /// Leave out links that jump reference at least half N, which are gaps in the
+        /// assembly and no deletions
+        #[arg(long)]
+        drop_n_skips: bool,
         /// Output prefix
         #[arg(short, long = "out", value_name = "PREFIX")]
         out: String,

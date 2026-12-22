@@ -4,6 +4,7 @@ mod bubbles;
 mod build;
 mod cli;
 mod departures;
+mod edits;
 mod events;
 mod fold;
 mod from_gaf;
@@ -239,6 +240,15 @@ fn write_tier(
     max_component: Option<u64>,
     prefix: &str,
 ) -> Result<(), String> {
+    let (tier, placed) = folded_tier(graph, placed, below)?;
+    write_graph(&tier, &placed, layout, max_component, prefix).map(drop)
+}
+
+fn folded_tier(
+    graph: &Graph,
+    placed: &place::Placed,
+    below: i64,
+) -> Result<(Graph, place::Placed), String> {
     let folded = Graph::read(io::Cursor::new(fold::fold(graph, placed, below)))?;
     eprintln!(
         "{} segments, {} links -> fold under {below} bp",
@@ -250,7 +260,7 @@ fn write_tier(
     let summary = format!("tier folded under {below} bp from: {}", placed.summary);
     let mut placed = place::from_tags(&folded);
     placed.summary = summary;
-    write_graph(&folded, &placed, layout, max_component, prefix).map(drop)
+    Ok((folded, placed))
 }
 
 fn run(cli: Cli) -> Result<(), String> {
@@ -289,10 +299,36 @@ fn run(cli: Cli) -> Result<(), String> {
             reference,
             layout,
             max_component,
+            add,
+            drop_n_skips,
             out,
         } => {
-            let (graph, placed) = load_placed(&gfa, reference.as_deref())?;
-            write_tier(&graph, &placed, below, layout, max_component.0, &out)
+            let input = open_input(&gfa)?;
+            let graph = if drop_n_skips {
+                Graph::read_counting_n(input)?
+            } else {
+                Graph::read(input)?
+            };
+            let (mut graph, mut placed) = place_graph(&gfa, graph, reference.as_deref())?;
+            if drop_n_skips {
+                let dropped = edits::drop_n_skips(&mut graph, &placed)?;
+                eprintln!("{dropped} links that jump reference at least half N left out");
+            }
+            let changes = match &add {
+                Some(list) => {
+                    let named = |e: String| format!("{list}: {e}");
+                    let text = std::fs::read_to_string(list).map_err(|e| named(e.to_string()))?;
+                    let changes = edits::parse(&text).map_err(named)?;
+                    edits::add(&mut graph, &mut placed, &changes, below as u64).map_err(named)?;
+                    eprintln!("{} changes added from {list}", changes.len());
+                    changes
+                }
+                None => Vec::new(),
+            };
+            let (tier, tier_placed) = folded_tier(&graph, &placed, below)?;
+            edits::crowded(&tier, &tier_placed, &changes, below as u64)
+                .map_err(|e| format!("{}: {e}", add.unwrap_or_default()))?;
+            write_graph(&tier, &tier_placed, layout, max_component.0, &out).map(drop)
         }
     }
 }
