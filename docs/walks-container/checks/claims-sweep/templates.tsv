@@ -137,6 +137,7 @@ walk starts inside the window {bp}, {n} of {n}	gf-walk-end	yes
 walked against {ref}'s direction by {n} haplotype: {hap}	bc-hover-against	no
 walked against {ref}'s direction by {n} haplotypes: {hap}	bc-hover-against	no
 {bp}	host-hover-node,bc-length-labels	no
+skips {bp}	bc-length-labels	no
 {bp} · {p}%	bc-shares	no
 {p}% of the {n} haplotypes drawn	bc-shares	yes
 all of the haplotypes drawn	bc-shares	yes
@@ -188,6 +189,7 @@ all of the haplotypes drawn	bc-shares	yes
 {bp}, GRCh38 {range}	host-hover-folded	no
 {bp}, in place of GRCh38 {range}	host-hover-folded	no
 {bp}–{bp}, in place of GRCh38 {range}	host-hover-folded	no
+skips {bp} of GRCh38 {range} past the region's edge	host-hover-folded	no
 {bp}, inserted after {ref}:{n}	host-hover-folded	no
 {bp}–{bp}, inserted after {ref}:{n}	host-hover-folded	no
 {ref}, ends at {n}; continues past the left edge	host-hover-folded	no
@@ -207,6 +209,8 @@ Edge: {ref}:{n} → {bp}	bc-hover-edge	no
 Edge: {bp} → {ref}:{n}	bc-hover-edge	no
 Edge: {ref}:{n} → {bp}–{bp}	bc-hover-edge	no
 Edge: {bp}–{bp} → {ref}:{n}	bc-hover-edge	no
+Edge: {ref}:{n} → {ref}:{n}, outside the region	bc-hover-edge	no
+Edge: {ref}:{n}, outside the region → {ref}:{n}	bc-hover-edge	no
 Edge: {bp} → {ref}, past the left edge	bc-hover-edge	no
 Edge: {ref}, past the left edge → {bp}	bc-hover-edge	no
 Edge: {ref}, past the right edge → {bp}	bc-hover-edge	no
@@ -240,6 +244,7 @@ deletion from {ref}	bc26-deletion-key	no
 skips {bp} of {ref}	bc29-skip-hover	no
 off {ref}'s path	bc29-off-path	no
 skips part of {ref}	bc29-skip-key	no
+skips {ref} past the region's edge	bc29-skip-key	no
 turns to read {ref} backwards	bc32-turn-key	no
 inversion	bc32-turn-key	no
 continues outside the region	bc26-line-end	yes

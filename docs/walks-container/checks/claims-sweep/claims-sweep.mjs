@@ -421,7 +421,41 @@ const namesHeld = (text, walkers) => {
   return more ? Number(more[1].replaceAll(',', '')) + 8 === walkers.size : text.split(', ').every(name => walkers.has(name))
 }
 
-const compare = (narrow, other, walkers) => {
+// A deletion that runs past a read ends on a node of 0 bp there (graph-fold 5,
+// bandage-core's threadFold.ts), and a read that holds both its ends draws it as
+// a skip, on no node. So such a node, keyed by its two breakpoints, is held to the
+// other read's deletion of the same two: what its hover says it skips, how many
+// haplotypes it counts and whom it names, and the bases its link says they leave
+// the reference at and come back on it. One the
+// other read has no such deletion for stays without an element, a failure
+const EXIT = /^(link:.*)?off:(\d+)-(\d+):0(?![\d|])/
+const deletionsOf = fold => {
+  const members = new Map(fold.graph.paths?.map(p => [p.name, p.members ?? [p.name]]))
+  const closed = (fold.events ?? fold.threadEvents ?? []).filter(e => e.kind === 'deletion' && e.beyond === undefined)
+  return new Map(
+    closed.map(e => [
+      `${e.refStart}-${e.refEnd}`,
+      { haplotypes: e.haplotypes, names: new Set(e.paths.flatMap(name => members.get(name) ?? [name]).map(haplotypeName)) },
+    ]),
+  )
+}
+const exitHeld = (c, deletions) => {
+  const [, link, start, end] = EXIT.exec(c.el) ?? []
+  const deletion = deletions?.get(`${start}-${end}`)
+  const said = deletion && {
+    title: () => c.text.startsWith(`skips ${formatBpSpan(end - start, end - start)} of `) && c.text.endsWith(`:${groupDigits(Number(start) + 1)}-${groupDigits(Number(end))}, past the region's edge`),
+    depth: () => countOf(c.text) === deletion.haplotypes,
+    names: () => deletion.names.size === deletion.haplotypes && namesHeld(c.text, deletion.names),
+    ends: () => {
+      const [from, to] = c.text.split(' → ').map(side => side.replace(/^.*:/, ''))
+      const [leaves, rejoins] = [groupDigits(Number(start)), groupDigits(Number(end) + 1)]
+      return link === 'link:' ? from === `${leaves}, outside the region` && to === rejoins : from === leaves && to === `${rejoins}, outside the region`
+    },
+  }[c.part]
+  return said && (link === undefined) === (c.part !== 'ends') ? (said() ? 'same' : 'differs') : undefined
+}
+
+const compare = (narrow, other, walkers, deletions) => {
   const els = byElement(other)
   const printed = new Map()
   for (const c of other) printed.set(`${c.surface}|${c.part}`, [...(printed.get(`${c.surface}|${c.part}`) ?? []), c.text])
@@ -450,7 +484,7 @@ const compare = (narrow, other, walkers) => {
           ? namesHeld(c.text, walkers(c.span)) ? 'same' : 'differs'
           : c.kind === 'ref' && !exact && c.part === 'span' && overlapping.some(t => holds(c.text, t))
             ? 'same'
-            : !target ? 'noElement' : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
+            : !target ? (exitHeld(c, deletions) ?? 'noElement') : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
     return { c, verdict, matched: exact ? 'el' : near ? 'overlap' : 'none', atEdge, there: texts ?? [] }
   }
 }
@@ -713,7 +747,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           } else {
             listStrings(route, id, other.claims)
             const held = name === 'bare' ? ofHollow(claims) : notHollow(claims)
-            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined))
+            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined, deletionsOf(other.fold)))
           }
         }
         if (route === 'runs') {
