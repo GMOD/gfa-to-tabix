@@ -43,8 +43,8 @@ design, an engineering salvage) agreed on the faults:
   GRCh38. pggb gets no overview that way
 - **Measured 12-18** (`ada:~/work/fold-overview-measure-1218/`): a whole
   chr1 cut of a 30 kb tier is 1,374 nodes, 207 kB, ~250 ms; size is no
-  bar. Blockers: the coarse cut's false alleles
-, and inversions are absent
+  bar. Blockers: the coarse cut's false alleles,
+  and inversions are absent
   from the .sv graph. In the base-level graph the hosted walk file comes
   from, 221 haplotypes read 8p23.1's reference reversed and 42 read
   17q21.31's, through non-reference nodes; 1 reference-to-reference link
