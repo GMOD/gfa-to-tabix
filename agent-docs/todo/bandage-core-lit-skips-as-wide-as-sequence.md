@@ -1,6 +1,6 @@
 ---
 name: bandage-core-lit-skips-as-wide-as-sequence
-description: A highlighted haplotype's strand is as thick along a deletion as along sequence. bandage-core branch thin-lit-skips draws it at 0.4 of the width and keys it, reviewed and tested on 12-22; the owner approved it, and it lands after 35.1.1.
+description: A highlighted haplotype's strand is as thick along a deletion as along sequence. bandage-core branch thin-lit-skips draws it at 0.4 of the width and keys it, reviewed and tested on 12-22; the owner approved it, and bandage-core 35.2.0 has it.
 metadata:
   repo: bandage-core, jbrowse-plugin-graphgenomeviewer
 ---
@@ -21,8 +21,7 @@ deletion says who lacks a gene.
 
 **The owner said yes on 12-22.** What is left to land, in order:
 
-1. bandage-core 35.1.1 goes out first, from its own session. Then rebase `thin-lit-skips`
-   on main and release it as 35.2.0
+1. Done: bandage-core 35.2.0 is on npm with it
 2. The plugin takes `key-clear-of-anchored` with 35.2.0. The key's new row covered
    GRCh38's strand at UGT2B17 in the anchored layout, which runs the track's whole width
    under the key; the branch moves the drawing below a key that would cover it
