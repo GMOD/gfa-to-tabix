@@ -1,6 +1,6 @@
 ---
 name: bandage-core-lit-skips-as-wide-as-sequence
-description: A highlighted haplotype's strand is as thick along a deletion as along sequence. bandage-core branch thin-lit-skips draws it at 0.4 of the width and keys it, reviewed and tested on 12-22; it waits on the owner seeing the before and after page.
+description: A highlighted haplotype's strand is as thick along a deletion as along sequence. bandage-core branch thin-lit-skips draws it at 0.4 of the width and keys it, reviewed and tested on 12-22; the owner approved it, and it lands after 35.1.1.
 metadata:
   repo: bandage-core, jbrowse-plugin-graphgenomeviewer
 ---
@@ -19,16 +19,17 @@ page was corrected on 12-22. Check a haplotype against
 `jbrowse.org/pangenome/hprc-grch38/genes/<haplotype>.genes.bed.gz` before a picture of a
 deletion says who lacks a gene.
 
-**To fix before it is released:** the key's new row can make the key cover the drawing.
-At UGT2B17 (chr4:68,490,000-68,650,000, anchored, 3 haplotypes) it hides the right end of
-GRCh38's strand and half an exon, where the shorter key stood clear. The plugin's
-`keyBandTop` (`src/GraphGenomeView/pane/fitViews.ts`) lets the key lie over the drawing
-where it finds no band above it; why it finds none in a track this tall is not traced.
+**The owner said yes on 12-22.** What is left to land, in order:
 
-Once the owner has said yes to the pictures: land the branch, release core, bump the
-plugin, `pnpm dep` in jbrowse-plugin-list, reshoot the figures it moves.
+1. bandage-core 35.1.1 goes out first, from its own session. Then rebase `thin-lit-skips`
+   on main and release it as 35.2.0
+2. The plugin takes `key-clear-of-anchored` with 35.2.0. The key's new row covered
+   GRCh38's strand at UGT2B17 in the anchored layout, which runs the track's whole width
+   under the key; the branch moves the drawing below a key that would cover it
+3. `pnpm dep` in jbrowse-plugin-list, then reshoot the tutorials' graph figures
+   ([jbrowse-components-pangenome-tutorials](jbrowse-components-pangenome-tutorials.md))
 
-Left, whichever way that goes:
+Left after that:
 
 1. The `skips 70.3 kb` label again near the far end, or kept in view along the strand
 2. The anchored layout's arch leaves the strand just short of its rounded end, which
