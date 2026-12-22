@@ -11,13 +11,19 @@ follows a sequence name's last #) at a time, N at once.
 
 It shares no code with src/fold.rs or src/edits.rs. A link is compared by the
 (sequence, rank, coordinate, side) of its two ends, so segments the fold merged
-compare without their ids. It fails on:
+compare without their ids. A segment of no length off the reference shares its ends
+with its neighbours, so a graph with some can fail here though its tier is right. It
+fails on:
   invented  a tier segment the graph's segments do not tile, a tier link in neither
             the graph nor the list, a skip under --below
   missing   reference, or an allele or skip of --below or more, that the graph has
             and the tier lacks; two places on the reference that a route of --below
             or more joins through segments the tier lacks, and that no route of the
-            tier's joins; a listed link the tier lacks
+            tier's joins; a listed link the tier lacks; a link between two places the
+            tier holds, unless it skips under --below along one sequence and the tier
+            brings the two that near each other without it; the outermost place an
+            allele of --below or more leads on from to the reference, each way along
+            it
   gaps      with --drop-n-skips, a kept skip over reference at least half N
   crowded   reference under a tenth of --below beside a listed end that none of the
             graph's own changes shares, where it most likely repeats one of them
@@ -157,10 +163,10 @@ def alleles_of(segments, links):
     return runs, run_at
 
 
-def routes_missing(segments, links, is_held, below):
+def routes_missing(segments, links, is_held, is_drawn, below):
     """Pairs of reference ends that a segment the tier lacks and its shortest way
-    back from each side join by --below or more, and that no route the tier holds
-    joins so. Ties between ways go by name, as the fold's do"""
+    back from each side join by --below or more, and that no route of the tier's
+    links joins so. Ties between ways go by name, as the fold's do"""
     lacking = {n for n, s in segments.items() if s[1] and not is_held(s)}
     at = {}
     for name in lacking:
@@ -214,7 +220,7 @@ def routes_missing(segments, links, is_held, below):
             m, n = at.get(a), at.get(b)
             if m in searched:
                 leads[m, a[3]].append((n, b))
-            elif m not in lacking and n not in lacking and (a[1] or b[1]):
+            elif m not in lacking and n not in lacking and (a[1] or b[1]) and is_drawn(k):
                 held_leads[a].append((n, b))
     other = {"S": "E", "E": "S"}
     # (bp, landing's name, its side backwards for S before E, next segment, side), landing, next
@@ -243,7 +249,7 @@ def routes_missing(segments, links, is_held, below):
         return max(bp, abs(a[2] - b[2]) if a[0] == b[0] else 0)
 
     def holds(a, b):
-        """Whether some route through segments the tier holds joins a to b"""
+        """Whether some route along the tier's links joins a to b"""
         stack, steps = [(a, 0, ())], 0
         while stack and steps < 200_000:
             leaving, bp, seen = stack.pop()
@@ -377,6 +383,130 @@ def check(args, n_bases, chromosome):
             if rank == 0 and start < stop:
                 problems["invented"].append(f"reference twice at {sequence}:{start}-{stop}")
 
+    # the tier's segments along each sequence, and where a source end lies on one
+    lying = collections.defaultdict(list)
+    for name, (sequence, rank, start, stop) in tier.items():
+        lying[sequence, rank].append((start, stop, name))
+    for spans in lying.values():
+        spans.sort()
+
+    def place(e):
+        """The tier segment a source segment's end lies on, or None"""
+        spans = lying.get(e[:2])
+        if not spans:
+            return None
+        if e[3] == "S":
+            n = bisect.bisect_right(spans, (e[2], float("inf"))) - 1
+            return spans[n][2] if n >= 0 and (e[2] < spans[n][1] or spans[n][0] == spans[n][1]) else None
+        n = bisect.bisect_left(spans, (e[2],))
+        if n and e[2] <= spans[n - 1][1]:
+            return spans[n - 1][2]
+        # one of no length ends where it starts
+        return spans[n][2] if n < len(spans) and spans[n][0] == spans[n][1] == e[2] else None
+
+    # each end of the tier's segments, and the other end of its segment
+    other_side = {(s, r, start, "S"): (s, r, stop, "E") for s, r, start, stop in tier.values()}
+    other_side |= {b: a for a, b in other_side.items()}
+    out_of = collections.defaultdict(list)
+    for k in tier_links:
+        for a, b in (k, k[::-1]):
+            out_of[a].append(b)
+
+    def is_small(k):
+        return 0 < jumps(k) < args.below
+
+    def is_drawn(k):
+        """Whether the tier has a link, as a row or inside a segment it merged"""
+        return k in tier_links or joins(k) and place(k[0]) is not None and place(k[0]) == place(k[1])
+
+    def near(k):
+        """Whether the tier brings a link's two ends within --below of each other"""
+        (a, b), goal = map(place, k), k[1]
+        # () stands for the goal
+        heap = [(abs(k[0][2] - goal[2]), ())] if a == b else []
+        sequence, rank, start, stop = tier[a]
+        heap += [(k[0][2] - start, (sequence, rank, start, "S")), (stop - k[0][2], (sequence, rank, stop, "E"))]
+        heapq.heapify(heap)
+        seen = set()
+        while heap:
+            bp, e = heapq.heappop(heap)
+            if bp >= args.below:
+                return False
+            if e == ():
+                return True
+            if e in seen:
+                continue
+            seen.add(e)
+            for entered in out_of.get(e, ()):
+                # a link to where no segment is counts as invented, above
+                if entered not in other_side:
+                    continue
+                sequence, rank, start, stop = tier[place(entered)]
+                if place(entered) == b:
+                    heapq.heappush(heap, (bp + abs(entered[2] - goal[2]), ()))
+                other = (sequence, rank, stop, "E") if entered[3] == "S" else (sequence, rank, start, "S")
+                heapq.heappush(heap, (bp + stop - start, other))
+        return False
+
+    for k in links - tier_links:
+        # skips along the reference are looked at above, and the reference brings
+        # the ends of a small one that near
+        along = k[0][1] == 0 and jumps(k)
+        if along or None in (place(k[0]), place(k[1])) or is_drawn(k) or is_small(k) and near(k):
+            continue
+        problems["missing"].append(f"link {k}")
+
+    # the ends of segments off the reference that a walk along the tier's links leads
+    # from to it, going into each segment by one end and out by the other
+    reaches = {a for a, bs in out_of.items() if a[1] and any(b[1] == 0 for b in bs)}
+    ahead = list(reaches)
+    while ahead:
+        for before in out_of.get(other_side.get(ahead.pop()), ()):
+            if before[1] and before not in reaches:
+                reaches.add(before)
+                ahead.append(before)
+    outward = {"S": lambda e: -e[2], "E": lambda e: e[2]}
+    furthest = {}
+    for e in reaches & run_at.keys():
+        key = id(run_at[e]), e[3]
+        furthest[key] = max(furthest.get(key, -float("inf")), outward[e[3]](e))
+    ends_of = collections.defaultdict(list)
+    for e, run in run_at.items():
+        if e[1] and size(run) >= args.below and outward[e[3]](e) > furthest.get((id(run), e[3]), -float("inf")):
+            ends_of[id(run), e[3]].append(e)
+    if ends_of:
+        leads = collections.defaultdict(list)
+        for k in links:
+            if k[0][1] or k[1][1]:
+                leads[k[0]].append(k[1])
+                leads[k[1]].append(k[0])
+        beyond = {}
+        for sequence, rank, start, stop in segments.values():
+            if rank:
+                ends = (sequence, rank, start, "S"), (sequence, rank, stop, "E")
+                beyond |= dict([ends, ends[::-1]])
+    # the ends no walk leads on from, which is each end met on a search that found none
+    nowhere = set()
+    for ends in ends_of.values():
+        for e in ends:
+            seen, ahead, found = {e}, [e], False
+            while ahead and not found:
+                entered = leads.get(ahead.pop(), ())
+                found = any(b[1] == 0 for b in entered)
+                more = {beyond[b] for b in entered if b[1]} - seen - nowhere
+                seen |= more
+                ahead.extend(more)
+            if found:
+                problems["missing"].append(f"the way to the reference from {e}")
+                break
+            nowhere |= seen
+    whole_starts = {(sequence, start) for sequence, spans in reference.items() for start, _, _ in spans}
+    for sequence, cuts in listed_ends.items():
+        for at in cuts:
+            k = ((sequence, 0, at, "E"), (sequence, 0, at, "S"))
+            if (sequence, at) not in whole_starts and k not in tier_links:
+                problems["missing"].append(f"link {k}, where a listed change cuts the reference")
+
     def is_held(segment):
         sequence, rank, start, stop = segment
         spans = held.get((sequence, rank), [])
@@ -384,7 +514,7 @@ def check(args, n_bases, chromosome):
         last = bisect.bisect_left(spans, (stop, 0))
         return sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last]) >= stop - start
 
-    for a, b, bp in routes_missing(segments, links, is_held, args.below):
+    for a, b, bp in routes_missing(segments, links, is_held, is_drawn, args.below):
         problems["missing"].append(f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {bp} bp")
     for (sequence, rank), run in runs:
         start, stop = run

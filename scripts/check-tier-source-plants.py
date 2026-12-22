@@ -16,11 +16,14 @@ BINARY = sys.argv[1]
 CHECK = Path(__file__).with_name("check-tier-source.py")
 BELOW = "1000"
 # r2 is an assembly gap, a1 a 1.5 kb insertion, a2 one that folds, and b1 and c1,
-# 100 bp each, one route past r4's 4 kb
+# 100 bp each and 40 bp apart on one sequence, one route past r4's 4 kb. d1 is an
+# insertion that leads on through f1, before its own end, e1, that leads nowhere.
+# The reference's end turns back on itself
 REFERENCE = [("r1", 0, 3000), ("r2", 3000, 5000), ("r3", 5000, 8000), ("r4", 8000, 12000), ("r5", 12000, 20000)]
-ALLELES = [("a1", "alt", 0, 1500), ("a2", "alt", 1500, 1700), ("b1", "alt2", 0, 100), ("c1", "alt3", 0, 100)]
+ALLELES = [("a1", "alt", 0, 1500), ("a2", "alt", 1500, 1700), ("b1", "alt2", 0, 100), ("c1", "alt2", 140, 240),
+           ("d1", "alt3", 0, 1500), ("e1", "alt3", 1500, 1600), ("f1", "alt4", 0, 100)]
 LINKS = ["r1+r2+", "r2+r3+", "r3+r4+", "r4+r5+", "r1+r3+", "r3+r5+", "r3+a1+", "a1+r4+", "r4+a2+", "a2+r5+", "r3+b1+", "b1+c1+",
-         "c1+r5+"]
+         "c1+r5+", "r4+d1+", "d1+e1+", "d1+f1+", "f1+r5+", "r5+r5-"]
 LIST = ["chr 13000 15000 skip 3 callset DEL-1", "chr 16000 18500 inversion 2 callset INV-1"]
 
 
@@ -100,6 +103,12 @@ def main():
     refused = subprocess.run([BINARY, "fold", graph, "--below", BELOW, "--add", beside, "-o", folder / "refused"],
                              capture_output=True, text=True)
 
+    def folded_without(*lost):
+        """The tier of the graph less some links, as a writer that loses them before it merges makes it"""
+        links = [link for link in LINKS if link not in lost]
+        name = "lost" + "".join(c for c in "".join(lost) if c.isalnum())
+        return fold(write(f"{name}.gfa", gfa(links=links)), name, "--add", listed, "--drop-n-skips")
+
     # the fold merges r1 to r3, whose joins no other kept link shares, into r1
     invented = "chr 0 18500 L r1+ r5.18500+ chr 0 8000 0 chr 18500 20000 0".split()
     plants = {
@@ -110,6 +119,17 @@ def main():
         "one strand of an inversion wrong": ("missing", changed(lambda r: one(r, 5, "r5.16000+", lambda r: is_link(r, "r5.15000+", "r5.16000-")))),
         "an allele missing": ("missing", without(lambda r: "a1" in {c.rstrip("+-") for c in r[4:6]})),
         "a route of small alleles missing": ("missing", without(lambda r: {"b1", "c1"} & {c.rstrip("+-") for c in r[4:6]})),
+        "the small skip a route runs through missing": ("missing", without(lambda r: is_link(r, "b1+", "c1+"))),
+        "an allele kept and both its links missing": ("missing", without(lambda r: r[3] == "L" and "a1" in {c.rstrip("+-") for c in r[4:6]})),
+        "an allele kept and one of its links missing": ("missing", without(lambda r: is_link(r, "a1+", "r4+"))),
+        "two reference segments that abut unjoined": ("missing", without(lambda r: is_link(r, "r4+", "r5+"))),
+        "the reference unjoined at a listed end": ("missing", without(lambda r: is_link(r, "r5+", "r5.13000+"))),
+        "an allele's way in lost before the merge": ("missing", folded_without("r3+a1+")),
+        "both an allele's links lost before the merge": ("missing", folded_without("r3+a1+", "a1+r4+")),
+        "a route's small skip lost before the merge": ("missing", folded_without("b1+c1+")),
+        "an allele's way on, short of its end, lost before the merge": ("missing", folded_without("d1+f1+")),
+        "the rest of that way lost before the merge": ("missing", folded_without("f1+r5+")),
+        "a turn at the reference's end lost before the merge": ("missing", folded_without("r5+r5-")),
         "a skip that is no gap missing": ("missing", without(lambda r: is_link(r, "r1+", "r5+"))),
         "a gap drawn as a skip": ("gaps", fold(graph, "gap", "--add", listed)),
         "a stretch of reference missing": ("missing", without(lambda r: r[3:5] == ["N", "r4"])),
