@@ -23,10 +23,11 @@
 // window's kept nodes, the bytes of the rows the reader took and the cut's
 // time go to --out, and a whole-sequence cut's to stdout too.
 //
-// Each window [s, e) is cut as jbrowse-plugin-graphgenomeviewer 13.13.0
+// Each window [s, e) is cut as jbrowse-plugin-graphgenomeviewer 13.20.0
 // does at 1388 px: the snapped wide cut (host.ts snappedCut, HOLD_TIMES 2),
 // @gmod/gfa-tabix's getGraphForRange with hops 1, bandage-core's loadGraph,
-// then foldedCut below FOLD_PX px of the snapped level.
+// then foldedCut below FOLD_PX px of the snapped level, with columnPick's
+// pick of the largest site in each column.
 //
 // Usage: check-tier.mjs <tier.graph.bed.gz> <source.gfa[.gz]> [--reference NAME]
 //          [--sizes 2000000,5000000,20000000] [--whole chr7,chr8] [--out windows.jsonl]
@@ -39,7 +40,7 @@ import { createGunzip } from 'node:zlib'
 import { TabixIndexedFile } from '@gmod/tabix'
 import { GfaTabixFile } from '@gmod/gfa-tabix'
 import { loadGraph } from '@jbrowse/bandage-core/pipeline'
-import { foldedCut, FOLD_PX } from '@jbrowse/bandage-core/foldedCut'
+import { columnPick, foldedCut, FOLD_PX } from '@jbrowse/bandage-core/foldedCut'
 
 const WIDTH = 1388
 
@@ -367,7 +368,7 @@ for (const { ref, s, e, whole: isWhole } of windows) {
   read.bytes = 0
   const started = performance.now()
   const text = await new GfaTabixFile({ graph: tabix }).getGraphForRange(ref, cut.start, cut.end, { hops: 1 })
-  const graph = foldedCut(loadGraph(text, 'w', {}), below, { region: cut }).graph
+  const graph = foldedCut(loadGraph(text, 'w', {}), below, { region: cut, pick: columnPick(below) }).graph
   const ms = Math.round(performance.now() - started)
   const { faults, drawn } = judge(graph, ref, tier, stretches, cut)
   totals.windows++
