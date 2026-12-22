@@ -21,7 +21,8 @@ counts. That repo lands from its primary checkout.
 ## The graph figures
 
 The cattle, rice, tomato and graph view figures were drawn again by plugin 13.24.1 on
-12-22. `node scripts/check-graph-figures.ts` in `website/` still lists:
+12-22. `node scripts/check-graph-figures.ts` in `website/` lists them again since plugin
+13.25.0, which changed tube maps alone, and none of them is one. Only these want work:
 
 - Arabidopsis, dog, fly, mouse, C. elegans, cactus and pggb figures and tours. The
   tutorial session is rewriting those pages around stacked genomes, which deletes most of
