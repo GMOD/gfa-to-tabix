@@ -10,7 +10,7 @@ graph. It reads a GFA and writes two kinds of file:
 | **Files** | `out.graph.bed.gz` + `.tbi` | `out.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
 | **Command** | `gfa-to-tabix graph.gfa -o out` | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
-| **Input** | an rGFA from minigraph or Minigraph-Cactus, or a plain GFA with P or W lines | a base-level GFA with P or W lines |
+| **Input** | an rGFA from minigraph or Minigraph-Cactus, or a plain GFA with P or W lines | a GFA with P or W lines, integer node ids and its small variants, as `vg convert -f` or pggb writes |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
 
 In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads

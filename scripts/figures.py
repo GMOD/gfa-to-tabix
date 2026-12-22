@@ -6,7 +6,8 @@ lines it writes.
 With --check, exits 1 if a figure differs from what the tool writes now.
 Either way, exits 1 if docs/walks-format-in-brief.md or
 docs/walks-format-by-example.md quotes a W line, a walk file line or a
-directory line that the example's files lack, or if the `tabix` query that
+directory line that the example's files lack, or if the rows at the top of
+docs/walks-format.md do, or if the `tabix` query that
 docs/index-format.md shows is not the rows the overview figure's region
 returns.
 """
@@ -417,9 +418,16 @@ def misquoted(lines, directory):
     gfa = (FIGURES / f"{EXAMPLE}.gfa").read_text().splitlines()
     written = {tuple(f) for f in lines + directory} | {tuple(line.split()) for line in gfa}
     quoted = []
-    for page in QUOTING:
+    pages = [(page, page.read_text()) for page in QUOTING]
+    # the specification's opening shows this example; its later ones are other graphs
+    spec = FIGURES.parent / "walks-format.md"
+    opening, found, _ = spec.read_text().partition("\n### What a reader needs\n")
+    if not found or f"\n{REF}#" not in opening:
+        sys.exit(f"figures.py: {spec} no longer opens on rows of {EXAMPLE}")
+    pages.append((spec, opening))
+    for page, text in pages:
         fenced = False
-        for line in page.read_text().splitlines():
+        for line in text.splitlines():
             fenced = fenced != line.startswith("```")
             fields = tuple(line.split())
             if fenced and fields and (fields[0] in QUOTED or fields[0].startswith(f"{REF}#")):

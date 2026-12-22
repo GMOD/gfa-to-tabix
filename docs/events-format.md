@@ -1,14 +1,15 @@
 # Events files
 
-An events file sits beside a walk file of [format 8](walks-format.md). For
-each reference sequence it holds which haplotypes step the reference, tile
-by tile, and each place a path leaves the sequence and rejoins it by
-1,000 bp or more, or on the other strand, with the haplotypes that take
-it. A reader draws a whole chromosome from it without reading the walk
-file's tiles.
+An events file sits beside a walk file of [format 8](walks-format.md), so
+that a reader can draw a whole chromosome without reading the walk file's
+tiles. For each reference sequence it has two kinds of row:
 
-`gfa-to-tabix events` writes one from the walk file alone. The walk file
-does not change, and walk format 8 does not mention events files
+- **`cover`:** which haplotypes step the reference, tile by tile
+- **`event`:** a place where paths leave the sequence and rejoin it, and the
+  haplotypes that do. It has a row when any of these holds: they skip 1,000 bp
+  or more, they add 1,000 bp or more, or they rejoin on the other strand
+
+`gfa-to-tabix events` writes the file from the walk file alone
 ([ADR 0019](adr/0019-an-events-file-beside-the-walk-file.md)).
 
 ```
@@ -31,6 +32,18 @@ gfa-to-tabix events hprc-v2.1-mc-grch38.GRCh38.walks.gz
   where the header and the tables are in the data file, and each sequence's length
 ```
 
+Rows of the [example](#example), with the columns aligned by spaces:
+
+```
+GRCh38#0#chr  0     30000  cover  0,1,2,3
+GRCh38#0#chr  5999  12001  event  6000  +  12000  +  6000  0  3
+```
+
+| kind | what it is | columns from 5 |
+|---|---|---|
+| [`cover`](#cover) | the haplotypes in a run of tiles | `haps` |
+| [`event`](#event) | one change and the haplotypes that take it | `leavePos leaveStrand rejoinPos rejoinStrand ownBp missingBp haps` |
+
 The container is the walk file's: units of BGZF blocks, each unit after
 the header starting with `#unit seq start end kind name`, a `table` unit per
 sequence of `#entry` lines, and a directory of `#header`, sequence and
@@ -48,7 +61,7 @@ sequence of `#entry` lines, and a directory of `#header`, sequence and
 - **A whole-chromosome view fetches the `coarse` unit alone;** a narrower
   window that draws events under 100 kb fetches `fine` too. Where it
   stops is the reader's choice. On the hosted GRCh38 file chr1's `coarse`
-  unit is 44,095 bytes and its `fine` unit 292,741
+  unit is about a seventh the size of its `fine` unit
 - **Haplotypes are numbers:** a haplotype is the number of its `#haplotype`
   line in the walk file's header, counted from 0. The reference has no
   `#haplotype` line and is in no row's `haps`
@@ -97,6 +110,12 @@ A strand switch goes by its size like any other row.
 seq start end cover haps
 ```
 
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 1 to 3 | `seq start end` | string, int, int | the run of tiles |
+| 4 | `cover` | string | the kind of row |
+| 5 | `haps` | int list | the haplotypes in those tiles; `.` for none |
+
 - **A haplotype is in a tile** where a path listed under its `#haplotype`
   line ([Header](walks-format.md#header)) has a `walk` or `abridged` row in
   the tile unit or in one of the tile's `detail` units
@@ -140,12 +159,17 @@ BED `start` and `end` are: for a leave step along the reference, its node's
 end; against it, its node's start; and the other way round for the rejoin
 step.
 
-| Column | Meaning |
-|---|---|
-| `leavePos` `leaveStrand` `rejoinPos` `rejoinStrand` | the two ends, the way round with the lesser `leavePos` (below) |
-| `ownBp` | the bp of the path's own sequence between the ends, 0 for a direct jump. A departure's counts every base between the ends: on nodes of the path's own, on the reference's other sequences, and missing |
-| `missingBp` | sequence the graph lacks: bases of the path's contig between two of its lines, part of `ownBp` |
-| `haps` | the haplotypes that take the event, in ascending order. One that takes it `k` times, `k` above 1, is written `i*k`: `0,5,6*2` is haplotypes 0, 5 and 6, the last twice. `k` counts every path listed under the haplotype, each way round |
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 1 to 3 | `seq start end` | string, int, int | the breakpoints and a base either side (below) |
+| 4 | `event` | string | the kind of row |
+| 5 | `leavePos` | int | one end, the lesser of the two positions |
+| 6 | `leaveStrand` | `+` or `-` | its strand |
+| 7 | `rejoinPos` | int | the other end |
+| 8 | `rejoinStrand` | `+` or `-` | its strand |
+| 9 | `ownBp` | int | the bp of the path's own sequence between the ends, 0 for a direct jump. A departure's counts every base between the ends: on nodes of the path's own, on the reference's other sequences, and missing |
+| 10 | `missingBp` | int | sequence the graph lacks: bases of the path's contig between two of its lines, part of `ownBp` |
+| 11 | `haps` | list | the haplotypes that take the event, in ascending order. One that takes it `k` times, `k` above 1, is written `i*k`: `0,5,6*2` is haplotypes 0, 5 and 6, the last twice. `k` adds up all the paths listed under the haplotype, whichever direction they take the event in |
 
 - **Two ways round:** an event read `leavePos leaveStrand rejoinPos
   rejoinStrand` is also `rejoinPos`, `rejoinStrand` flipped, `leavePos`,
@@ -301,30 +325,3 @@ W  U       1  u    0       3000    >8>9
 - All four haplotypes step a reference node in each of the three tiles,
   so `cover` is one row. U steps no reference node, so the walk file
   leaves it out and it is in no row
-
-## Checks
-
-- `tests/events.rs` builds walk files whose events reach 1 kb and checks
-  every row: the example above, an event over a hole, sizes against holes,
-  a departure over missing bases, own bases on another reference sequence,
-  a strand switch under 1 kb and at one position, a haplotype that takes
-  an event twice either way round, a jump back, cover rows that skip
-  stretches and span holes, rows of 100 kb or more in the `coarse` unit
-  and the rest in the `fine` unit, routes in detail units, two walk files with
-  one directory and different events, the same bytes on 1 and 8 threads,
-  and the refusals
-- [scripts/check-events.py](../scripts/check-events.py) recomputes every
-  row of an events file from its walk file and compares the rows, their
-  order, the header, the hash, the tables, the directory and the BGZF
-  blocks. It shares no code with the writer
-- [scripts/events-from-gfa.py](../scripts/events-from-gfa.py) computes the
-  rows from a GFA alone, with no walk file, and
-  [scripts/events-fuzz.sh](../scripts/events-fuzz.sh) compares them with
-  the events files of random GFAs at four tile and abridging settings
-- [scripts/broken-events.sh](../scripts/broken-events.sh) plants faults in
-  an events file one at a time and fails unless `check-events.py` fails
-  each, and checks that the writer and the checker refuse the broken walk
-  files above
-- `scripts/check-walks.sh`, which CI runs, runs the last two, and runs the
-  writer and the checker on every walk fixture it builds that states
-  `revisited:i:0`

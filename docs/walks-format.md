@@ -40,10 +40,26 @@ The lines that start with `#`:
 | [`#header`](#the-directory) | `0 length` | the `.idx` |
 | [`#length`](#the-directory) | `seq bp` | the `.idx` |
 
-A row begins `seq start end kind`. The seven kinds, with their units and
-the columns that follow:
+The lines without a `#` are rows. These are the rows of one tile and the
+departures unit beside it, from
+[Walk files by example](walks-format-by-example.md), with the columns
+aligned by spaces: <!-- C54 -->
 
-| kind | unit | what it is | columns |
+```
+GRCh38#0#chr1  30  60  ref        GRCh38#0#chr1  0  30  1  3  8,2,2  10,10,10  .
+GRCh38#0#chr1  30  60  nodes      10  7
+GRCh38#0#chr1  30  60  route      8  .  4
+GRCh38#0#chr1  30  60  route      -4  12  -8
+GRCh38#0#chr1  30  60  walk       CHM13#0#chr1   0  30  1  3  8  2
+GRCh38#0#chr1  30  60  walk       HG002#1#chr1   0  30  1  3  8  .
+GRCh38#0#chr1  30  60  walk       HG003#1#chr1   0  30  1  2  8  0
+GRCh38#0#chr1  10  80  departure  HG002#2#chr1   20  0  0  20  +  1  70  +  1  .
+```
+
+Columns 1 to 4 are `seq start end kind`. The seven kinds, with their
+units and their columns from the fifth on:
+
+| kind | unit | what it is | columns from 5 |
 |---|---|---|---|
 | [`ref`](#ref) | `tile` | the reference's steps through the tile | `path fragStart hapOffset piece nsteps steps lengths passes` |
 | [`nodes`](#nodes) | `tile`, `detail` | the nodes off the reference that the routes visit | `ids lengths` |
@@ -53,7 +69,8 @@ the columns that follow:
 | [`blocks`](#blocks) | `blocks` | where a moved walk lies on the reference | `path fragStart piece list` |
 | [`departure`](#departure) | `departures` | where a path leaves the reference in one [piece](#terms) and rejoins in another | `path hapStart ownBp missingBp leavePos leaveStrand leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles` |
 
-Columns are positional, and `seq start end kind` are columns 1 to 4.
+Columns are positional. The section on each kind numbers them and gives
+their types <!-- C54 -->
 
 - [Walk files in brief](walks-format-in-brief.md) gives the ideas on one
   small example, and
@@ -149,7 +166,7 @@ The header unit is first, from byte 0, and `#walks` is its first line.
 |---|---|---|---|
 | `tile` | the tile's extent | the tile's start, a multiple of `tile` in decimal with no leading zero | its `ref`, `nodes`, `route`, `walk` and `abridged` rows |
 | `departures` | the bin | `.` | the departure records of one bin |
-| `detail` | from the first base its walk rows' spans cover to the last | `cs:d`, the tile's `name` and the `abridged` rows' `detail` | one line's moved pieces in tile `cs` |
+| `detail` | from the first base its walk rows' spans cover to the last | `cs:d`: `cs` is the tile's `name`, and `d` the number in its `abridged` rows' `detail` column | one line's moved pieces in tile `cs` |
 | `blocks` | from the first base its rows' blocks cover to the last | `cs`, the tile's `name` | a `blocks` row per `abridged` row of tile `cs` |
 | `table` | 0 to the sequence's length | `.` | one `#entry` line per unit of the sequence |
 
@@ -256,6 +273,15 @@ the line is about, 0-based and half-open as in BED, and its kind.
 <!-- C54 --> `start end` are data, not an index key, so `zcat | grep`
 places any line.
 
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 1 | `seq` | string | the reference sequence |
+| 2 | `start` | int | start of the stretch, 0-based |
+| 3 | `end` | int | end of the stretch, not included |
+| 4 | `kind` | string | the kind of row, which sets the columns after it |
+
+What the stretch is depends on the kind:
+
 | kind | `start end` |
 |---|---|
 | `walk` | the piece's span: the first base its steps placed on R cover to the last, over all of them. Route interiors that hold another tile's reference nodes, which a file with `revisited:i:0` has none of, lie outside it |
@@ -277,6 +303,10 @@ by rounding down: the difference is `floor(t / 2)` and `r` is
 reverse strand. A token can reach 2^32 either side of 0, so a 32-bit
 shift is not enough to split one.
 
+In the column tables, a **handle** is a step's number, a **token** is one
+delta token, a **list** is comma-separated, and a **delta list** is a list
+of delta tokens.
+
 A tile holds the reference's path through it once, each distinct
 route a haplotype takes off that path once, and every other piece filed
 there as the list of routes it takes <!-- C3 -->
@@ -287,15 +317,16 @@ A tile lists its `ref` rows, then at most one `nodes` row, then its
 row decodes alone, whatever the order of the tile's `walk` rows
 ([Row rules](#row-rules)).
 
-**A piece** is a `ref`, `walk` or `abridged` row, and those rows start
-with the same five columns:
+**A piece** is a `ref`, `walk` or `abridged` row, and those rows have
+the same columns 5 to 9:
 
-| Column | Meaning |
-|---|---|
-| `path` `fragStart` | the line the piece is cut from: `path` is the sequence the line is a stretch of, and `fragStart` the 0-based offset on that sequence of the line's first base ([Path names](#path-names)) |
-| `hapOffset` | where the piece starts on that sequence |
-| `piece` | the piece's number along its line, from 0 |
-| `nsteps` | how many steps the piece has, on R or off it |
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 | `path` | string | the sequence that the line the piece is cut from is a stretch of ([Path names](#path-names)) |
+| 6 | `fragStart` | int | the 0-based offset on that sequence of the line's first base |
+| 7 | `hapOffset` | int | where the piece starts on that sequence |
+| 8 | `piece` | int | the piece's number along its line, from 0 |
+| 9 | `nsteps` | int | how many steps the piece has, on R or off it |
 
 ### ref
 
@@ -303,15 +334,20 @@ with the same five columns:
 seq start end ref path fragStart hapOffset piece nsteps steps lengths passes [SQ:Z:bases]
 ```
 
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 to 9 | | | the [piece columns](#rows) |
+| 10 | `steps` | delta list | the piece's handles, the first token from 0 |
+| 11 | `lengths` | int list | each step's node length in bp |
+| 12 | `passes` | int list | for each step, the number of steps on its node in the `ref` rows of the whole file, every tile of every sequence counted; `.` exactly when every one is 1 |
+
+<!-- C146 C62 -->
+
 - One row per piece of the reference's own lines in the tile, so usually
   one, at least one per tile, and all of them pieces of the tile's
   sequence <!-- C61 -->
-- `steps` is the piece's handles as delta tokens, the first from 0
-- `lengths` lists each step's node length in bp <!-- C146 -->
-- `passes` lists for each step the number of steps on its node in the
-  `ref` rows of the whole file, every tile of every sequence counted, or
-  is `.` exactly when every one is 1. <!-- C62 --> A 1 therefore means
-  that no other `ref` row step of the file is on the node
+- A 1 in `passes` therefore means that no other `ref` row step of the
+  file is on the node
 - **R**, the tile's reference path, is every `ref` row's steps joined in
   `hapOffset` order. <!-- C63 --> Positions in R count from 0, and each
   has its offset on the sequence from its row's `hapOffset` and the
@@ -323,11 +359,16 @@ seq start end ref path fragStart hapOffset piece nsteps steps lengths passes [SQ
 seq start end nodes ids lengths [SQ:Z:bases]
 ```
 
-- The nodes the unit's route interiors visit, in ascending id order, and
-  no other: `ids` gives each id as the difference from the one before,
-  the first from 0, and `lengths` their lengths in bp. <!-- C64 --> A
-  tile or detail unit has its `nodes` row exactly when a route has an
-  interior step <!-- C64 -->
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 | `ids` | int list | node ids in ascending order, each as the difference from the one before, the first from 0 |
+| 6 | `lengths` | int list | the nodes' lengths in bp |
+
+<!-- C64 -->
+
+- The row lists the nodes the unit's route interiors visit, and no
+  other. <!-- C64 --> A tile or detail unit has its `nodes` row exactly
+  when a route has an interior step <!-- C64 -->
 - `SQ:Z:`, where a writer adds bases, holds the nodes' bases joined in
   the same order, as the S lines give them. On a `ref` row it holds the
   steps' nodes' bases in step order, each forward as its S line gives it,
@@ -339,13 +380,17 @@ seq start end nodes ids lengths [SQ:Z:bases]
 seq start end route entry interior exit
 ```
 
-- A route is a way a piece leaves R: `entry`, the handle on R it leaves
-  from; `interior`, the steps off R; and `exit`, the handle on R it
-  returns to. `entry` and `exit`, where given, are on R <!-- C128 -->
-- `entry` or `exit` is `.` for a route that starts or ends the piece off
-  R, and such a route has an interior step. `interior` is `.` for a route
-  straight from one part of R to another, such as a jump over the
-  reference or between repeat copies <!-- C66 -->
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 | `entry` | token | the handle on R the route leaves from; `.` where it starts the piece off R |
+| 6 | `interior` | delta list | the steps off R; `.` for none |
+| 7 | `exit` | token | the handle on R the route returns to; `.` where it ends the piece off R |
+
+- A route is a way a piece leaves R. `entry` and `exit`, where given, are
+  on R <!-- C128 -->
+- A route whose `entry` or `exit` is `.` has an interior step. A route
+  whose `interior` is `.` goes straight from one part of R to another,
+  such as a jump over the reference or between repeat copies <!-- C66 -->
 - All three columns are delta tokens chained through the unit's route
   rows: a token's previous id is the id of the token before it, across
   columns and rows, and the unit's first route row starts from 0
@@ -361,14 +406,18 @@ seq start end route entry interior exit
 seq start end walk path fragStart hapOffset piece nsteps startHandle[@k] choices
 ```
 
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 to 9 | | | the [piece columns](#rows) |
+| 10 | `startHandle` | handle | the piece's first handle on R, absolute |
+| 11 | `choices` | list | the routes the piece takes, in order; `.` for none |
+
 - One row per piece of every other line, the other references' included
   <!-- C147 -->
-- `startHandle` is the piece's first handle on R, absolute; every piece
-  has one <!-- C69 -->
-- `choices` lists the routes the piece takes in order, `.` for none. Each
-  token is `2 × (route id − previous route id) + flip`, the first from 0,
-  where flip 1 means the piece takes the route the other way round
-  <!-- C148 -->
+- Every piece has a `startHandle` <!-- C69 -->
+- Each token of `choices` is `2 × (route id − previous route id) + flip`,
+  the first from 0, where flip 1 means the piece takes the route the
+  other way round <!-- C148 -->
 - The walk continues along R only where R's next position is the step's,
   and otherwise takes a route, with an empty interior if need be; after
   its last route it follows R until it has `nsteps` steps <!-- C71 -->
@@ -435,16 +484,19 @@ many times the reference passes the node there.
 [Walk files by example](walks-format-by-example.md#departure-a-path-that-leaves-in-one-tile-and-rejoins-in-another)
 reads one, with a figure.
 
-| Column | Meaning |
-|---|---|
-| `path` | the path that departs. A contig's lines count as one path, in start order |
-| `hapStart` | where the path's own sequence between the ends starts on its contig, right after the leave step |
-| `ownBp` | how far that sequence runs, 0 for a direct jump: every base between the ends, on nodes of the path's own, on the reference's other sequences, in lines with no step on this one, or in no line |
-| `missingBp` | the part of `ownBp` between two lines of the contig, which the graph lacks |
-| `leavePos` `rejoinPos` | the end's breakpoint, where the path's sequence stops following the reference sequence: the node's end for a leave step along the sequence, its start for one against it, and the other way round for the rejoin |
-| `leaveStrand` `rejoinStrand` | `+` or `-`, for an end step along or against the sequence's orientation at its pass |
-| `leavePasses` `rejoinPasses` | how many times the reference's paths pass the end's node, as on a `ref` row. Above 1, the end's pass is the writer's choice, and so is the departure |
-| `ownTiles` | the names of the tiles of the sequence that hold the record's own steps, comma-separated, or `.` for none |
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 | `path` | string | the path that departs. A contig's lines count as one path, in start order |
+| 6 | `hapStart` | int | where the path's own sequence between the ends starts on its contig, right after the leave step |
+| 7 | `ownBp` | int | how far that sequence runs, 0 for a direct jump: every base between the ends, on nodes of the path's own, on the reference's other sequences, in lines with no step on this one, or in no line |
+| 8 | `missingBp` | int | the part of `ownBp` between two lines of the contig, which the graph lacks |
+| 9 | `leavePos` | int | the breakpoint where the path's sequence stops following the reference sequence: the node's end for a leave step along the sequence, its start for one against it |
+| 10 | `leaveStrand` | `+` or `-` | whether the leave step runs along or against the sequence's orientation at its pass |
+| 11 | `leavePasses` | int | how many times the reference's paths pass the leave node, as on a `ref` row. Above 1, the end's pass is the writer's choice, and so is the departure |
+| 12 | `rejoinPos` | int | the breakpoint where the path follows the reference sequence again: the node's start for a rejoin step along the sequence, its end for one against it |
+| 13 | `rejoinStrand` | `+` or `-` | as `leaveStrand`, for the rejoin step |
+| 14 | `rejoinPasses` | int | as `leavePasses`, for the rejoin node |
+| 15 | `ownTiles` | int list | the names of the tiles of the sequence that hold the record's own steps; `.` for none |
 
 <!-- C78 C79 C80 C84 -->
 
@@ -509,6 +561,14 @@ and the format fixes what the file then holds:
 seq start end abridged path fragStart hapOffset piece nsteps hapBp detail
 ```
 
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 to 9 | | | the [piece columns](#rows), as the piece's walk row states them |
+| 10 | `hapBp` | int | the sum of the lengths of all the piece's steps, on R or off it, at least 1 |
+| 11 | `detail` | int | the number `d` of the detail unit `cs:d` that holds the piece's walk row |
+
+<!-- C73 C167 -->
+
 - One row per moved piece, in place of its walk row, with the leading
   columns of that walk row. A reader keys it by `path`, `fragStart` and
   `piece` as it does a walk row, so every piece of a line has one row in
@@ -516,17 +576,14 @@ seq start end abridged path fragStart hapOffset piece nsteps hapBp detail
 - `start end`, `hapOffset` and `nsteps` are the piece's, as its walk row
   states them. <!-- C73 --> From `nsteps` a reader learns the cost of
   expanding the piece before it reads the detail unit <!-- C75 -->
-- `hapBp` is the sum of the lengths of all the piece's steps, on R or
-  off it, and at least 1. <!-- C167 --> The piece covers the half-open
-  stretch `[hapOffset, hapOffset + hapBp)` of its contig, forward along
-  the contig whichever way its steps run <!-- C167 -->. It is not a
+- The piece covers the half-open stretch
+  `[hapOffset, hapOffset + hapBp)` of its contig, forward along the
+  contig whichever way its steps run <!-- C167 -->. `hapBp` is not a
   length on the reference: a piece that walks four 10 bp nodes of R, 7 bp
   of its own and the four nodes back has a span of 40 bp and a `hapBp`
   of 87
-- `detail` is the number `d` of the detail unit `cs:d` that holds the
-  piece's walk row. A tile's detail units are numbered from 0 with none
-  missing <!-- C131 -->; which line takes which number is the writer's
-  choice
+- A tile's detail units are numbered from 0 with none missing
+  <!-- C131 -->; which line takes which number is the writer's choice
 - **The three rows agree.** `hapBp` is the bp of the detail walk row's
   steps and the sum of the `blocks` row's items, and the `blocks` list is
   what that walk row decodes to, with each run off R as its bp
@@ -537,6 +594,13 @@ seq start end abridged path fragStart hapOffset piece nsteps hapBp detail
 ```
 seq start end blocks path fragStart piece list
 ```
+
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 5 | `path` | string | as in the piece's `abridged` row |
+| 6 | `fragStart` | int | as in the piece's `abridged` row |
+| 7 | `piece` | int | as in the piece's `abridged` row |
+| 8 | `list` | list | the piece as blocks on R and runs off it |
 
 One row per `abridged` row of a tile, in the `blocks` unit named by the
 tile's name. A reader matches the two by `path`, `fragStart` and

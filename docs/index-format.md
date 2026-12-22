@@ -9,7 +9,7 @@ nodes that are not on the reference.
 |---|---|
 | **Holds** | one row per node and one per link; no bases and no haplotype paths |
 | **Files** | `<prefix>.graph.bed.gz` and its `.tbi` |
-| **Coordinates** | the reference genome's, with [two exceptions](index-details.md#layouts-which-reference-interval-a-row-is-filed-under) |
+| **Coordinates** | the reference genome's, except under [`--layout contig`](index-details.md#layouts-which-reference-interval-a-row-is-filed-under) and for [giant components](index-details.md#giant-components---max-component-filed-under-their-own-coordinates), whose nodes have their own |
 | **Is it Tabix?** | Yes. `tabix`, htslib and any Tabix library read it |
 | **Written from** | an rGFA, or a plain GFA with paths ([inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)) |
 
@@ -40,12 +40,6 @@ chr1  10  40  L  s5+  s4+  CHM13  10  25  1  chr1   30  40  0
 chr1  10  40  N  s5   1    CHM13  10  25
 ```
 
-| Columns | Node row | Link row |
-|---|---|---|
-| 1 to 3 | the interval the row is filed under | the same |
-| 4 | `N` | `L` |
-| 5 on | the node's name, its rank and its own coordinate, such as CHM13 10 to 25 for s5 | the two nodes with their strands, then each one's own coordinate and rank |
-
 Rank is 0 for a node on the reference and higher for one off it. A link's
 interval can be wider than its two nodes, so that a query inside a bubble
 returns every link of the bubble
@@ -53,10 +47,9 @@ returns every link of the bubble
 
 ## The header, node rows and link rows
 
-`<prefix>.graph.bed.gz` is a bgzipped, tab-separated file with a Tabix
-index: a header, then one row per node and one per link, each starting
-with the reference interval it is filed under
-([layouts](index-details.md#layouts-which-reference-interval-a-row-is-filed-under)).
+The file is tab-separated: header lines, then one row per node and one per
+link. Columns 1 to 3 are the interval the row is filed under, 0-based and
+half-open as in BED, and column 4 is the kind of row.
 The first rows of `paths.graph.bed.gz` from
 `gfa-to-tabix tests/data/paths.gfa --reference ref -o paths`, with each tab
 shown as two spaces:
@@ -74,23 +67,47 @@ ref#1#chr  0  9  L  1+  3+  ref#1#chr  0  4  0  alt#1#ctg  4  5  1  SB:H:3  SB:H
 | `#gfa-to-tabix` | The format, the layout, and `graph:Z:`, a hash of the graph's segments' ids and lengths that ignores their order |
 | `#samples` | A plain GFA's assemblies, written `sample.haplotype`, comma-separated, in byte order. A file read by its rGFA tags has no such line |
 
-| Node row | Meaning |
-|---|---|
-| `anchorSeq anchorStart anchorEnd` | the interval the row is filed under |
-| `N` | marks a node row |
-| `nodeId` | the segment's id |
-| `rank` | 0 on the reference, higher off it |
-| `sequence start end` | the node's own coordinate. With `--layout contig` a node is filed under its own coordinate, and these three are absent from the row |
-| `SB:H:bits` | the assemblies whose paths visit the node, [one bit each](index-details.md#rows-in-detail-tags-assembly-bits-duplicate-links-and-order). Rows read from rGFA tags have none |
+**Node row**
 
-| Link row | Meaning |
-|---|---|
-| `anchorSeq anchorStart anchorEnd` | the interval the row is filed under |
-| `L` | marks a link row |
-| `srcId± tgtId±` | the two nodes, each with its strand |
-| `srcSeq srcStart srcEnd srcRank` | the source node's coordinate and rank |
-| `tgtSeq tgtStart tgtEnd tgtRank` | the target node's |
-| `SB:H:bits SB:H:bits` | the source's assemblies, then the target's. Both are named `SB:H:`, so a reader takes them by position, never by name |
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 1 | `anchorSeq` | string | sequence the row is filed under |
+| 2 | `anchorStart` | int | start of the interval on it |
+| 3 | `anchorEnd` | int | end of the interval |
+| 4 | `N` | char | marks a node row |
+| 5 | `nodeId` | string | the segment's id |
+| 6 | `rank` | int | 0 on the reference, higher off it |
+| 7 | `sequence` | string | sequence the node comes from |
+| 8 | `start` | int | the node's start on that sequence |
+| 9 | `end` | int | the node's end on it |
+| 10 | `SB:H:bits` | tag | the assemblies whose paths visit the node, one bit each in `#samples` order: `1` is the first, `2` the second, `3` both ([more](index-details.md#rows-in-detail-tags-assembly-bits-duplicate-links-and-order)) |
+
+With `--layout contig` a node is filed under its own coordinate, so its row
+leaves out columns 7 to 9 and the `SB:H:` tag follows `rank`.
+
+**Link row**
+
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 1 | `anchorSeq` | string | sequence the row is filed under |
+| 2 | `anchorStart` | int | start of the interval on it |
+| 3 | `anchorEnd` | int | end of the interval |
+| 4 | `L` | char | marks a link row |
+| 5 | `srcId±` | string | source node, then its strand |
+| 6 | `tgtId±` | string | target node, then its strand |
+| 7 | `srcSeq` | string | sequence the source node comes from |
+| 8 | `srcStart` | int | its start there |
+| 9 | `srcEnd` | int | its end there |
+| 10 | `srcRank` | int | its rank |
+| 11 | `tgtSeq` | string | sequence the target node comes from |
+| 12 | `tgtStart` | int | its start there |
+| 13 | `tgtEnd` | int | its end there |
+| 14 | `tgtRank` | int | its rank |
+| 15 | `SB:H:bits` | tag | the source node's assemblies |
+| 16 | `SB:H:bits` | tag | the target node's assemblies |
+
+Columns 15 and 16 have the same tag name, so a reader takes them by position.
+Rows read from rGFA tags have no `SB:H:` tag.
 
 ## Options
 

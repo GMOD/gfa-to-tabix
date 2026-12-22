@@ -95,12 +95,9 @@ GRCh38#0#chr1  898  151
 #length        GRCh38#0#chr1  90
 ```
 
-A viewer finds a region's bytes in two lookups. The small `.idx` holds the
-byte range of each chromosome's table in the data file, and the table,
-after that chromosome's units, lists the stretch and the byte range of
-each unit. The viewer reads the `.idx` and the table once, when it opens
-the file, then fetches the units over a region, here tile 30 and its
-departures unit, in one range request.
+The table lists the stretch and the byte range of each of the chromosome's
+units. The viewer reads the `.idx` and the table once, then fetches the units
+over a region, here tile 30 and its departures unit, in one range request.
 
 ![The walk file as a strip of blocks in file order: header, tile 0, departures, tile 30, departures, tile 60, departures, table and EOF. Step 1: the .idx points at chr1's table in the strip. Step 2: the table, opened out below, lists the region and bytes of each tile and departures block, and chr1:31-60 lights two of its rows. Step 3: those rows point back at tile 30 and the departures block after it, fetched in one request](figures/walks-read.svg)
 
@@ -212,16 +209,16 @@ reversed.
 GRCh38#0#chr1  30  60  ref  GRCh38#0#chr1  0  30  1  3  8,2,2  10,10,10  .
 ```
 
-| Column | Here | Meaning |
-|---|---|---|
-| `path` | `GRCh38#0#chr1` | the W line this row is a piece of |
-| `fragStart` | `0` | where that W line starts on its contig, as the W line's start column gives it |
-| `hapOffset` | `30` | the position on the path's contig where this piece starts, counted from the start of the contig. Here it equals `start`, because the row is a piece of the reference |
-| `piece` | `1` | the number of this piece along its W line, counted from 0. Piece 0 is in tile 0 |
-| `nsteps` | `3` | the number of steps in the piece |
-| `steps` | `8,2,2` | the steps, `>4 >5 >6` |
-| `lengths` | `10,10,10` | the length of each step's node in bp, written as it is |
-| `passes` | `.` | how many times the reference passes each node, as a list. `.` stands for a list of ones, as here. A reference passes a node twice only in [a graph that merges repeats](#cases-the-example-lacks-and-where-each-is-explained) |
+| Col | Name | Here | Meaning |
+|--:|---|---|---|
+| 5 | `path` | `GRCh38#0#chr1` | the W line this row is a piece of |
+| 6 | `fragStart` | `0` | where that W line starts on its contig, as the W line's start column gives it |
+| 7 | `hapOffset` | `30` | the position on the path's contig where this piece starts, counted from the start of the contig. Here it equals `start`, because the row is a piece of the reference |
+| 8 | `piece` | `1` | the number of this piece along its W line, counted from 0. Piece 0 is in tile 0 |
+| 9 | `nsteps` | `3` | the number of steps in the piece |
+| 10 | `steps` | `8,2,2` | the steps, `>4 >5 >6` |
+| 11 | `lengths` | `10,10,10` | the length of each step's node in bp, written as it is |
+| 12 | `passes` | `.` | how many times the reference passes each node, as a list. `.` stands for a list of ones, as here. A reference passes a node twice only in [a graph that merges repeats](#cases-the-example-lacks-and-where-each-is-explained) |
 
 ## `nodes` and `route`: each detour, listed once
 
@@ -231,7 +228,7 @@ GRCh38#0#chr1  30  60  route  8  .  4
 GRCh38#0#chr1  30  60  route  -4  12  -8
 ```
 
-The `nodes` row has two columns, `ids` and `lengths`, for the nodes off
+Columns 5 and 6 of the `nodes` row are `ids` and `lengths`, for the nodes off
 the reference that the tile's routes visit: node 10 is 7 bp.
 
 - A node has no strand, so the row holds the id itself, `10`, where a step
@@ -243,11 +240,11 @@ the reference that the tile's routes visit: node 10 is 7 bp.
 
 A `route` row has three columns:
 
-| Column | Meaning |
-|---|---|
-| `entry` | the step on the reference where the detour leaves |
-| `interior` | the steps off the reference. Commas separate several, and `.` is none |
-| `exit` | the step on the reference where the detour returns |
+| Col | Name | Meaning |
+|--:|---|---|
+| 5 | `entry` | the step on the reference where the detour leaves |
+| 6 | `interior` | the steps off the reference. Commas separate several, and `.` is none |
+| 7 | `exit` | the step on the reference where the detour returns |
 
 The first number of a `route` row is a difference from the last step of
 the `route` row above it. Read the `route` columns of a tile left to right
@@ -273,13 +270,13 @@ GRCh38#0#chr1  30  60  walk  HG002#1#chr1  0  30  1  3  8  .
 GRCh38#0#chr1  30  60  walk  HG003#1#chr1  0  30  1  2  8  0
 ```
 
-The first five columns after `walk` are those of a `ref` row: `path`,
+Columns 5 to 9 are those of a `ref` row: `path`,
 `fragStart`, `hapOffset`, `piece` and `nsteps`. Two more follow:
 
-| Column | Meaning |
-|---|---|
-| `startHandle` | the piece's first step on the reference, as the step's number. Here `8` is `>4` |
-| `choices` | the routes the piece takes, in order, or `.` for none |
+| Col | Name | Meaning |
+|--:|---|---|
+| 10 | `startHandle` | the piece's first step on the reference, as the step's number. Here `8` is `>4` |
+| 11 | `choices` | the routes the piece takes, in order, or `.` for none |
 
 `choices` lists route numbers the way `steps` lists node ids: twice the
 difference from the route number before it, plus 1 if the piece travels
@@ -354,18 +351,18 @@ the ids of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
 
 ![Top: the reference nodes 1 to 9 of GRCh38#0 along chr1, 0 to 90, with chr1:31-60 shaded and nodes 2 and 8 outlined in HG002#2's colour. HG002#2's lane runs to a dot at 20, dashed to a dot at 70, and on. Under it, its departure row as a bar from 10 to 80, from the start of node 2 to the end of node 8, holding the row's text with 10 80, departure, HG002#2#chr1, 20 and 70 in bold. Lines run from the bar into the three departures units, outlined in HG002#2's colour and naming it, in a row of the file's units under their tiles, a tile and a departures unit under tile 0, tile 30 and tile 60; tile 30 and its departures unit are lit. Bottom: chr1:31-60 drawn twice, nodes 4, 5 and 6 with lanes for HG002#1, HG003#1, HG002#2 and CHM13#0. Headed without the departure row, HG002#2's lane is empty and says no row in tile 30. Headed with the departure row, it is a dashed line across the view, from 20 to 70, and an arrow runs to it from the lit departures unit](figures/walks-departure.svg)
 
-| Column | Here | Meaning |
-|---|---|---|
-| `start end` | `10 80` | from the start of the last reference node before the path leaves, node 2, to the end of the first after it rejoins, node 8. A viewer that shows either node gets the row |
-| `path` | `HG002#2#chr1` | the W line, or all the W lines of its contig taken as one path |
-| `hapStart` | `20` | the position on the path's contig where it leaves the reference, as `hapOffset` is a position on the contig. It is 20 on the reference too, because `HG002#2` matches the reference up to there. The two differ on a path whose earlier sequence is longer or shorter than the reference's, as `CHM13#0`'s is after node 10 |
-| `ownBp` | `0` | the bp the path has between leaving and rejoining. 0 is a jump straight from node 2 to node 8 |
-| `missingBp` | `0` | the part of `ownBp` that lies in a gap between two W lines of the contig, which is sequence the graph lacks. 0 for a contig that is one W line |
-| `leavePos` `leaveStrand` | `20` `+` | the path leaves the reference at 20, walking forward along it |
-| `leavePasses` | `1` | how many times the reference passes the node the path leaves from. It is a number in every row, where `passes` can be `.` |
-| `rejoinPos` `rejoinStrand` | `70` `+` | the path rejoins the reference at 70, walking forward along it |
-| `rejoinPasses` | `1` | the same count for the node it rejoins on |
-| `ownTiles` | `.` | the names of the tiles whose `walk` rows have the path's steps between the two positions, with commas between. Empty here, since `ownBp` is 0 |
+| Col | Name | Here | Meaning |
+|--:|---|---|---|
+| 2, 3 | `start end` | `10 80` | from the start of the last reference node before the path leaves, node 2, to the end of the first after it rejoins, node 8. A viewer that shows either node gets the row |
+| 5 | `path` | `HG002#2#chr1` | the W line, or all the W lines of its contig taken as one path |
+| 6 | `hapStart` | `20` | the position on the path's contig where it leaves the reference, as `hapOffset` is a position on the contig. It is 20 on the reference too, because `HG002#2` matches the reference up to there. The two differ on a path whose earlier sequence is longer or shorter than the reference's, as `CHM13#0`'s is after node 10 |
+| 7 | `ownBp` | `0` | the bp the path has between leaving and rejoining. 0 is a jump straight from node 2 to node 8 |
+| 8 | `missingBp` | `0` | the part of `ownBp` that lies in a gap between two W lines of the contig, which is sequence the graph lacks. 0 for a contig that is one W line |
+| 9, 10 | `leavePos` `leaveStrand` | `20` `+` | the path leaves the reference at 20, walking forward along it |
+| 11 | `leavePasses` | `1` | how many times the reference passes the node the path leaves from. It is a number in every row, where `passes` can be `.` |
+| 12, 13 | `rejoinPos` `rejoinStrand` | `70` `+` | the path rejoins the reference at 70, walking forward along it |
+| 14 | `rejoinPasses` | `1` | the same count for the node it rejoins on |
+| 15 | `ownTiles` | `.` | the names of the tiles whose `walk` rows have the path's steps between the two positions, with commas between. Empty here, since `ownBp` is 0 |
 
 - **Which paths have a `departure` row:** a path that leaves the reference
   in one piece and rejoins it in another, nearly always a piece in another

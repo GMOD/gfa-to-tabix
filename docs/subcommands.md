@@ -31,6 +31,9 @@ gfa-to-tabix build ecoli.gfa.gz --reference K12 --snarls ecoli.snarls.vcf -o eco
 | `hprc.graph.json`                  | the [manifest](#the-manifest-paths-of-the-files-build-wrote) |
 | `hprc.config.json`                 | the tracks ([JBrowse config](#the-jbrowse-config-build-writes-and-a-graph-track-written-by-hand)) |
 
+For a plain GFA, such as `ecoli` above, the fine index and the coarse tier are
+in the contig layout, and there is no `.contig` file.
+
 Each `.bed.gz` gets a `.tbi`, or a `.csi` when a row lies past the 512 Mb a
 Tabix index holds. The config then sets
 `"csi": true` on each track whose files have one.
@@ -153,13 +156,25 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 - The reference's contig names in the VCF must match the segment files', so
   rename a PanSN path with `bcftools annotate --rename-chrs` first
 - `--min-alleles N` skips a snarl with fewer than N traversals (default 2)
-- Columns are `gfatools bubble`'s: chrom, start, end, segments, walks,
-  inversion, shortest, longest, three `.`, and the segment ids, the first
-  qualified by its reference start (`544433@3943363`)
 - `build` keeps track of the segments it turned forward
   ([plain GFA](index-details.md#plain-gfa-with-paths)), so a segment the
   reference reads reversed is no inversion. `bubbles` alone reads no graph, so
   it cannot tell which segments were turned, and it takes every `<` as reverse
+
+The columns are `gfatools bubble`'s:
+
+| Col | Name | Type | Meaning |
+|--:|---|---|---|
+| 1 | `chrom` | string | reference sequence |
+| 2 | `start` | int | start of the bubble, 0-based |
+| 3 | `end` | int | end of the bubble |
+| 4 | `segments` | int | segments in the bubble |
+| 5 | `walks` | int | paths through the bubble |
+| 6 | `inversion` | 0 or 1 | 1 where a path reads an inner segment reversed |
+| 7 | `shortest` | int | bp of the shortest allele |
+| 8 | `longest` | int | bp of the longest allele |
+| 9 to 11 | | `.` | not filled in |
+| 12 | `ids` | string list | the two end segments, the first with its reference start (`544433@3943363`) |
 
 <a id="fold"></a>
 
@@ -247,26 +262,26 @@ gfa-to-tabix paths -o graph.paths ref.call.bed s1.call.bed s2.call.bed
 - A bare `.` in a call line is no alignment over the bubble (`nocall`), not a
   deletion of its span
 
-Columns, after the BED's first nine (`itemRgb` is the class colour, so the
-track draws with no colour config):
+Columns 1 to 9 are BED9's, and `itemRgb`, column 9, is the class colour, so the
+track draws with no colour config:
 
-| column | holds |
-| ------ | ----- |
-| `name` | the length change for the block label (`+113,174`, `-3,217`, `ref`, `no call`) |
-| `strand` | the orientation the contig aligned in; `-` over a run of bubbles is an inversion |
-| `strain` | the sample, the row |
-| `class` | `ref`, `ins`, `del`, `sub` or `nocall` |
-| `delta` | `pathLen - refLen` |
-| `pathLen` | bp of the sample's path through the bubble (-1 for no call) |
-| `refLen` | the reference span the bubble covers, 0 at a pure-insertion site |
-| `alleles` | distinct paths observed at the bubble across the samples; `gfatools bubble`'s own count saturates |
-| `nonRef` | samples that leave the reference path at the bubble |
-| `path` | the segment ids traversed (`>s2650>s1949`), `<` for reverse, the same ids the graph view draws |
+| Col | Name | Meaning |
+|--:|---|---|
+| 4 | `name` | the length change for the block label (`+113,174`, `-3,217`, `ref`, `no call`) |
+| 6 | `strand` | the orientation the contig aligned in; `-` over a run of bubbles is an inversion |
+| 10 | `strain` | the sample, the row |
+| 11 | `class` | `ref`, `ins`, `del`, `sub` or `nocall` |
+| 12 | `delta` | `pathLen - refLen` |
+| 13 | `pathLen` | bp of the sample's path through the bubble (-1 for no call) |
+| 14 | `refLen` | the reference span the bubble covers, 0 at a pure-insertion site |
+| 15 | `alleles` | distinct paths observed at the bubble across the samples; `gfatools bubble`'s own count saturates |
+| 16 | `nonRef` | samples that leave the reference path at the bubble |
+| 17 | `path` | the segment ids traversed (`>s2650>s1949`), `<` for reverse, the same ids the graph view draws |
 
 - `alleles` and `nonRef` repeat down a bubble's rows, so one filter on either
   cuts the track to the sites worth looking at
-- At a pure-insertion bubble, `*` is the reference allele, and the class
-  comes from `delta`
+- `*` in the `path` column is an empty path. At a pure-insertion bubble it is
+  the reference allele, and elsewhere a deletion
 - The command holds every row in memory, so hundreds of samples over a whole
   genome's bubbles need the memory for all of them
 

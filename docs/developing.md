@@ -13,7 +13,8 @@ CI runs these on every push:
   [Walk files in brief](walks-format-in-brief.md) or
   [Walk files by example](walks-format-by-example.md) quotes a line that
   the tool does not write for
-  [walks-example.gfa](figures/walks-example.gfa), or when the `tabix` query
+  [walks-example.gfa](figures/walks-example.gfa), when the rows that open
+  [Walk format 8](walks-format.md) are not that example's, or when the `tabix` query
   in [The node and link index](index-format.md) is not what the file returns
 - `scripts/check-links.py`: every relative link and anchor in the Markdown
 - `scripts/check-claims.py`: every normative sentence of
@@ -82,6 +83,33 @@ It isn't in CI, because it reads the whole source graph.
 - **Seven hosted tiers of 2026-12-21 fail it**, the seven in the `contig`
   layout: mouse, rice, bovine, tomato, fly, arabidopsis and dog. HPRC's,
   which is anchored, passes
+
+## Checks on events files
+
+- `tests/events.rs` builds walk files whose events reach 1 kb and checks
+  every row: the [example](events-format.md#example), an event over a
+  hole, sizes against holes, a departure over missing bases, own bases on another reference sequence,
+  a strand switch under 1 kb and at one position, a haplotype that takes
+  an event twice either way round, a jump back, cover rows that skip
+  stretches and span holes, rows of 100 kb or more in the `coarse` unit
+  and the rest in the `fine` unit, routes in detail units, two walk files with
+  one directory and different events, the same bytes on 1 and 8 threads,
+  and the refusals
+- [scripts/check-events.py](../scripts/check-events.py) recomputes every
+  row of an events file from its walk file and compares the rows, their
+  order, the header, the hash, the tables, the directory and the BGZF
+  blocks. It shares no code with the writer
+- [scripts/events-from-gfa.py](../scripts/events-from-gfa.py) computes the
+  rows from a GFA alone, with no walk file, and
+  [scripts/events-fuzz.sh](../scripts/events-fuzz.sh) compares them with
+  the events files of random GFAs at four tile and abridging settings
+- [scripts/broken-events.sh](../scripts/broken-events.sh) plants faults in
+  an events file one at a time and fails unless `check-events.py` fails
+  each, and checks that the writer and the checker refuse the walk files
+  listed under [refusals](events-format.md#refusals-and-later-additions)
+- `scripts/check-walks.sh`, which CI runs, runs the last two, and runs the
+  writer and the checker on every walk fixture it builds that states
+  `revisited:i:0`
 
 ## JBrowse's graph build scripts, and how gfa-to-tabix's output compares
 
