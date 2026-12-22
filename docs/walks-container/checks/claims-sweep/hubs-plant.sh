@@ -304,8 +304,7 @@ case $fault in
   complexthreads) plant "$p/PangenomeGraph.tsx" 'data.threadsShare && data.lit.length > 0 && THREADS_CAPTION' 'data.threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
         {rows.map(row => {' ;;
-  cardsalone) plant "$p/PangenomeRegionBox.tsx" '          {shows.note && <p className="ui-note ui-refused">{shows.note}</p>}' '          {shows.note && <p className="ui-note ui-refused">{shows.note}</p>}
-          <KnownAlleles alleles={answer.alleles} />' ;;
+  cardsalone) plant "$p/PangenomeRegionBox.tsx" '<p className="ui-note ui-refused">{shows.note}</p>' '<><p className="ui-note ui-refused">{shows.note}</p><KnownAlleles alleles={answer.alleles} /></>' ;;
   unjudged)
     plant "$p/PangenomeRegionBox.tsx" '  const graphShown =
     shows.graph && drawing.data !== undefined && !drawing.failed' '  const graphShown = shows.graph'
