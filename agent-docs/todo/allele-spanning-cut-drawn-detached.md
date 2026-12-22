@@ -24,3 +24,9 @@ for example the skip arch, not a floating piece. Tomato's anchored tier has 3
 windows with a detached piece too (`tomato-detached-pieces.md`); pggb chrY's
 detached repeat pieces are a separate cause
 (`build-layout-by-reference-link-depth.md`).
+
+The tier with listed inversions (`fold --add`) fails two more windows, fly
+chr2L:6-8 and 8-10 Mb: In(2L)t's end at 2,230,297 cuts the long reference segment
+that a 4-segment piece of the graph (chr2L:1,795,878-13,346,854) hung from in the
+cut. Rendered in JBrowse 12-21 (plugin main f7ac5992), neither view draws a
+floating piece, and both draw the inversion across the window.
