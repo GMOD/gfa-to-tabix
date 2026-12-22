@@ -1,7 +1,7 @@
 ---
 name: fold-drops-deletions-through-short-segments
 description:
-  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, and the hosted tiers are rebuilt; the site's switch to them waits on a gate run. Two smaller losses remain.
+  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 and bandage-core 34.1.0 keep them, and the hosted tiers are rebuilt; the site's switch to them waits on a gate run. Both still cut some of the changes they kept, which 6.4.1 mends in the fold; core's half, the plugin and tiers folded by 6.4.1 are to land. Some smaller losses remain.
 metadata:
   repo: bandage-core, gfa-to-tabix
 ---
@@ -114,8 +114,53 @@ flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
    tier before drew a taller arch and a loop under the line. Not traced: the layout
    may be at fault, not the tier
 
+4. bandage-core's half of the next section, on its branch `fold-sided-ways`, then the
+   plugin on it and the eight tiers folded by 6.4.1, together: with either alone the
+   view still loses those links. Then move the pins in `parity-fold.sh`,
+   `check-tier.sh` and core's `.github/actions/gfa-to-tabix`, and add a fixture with a
+   small skip along one contig, which core 34.2.0 fails
+
+## The fold cut what it kept (12-21)
+
+Two faults in 6.4.0 and before, in both folds:
+
+- **It dropped links it needed.** Every link that skips less than `--below` along one
+  sequence went, among them the only link holding a change together. Links lost that
+  left an end bare: HPRC 245, cattle 22, mouse 66, tomato 452, fly chr2L 153,
+  arabidopsis Chr1 242. Haplotypes walk 19 of cattle's, all of mouse's and 448 of
+  tomato's. Cattle's 62 kb insertion at chr2:132,589,153 was in no window at all
+- **A way back could turn around** inside a segment, which no haplotype does, and the
+  real way was folded. Of the 799 ends of 10 kb+ alleles that HPRC's tier lost to both
+  faults, 159 were drawn 10 kb or more from the nearest place the graph lets them land
+
+Now a way back goes into each segment by one end and out by the other and changes
+sequence the fewest times, and a small skip off the reference goes only where the tier
+joins its ends in under `--below` without it. Rows against 6.4.0: HPRC +1%, cattle and
+mouse the same, tomato -2%, rice -10%, fly -21%, arabidopsis -29%, dog -33%. By length alone, the correct ways back cost +28% on
+HPRC and +304% on arabidopsis Chr1. Folding a tier again differs from folding its graph
+at the larger size on 49 of 4,106 random tangles, against 1,635 for 6.4.0, and on 530
+of 3,374 graphs built from random haplotypes, against 920.
+
+Routes of small alleles are searched twice, by fewest changes of sequence and then by
+length: with the first search alone HPRC, mouse and tomato each lack some and fail
+`check-tier-source.py`.
+
+`check-tier-source.py` read the graph's links as the tier's and passed all of this. It
+now compares every link between places the tier holds, and where each large allele leads
+on from to the reference, each way along it. Scripts: `ada:~/claude-scratch/tier-audit-1221/`.
+
 ## Not covered
 
+- **A piece no haplotype could enter from the reference** can lose the link that held it.
+  Where the only thing past a large allele's end is another kept allele's dead end, the
+  small segment between them folds and the end is drawn bare. In 2,340 windows cut from
+  haplotype-built graphs, 12 of 5,740 large alleles had such an end, against 9 before
+- **A small segment that joins two chromosomes** folds, where a bare link between them
+  stays. The same in 6.4.0
+- **The search for small skips to keep grows with their square.** 3,000 skips inside one
+  300 kb insertion take core 3 to 5 s; no real window is known to come near. Dropping a
+  skip unsearched where both ends lie in one large allele and no way back uses it cut
+  that to 52 ms, but changed the rows of 1 of 1,400 graphs
 - **Shortest ways miss some:** where x and y each also land beside the reference between
   them, neither one's shortest way spans it, and `s1>x>y>s3` still folds. Not counted
 - **A second loss:** a route through a kept allele and a dropped one,
