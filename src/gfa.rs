@@ -18,7 +18,7 @@ pub struct Link {
 
 impl Link {
     // The same for an L line and its reverse, `L 1 + 2 +` and `L 2 - 1 -`
-    fn key(&self) -> (u32, bool, u32, bool) {
+    pub fn key(&self) -> (u32, bool, u32, bool) {
         let forward = (
             self.source,
             self.source_reversed,
@@ -82,6 +82,8 @@ pub struct Graph {
     pub paths: Vec<Path>,
     pub overlap: Option<String>,
     pub misstated: Option<String>,
+    // the N of each segment that states its sequence, where asked for
+    pub n_bases: Option<Vec<Option<u64>>>,
 }
 
 pub fn text(bytes: &[u8]) -> String {
@@ -241,7 +243,20 @@ pub fn haplotype(path: &[u8]) -> &[u8] {
 
 impl Graph {
     pub fn read(input: impl BufRead) -> Result<Graph, String> {
-        let mut graph = Graph::default();
+        Graph::default().fill(input)
+    }
+
+    // `read`, with each segment's N bases counted into `n_bases`
+    pub fn read_counting_n(input: impl BufRead) -> Result<Graph, String> {
+        let counting = Graph {
+            n_bases: Some(Vec::new()),
+            ..Graph::default()
+        };
+        counting.fill(input)
+    }
+
+    fn fill(self, input: impl BufRead) -> Result<Graph, String> {
+        let mut graph = self;
         for (number, line) in input.split(b'\n').enumerate() {
             let mut line = line.map_err(|e| e.to_string())?;
             if line.last() == Some(&b'\r') {
@@ -299,6 +314,14 @@ impl Graph {
         index
     }
 
+    // A segment no S line states, its place given apart
+    pub fn add_segment(&mut self, id: &[u8], length: u64) -> u32 {
+        let index = self.node(id);
+        self.lengths[index as usize] = Some(length);
+        self.declared[index as usize] = true;
+        index
+    }
+
     fn segment(&mut self, cols: &[&[u8]]) -> Result<(), String> {
         if cols.len() < 3 {
             return Err(format!(
@@ -334,6 +357,13 @@ impl Graph {
         } else {
             Some(cols[2].len() as u64)
         };
+        if let Some(n_bases) = &mut self.n_bases {
+            n_bases.resize(self.lengths.len(), None);
+            n_bases[node] = (cols[2] != b"*").then(|| {
+                let n = cols[2].iter().filter(|b| matches!(b, b'N' | b'n'));
+                n.count() as u64
+            });
+        }
         if let Some(name) = name {
             let sequence = self.sequences.id(name);
             self.tagged[node] = Some(Placement {
