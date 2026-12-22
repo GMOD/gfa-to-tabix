@@ -161,19 +161,60 @@ def routes_missing(segments, links, is_held, below):
     """Pairs of reference ends that a segment the tier lacks and its shortest way
     back from each side join by --below or more, and that no route the tier holds
     joins so. Ties between ways go by name, as the fold's do"""
-    at = {}
-    for name, (sequence, rank, start, stop) in segments.items():
-        at[sequence, rank, start, "S"] = at[sequence, rank, stop, "E"] = name
     lacking = {n for n, s in segments.items() if s[1] and not is_held(s)}
-    length = {n: segments[n][3] - segments[n][2] for n in lacking}
+    at = {}
+    for name in lacking:
+        sequence, rank, start, stop = segments[name]
+        at[sequence, rank, start, "S"] = at[sequence, rank, stop, "E"] = name
+    # Of the groups links join these in, few are long enough, or land far enough
+    # apart, to hold such a route: the search is left to those, since a base-level
+    # graph has tens of millions of segments
+    parent = {}
+
+    def root(n):
+        while n in parent:
+            above = parent[n]
+            if above in parent:
+                parent[n] = parent[above]
+            n = above
+        return n
+
+    for a, b in links:
+        m, n = at.get(a), at.get(b)
+        if m is not None and n is not None:
+            m, n = root(m), root(n)
+            if m != n:
+                parent[m] = n
+    bases, spans = collections.Counter(), {}
+    for name in lacking:
+        bases[root(name)] += segments[name][3] - segments[name][2]
+    for k in links:
+        for a, b in (k, k[::-1]):
+            if b[1] == 0 and a in at:
+                key = root(at[a]), b[0]
+                low, high = spans.get(key, (b[2], b[2]))
+                spans[key] = min(low, b[2]), max(high, b[2])
+    wide = {n for n, bp in bases.items() if bp >= below}
+    wide |= {n for (n, _), (low, high) in spans.items() if high - low >= below}
+    searched = {n for n in lacking if root(n) in wide}
+    del parent, bases, spans
+    # what else those routes and the tier's own meet: the reference they land on
+    # and the alleles the tier holds
+    touched = {e for k in links for a, e in (k, k[::-1]) if at.get(a) in searched or a[1] and a not in at}
+    for name, (sequence, rank, start, stop) in segments.items():
+        if name not in lacking:
+            for e in ((sequence, rank, start, "S"), (sequence, rank, stop, "E")):
+                if rank or e in touched:
+                    at[e] = name
+    length = {n: segments[n][3] - segments[n][2] for n in searched}
     # by the end left: the end entered and its segment
     leads, held_leads = collections.defaultdict(list), collections.defaultdict(list)
     for k in links:
         for a, b in (k, k[::-1]):
-            m, n = at[a], at[b]
-            if m in lacking:
+            m, n = at.get(a), at.get(b)
+            if m in searched:
                 leads[m, a[3]].append((n, b))
-            elif n not in lacking and not (a[1] == 0 and b[1] == 0):
+            elif m not in lacking and n not in lacking and (a[1] or b[1]):
                 held_leads[a].append((n, b))
     other = {"S": "E", "E": "S"}
     # (bp, landing's name, its side backwards for S before E, next segment, side), landing, next
@@ -187,7 +228,7 @@ def routes_missing(segments, links, is_held, below):
 
     for state, ends in leads.items():
         for n, end_of in ends:
-            if n not in lacking:
+            if n not in searched:
                 offer(state, 0, end_of, None)
     while heap:
         key, state = heapq.heappop(heap)
@@ -195,7 +236,7 @@ def routes_missing(segments, links, is_held, below):
             continue
         name, side = state
         for n, end_of in leads.get((name, other[side]), ()):
-            if n in lacking:
+            if n in searched:
                 offer((n, end_of[3]), key[0] + length[name], ways[state][1], state)
 
     def size(bp, a, b):
@@ -217,7 +258,7 @@ def routes_missing(segments, links, is_held, below):
         return False
 
     pairs = {}
-    for name in lacking:
+    for name in searched:
         if (name, "S") not in ways or (name, "E") not in ways:
             continue
         (first, a, after_a), (last, b, after_b) = ways[name, "S"], ways[name, "E"]
