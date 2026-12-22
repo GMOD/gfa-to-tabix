@@ -265,8 +265,9 @@ fn bubble_file(
 // could not draw from one. A walk file is one sample's, and a track that reads
 // it has nothing else at close zoom.
 fn walk_reference(gfa: &str, graph: &Graph, placed: &Placed) -> Result<String, String> {
-    if gfa == "-" {
-        return Err("it takes several reads of the GFA, and stdin gives one".into());
+    // a pipe opened again would block, or read as empty
+    if gfa == "-" || !fs::metadata(gfa).is_ok_and(|file| file.is_file()) {
+        return Err("it takes several reads of the GFA, and stdin or a pipe gives one".into());
     }
     if let Some(id) = graph.node_ids.iter().find(|id| !walks::takes_id(id)) {
         return Err(format!(
@@ -291,6 +292,16 @@ fn walk_reference(gfa: &str, graph: &Graph, placed: &Placed) -> Result<String, S
             samples.len()
         ));
     };
+    // The file is named for the sample. A `:` in a relative address reads as a
+    // scheme's end, and the graph track takes no manifest naming such a file
+    let plain = |b: &u8| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'.' | b'+' | b'-');
+    if !reference.iter().all(plain) {
+        return Err(format!(
+            "it is named for the reference, and {} has a character other than letters, digits \
+             and _.+-",
+            gfa::text(reference)
+        ));
+    }
     let (own, others): (Vec<&[u8]>, Vec<&[u8]>) = graph
         .paths
         .iter()
@@ -386,6 +397,7 @@ impl Built<'_> {
                     ("prefix", text(format!("{base}.fold{tier}"))),
                     ("foldBelowBp", Json::Number(tier)),
                     ("format", format()),
+                    ("csi", Json::Bool(self.csi.coarse)),
                 ]),
             ),
             (
@@ -521,16 +533,7 @@ fn walk_file(options: &Options, reference: Result<(bool, String), String>) -> Op
     let written = reference.and_then(|(twice, reference)| {
         let path = format!("{}.{reference}.walks.gz", options.prefix);
         let refs = walks::Options::new(vec![reference]);
-        match walks::run(&options.graph, &options.prefix, &refs) {
-            Ok(()) => Ok(Walks { path, twice }),
-            Err(why) => {
-                for part in [&path, &format!("{path}.idx")] {
-                    // most errors come before either is begun
-                    let _ = fs::remove_file(part);
-                }
-                Err(why)
-            }
-        }
+        walks::run(&options.graph, &options.prefix, &refs).map(|()| Walks { path, twice })
     });
     written
         .map_err(|why| eprintln!("note: no walk file for this graph: {why}"))

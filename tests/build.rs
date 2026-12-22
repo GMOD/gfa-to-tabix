@@ -148,7 +148,8 @@ fn a_plain_gfa_with_snarls_maps_the_assembly_onto_its_sample() {
   "tier": {
     "prefix": "my-graph.v1.fold10000",
     "foldBelowBp": 10000,
-    "format": 2
+    "format": 2,
+    "csi": false
   },
   "bubbles": "my-graph.v1.bubbles.bed.gz"
 }
@@ -314,7 +315,8 @@ fn without_gfatools_an_rgfa_from_stdin_builds_with_no_bubbles() {
   "tier": {
     "prefix": "out.fold10000",
     "foldBelowBp": 10000,
-    "format": 2
+    "format": 2,
+    "csi": false
   },
   "bubbles": null
 }
@@ -735,6 +737,12 @@ fn a_graph_no_walk_file_suits_keeps_the_fine_index_and_says_why() {
             "it is one reference sample's, and the reference paths here name 2",
         ),
         (
+            named("ref#1#chr", "chr6:101-115"),
+            &["--reference", "chr6:101-115"],
+            "it is named for the reference, and chr6:101-115 has a character other than letters, \
+             digits and _.+-",
+        ),
+        (
             named("alt#1#ctg", "ref#1#ctg"),
             &[],
             "the graph has no path but the reference's",
@@ -755,7 +763,34 @@ fn a_graph_no_walk_file_suits_keeps_the_fine_index_and_says_why() {
     falls_back(
         &dir,
         &output,
-        "it takes several reads of the GFA, and stdin gives one",
+        "it takes several reads of the GFA, and stdin or a pipe gives one",
+    );
+}
+
+// Opened a second time, a named pipe whose writer is done blocks for ever
+#[test]
+fn a_named_pipe_is_read_once() {
+    let dir = scratch();
+    let pipe = dir.join("pipe.gfa");
+    assert!(
+        spawn(Command::new("mkfifo").arg(&pipe))
+            .wait()
+            .unwrap()
+            .success()
+    );
+    let writer = {
+        let (pipe, gfa) = (pipe.clone(), fs::read(fixture("paths.gfa")).unwrap());
+        std::thread::spawn(move || fs::write(pipe, gfa).unwrap())
+    };
+    let prefix = dir.join("out");
+    #[rustfmt::skip]
+    let args = [pipe.to_str().unwrap(), "-o", prefix.to_str().unwrap(), "--reference", "ref"];
+    let output = build(&dir, &args, None);
+    writer.join().unwrap();
+    falls_back(
+        &dir,
+        &output,
+        "it takes several reads of the GFA, and stdin or a pipe gives one",
     );
 }
 
@@ -801,7 +836,12 @@ fn an_error_from_the_walk_writer_is_a_note() {
         "--reference",
         "ref",
     ];
+    // a walk file already there is the user's, and stays
+    let kept = dir.join("out.ref.walks.gz");
+    fs::write(&kept, "kept").unwrap();
     let output = build(&dir, &args, None);
+    assert_eq!(read(&kept), "kept");
+    fs::remove_file(&kept).unwrap();
     let why = format!(
         "{}: line 5: path alt#1#ctg ends at 9007199254740996, past 2^53, the highest coordinate a \
          walk file states",

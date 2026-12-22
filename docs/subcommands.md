@@ -49,10 +49,13 @@ sooner.
 
 `build` writes no walk file, and notes why, where
 
-- the graph comes from stdin, since the walk file takes several reads of it
+- the graph comes from stdin or a pipe, since the walk file takes several reads
+  of it
 - a segment's name is not an integer
 - the reference paths are of more than one sample, or the sample has more than
   one haplotype in the graph
+- the reference's sample name has a character other than letters, digits and
+  `_.+-`, such as the `:` of `chr6:101-115`, since the file is named for it
 - every path is the reference's
 - `--walks` refuses the graph for another reason
 
@@ -104,7 +107,7 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
   "index": "hprc",
   "contig": "hprc.contig",
   "walks": null,
-  "tier": { "prefix": "hprc.fold10000", "foldBelowBp": 10000, "format": 2 },
+  "tier": { "prefix": "hprc.fold10000", "foldBelowBp": 10000, "format": 2, "csi": false },
   "bubbles": "hprc.bubbles.bed.gz"
 }
 ```
@@ -112,6 +115,8 @@ The manifest, `<prefix>.graph.json`, lists each file relative to itself, or
 - `reference`: the PanSN sample of the first reference segment (`GRCh38` from
   `GRCh38#0#chr1`), `null` when the backbone names have no sample
 - `index`, `contig`, `tier.prefix`: prefixes of `.graph.bed.gz` files
+- `tier.csi`: whether the tier's index is a `.csi`, which can differ from the fine
+  index's
 - `walks`: the walk file, whose directory is beside it with `.idx` added
 - `format` is the format of `index` and `contig`, and `tier.format` is the
   format of the tier
