@@ -10,9 +10,9 @@
 # list, and check-tier.sh, on the windows a track cuts: <out>/<name>.source.log,
 # <name>.check.log and <name>.check.jsonl. Writes <out>/SHA256SUMS. Exits 1 if a
 # source's sha256 differs, a build fails or check-tier-source.py does; a window
-# check-tier.sh fails is reported, not fatal: on 0e76e7b, fly chr3R:20-22 Mb and
-# tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows, one piece) cut a piece with no
-# reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
+# check-tier.sh fails is reported, not fatal: fly chr3R:20-22 Mb and chr2L:6-10 Mb
+# (2 windows) and tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows) cut a piece with
+# no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
 set -uo pipefail
 bin=$(realpath "$1"); out=$2; shift 2
 here=$(cd "$(dirname "$0")" && pwd)
