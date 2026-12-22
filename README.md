@@ -19,29 +19,23 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 ./gfa-to-tabix chr22.gfa --walks --refs GRCh38 -o chr22
 ```
 
-These write `chr22.graph.bed.gz` and `chr22.GRCh38.walks.gz`, each with its
-index beside it.
+These write `chr22.graph.bed.gz` and `chr22.GRCh38.walks.gz`, each with a small
+index file beside it.
 
-- **The reference:** `--reference` names the one the index uses. `--refs` takes
-  several, and writes a walk file for each
-- **To make `chr22.gfa`** from a GBZ, run `vg convert -f chr22.gbz > chr22.gfa`
-- **An rGFA** has its coordinates in its tags, so leave out `--reference`
-- **A minigraph rGFA** has no paths, so make them from the assemblies with
-  [`from-gaf`](docs/subcommands.md#from-gaf) before running `--walks`
-  ([two routes](docs/walks-from-assemblies.md))
-- [Releases](https://github.com/GMOD/gfa-to-tabix/releases) also has a macOS
-  binary for Apple silicon, and `cargo install gfa-to-tabix` builds one with
-  Rust 1.91 or later
+- **From a GBZ,** make the GFA first: `vg convert -f chr22.gbz > chr22.gfa`
+- **A minigraph graph** needs no `--reference`, and has no haplotype paths until
+  you add them ([which graphs work](docs/faq.md#which-graphs-work))
+- **On a Mac,** or to build it yourself, see
+  [releases](https://github.com/GMOD/gfa-to-tabix/releases) (Apple silicon) or run
+  `cargo install gfa-to-tabix` (Rust 1.91 or later)
 
 ## The two files: the graph, and the haplotypes' paths
 
 | | Node and link index | Walk file |
 |---|---|---|
 | **Holds** | the graph's nodes and links | every haplotype's walk, its path through the graph |
-| **Files** | `out.graph.bed.gz` + `.tbi` | `out.GRCh38.walks.gz` + `.idx` |
+| **Files** | `chr22.graph.bed.gz` + `.tbi` | `chr22.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
-| **Command** | `gfa-to-tabix graph.gfa -o out` | `gfa-to-tabix graph.gfa --walks --refs GRCh38 -o out` |
-| **Input** | an rGFA from minigraph or Minigraph-Cactus, or a plain GFA with P or W lines | a GFA with P or W lines and integer node ids, as `vg convert -f` or pggb writes |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
 
 In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads

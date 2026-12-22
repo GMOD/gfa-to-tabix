@@ -1,22 +1,8 @@
 # The node and link index
 
-The index is a Tabix file of a pangenome graph's nodes and links. Each row starts
-with an interval on the reference genome, the one the row is filed under, so one
-`tabix` query returns the part of the graph under a region. That includes the
-nodes that are not on the reference.
-
-| | |
-|---|---|
-| **Holds** | one row per node and one per link; no bases and no haplotype paths |
-| **Files** | `<prefix>.graph.bed.gz` and its `.tbi` |
-| **Coordinates** | the reference genome's, with [a few exceptions](index-details.md#layouts-which-reference-interval-a-row-is-filed-under) |
-| **Is it Tabix?** | Yes. `tabix`, htslib and any Tabix library read it |
-| **Written from** | an rGFA, or a plain GFA with paths ([inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)) |
-
-```bash
-gfa-to-tabix hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc     # rGFA
-gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli     # plain GFA
-```
+The index is a Tabix file of a pangenome graph's nodes and links. One `tabix`
+query returns the part of the graph in a region, including the nodes that are not
+on the reference.
 
 ## A node off the reference is filed under the reference its bubble spans
 
@@ -30,6 +16,21 @@ tool files s5 under chr1 10-40, from the start of s2 to the end of s4:
 The query `tabix example.graph.bed.gz chr1:13-18` therefore returns the two
 yellow rows, s2 and s5. It also returns
 [the links around them](#the-whole-query-nodes-and-links).
+
+## The file at a glance
+
+| | |
+|---|---|
+| **Holds** | one row per node and one per link; no bases and no haplotype paths |
+| **Files** | `<prefix>.graph.bed.gz` and its `.tbi` |
+| **Coordinates** | the reference genome's, with [a few exceptions](index-details.md#layouts-which-reference-interval-a-row-is-filed-under) |
+| **Is it Tabix?** | Yes. `tabix`, htslib and any Tabix library read it |
+| **Written from** | an rGFA, or a plain GFA with paths ([inputs](#inputs-an-rgfa-or-a-plain-gfa-with-paths)) |
+
+```bash
+gfa-to-tabix hprc-v2.1-mc-grch38.sv.gfa.gz -o hprc     # rGFA
+gfa-to-tabix ecoli.gfa.gz --reference K12 -o ecoli     # plain GFA
+```
 
 ## The header, node rows and link rows
 
