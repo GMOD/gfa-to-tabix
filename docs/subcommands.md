@@ -298,7 +298,7 @@ track draws with no colour config:
 - **In:** a minigraph rGFA, which has no W or P lines, and each assembly
   mapped back onto it with `minigraph -cxasm --vc`. The contigs and the
   rGFA's `SN` names are PanSN, `sample#hap#seqid`, and a GAF written without
-  `--vc` is refused
+  `--vc` is refused. The rGFA is read twice, so it must be a file and not a pipe
 - **Out:** a base-level GFA that `--walks` reads: the rGFA's segments and
   links, `s123` renamed `123`, and a W line per stretch of each contig
 
@@ -335,7 +335,9 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   nearest ones either side that are 10 times as long, or over 1 Mb from where
   the reference goes between them: 0.3% of the aligned bp of 47 rice assemblies,
   where a stretch that aligns nowhere in place is like a copy elsewhere. One at
-  the end of a contig stays. What it took of an overlapping alignment goes back
+  the end of a contig stays. The rule has no upper size and
+  doesn't look at identity, so a large, well-aligned stretch can be left out
+  too: 341 kb at 97.6% in one rice assembly. What it took of an overlapping alignment goes back
   to that one
 - The order of the GAFs sets the order of the W lines and the numbers of the
   insertions, and nothing else

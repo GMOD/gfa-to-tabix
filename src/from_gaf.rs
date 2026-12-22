@@ -12,7 +12,7 @@
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::fs::File;
+use std::fs::{self, File};
 use std::io::{BufRead, Write};
 use std::iter::once;
 use std::ops::RangeInclusive;
@@ -238,6 +238,13 @@ impl Alignment {
                 length,
             });
             at += length;
+        }
+        let stated = int(f[6], "path length")?;
+        if at != stated {
+            return Err(format!(
+                "{}: its path is {stated} bp in the GAF and {at} in the rGFA; was it mapped to another graph?",
+                text(f[0])
+            ));
         }
         let (indels, end, bp) = indels(cigar, path.0)?;
         if end != path.1 || end > at || bp != query.1 - query.0 {
@@ -909,6 +916,11 @@ fn choose_small(contigs: &mut Contigs) {
 }
 
 pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
+    if rgfa == "-" || fs::metadata(rgfa).is_ok_and(|m| !m.is_file()) {
+        return Err(
+            "from-gaf reads the rGFA twice, so it needs a file, not stdin or a pipe".into(),
+        );
+    }
     let graph = read_graph(rgfa)?;
     let offsets: HashMap<u64, Offset> = graph
         .reference

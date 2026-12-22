@@ -308,7 +308,10 @@ fn indels_at_an_alignments_ends_are_left_out() {
     }
     for (path, cigar) in [(">s1", "0M"), (">s1", "80I")] {
         let query = if cigar == "0M" { 0 } else { 80 };
-        let (walks, _) = on_segments(&[300], &gaf_line("a#1#c", '+', path, (query, 0), cigar));
+        let gaf = format!(
+            "a#1#c\t{query}\t0\t{query}\t+\t{path}\t300\t0\t0\t1\t1\t60\ttp:A:P\tcg:Z:{cigar}\n"
+        );
+        let (walks, _) = on_segments(&[300], &gaf);
         assert_eq!(walks.len(), 1, "{cigar}");
     }
 }
@@ -617,4 +620,23 @@ fn a_stretch_an_alignment_astray_took_goes_back_to_the_one_in_place() {
         stderr.contains("alignments left out, far from those either side: 1\nbp in them: 60000\n"),
         "{stderr}"
     );
+}
+
+#[test]
+fn a_gaf_mapped_to_another_graph_is_refused() {
+    let (output, files) =
+        from_one_gaf("a#1#c\t20\t0\t20\t+\t>s1>s2\t21\t0\t20\t20\t20\t60\ttp:A:P\tcg:Z:20M\n");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        String::from_utf8_lossy(&output.stderr)
+            .contains("a#1#c: its path is 21 bp in the GAF and 20 in the rGFA")
+    );
+    assert_eq!(files, ["one.gaf"]);
+}
+
+#[test]
+fn an_rgfa_on_stdin_is_refused() {
+    let (output, _) = from_gaf("-", &[&fixture("from-gaf-a.gaf")]);
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("needs a file, not stdin or a pipe"));
 }
