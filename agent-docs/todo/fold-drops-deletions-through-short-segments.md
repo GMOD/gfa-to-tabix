@@ -1,23 +1,125 @@
 ---
 name: fold-drops-deletions-through-short-segments
 description:
-  The fold sizes each allele alone, so a net deletion of 10 kb or more whose route runs through several short segments is folded away; a haplotype walks 12 such in HPRC, 26 in mouse, 314 in tomato and 1 in cattle. Measured 12-21.
+  The fold sized each allele alone, so a large change whose route runs through several small alleles was folded away, at 45 to 2,181 places in each of seven hosted graphs. gfa-to-tabix 6.4.0 keeps them; bandage-core's port, the hosted tiers and the source check are still to do. Two smaller losses remain.
 metadata:
   repo: bandage-core, gfa-to-tabix
 ---
 
-# The fold drops large deletions written as several short segments
+# The fold drops large changes made of several small alleles
 
-`content()` in `src/fold.rs`, as `foldVariants` in bandage-core, sizes an allele by
+`content()` in `src/fold.rs`, as `alleleContent` in bandage-core, sizes an allele by
 its own length or the reference it hangs across. A route that leaves the reference,
-crosses two or more short segments of different sequences and lands 10 kb or more
-on is no one allele, so each part folds. HPRC chr15:84,433,638-84,512,615 (18
-haplotypes) and chr20:25,984,965-26,057,267 (19) were two; both are now in the
-human list for `fold --add`, on outside records.
+runs through two or more small alleles and lands 10 kb on, or is 10 kb itself, is no
+one allele, so every part folds.
 
-Tomato has the most, with no list. First move: size a component by the best route
-through it, in bandage-core first, since CI holds the two folds to one another byte
-for byte; then compare the hosted tiers before and after.
+## How often (12-21)
 
-Scripts and sites, by the session "Coarse-tier check and planted faults":
-`ada:~/claude-scratch/improve-1221/` (`routes.py`, `carry2.py`).
+Each graph folded under 10 kb, its rows equal to the anchored tier hosted 12-21, and
+every haplotype's steps read against what the fold dropped. "Places" leaves out
+routes whose like the tier already draws and merges overlapping ones.
+
+| graph | places | deletion / insertion / swap | 20 kb+ | 100 kb+ | in 2+ haplotypes | share of all carried changes of 10 kb+ |
+|---|---|---|---|---|---|---|
+| HPRC | 80 | 14 / 53 / 13 | 12 | 2 | 37 | not measured |
+| cattle | 45 | 1 / 34 / 10 | 3 | 0 | 15 | 2.0% |
+| mouse | 540 | 28 / 333 / 178 | 18 | 2 | 181 | 7.6% |
+| tomato | 2,181 | 330 / 874 / 976 | 205 | 13 | 433 | 5.4% |
+| fly | 312 | 27 / 110 / 170 | 22 | 3 | 49 | 13.7% |
+| arabidopsis | 242 | 66 / 96 / 80 | 30 | 2 | 88 | 7.9% |
+| rice | 562 | 126 / 336 / 92 | 70 | 10 | 284 | 2.3% |
+
+- **HPRC is counted another way.** Its walks are on the base-level graph, so a route
+  has a carrier where the events file has a row with its ends and size. On cattle,
+  mouse and tomato that rule finds 82 to 87% of the exact carriers, so 80 is low.
+  HPRC's raw VCF has an allele of like size at 64 of the 80
+- **Routes nobody takes are few** where both ends are on the reference: 0 of 41
+  groups in cattle, 12 of 483 in mouse, 51 of 2,093 in tomato
+
+## The viewer folds the same way
+
+Core folds every cut it draws with the same rule, so the fine file loses these too:
+of 12 HPRC places at 1,500 bp per px, the tier draws 0 and the fine file 1. The
+hosted tracks cut walks up to 1,000 bp per px, so there only wider views are
+affected. A graph-file track without walks loses them at every zoom.
+
+- The events file has 2 of the 80 HPRC places and draws them only in views of about
+  1.4 to 1.8 Mb. It draws nothing under 60 px, which is 60 kb where the tier takes
+  over. No other graph has one
+- `scripts/coarse-tier-lists/` added one by hand, chr15:84.43 Mb, and lost it in 6.4.0,
+  whose fold keeps it
+- `check-tier.sh` looks for false drawing and reads only the reference from the
+  source. `check-tier-source.py` looks for what is missing, but sizes each allele
+  alone too. Both pass every tier above
+
+## The fix, in gfa-to-tabix 6.4.0
+
+After the fold by single alleles, take each dropped segment with its two shortest ways
+back to the reference, in by one side and out by the other. Where that route or the
+reference it replaces reaches `--below`, keep it; of the routes between the same two
+places, keep the largest (`src/fold_routes.rs`). The owner chose it on 12-21:
+correctness matters more than bytes.
+
+| graph | rows | bytes | refold at 42.7 kb: changes lost, today / fix |
+|---|---|---|---|
+| HPRC | +6% | +7% | 8 of 2,092 / 39 of 2,174 |
+| cattle | +4% | +4% | 1 of 313 / 3 of 321 |
+| mouse | +14% | +14% | 1 of 1,067 / 28 of 1,112 |
+| tomato | +10% | +10% | 13 of 3,298 / 195 of 3,665 |
+| fly | +42% | +47% | 0 of 123 / 5 of 135 |
+| arabidopsis | +43% | +57% | 0 of 242 / 1 of 252 |
+
+- With it in the fold and in core, 8 of the 12 HPRC places draw at 1,500 bp per px
+  and all 4 large enough at 3,600; in the fold alone, 4 and 2; in core alone, 0
+- It keeps 90% of the sequence of 77 to 100% of the lost deletions and 49 to 84% of
+  the 10 to 20 kb insertions
+- Refolding a tier at 200 kb loses more: 26 of HPRC's 126 changes, against 0 of 82
+- A port in a scratch copy of core 33.7.0 gives the same rows on whole HPRC, cattle
+  and mouse and on 1,500 random graphs
+
+Tried and dropped:
+
+- One largest route per group: keeps fewer deletions
+- Every route: doubles fly and triples arabidopsis, since each small variant inside a
+  long insertion makes a route as long
+- Ways back measured through kept alleles too: mends most of the second loss below, at
+  42 to 65% more rows on a minigraph tier, but draws changes nobody has. Of what it
+  adds, 56% is taken by a haplotype in tomato, and 953 of 2,251 at 50 kb or more. For
+  the fix that is 78%, and 26 of 28; for the tiers before it, 94%
+
+**The region fold does not cover this.** It merges separate small changes that sit
+side by side. In mouse 522 of the 540 places have no such neighbours within 1 kb and
+295 none within 10 kb. It also needs walks, which the rGFA sources lack. Of the two
+flat-line places, chr15:20.10 Mb has one chain, 54 kb; chr15:20.34 Mb has none.
+
+## Left to land
+
+1. **bandage-core:** the port is `largeRoutes` in `src/foldVariants.ts`, branch
+   `fold-routes` in `ada:~/claude-scratch/chained-fold-1221/core`, on 89184b94. Its
+   suite passes against 6.4.0. It goes out as the minor version after 34.0.0, whose
+   release must finish first; then the plugin and panbandage take it, and the session
+   "Visualization bugs and misleading output" bundles it into ggbandage
+2. **Here:** move `parity-fold.sh`'s pin to that core and add the two fixtures of
+   `src/fold.rs`'s tests to it
+3. **`check-tier-source.py`:** require these routes, before any tier is rebuilt
+4. **The hosted tiers:** rebuild under new names, with before-and-after JBrowse shots of
+   chr15:24.45 and chr20:25.98 Mb and of a fly or arabidopsis view, whose tiers grow
+   most. No order breaks a page: an old tier in a new viewer looks as before, and a new
+   tier in an old viewer draws some of the places
+
+## Not covered
+
+- **Shortest ways miss some:** where x and y each also land beside the reference between
+  them, neither one's shortest way spans it, and `s1>x>y>s3` still folds. Not counted
+- **A second loss:** a route through a kept allele and a dropped one,
+  where the allele stays and the deletion it makes does not. Counting ends and size
+  strictly: 18 in cattle, 102 in mouse, 1,062 in tomato, 53 in fly
+- Dog was not run (66.8M segments, about 50 GB). Rice has no cost figures. Fly's and
+  arabidopsis' were measured just before a last correction, which refuses a route that
+  repeats a segment; it moved cattle by 13 rows and HPRC, mouse and tomato by none
+- The largest places can be assembly or alignment errors. HPRC's top two, on chr14
+  and chr2, are in IGH and IGK, have one haplotype each and no VCF allele their size
+- No JBrowse screenshots: "draws" means core's folded graph holds the change
+
+Data, scripts and per-place lists (`*.sites.jsonl`):
+`ada:~/claude-scratch/chained-fold-1221/`.
