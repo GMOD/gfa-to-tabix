@@ -370,6 +370,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [h2] {title}	hubs-answer	no	none	
 [span.ui-gene-label] {gene}	hubs-answer	no	none	
 [span.ui-mark.deletion@title] {allele} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {allele} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] {allele change} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [p[aria-live]] {gene}.	hubs-answer	no	none	
 [h2] {gene}	hubs-answer	no	none	
@@ -444,9 +445,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] The {gene}² allele has no insertion; an in-frame deletion and an amino-acid change in its last exon mark it instead.	hubs-allele	no	consistency:pageAlleles	
 [a] Chakraborty et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Commun	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] DSPR founders carry extra copies of {gene} and {gene} at a QTL for nicotine resistance: A2 two copies of a {bp} segment holding both genes, B1 three copies, B4 a {bp} tandem duplication.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A1 has B4's duplication with a TE inside the second {gene} copy, and expresses the gene less.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A2 and B4 resist nicotine best and express {gene} most. dm6 has the single-copy allele.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] DSPR founders carry extra copies of {gene} and {gene} at a QTL for nicotine resistance: A2 two copies of a {bp} segment holding both genes, B1 three.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A2 is among those that resist nicotine best and express {gene} most. dm6 has the single-copy allele.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The plexus ({gene}¹) wing-vein mutation is a {bp} tandem duplication of the {n}′ region of {gene}'s first coding exon, its two copies separated by a {bp} DM412 retrotransposon.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The transcript takes in {bp} of transposon and ends early.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The century-old Curved (c¹) wing mutation maps to a {bp} DM412 retrotransposon inside an exon of the muscle gene {gene}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Its transcript runs {bp} into the transposon and stops, losing the downstream exons.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Six more c¹ stocks carry the insertion and stocks without c¹ lack it.	hubs-allele	no	consistency:pageAlleles	
