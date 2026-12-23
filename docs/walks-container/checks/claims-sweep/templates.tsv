@@ -429,6 +429,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] That fits dogs adapting to a starchy diet beside early farmers: dingoes and Arctic dogs, from places farming reached late or never, carry few or none.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] That fits dogs adapting to a starchy diet beside early farmers: dingoes and Arctic dogs, from places farming reached late or never, carry few or no extra copies.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Each copy is about {bp} of DNA, and the reference dog has one.	hubs-allele	no	consistency:pageAlleles	
+[a] Yang et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Sekar et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] C4 makes a protein of the immune system, in two types, C4A and C4B.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Among {n} European Americans, people had two to six copies in all, most often four, and having only two went with a higher risk of lupus.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] In a separate study, forms of C4 that make more C4A in the brain went with a higher risk of schizophrenia.	hubs-allele	no	consistency:pageAlleles	
 [a] Rimbault et al.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A {change} {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A {change} {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
