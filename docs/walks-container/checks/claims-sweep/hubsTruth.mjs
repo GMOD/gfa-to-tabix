@@ -292,12 +292,14 @@ export const joinedOf = departures => {
 const touchesWin = (r, win) => (r.refStart === r.refEnd ? r.refStart >= win.start && r.refStart <= win.end : r.refEnd > win.start && r.refStart < win.end)
 
 // whether a haplotype's own change, read whole, is an allele's change d: of
-// its kind, of its size within a tenth, and within 1 kb of the place d is
+// its kind, with d.left bases (none unless stated) on its other side, of its size within a tenth, and within 1 kb of the place d is
 // stated at, else of the allele's span
 const isAllele = (c, a, d) => {
   const size = d.gain ? c.alt : c.ref
   const near = d.at === undefined ? a.start - 1000 <= c.refEnd && c.refStart <= a.end + 1000 : Math.abs(c.refStart - d.at) <= 1000 && Math.abs(c.refEnd - d.at) <= 1000
-  return !c.inv && (d.gain ? c.ref === 0 : c.alt === 0) && near && Math.abs(d.bp - size) <= 0.1 * Math.max(d.bp, size)
+  const other = d.gain ? c.ref : c.alt
+  const within = (bp, stated) => Math.abs(stated - bp) <= 0.1 * Math.max(stated, bp)
+  return !c.inv && within(other, d.left ?? 0) && near && within(size, d.bp)
 }
 // the cited allele a haplotype's own change inside the window is, by name, in
 // the page's order: a row naming it says nothing of the window's edges
