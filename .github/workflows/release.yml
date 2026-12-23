@@ -3,8 +3,9 @@ name: Release
 # Bumping `version` in Cargo.toml on main is the whole release. When no GitHub
 # release exists for v<version>, this workflow tests the commit, builds the
 # binaries, publishes the crate, then creates the tag and the release with the
-# binaries attached. The release comes last, so a run that fails partway leaves
-# none, and running the workflow again finishes the job. Run from another
+# Linux binary attached, and the macOS one once a runner has built it. The
+# release comes last, so a run that fails partway leaves none, and running the
+# workflow again finishes the job. Run from another
 # branch, it rehearses everything, the crates.io login included, and publishes
 # nothing.
 on:
@@ -58,17 +59,10 @@ jobs:
       contents: read
     uses: ./.github/workflows/push.yml
 
-  binaries:
-    name: Build ${{ matrix.target }}
+  linux:
+    name: Build x86_64-unknown-linux-musl
     needs: test
-    strategy:
-      matrix:
-        include:
-          - target: x86_64-unknown-linux-musl
-            os: ubuntu-latest
-          - target: aarch64-apple-darwin
-            os: macos-latest
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
     steps:
@@ -76,30 +70,61 @@ jobs:
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
         with:
           toolchain: stable
-          targets: ${{ matrix.target }}
-      - if: matrix.os == 'ubuntu-latest'
-        run: sudo apt-get install -y musl-tools
-      - run: cargo build --release --locked --target ${{ matrix.target }}
+          targets: x86_64-unknown-linux-musl
+      - run: sudo apt-get install -y musl-tools
+      - run: cargo build --release --locked --target x86_64-unknown-linux-musl
       # No version in the file name, so releases/latest/download/<name> is an
       # install URL that never needs editing.
       - name: Package
         shell: bash
         run: |
-          name=gfa-to-tabix-${{ matrix.target }}
+          name=gfa-to-tabix-x86_64-unknown-linux-musl
           mkdir "$name"
-          cp target/${{ matrix.target }}/release/gfa-to-tabix README.md LICENSE "$name"/
+          cp target/x86_64-unknown-linux-musl/release/gfa-to-tabix README.md LICENSE "$name"/
           tar czf "$name.tar.gz" "$name"
           shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
           "$name/gfa-to-tabix" --version
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.target }}
+          name: x86_64-unknown-linux-musl
+          path: gfa-to-tabix-*.tar.gz*
+          if-no-files-found: error
+
+  # Nothing waits for this job. GitHub can be short of macOS runners, and it
+  # cancels a job none has taken in 15 minutes, which held 6.5.0 back
+  mac:
+    name: Build aarch64-apple-darwin
+    needs: test
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: stable
+          targets: aarch64-apple-darwin
+      - run: cargo build --release --locked --target aarch64-apple-darwin
+      # No version in the file name, so releases/latest/download/<name> is an
+      # install URL that never needs editing.
+      - name: Package
+        shell: bash
+        run: |
+          name=gfa-to-tabix-aarch64-apple-darwin
+          mkdir "$name"
+          cp target/aarch64-apple-darwin/release/gfa-to-tabix README.md LICENSE "$name"/
+          tar czf "$name.tar.gz" "$name"
+          shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
+          "$name/gfa-to-tabix" --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aarch64-apple-darwin
           path: gfa-to-tabix-*.tar.gz*
           if-no-files-found: error
 
   crate:
     name: Publish to crates.io
-    needs: [plan, binaries]
+    needs: [plan, linux]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -161,6 +186,26 @@ jobs:
         env:
           TAG: ${{ needs.plan.outputs.tag }}
       - run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md dist/*
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.plan.outputs.tag }}
+
+  # Skipped where no macOS runner built it. `gh run rerun --failed` on the same
+  # run builds it later and attaches it here
+  attach-mac:
+    name: Attach the macOS binary
+    needs: [plan, release, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      # to add the files to the release
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: aarch64-apple-darwin
+          path: dist
+      - run: gh release upload "$TAG" --clobber dist/*
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
