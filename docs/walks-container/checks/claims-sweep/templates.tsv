@@ -410,7 +410,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] A {change} of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have no glutathione transferase theta activity.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so the gene is drawn here as an insertion, in the rows named GSTT1 gene.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so the gene is drawn here as an insertion, in the rows named {allele change}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [span] ·	hubs-allele	no	none	
 [a] Parker et al.	hubs-allele	no	consistency:pageAlleles	
