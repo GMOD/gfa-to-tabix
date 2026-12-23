@@ -247,6 +247,7 @@ skips part of {ref}	bc29-skip-key	no
 skips {ref} past the region's edge	bc29-skip-key	no
 turns to read {ref} backwards	bc32-turn-key	no
 inversion	bc32-turn-key	no
+inversion, {n} of {n} hap.	bc39-inversion-count	no
 continues outside the region	bc26-line-end	yes
 link direction	bc32-link-heads	no
 Thickness	bc-width-keys	no
