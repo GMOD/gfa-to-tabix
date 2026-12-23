@@ -296,8 +296,8 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 - The fold is [bandage-core](https://github.com/GMOD/bandage-core)'s
   `foldVariants`, ported. `scripts/parity-fold.sh` compares the rows with
   `bandage-fold | gfa-to-tabix -` byte for byte, at five sizes and both
-  layouts, and CI runs it against bandage-core 35.2.1. On one fixture the two
-  state a link from opposite ends, `a+ b+` for `b- a-`, so its links are
+  layouts, and CI runs it against bandage-core 39.0.0. On two fixtures the two
+  state a link from opposite ends, `a+ b+` for `b- a-`, so their links are
   compared read from one end
 - The fold takes seconds on HPRC release 2.1's whole-genome SV rGFA, which
   `bandage-fold` cannot read because Node refuses that much text as one string

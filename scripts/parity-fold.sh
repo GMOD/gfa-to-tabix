@@ -9,7 +9,7 @@
 set -uo pipefail
 
 binary=$1
-version=${2:-35.2.1}
+version=${2:-39.0.0}
 data=$(dirname "$0")/../tests/data
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -89,7 +89,7 @@ while read -r gfa reference ends; do
 done <<'CASES'
 rgfa.gfa - same-end
 ecoli_rgfa_slice.gfa - either-end
-cactus.gfa GI262359905 same-end
+cactus.gfa GI262359905 either-end
 fold.gfa - same-end
 fold-chained-deletion.gfa - same-end
 fold-chained-insertion.gfa - same-end

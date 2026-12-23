@@ -42,8 +42,8 @@ CI runs these on every push:
   JBrowse scripts it replaced, which name a row's assemblies where the index
   has bits (`scripts/index-rows.py` turns the bits into names)
 - `scripts/parity-fold.sh`: `fold` against the fold bandage-core runs in the
-  graph track, byte for byte but for which end a link is read from on one
-  fixture
+  graph track, byte for byte but for which end a link is read from on two
+  fixtures
 
 `scripts/check-windows.sh <gfa-to-tabix binary> <gfa-tabix-js checkout>`
 holds @gmod/gfa-tabix's cut over windows to `scripts/window-oracle.py`. It
@@ -68,7 +68,7 @@ isn't in CI, because a run takes over an hour.
 
 `scripts/check-tier.sh <tier.graph.bed.gz> <source graph> [--reference NAME]
 [--whole chr7,chr8] [--out windows.jsonl]` cuts a coarse tier as the graph
-track does, through @gmod/gfa-tabix 14.4.1 and bandage-core 35.2.1 from npm,
+track does, through @gmod/gfa-tabix 14.4.1 and bandage-core 39.0.0 from npm,
 with the fold's pick of the largest site in each column.
 It isn't in CI, because it reads the whole source graph.
 
