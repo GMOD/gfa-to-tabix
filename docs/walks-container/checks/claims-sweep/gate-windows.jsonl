@@ -28,3 +28,4 @@
 {"kind":"window","i":27,"windowKind":"uniform","id":"GRCh38#0#chr5:70910000-70970000","wide":"70910000-70970000","belowBp":50,"lit":[],"record":"SMN: rows refused, its graph drawing 45 of 443 aligned withheld"}
 {"kind":"window","i":28,"windowKind":"uniform","id":"GRCh38#0#chr2:110080000-110210000","wide":"110080000-110210000","belowBp":50,"lit":[],"record":"NPHP1: rows refused, its graph of one path withheld"}
 {"kind":"window","i":29,"windowKind":"uniform","id":"GRCh38#0#chr1:103610000-103760000","wide":"103610000-103760000","belowBp":50,"lit":[],"record":"AMY1 by name: rows refused, lanes of its own","asked":"AMY1"}
+{"kind":"window","i":30,"windowKind":"uniform","id":"GRCh38#0#chr11:61195000-61258000","wide":"61195000-61258000","belowBp":50,"lit":[],"record":"PGA by name: a loop over lanes of its own, and its card","asked":"PGA"}

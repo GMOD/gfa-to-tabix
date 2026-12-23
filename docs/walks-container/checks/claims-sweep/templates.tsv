@@ -438,6 +438,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] C4 makes a protein of the immune system, in two types, {gene} and {gene}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Among {n} European Americans, people had two to six copies in all, most often four, and having only two went with a higher risk of lupus.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] In a separate study, forms of C4 that make more {gene} in the brain went with a higher risk of schizophrenia.	hubs-allele	no	consistency:pageAlleles	
+[a] Taggart et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] PGA genes make pepsinogen, which the stomach turns into pepsin, an enzyme that digests protein.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Chromosomes carry different numbers of these genes side by side, which changes how much of each form of pepsinogen a person makes.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Counted for this page in the {n} chromosomes of this pangenome, {n} have one copy, {n} have two to four and {n} have five to seven.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The reference genome has three: {gene}, {gene} and {gene}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {gene} lets a plant resist one kind of the leaf disease bacterium Pseudomonas syringae.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Lines without that resistance lack the whole gene, with a short piece of DNA of unknown origin in its place.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The reference line, Col-{n}, has the gene.	hubs-allele	no	consistency:pageAlleles	
@@ -457,6 +462,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] A {bp} element about {bp} upstream of KITLG repeats in tandem.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] More copies go with more intense black or brown pigment.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Every black Standard Poodle tested that had squamous cell carcinoma of the digit carried four copies or more on at least one chromosome. canFam4 has three copies.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Every black Standard Poodle tested that had squamous cell carcinoma of the digit carried four copies or more on at least one chromosome.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] The reference dog, canFam4, has three copies, and so does every dog drawn here with no change.	hubs-allele	no	consistency:pageAlleles	
 [a] Bannasch et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Ecol Evol	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {gene} sets where a dog's coat is yellow and where it is black.	hubs-allele	no	consistency:pageAlleles	
