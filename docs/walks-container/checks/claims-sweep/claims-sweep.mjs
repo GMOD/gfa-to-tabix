@@ -216,7 +216,7 @@ const rand = () => {
 const pick = xs => xs[Math.floor(rand() * xs.length)]
 
 const file = /^https?:/.test(url) ? new gt.WalkFile({ walksUrl: url }) : new gt.WalkFile({ walksPath: url })
-const checkInversions = await inversionChecker(stack, file, gt)
+const checkInversions = routes.includes('website') ? await inversionChecker(stack, file, gt) : undefined
 const header = await file.getHeader()
 const sequences = []
 for (const name of await file.getReferenceSequences()) {
