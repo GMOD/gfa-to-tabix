@@ -2,3 +2,4 @@
 {"kind":"window","i":1,"windowKind":"uniform","id":"TAIR10#0#Chr5:3165000-3195000","wide":"3165000-3195000","belowBp":50,"lit":[],"record":"arabidopsis example flc"}
 {"kind":"window","i":2,"windowKind":"uniform","id":"TAIR10#0#Chr1:4132000-4157000","wide":"4132000-4157000","belowBp":50,"lit":[],"record":"arabidopsis example rps5"}
 {"kind":"window","i":3,"windowKind":"uniform","id":"TAIR10#0#Chr4:9475000-9570000","wide":"9475000-9570000","belowBp":50,"lit":[],"record":"RPP5, unlisted: too complex for the page to summarize"}
+{"kind":"window","i":4,"windowKind":"uniform","id":"TAIR10#0#Chr5:3240500-3260000","wide":"3240500-3260000","belowBp":50,"lit":[],"record":"HPA1 by name: two routes over lanes of its own, and its card","asked":"HPA1"}

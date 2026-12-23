@@ -616,3 +616,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Small et al.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {gene} and {gene} lie between two {bp} inverted repeats, and recombination inside the repeats inverts the stretch between them, often enough that both orientations are common: a third of women carry one of each.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A haplotype drawn inverted here carries the orientation GRCh38 lacks.	hubs-allele	no	consistency:pageAlleles	
+[a] Bikard et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Blevins et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Xu et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A plant needs this gene to make histidine, one of the building blocks of protein.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Most Arabidopsis lines have a copy on chromosome {n} and one on chromosome {n}, and different lines have lost the use of different ones.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Cross a line that relies on one copy with a line that relies on the other, and some of the offspring get neither and die as embryos.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] SUB1A can help rice live through a flood.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Most rice dies within a week under water, but a few varieties with one form of this gene last up to two weeks.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Other rice has a second form, which does not help, or no SUB1A at all, like the reference genome.	hubs-allele	no	consistency:pageAlleles	
