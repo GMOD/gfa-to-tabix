@@ -234,7 +234,7 @@ dependencies = [
 
 [[package]]
 name = "gfa-to-tabix"
-version = "6.4.1"
+version = "6.5.0"
 dependencies = [
  "clap",
  "flate2",
