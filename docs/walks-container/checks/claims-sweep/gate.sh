@@ -164,6 +164,36 @@ plain() {
   echo "plant new-string: exit $got, $unlisted templates unlisted"
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
   hollowbp
+  inversions
+}
+# the counts inversions' labels print (inversions.mjs), and two cores that must go red, in copies of the stack: one that
+# prints how many take the links, and one that prints how many read the stretch backwards, which only the way contigs run
+# far off tells from who has it inverted
+inversions() {
+  local p from='const carrying = at.shared || !counts ? 0 : readers ? agreed :'
+  for p in 0 1 2 3; do node "$here/inversions.mjs" "$work" "$here/inversion-windows.tsv" "$p/4" > "$work/inversions.$p.log" 2>&1 & done
+  wait
+  cat "$work"/inversions.[0-3].log | sed 's/^/inversions: /'
+  [ "$(grep -l '^PASS: ' "$work"/inversions.[0-3].log | wc -l)" = 4 ] || status=1
+  inversionplant takers "$from" "${from/readers \? agreed/false ? agreed}" 'GRCh38#0#chr5:70600000-70700000'
+  inversionplant readers "$from" "${from/readers \? agreed/readers ? read ?? 0}" 'canFam4#0#chr7:27068788-27206785'
+}
+inversionplant() {
+  local name=$1 from=$2 to=$3 at=$4 got=0 dir=$work/plant-inversion$1 chunk
+  mkdir -p "$dir"
+  cp -a "$work/node_modules" "$dir/node_modules"
+  chunk=$(grep -lF "$from" "$dir"/node_modules/.pnpm/@jbrowse+bandage-core@*/node_modules/@jbrowse/bandage-core/dist/chunks/*.js || true)
+  if [ -z "$chunk" ]; then
+    echo "plant inversion$name: this bandage-core has no such count"
+    planted=0
+    return
+  fi
+  FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$chunk"
+  grep -qF "$to" "$chunk"
+  grep -F "$at" "$here/inversion-windows.tsv" > "$work/plant-inversion$name.tsv"
+  node "$here/inversions.mjs" "$dir" "$work/plant-inversion$name.tsv" > "$work/plant-inversion$name.log" 2>&1 || got=$?
+  echo "plant inversion$name: exit $got, $(grep -c '^WRONG' "$work/plant-inversion$name.log" || true) wrong count at $at"
+  [ "$got" = 1 ] && grep -q '^WRONG' "$work/plant-inversion$name.log" || planted=0
 }
 # AMY1, where the walks left hollow step the same nodes at many places: each walk's last hollow node 1 bp longer
 # than its walk's steps there, in a copy of the stack, so every hollow node before it is placed as unplanted

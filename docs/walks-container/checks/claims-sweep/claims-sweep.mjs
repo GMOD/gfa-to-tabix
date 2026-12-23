@@ -41,6 +41,7 @@ import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
 import { Refused, hubs } from './hubs.mjs'
+import { inversionChecker } from './inversions.mjs'
 import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth, syntenyHref } from './hubsTruth.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
@@ -215,6 +216,7 @@ const rand = () => {
 const pick = xs => xs[Math.floor(rand() * xs.length)]
 
 const file = /^https?:/.test(url) ? new gt.WalkFile({ walksUrl: url }) : new gt.WalkFile({ walksPath: url })
+const checkInversions = await inversionChecker(stack, file, gt)
 const header = await file.getHeader()
 const sequences = []
 for (const name of await file.getReferenceSequences()) {
@@ -524,7 +526,7 @@ const compare = (narrow, other, walkers, deletions) => {
   }
 }
 
-const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, shares: { checked: 0, wrong: 0 } }
+const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, shares: { checked: 0, wrong: 0 }, inversions: { checked: 0, wrong: 0 } }
 // what a read says of the walks it left hollow, which a read of them in full
 // cannot say: held instead to the walk read in full (hollowWrong) and to the
 // same window read with no context (`bare`), since "across the region" says
@@ -800,6 +802,10 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           tally.shares.checked += checked
           tally.shares.wrong += wrong.length
           if (wrong.length > 0) put({ kind: 'share', id, hollow: hollow.size, wrong: wrong.slice(0, 5) })
+          const inversions = await checkInversions(w, a.fold.graph, a.claims.filter(c => c.surface.startsWith('figure')).map(c => c.text))
+          tally.inversions.checked += inversions.checked
+          tally.inversions.wrong += inversions.wrong.length
+          if (inversions.wrong.length > 0) put({ kind: 'inversion', id, wrong: inversions.wrong.slice(0, 5) })
         }
         if (route === 'runs') {
           const wrong = siteLengthsWrong(a.runs, a.fold.graph)
@@ -875,12 +881,12 @@ const holding = { seen: byStatus([...seen.keys()].filter(t => known.has(t))), li
 // templates.tsv says why that is enough
 const heldByNothing = [...seen.keys()].filter(t => t.startsWith('[') && numbered(t) && known.has(t) && !['truth-checked', 'consistency-only'].includes(statusOf(known.get(t).holds)))
 put({ kind: 'holds', ...holding, heldByNothing })
-const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong > 0
+const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong + tally.inversions.wrong > 0
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
 for (const l of loose) console.log(`looseness ${l.part}: ${l.claims} claims, ${l.exact} exact, (most - least) / stated median ${l.median}, max ${l.max}`)
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
 for (const t of heldByNothing) console.log(`held by nothing: ${t}`)
 for (const u of unjudged.values()) console.log(`no verdict from ${u.check}: ${u.template} (${u.count}, e.g. ${u.example.id}: ${u.example.text})`)
-console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows'` : checked ? 'PASS' : 'NOTHING CHECKED')
+console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows', ${tally.inversions.wrong} inversion counts no stretch bears out` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

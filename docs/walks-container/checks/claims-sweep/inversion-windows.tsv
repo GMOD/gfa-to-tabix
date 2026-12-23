@@ -1,0 +1,15 @@
+# Windows inversions.mjs draws: walk file, region, fold bp, and what the drawing must print, word or the count.
+# The first six printed a wrong count under bandage-core 39.0.0, as chr5:70.60-70.70 Mb's 348 where 204 read it
+# backwards. At dog chr7:27.07-27.21 Mb 2 have it and 4 read it backwards, two of them by contigs stored so. The last
+# four have a right count.
+https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4.walks.gz	canFam4#0#chr8:67431386-67466367	334	word
+https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.TAIR10.walks.gz	TAIR10#0#Chr2:25387-45387	167	word
+https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4.walks.gz	canFam4#0#chr15:17111445-17164246	472	word
+https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	GRCh38#0#chr10:87259225-87478733	1889	word
+https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	GRCh38#0#chr5:70600000-70700000	944	word
+https://jbrowse.org/demos/rice_pangenome/rice-agis1-mc.Nipponbare.walks.gz	Nipponbare#0#chr6:15390822-15426446	334	word
+https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.canFam4.walks.gz	canFam4#0#chr7:27068788-27206785	944	word
+https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	GRCh38#0#chr16:75195000-75235000	334	439
+https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc3.dm6.walks.gz	dm6#0#chr3R:5697578-5742818	334	11
+https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	GRCh38#0#chrX:154260000-154520000	334	190
+https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	GRCh38#0#chr1:25200000-25400000	334	9
