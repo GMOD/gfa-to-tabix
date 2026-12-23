@@ -18,3 +18,8 @@ removed and failed to plant, unseen, until 12-19.
   failing the gate when its text is no longer found
 - Proven by hand 12-19: 31 own-cut reds with the fault, PASS without
   (`ada:~/work/own-cut-103-1219/plant-read.sh`)
+- **Two no longer plant (12-23):** `length` and `range` look for graph-fold's
+  `esm/fold.js`, which neither 4.2.0 nor 5.0.0 has. Rewrite each against the
+  file that now holds its code, or drop it. `cut`, `sitelength`, `sharecount`,
+  `readcount` and `hollowbp` still find their text on bandage-core 39.1.0,
+  graph-fold 5.0.0 and gfa-tabix 14.4.1
