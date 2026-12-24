@@ -36,6 +36,7 @@ jobs:
       # brings on and no release here should wait for
       - run: python3 docs/comparison/scripts/check-versions.py --offline
       - run: scripts/check-walks.sh target/release/gfa-to-tabix
+      - run: sudo apt-get install -y tabix
       - run: python3 scripts/check-tier-source-plants.py target/release/gfa-to-tabix
       - run: python3 scripts/check-tier-walks-plants.py target/release/gfa-to-tabix
 
