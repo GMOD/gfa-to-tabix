@@ -23,6 +23,10 @@ A change of 1 kb or more draws no branch in the page's graph when:
   the flanks, see walks-release-path.md).
 - **its far end lies past the window**, sequence in the graph or not: the
   carrier's thread stops at the line with no arch.
+  JBrowse's graph track does the same on a coarse tier (seen 2026-12-24, plugin
+  14.2.0): fly's `fly_minigraph_tier` at chr2L:2.20-2.26 Mb draws a plain line
+  over a breakpoint of In(2L)t, though the window's rows hold both of its links
+  (2,230,297 to 13,156,571).
 
 Live, where the page says "The graph shows the paths haplotypes take here."
 with no rows beside it:
