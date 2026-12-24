@@ -8,7 +8,8 @@ metadata:
 # The comparison stays measured at @gmod/gfa-tabix 14.1.2
 
 Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
-14.2.2 (14.2.0 until 2026-12-17, 14.2.1 until 2026-12-18), so CI passes `check-versions.py` and runs `check-walks.sh` after it.
+14.2.2 (14.2.0 until 2026-12-17, 14.2.1 until 2026-12-18), so the check in
+`versions.yml`, run every Monday, passes `check-versions.py`.
 
 - **No run is owed for 14.2.0.** The comparison times `getCutForRange`. Between
   the two tags the changes in `src/` are in the structural forms

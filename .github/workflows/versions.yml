@@ -1,0 +1,20 @@
+name: Versions
+
+# Fails when another tool of docs/comparison has a minor version newer than the
+# one it was measured at. On a schedule, since a push here doesn't bring that on
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+jobs:
+  versions:
+    name: The comparison against each tool's latest release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 docs/comparison/scripts/check-versions.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

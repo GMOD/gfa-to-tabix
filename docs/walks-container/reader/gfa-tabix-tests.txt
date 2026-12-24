@@ -42,6 +42,7 @@ abridgedWalks.test.ts: hollowHaplotypes sums each haplotype’s walks and loads 
 abridgedWalks.test.ts: loadable is false for every walk missed
 abridgedWalks.test.ts: only reads its walks and no fill, where the same list without only fills
 abridgedWalks.test.ts: over windows of $fixture, a walk counts the bp of each placeholder the cut keeps on its contig once
+abridgedWalks.test.ts: over windows of $fixture, every placeholder a piece steps is one the cut keeps and counts
 abridgedWalks.test.ts: ownends.R lists the walks with a stretch off the reference not loaded on the window, and not those it draws exactly or whose run off it lies past the window, as its twin draws none of them
 abridgedWalks.test.ts: readUnabridged takes a lone auto, all, none, true or false in any case, and else names alone
 abridgedWalks.test.ts: the action and asked-for list strings
@@ -72,6 +73,7 @@ blocksEquality.test.ts: the equality harness finds no link across two W lines of
 blocksEquality.test.ts: the equality harness finds no link in a loaded cut of unbuilt.R that only a piece the cut does not build walks
 blocksEquality.test.ts: the equality harness finds no placeholder in a loaded cut of %s, each id on one run, each cut the same from a fresh reader, and own steps on the departures that leave or rejoin on the window alone
 blocksEquality.test.ts: the equality harness walks a departure from the end of a node the reference passes reversed
+callsAgainstWalks.test.ts: every call over a span crosses each of its ends exactly once in the raw walks, over every fixture, window of the grid and span
 cutIndexes.test.ts: $why: $ids
 cutIndexes.test.ts: a link between nodes the cut does not keep is left out
 cutIndexes.test.ts: each link once, of tens of thousands with repeats and handles alike in their low 32 bits, as the strings sort
@@ -102,6 +104,8 @@ formsCheck.test.ts: a member whose change lies elsewhere in the site contradicts
 formsCheck.test.ts: a rare deletion and an insertion at a summed site are two changes, the insertion that site's
 formsCheck.test.ts: a summed site states a net change, so pieces that cancel agree with ref
 formsCheck.test.ts: structuralForms states nothing its members contradict, at any floor or fold
+formsCheck.test.ts: the checker reports a call stated at a site a member’s tandem copy overlaps without lying inside it
+formsCheck.test.ts: the checker reports a change or call stated over contig the read did not load
 formsCheck.test.ts: the checker reports a change that lies in no site
 formsCheck.test.ts: the checker reports a member's changes elsewhere in a wider site than the form's, though they touch
 formsCheck.test.ts: the checker reports a member's changes in a wider site that the form does not state, away from its marks
@@ -115,10 +119,12 @@ formsCheck.test.ts: the checker reports a wider site's change stated at its plac
 formsCheck.test.ts: the checker reports a wider site's change stated at its place with another net change
 formsCheck.test.ts: the checker takes only the tolerance, the naming rule and constants from structuralForms
 gfaTabixFile.test.ts: a contig-layout cut reaches off-reference neighbours as it hops
+gfaTabixFile.test.ts: a cut cancelled while the header is read leaves the cut beside it to finish
 gfaTabixFile.test.ts: a cut is byte-identical across calls
 gfaTabixFile.test.ts: a cut refuses a range that is not finite before querying
 gfaTabixFile.test.ts: an anchored cut holds whole without hops what a contig cut hops to
 gfaTabixFile.test.ts: an anchored cut marks the segments of a moved component
+gfaTabixFile.test.ts: an anchored cut says in its header that its bubbles are whole, and a contig cut does not
 inFull.test.ts: a boolean is all or none, and an unknown string is refused
 inFull.test.ts: a cap on the steps read in full is not applied to a replay
 inFull.test.ts: a cap on the steps read in full leaves the fill the walk that does not fit, and crowds out a named walk where the list names it
@@ -141,11 +147,13 @@ inFull.test.ts: sameAs reads its walks alone, and none where it lists none
 inFull.test.ts: the advice for a missed walk keeps to the cap on the steps read in full
 inFull.test.ts: the last try reads no walk in full
 inFull.test.ts: the nodes and node limit of a try over its node limit narrow the advice for a walk it then misses
+inFull.test.ts: the steps a cut kept are placed once, however many walks it left hollow
 inFull.test.ts: undefined, null and an empty list are auto
 inFull.test.ts: unmatched lists the names that match no walk of the read, not one that matches a walk not abridged or read
 refNames.test.ts: a PanSN name resolves under its sample and under its haplotype
 refNames.test.ts: a contig on two haplotypes of a sample resolves on each haplotype and throws on the sample
 refNames.test.ts: a pggb name with no haplotype field resolves under its sample
+rgfaBed.test.ts: a backbone link between two places outside the window is dropped
 rgfaBed.test.ts: a backbone segment past the window is not marked moved
 rgfaBed.test.ts: a bubble filed under the window is not marked moved
 rgfaBed.test.ts: a closing read keeps links between held segments and the pieces inside its span
@@ -155,6 +163,10 @@ rgfaBed.test.ts: a link row with no tag columns parses as untagged
 rgfaBed.test.ts: a segment off the reference that only a link brought is marked moved
 rgfaBed.test.ts: a tag column reaches the S-line as tab-separated GFA tags
 rgfaBed.test.ts: a valid tag beside a malformed one keeps only the valid one
+rgfaBed.test.ts: an allele at the far end of a window segment is dropped
+rgfaBed.test.ts: an allele hanging from the backbone past the window is dropped
+rgfaBed.test.ts: an allele landing in the window stays whole past it
+rgfaBed.test.ts: an allele landing on both sides of the window stays
 rgfaBed.test.ts: an rGFA row has no tags and synthesizes the S-line it always did
 rgfaBed.test.ts: backbone past the window closes between abutting pieces only
 rgfaBed.test.ts: link rows carry each endpoint tags
@@ -164,6 +176,7 @@ rgfaBed.test.ts: segmentSamples finds the tag beside other tags
 rgfaBed.test.ts: segmentSamples is undefined when the column says nothing
 rgfaBed.test.ts: segmentSamples reads the samples off the tag column
 rgfaBed.test.ts: segments at one position come out in the same order whichever arrived first
+rgfaBed.test.ts: the stubs of a moved component are not dropped as hanging outside the window
 rgfaFormat2.test.ts: a %s cut of format 2 holds format 1 cut
 rgfaFormat2.test.ts: a format 2 node row names its carriers from #samples
 rgfaFormat2.test.ts: a format other than 2 is refused
@@ -175,7 +188,12 @@ structuralForms.test.ts: a change every haplotype shares tells none apart, and e
 structuralForms.test.ts: a change under 50 bp is no mark, a larger one keys on two figures
 structuralForms.test.ts: a common change is placed where most of its carriers put it
 structuralForms.test.ts: a deletion and an insertion of one size are two changes, whatever the sizes
+structuralForms.test.ts: a deletion crossing the end by 1 bp widens the window to its end
+structuralForms.test.ts: a deletion crossing the start by 1 bp widens the window to its start
+structuralForms.test.ts: a deletion ending where the window starts neither touches nor widens it
+structuralForms.test.ts: a deletion starting where the window ends neither touches nor widens it
 structuralForms.test.ts: a deletion with SNPs beside it spans the R it leaves out
+structuralForms.test.ts: a departure not loaded widens the window to its far end, and nothing with loadedOnly, where the change beside it still does
 structuralForms.test.ts: a departure running past a window edge states no change and is no call
 structuralForms.test.ts: a duplication gives the bp it walks, and both sides where it leaves R out too
 structuralForms.test.ts: a form marks its changes in R order and says them largest first
@@ -185,6 +203,7 @@ structuralForms.test.ts: a gain at a site wider than 50 bp replaces it
 structuralForms.test.ts: a haplotype of a form under minCarriers joins a form whose every state fits it, or other
 structuralForms.test.ts: a haplotype of a rare form joins a state standing among the rarer only where it agrees closely
 structuralForms.test.ts: a haplotype placed somewhere is in a form, one placed nowhere is not
+structuralForms.test.ts: a haplotype whose walks end where the window starts or start where it ends is not placed
 structuralForms.test.ts: a mark at a site the walks do not span whole is no call there
 structuralForms.test.ts: a mark is built from the departures that change length: a SNP beside one neither widens it nor counts on a side, and R walked between two is on neither side
 structuralForms.test.ts: a mark is named by the bp of R it leaves out and the bp of its own it runs
@@ -201,16 +220,22 @@ structuralForms.test.ts: a rarer state stands only with the carrier whose marks 
 structuralForms.test.ts: a replacement far smaller on one side is still a replacement, both sizes given
 structuralForms.test.ts: a row names every change as large as its largest, one drawn over R first, a replacement by its larger side
 structuralForms.test.ts: a run past a window edge under the floor and read past it counts whole at a summed site
-structuralForms.test.ts: a site most walks do not reach is an edge, left out of the key
+structuralForms.test.ts: a site most walks do not reach is an edge, keyed as any other, and places the haplotypes 13.4.2 placed
+structuralForms.test.ts: a site most walks do not reach states no call for those it lacks, so no form reads ref over it
 structuralForms.test.ts: a site spans the marks it comes from, and a summed change reaching past it does not widen it
 structuralForms.test.ts: a site wider than 1 kb keeps its changes apart, unsummed
+structuralForms.test.ts: a small piece ending where a site starts adds into it not, and the checker agrees
+structuralForms.test.ts: a small piece ending where the window starts adds into no site, and the checker agrees
 structuralForms.test.ts: a small run past a window edge and read past it counts in the summed change it is part of
 structuralForms.test.ts: a state is one kind of change, so its name holds for every carrier
 structuralForms.test.ts: a state standing among the rarer states the size nearest the median of those who stand
 structuralForms.test.ts: a step back along R is a duplication, and a deletion beside it stays one
+structuralForms.test.ts: a summed change's bar spans every piece its label counts
 structuralForms.test.ts: a summed site's change is named by the pieces it sums
 structuralForms.test.ts: a window with no change is one form
 structuralForms.test.ts: an indel under 50 bp on both sides joins no larger change, while such pieces still sum
+structuralForms.test.ts: an insertion at the window end touches it and is kept
+structuralForms.test.ts: an insertion at the window start touches it and is kept
 structuralForms.test.ts: an inversion moves no length and is a state of its own
 structuralForms.test.ts: carriers of one change keyed apart by rounding make one state together
 structuralForms.test.ts: changes under 50 bp of R apart join, and an indel under 50 bp between them joins neither
@@ -218,21 +243,31 @@ structuralForms.test.ts: describeForm lists every change, largest first
 structuralForms.test.ts: each mark names its site and state, and formStateAt reads a form at any site
 structuralForms.test.ts: excluded samples have no form, and none are excluded by default
 structuralForms.test.ts: foldRareForms: false keeps a form under minCarriers apart
+structuralForms.test.ts: formTag counts changes in "+N", and names no call once however many sites lack a call
 structuralForms.test.ts: formTag given the result leaves out the marks every form shares
+structuralForms.test.ts: formTag names no call where it tells two forms with the same changes apart
 structuralForms.test.ts: formTag names the largest change of a form and counts the rest
 structuralForms.test.ts: forms a higher floor cannot tell apart merge
 structuralForms.test.ts: forms are the same for every order of the haplotypes where places tie in carriers and start
 structuralForms.test.ts: forms group the haplotypes that match at every informative site
 structuralForms.test.ts: forms that would read alike are told apart by the changes they differ in
+structuralForms.test.ts: has no call at a site holding the copy where the copy touches the read’s edge
+structuralForms.test.ts: has no call at a site inside the copy, or straddling its end
+structuralForms.test.ts: is called at a site holding the copy whole
 structuralForms.test.ts: large departures that overlap on R join across a small one between them
+structuralForms.test.ts: leaves its haplotype no call at a site it touches, a point included
+structuralForms.test.ts: makes no mark or site of its own
 structuralForms.test.ts: markTag says a change in a short token
 structuralForms.test.ts: nested changes are one site, each haplotype stating only its own
+structuralForms.test.ts: no form reading ref lacks state 0 at any site, over random windows of partial walks
 structuralForms.test.ts: one haplotype's mark covering half of two common changes merges neither's place
 structuralForms.test.ts: one size at two places starting together is two states
+structuralForms.test.ts: over the whole window leaves its haplotype unplaced and not read whole
 structuralForms.test.ts: rare changes stand together only within a tenth, not within the floor
 structuralForms.test.ts: rare changes that agree with no other stay rarer, however many there are
 structuralForms.test.ts: rare marks overlapping no common site make a site of their own
 structuralForms.test.ts: small changes keyed apart make one state together
+structuralForms.test.ts: states nothing the checker finds contradicted
 structuralForms.test.ts: the auto floor is about 10 px of the window, snapped to a preset
 structuralForms.test.ts: the checker reports a member agreeing with a state standing among the rarer, but not closely
 structuralForms.test.ts: the checker reports a rarer state stated where enough of those stated rarer fit it to stand
@@ -301,6 +336,7 @@ walkBytes.test.ts: bytesFor counts the tiles a cut fetches for own steps within 
 walkBytes.test.ts: bytesFor is the bytes a cut that keeps every walk and expands none reads, on %s
 walkBytes.test.ts: bytesFor reads the departure blocks a cut would, and none past the departure budget
 walkCache.test.ts: a cache too small for a cut reads its units again and cuts the same
+walkCache.test.ts: a call on a signal already aborted leaves no rejection unhandled where its read fails
 walkCache.test.ts: a cut reads the units an overlapping cut before it did not, and no other
 walkCache.test.ts: a cut that aborts rejects alone: a cut reading the same units goes on with the read they share
 walkCache.test.ts: a read every cut waiting on it has left is aborted, and the next cut reads again
@@ -346,41 +382,104 @@ walkDeparture.test.ts: a record row with no pass counts is refused
 walkDeparture.test.ts: a ref row with no pass counts is refused, and an abridged row that is none, that lacks its hapBp or states one below 1
 walkDeparture.test.ts: steps either side of a hole in the reference are adjacent
 walkDepartures.test.ts: R that two paths of a haplotype cover, or a junction between them, has no call
-walkDepartures.test.ts: a contig's second visit to the window gives the R both reach no call
+walkDepartures.test.ts: a chain of three jumps reads as its twin does
+walkDepartures.test.ts: a chain with as many bp each way that ends where it began reads as its twin does
+walkDepartures.test.ts: a contig's second visit that begins with a jump back from past the cut is passed twice over the R both reach
+walkDepartures.test.ts: a contig's second visit to the window is passed twice over the R both reach, a jump back over the contig the read does not hold between
+walkDepartures.test.ts: a deletion walked again inside an inverted copy, AMY1’s shape, keeps whole cover and is called over a site holding the R it passes twice
 walkDepartures.test.ts: a departure across a contig's W lines counts the sequence the graph lacks as its own
+walkDepartures.test.ts: a departure not loaded that would widen the read past maxBp widens nothing, and the changes beside it are still read whole
+walkDepartures.test.ts: a departure over contig the read did not load says so, and one the read holds whole does not
 walkDepartures.test.ts: a departure with no step on the window is read from its record alone
 walkDepartures.test.ts: a fragment's ends lie where their pass does, where R passes a node again
 walkDepartures.test.ts: a haplotype's paths join into one list, the reference's are left out
+walkDepartures.test.ts: a jump back covers none of the R between its ends, alone or chained to the walk after it
 walkDepartures.test.ts: a point on R where a chain rejoins far ahead does not turn round the stretches it walks
 walkDepartures.test.ts: a skipped stretch of R is a deletion with no ALT
-walkDepartures.test.ts: a step back along R is a tandem copy at the junction
 walkDepartures.test.ts: a stretch of R walked against it is ALT and inverted
+walkDepartures.test.ts: a stretch walked forward and again inverted, and a jump back over R on the reverse strand, are passes too
+walkDepartures.test.ts: a tandem copy keeps its cover and point departure, and lists the R it walks twice in passedTwice
+walkDepartures.test.ts: a visit over a deletion longer than the visit
+walkDepartures.test.ts: a visit to a far copy over the range crosses neither edge
 walkDepartures.test.ts: a walk against R that departs and rejoins outside the cut covers what it walks
+walkDepartures.test.ts: a walk against R throughout that jumps back covers what it walks, not the node it skips
 walkDepartures.test.ts: a walk along R departs nowhere and covers what it reaches
 walkDepartures.test.ts: a walk along R through a node R holds reversed stays on R
 walkDepartures.test.ts: a walk forward at its flanks reads an inversion over most of the window as inverted
 walkDepartures.test.ts: a walk forward throughout that ends before where it began is not turned around
 walkDepartures.test.ts: a walk reading R mostly reversed is read the other way round
+walkDepartures.test.ts: a walk that jumps back covers the R it walks on either side of the jump, not the R it never walks between
+walkDepartures.test.ts: a walk that turns round outside the drawn stretch is passed twice and covered as a wider read sees it
+walkDepartures.test.ts: a walk the read does not hold between one departure's rejoin and the next one's leave is covered as a wider read sees it
 walkDepartures.test.ts: a walk wholly inside an inversion reads as one stored back to front
+walkDepartures.test.ts: a walk whose two passes end near each other in the read is covered as a wider read sees it
+walkDepartures.test.ts: adjacent tandem copies of single nodes have no call over a span each end of which they cross once, erring toward no call
+walkDepartures.test.ts: an abridged read gives what the full read does, at every window of the grid
+walkDepartures.test.ts: an inversion whose far end the read does not hold has no call on the R it walks against, where its one departure is not loaded
+walkDepartures.test.ts: calledOver answers 300 sites over 10,000 twice-passed spans at once
+walkDepartures.test.ts: calledOver needs cover, and each twice-passed span it touches held whole and clear of the read’s edges
 walkDepartures.test.ts: chains a departure record's rejoin to an unloaded piece whose first steps lie outside the drawn stretch, and trims a piece reaching past it, as the loaded read does
+walkDepartures.test.ts: counts a change inside the copy once, in the length of the visit, where the walk passes that R in its place too
+walkDepartures.test.ts: forms call AMY1’s shape at a site holding the whole of the R it passes twice
+walkDepartures.test.ts: forms state no call for a copy touching the read’s edge, and call it clear of the edge
+walkDepartures.test.ts: forms state no call for a stretch walked forward and again inverted where another haplotype deletes inside it
+walkDepartures.test.ts: forms state no call for a tandem copy at a site inside the R it walks twice
+walkDepartures.test.ts: getFormsForRange reports its one read
+walkDepartures.test.ts: in a file with revisited:i:0 every read holding a base sees its passes, so two windows give a haplotype the same R covered once on the range they share
+walkDepartures.test.ts: is none where the stretch lies no further off than the contig there and back is long, as in a tandem copy
+walkDepartures.test.ts: is sequence of the walk’s own where it leaves, not a deletion and a tandem copy of the R between
+walkDepartures.test.ts: keeps the departures the walk makes inside the copy
 walkDepartures.test.ts: keeps to FORMS_STEP_BUDGET steps at least, whatever smaller budget its caller gives
+walkDepartures.test.ts: leaves a call over the R it jumps across, and none inside a copy the walk passes in its place too
+walkDepartures.test.ts: leaves what the walk does the other way round between leaving and returning as it was
+walkDepartures.test.ts: on 200,000 random chains of three or more jumps
 walkDepartures.test.ts: one flank is enough to tell an inversion from a walk stored back to front
 walkDepartures.test.ts: past maxBp reads the range alone, where a change crossing its edge states nothing
+walkDepartures.test.ts: past maxBp reports the read of the range alone
 walkDepartures.test.ts: paths named with no haplotype field are their sample’s, so a forms cut lists the header’s haplotypes and no other
 walkDepartures.test.ts: reads a range no change crosses as getFormsForRange does
 walkDepartures.test.ts: reads an unloaded walk as its loaded one when a piece of it lies in another tile
 walkDepartures.test.ts: reads each haplotype as its walks loaded when a departure covers own steps of an unloaded piece, or a piece runs against R
 walkDepartures.test.ts: reads each haplotype as its walks loaded when an unloaded piece holds its contig's first or last steps
 walkDepartures.test.ts: reads no detail unit
+walkDepartures.test.ts: reads the same on a contig stored against R
 walkDepartures.test.ts: reads unloaded pieces as the unabridged file gives them
+walkDepartures.test.ts: replaces the R between where the walk returns further on
+walkDepartures.test.ts: reports each phase as it starts: records per widening, then fetching, cutting and departures per read
 walkDepartures.test.ts: steps off R between abutting R steps insert at a point
 walkDepartures.test.ts: steps off R in place of a stretch of R replace it
 walkDepartures.test.ts: steps off R past either end of a walk are no departure
+walkDepartures.test.ts: steps two fragments of a path both hold count as one pass
+walkDepartures.test.ts: takes no widening from a deletion ending where the range starts or starting where it ends
 walkDepartures.test.ts: takes no widening from a haplotype it excludes
 walkDepartures.test.ts: throws DepartureReadError past its departure byte budget
 walkDepartures.test.ts: throws RegionTooLargeError past its byte budget
 walkDepartures.test.ts: throws on a contig both haplotypes of a diploid reference sample hold
+walkDepartures.test.ts: to several copies in turn is one insertion, whichever strand it walks them on
 walkDepartures.test.ts: widens past a change crossing an edge until each change is read whole
+walkEvents.test.ts: %s: every row agrees with check-events.py, at both levels
+walkEvents.test.ts: %s: walks:Z: is the FNV-1a 64 of the walk file's directory
+walkEvents.test.ts: FNV-1a 64 of nothing and of "a"
+walkEvents.test.ts: a WalkFile given no events file reads none and gives undefined
+walkEvents.test.ts: a built events file of a good row reads as the writer's would
+walkEvents.test.ts: a caller that changes its result changes no other caller's
+walkEvents.test.ts: a level other than coarse or all is refused
+walkEvents.test.ts: a row of a kind not known and a tag not known are ignored
+walkEvents.test.ts: a sequence with no fine unit reads the coarse unit alone at either level
+walkEvents.test.ts: a unit whose rows are refused is read again, not refused from held bytes
+walkEvents.test.ts: an events directory given as a walk directory is refused, and the other way round
+walkEvents.test.ts: an events file built from another walk file is refused
+walkEvents.test.ts: an events filehandle needs its directory
+walkEvents.test.ts: an events header line that does not match its directory is refused
+walkEvents.test.ts: coarse reads the coarse unit alone; all adds the fine unit, once
+walkEvents.test.ts: cover of . is no haplotype
+walkEvents.test.ts: getEvents takes the contig as the reference sample names it
+walkEvents.test.ts: i*k is haplotype i, k times
+walkEvents.test.ts: parsed units are held within maxCacheBytes
+walkEvents.test.ts: refuses %s
+walkEvents.test.ts: there are events fixtures, with a sequence that has no fine unit
+walkEvents.test.ts: two units merge in order of start, end and bytes
+walkEvents.test.ts: walks:Z: does not tell apart two walk files whose units keep their lengths
 walkFile.test.ts: %s
 walkFile.test.ts: %s refuses a sequence the file lacks, listing those it holds
 walkFile.test.ts: 2^31 − 1 is read as itself, which is no placeholder
@@ -425,6 +524,8 @@ walkFile.test.ts: a cut's drawn stretch takes every pass over the window, not on
 walkFile.test.ts: a cut's links run the way a walk along the reference takes them
 walkFile.test.ts: a cut's tables carry the header's revisited count, NaN where it states none
 walkFile.test.ts: a cut's tables state the pass each step takes, NaN for a step off R
+walkFile.test.ts: a deletion abutting either edge does not widen the window
+walkFile.test.ts: a deletion crossing an edge by 1 bp widens the window to its far end
 walkFile.test.ts: a departure across a contig's W lines counts the bp the graph lacks as missing
 walkFile.test.ts: a departure computed from steps takes its ends' pass counts from the ref rows
 walkFile.test.ts: a departure inside a piece links its own steps to the steps either side: $links
@@ -481,6 +582,7 @@ walkFile.test.ts: a table read again after the read it shared failed reads only 
 walkFile.test.ts: a table whose entries cover every byte since the header is read, an entry of no bytes among them
 walkFile.test.ts: a table with %s is refused
 walkFile.test.ts: a tag after an abridged row's detail column names no other detail unit
+walkFile.test.ts: a tandem copy joined inside the window widens it to the start of the stretch it copies
 walkFile.test.ts: a tile cut partway through a gzip member is refused
 walkFile.test.ts: a tile fetched to attach gives its record the own steps and nothing else: $opts
 walkFile.test.ts: a tile with %s is refused
@@ -512,6 +614,7 @@ walkFile.test.ts: an abridged piece starting where the drawn stretch ends is not
 walkFile.test.ts: an abridged row's end takes the pass end@k names, else the one nearest its start
 walkFile.test.ts: an attach fetch reads an abridged piece's own steps where the cut reads the walk in full, and else holds a placeholder for them: $steps
 walkFile.test.ts: an expanding cut reads the detail units that touch in the file by one read, for the bytes and the tables of a file whose detail units lie apart
+walkFile.test.ts: an insertion at either edge touches the window without widening it
 walkFile.test.ts: an unloaded walk cuts to the fragment its loaded one does, a placeholder for its run of own steps, and lists the pieces it did not load
 walkFile.test.ts: an unread stretch beside an abridged piece the cut did not build has no breakpoint there, where its twin built without abridging states one
 walkFile.test.ts: detail records read at once, finishing in reverse, cut as reads one at a time do

@@ -29,7 +29,9 @@ CI runs these on every push:
   with the latest minor version of gfa-to-tabix, @gmod/gfa-tabix and gfaidx.
   `comparison/results/behind.tsv`, when present, lists the lags allowed
   while a re-measurement is owed, and a new release of a listed tool fails
-  the check again
+  the check again. A push checks gfa-to-tabix's own version alone
+  (`--offline`), and `versions.yml` checks all three every Monday
+- `cargo check` on the Rust version `Cargo.toml` names as the oldest
 - `scripts/check-walks.sh`: builds every walk fixture and runs the release
   checks on each file, after showing that those checks fail on broken files.
   On each file that states `revisited:i:0` it also writes the events file and

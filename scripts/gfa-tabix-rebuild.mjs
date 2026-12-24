@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The consumer-side check of claim C1: @gmod/gfa-tabix 13, the real
+// The consumer-side check of claim C1: @gmod/gfa-tabix 14, the real
 // reader of walk format 8, rebuilds from the walk files the tool writes every path exactly
 // as the GFA states it. Each fixture is built under the option sets of
 // check-walks.sh; each reference sample's file is opened as a WalkFile,

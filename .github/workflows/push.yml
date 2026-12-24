@@ -32,11 +32,25 @@ jobs:
       - run: python3 scripts/check-links.py
       - run: python3 scripts/check-claims.py
       - run: python3 docs/comparison/scripts/tables.py --check
-      - run: python3 docs/comparison/scripts/check-versions.py
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
+      # versions.yml holds the other tools' releases to it, which no push here
+      # brings on and no release here should wait for
+      - run: python3 docs/comparison/scripts/check-versions.py --offline
       - run: scripts/check-walks.sh target/release/gfa-to-tabix
       - run: python3 scripts/check-tier-source-plants.py target/release/gfa-to-tabix
+
+  msrv:
+    name: Builds on the oldest Rust that Cargo.toml names
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: rust
+        run: echo "version=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # v1
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+      - run: cargo check --locked
 
   parity:
     name: Byte parity with the JBrowse scripts and bandage-fold
@@ -81,7 +95,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: GMOD/gfa-tabix-js
-          ref: 838e0c0f7bcdfdf2320e64c0c9c570b4b32bd65c # v13.4.1
+          ref: dfe6128879179c46768c944d71b0ff6fa185601a # v14.4.2
           path: gfa-tabix-js
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
         with:
