@@ -13,7 +13,7 @@
 // names; haplotype.gfa names them HG002#1#chr1 and HG002#1#chr2.
 
 use std::fs;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::process::{Command, Output};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -444,4 +444,88 @@ fn the_header_names_the_graph_whatever_order_its_segments_come_in() {
     };
     assert_eq!(header("rgfa.gfa"), header("rgfa_reordered.gfa"));
     assert_ne!(header("rgfa.gfa"), header("island.gfa"));
+}
+
+fn scratch(name: &str) -> std::path::PathBuf {
+    let dir = std::env::temp_dir().join(format!("gfa-to-tabix-{name}-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+#[test]
+fn an_rgfa_segment_its_tags_do_not_place_is_refused() {
+    let dir = scratch("untagged");
+    let gfa = dir.join("g.gfa");
+    let index = |segment: &str, more: &str| {
+        let whole = "S\ts1\tACGT\tSN:Z:chr\tSO:i:0\tSR:i:0";
+        fs::write(&gfa, format!("{whole}\n{segment}\n{more}")).unwrap();
+        Command::new(env!("CARGO_BIN_EXE_gfa-to-tabix"))
+            .arg(&gfa)
+            .arg("-o")
+            .arg(dir.join("out"))
+            .output()
+            .unwrap()
+    };
+    for (segment, lacks) in [
+        ("S\ts2\tAC\tSN:Z:chr\tSR:i:0", "SO:i: tag"),
+        ("S\ts2\tAC\tSN:Z:chr\tSO:i:4", "SR:i: tag"),
+        (
+            "S\ts2\t*\tSN:Z:chr\tSO:i:4\tSR:i:0",
+            "sequence or LN:i: tag",
+        ),
+    ] {
+        let output = index(segment, "");
+        assert_eq!(output.status.code(), Some(1), "{segment}");
+        let error = String::from_utf8_lossy(&output.stderr).into_owned();
+        assert!(
+            error.contains(&format!("segment s2 has an SN:Z: tag and no {lacks}")),
+            "{error}"
+        );
+        assert!(!dir.join("out.graph.bed.gz").exists());
+    }
+    // a path places a segment whatever its tags lack
+    let placed = index("S\ts2\tAC\nS\ts3\tG\tSN:Z:chr", "P\tref\ts1+,s2+,s3+\t*\n");
+    assert!(placed.status.success(), "{placed:?}");
+    assert!(
+        index("S\ts2\t*\tLN:i:0\tSN:Z:chr\tSO:i:4\tSR:i:0", "")
+            .status
+            .success()
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_bgzf_input_cut_between_two_blocks_is_warned_of_once() {
+    let dir = scratch("cut");
+    let gfa = dir.join("g.gfa.gz");
+    let whole = {
+        let mut out = noodles_bgzf::io::Writer::new(Vec::new());
+        out.write_all(b"S\t1\tACGT\nP\tR#0#c\t1+\t*\nP\tH#1#c\t1+\t*\n")
+            .unwrap();
+        out.finish().unwrap()
+    };
+    let run = |bytes: &[u8], args: &[&str]| {
+        fs::write(&gfa, bytes).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_gfa-to-tabix"))
+            .arg(&gfa)
+            .args(args)
+            .arg("-o")
+            .arg(dir.join("out"))
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8_lossy(&output.stderr)
+            .matches("has no BGZF end-of-file block, so it may be cut short")
+            .count()
+    };
+    let cut = &whole[..whole.len() - 28];
+    for args in [&["--reference", "R"][..], &["--walks", "--refs", "R"]] {
+        assert_eq!(run(&whole, args), 0);
+        assert_eq!(run(cut, args), 1);
+    }
+    // plain gzip has no such block
+    let mut plain = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+    plain.write_all(b"S\t1\tACGT\nP\tR#0#c\t1+\t*\n").unwrap();
+    assert_eq!(run(&plain.finish().unwrap(), &["--reference", "R"]), 0);
+    fs::remove_dir_all(&dir).unwrap();
 }

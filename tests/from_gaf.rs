@@ -640,3 +640,81 @@ fn an_rgfa_on_stdin_is_refused() {
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("needs a file, not stdin or a pipe"));
 }
+
+// The fixtures' rGFA rewritten line by line, with its walks from the GAFs
+fn on_rewritten(rewrite: impl Fn(&str) -> String) -> (Output, String) {
+    let dir = scratch();
+    let rgfa = dir.join("graph.rgfa");
+    let text = fs::read_to_string(fixture("from-gaf.rgfa")).unwrap();
+    fs::write(&rgfa, text.lines().map(rewrite).collect::<String>()).unwrap();
+    let result = from_gaf(
+        rgfa.to_str().unwrap(),
+        &[&fixture("from-gaf-a.gaf"), &fixture("from-gaf-b.gaf")],
+    );
+    fs::remove_dir_all(&dir).unwrap();
+    result
+}
+
+#[test]
+fn an_rgfa_with_windows_line_ends_reads_the_same() {
+    let (_, unix) = on_rewritten(|line| format!("{line}\n"));
+    assert!(unix.contains("W\tref\t1\tchr\t"));
+    let (output, windows) = on_rewritten(|line| format!("{line}\r\n"));
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(windows, unix);
+}
+
+#[test]
+fn a_segment_with_no_bases_has_its_ln_tags_length() {
+    let (_, whole) = on_rewritten(|line| format!("{line}\n"));
+    let (output, bare) = on_rewritten(|line| {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[0] == "S" {
+            assert_eq!(f[3], format!("LN:i:{}", f[2].len()));
+            format!("S\t{}\t*\t{}\n", f[1], f[3..].join("\t"))
+        } else {
+            format!("{line}\n")
+        }
+    });
+    assert!(output.status.success(), "{output:?}");
+    // the same graph, each segment a length in place of its bases
+    let expected: Vec<String> = whole
+        .lines()
+        .map(|line| match line.split('\t').collect::<Vec<_>>()[..] {
+            ["S", id, bases] => format!("S\t{id}\t*\tLN:i:{}", bases.len()),
+            _ => line.to_string(),
+        })
+        .collect();
+    assert_eq!(bare.lines().collect::<Vec<_>>(), expected);
+}
+
+#[test]
+fn a_segment_with_no_length_is_refused() {
+    let (output, _) = on_rewritten(|line| {
+        format!("{line}\n").replace("\ts3\tGGGGGTTTTT\tLN:i:10\t", "\ts3\t*\t")
+    });
+    assert_eq!(output.status.code(), Some(1));
+    let error = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(
+        error.contains("s3 has no sequence and no LN:i: tag"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_segment_not_named_as_minigraph_does_or_stated_twice_is_refused() {
+    let refusal = |from: &str, to: &str| {
+        let (output, _) = on_rewritten(|line| format!("{line}\n").replace(from, to));
+        assert_eq!(output.status.code(), Some(1));
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    };
+    for name in ["12", "x2", "s", "s2a"] {
+        let error = refusal("S\ts2\t", &format!("S\t{name}\t"));
+        assert!(
+            error.contains(&format!("segment {name} is not named s and a number")),
+            "{error}"
+        );
+    }
+    let error = refusal("S\ts7\t", "S\ts2\t");
+    assert!(error.contains("segment s2 has two S lines"), "{error}");
+}

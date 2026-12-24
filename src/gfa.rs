@@ -83,6 +83,8 @@ pub struct Graph {
     pub paths: Vec<Path>,
     pub overlap: Option<String>,
     pub misstated: Option<String>,
+    // the first segment whose SN tag comes without all that places it
+    pub untagged: Option<String>,
     // the N of each segment that states its sequence, where asked for
     pub n_bases: Option<Vec<Option<u64>>>,
 }
@@ -363,6 +365,19 @@ impl Graph {
             n_bases[node] = (cols[2] != b"*").then(|| {
                 let n = cols[2].iter().filter(|b| matches!(b, b'N' | b'n'));
                 n.count() as u64
+            });
+        }
+        if name.is_some() && self.untagged.is_none() {
+            let lacks = [
+                (offset.is_none(), "SO:i: tag"),
+                (rank.is_none(), "SR:i: tag"),
+                (self.lengths[node].is_none(), "sequence or LN:i: tag"),
+            ];
+            self.untagged = lacks.iter().find(|(lacks, _)| *lacks).map(|(_, what)| {
+                format!(
+                    "segment {} has an SN:Z: tag and no {what}, so its tags don't place it",
+                    text(cols[1])
+                )
             });
         }
         if let Some(name) = name {

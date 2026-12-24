@@ -3,7 +3,7 @@
 // writer reads the GFA itself. Ports jbrowse-components'
 // build_pangenome_graph.sh.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::{self, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -230,7 +230,7 @@ fn bubble_file(
     route: Route,
     gfatools: Result<Bubbler, String>,
     snarls: Option<&str>,
-    flipped: &HashSet<&[u8]>,
+    source: &bubbles::Source,
     prefix: &str,
 ) -> Result<bool, String> {
     let path = format!("{prefix}.bubbles.bed.gz");
@@ -253,7 +253,9 @@ fn bubble_file(
             eprintln!("note: {note}");
             Ok(false)
         }
-        (Route::Paths, _, Some(snarls)) => bubbles::run(snarls, prefix, 2, flipped).map(|()| true),
+        (Route::Paths, _, Some(snarls)) => {
+            bubbles::run(snarls, prefix, 2, Some(source)).map(|()| true)
+        }
         (Route::Paths, _, None) => {
             eprintln!("note: no --snarls given, {NO_BUBBLES}");
             Ok(false)
@@ -594,17 +596,15 @@ pub fn run(options: &Options) -> Result<(), String> {
     };
     eprintln!("{name} graph: {}", options.graph);
 
-    let flipped: HashSet<&[u8]> = graph
-        .node_ids
-        .iter()
-        .zip(&placed.flipped)
-        .filter(|&(_, &flipped)| flipped)
-        .map(|(id, _)| id.as_slice())
-        .collect();
     let (graph, placed, snarls) = (&graph, &placed, options.snarls.as_deref());
-    let flipped = &flipped;
     let (sample, bubbles, walks, tier) = thread::scope(|scope| {
-        let bubbles = scope.spawn(move || bubble_file(route, gfatools, snarls, flipped, prefix));
+        let bubbles = scope.spawn(move || {
+            let source = bubbles::Source {
+                names: &graph.node_ids,
+                flipped: &placed.flipped,
+            };
+            bubble_file(route, gfatools, snarls, &source, prefix)
+        });
         // An rGFA's fine index is anchored, with the contig layout beside it. A
         // plain GFA has the one index, in the contig layout: the anchored one
         // files a segment under every reference position its branch spans.

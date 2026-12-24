@@ -21,10 +21,10 @@ mod sorter;
 mod units;
 mod walks;
 
-use std::collections::HashSet;
 use std::fs::File;
-use std::io::{self, BufRead, BufReader, Read};
+use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom};
 use std::process;
+use std::sync::Mutex;
 
 use clap::Parser;
 use flate2::read::MultiGzDecoder;
@@ -37,10 +37,45 @@ use gfa::{Graph, Link};
 #[global_allocator]
 static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
 
+// Whether a file is BGZF without the empty block that ends one, as a download
+// cut between two blocks is. gzip reads such a file with no error
+fn is_cut_bgzf(path: &str) -> io::Result<bool> {
+    let mut file = File::open(path)?;
+    let mut head = [0; 14];
+    let mut tail = parallel_bgzf::EOF;
+    if file.metadata()?.len() < tail.len() as u64 {
+        return Ok(false);
+    }
+    file.read_exact(&mut head)?;
+    file.seek(SeekFrom::End(-(tail.len() as i64)))?;
+    file.read_exact(&mut tail)?;
+    let bgzf = head[..4] == [0x1f, 0x8b, 8, 4] && head[12..] == *b"BC";
+    Ok(bgzf && tail != parallel_bgzf::EOF)
+}
+
+// Says once for each input that it looks cut short, however often it is read
+fn warn_if_cut(path: &str) {
+    static WARNED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    // opening a pipe would take what it holds
+    if std::fs::metadata(path).is_ok_and(|file| file.is_file())
+        && is_cut_bgzf(path).unwrap_or(false)
+    {
+        let mut warned = WARNED.lock().expect("no thread panics holding it");
+        if !warned.iter().any(|p| p == path) {
+            eprintln!(
+                "warning: {path} has no BGZF end-of-file block, so it may be cut short, as by a \
+                 download that stopped"
+            );
+            warned.push(path.to_string());
+        }
+    }
+}
+
 fn open_input(path: &str) -> Result<Box<dyn BufRead>, String> {
     let mut raw: Box<dyn Read> = if path == "-" {
         Box::new(io::stdin())
     } else {
+        warn_if_cut(path);
         Box::new(File::open(path).map_err(|e| format!("{path}: {e}"))?)
     };
     let mut magic = Vec::with_capacity(2);
@@ -89,6 +124,8 @@ fn place_graph(
     let use_paths = reference.is_some() || (!graph.is_rgfa() && !graph.paths.is_empty());
     let placed = if use_paths || !graph.has_tags() {
         place::from_paths(&graph, reference)?
+    } else if let Some(untagged) = &graph.untagged {
+        return Err(format!("{gfa}: {untagged}"));
     } else {
         place::from_tags(&graph)
     };
@@ -293,7 +330,7 @@ fn run(cli: Cli) -> Result<(), String> {
             snarls,
             out,
             min_alleles,
-        } => bubbles::run(&snarls, &out, min_alleles, &HashSet::new()),
+        } => bubbles::run(&snarls, &out, min_alleles, None),
         Command::Paths { out, files } => paths::run(&out, &files),
         Command::FromGaf { rgfa, gafs, out } => from_gaf::run(&rgfa, &gafs, &out),
         Command::Events { walks, out } => events::run(&walks, out.as_deref().unwrap_or(&walks)),

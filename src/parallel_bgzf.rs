@@ -14,7 +14,7 @@ use noodles_bgzf::VirtualPosition;
 
 // htslib's block size, which leaves room for a stored block's overhead.
 const BLOCK: usize = 0xff00;
-const EOF: [u8; 28] = [
+pub const EOF: [u8; 28] = [
     0x1f, 0x8b, 0x08, 0x04, 0, 0, 0, 0, 0, 0xff, 0x06, 0, b'B', b'C', 0x02, 0, 0x1b, 0, 0x03, 0, 0,
     0, 0, 0, 0, 0, 0, 0,
 ];

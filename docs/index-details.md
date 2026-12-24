@@ -128,6 +128,8 @@ every window over it, more rows than a browser can load.
 - An rGFA has `SN`, `SO` and `SR` tags on every S line. The tool copies each
   S line's `SN` (sequence), `SO` (offset) and `SR` (rank: 0 for the reference,
   higher for a node another assembly contributed)
+- A segment with `SN` and no `SO`, no `SR`, or neither a sequence nor `LN` is
+  refused, since its tags don't place it
 - Written by: minigraph (`-cxggs`), and the minigraph stage of
   Minigraph-Cactus (`*.sv.gfa.gz`)
 - Command: `gfa-to-tabix graph.gfa.gz -o prefix`
@@ -229,10 +231,16 @@ The tool stops before writing anything on these:
   message says to blunt the graph first, or use an rGFA
 - `no P or W lines, and the S lines carry no rGFA tags`: the file has neither
   coordinate source
+- `segment s2 has an SN:Z: tag and no SO:i: tag`: an rGFA's tags don't place
+  the segment
 - `segment 12 has two S lines`: the walk writer refuses these files too
 - `path a,b#1#ctg names the assembly a,b.1, which holds a comma`: `#samples`
   lists assemblies comma-separated, so a comma in one would misnumber every
   `SB:H:` bit after it. SAM's reference names forbid commas too
+
+The tool warns, and goes on, where a bgzip-compressed input lacks the empty
+block that ends such a file. A download that stopped between two blocks lacks it,
+and reads as a smaller graph.
 
 ## Scale: memory, index size and coordinates past 512 Mb
 

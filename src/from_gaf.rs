@@ -135,6 +135,7 @@ fn each_line(
         > 0
     {
         let body = line.strip_suffix(b"\n").unwrap_or(&line);
+        let body = body.strip_suffix(b"\r").unwrap_or(body);
         let fields: Vec<&[u8]> = body.split(|&b| b == b'\t').collect();
         handle(&fields)?;
         line.clear();
@@ -741,8 +742,10 @@ fn read_graph(rgfa: &str) -> Result<Graph, String> {
         if f[0] == b"S" {
             columns(f, 3, rgfa)?;
             let node = segment(f[1])?;
-            let length = i64::try_from(f[2].len()).expect("a sequence fits in memory");
-            lengths.insert(node, length);
+            let length = length(f)?;
+            if lengths.insert(node, length).is_some() {
+                return Err(format!("segment s{node} has two S lines"));
+            }
             if tag(&f[3..], b"SR:i:") == Some(b"0") {
                 let name =
                     tag(&f[3..], b"SN:Z:").ok_or_else(|| format!("s{node} has no SN:Z: tag"))?;
@@ -775,7 +778,25 @@ fn read_graph(rgfa: &str) -> Result<Graph, String> {
 }
 
 fn segment(id: &[u8]) -> Result<u64, String> {
-    parse_u64(id.get(1..).unwrap_or_default(), "a segment id")
+    id.strip_prefix(b"s")
+        .and_then(|digits| parse_u64(digits, "").ok())
+        .ok_or_else(|| {
+            format!(
+                "segment {} is not named s and a number, as minigraph names them",
+                text(id)
+            )
+        })
+}
+
+// An S line's bp, by its LN:i: tag where it states no sequence
+fn length(f: &[&[u8]]) -> Result<i64, String> {
+    if f[2] == b"*" {
+        let ln = tag(&f[3..], b"LN:i:")
+            .ok_or_else(|| format!("{} has no sequence and no LN:i: tag", text(f[1])))?;
+        int(ln, "an LN:i: tag")
+    } else {
+        Ok(i64::try_from(f[2].len()).expect("a sequence fits in memory"))
+    }
 }
 
 fn sign(handle: Handle) -> &'static [u8] {
@@ -792,6 +813,11 @@ fn put_link(out: &mut Out, (a, b): Link) -> Result<(), String> {
         sign(b),
         b"0M",
     ])
+}
+
+// A segment with a length and no bases
+fn put_bare(out: &mut Out, id: &str, bp: i64) -> Result<(), String> {
+    out.put(&[b"S", id.as_bytes(), b"*", format!("LN:i:{bp}").as_bytes()])
 }
 
 // The rGFA's segments and links, then the ones the walks add. The bases of an
@@ -812,17 +838,18 @@ fn write_graph(
                     node,
                     reversed: false,
                 },
-                length: f[2].len() as i64,
+                length: length(f)?,
             };
             let parts = segments.parts(&whole);
             let mut start = 0;
             for part in &parts {
                 let end = start + part.length as usize;
-                out.put(&[
-                    b"S",
-                    part.handle.node.to_string().as_bytes(),
-                    &f[2][start..end],
-                ])?;
+                let id = part.handle.node.to_string();
+                if f[2] == b"*" {
+                    put_bare(out, &id, part.length)?;
+                } else {
+                    out.put(&[b"S", id.as_bytes(), &f[2][start..end]])?;
+                }
                 start = end;
             }
             for pair in parts.windows(2) {
@@ -845,8 +872,7 @@ fn write_graph(
         _ => Ok(()),
     })?;
     for (&(_, _, bp), id) in &segments.insertions {
-        let length = format!("LN:i:{bp}");
-        out.put(&[b"S", id.to_string().as_bytes(), b"*", length.as_bytes()])?;
+        put_bare(out, &id.to_string(), bp)?;
     }
     for walk in walks {
         for pair in walk.steps.windows(2) {

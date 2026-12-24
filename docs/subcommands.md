@@ -206,6 +206,9 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 - The reference's contig names in the VCF must match the segment files', so
   rename a PanSN path with `bcftools annotate --rename-chrs` first
 - `--min-alleles N` skips a snarl with fewer than N traversals (default 2)
+- vg numbers segments anew where their names are not integers, or where it cuts
+  long ones. `vg deconstruct -O` on the graph's GBZ writes the names the GFA has.
+  `build` refuses a VCF with a segment the graph lacks
 - `build` keeps track of the segments it turned forward
   ([plain GFA](index-details.md#plain-gfa-with-paths)), so a segment the
   reference reads reversed is no inversion. `bubbles` alone reads no graph, so
@@ -361,7 +364,8 @@ track draws with no colour config:
 - **In:** a minigraph rGFA, which has no W or P lines, and each assembly
   mapped back onto it with `minigraph -cxasm --vc`. The contigs and the
   rGFA's `SN` names are PanSN, `sample#hap#seqid`, and a GAF written without
-  `--vc` is refused. The rGFA is read twice, so it must be a file and not a pipe
+  `--vc` is refused, as is an rGFA whose segments are not named `s1`, `s2` as
+  minigraph names them. The rGFA is read twice, so it must be a file and not a pipe
 - **Out:** a base-level GFA that `--walks` reads: the rGFA's segments and
   links, `s123` renamed `123`, and a W line per stretch of each contig
 

@@ -94,3 +94,30 @@ fn a_record_at_pos_0_is_refused() {
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("POS \"0\" is not a positive number"));
 }
+
+#[test]
+fn segments_keep_names_that_are_no_integers() {
+    let dir =
+        std::env::temp_dir().join(format!("gfa-to-tabix-bubbles-names-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("s.vcf"),
+        "x\t5\t>s.a>s_d\tG\tT\t60\t.\tAT=>s.a>sb>s_d,>s.a<sc>s_d;LV=0\n",
+    )
+    .unwrap();
+    let output = Command::new(BINARY)
+        .arg("bubbles")
+        .arg("--snarls")
+        .arg(dir.join("s.vcf"))
+        .arg("-o")
+        .arg(dir.join("out"))
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let mut text = String::new();
+    MultiGzDecoder::new(fs::File::open(dir.join("out.bubbles.bed.gz")).unwrap())
+        .read_to_string(&mut text)
+        .unwrap();
+    fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(text, "x\t4\t5\t4\t2\t1\t1\t1\t.\t.\t.\ts.a@4,s_d\n");
+}

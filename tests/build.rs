@@ -934,3 +934,53 @@ fn a_graph_and_an_output_prefix_are_required() {
     .unwrap();
     assert_eq!(output.status.code(), Some(2));
 }
+
+// vg numbers segments anew where their names are no integers, and
+// `vg deconstruct -O` writes the graph's own
+#[test]
+fn a_snarl_vcf_with_segments_the_graph_lacks_is_refused() {
+    let dir = scratch();
+    let (gfa, snarls) = (dir.join("g.gfa"), dir.join("snarls.vcf"));
+    fs::write(
+        &gfa,
+        "S\tsa\tACGT\nS\tsb\tG\nS\tsc\tT\nS\tsd\tACGA\n\
+         L\tsa\t+\tsb\t+\t0M\nL\tsa\t+\tsc\t+\t0M\nL\tsb\t+\tsd\t+\t0M\n\
+         L\tsc\t+\tsd\t+\t0M\nP\tx\tsa+,sb+,sd+\t*\nP\ty\tsa+,sc+,sd+\t*\n",
+    )
+    .unwrap();
+    let run = |record: &str| {
+        fs::write(&snarls, record).unwrap();
+        let out = dir.join("out");
+        let args = [&gfa, &out, &snarls].map(|path| path.to_str().unwrap());
+        build(
+            &dir,
+            &[
+                args[0],
+                "-o",
+                args[1],
+                "--reference",
+                "x",
+                "--snarls",
+                args[2],
+            ],
+            None,
+        )
+    };
+    let output = run("x\t5\t>1>4\tG\tT\t60\t.\tAT=>1>2>4,>1>3>4;LV=0\n");
+    assert_eq!(output.status.code(), Some(1));
+    let error = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(
+        error.contains("the snarl >1>4 has the segment 1, which the graph lacks")
+            && error.contains("vg deconstruct -O"),
+        "{error}"
+    );
+    assert!(!dir.join("out.bubbles.bed.gz").exists());
+    assert!(!dir.join("out.config.json").exists());
+    let output = run("x\t5\t>sa>sd\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n");
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        gunzip(&dir.join("out.bubbles.bed.gz")),
+        "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\tsa@4,sd\n"
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}

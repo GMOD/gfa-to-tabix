@@ -16,6 +16,7 @@ use std::collections::HashSet;
 use std::io::BufRead;
 
 use crate::bed::Writer;
+use crate::intern::Interner;
 
 struct Bubble {
     chrom: String,
@@ -29,26 +30,24 @@ struct Bubble {
     ids: Vec<String>,
 }
 
-// The steps of a signed node path, `>2<4>5`: orientation and numeric id.
+// The steps of a signed node path, `>2<4>5`: orientation and segment name
 fn steps(path: &str) -> Vec<(char, &str)> {
-    let bytes = path.as_bytes();
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'<' || bytes[i] == b'>' {
-            let digits = bytes[i + 1..]
-                .iter()
-                .take_while(|b| b.is_ascii_digit())
-                .count();
-            if digits > 0 {
-                out.push((bytes[i] as char, &path[i + 1..i + 1 + digits]));
-                i += 1 + digits;
-                continue;
-            }
-        }
-        i += 1;
-    }
-    out
+    path.match_indices(['<', '>'])
+        .filter_map(|(at, sign)| {
+            let name = &path[at + 1..];
+            let name = &name[..name.find(['<', '>']).unwrap_or(name.len())];
+            let orientation = if sign == "<" { '<' } else { '>' };
+            (!name.is_empty()).then_some((orientation, name))
+        })
+        .collect()
+}
+
+// The graph a snarl VCF was made from: its segments' names, and by segment
+// whether the index turned it to read forward, as `place::flip` does. A step
+// on one it turned reads reversed when the VCF writes it `>`
+pub struct Source<'a> {
+    pub names: &'a Interner,
+    pub flipped: &'a [bool],
 }
 
 fn info<'a>(field: &'a str, key: &str) -> Option<&'a str> {
@@ -59,13 +58,12 @@ fn info<'a>(field: &'a str, key: &str) -> Option<&'a str> {
     })
 }
 
-// `flipped` lists the segments the graph's index turned to read forward, as
-// `place::flip` does; a step on one reads reversed when the VCF writes it `>`.
+// Without `source` the segments go unchecked, and none counts as turned
 pub fn run(
     vcf: &str,
     prefix: &str,
     min_alleles: usize,
-    flipped: &HashSet<&[u8]>,
+    source: Option<&Source>,
 ) -> Result<(), String> {
     let (mut total, mut top) = (0, 0);
     let mut bubbles: Vec<Bubble> = Vec::new();
@@ -99,6 +97,25 @@ pub fn run(
             .filter(|&pos| pos > 0)
             .ok_or_else(|| format!("{vcf}: POS {:?} is not a positive number", f[1]))?;
         let boundary: Vec<&str> = steps(f[2]).into_iter().map(|(_, id)| id).collect();
+        // whether the index turned a segment, refusing one the graph lacks
+        let turned = |id: &str| match source {
+            None => Ok(false),
+            Some(source) => source
+                .names
+                .get(id.as_bytes())
+                .map(|segment| source.flipped[segment as usize])
+                .ok_or_else(|| {
+                    format!(
+                        "{vcf}: the snarl {} has the segment {id}, which the graph lacks. vg \
+                         numbers segments anew where their names are no integers or it cuts them; \
+                         `vg deconstruct -O` on the graph's GBZ writes the graph's own names",
+                        f[2]
+                    )
+                }),
+        };
+        for id in &boundary {
+            turned(id)?;
+        }
         let mut segments: HashSet<&str> = HashSet::new();
         let mut inversion = false;
         for traversal in &traversals {
@@ -107,7 +124,7 @@ pub fn run(
                 // a reverse step on an interior segment reads that piece
                 // backwards; a snarl written `<5<2` is the same snarl approached
                 // from the other end, so the boundaries are excluded
-                let reversed = (orientation == '<') != flipped.contains(id.as_bytes());
+                let reversed = (orientation == '<') != turned(id)?;
                 if reversed && !boundary.contains(&id) {
                     inversion = true;
                 }
