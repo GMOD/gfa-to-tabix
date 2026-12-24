@@ -1,58 +1,39 @@
 ---
 name: cut-flattens-split-inversion
-description: Released cut at chr17:44–47 Mb draws no 17q21.31 inversion although HG01123#1, one of the 8 hosted default haplotypes, carries it; joinRecords leaves its three records unjoined and graph-fold reads the reversed one as a reverse-strand contig; the key also gives no denominator for "1 to 9 haplotypes".
+description: At chr17:44–47 Mb the graph track draws no mark for the 17q21.31 inversion HG01123#1 carries, since its walk is three records parted by 167 and 176 kb the graph lacks. The fold's events list the inversion since bandage-core's graph-fold 6.1.0; the drawing does not use them.
 metadata:
   repo: bandage-core
 ---
 
-# A cut flattens an inversion split across records
+# An inversion split across records is not drawn
 
-Taken 2026-12-18, found by the critic of the overview tier's JBrowse
-pictures (`ada:~/work/plugin-overview-1218/review/panzoom.mp4`, 44–47 Mb).
-Diagnosis scripts `ada:~/work/cut-17q21-diag-1218/`.
+HG01123#1 comes back from the cut as three records: forward, reversed from
+46.444 to 45.578 Mb, and forward. Between them lie 167,005 and 176,036 bp of its
+contig that the graph has no node for. Found 2026-12-18 at chr17:44–47 Mb on the
+hosted HPRC demo; Porubsky 2022 has the inversion.
 
-- **Seen:** plugin 13.4.0, core 32.0.0, hosted HPRC demo, chr17:44–47 Mb.
-  Straight forward threads, no turn mark; key "1 to 9 haplotypes". The
-  overview at 42.5–48.5 Mb shows "inversion, 42 hap." (Porubsky 2022)
-- **Cause:** the cut reads GRCh38 and the config's 8 `defaultHaplotypes`.
-  HG01123#1 comes back as three records (forward, reversed
-  46.444→45.578 Mb, forward), with 167 and 176 kb of own sequence absent.
-  `threadFold.ts` `joinRecords` joins records of one contig only across
-  less than the fold size, so each folds alone, and graph-fold reads the
-  wholly reversed one as a reverse-strand contig. Folded at 200 kb the
-  records join and graph-fold reports the inversion
-- **Also:** nothing on screen says the counts are of 8 chosen haplotypes of
-  462 (`graphKey.ts` names the asked-for set only when some are missing)
-- **Chosen (Fable, 12-18):** join two records of one contig through a
-  length-only hollow node where the W-line gap equals both departures'
-  `missingBp`; unjoined where they disagree. Not the `joinRecords` join
-  across nothing (false deletions), not turn links from flanks, not a
-  refusal. Hidden turns: 90 of 1,022 genome 3 Mb bins, but near-certain at
-  17q21.31, 8p23.1 and 1q21. Being built on core and plugin branches
-  `elsewhere-join` (`ada:~/work/elsewhere-join-1218/`)
-- **Held:** graph-fold `reversed-record-inversion` d247609 (reports an
-  inversion the picture does not draw); release only after the join, if its
-  remaining cases draw a turn. Key line (core `key-chosen-haplotypes`,
-  plugin `chosen-haplotypes`) goes to the owner with the join's BEFORE/AFTER
-- **Built, 12-18:** graph-fold `length-only-junctions` (5b4287f no deletion
-  beside a length-only junction; 431b03a runs fold takes length-only so it
-  agrees with the cut), core `elsewhere-join` a29d68d1 (join, hollow
-  "not in the file" node, one width when one is drawn). Reviews: nothing
-  false, but without a turn mark 46–47 Mb reads as two ~170 kb blocks
-  replacing MAPT and a first reader saw no inversion. Next: `liftTurns`
-  marks the links into and out of a reversed run through a hollow node
-  (it skips placeholder ends today), pills above and below; outside checks
-  for the chr8 and HG00099/HG00133 joins. Release needs core's graph-fold
-  floor raised to the new release
-- **Turn drawn, 12-18:** core 4d0073ef puts the hollow node into the
-  reversed run over the band and the one out of it under, both links as
-  turns; plugin 05d1f398 adds core's turn row to the key (it was never
-  shown). Outside checks agree: HG01123#1 turns at 17q21.31 in the events
-  file; the HG00099/HG00133 233 kb joins and HG01123's chr8 81 kb join are
-  same-strand and draw no turn. No callset holds HG01123. A first reader
-  now sees unlabelled loops, not a straight line: not false, not yet an
-  inversion at a glance
-- **Follow-up, not in this release:** label a cut's turn loop with what it
-  is and how many shown haplotypes take it ("inversion, 1 of 8 hap."), as
-  the overview labels its inversions; new text, so reader, critic and
-  BEFORE/AFTER
+## Where it stands, 2026-12-24
+
+- **Drawn:** three forward threads with no rail and no key row at that view's
+  21.5 kb fold. A test in bandage-core's `src/threadFoldGaps.test.ts` holds it
+  so ("at 21.5 kb the three pieces draw no turn"). At a 200 kb fold the gaps are
+  under the threshold, the records join, and the inversion is drawn
+- **Known to the fold:** its events list the inversion, 45,578,419–46,444,470,
+  at 21.5 kb too (bandage-core 23acd54d)
+- **Done since:** the key says how many haplotypes were chosen of those in the
+  file (`chosenHaplotypesText`)
+
+## Ruled out
+
+Joining the records by a link across the gap. bandage-core 6c16df9c did it on
+18 December and f35f5487 took it out on the 20th: the link read as the two ends
+touching in the haplotype, as at GSTT1 in HG02583#1, where 15,804 bp lie
+between.
+
+## To try
+
+Draw the rail over the reversed record from the fold's event, with the pieces
+left apart. It is a new mark on existing drawings, so look at it before and
+after at 17q21.31, 8p23.1 and 1q21, and at GSTT1, where nothing should claim the
+ends touch. Of the genome's 1,022 bins of 3 Mb, 90 hid such a turn on
+18 December. Scripts: `ada:~/work/cut-17q21-diag-1218/`.

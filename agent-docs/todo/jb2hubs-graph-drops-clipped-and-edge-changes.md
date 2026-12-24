@@ -46,12 +46,11 @@ sweep holds strings and the page's case, not each change to a branch.
 
 The owner, 2026-12-18: "aim for the ideal fix not interim solutions". A
 refusal of the graph where it would miss a change (jb2hubs branch
-`graph-refuse`, started and stopped unfinished) is dropped. Case (a) is what
-core `elsewhere-join`'s hollow "not in graph" node draws
-(`cut-flattens-split-inversion.md`), released behind graph-fold's walker
-credit fix (`joined-gap-drops-a-walker.md`). Still needed: a drawing for a
-change whose far end lies past the window, the page drawing the graph at
-heading-only windows, and a gate that holds each change of 1 kb or more to a
+`graph-refuse`, started and stopped unfinished) is dropped. Case (a) has
+no drawing: core's join across such a gap was released and taken out again on
+2026-12-20 (`cut-flattens-split-inversion.md`). Still needed: that one, a
+drawing for a change whose far end lies past the window, the page drawing the
+graph at heading-only windows, and a gate that holds each change of 1 kb or more to a
 branch, its truth read from the walk file apart from the fold, failing on
 planted faults.
 

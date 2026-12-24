@@ -1,11 +1,25 @@
 ---
 name: tube-fold-range-rounding
-description: bandage-core's merged tube-map fold box (since 26.1.2, still in 29.1.1) captions a length range at more precision than its label uses ("99.84–99.85 kb" at LPA KIV-2); round both ends to the label's usual precision and show a range only when the rounded ends differ.
+description: bandage-core's merged tube-map box can caption a few bp of spread as a range ("99.84–99.85 kb" at LPA KIV-2), but only where the two lengths round to different values; one length would do on a box, with the exact bp left in the hover.
 metadata:
   repo: bandage-core
 ---
 
 # Round a folded box's length range
 
-- `sameDetour` boxes in `src/tubeMap/fold.ts` keep the shortest and longest carrier (`lengthSpan`), and `src/tubeMap/draw.ts:505` captions them with `formatBpSpan` (`src/graphLabels.ts:882`), which adds decimals until the two ends differ. At LPA KIV-2 that reads "99.84–99.85 kb", a 10 bp spread on a 100 kb box.
-- Round both ends as a single length is rounded ("99.8 kb"); keep a range only where the rounded ends differ ("200–260 bp" stays). Hover and details keep exact bp.
+`lengthCaption` in `src/tubeMap/draw.ts` captions a box with `formatBpSpan`
+(`src/graphLabels.ts`), which prints one length where both round to the same
+value and otherwise adds decimals until the two are as far apart as the lengths
+are. So the caption turns on where the lengths fall, checked 2026-12-24:
+
+- 99,840 and 99,850 bp read "99.8 kb"
+- 99,844 and 99,851 bp read "99.84–99.85 kb"
+
+Of spreads of 2, 7 and 20 bp on lengths of 10 to 200 kb, 5% print a range.
+
+- Caption the box with its longest length where the spread is smaller than the
+  last digit a single length shows. "200–260 bp" stays a range
+- Rounding both ends is not enough: the second pair would read "99.8–99.9 kb",
+  a spread of 100 bp
+- Change the caption alone. Labels, the key and hovers share `formatBpSpan`,
+  whose decimals are on purpose (bandage-core 4f4d2d02)

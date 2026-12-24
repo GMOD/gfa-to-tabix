@@ -129,6 +129,8 @@ Each check fails when a break is planted.
   `rows.show`, and in bandage-core's layout
 - Removed once the owner has seen the lanes fold as their replacement
   (memory `no-walk-lanes`)
+- Until then they get fixes and nothing new. So the strip of rows in a hosted
+  view, bandage-core 9fb63a97 on the branch `host-rows`, is not landed
 
 ## Owned elsewhere
 

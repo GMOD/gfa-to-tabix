@@ -27,7 +27,7 @@ design, an engineering salvage) agreed on the faults:
   hover to replace it; revisits appear nowhere. adb0d8b4 dropped stacked
   capsules and unlabelled turns uncounted
 - **graph-fold 4.3.0 went to npm before core's claims gate ran**, which then
-  failed (`todo/joined-gap-drops-a-walker.md`)
+  failed on a joined gap that dropped a walker, since fixed (core 8f87fe55)
 
 ## Approved plan (owner, 12-18)
 

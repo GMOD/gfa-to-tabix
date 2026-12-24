@@ -7,6 +7,10 @@ metadata:
 
 # Short turns and arch feet under stress
 
+Since this was filed the limit fell from 33 to 12 px (`TURN_MIN_PX`,
+bandage-core `src/util/edgeCurves.ts`), and an inversion is drawn as a rail. Look
+at GSTT1 again before anything else; the kinked feet have not been rechecked.
+
 32.0.0 loops an inversion round the stretch it turns only where the stretch
 spans 33 px or more. GSTT1 (chr22, unfolded, stress) has a 2.2 kb turn at
 the right foot of its 37.2 kb arch: it lies on the band with no key row, and

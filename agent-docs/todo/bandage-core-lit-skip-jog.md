@@ -16,3 +16,17 @@ it no longer matches its key row.
 
 Any change of shape is a visible change: show it to the owner as
 BEFORE/AFTER first.
+
+## Beside it, when this is worked on
+
+Lit skips are thin, 0.4 of the lane, since bandage-core 35.2.0. That left two
+things not worth doing on their own:
+
+- The `skips 70.3 kb` label again near the far end, or kept in view along the
+  strand. It is at the near end on purpose (`openSkipSpots`)
+- The anchored layout's arch leaves the strand just short of its rounded end,
+  which shows as a knob at UGT2B17
+
+Before a picture of a deletion says who lacks a gene, check the haplotype
+against `jbrowse.org/pangenome/hprc-grch38/genes/<haplotype>.genes.bed.gz`: at
+GSTM1, HG03041#2 has the gene, drawn as a skip with an insertion beside it.
