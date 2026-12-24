@@ -982,5 +982,65 @@ fn a_snarl_vcf_with_segments_the_graph_lacks_is_refused() {
         gunzip(&dir.join("out.bubbles.bed.gz")),
         "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\tsa@4,sd\n"
     );
+    // a contig the graph lacks, as in a VCF of the whole genome
+    let output = run("x\t5\t>sa>sd_1\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n\
+                      z\t5\t>7>9\tG\tT\t60\t.\tAT=>7>8>9,>7>9;LV=0\n");
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(gunzip(&dir.join("out.bubbles.bed.gz")).lines().count(), 2);
+    // vg's new numbers can all be names the graph has
+    let output = run("x\t5\t>sb>sd\tG\tT\t60\t.\tAT=>sb>sc>sd,>sb>sd;LV=0\n");
+    assert_eq!(output.status.code(), Some(1));
+    let error = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(
+        error.contains("the snarl >sb>sd steps >sb>sc, which no link joins"),
+        "{error}"
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+// reversed.gfa's reference reads segment 2 reversed, so no snarl over it is an
+// inversion, whatever the VCF calls the contig
+#[test]
+fn a_snarl_is_read_by_the_graphs_strands_whatever_its_contig_is_called() {
+    let dir = scratch();
+    let (out, snarls) = (dir.join("out"), dir.join("snarls.vcf"));
+    let run = |contig: &str, pos: u64, walks: &str| {
+        let id = "\t>1>4\tGG\tG\t60\t.\tAT=";
+        fs::write(&snarls, format!("{contig}\t{pos}{id}{walks};LV=0\n")).unwrap();
+        let output = build(
+            &dir,
+            &[
+                &fixture("reversed.gfa"),
+                "-o",
+                out.to_str().unwrap(),
+                "--reference",
+                "ref",
+                "--snarls",
+                snarls.to_str().unwrap(),
+            ],
+            None,
+        );
+        let error = String::from_utf8_lossy(&output.stderr).into_owned();
+        (output.status.success(), error)
+    };
+    let (own, other) = (">1<2>4,>1>3>4", ">1<2>4,>1>4<3");
+    for (contig, pos, checked) in [
+        ("ref#1#chr", 5, true),
+        ("chr", 5, true),
+        ("ref#1#chr:3-9", 2, true),
+        ("renamed", 5, false),
+        ("alt#1#chr", 5, false),
+        // past the graph's end, as in a VCF of the whole chromosome
+        ("ref#1#chr", 5000, false),
+    ] {
+        let (built, error) = run(contig, pos, own);
+        assert!(built, "{contig}:{pos}: {error}");
+        assert_eq!(error.contains("none was checked"), !checked, "{error}");
+        let row = gunzip(&dir.join("out.bubbles.bed.gz"));
+        let inversion = row.split('\t').nth(5);
+        assert_eq!(inversion, Some("0"), "{contig}:{pos}: {row}");
+        let (built, error) = run(contig, pos, other);
+        assert_eq!(built, !checked, "{contig}:{pos}: {error}");
+    }
     fs::remove_dir_all(&dir).unwrap();
 }

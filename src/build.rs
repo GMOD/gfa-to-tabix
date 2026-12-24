@@ -230,7 +230,8 @@ fn bubble_file(
     route: Route,
     gfatools: Result<Bubbler, String>,
     snarls: Option<&str>,
-    source: &bubbles::Source,
+    graph: &Graph,
+    placed: &Placed,
     prefix: &str,
 ) -> Result<bool, String> {
     let path = format!("{prefix}.bubbles.bed.gz");
@@ -253,9 +254,13 @@ fn bubble_file(
             eprintln!("note: {note}");
             Ok(false)
         }
-        (Route::Paths, _, Some(snarls)) => {
-            bubbles::run(snarls, prefix, 2, Some(source)).map(|()| true)
-        }
+        (Route::Paths, _, Some(snarls)) => bubbles::run(
+            snarls,
+            prefix,
+            2,
+            Some(&bubbles::Source::new(graph, placed)),
+        )
+        .map(|()| true),
         (Route::Paths, _, None) => {
             eprintln!("note: no --snarls given, {NO_BUBBLES}");
             Ok(false)
@@ -598,13 +603,8 @@ pub fn run(options: &Options) -> Result<(), String> {
 
     let (graph, placed, snarls) = (&graph, &placed, options.snarls.as_deref());
     let (sample, bubbles, walks, tier) = thread::scope(|scope| {
-        let bubbles = scope.spawn(move || {
-            let source = bubbles::Source {
-                names: &graph.node_ids,
-                flipped: &placed.flipped,
-            };
-            bubble_file(route, gfatools, snarls, &source, prefix)
-        });
+        let bubbles =
+            scope.spawn(move || bubble_file(route, gfatools, snarls, graph, placed, prefix));
         // An rGFA's fine index is anchored, with the contig layout beside it. A
         // plain GFA has the one index, in the contig layout: the anchored one
         // files a segment under every reference position its branch spans.

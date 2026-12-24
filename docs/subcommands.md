@@ -197,7 +197,7 @@ so for a plain GFA this command writes the file that `gfatools` writes for an
 rGFA.
 
 ```bash
-vg deconstruct -P K12 -a graph.gbz > graph.snarls.vcf
+vg deconstruct -P K12 -a -O graph.gbz > graph.snarls.vcf
 gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 ```
 
@@ -206,9 +206,11 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 - The reference's contig names in the VCF must match the segment files', so
   rename a PanSN path with `bcftools annotate --rename-chrs` first
 - `--min-alleles N` skips a snarl with fewer than N traversals (default 2)
-- vg numbers segments anew where their names are not integers, or where it cuts
-  long ones. `vg deconstruct -O` on the graph's GBZ writes the names the GFA has.
-  `build` refuses a VCF with a segment the graph lacks
+- `-O` makes `vg deconstruct` write the names the GFA has. Without it, vg numbers
+  segments anew where their names are not integers or it cuts long ones.
+  `build` refuses a VCF where a snarl on the stretch of reference the graph
+  covers has a segment the graph lacks, or a step no link joins. It notes where
+  it could check none, as when the VCF's contigs have other names
 - `build` keeps track of the segments it turned forward
   ([plain GFA](index-details.md#plain-gfa-with-paths)), so a segment the
   reference reads reversed is no inversion. `bubbles` alone reads no graph, so

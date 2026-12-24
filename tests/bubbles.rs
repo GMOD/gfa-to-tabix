@@ -95,16 +95,10 @@ fn a_record_at_pos_0_is_refused() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("POS \"0\" is not a positive number"));
 }
 
-#[test]
-fn segments_keep_names_that_are_no_integers() {
-    let dir =
-        std::env::temp_dir().join(format!("gfa-to-tabix-bubbles-names-{}", std::process::id()));
+fn bubbles_of(name: &str, vcf: &str) -> String {
+    let dir = std::env::temp_dir().join(format!("gfa-to-tabix-{name}-{}", std::process::id()));
     fs::create_dir_all(&dir).unwrap();
-    fs::write(
-        dir.join("s.vcf"),
-        "x\t5\t>s.a>s_d\tG\tT\t60\t.\tAT=>s.a>sb>s_d,>s.a<sc>s_d;LV=0\n",
-    )
-    .unwrap();
+    fs::write(dir.join("s.vcf"), vcf).unwrap();
     let output = Command::new(BINARY)
         .arg("bubbles")
         .arg("--snarls")
@@ -113,11 +107,38 @@ fn segments_keep_names_that_are_no_integers() {
         .arg(dir.join("out"))
         .output()
         .unwrap();
-    assert!(output.status.success());
+    assert!(output.status.success(), "{output:?}");
     let mut text = String::new();
     MultiGzDecoder::new(fs::File::open(dir.join("out.bubbles.bed.gz")).unwrap())
         .read_to_string(&mut text)
         .unwrap();
     fs::remove_dir_all(&dir).unwrap();
-    assert_eq!(text, "x\t4\t5\t4\t2\t1\t1\t1\t.\t.\t.\ts.a@4,s_d\n");
+    text
+}
+
+#[test]
+fn segments_keep_names_that_are_no_integers() {
+    assert_eq!(
+        bubbles_of(
+            "names",
+            "x\t5\t>s.a>s_4\tG\tT\t60\t.\tAT=>s.a>sb>s_4,>s.a<sc>s_4;LV=0\n"
+        ),
+        "x\t4\t5\t4\t2\t1\t1\t1\t.\t.\t.\ts.a@4,s_4\n"
+    );
+}
+
+// The boundary `<4<1_2` has no interior step reversed, so a boundary read as
+// `1_2` would make 1 an interior one and the bubble an inversion
+#[test]
+fn a_record_vcfwave_split_or_bcftools_joined_has_its_snarls_segments() {
+    for id in ["<4<1", "<4<1_2", "<4<1_1;<4<1_2"] {
+        assert_eq!(
+            bubbles_of(
+                "suffix",
+                &format!("x\t5\t{id}\tG\tT\t60\t.\tAT=<4>2<1,<4>3<1;LV=0\n")
+            ),
+            "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\t4@4,1\n",
+            "{id}"
+        );
+    }
 }
