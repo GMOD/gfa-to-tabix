@@ -67,10 +67,11 @@ const { autoFoldBp } = await bc('graphTransform')
 const WEBSITE_PX = 900
 const autoBelow = (route, w) => autoFoldBp({ nodes: [] }, { data: { region: `w:${w.start}-${w.end}` }, ...(route === 'website' ? { width: WEBSITE_PX } : {}) })
 // a folded node that stands for alleles of several lengths heads its hover with
-// their range: each printed head held to the lengths of the fold's own alleles
+// their range: each printed head held to the lengths of the fold's own alleles,
+// of a fold that joins what bandage-core's does (its JOINS)
 const printedLengths = (runs, belowBp, graph) => {
   const ready = threadRunsInput(runs)
-  const raw = ready.input && foldRuns(ready.input, { threshold: belowBp, cluster: true, referenceRevisits: 0 })
+  const raw = ready.input && foldRuns(ready.input, { threshold: belowBp, cluster: true, ...JOINS, referenceRevisits: 0 })
   return (raw?.folded ? raw.branches : []).flatMap(branch => {
     const node = graph.nodes.find(n => n.name === branch.nodes[0])
     const sizes = (branch.alleles ?? []).map(a => a.insertedBp)
@@ -81,7 +82,7 @@ const printedLengths = (runs, belowBp, graph) => {
     return node && branch.insertedBp > 0 && head !== want ? [{ node: node.name, head, want }] : []
   })
 }
-const { haplotypeName } = await bc('threadFold')
+const { haplotypeName, JOINS } = await bc('threadFold')
 const { loadGraph } = await bc('pipeline')
 const print = await printers(stack)
 const H = env.JB2HUBS ? await hubs(env.JB2HUBS, url) : undefined

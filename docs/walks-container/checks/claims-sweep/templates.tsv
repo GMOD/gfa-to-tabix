@@ -211,6 +211,7 @@ Edge: {ref}:{n} → {bp}–{bp}	bc-hover-edge	no
 Edge: {bp}–{bp} → {ref}:{n}	bc-hover-edge	no
 Edge: {ref}:{n} → {ref}:{n}, outside the region	bc-hover-edge	no
 Edge: {ref}:{n}, outside the region → {ref}:{n}	bc-hover-edge	no
+Edge: {ref}:{n}, outside the region → {ref}, left of the view	bc-hover-edge	no
 Edge: {bp} → {ref}, past the left edge	bc-hover-edge	no
 Edge: {ref}, past the left edge → {bp}	bc-hover-edge	no
 Edge: {ref}, past the right edge → {bp}	bc-hover-edge	no
@@ -248,6 +249,7 @@ skips {ref} past the region's edge	bc29-skip-key	no
 turns to read {ref} backwards	bc32-turn-key	no
 inversion	bc32-turn-key	no
 inversion, {n} of {n} hap.	bc39-inversion-count	no
+inversion, {n} hap.	bc39-inversion-count	no
 continues outside the region	bc26-line-end	yes
 link direction	bc32-link-heads	no
 Thickness	bc-width-keys	no
