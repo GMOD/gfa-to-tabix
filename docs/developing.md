@@ -47,6 +47,10 @@ CI runs these on every push:
   graph track, byte for byte but for which end a link is read from on two
   fixtures
 
+`scripts/index-to-rgfa.py` turns a contig-layout index back into its graph, with no
+bases or paths, so a coarse tier can be folded again when its GFA is gone. The
+hosted _E. coli_ tier was, on 2026-12-24.
+
 `scripts/check-windows.sh <gfa-to-tabix binary> <gfa-tabix-js checkout>`
 holds @gmod/gfa-tabix's cut over windows to `scripts/window-oracle.py`. It
 isn't in CI, because a run takes over an hour.

@@ -25,6 +25,12 @@ graph such as bovine29, whose reference repeats 27,474 segments and whose anchor
 tier is still far better: 1 of 40 windows of 14 kb at fault against contig's 20
 (`ada:~/claude-scratch/design-a-1222/`).
 
+The five-strain _E. coli_ pggb graph (2026-12-24, `scripts/check-tier.mjs` on its 50 bp
+tier, windows of 40 and 200 kb): contig fails 123 of 140 windows, with 529 outside
+alleles and 332 pieces that hold no reference; anchored fails 108, with none outside
+and 246 such pieces. jbrowse-components' `scripts/build_ecoli_pangenome_graph.sh`
+keeps contig because an anchored 15 kb window cut 628 segments of 715 kb, against 17.
+
 To do: measure it on more graphs (pggb HPRC chromosomes, a cactus human
 chromosome) to place a threshold between ~17 and ~4,000; `build` picks
 contig above it and logs why. Fly, dog and arabidopsis are built with
