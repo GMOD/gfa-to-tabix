@@ -9,7 +9,7 @@
 set -uo pipefail
 
 binary=$1
-version=${2:-39.3.0}
+version=${2:-40.0.0}
 data=$(dirname "$0")/../tests/data
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
