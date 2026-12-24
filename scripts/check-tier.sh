@@ -9,7 +9,7 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 modules=${CHECK_TIER_MODULES:-${TMPDIR:-/tmp}/gfa-to-tabix-check-tier}
-packages="@gmod/gfa-tabix@14.4.1 @gmod/tabix@3.13.2 @jbrowse/bandage-core@39.0.0"
+packages="@gmod/gfa-tabix@14.4.1 @gmod/tabix@3.13.2 @jbrowse/bandage-core@39.3.0"
 mkdir -p "$modules"
 if [ "$(cat "$modules/.installed" 2>/dev/null)" != "$packages" ]; then
   printf '{ "private": true, "type": "module" }\n' > "$modules/package.json"
