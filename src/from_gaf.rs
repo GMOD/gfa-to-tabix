@@ -9,6 +9,10 @@
 // link past what it skips, the segments cut where either starts or ends.
 // Smaller ones are added only to keep a walk within DRIFT of its contig, and at
 // its end inside the stretch it aligns, the largest first.
+//
+// With --gaps, a walk stops at a run of N in its contig that an indel lies beside.
+// A run of N is as long as its assembler made it, so an indel that holds one or
+// touches one measures nothing, and the sequence near one is often misassembled.
 
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -28,6 +32,9 @@ use crate::{open_input, parallel_bgzf};
 // The shortest variant minigraph puts in a graph, its -L
 const SHOWN: i64 = 50;
 const DRIFT: i64 = 1000;
+// How near a run of N an indel lies for it to be put down to the assembly. In 18
+// mouse assemblies, indels crowd to 1 kb and past it, thinning all the way out
+const BESIDE: i64 = 1000;
 // How far an alignment lies from the ones either side of it, and how many
 // times longer they are, for it to be left out as astray
 const ASTRAY: i64 = 1_000_000;
@@ -309,6 +316,48 @@ impl Alignment {
                 .collect(),
             small: HashSet::new(),
         })
+    }
+
+    // The stretches of the contig that hold an indel of SHOWN bp or more and the
+    // runs of N it lies beside. `gaps` are the contig's, in order, none overlapping
+    fn holes(&self, gaps: &[(i64, i64)]) -> Vec<(i64, i64)> {
+        let (mut contig, mut path) = (0, self.path.0);
+        let mut holes = Vec::new();
+        for &(place, bp) in &self.indels {
+            let from = contig + place - path;
+            contig = from + i64::from(bp.max(0));
+            path = place - i64::from(bp.min(0));
+            let (start, end) = if self.reversed {
+                (self.query.1 - contig, self.query.1 - from)
+            } else {
+                (self.query.0 + from, self.query.0 + contig)
+            };
+            let first = gaps.partition_point(|gap| gap.1 < start - BESIDE);
+            let beside = gaps[first..].iter().take_while(|gap| gap.0 <= end + BESIDE);
+            if i64::from(bp).abs() >= SHOWN
+                && let Some(last) = beside.last()
+            {
+                holes.push((start.min(gaps[first].0), end.max(last.1)));
+            }
+        }
+        holes
+    }
+
+    // The alignment without `holes`, which are in contig order
+    fn without(self, holes: &[(i64, i64)]) -> Vec<Alignment> {
+        let (from, to) = self.query;
+        if !holes.iter().any(|hole| hole.0 < to && from < hole.1) {
+            return vec![self];
+        }
+        let mut from = from;
+        let mut pieces = Vec::new();
+        for &(start, end) in holes.iter().chain(once(&(to, to))) {
+            if from < start.min(to) {
+                pieces.extend(self.clip((from, start.min(to))));
+            }
+            from = from.max(end);
+        }
+        pieces
     }
 
     // The step holding the path's base `at`
@@ -911,6 +960,62 @@ fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Conti
     Ok(contigs)
 }
 
+// By contig, its runs of N, from a BED file's first three columns
+type Gaps = HashMap<Vec<u8>, Vec<(i64, i64)>>;
+
+fn read_gaps(path: &str) -> Result<Gaps, String> {
+    let mut gaps = Gaps::new();
+    each_line(path, |f| {
+        if f[0].is_empty() || f[0].starts_with(b"#") {
+            return Ok(());
+        }
+        columns(f, 3, path)?;
+        let named = |e: String| format!("{path}: {e}");
+        let start = int(f[1], "a gap's start").map_err(named)?;
+        let end = int(f[2], "a gap's end").map_err(named)?;
+        if start < end {
+            gaps.entry(f[0].to_vec()).or_default().push((start, end));
+        }
+        Ok(())
+    })?;
+    if gaps.is_empty() {
+        return Err(format!(
+            "{path}: holds no run of N. Leave --gaps out if the assemblies have none"
+        ));
+    }
+    for runs in gaps.values_mut() {
+        runs.sort_unstable();
+        join_overlaps(runs);
+    }
+    Ok(gaps)
+}
+
+// Spans in order, with each that overlaps or touches the one before joined to it
+fn join_overlaps(spans: &mut Vec<(i64, i64)>) {
+    spans.dedup_by(|next, held| {
+        let joins = next.0 <= held.1;
+        if joins {
+            held.1 = held.1.max(next.1);
+        }
+        joins
+    });
+}
+
+// The haplotypes `gaps` names no contig of: ones with no run of N, or ones the BED
+// file calls something else
+fn without_gaps(contigs: &Contigs, gaps: &Gaps) -> Result<Vec<String>, String> {
+    let mut named = BTreeMap::new();
+    for name in contigs.keys() {
+        let [sample, hap, _] = pansn(name)?;
+        *named.entry((sample, hap)).or_insert(false) |= gaps.contains_key(name);
+    }
+    Ok(named
+        .into_iter()
+        .filter(|&(_, named)| !named)
+        .map(|((sample, hap), _)| format!("{}#{}", text(sample), text(hap)))
+        .collect())
+}
+
 // Chooses the indels under SHOWN that go in the graph. The ones each walk needs
 // go in every walk that has them, which moves those walks, so each then
 // corrects itself alone, by indels no other walk has where it can. Sharing the
@@ -941,12 +1046,15 @@ fn choose_small(contigs: &mut Contigs) {
     }
 }
 
-pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
+pub fn run(rgfa: &str, gafs: &[String], gaps: Option<&str>, out_path: &str) -> Result<(), String> {
     if rgfa == "-" || fs::metadata(rgfa).is_ok_and(|m| !m.is_file()) {
         return Err(
             "from-gaf reads the rGFA twice, so it needs a file, not stdin or a pipe".into(),
         );
     }
+    let gaps = gaps
+        .map(|path| Ok::<_, String>((path, read_gaps(path)?)))
+        .transpose()?;
     let graph = read_graph(rgfa)?;
     let offsets: HashMap<u64, Offset> = graph
         .reference
@@ -967,6 +1075,29 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
             (name, pieces)
         })
         .collect();
+    let mut stops = 0;
+    if let Some((path, gaps)) = &gaps {
+        if !contigs.keys().any(|name| gaps.contains_key(name)) {
+            return Err(format!("{path}: names no contig of the GAFs"));
+        }
+        let without = without_gaps(&contigs, gaps)?;
+        if !without.is_empty() {
+            eprintln!("{path} names no contig of {}", without.join(", "));
+        }
+        for (name, pieces) in &mut contigs {
+            let Some(gaps) = gaps.get(name) else {
+                continue;
+            };
+            let mut holes: Vec<_> = pieces.iter().flat_map(|piece| piece.holes(gaps)).collect();
+            holes.sort_unstable();
+            join_overlaps(&mut holes);
+            stops += holes.len();
+            *pieces = std::mem::take(pieces)
+                .into_iter()
+                .flat_map(|piece| piece.without(&holes))
+                .collect();
+        }
+    }
     choose_small(&mut contigs);
     let mut cuts = HashMap::new();
     for alignment in contigs.values().flatten() {
@@ -1032,6 +1163,7 @@ pub fn run(rgfa: &str, gafs: &[String], out_path: &str) -> Result<(), String> {
             "bp left out, in a longer alignment already",
             usize::try_from(left_out).expect("an overlap is not negative"),
         ),
+        ("stops at runs of N", stops),
         ("alignments left out, far from those either side", astray),
         (
             "bp in them",

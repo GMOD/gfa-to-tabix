@@ -718,3 +718,182 @@ fn a_segment_not_named_as_minigraph_does_or_stated_twice_is_refused() {
     let error = refusal("S\ts7\t", "S\ts2\t");
     assert!(error.contains("segment s2 has two S lines"), "{error}");
 }
+
+// c#1#ctg over s1 and s2, 5 kb each: 3 kb inserted at 5 kb, of which contig
+// 6,000 to 7,500 is N, and 200 bp deleted at 8 kb of path, far from any N
+fn with_gaps(strand: char, turned: bool, bed: &str) -> (Output, Vec<String>) {
+    let dir = scratch();
+    let write = |name: &str, text: String| {
+        let path = dir.join(name);
+        fs::write(&path, text).unwrap();
+        path.to_str().unwrap().to_string()
+    };
+    let segment = |id: u8, at: usize| {
+        let bases = "A".repeat(5000);
+        format!("S\ts{id}\t{bases}\tLN:i:5000\tSN:Z:ref#1#chr\tSO:i:{at}\tSR:i:0\n")
+    };
+    let rgfa = write(
+        "g.rgfa",
+        segment(1, 0) + &segment(2, 5000) + "L\ts1\t+\ts2\t+\t0M\n",
+    );
+    let (path, cigar) = if turned {
+        ("<s2<s1", "1800M200D3000M3000I5000M")
+    } else {
+        (">s1>s2", "5000M3000I3000M200D1800M")
+    };
+    let gaf = write(
+        "c.gaf",
+        format!(
+            "c#1#ctg\t12800\t0\t12800\t{strand}\t{path}\t10000\t0\t10000\t9800\t13000\t60\ttp:A:P\tcg:Z:{cigar}\n"
+        ),
+    );
+    let (bed, out) = (write("n.bed", bed.into()), dir.join("out.gfa.gz"));
+    let output = Command::new(BINARY)
+        .args(["from-gaf", &rgfa, &gaf, "--gaps", &bed, "-o"])
+        .arg(&out)
+        .output()
+        .unwrap();
+    let mut text = String::new();
+    if output.status.success() {
+        MultiGzDecoder::new(fs::File::open(&out).unwrap())
+            .read_to_string(&mut text)
+            .unwrap();
+    }
+    fs::remove_dir_all(&dir).unwrap();
+    let walks = text
+        .lines()
+        .filter(|line| line.starts_with("W\tc") || line.contains("\t*\t"))
+        .map(String::from)
+        .collect();
+    (output, walks)
+}
+
+#[test]
+fn a_walk_stops_at_a_run_of_n_an_indel_lies_beside() {
+    let (output, lines) = with_gaps('+', false, "c#1#ctg\t6000\t7500\n");
+    // the insertion is no segment, and the deletion far from the N still a link
+    assert_eq!(
+        lines,
+        [
+            "W\tc\t1\tctg\t0\t5000\t>1",
+            "W\tc\t1\tctg\t8000\t12800\t>2>4",
+        ]
+    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("stops at runs of N: 1"));
+}
+
+#[test]
+fn the_other_strand_of_a_turned_path_stops_at_the_same_run_of_n() {
+    let bed = "c#1#ctg\t6000\t7500\n";
+    assert_eq!(with_gaps('-', true, bed).1, with_gaps('+', false, bed).1);
+}
+
+#[test]
+fn a_walk_that_runs_backwards_stops_at_a_run_of_n() {
+    // from the contig's start the deletion is at 1800 and the insertion at 4800-7800
+    for (strand, turned) in [('+', true), ('-', false)] {
+        assert_eq!(
+            with_gaps(strand, turned, "c#1#ctg\t6000\t7500\n").1,
+            [
+                "W\tc\t1\tctg\t0\t4800\t<4<2",
+                "W\tc\t1\tctg\t7800\t12800\t<1",
+            ]
+        );
+    }
+}
+
+#[test]
+fn runs_of_n_either_side_of_an_indel_are_one_stop() {
+    let (output, lines) = with_gaps(
+        '+',
+        false,
+        "c#1#ctg\t8900\t9100\nc#1#ctg\t4100\t4200\nc#1#ctg\t12000\t12100\n",
+    );
+    // the last run lies beside the deletion, 11000, and takes a stop of its own
+    assert_eq!(
+        lines,
+        [
+            "W\tc\t1\tctg\t0\t4100\t>1",
+            "W\tc\t1\tctg\t9100\t11000\t>4",
+            "W\tc\t1\tctg\t12100\t12800\t>6",
+        ]
+    );
+    assert!(String::from_utf8_lossy(&output.stderr).contains("stops at runs of N: 2"));
+}
+
+#[test]
+fn a_run_of_n_past_the_alignment_stops_no_walk() {
+    // over 1 kb from the deletion at 11000
+    let (_, lines) = with_gaps('+', false, "c#1#ctg\t13300\t14000\n");
+    assert!(
+        lines[1].starts_with("W\tc\t1\tctg\t0\t12800\t"),
+        "{lines:?}"
+    );
+}
+
+#[test]
+fn a_run_of_n_far_from_every_indel_stops_no_walk() {
+    let whole = with_gaps('+', false, "c#1#ctg\t100\t200\n").1;
+    assert_eq!(whole.len(), 2, "{whole:?}");
+    assert!(whole[0].contains("LN:i:3000"), "{whole:?}");
+    assert!(
+        whole[1].starts_with("W\tc\t1\tctg\t0\t12800\t"),
+        "{whole:?}"
+    );
+}
+
+#[test]
+fn gaps_that_name_no_contig_of_the_gafs_are_refused() {
+    let (output, _) = with_gaps('+', false, "chr19\t6000\t7500\n");
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("names no contig of the GAFs"));
+}
+
+#[test]
+fn a_gap_file_with_no_gap_is_refused() {
+    let (output, _) = with_gaps('+', false, "");
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("holds no run of N"));
+}
+
+#[test]
+fn no_alignment_of_a_contig_keeps_what_a_stop_leaves_out() {
+    // The insertion is at 5000-8000 of the first alignment. The second starts at 8010,
+    // between it and the run of N
+    let dir = scratch();
+    let path = |name: &str| dir.join(name).to_str().unwrap().to_string();
+    let bases = "A".repeat(5000);
+    let segment = |id: u8, at: usize| {
+        format!("S\ts{id}\t{bases}\tLN:i:5000\tSN:Z:ref#1#chr\tSO:i:{at}\tSR:i:0\n")
+    };
+    fs::write(
+        path("g.rgfa"),
+        segment(1, 0) + &segment(2, 5000) + "L\ts1\t+\ts2\t+\t0M\n",
+    )
+    .unwrap();
+    fs::write(
+        path("c.gaf"),
+        "c#1#ctg\t12000\t0\t8010\t+\t>s1>s2\t10000\t0\t5010\t5010\t8010\t60\ttp:A:P\tcg:Z:5000M3000I10M\n\
+         c#1#ctg\t12000\t8010\t12000\t+\t>s1>s2\t10000\t5010\t9000\t3990\t3990\t60\ttp:A:P\tcg:Z:3990M\n",
+    )
+    .unwrap();
+    fs::write(path("n.bed"), "c#1#ctg\t8500\t8600\n").unwrap();
+    let out = path("out.gfa.gz");
+    let output = Command::new(BINARY)
+        .args(["from-gaf", &path("g.rgfa"), &path("c.gaf"), "--gaps"])
+        .args([&path("n.bed"), "-o", &out])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let mut text = String::new();
+    MultiGzDecoder::new(fs::File::open(&out).unwrap())
+        .read_to_string(&mut text)
+        .unwrap();
+    fs::remove_dir_all(&dir).unwrap();
+    let spans: Vec<_> = text
+        .lines()
+        .filter_map(|line| line.strip_prefix("W\tc\t1\tctg\t"))
+        .map(|line| line.rsplit_once('\t').unwrap().0)
+        .collect();
+    assert_eq!(spans, ["0\t5000", "8600\t12000"]);
+}

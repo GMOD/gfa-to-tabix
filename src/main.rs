@@ -332,7 +332,12 @@ fn run(cli: Cli) -> Result<(), String> {
             min_alleles,
         } => bubbles::run(&snarls, &out, min_alleles, None),
         Command::Paths { out, files } => paths::run(&out, &files),
-        Command::FromGaf { rgfa, gafs, out } => from_gaf::run(&rgfa, &gafs, &out),
+        Command::FromGaf {
+            rgfa,
+            gafs,
+            gaps,
+            out,
+        } => from_gaf::run(&rgfa, &gafs, gaps.as_deref(), &out),
         Command::Events { walks, out } => events::run(&walks, out.as_deref().unwrap_or(&walks)),
         Command::Fold {
             gfa,

@@ -177,7 +177,8 @@ cut. Smaller ones go in only where they would move a walk more than 1 kb from
 its contig, or end it after its alignment or 50 bp or more before. Where a
 contig's alignments overlap, the longest keeps the stretch, so a contig's W
 lines never overlap. A short alignment far from the long ones either side of
-it is left out.
+it is left out. With --gaps, a contig also has a new W line after each run of N
+it stops at.
 Then: gfa-to-tabix OUT.gfa.gz --walks --refs REFERENCE";
 
 const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
@@ -245,6 +246,11 @@ pub enum Command {
         /// Each assembly's alignments
         #[arg(required = true, value_name = "GAF")]
         gafs: Vec<String>,
+        /// The runs of N in the assemblies, a BED file with the GAFs' contig names, as
+        /// `seqtk gap -l 10` writes. A walk stops at one that an indel of 50 bp or more
+        /// lies within 1 kb of, since assemblies are often wrong beside their gaps
+        #[arg(long, value_name = "BED")]
+        gaps: Option<String>,
         /// The GFA to write
         #[arg(short, long = "out", value_name = "OUT.gfa.gz")]
         out: String,

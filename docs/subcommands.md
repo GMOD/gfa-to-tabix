@@ -264,11 +264,16 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
   pggb graphs do, where the anchored layout files a segment under megabases.
   `--max-component` should match the fine index's. `--reference` takes a plain
   GFA's reference, as for the index
-- **A tier leaves out some large changes.** Of the changes of 10 kb or more that
-  haplotypes carry on four fly and Arabidopsis chromosomes, 3% to 7% are missing
-  from tiers folded under 10,000 bp, most of them near centromeres. Most start or
-  end inside another large allele. The walk file has them, so they show once the
-  view is zoomed in to it
+- **A tier leaves out a few large changes,** most of which start or end inside
+  another large allele. The walk file has them, so they show once the view is zoomed
+  in to it
+- **A track draws the walk file up close and the tier zoomed out,** so a change only
+  one of them has comes or goes at the handover. `scripts/check-tier-walks.py` counts
+  those a tier lacks, from the walk file's [events file](#events), and fails past 6%.
+  In a minigraph graph those are mostly changes [`from-gaf`](#from-gaf) added. Hold them
+  to another assembly before folding the tier from its GFA to get them: in four of the
+  five species checked, such an assembly showed fewer of them than of the changes the
+  rGFA's tier has
 - `--drop-n-skips` leaves out links that jump reference at least half N. Such a
   link is a gap in the assembly, which a track would draw as a deletion. N is
   counted in the segments' sequence, so a GFA whose reference segments are `*`
@@ -410,8 +415,28 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   to that one
 - The order of the GAFs sets the order of the W lines and the numbers of the
   insertions, and nothing else
-- The command counts on stderr the W lines, the segments it added and cut, and
-  the bp it clipped and left out
+- The command counts on stderr the W lines, the segments it added and cut, the bp
+  it clipped and left out, and the stops at runs of N
+- **`--gaps gaps.bed` stops a walk at a gap in its assembly.** A gap is a run of N as
+  long as the assembler chose to make it, so an indel that touches one measures
+  nothing, and one that is all N reads as an insertion. The sequence near a gap is
+  often misassembled too. Any assembly with scaffolds needs this option
+  - a walk stops at a run of N that an indel of 50 bp or more lies within 1 kb of,
+    and the contig's next W line starts past both, so an insertion there is gone. **A
+    track can still draw a deletion there.** The two W lines are as far apart as the
+    run is long, and where that is less than the smallest change a view shows, the
+    track reads them as one contig
+  - a run with no such indel stays inside its walk, and so does an indel further
+    from a run than 1 kb. In 18 mouse assemblies some of those are wrong too: indels
+    are commoner than chance out to 5 kb
+  - the names in the BED file are the GAFs' contig names, `sample#hap#seqid`. A
+    haplotype it names no contig of is listed on stderr: it has no gap, or its name
+    differs
+
+  ```bash
+  for s in s1 s2; do seqtk gap -l 10 $s.fa; done > gaps.bed
+  gfa-to-tabix from-gaf graph.rgfa.gz s1.gaf s2.gaf --gaps gaps.bed -o graph.walks.gfa.gz
+  ```
 
 <a id="events"></a>
 
