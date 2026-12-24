@@ -87,9 +87,13 @@ It isn't in CI, because it reads the whole source graph.
   reference only before or only after the cut, a piece (nodes joined by the
   drawn links) holding no reference node inside the cut, or two abutting
   reference nodes without the link between them
-- **Seven hosted tiers of 2026-12-21 fail it**, the seven in the `contig`
-  layout: mouse, rice, bovine, tomato, fly, arabidopsis and dog. HPRC's,
-  which is anchored, passes
+- **Two more checks hold a tier to where it came from.** `scripts/check-tier-source.py`
+  compares it with the graph it was folded from, and `scripts/check-tier-walks.py` with
+  the walk file its track draws up close. When only the second fails, the tier and the
+  walks come from different graphs, and either can be the wrong one. CI runs the planted
+  faults of both
+  (`scripts/check-tier-source-plants.py`, `scripts/check-tier-walks-plants.py`), and
+  `scripts/build-coarse-tiers.sh` runs all three on every hosted tier
 
 ## Checks on events files
 

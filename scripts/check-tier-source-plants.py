@@ -152,9 +152,38 @@ def main():
         print(f"{'caught' if caught else 'MISSED'}: {name}")
         if not caught:
             failures.append(f"{name}, not under {heading}:\n{said}")
+    # a plain GFA of two chromosomes whose chr1 insertion, s7, holds a piece, s8, that
+    # a chr2 walk of a haplotype listed first reaches first, so it is named on chr2
+    bases = {"1": 3000, "2": 3000, "3": 3000, "4": 3000, "5": 3000, "7": 2000, "8": 300, "9": 2000}
+    links = ["1+2+", "2+3+", "4+5+", "1+7+", "7+8+", "8+9+", "9+2+", "4+8+", "8+5+"]
+    walks = [("ref", 0, "chr1", "123"), ("ref", 0, "chr2", "45"), ("a", 1, "chr2", "485"), ("b", 1, "chr1", "178923")]
+    crossing = "".join(f"S\t{n}\t*\tLN:i:{bp}\n" for n, bp in bases.items())
+    crossing += "".join(f"L\t{k[0]}\t{k[1]}\t{k[2]}\t{k[3]}\t0M\n" for k in links)
+    crossing += "".join(f"W\t{s}\t{h}\t{c}\t0\t{sum(bases[n] for n in w)}\t{''.join('>' + n for n in w)}\n" for s, h, c, w in walks)
+    plain = write("crossing.gfa", crossing)
+    rows = fold(plain, "crossing", "--reference", "ref")
+    subprocess.run([BINARY, plain, "--reference", "ref", "--layout", "contig", "-o", folder / "contig"], check=True, capture_output=True)
+
+    def whole(rows):
+        path = folder / "crossing.tier.gz"
+        with gzip.open(path, "wt") as tier:
+            tier.writelines("\t".join(row) + "\n" for row in rows)
+        run = subprocess.run([sys.executable, CHECK, path, plain, "--below", BELOW, "--index", folder / "contig.graph.bed.gz"],
+                             capture_output=True, text=True)
+        return run.returncode, run.stdout + run.stderr
+
+    code, said = whole(rows)
+    if code or "read whole" not in said:
+        failures.append(f"a good tier whose links join two chromosomes fails, or is not read whole:\n{said}")
+    lacking = [row for row in rows if not is_link(row, "7+", "8+")]
+    assert len(lacking) < len(rows)
+    code, said = whole(lacking)
+    print(f"{'caught' if code == 1 else 'MISSED'}: a link between chromosomes missing")
+    if code != 1:
+        failures.append(f"a link between chromosomes missing:\n{said}")
     if failures:
         sys.exit("\n".join(failures))
-    print(f"the good tier passes and all {len(plants)} planted faults are caught")
+    print(f"the good tier passes and all {len(plants) + 1} planted faults are caught")
 
 
 main()

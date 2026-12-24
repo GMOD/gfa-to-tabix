@@ -7,7 +7,8 @@ check-tier-source.py <tier.graph.bed.gz> <graph.gfa[.gz]> --below BP
 
 An rGFA is read whole. A plain GFA's coordinates come from its paths, so for one
 give the graph's own index in the contig layout, which is read a chromosome (what
-follows a sequence name's last #) at a time, N at once.
+follows a sequence name's last #) at a time, N at once. Where links join two
+chromosomes, as in a graph built from whole genomes, it is read whole instead.
 
 It shares no code with src/fold.rs or src/edits.rs. A link is compared by the
 (sequence, rank, coordinate, side) of its two ends, so segments the fold merged
@@ -113,10 +114,16 @@ def listed_links(sequence, start, stop, kind):
     return [link(left, "+", inside, "-"), link(inside, "-", right, "+")]
 
 
+def on(chromosome, *sequences):
+    """Whether sequences are all on a chromosome; None is the whole graph"""
+    return chromosome is None or all(s.split("#")[-1] == chromosome for s in sequences)
+
+
 def source_of(args, chromosome):
-    """The graph's segments by id and its links"""
-    segments, links = {}, set()
-    if chromosome is None:
+    """The graph's segments by id, its links, and how many more join this chromosome
+    to another"""
+    segments, links, crossing = {}, set(), 0
+    if args.index is None:
         named = []
         for c in awk(SEGMENTS, args.gfa):
             if c[0] == "S":
@@ -125,18 +132,20 @@ def source_of(args, chromosome):
                 named.append(c[1:])
         for a, a_strand, b, b_strand in named:
             links.add(link(segments[a], a_strand, segments[b], b_strand))
-        return segments, links
-    names = [n for n in sequences_of(args.index) if n.split("#")[-1] == chromosome]
+        return segments, links, crossing
+    names = [n for n in sequences_of(args.index) if on(chromosome, n)]
     with subprocess.Popen(["tabix", args.index, *names], stdout=subprocess.PIPE, text=True) as run:
         for row in run.stdout:
             c = row.rstrip("\n").split("\t", 14)
             if c[3] == "N":
                 segments[c[4]] = index_node(c)
-            elif c[6].split("#")[-1] == c[10].split("#")[-1] == chromosome:
+            elif on(chromosome, c[6], c[10]):
                 links.add(index_link(c))
+            else:
+                crossing += 1
     if run.returncode:
         sys.exit(f"{args.index}: tabix failed")
-    return segments, links
+    return segments, links, crossing
 
 
 def sequences_of(index):
@@ -285,8 +294,10 @@ def routes_missing(segments, links, is_held, is_drawn, below):
 def check(args, n_bases, chromosome):
     gc.disable()
     changes, _ = read_list(args.add) if args.add else ([], [])
-    here = [c for c in changes if chromosome in (None, c[1].split("#")[-1])]
-    segments, links = source_of(args, chromosome)
+    here = [c for c in changes if on(chromosome, c[1])]
+    segments, links, crossing = source_of(args, chromosome)
+    if crossing:
+        return chromosome, f"{crossing} links join it to another chromosome", None
     runs, run_at = alleles_of(segments, links)
     problems = collections.defaultdict(list)
 
@@ -342,9 +353,9 @@ def check(args, n_bases, chromosome):
         c = row.rstrip("\n").split("\t")
         if c[3] == "N":
             node = index_node(c)
-            if chromosome in (None, node[0].split("#")[-1]):
+            if on(chromosome, node[0]):
                 tier[c[4]] = node
-        elif chromosome is None or c[6].split("#")[-1] == c[10].split("#")[-1] == chromosome:
+        elif on(chromosome, c[6], c[10]):
             tier_links.add(index_link(c))
 
     shared = {e[:3] for k in tier_links - added if not joins(k) for e in k}
@@ -547,6 +558,9 @@ def main():
         unknown = [c for c in changes if c[1] not in sequences_of(args.index)]
         with ProcessPoolExecutor(args.jobs) as pool:
             results = list(pool.map(check, *zip(*[(args, n_bases, c) for c in chromosomes])))
+        if any(problems is None for _, _, problems in results):
+            print("links join chromosomes, so the graph is read whole")
+            results = [check(args, n_bases, None)]
     else:
         unknown, results = [], [check(args, n_bases, None)]
     for at, sequence, *_ in unknown:
