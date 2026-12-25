@@ -39,6 +39,18 @@ jobs:
       - run: sudo apt-get install -y tabix
       - run: python3 scripts/check-tier-source-plants.py target/release/gfa-to-tabix
       - run: python3 scripts/check-tier-walks-plants.py target/release/gfa-to-tabix
+      # jb2hubs reads docs/output-changes.tsv to find the hosted files a release has
+      # put out of date
+      - run: python3 scripts/check-output-changes.py target/release/gfa-to-tabix
+
+  output-changes:
+    name: What docs/output-changes.tsv says of each release is what its files show
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: python3 scripts/check-output-changes.py --history
 
   msrv:
     name: Builds on the oldest Rust that Cargo.toml names

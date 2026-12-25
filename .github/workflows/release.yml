@@ -8,12 +8,17 @@ name: Release
 # workflow again finishes the job. Run from another
 # branch, it rehearses everything, the crates.io login included, and publishes
 # nothing.
+#
+# A release that changes the files the tool writes needs a row in docs/output-changes.tsv,
+# as docs/developing.md says under Releasing. A push that corrects the row of a version
+# not released yet runs this again.
 on:
   push:
     branches:
       - main
     paths:
       - Cargo.toml
+      - docs/output-changes.tsv
       - .github/workflows/release.yml
   workflow_dispatch:
 

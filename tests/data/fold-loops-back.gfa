@@ -1,0 +1,18 @@
+S	a	*	LN:i:1000	SN:Z:chr	SO:i:0	SR:i:0
+S	b	*	LN:i:1000	SN:Z:chr	SO:i:1000	SR:i:0
+S	c	*	LN:i:1000	SN:Z:chr	SO:i:2000	SR:i:0
+S	r1	*	LN:i:50	SN:Z:hg1	SO:i:0	SR:i:1
+S	r2	*	LN:i:50	SN:Z:hg1	SO:i:50	SR:i:1
+S	x1	*	LN:i:300	SN:Z:hg2	SO:i:0	SR:i:2
+S	x2	*	LN:i:300	SN:Z:hg2	SO:i:300	SR:i:2
+S	x3	*	LN:i:300	SN:Z:hg2	SO:i:600	SR:i:2
+S	y	*	LN:i:100	SN:Z:hg3	SO:i:0	SR:i:1
+L	a	+	b	+	0M
+L	b	+	c	+	0M
+L	r1	+	r2	+	0M
+L	r1	+	x1	+	0M
+L	x1	+	x2	+	0M
+L	x2	+	x3	+	0M
+L	x3	+	r2	+	0M
+L	b	+	y	+	0M
+L	y	+	x3	+	0M

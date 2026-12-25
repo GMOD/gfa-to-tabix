@@ -1,0 +1,23 @@
+# What each release changed in the files gfa-to-tabix writes: every change from 6.8.0 on, and 6.0.0's.
+# A hosted file is out of date when a release after the one that made it changed its kind, until it is
+# rebuilt. docs/developing.md says under Releasing when a release needs a row here and how to add one.
+#
+#   kind          index, walks (--walks, --gaps and `gaps`), tier (`fold`), bubbles, events, paths, and
+#                 from-gaf, the GFA some walk files are made from: such a file is held to both kinds
+#   gfa-tabix     the lowest version of @gmod/gfa-tabix that shows the change as meant, and so for
+#   bandage-core  @jbrowse/bandage-core, whether the genomes site or the graph plugin draws with it,
+#   graph-plugin  and jbrowse-plugin-graphgenomeviewer, where its own code had to change too.
+#                 `.` is any version, `none` no version yet, and one still to be published can stand
+#                 here as the version it will be
+#   change        what changed, in one line. One that starts `withdrawn:` made files that nothing may
+#                 read, until a later row of the kind takes its place
+kind	version	gfa-tabix	bandage-core	graph-plugin	change
+paths	0.9.0	.	.	.	the first release to write it
+index	6.0.0	.	.	.	a segment placed by its tags reads forward where its reference's own walk reads it reversed
+tier	6.0.0	.	.	.	as the index
+walks	6.8.0	14.5.0	40.1.0	14.5.0	a line ends at a gap in its assembly, a run of N inside it, so the reference across one is not read as deleted
+tier	6.8.0	.	.	.	--drop-n-skips leaves out a segment that holds a gap in an assembly, and links from one
+events	6.8.0	.	.	.	no row for a departure across a gap in an assembly
+bubbles	6.8.0	.	.	.	an allele that holds a gap in an assembly is left out
+from-gaf	6.8.1	none	40.1.3	.	two alignments of a contig that touch are left a base apart, so the reference between them is not read as skipped by one
+bubbles	6.8.2	.	40.1.5	.	withdrawn: a bubble whose every other allele holds a gap has its row back, and draws as the most varied stretch there is. An allele with a gap counts again in segments and walks, and in column 9 as one of unknown length

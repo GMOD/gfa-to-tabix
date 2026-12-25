@@ -46,6 +46,11 @@ CI runs these on every push:
 - `scripts/parity-fold.sh`: `fold` against the fold bandage-core runs in the
   graph track, byte for byte but for which end a link is read from on two
   fixtures
+- `scripts/check-output-changes.py`: what the last release writes for the
+  fixtures against what this commit writes, a kind of file at a time, with a
+  row in [output-changes.tsv](output-changes.tsv) for each kind that differs
+  ([Releasing](#releasing)). `--history` holds the table to the releases
+  themselves, and shows that each kind of wrong row fails
 
 `scripts/index-to-rgfa.py` turns a contig-layout index back into its graph, with no
 bases or paths, so a coarse tier can be folded again when its GFA is gone. The
@@ -125,6 +130,33 @@ It isn't in CI, because it reads the whole source graph.
 - `scripts/check-walks.sh`, which CI runs, runs the last two, and runs the
   writer and the checker on every walk fixture it builds that states
   `revisited:i:0`
+
+## Releasing
+
+Bumping `version` in `Cargo.toml` on main is the whole release
+([release.yml](../.github/workflows/release.yml)).
+
+**A release that changes what a kind of file says puts every hosted file of that
+kind out of date until it is rebuilt.** jb2hubs' daily `pnpm check-hosted-files`
+finds those files from [output-changes.tsv](output-changes.tsv), as it is on
+main. When a commit changes the output:
+
+1. Add a fixture to `tests/data` that shows the change, if none there does. The top
+   of [check-output-changes.py](../scripts/check-output-changes.py) says how each
+   file there is run
+2. Add a row to the table: the kind, the version the change will be released as,
+   the lowest version of each reader that shows it as meant, and one plain line on
+   what changed. A reader still to be released is written as the version it will be.
+   Where a release's files turn out wrong, `withdrawn:` before the change says that
+   nothing may read them
+3. After the release, rebuild the hosted files that `pnpm check-hosted-files` lists,
+   with [build-hosted-graphs.sh](../scripts/build-hosted-graphs.sh) where it has the
+   graph. A rebuild that gives the same bytes counts, once the file's row in jb2hubs'
+   `hosted-files.tsv` names the new version
+
+CI fails on a kind that differs from the last release with no row, on a row that no
+fixture bears out, and on a row at a version that the commit can't be released as.
+Files differ where their text does: another compressor alone puts none out of date.
 
 ## JBrowse's graph build scripts, and how gfa-to-tabix's output compares
 
