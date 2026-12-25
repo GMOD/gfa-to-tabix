@@ -39,23 +39,40 @@ takes from random stretches of the same strain:
 
 **The rule to build: a skip is no deletion where the same contig walks the stretch elsewhere.**
 Over each stretch, the bp the contig's own W lines step, divided by its length, is how many times
-the contig walks it ([walked.py](../../docs/walks-container/checks/copy-count/walked.py)):
+the contig walks it ([skips.cpp](../../docs/walks-container/checks/copy-count/skips.cpp) lists the
+skips and measures it). At 0.75 times or more, read off mouse and then held to three species it was
+not read off, each rebuilt with 6.6.0's `from-gaf --gaps`:
 
-| walked, on average | of the 179 with nothing lost | of the 245 that are real |
+| on a contig of the skip's own chromosome | nothing lost, removed | real, removed |
 |---|---|---|
-| 0.5 times or more | 137 | 13 |
-| **0.75 or more** | **118** | **3** |
-| 1 or more | 83 | 3 |
+| mouse, all 465 | 118 of 179 | 3 of 245 |
+| rice, 47 assemblies | 26 of 144, at 6 of 23 places | **0 of 123** |
+| fly, 29 | 34 of 54, at 5 of 5 places | 1 of 9 |
+| worm, 39 | 0 of 3 | 0 of 2 |
 
-- All 7 confirmed deletions are walked 0.02 times or less
-- The 0.75 was read off these 465, so hold it to another species before it ships
+- **It is safe and it is partial.** Of rice's 24 real skips on another chromosome's contig it also
+  removes none. Fly's one is a chrY repeat with four reference copies, which the contig walks 1.8 times
+- **Few places.** Fly's 54 are at 5 and most are in chrX:23.2-23.45 Mb, and 50 of mouse's 179 are at
+  chr4:145-150 Mb. Worm has too few to say anything
+- All 7 confirmed mouse deletions are walked 0.02 times or less
 - Measure it on the W lines. On the GAF's alignments one stretch of the contig can lie on both of
   mm39's copies, and four of the confirmed deletions then look walked whole
-- 61 of the 179 stay drawn as deletions
+- **What stays drawn:** 61 of mouse's, 118 of rice's. In rice most are one skip shared by many strains
+  that never walk it, as 11 do at chr1:20.0-20.5 Mb: the sequence is elsewhere on the chromosome
 
-First move: try it in the reader, which needs no format change. A window that holds the whole skip
-holds every walk over it. One inside the skip, or with an end of it, doesn't, and what to draw
-there is the open question. A tag from the writer would answer it, and is a format change.
+**It needs no format change.** A window seldom holds a whole skip (the median is 539 kb in mouse), but
+the part in view does nearly as well, and the reader holds every walk over that part:
+
+| walked 0.75 or more, of | mouse, nothing lost | mouse, real | rice, nothing lost and real | fly, the same |
+|---|---|---|---|---|
+| the whole skip | 118 of 179 | 3 of 245 | 26, 0 | 34, 1 |
+| its left 400 kb | 112 | 8 | 38, 0 | 32, 0 |
+| its middle 400 kb | 101 | 5 | 18, 0 | 32, 0 |
+| its right 200 kb | 94 | 4 | 19, 0 | 38, 1 |
+| its left 50 kb | 118 | 16 | 47, 0 | 31, 0 |
+
+So a view of 50 kb can lose a real one that a wider view draws. What it says there is still true: the
+contig does walk the reference in view.
 
 **Tried and turned down: draw only the net of hops near each other.** With hops within 1 Mb of
 contig summed, 96 of the 179 go, and so do 31 of the 245 that are real.
@@ -63,4 +80,7 @@ contig summed, 96 of the 179 go, and so do 31 of the 245 that are real.
 The 1,040 jumps back were counted too: at 854 the assembly has more copies, as the drawing says.
 
 Per-break counts: `ada:~/claude-scratch/place-by-neighbours/` (`cn.chr*.tsv`), beside the verdicts in
-`ada:~/claude-scratch/tier-fix-1224/scripts/`.
+`ada:~/claude-scratch/tier-fix-1224/scripts/`. The other species are in `ada:~/claude-scratch/second-species/`:
+`species.sh` lists and scores one with
+[score.py](../../docs/walks-container/checks/copy-count/score.py), and
+[table.py](../../docs/walks-container/checks/copy-count/table.py) prints its rows of the tables.

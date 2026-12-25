@@ -1,6 +1,6 @@
 ---
 name: skips-walked-elsewhere
-description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones is measured, not built. Next is to hold it to a second species, then build it in bandage-core.
+description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones holds in rice and fly. Next is to build it in bandage-core.
 metadata:
   repo: gfa-to-tabix, bandage-core, jb2hubs
 ---
@@ -19,15 +19,12 @@ rule, what was turned down and what is open. This page has only what it doesn't.
 
 ## Next, in order
 
-1. **Hold the 0.75 to a second species.** It was read off the 465 it is scored on. `from-gaf` GFAs
-   are at `ada:/mnt/sdb/cdiesh/{flyPangenome,ricePangenome,celegans_pangenome}/build/walks/walks.gfa.gz`.
-   Each needs a list of its breaks shaped like mouse's `breaks.jsonl`. `gaptag.py` counts the same
-   departures from a walk file; the script that wrote the list was not found. `--gaps` was not used
-   for these three, so part out breaks at a run of N first
+1. **Done 12-25: the 0.75 holds in rice and fly,** and the part of a skip in view is enough to go by, so
+   no tag from the writer is needed. The to-do has the tables
 2. **Build it in the viewer.** Start at `foldedEndKind` (bandage-core `src/threadFold.ts`), which stops
    a walk that runs past the window across a gap, and the function after it, which lists the breaks
-   inside the reference drawn. Settle what to draw where the window doesn't hold the whole skip: the
-   median skip is 539 kb
+   inside the reference drawn. Go by the part of the skip in view. The session on
+   `breakpoint-mark` lands first; branch from main after it
 3. **Show BEFORE and AFTER in JBrowse before any release.** Places to use: chr4:145-150 Mb, where 50
    of the 179 are, and chr14:69,491,735-69,709,985, which is real and must stay
 
