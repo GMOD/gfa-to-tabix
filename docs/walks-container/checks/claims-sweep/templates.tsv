@@ -627,3 +627,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] SUB1A can help rice live through a flood.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Most rice dies within a week under water, but a few varieties with one form of this gene last up to two weeks.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Other rice has a second form, which does not help, or no SUB1A at all, like the reference genome.	hubs-allele	no	consistency:pageAlleles	
+{n} haplotype breaks off between {n} and {bp}: the graph lacks {bp} of it	bc-threadfold-key	no
+{n} haplotype breaks off between {n} and {bp}: the graph lacks {bp}–{bp} of it	bc-threadfold-key	no
+{n} haplotype breaks off near {bp}: the graph lacks {bp}–{bp} of it	bc-threadfold-key	no

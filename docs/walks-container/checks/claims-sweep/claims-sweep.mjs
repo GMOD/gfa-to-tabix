@@ -460,9 +460,11 @@ const exitHeld = (c, deletions) => {
 
 // The key's "347 haplotypes break off near 2.65 Mb: the graph lacks 10.1–320 kb
 // of each", held to the walk file's runs of the window: the haplotypes with a
-// fragment that departs past it through `belowBp` or more the graph lacks, from a
+// fragment that ends at bp the graph lacks and goes on further along the
+// reference, or departs past the window through `belowBp` or more of them, from a
 // base `belowBp` or more inside the reference read, and the least and most bp.
-// A key that says it of none, or leaves it out where some do, differs
+// A gap in the assembly is another line's. A key that says it of none, or leaves it
+// out where some do, differs
 const BREAKS = /^([\d,]+) haplotypes? breaks? off (.+): the graph lacks (.+) of (?:it|each)$/
 const breaksHeld = (claims, runs, belowBp) => {
   const { walks, stretches } = runs
@@ -473,10 +475,14 @@ const breaksHeld = (claims, runs, belowBp) => {
     walks.offsets[p] === walks.offsets[p + 1]
       ? []
       : ['before', 'after'].flatMap(side => {
-          const { kinds, missingBp } = walks[side]
+          const { kinds, missingBp, nBp, pos, reversed } = walks[side]
           const k = side === 'before' ? walks.offsets[p] : walks.offsets[p + 1] - 1
-          const at = stretches.starts[k] + ((side === 'after') === (stretches.against[k] === 0) ? stretches.bp[k] : 0)
-          return gt.END_KINDS[kinds[p]] === 'beyond' && missingBp[p] >= belowBp && at - from >= belowBp && to - at >= belowBp ? [{ haplotype: haplotypeName(name), missingBp: missingBp[p], at }] : []
+          const up = (side === 'after') === (stretches.against[k] === 0)
+          const at = stretches.starts[k] + (up ? stretches.bp[k] : 0)
+          const kind = gt.END_KINDS[kinds[p]]
+          const skips = missingBp[p] > 0 && (kind === 'beyond' || kind === 'elsewhere') && reversed[p] === stretches.against[k] && (up ? pos[p] > at : pos[p] < at)
+          const lacks = skips || (kind === 'beyond' && missingBp[p] >= belowBp)
+          return lacks && !(nBp?.[p] > 0) && at - from >= belowBp && to - at >= belowBp ? [{ haplotype: haplotypeName(name), missingBp: missingBp[p], at }] : []
         }),
   )
   const text = claims.find(c => c.surface === 'plugin-key' && c.part === 'breaks')?.text
