@@ -935,112 +935,107 @@ fn a_graph_and_an_output_prefix_are_required() {
     assert_eq!(output.status.code(), Some(2));
 }
 
-// vg numbers segments anew where their names are no integers, and
-// `vg deconstruct -O` writes the graph's own
+// The rows of `snarls` built with `gfa`, and what the build said
+fn bubbles_with(dir: &Path, gfa: &str, reference: &str, snarls: &str) -> (String, String) {
+    let vcf = dir.join("snarls.vcf");
+    fs::write(&vcf, snarls).unwrap();
+    let (out, vcf) = (dir.join("out"), vcf.to_str().unwrap());
+    let out = out.to_str().unwrap();
+    let args = [gfa, "-o", out, "--reference", reference, "--snarls", vcf];
+    let output = build(dir, &args, None);
+    let said = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(output.status.success(), "{said}");
+    (gunzip(&dir.join("out.bubbles.bed.gz")), said)
+}
+
+const NAMED: &str = "S\tsa\tACGT\nS\tsb\tG\nS\tsc\tT\nS\tsd\tACGA\n\
+                     L\tsa\t+\tsb\t+\t0M\nL\tsa\t+\tsc\t+\t0M\nL\tsb\t+\tsd\t+\t0M\n\
+                     L\tsc\t+\tsd\t+\t0M\nP\tx\tsa+,sb+,sd+\t*\nP\ty\tsa+,sc+,sd+\t*\n";
+
+// vg numbers segments anew where their names are no integers, and HPRC's pggb
+// VCFs number a genome's where its chromosomes' graphs each count from 1. The
+// spans, sizes and inversions are right all the same
 #[test]
-fn a_snarl_vcf_with_segments_the_graph_lacks_is_refused() {
+fn a_snarl_vcf_numbered_as_another_graph_gives_bubbles_without_ids() {
     let dir = scratch();
-    let (gfa, snarls) = (dir.join("g.gfa"), dir.join("snarls.vcf"));
-    fs::write(
-        &gfa,
-        "S\tsa\tACGT\nS\tsb\tG\nS\tsc\tT\nS\tsd\tACGA\n\
-         L\tsa\t+\tsb\t+\t0M\nL\tsa\t+\tsc\t+\t0M\nL\tsb\t+\tsd\t+\t0M\n\
-         L\tsc\t+\tsd\t+\t0M\nP\tx\tsa+,sb+,sd+\t*\nP\ty\tsa+,sc+,sd+\t*\n",
-    )
-    .unwrap();
-    let run = |record: &str| {
-        fs::write(&snarls, record).unwrap();
-        let out = dir.join("out");
-        let args = [&gfa, &out, &snarls].map(|path| path.to_str().unwrap());
-        build(
-            &dir,
-            &[
-                args[0],
-                "-o",
-                args[1],
-                "--reference",
-                "x",
-                "--snarls",
-                args[2],
-            ],
-            None,
-        )
-    };
-    let output = run("x\t5\t>1>4\tG\tT\t60\t.\tAT=>1>2>4,>1>3>4;LV=0\n");
-    assert_eq!(output.status.code(), Some(1));
-    let error = String::from_utf8_lossy(&output.stderr).into_owned();
-    assert!(
-        error.contains("the snarl >1>4 has the segment 1, which the graph lacks")
-            && error.contains("vg deconstruct -O"),
-        "{error}"
-    );
-    assert!(!dir.join("out.bubbles.bed.gz").exists());
-    assert!(!dir.join("out.config.json").exists());
-    let output = run("x\t5\t>sa>sd\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n");
-    assert!(output.status.success(), "{output:?}");
-    assert_eq!(
-        gunzip(&dir.join("out.bubbles.bed.gz")),
-        "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\tsa@4,sd\n"
-    );
-    // a contig the graph lacks, as in a VCF of the whole genome
-    let output = run("x\t5\t>sa>sd_1\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n\
-                      z\t5\t>7>9\tG\tT\t60\t.\tAT=>7>8>9,>7>9;LV=0\n");
-    assert!(output.status.success(), "{output:?}");
-    assert_eq!(gunzip(&dir.join("out.bubbles.bed.gz")).lines().count(), 2);
-    // vg's new numbers can all be names the graph has
-    let output = run("x\t5\t>sb>sd\tG\tT\t60\t.\tAT=>sb>sc>sd,>sb>sd;LV=0\n");
-    assert_eq!(output.status.code(), Some(1));
-    let error = String::from_utf8_lossy(&output.stderr).into_owned();
-    assert!(
-        error.contains("the snarl >sb>sd steps >sb>sc, which no link joins"),
-        "{error}"
-    );
+    let gfa = dir.join("g.gfa");
+    fs::write(&gfa, NAMED).unwrap();
+    let gfa = gfa.to_str().unwrap();
+    let own = "x\t5\t>sa>sd\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n";
+    let (rows, said) = bubbles_with(&dir, gfa, "x", own);
+    assert_eq!(rows, "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\tsa@4,sd\n");
+    assert!(!said.contains("note: the snarl"), "{said}");
+    for (walks, why) in [
+        (">1>2>4,>1>3>4", "has the segment 1, which the graph lacks"),
+        // vg's new numbers can all be names the graph has
+        (
+            ">sb>sc>sd,>sb>sd",
+            "steps from sb to sc, which no link joins",
+        ),
+    ] {
+        let vcf = format!("x\t5\t>1>4\tG\tT\t60\t.\tAT={walks};LV=0\n");
+        let (rows, said) = bubbles_with(&dir, gfa, "x", &vcf);
+        assert!(rows.starts_with("x\t4\t5\t"), "{rows}");
+        assert!(rows.ends_with("\t.\t.\t.\t\n"), "{rows}");
+        assert!(
+            said.contains(why) && said.contains("vg deconstruct -O"),
+            "{said}"
+        );
+    }
     fs::remove_dir_all(&dir).unwrap();
 }
 
-// reversed.gfa's reference reads segment 2 reversed, so no snarl over it is an
-// inversion, whatever the VCF calls the contig
+// Snarls a graph of a part can't hold: on another contig, past its end, and ones
+// whose first or last segment is just outside it
 #[test]
-fn a_snarl_is_read_by_the_graphs_strands_whatever_its_contig_is_called() {
+fn snarls_outside_the_graph_are_not_held_to_it() {
     let dir = scratch();
-    let (out, snarls) = (dir.join("out"), dir.join("snarls.vcf"));
-    let run = |contig: &str, pos: u64, walks: &str| {
-        let id = "\t>1>4\tGG\tG\t60\t.\tAT=";
-        fs::write(&snarls, format!("{contig}\t{pos}{id}{walks};LV=0\n")).unwrap();
-        let output = build(
-            &dir,
-            &[
-                &fixture("reversed.gfa"),
-                "-o",
-                out.to_str().unwrap(),
-                "--reference",
-                "ref",
-                "--snarls",
-                snarls.to_str().unwrap(),
-            ],
-            None,
-        );
-        let error = String::from_utf8_lossy(&output.stderr).into_owned();
-        (output.status.success(), error)
-    };
-    let (own, other) = (">1<2>4,>1>3>4", ">1<2>4,>1>4<3");
+    let gfa = dir.join("g.gfa");
+    fs::write(&gfa, NAMED.replace("P\tx\t", "P\tx#1#c\t")).unwrap();
+    let gfa = gfa.to_str().unwrap();
+    let away = ">70>71>73,>70>72>73";
     for (contig, pos, checked) in [
-        ("ref#1#chr", 5, true),
-        ("chr", 5, true),
-        ("ref#1#chr:3-9", 2, true),
-        ("renamed", 5, false),
-        ("alt#1#chr", 5, false),
-        // past the graph's end, as in a VCF of the whole chromosome
-        ("ref#1#chr", 5000, false),
+        ("x#1#c", 5, true),
+        ("c", 5, true),
+        ("z#1#c", 5, false),
+        ("x#1#c", 1, false),
+        ("x#1#c", 9, false),
+        ("x#1#c", 5000, false),
     ] {
-        let (built, error) = run(contig, pos, own);
-        assert!(built, "{contig}:{pos}: {error}");
-        assert_eq!(error.contains("none was checked"), !checked, "{error}");
-        let row = gunzip(&dir.join("out.bubbles.bed.gz"));
-        let inversion = row.split('\t').nth(5);
-        assert_eq!(inversion, Some("0"), "{contig}:{pos}: {row}");
-        let (built, error) = run(contig, pos, other);
-        assert_eq!(built, !checked, "{contig}:{pos}: {error}");
+        let vcf = format!("{contig}\t{pos}\t>70>73\tG\tT\t60\t.\tAT={away};LV=0\n");
+        let (rows, said) = bubbles_with(&dir, gfa, "x", &vcf);
+        assert_eq!(rows.contains("70@"), !checked, "{contig}:{pos}: {rows}");
+        assert_eq!(
+            said.contains("no segment id was checked"),
+            !checked,
+            "{said}"
+        );
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+// odgi extract names a path by its range, which the index takes off
+#[test]
+fn a_bubble_on_an_extracted_path_is_where_the_index_has_it() {
+    let dir = scratch();
+    let gfa = dir.join("g.gfa");
+    fs::write(&gfa, NAMED.replace("P\tx\t", "P\tx#1#c:100-109\t")).unwrap();
+    for contig in ["x#1#c:100-109", "c:100-109"] {
+        let vcf = format!("{contig}\t5\t>sa>sd\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n");
+        let (rows, _) = bubbles_with(&dir, gfa.to_str().unwrap(), "x", &vcf);
+        assert!(rows.starts_with("x#1#c\t104\t105\t"), "{contig}: {rows}");
+        assert!(rows.ends_with("sa@104,sd\n"), "{contig}: {rows}");
+    }
+    // the contig of the very name, where the reference has a bare one too
+    let both = NAMED
+        .replace("P\tx\t", "P\tx#1#c:100-109\t")
+        .replace("P\ty\t", "P\tc:100-109\t");
+    fs::write(&gfa, both).unwrap();
+    for contig in ["x#1#c", "c"] {
+        let vcf =
+            format!("{contig}:100-109\t5\t>sa>sd\tG\tT\t60\t.\tAT=>sa>sb>sd,>sa>sc>sd;LV=0\n");
+        let (rows, _) = bubbles_with(&dir, gfa.to_str().unwrap(), "x,c", &vcf);
+        assert!(rows.starts_with(&format!("{contig}\t104\t105\t")), "{rows}");
     }
     fs::remove_dir_all(&dir).unwrap();
 }

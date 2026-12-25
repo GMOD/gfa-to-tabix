@@ -208,15 +208,17 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 - `--min-alleles N` skips a snarl with fewer than N traversals (default 2)
 - `-O` makes `vg deconstruct` write the names the GFA has. Without it, vg numbers
   segments anew where their names are not integers or it cuts long ones.
-  `build` refuses a VCF where a snarl on the stretch of reference the graph
-  covers has a segment the graph lacks, or a step no link joins. It notes where
-  it could check none, as when the VCF's contigs have other names
-- `build` keeps track of the segments it turned forward
-  ([plain GFA](index-details.md#plain-gfa-with-paths)), so a segment the
-  reference reads reversed is no inversion. `bubbles` alone reads no graph, so
-  it cannot tell which segments were turned, and it takes every `<` as reverse
+  HPRC's pggb VCFs number a genome's segments, and its chromosomes' graphs each
+  count from 1. Where a snarl on the graph's stretch of reference has a segment
+  the graph lacks, or a step no link joins, `build` says so and leaves `ids`
+  empty. The other columns come from the VCF alone
+- Give it the VCF from before `vcfbub`, `vcfwave` and `bcftools norm -f`. vcfbub
+  drops large snarls. vcfwave cuts a snarl into its small variants, which the
+  command leaves out and counts. `norm -f` moves each allele it splits off, so
+  the alleles of one snarl no longer show as one bubble
 
-The columns are `gfatools bubble`'s:
+The columns are `gfatools bubble`'s. A VCF starts an insertion or a deletion one
+base early, and `start`, `shortest` and `longest` count that base:
 
 | Col | Name | Type | Meaning |
 |--:|---|---|---|
@@ -225,7 +227,7 @@ The columns are `gfatools bubble`'s:
 | 3 | `end` | int | end of the bubble |
 | 4 | `segments` | int | segments in the bubble |
 | 5 | `walks` | int | paths through the bubble |
-| 6 | `inversion` | 0 or 1 | 1 where a path reads an inner segment reversed |
+| 6 | `inversion` | 0 or 1 | 1 where alleles read an inner segment both ways |
 | 7 | `shortest` | int | bp of the shortest allele |
 | 8 | `longest` | int | bp of the longest allele |
 | 9 to 11 | | `.` | not filled in |

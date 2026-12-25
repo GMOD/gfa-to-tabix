@@ -133,7 +133,8 @@ JBrowse has since dropped them for this tool.
 - The rows match those scripts' output byte for byte
 - `scripts/parity.sh` runs both from a checkout of that commit and compares the
   rows and the answers htslib's `tabix` gives from each index
-- `bubbles` matches `snarls_to_bubble_bed.py` as of the same commit
+- `bubbles` began as `snarls_to_bubble_bed.py` of the same commit, which took any
+  `<` step for an inversion
 - `build` replaced `build_pangenome_graph.sh`, which read the graph four
   times. `build` parses it once for all but the walk file, whose writer reads
   the GFA itself, and writes the files concurrently, about three times faster on

@@ -1,6 +1,6 @@
 // A snarl VCF worked out by hand. Top level only, so the LV=1 record is out; an
-// overlapping top-level record is dropped; a reverse step on an interior
-// segment is an inversion; a one-traversal snarl needs --min-alleles 1.
+// overlapping top-level record is dropped; an interior segment read both ways is
+// an inversion; a one-traversal snarl needs --min-alleles 1.
 
 use std::fs;
 use std::io::Read;
@@ -15,7 +15,7 @@ const VCF: &str = "##fileformat=VCFv4.2
 K#1#c\t11\t>1>4\tACG\tA,ACGTT\t60\t.\tAT=>1>2>4,>1>3>4,>1>5>4;LV=0
 K#1#c\t12\t>2>3\tC\tT\t60\t.\tAT=>2>3,>2>9>3;LV=1
 K#1#c\t12\t>7>8\tC\tT\t60\t.\tAT=>7>8,>7>9>8;LV=0
-K#1#c\t21\t>8>9\tA\tG\t60\t.\tAT=>8>10>9,>8<11>9;LV=0
+K#1#c\t21\t>8>9\tA\tG\t60\t.\tAT=>8>10>9,>8<10>9;LV=0
 K#1#c\t31\t>12>13\tA\tT\t60\t.\tAT=>12>13;LV=0
 chr2\t5\t>1>2\tT\t.\t60\t.\tAT=>1>2,>1>3>2;LV=0
 ";
@@ -53,7 +53,7 @@ fn top_level_snarls_become_bubble_rows() {
     assert_eq!(
         text,
         "K#1#c\t10\t13\t5\t3\t0\t1\t5\t.\t.\t.\t1@10,4\n\
-         K#1#c\t20\t21\t4\t2\t1\t1\t1\t.\t.\t.\t8@20,9\n\
+         K#1#c\t20\t21\t3\t2\t1\t1\t1\t.\t.\t.\t8@20,9\n\
          chr2\t4\t5\t3\t2\t0\t1\t1\t.\t.\t.\t1@4,2\n"
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -123,22 +123,85 @@ fn segments_keep_names_that_are_no_integers() {
             "names",
             "x\t5\t>s.a>s_4\tG\tT\t60\t.\tAT=>s.a>sb>s_4,>s.a<sc>s_4;LV=0\n"
         ),
-        "x\t4\t5\t4\t2\t1\t1\t1\t.\t.\t.\ts.a@4,s_4\n"
+        "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\ts.a@4,s_4\n"
     );
 }
 
-// The boundary `<4<1_2` has no interior step reversed, so a boundary read as
-// `1_2` would make 1 an interior one and the bubble an inversion
+// Which way round a segment is stored says nothing of an inversion: vg writes
+// `<` for one only a contig on the other strand has, and for all of a stretch
+// the reference itself reads reversed. 1 in 3 snarls of HPRC's Minigraph-Cactus
+// VCF has such a step
 #[test]
-fn a_record_vcfwave_split_or_bcftools_joined_has_its_snarls_segments() {
-    for id in ["<4<1", "<4<1_2", "<4<1_1;<4<1_2"] {
+fn an_inversion_is_an_inner_segment_read_both_ways() {
+    for (walks, inversion) in [
+        (">1>2>4,>1<3>4", "0"),
+        ("<4<2<1,<4<3<1", "0"),
+        (">1<2>4,>1<3>4", "0"),
+        (">1>2>4,>1<2>4", "1"),
+        ("<4<2<1,<4>2<1", "1"),
+        (">1>2>3>4,>1<3<2>4", "1"),
+        // the snarl's end, which one allele turns round in
+        (">1>4,>1<1>1>4", "0"),
+    ] {
+        let vcf = format!("x\t5\t>1>4\tG\tT\t60\t.\tAT={walks};LV=0\n");
+        let text = bubbles_of("both-ways", &vcf);
+        assert_eq!(text.split('\t').nth(5), Some(inversion), "{walks}: {text}");
+    }
+}
+
+#[test]
+fn the_ends_are_in_the_references_order_whatever_the_id() {
+    for id in [">1>4", ">1>4_2", ">1>4_1;>1>4_2", ".", "rs5"] {
+        let vcf = format!("x\t5\t{id}\tG\tT\t60\t.\tAT=<4>2<1,<4>3<1;LV=0\n");
         assert_eq!(
-            bubbles_of(
-                "suffix",
-                &format!("x\t5\t{id}\tG\tT\t60\t.\tAT=<4>2<1,<4>3<1;LV=0\n")
-            ),
+            bubbles_of("ends", &vcf),
             "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\t4@4,1\n",
             "{id}"
         );
     }
+}
+
+// `bcftools norm -m-` writes a record per allele, and an inversion shows only
+// beside the allele it is of
+#[test]
+fn the_records_bcftools_split_from_one_are_one_bubble() {
+    let whole = "x\t5\t>1>4\tG\tT,CCC\t60\t.\tAT=>1>3>4,>1>2>4,>1<2>4;LV=0\n\
+                 x\t9\t>4>6\tG\tT\t60\t.\tAT=>4>5>6,>4>7>6;LV=0\n";
+    let split = "x\t5\t>1>4\tG\tT\t60\t.\tAT=>1>3>4,>1>2>4;LV=0\n\
+                 x\t5\t>1>4\tG\tCCC\t60\t.\tAT=>1>3>4,>1<2>4;LV=0\n\
+                 x\t9\t>4>6\tG\tT\t60\t.\tAT=>4>5>6,>4>7>6;LV=0\n";
+    let rows = bubbles_of("whole", whole);
+    assert!(rows.starts_with("x\t4\t5\t4\t3\t1\t1\t3\t"), "{rows}");
+    assert_eq!(rows.lines().count(), 2);
+    assert_eq!(bubbles_of("split", split), rows);
+    // `bcftools annotate -x ID` takes the IDs off
+    let bare = split.replace(">1>4\t", ".\t").replace(">4>6\t", ".\t");
+    assert_ne!(bare, split);
+    assert_eq!(bubbles_of("bare", &bare), rows);
+}
+
+#[test]
+fn records_with_no_walks_or_cut_by_vcfwave_are_left_out_and_counted() {
+    let dir = std::env::temp_dir().join(format!("gfa-to-tabix-unread-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(
+        dir.join("s.vcf"),
+        "x\t5\t>1>4\tG\tT\t60\t.\tAT=>1>2>4,>1>3>4;LV=0\n\
+         x\t9\t>4>6_1\tG\tT\t60\t.\tLV=0;ORIGIN=x:8;TYPE=snp\n\
+         x\t12\t>4>6_2\tG\tT\t60\t.\tAT=>4>5>6,>4>7>6;LV=0;ORIGIN=x:8\n\
+         x\t14\t>4>6_3\tG\tT\t60\t.\tORIGIN=x:8;TYPE=snp\n\
+         x\t20\t>6>9\tG\tT\t60\t.\tUT=1_2;LV=0\n",
+    )
+    .unwrap();
+    let output = Command::new(BINARY)
+        .args(["bubbles", "--snarls"])
+        .arg(dir.join("s.vcf"))
+        .arg("-o")
+        .arg(dir.join("out"))
+        .output()
+        .unwrap();
+    fs::remove_dir_all(&dir).unwrap();
+    let error = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(error.contains("note: 4 records give no bubble"), "{error}");
+    assert!(error.contains("1 bubbles ->"), "{error}");
 }

@@ -1,12 +1,11 @@
 // The bubble BED `gfatools bubble` writes, read out of a `vg deconstruct`
 // snarl VCF instead, so a pggb or Minigraph-Cactus graph gets the bubble track
 // that an rGFA gets from gfatools, which finds no bubbles on a plain GFA.
-// Ports jbrowse-components' snarls_to_bubble_bed.py.
 //
-// Each VCF record has what a bubble needs: ID `>source>sink` gives the
-// snarl's boundary segments, POS and REF its span on the reference, LV its
-// level in the snarl tree and AT one traversal per allele. Top level (LV=0) is
-// the cut gfatools makes by reporting top-level bubbles only.
+// Each VCF record has what a bubble needs: POS and REF give its span on the
+// reference, LV its level in the snarl tree and AT one traversal per allele,
+// the reference's first. Top level (LV=0) is the cut gfatools makes by
+// reporting top-level bubbles only.
 //
 // Columns are those of gfatools, and only the ones MinigraphBubbleAdapter reads are
 // meaningful: chrom, start, end, segments, walks, inversion, shortest, longest,
@@ -16,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 
 use crate::bed::Writer;
-use crate::gfa::{Graph, Link};
+use crate::gfa::Graph;
 use crate::intern::Interner;
 use crate::place::Placed;
 
@@ -44,25 +43,6 @@ fn steps(path: &str) -> Vec<(char, &str)> {
         .collect()
 }
 
-// The snarl's boundary segments, from an ID like `>1>4`. vcfwave writes one
-// record as several, `>1>4_1` and `>1>4_2`, and bcftools joins IDs with `;`, so
-// a name no traversal has is read without its `_1`
-fn boundary<'a>(id: &'a str, segments: &HashSet<&str>) -> Vec<&'a str> {
-    steps(id.split(';').next().unwrap_or(id))
-        .into_iter()
-        .map(|(_, name)| match name.rsplit_once('_') {
-            Some((whole, part))
-                if !segments.contains(name)
-                    && !part.is_empty()
-                    && part.bytes().all(|b| b.is_ascii_digit()) =>
-            {
-                whole
-            }
-            _ => name,
-        })
-        .collect()
-}
-
 // Whether two names are of one contig, which either can state without its
 // sample and haplotype, `chr1` for `GRCh38#0#chr1`
 fn same_contig(a: &[u8], b: &[u8]) -> bool {
@@ -85,12 +65,12 @@ fn whole_contig(name: &str, at: u64) -> (&str, u64) {
         .unwrap_or((name, at))
 }
 
-// The graph a snarl VCF should be of, as the index holds it: with the segments
-// `place::flip` turned to read forward
+// The graph a snarl VCF should be of, which says whether the VCF's segment ids
+// are its own. All else in a row comes from the VCF alone
 pub struct Source<'a> {
     names: &'a Interner,
-    flipped: &'a [bool],
-    links: HashSet<(u32, bool, u32, bool)>,
+    // the pairs of segments a link joins, the lesser first
+    joined: HashSet<(u32, u32)>,
     // by the reference's contigs, the stretch from the first segment to the last
     stretches: HashMap<&'a [u8], (u64, u64)>,
 }
@@ -105,25 +85,37 @@ impl<'a> Source<'a> {
         }
         Source {
             names: &graph.node_ids,
-            flipped: &placed.flipped,
-            links: graph.links.iter().map(Link::key).collect(),
+            joined: graph
+                .links
+                .iter()
+                .map(|link| (link.source.min(link.target), link.source.max(link.target)))
+                .collect(),
             stretches,
         }
     }
 
-    // Whether the graph's reference covers a place. A VCF of a whole genome or
-    // chromosome has places that the graph of a part lacks
-    fn covers(&self, contig: &str, at: u64) -> bool {
-        let (contig, at) = whole_contig(contig, at);
-        self.stretches.iter().any(|(held, &(start, end))| {
-            (start..end).contains(&at) && same_contig(held, contig.as_bytes())
-        })
+    // A record's contig and start as the index has them
+    fn place<'b>(&'b self, contig: &'b str, at: u64) -> (&'b str, u64) {
+        let (whole, moved) = whole_contig(contig, at);
+        let named = |held: &&&[u8]| same_contig(held, whole.as_bytes());
+        if self.stretches.contains_key(contig.as_bytes()) || whole == contig {
+            (contig, at)
+        } else {
+            let held = self.stretches.get_key_value(whole.as_bytes());
+            held.map(|(held, _)| held)
+                .or_else(|| self.stretches.keys().find(named))
+                .and_then(|held| std::str::from_utf8(held).ok())
+                .map_or((contig, at), |held| (held, moved))
+        }
     }
 
-    // Whether the index reads a step reversed
-    fn reversed(&self, (orientation, name): (char, &str)) -> bool {
-        let segment = self.names.get(name.as_bytes());
-        (orientation == '<') != segment.is_some_and(|segment| self.flipped[segment as usize])
+    // Whether the graph's reference holds a bubble and a base either side of it,
+    // where the snarl's ends are. A VCF of a whole genome or chromosome has snarls that the
+    // graph of a part lacks
+    fn holds(&self, bubble: &Bubble) -> bool {
+        self.stretches.iter().any(|(held, &(first, last))| {
+            first < bubble.start && bubble.end < last && same_contig(held, bubble.chrom.as_bytes())
+        })
     }
 
     // Why this graph has no such walk, where it has none
@@ -133,15 +125,10 @@ impl<'a> Source<'a> {
             return Some(format!("has the segment {name}, which the graph lacks"));
         }
         traversal.windows(2).find_map(|pair| {
-            let link = Link {
-                source: segment(pair[0].1)?,
-                source_reversed: self.reversed(pair[0]),
-                target: segment(pair[1].1)?,
-                target_reversed: self.reversed(pair[1]),
-            };
-            let ((a, from), (b, to)) = (pair[0], pair[1]);
-            (!self.links.contains(&link.key()))
-                .then(|| format!("steps {a}{from}{b}{to}, which no link joins"))
+            let ((_, from), (_, to)) = (pair[0], pair[1]);
+            let (a, b) = (segment(from)?, segment(to)?);
+            (!self.joined.contains(&(a.min(b), a.max(b))))
+                .then(|| format!("steps from {from} to {to}, which no link joins"))
         })
     }
 }
@@ -154,16 +141,114 @@ fn info<'a>(field: &'a str, key: &str) -> Option<&'a str> {
     })
 }
 
-// `source` checks each record its reference covers against the graph. Without it
-// no segment counts as turned to read forward
+// A top-level record's fields, and those of the records after it that
+// `bcftools norm -m-` split from the same one, an allele each beside the
+// reference's walk
+struct Record {
+    chrom: String,
+    pos: String,
+    id: String,
+    reference: String,
+    alleles: Vec<String>,
+    traversals: Vec<String>,
+}
+
+impl Record {
+    fn absorb(&mut self, other: &mut Record) -> bool {
+        let same = (&self.chrom, &self.pos, &self.reference, &self.traversals[0])
+            == (
+                &other.chrom,
+                &other.pos,
+                &other.reference,
+                &other.traversals[0],
+            );
+        if same {
+            self.alleles.append(&mut other.alleles);
+            for traversal in other.traversals.drain(..) {
+                if !self.traversals.contains(&traversal) {
+                    self.traversals.push(traversal);
+                }
+            }
+        }
+        same
+    }
+
+    fn bubble(&self, vcf: &str, source: Option<&Source>) -> Result<Bubble, String> {
+        let pos: u64 = self
+            .pos
+            .parse()
+            .ok()
+            .filter(|&pos| pos > 0)
+            .ok_or_else(|| format!("{vcf}: POS {:?} is not a positive number", self.pos))?;
+        let (chrom, start) = match source {
+            Some(source) => source.place(&self.chrom, pos - 1),
+            None => (self.chrom.as_str(), pos - 1),
+        };
+        let traversals: Vec<Vec<(char, &str)>> = self.traversals.iter().map(|t| steps(t)).collect();
+        let ends: Vec<&str> = match traversals[0][..] {
+            [(_, first), .., (_, last)] => vec![first, last],
+            _ => Vec::new(),
+        };
+        // An inversion is a segment that alleles read both ways, as gfatools has
+        // it. A `<` alone says only which way round the segment is stored
+        let read: HashSet<(char, &str)> = traversals.iter().flatten().copied().collect();
+        let inversion = read
+            .iter()
+            .any(|&(way, id)| way == '<' && read.contains(&('>', id)) && !ends.contains(&id));
+        let segments: HashSet<&str> = read.iter().map(|step| step.1).collect();
+        let lengths = std::iter::once(self.reference.len())
+            .chain(self.alleles.iter().filter(|a| *a != ".").map(String::len));
+        // The source segment is qualified by the reference start: pggb folds
+        // repeats, so the reference path can walk one snarl more than once and
+        // `vg deconstruct` reports it once per visit.
+        let ids = ends
+            .iter()
+            .enumerate()
+            .map(|(at, id)| match at {
+                0 => format!("{id}@{start}"),
+                _ => id.to_string(),
+            })
+            .collect();
+        Ok(Bubble {
+            chrom: chrom.to_string(),
+            start,
+            end: start + self.reference.len() as u64,
+            segments: segments.len(),
+            walks: traversals.len(),
+            inversion,
+            shortest: lengths.clone().min().unwrap_or(0),
+            longest: lengths.max().unwrap_or(0),
+            ids,
+        })
+    }
+}
+
 pub fn run(
     vcf: &str,
     prefix: &str,
     min_alleles: usize,
     source: Option<&Source>,
 ) -> Result<(), String> {
-    let (mut total, mut top, mut checked) = (0, 0, 0);
+    let (mut total, mut top, mut unread, mut checked) = (0, 0, 0, 0);
+    let mut open: Option<Record> = None;
     let mut bubbles: Vec<Bubble> = Vec::new();
+    let mut foreign: Option<String> = None;
+    let mut finish = |record: Record, bubbles: &mut Vec<Bubble>| -> Result<(), String> {
+        if record.traversals.len() < min_alleles {
+            return Ok(());
+        }
+        let bubble = record.bubble(vcf, source)?;
+        if let Some(source) = source.filter(|source| source.holds(&bubble)) {
+            checked += 1;
+            foreign = foreign.take().or_else(|| {
+                let mut walks = record.traversals.iter().map(|t| steps(t));
+                let why = walks.find_map(|walk| source.lacks(&walk))?;
+                Some(format!("the snarl {} {why}", record.id))
+            });
+        }
+        bubbles.push(bubble);
+        Ok(())
+    };
     for line in crate::open_input(vcf)?.lines() {
         let line = line.map_err(|e| format!("{vcf}: {e}"))?;
         if line.starts_with('#') {
@@ -174,80 +259,71 @@ pub fn run(
         if f.len() < 8 {
             return Err(format!("{vcf}: a record has {} columns, not 8", f.len()));
         }
+        // vcfwave cuts a snarl into its small variants, each with ORIGIN, whose
+        // spans are not the snarl's
+        if info(f[7], "ORIGIN").is_some() {
+            unread += 1;
+            continue;
+        }
         // a nested snarl's span sits inside its parent's, so drawing both would
         // double the node count and overlap the backbone walk
         if info(f[7], "LV") != Some("0") {
             continue;
         }
         top += 1;
-        let traversals: Vec<&str> = info(f[7], "AT")
+        let traversals: Vec<String> = info(f[7], "AT")
             .unwrap_or("")
             .split(',')
-            .filter(|t| !t.is_empty())
+            .filter(|t| !steps(t).is_empty())
+            .map(str::to_string)
             .collect();
-        if traversals.len() < min_alleles {
+        if traversals.is_empty() {
+            unread += 1;
             continue;
         }
-        let pos: u64 = f[1]
-            .parse()
-            .ok()
-            .filter(|&pos| pos > 0)
-            .ok_or_else(|| format!("{vcf}: POS {:?} is not a positive number", f[1]))?;
-        let traversals: Vec<Vec<(char, &str)>> = traversals.into_iter().map(steps).collect();
-        let segments: HashSet<&str> = traversals.iter().flatten().map(|step| step.1).collect();
-        let boundary = boundary(f[2], &segments);
-        if let Some(source) = source.filter(|source| source.covers(f[0], pos - 1)) {
-            checked += 1;
-            if let Some(why) = traversals.iter().find_map(|t| source.lacks(t)) {
-                return Err(format!(
-                    "{vcf}: the snarl {} {why}, so the VCF's segments are not this graph's. vg \
-                     numbers them anew where a name is no integer or a segment is long; `vg \
-                     deconstruct -O` on the graph's GBZ writes the graph's own names",
-                    f[2]
-                ));
-            }
-        }
-        // a reverse step on an interior segment reads that piece backwards; a
-        // snarl written `<5<2` is the same snarl approached from the other end,
-        // so the boundaries are excluded
-        let inversion = traversals.iter().flatten().any(|&step| {
-            let reversed = source.map_or(step.0 == '<', |source| source.reversed(step));
-            reversed && !boundary.contains(&step.1)
-        });
-        let lengths: Vec<usize> = std::iter::once(f[3].len())
-            .chain(f[4].split(',').filter(|a| *a != ".").map(str::len))
-            .collect();
-        let start = pos - 1;
-        // The source segment is qualified by the reference start: pggb folds
-        // repeats, so the reference path can walk one snarl more than once and
-        // `vg deconstruct` reports it once per visit.
-        let mut ids: Vec<String> = boundary.iter().map(|s| s.to_string()).collect();
-        if let Some(first) = ids.first_mut() {
-            *first = format!("{first}@{start}");
-        }
-        bubbles.push(Bubble {
+        let mut record = Record {
             chrom: f[0].to_string(),
-            start,
-            end: start + f[3].len() as u64,
-            segments: segments.len(),
-            walks: traversals.len(),
-            inversion,
-            shortest: lengths.iter().copied().min().unwrap_or(0),
-            longest: lengths.iter().copied().max().unwrap_or(0),
-            ids,
-        });
+            pos: f[1].to_string(),
+            id: f[2].to_string(),
+            reference: f[3].to_string(),
+            alleles: f[4].split(',').map(str::to_string).collect(),
+            traversals,
+        };
+        if !open.as_mut().is_some_and(|held| held.absorb(&mut record))
+            && let Some(whole) = open.replace(record)
+        {
+            finish(whole, &mut bubbles)?;
+        }
+    }
+    if let Some(whole) = open {
+        finish(whole, &mut bubbles)?;
     }
 
-    if total > 0 && top == 0 {
+    if total > 0 && top == 0 && unread == 0 {
         eprintln!(
             "note: no record has LV=0, so no bubble was written; `vg deconstruct -a` writes the LV tag"
         );
     }
-
-    if source.is_some() && checked == 0 && !bubbles.is_empty() {
+    if unread > 0 {
         eprintln!(
-            "note: no snarl is at a place on the graph's reference, so none was checked against \
-             the graph; do the VCF's contigs have the graph's names?"
+            "note: {unread} records give no bubble: they have no walks in AT, which `vg deconstruct \
+             -a` writes without -u, or are pieces vcfwave cut a snarl into, whole in the VCF it \
+             was given"
+        );
+    }
+    if let Some(why) = foreign {
+        eprintln!(
+            "note: {why}, so the VCF is not of just this graph and the bubbles are written without \
+             segment ids. Where vg numbered the segments anew, `vg deconstruct -O` on this \
+             graph's GBZ writes its names"
+        );
+        for bubble in &mut bubbles {
+            bubble.ids.clear();
+        }
+    } else if source.is_some() && checked == 0 && !bubbles.is_empty() {
+        eprintln!(
+            "note: no snarl is at a place on the graph's reference, so no segment id was checked \
+             against the graph; do the VCF's contigs have the graph's names?"
         );
     }
 
