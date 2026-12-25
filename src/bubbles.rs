@@ -9,7 +9,8 @@
 //
 // Columns are those of gfatools, and only the ones MinigraphBubbleAdapter reads are
 // meaningful: chrom, start, end, segments, walks, inversion, shortest, longest,
-// three `.`, then the comma-separated segment ids.
+// the alleles of unknown length where there are any, `.` twice, then the
+// comma-separated segment ids. gfatools has -1 in the three before the ids.
 
 use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
@@ -28,6 +29,7 @@ struct Bubble {
     inversion: bool,
     shortest: usize,
     longest: usize,
+    gapped: usize,
     ids: Vec<String>,
 }
 
@@ -149,7 +151,9 @@ struct Record {
     pos: String,
     id: String,
     reference: String,
+    // but for those that hold a gap in an assembly, whose length is not known
     alleles: Vec<String>,
+    gapped: usize,
     traversals: Vec<String>,
 }
 
@@ -164,6 +168,7 @@ impl Record {
             );
         if same {
             self.alleles.append(&mut other.alleles);
+            self.gapped += other.gapped;
             for traversal in other.traversals.drain(..) {
                 if !self.traversals.contains(&traversal) {
                     self.traversals.push(traversal);
@@ -218,6 +223,7 @@ impl Record {
             inversion,
             shortest: lengths.clone().min().unwrap_or(0),
             longest: lengths.max().unwrap_or(0),
+            gapped: self.gapped,
             ids,
         })
     }
@@ -271,30 +277,25 @@ pub fn run(
             continue;
         }
         top += 1;
-        // An allele that holds a gap in an assembly has no known length. AT has the
-        // reference's walk first, then one per allele
-        let alleles: Vec<&str> = f[4].split(',').collect();
-        let has_gap = |at: usize| alleles.get(at).is_some_and(|a| holds_gap(a.as_bytes()));
         let traversals: Vec<String> = info(f[7], "AT")
             .unwrap_or("")
             .split(',')
-            .enumerate()
-            .filter(|&(at, t)| !steps(t).is_empty() && !(at > 0 && has_gap(at - 1)))
-            .map(|(_, t)| t.to_string())
+            .filter(|t| !steps(t).is_empty())
+            .map(str::to_string)
             .collect();
         if traversals.is_empty() {
             unread += 1;
             continue;
         }
+        let (gapped, alleles): (Vec<&str>, Vec<&str>) =
+            f[4].split(',').partition(|a| holds_gap(a.as_bytes()));
         let mut record = Record {
             chrom: f[0].to_string(),
             pos: f[1].to_string(),
             id: f[2].to_string(),
             reference: f[3].to_string(),
-            alleles: (0..alleles.len())
-                .filter(|&at| !has_gap(at))
-                .map(|at| alleles[at].to_string())
-                .collect(),
+            alleles: alleles.into_iter().map(str::to_string).collect(),
+            gapped: gapped.len(),
             traversals,
         };
         if !open.as_mut().is_some_and(|held| held.absorb(&mut record))
@@ -352,7 +353,7 @@ pub fn run(
     let mut writer = Writer::create(&out)?;
     for b in &kept {
         let line = format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t.\t.\t.\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t.\t.\t{}\n",
             b.chrom,
             b.start,
             b.end,
@@ -361,6 +362,11 @@ pub fn run(
             u8::from(b.inversion),
             b.shortest,
             b.longest,
+            if b.gapped > 0 {
+                b.gapped.to_string()
+            } else {
+                ".".to_string()
+            },
             b.ids.join(",")
         );
         writer.push(b.chrom.as_bytes(), b.start, b.end, line.as_bytes())?;

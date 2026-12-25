@@ -218,8 +218,9 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
   command leaves out and counts. `norm -f` moves each allele it splits off, so
   the alleles of one snarl no longer show as one bubble
 
-- An allele with a run of 10 N or more is left out. It holds a gap in an assembly, so its
-  length says nothing of the haplotype
+- An allele with a run of 10 N or more holds a gap in an assembly, so its length is not
+  known. `shortest` and `longest` leave it out and `unknown` counts it, so a bubble where every
+  other allele has a gap states the reference's length alone
 
 The columns are `gfatools bubble`'s. A VCF starts an insertion or a deletion one
 base early, and `start`, `shortest` and `longest` count that base:
@@ -234,7 +235,8 @@ base early, and `start`, `shortest` and `longest` count that base:
 | 6 | `inversion` | 0 or 1 | 1 where alleles read an inner segment both ways |
 | 7 | `shortest` | int | bp of the shortest allele |
 | 8 | `longest` | int | bp of the longest allele |
-| 9 to 11 | | `.` | not filled in |
+| 9 | `unknown` | int or `.` | alleles that hold a gap in an assembly; `.` for none |
+| 10 to 11 | | `.` | not filled in |
 | 12 | `ids` | string list | the two end segments, the first with its reference start (`544433@3943363`) |
 
 <a id="fold"></a>

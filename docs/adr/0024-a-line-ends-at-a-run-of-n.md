@@ -1,6 +1,6 @@
 # ADR 0024: A line ends at a run of N inside it
 
-- **Status:** accepted, 2026-12-25
+- **Status:** accepted, 2026-12-25; amended the same day for `bubbles`, below
 - **Decides:**
   - `--walks --gaps` ends a line at each segment where the contig has a listed run
     of N and the graph has N too, or no bases. The segment is in no line, and the
@@ -10,10 +10,13 @@
     folded without the walks, so there a gap is a run of 10 N or more along one
     sequence, in however many segments. A segment of the reference stays, and a link at
     a base of it in a gap goes, but for the reference's own
-  - `events` writes no row for a departure with `nBp:i:`, and `bubbles` leaves out
-    an allele with a run of 10 N or more
+  - `events` writes no row for a departure with `nBp:i:`
+  - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
+    alleles, and counts it in column 9. 6.8.0 left the allele out whole, so where every other
+    allele had a gap there was no row: 718 bubbles of dog, one of 2.4 Mb where the
+    variability track read as nothing varying
   - `gaps` lists the runs of a graph's own paths, and `build` marks them
-  - no row, column or tag changes. A reader of
+  - no row or tag of a walk file changes. A reader of
     [ADR 0023](0023-a-departure-counts-its-n.md)'s tags needs nothing new
 - **Rejects:** ending a line at every listed run; sparing the runs on the reference;
   a tag on the `route` row; finding N in the segments' letters, with no list

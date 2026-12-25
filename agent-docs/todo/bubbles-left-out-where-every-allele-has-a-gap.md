@@ -1,18 +1,16 @@
 ---
 name: bubbles-left-out-where-every-allele-has-a-gap
 description: >-
-  6.8.0's bubbles writes no row for a bubble whose alleles all have a gap in them, so the variability track is blank there, up to 2.4 Mb in dog. The blank reads as a stretch where nothing varies.
+  Fixed in gfa-to-tabix 6.8.2, which keeps the row of a bubble whose every other allele has a gap; 6.8.0 left it out, up to 2.4 Mb in dog. Left are switching the pages to the new files and releasing the label that says a length is not known.
 metadata:
-  repo: gfa-to-tabix
+  repo: gfa-to-tabix, bandage-core, jb2hubs
 ---
 
 # The variability track is blank where every allele has a gap
 
-`bubbles` leaves out an allele with a run of 10 N or more, since its length is not
-known. Where that is every allele, it writes no row, and the bubble file lists top-level
-bubbles alone, so nothing inside the stretch is drawn either.
-
-Counted 2026-12-25, each file of 6.6.1 against the `.gapmarks.` one the configs read:
+6.8.0's `bubbles` left out an allele with a run of 10 N or more, and with it the row of a
+bubble with no other. The hosted `.gapmarks.` bubble files are its, counted 2026-12-25
+against those of 6.6.1:
 
 | graph | rows gone | of 10 kb and over | bp in all | the largest |
 |---|---|---|---|---|
@@ -21,6 +19,12 @@ Counted 2026-12-25, each file of 6.6.1 against the `.gapmarks.` one the configs 
 | fly | 16 | 5 | 831,529 | chr3R:2,754,384-3,185,975, 432 kb |
 | rice | 3 | 0 | 3 | 1 bp |
 
-**First move:** write the row with its place and its count of segments, which a gap does
-not change, and state no allele length. See first what `MinigraphBubbleAdapter` in the
-graph plugin does with a row that has none.
+6.8.2 writes the row, with `shortest` and `longest` of the alleles whose length is known, and
+the number of the others in column 9.
+
+**Left:**
+
+- **Point the four pages at the new files**
+- **Release bandage-core branch `bubble-unknown-lengths`,** and the plugin with it. Most of these
+  rows are at an insertion of unknown length after one reference base, and the released label says
+  `1 bp` there, as it does at a SNP. The branch's says `1 bp or unknown length`
