@@ -14,7 +14,7 @@
 // or a paper and the graph's walks be cut elsewhere.
 //
 // Usage: check-list-ends.mjs <list.tsv> <walks.gz path or url>
-// Run it through check-list-ends.sh, which installs the published reader.
+// Run it through check-list-ends.sh, which has the published reader installed.
 // Exits 1 where an end is stray, 2 where a window cannot be read.
 import { readFileSync } from 'node:fs'
 import { WalkFile } from '@gmod/gfa-tabix'
