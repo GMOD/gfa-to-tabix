@@ -1,6 +1,6 @@
 ---
 name: skips-walked-elsewhere
-description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones holds in rice and fly, and is built on a bandage-core branch. Next is to show it and release it.
+description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones holds in rice and fly, and is built on a bandage-core branch, not released. Next is the owner's call between storing the answer in the walk file and releasing it.
 metadata:
   repo: gfa-to-tabix, bandage-core, jb2hubs
 ---
@@ -21,11 +21,13 @@ rule, what was turned down and what is open. This page has only what it doesn't.
 
 1. **Done 12-25: the 0.75 holds in rice and fly,** and the part of a skip in view is enough to go by, so
    no tag from the writer is needed. The to-do has the tables
-2. **Done 12-25: built** on bandage-core's local branch `walked-elsewhere` (84984278, on 40.1.1), reviewed
-   once by a fresh reader, not pushed
-3. **Next: the owner sees the pairs, then it is released.** Merge it to bandage-core's main and release,
-   move the graph plugin to that core and release, then `pnpm dep` in `~/src/jbrowse-plugin-list`. No
-   hosted file changes. Another session releases both repos too: ask it first
+2. **Done 12-25: built** on bandage-core's local branch `walked-elsewhere` (4576e393, on 40.1.1), not
+   pushed. **Not to be released before the owner chooses:** it judges the part of a skip in view, so 46 of mouse's change
+   their answer from one end to the other, and it takes a swap apart
+3. **Waiting on the owner:** store the whole skip's value in the walk file (advised), or release the
+   branch with the swap fixed. Pictures: https://claude.ai/artifact/QkMZBJe2oigk47V4r8Qoon
+4. **If stored:** measure it in the writer as `skips.cpp` does, take it through the three format reviews,
+   mark the link in place of cutting the thread, rebuild the mouse file under a new name
 
 Trying the viewer before a tag from the writer was the last session's call, not the owner's. A tag is
 a format change, with the reviews that takes.

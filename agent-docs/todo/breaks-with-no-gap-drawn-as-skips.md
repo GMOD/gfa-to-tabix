@@ -61,7 +61,7 @@ not read off, each rebuilt with 6.6.0's `from-gaf --gaps`:
 - **What stays drawn:** 61 of mouse's, 118 of rice's. In rice most are one skip shared by many strains
   that never walk it, as 11 do at chr1:20.0-20.5 Mb: the sequence is elsewhere on the chromosome
 
-**It needs no format change.** A window seldom holds a whole skip (the median is 539 kb in mouse), but
+**Judged by the part in view it needs no format change, and is worse.** A window seldom holds a whole skip (the median is 539 kb in mouse), but
 the part in view does nearly as well, and the reader holds every walk over that part:
 
 | walked 0.75 or more, of | mouse, nothing lost | mouse, real | rice, nothing lost and real | fly, the same |
@@ -72,16 +72,32 @@ the part in view does nearly as well, and the reader holds every walk over that 
 | its right 200 kb | 94 | 4 | 19, 0 | 38, 1 |
 | its left 50 kb | 118 | 16 | 47, 0 | 31, 0 |
 
-So a view of 50 kb can lose a real one that a wider view draws. What it says there is still true: the
-contig does walk the reference in view.
+So a view of 50 kb can lose a real one that a wider view draws.
 
-**In the viewer, over a 400 kb window at either end of all 465** (`ada:~/claude-scratch/walked-elsewhere/`,
-`drawn.mjs` for what is named and `ink.mjs` for what is drawn): 124 distinct stretches are no longer
-named deletions, 108 with nothing lost, 14 real and 2 that can't be counted. No window draws a skip
-it did not before.
+**In the viewer the part in view gives a skip two answers.** Of the 149 false and 185 real skips
+40.1.1 names from a 400 kb window at either end (`ada:~/claude-scratch/walked-elsewhere/`, `drawn.mjs`,
+then `ends.py d3/all`):
+
+| | false, of 149 | real, of 185 | the same at both ends |
+|---|---|---|---|
+| built: the part in view | 57 gone, 37 more from one end only | 1 gone, 9 more from one end only | no |
+| the whole skip, worked out from the walks | 93 gone | 3 gone | yes |
+
+Judging the whole skip needs its value stored on the departure, a later addition to format 8 as `nBp`
+was. It is the owner's call. Of two expert reviews on 12-25, both would release what is built, one after
+the swap is fixed and one with the stored value as the next step; the session that built it advises
+waiting for the stored value.
+
+- **The count behind "nothing lost" is a mean.** By a reviewer's count, 9 of the 118, all CAST/EiJ at chr6:59.7-60.3 Mb, have
+  no copy at all of over a quarter of the stretch, and 11 of rice's 26. "No fewer copies on average"
+  is what it says, anywhere on the chromosome
+- **Rice is an easy test.** Its real skips are almost never walked, so any cut-off from 0.5 takes none
 
 **What it leaves:**
 
+- **A swap across a break is taken apart.** Contig records `a | c b d`: 40.1.1 says 30 kb is swapped with
+  60 kb, the branch says 30 kb is deleted. Marking the link, as `GraphEdge.swapped` does, in place of
+  cutting the thread would keep both this and a contig's own sequence. None found in a hosted graph
 - **Skips inside one walk record, or with no missing bp.** The rule judges breaks alone. Seven false
   ones in mouse, such as NZO_HlLtJ at chr4:145,162,905-145,221,204, which it walks 1.67 times. They
   were always drawn, and are now also named, since a contig in more pieces has each told apart. How
