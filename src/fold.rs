@@ -189,20 +189,31 @@ fn content(group: &[usize], work: &Work) -> i64 {
     }
 }
 
+// A link as a way takes it: the state it leaves and the one it enters by
+type Step = (State, State);
+
+fn key((a, b): Step) -> (State, State) {
+    (a.min(b), a.max(b))
+}
+
 // What the fold keeps: segments, the links its ways back and routes run through,
 // the links under `below` that stay, and those that go for the gap they lead across.
 // A link is the two states it leaves and enters by, the lower first
 pub struct Keep {
     pub segments: Vec<bool>,
-    // how many ways back and routes run through each link
-    ways: HashMap<(State, State), usize>,
+    // the bp of the alleles and routes that each link is in or on the way back of
+    ways: HashMap<(State, State), i64>,
     small: HashSet<(State, State)>,
     across_gaps: HashSet<(State, State)>,
 }
 
 impl Keep {
+    fn need(&mut self, link: Step, bp: i64) {
+        *self.ways.entry(key(link)).or_default() += bp;
+    }
+
     // Keeps a way back from a state to where it lands, and every link on it
-    pub fn way_back(&mut self, from: State, ways: &[Option<Way>]) {
+    pub fn way_back(&mut self, from: State, ways: &[Option<Way>], bp: i64) {
         let mut next = Some(from);
         while let Some(state) = next {
             let way = ways[state].expect("a way back runs through states with one");
@@ -210,10 +221,7 @@ impl Keep {
                 .next
                 .map_or(state_of(way.landing.0, way.landing.1), |s| s ^ 1);
             self.segments[state / 2] = true;
-            *self
-                .ways
-                .entry((state.min(into), state.max(into)))
-                .or_default() += 1;
+            self.need((state, into), bp);
             next = way.next;
         }
     }
@@ -314,9 +322,11 @@ fn keep_far_skips(work: &Work, below: i64, keep: &mut Keep) {
 
 // Alleles that are kept each for itself can be joined by links that make a way on across a
 // gap no allele or route of the fold is, which a track would draw as a deletion. Each such
-// way loses a link: of those that paths take only beside a gap, or else of all, the one that
-// the fewest ways back and routes run through, and the first of these. One of `back`, without
-// which no such way is left, goes before any other
+// way loses a link that nothing kept needs, one that paths take only beside a gap before
+// others. Where each is needed, the least of what is kept loses its way back: it is the link
+// that the fewest bp need, the first of these. One that a small bubble passes is none to cut,
+// since what needed it would take the bubble's other side and make the way again, once for
+// each bubble along it. One of `back`, without which no such way is left, goes before any other
 fn cut_ways_across_gaps(work: &Work, below: i64, back: &HashSet<(State, State)>, keep: &mut Keep) {
     for (i, node) in work.nodes.iter().enumerate() {
         if !node.backbone() || work.beside_gaps.is_empty() && !work.gaps.contains_key(node.sequence)
@@ -331,19 +341,63 @@ fn cut_ways_across_gaps(work: &Work, below: i64, back: &HashSet<(State, State)>,
         leaves.sort_unstable_by_key(|&s| (work.nodes[s / 2].name, s % 2));
         for into in leaves {
             while let Some(way) = way_across_a_gap(work, below, keep, i, into) {
-                let needed = |link: &&(State, State)| {
-                    let ways = keep.ways.get(link).copied().unwrap_or(0);
-                    (!back.contains(link), ways)
-                };
-                let beside = way.iter().filter(|&&(a, b)| work.is_beside_gap(a, b));
-                let link = beside
-                    .min_by_key(needed)
-                    .or_else(|| way.iter().min_by_key(needed));
-                keep.across_gaps
-                    .insert(*link.expect("a way across a gap has links"));
+                let needs = |link: Step| keep.ways.get(&key(link)).copied().unwrap_or(0);
+                let goes_first =
+                    |&(a, b): &Step| (!back.contains(&key((a, b))), !work.is_beside_gap(a, b));
+                let free = way.iter().copied().filter(|&link| needs(link) == 0);
+                let link = free.min_by_key(goes_first).unwrap_or_else(|| {
+                    let ends = [way[0], way[way.len() - 1]];
+                    let passed = passed_by_small_bubbles(work, below, keep, &way);
+                    let closing = way.iter().zip(passed).filter(|&(_, passed)| !passed);
+                    let closing = closing.map(|(&link, _)| link);
+                    let least = closing.min_by_key(|&link| needs(link));
+                    least.unwrap_or(ends[usize::from(needs(ends[1]) < needs(ends[0]))])
+                });
+                keep.across_gaps.insert(key(link));
             }
         }
     }
+}
+
+// Whether each link of a way has a walk past it that leaves the way before it and comes back
+// on after it, with less than `below` of its own
+fn passed_by_small_bubbles(work: &Work, below: i64, keep: &Keep, way: &[Step]) -> Vec<bool> {
+    let place: HashMap<State, usize> = way.iter().enumerate().map(|(i, w)| (w.1, i)).collect();
+    // how many walks have come to pass each link, less those that no longer do
+    let mut change = vec![0i64; way.len() + 1];
+    for (i, &link) in way.iter().enumerate() {
+        let mut heap = BinaryHeap::from([Reverse((0, link.0))]);
+        let mut seen = HashSet::new();
+        while let Some(Reverse((bp, out))) = heap.pop() {
+            if !seen.insert(out) {
+                continue;
+            }
+            for &(j, side, there) in &work.links[out / 2] {
+                let into = state_of(j, there);
+                let step = (out, into);
+                if side != side_of(out) || step == link || keep.across_gaps.contains(&key(step)) {
+                    continue;
+                }
+                let bp = bp + work.nodes[j].length;
+                match place.get(&into) {
+                    Some(&last) if last >= i => {
+                        change[i] += 1;
+                        change[last + 1] -= 1;
+                    }
+                    None if bp < below && !work.nodes[j].backbone() => {
+                        heap.push(Reverse((bp, into ^ 1)));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    let mut passing = 0;
+    let passed = change[..way.len()].iter().map(|change| {
+        passing += change;
+        passing > 0
+    });
+    passed.collect()
 }
 
 // The links of the way with the least sequence of its own from the end of a reference
@@ -355,7 +409,7 @@ fn way_across_a_gap(
     keep: &Keep,
     from: usize,
     into: State,
-) -> Option<Vec<(State, State)>> {
+) -> Option<Vec<Step>> {
     let start = state_of(from, Side::End);
     if !keep.holds(work, below, start, into) {
         return None;
@@ -395,11 +449,11 @@ fn way_across_a_gap(
                 && hi.0 - lo.0 >= below
                 && work.size(own, node.sequence, lo, hi, beside) == 0
             {
-                let mut way = vec![(out.min(next), out.max(next))];
+                let mut way = vec![(out, next)];
                 let mut entered = entered;
                 loop {
                     let (last, beside) = came[&entered];
-                    way.push((last.min(entered.0), last.max(entered.0)));
+                    way.push((last, entered.0));
                     if last == start {
                         break;
                     }
@@ -656,8 +710,7 @@ fn keep_no_way_across_a_gap(work: &mut Work, below: i64) -> Keep {
 }
 
 fn link_of(e: &Edge) -> (State, State) {
-    let (a, b) = (state_of(e.from, e.from_side), state_of(e.to, e.to_side));
-    (a.min(b), a.max(b))
+    key((state_of(e.from, e.from_side), state_of(e.to, e.to_side)))
 }
 
 fn backbone(work: &Work) -> Vec<bool> {
@@ -682,7 +735,12 @@ fn parts(work: &Work) -> Vec<usize> {
 // is past the outermost that still has one would hang loose there, and goes, and the whole of
 // it where none has
 fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, keep: &mut Keep) {
-    let Work { nodes, allele, .. } = work;
+    let Work {
+        nodes,
+        links,
+        allele,
+        ..
+    } = work;
     let mut order: Vec<usize> = Vec::new();
     let mut members: HashMap<usize, Vec<usize>> = HashMap::new();
     for (i, &root) in allele.iter().enumerate() {
@@ -741,11 +799,17 @@ fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, 
                 continue;
             }
         }
+        let size = content(&group, work);
         for &i in &group {
             keep.segments[i] = true;
+            for &(j, side, there) in &links[i] {
+                if side == Side::End && continues(&nodes[i], side, &nodes[j], there) {
+                    keep.need((state_of(i, side), state_of(j, there)), size);
+                }
+            }
         }
         for state in [before, after].into_iter().flatten() {
-            keep.way_back(state, &ways);
+            keep.way_back(state, &ways, size);
         }
     }
 }

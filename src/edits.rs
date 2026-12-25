@@ -987,6 +987,61 @@ mod tests {
         assert!(has(&one, "yb+ x2+") && has(&one, "x2+ r5+"), "{one:?}");
     }
 
+    #[test]
+    fn a_way_across_a_gap_through_a_chain_of_small_bubbles_is_closed_at_once() {
+        // y leaves r1 through 5,000 one-base bubbles, whose other sides are x's, and then has
+        // 40 kb of its own on to r5. xz leads from the last bubble to r5, across the gap, and yv
+        // and yw need it to come back to r1 and to r5. A link cut inside the chain is passed by
+        // the bubble's other side, so a fold that cuts there starts again for each bubble
+        const BUBBLES: usize = 5000;
+        let start = |i: usize| 2 * i;
+        let mut lines = vec!["L r1 + ys0 + 0M".to_string()];
+        for i in 0..BUBBLES {
+            lines.push(format!("S ys{i} A SN:Z:y SO:i:{} SR:i:1", start(i)));
+            lines.push(format!("S yb{i} C SN:Z:y SO:i:{} SR:i:1", start(i) + 1));
+            lines.push(format!("S xb{i} G SN:Z:x{i} SO:i:0 SR:i:2"));
+            let next = if i + 1 < BUBBLES {
+                format!("ys{}", i + 1)
+            } else {
+                "yl".into()
+            };
+            for side in ["yb", "xb"] {
+                lines.push(format!("L ys{i} + {side}{i} + 0M"));
+                lines.push(format!("L {side}{i} + {next} + 0M"));
+            }
+            if i + 1 == BUBBLES {
+                lines.push(format!("L yb{i} + xz + 0M"));
+            }
+        }
+        let long = A.repeat(4000);
+        lines.push(format!("S yl {long} SN:Z:y SO:i:{} SR:i:1", start(BUBBLES)));
+        lines.push(format!("S xz {A} SN:Z:z SO:i:0 SR:i:3"));
+        lines.push(format!("S yw {long} SN:Z:w SO:i:0 SR:i:3"));
+        lines.push(format!("S yv {long} SN:Z:v SO:i:0 SR:i:3"));
+        lines.extend(["L yl + r5 + 0M", "L xz + r5 + 0M", "L yw + xz + 0M"].map(String::from));
+        lines.extend(["L xz + yv + 0M", "L yv + r5 + 0M"].map(String::from));
+
+        let (done, folded) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+            let known = A.repeat(10);
+            done.send(tier_without_gaps(
+                [&known, &N.repeat(2000), &known],
+                &lines,
+                100,
+            ))
+        });
+        let rows = folded
+            .recv_timeout(std::time::Duration::from_secs(30))
+            .expect("the fold ends");
+        let has = |row: &str| rows.iter().any(|r| r == row);
+        // the link into xz is the first of those that the fewest bp need, and yv has no other way
+        for row in ["r1+ ys0+", "ys0 0-50000", "ys0+ r5+", "yw+ xz+", "xz+ r5+"] {
+            assert!(has(row), "{row} in {rows:?}");
+        }
+        assert!(!has("yv 0-40000"), "{rows:?}");
+    }
+
     // the reference is r1 to r5, 100 bp each but for r3's 300. h leaves it after r1 for x, has
     // a gap, then y, and comes back at r5. g steps from x to y with no gap and goes on to r2
     const PARTED: [&str; 15] = [

@@ -194,10 +194,10 @@ pub fn keep_routes(work: &Work, below: i64, afresh: &[bool], keep: &mut Keep) {
                 largest.insert(ends, (size, i));
             }
         }
-        for (ends, (_, middle)) in largest {
+        for (ends, (size, middle)) in largest {
             joined.insert(ends);
             for side in [Side::Start, Side::End] {
-                keep.way_back(state_of(middle, side), &ways);
+                keep.way_back(state_of(middle, side), &ways, size);
             }
         }
     }

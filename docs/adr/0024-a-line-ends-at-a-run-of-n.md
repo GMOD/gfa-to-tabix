@@ -14,8 +14,9 @@
     reference than it has sequence, where at least half of that reference is gaps, or where
     the paths that take one of its links all have a gap there. N adds nothing to the size
     of a skip. 6.8.0 to 6.8.3 did this for links alone. Where alleles that stay make such a
-    way, the link of it that the fewest of them need goes, those that needed it come back to
-    the reference another way, and one with no other goes
+    way, a link of it goes that none of them needs, or else the one that the fewest bp of
+    them need. What needed it comes back to the reference another way, and an allele with no
+    other goes
   - `events` writes no row for a departure with `nBp:i:`
   - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
     alleles, and counts it in column 9. A bubble with no other allele but the reference's gives
@@ -100,17 +101,16 @@
   - deletions of known reference, 10 kb or more past what the haplotype has there: 15 in
     human, 8 in mouse, 1 in fly. The gap's own length was drawn as deleted with each
   - sequence that fills a gap of the reference and is shorter than the gap is stated to be:
-    in all 1.7 Mb in human, 0.6 in mouse, 0.2 in fly, 0.1 in dog, 0.04 in Arabidopsis
+    in all 2.3 Mb in human, 0.6 in mouse, 0.2 in fly, 0.1 in dog, 0.4 in Arabidopsis, most of
+    it one strain's at the centromere of Chr5
 - **Why the fold starts again without a link it cut.** Cutting alone left 18 ends in human and 2 in
-  mouse that hung free, where no end had, and one pulled chr17:26.8 Mb into a tangle. Taking any link
-  and starting again leaves none, but 85 alleles of 10 kb or more go in human, 3.6 Mb. Taking the one
-  the fewest need, 10 go, 0.2 Mb, and 23 come back, 0.4 Mb. The ends that still hang free, 8 in fly,
-  are each at a gap in their own assembly
-- **What remains: reference that is partly N.** 63 deletions of 10 kb or more are 10 to 50% N,
-  40 in human, 21 in mouse and 2 in fly. Each is drawn as wide as the gap's stated length makes
-  it, most often the 50 kb given to a gap of unknown size, and so are the few with less N. In rice,
-  cattle, dog, tomato and Arabidopsis none is over 10% N. Leaving out every deletion with a gap
-  in it would take 426 of dog's 1,598, over gaps of 100 bases
+  mouse that hung free, where no end had, and one pulled chr17:26.8 Mb into a tangle. Now none does.
+  The ends that still hang free, 9 in fly and 6 in Arabidopsis, are each at a gap in their own assembly
+- **Which link goes.** In human, of alleles of 10 kb or more, against cutting alone:
+  - any link, the first that none needs or else the one at the reference: 85 go, 3.6 Mb
+  - the link that the fewest bp need: 16 go, 0.6 Mb, and 16 come back, 0.2 Mb
+  - a link that a small bubble passes is none to cut. What needed it takes the bubble's other side
+    and makes the way again, and Arabidopsis's fold was still cutting after 29 minutes
 
 ## Alternatives rejected
 <!-- record -->
