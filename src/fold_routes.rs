@@ -58,8 +58,9 @@ pub enum First {
 // The way back from every state of the segments not kept. Ties go to the fewer
 // segments, so that one of no length that links to itself can't lead to itself,
 // then to the lower landing and the lower next segment, by name, so the choice is
-// the same for any order nodes arrive in
-pub fn ways_back(work: &Work, kept: &[bool], first: First) -> Vec<Option<Way>> {
+// the same for any order nodes arrive in. Only `among` some segments, which nothing not
+// kept joins to any other
+pub fn ways_back(work: &Work, kept: &[bool], among: &[bool], first: First) -> Vec<Option<Way>> {
     let nodes = &work.nodes;
     let lands = |w: &Way| {
         let cost = match first {
@@ -80,7 +81,7 @@ pub fn ways_back(work: &Work, kept: &[bool], first: First) -> Vec<Option<Way>> {
     };
     for (i, links) in work.links.iter().enumerate() {
         for &(j, side, there) in links {
-            if !kept[i] && kept[j] {
+            if among[i] && !kept[i] && kept[j] {
                 let way = Way {
                     turns: 0,
                     bp: 0,
@@ -165,13 +166,13 @@ fn apart(ways: &[Option<Way>], middle: usize, a: &Way, b: &Way) -> bool {
 }
 
 // Keeps, of the routes of `below` or more through what the fold drops, the
-// largest between each two places on the backbone. Each order of ways back finds
+// largest between each two places on the backbone, among the segments to look at `afresh`. Each order of ways back finds
 // some the other does not, so places the first joins by none are tried by length
-pub fn keep_routes(work: &Work, below: i64, keep: &mut Keep) {
+pub fn keep_routes(work: &Work, below: i64, afresh: &[bool], keep: &mut Keep) {
     let nodes = &work.nodes;
     let mut joined: HashSet<(Landing, Landing)> = HashSet::new();
     for first in [First::Turns, First::Length] {
-        let ways = ways_back(work, &keep.segments, first);
+        let ways = ways_back(work, &keep.segments, afresh, first);
         // between each two landings, the largest route's size and middle
         let mut largest: HashMap<(Landing, Landing), (i64, usize)> = HashMap::new();
         for (i, node) in nodes.iter().enumerate() {

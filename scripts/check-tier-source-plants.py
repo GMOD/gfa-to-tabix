@@ -5,7 +5,9 @@ Builds a tier of a small graph with fold --add --drop-n-skips, which
 check-tier-source.py must pass, then plants one fault at a time, each of which it
 must fail on under the heading named here. Run in CI."""
 
+import collections
 import gzip
+import itertools
 import random
 import subprocess
 import sys
@@ -50,12 +52,48 @@ PLAIN = {
     # first, so it is named on chr2
     "chromosomes that links join": (1, [("a", 1, "chr2", "485"), ("b", 1, "chr1", "178923")], "7+ 8+"),
 }
+HANGS = "r1+p+ p+q+ q+a+ a+r3+ b+q+ q+r3+"
+# What a tier lacks for a gap, one of each kind check-tier-source.py lets go, in a graph of its own: r1 and r3
+# have the bp of a gap's reference, r2, between them. Each has the alleles, by sequence and bp, the links, how much of
+# r2 has to be N for the change to go, and how the checker names it. With 10 bp less of N it is a change like any
+# other, which the tier made with them has lost
+GAPPED = {
+    "a skip under the threshold without its N": (1500, "", "r1+r3+", 501, "skip"),
+    "a small allele": (4000, "a 100", "r1+a+ a+r3+", 2000, "allele"),
+    "an allele that hangs by small ones": (4000, "p 50 a 1200 q 50", "r1+p+ p+a+ a+q+ q+r3+", 2000, "allele"),
+    "a route of small alleles": (4000, "p 50 q 50", "r1+p+ p+q+ q+r3+", 2000, "route"),
+    "a link that joins two alleles past it": (
+        4000, "a.1 100 a.2 4000 b.1 4000 b.2 100", "r1+a.1+ a.1+a.2+ a.2+r3+ r1+b.1+ b.1+b.2+ b.2+r3+ a.1+b.2+", 2000, "link"),
+    # the short way r1 p q r3 has only links that a's way back needs, or b's, which starts nowhere
+    "an allele with no way back but by such a link": (4000, "p 50 q 50 a 4000 b 4000", HANGS, 2000, "allele"),
+    # a.1 stays as b's way back
+    "the rest of an allele that stays in part": (
+        4000, "p 50 a.1 600 a.2 600 q 50 b 3500", "r1+p+ p+a.1+ a.1+a.2+ a.2+q+ q+r3+ a.1+b+ b+r3+", 2000, "allele"),
+}
+# h goes from s1 to s6 by s7, a gap and s9, and g from s7 to s9 with no gap, then by s10 to s2. i goes h's way with no gap
+BESIDE = {"1": 1000, "2": 1000, "3": 3000, "4": 1000, "6": 1000, "7": 100, "8": 100, "9": 100, "10": 100}
+BESIDE_WALKS = [("ref", 0, "chr1", ["1", "2", "3", "4", "6"]), ("h", 1, "c", ["1", "7", "8", "9", "6"]),
+                ("g", 1, "c", ["1", "7", "9", "10", "2"])]
+
+
+def gapped(bp, alleles, links, unknown):
+    placed = [("r1", "chr", 0, 3000, 0), ("r2", "chr", 3000, 3000 + bp, 0), ("r3", "chr", 3000 + bp, 6000 + bp, 0)]
+    at = collections.Counter()
+    for name, length in itertools.batched(alleles.split(), 2):
+        sequence = f"alt-{name.split('.')[0]}"
+        placed.append((name, sequence, at[sequence], at[sequence] + int(length), 1))
+        at[sequence] += int(length)
+    return lines_of(placed, ["r1+r2+", "r2+r3+", *links.split()], partly={"r2": [(100, 100 + unknown)]})
 
 
 def gfa(reference=REFERENCE, links=LINKS, gaps=("r2", "g2"), partly=PARTLY):
+    placed = [(name, "chr", start, end, 0) for name, start, end in reference] + [(*allele, 1) for allele in ALLELES]
+    return lines_of(placed, links, gaps, partly)
+
+
+def lines_of(placed, links, gaps=(), partly={}):
     draw = random.Random(1)
     lines = []
-    placed = [(name, "chr", start, end, 0) for name, start, end in reference] + [(*allele, 1) for allele in ALLELES]
     for name, sequence, start, end, rank in placed:
         bases = ["N"] * (end - start) if name in gaps else draw.choices("ACGT", k=end - start)
         for low, high in partly.get(name, ()):
@@ -67,11 +105,12 @@ def gfa(reference=REFERENCE, links=LINKS, gaps=("r2", "g2"), partly=PARTLY):
     return "\n".join(lines) + "\n"
 
 
-def plain_gfa(walks):
-    lines = [f"S\t{n}\t*\tLN:i:{bp}" for n, bp in BASES.items() if any(n in walk for *_, walk in walks)]
+def plain_gfa(walks, lengths=BASES, gap=None):
+    lines = [f"S\t{n}\t{('N' if n == gap else 'A') * bp if gap else '*'}\tLN:i:{bp}"
+             for n, bp in lengths.items() if any(n in walk for *_, walk in walks)]
     lines += [f"L\t{a}\t+\t{b}\t+\t0M" for a, b in sorted({pair for *_, walk in walks for pair in zip(walk, walk[1:])})]
     for sample, haplotype, sequence, walk in walks:
-        lines.append(f"W\t{sample}\t{haplotype}\t{sequence}\t0\t{sum(BASES[n] for n in walk)}\t>{'>'.join(walk)}")
+        lines.append(f"W\t{sample}\t{haplotype}\t{sequence}\t0\t{sum(lengths[n] for n in walk)}\t>{'>'.join(walk)}")
     return "\n".join(lines) + "\n"
 
 
@@ -225,9 +264,35 @@ def main():
         for what, row in (("a link between them that the graph lacks", "ref#0#chr1 0 3000 L 1+ 5+ ref#0#chr1 0 3000 0 ref#0#chr2 3000 6000 0"),
                           ("a segment on a sequence the graph lacks", "ref#0#chr9 0 5000 N 6 0 ref#0#chr9 0 5000")):
             hold(f"{name}: {what}", "invented", *checked([*rows, row.split()], source, *by_index))
+
+    def let_go(name, kind, code, said):
+        """The checker passes a tier that lacks a change for a gap, and lists it"""
+        listed = (folder / "let-go").read_text().splitlines()
+        if code or not any(line.startswith(kind) for line in listed):
+            failures.append(f"a tier that lacks {name} over a gap fails, or it is not listed:\n{said}{listed}")
+
+    listing = "--drop-n-skips", "--let-go", folder / "let-go"
+    for number, (name, (bp, alleles, links, unknown, kind)) in enumerate(GAPPED.items()):
+        source = write(f"gap{number}.gfa", gapped(bp, alleles, links, unknown))
+        rows = fold(source, f"gap{number}", "--drop-n-skips")
+        let_go(name, kind, *checked(rows, source, *listing))
+        hold(f"{name} missing, where 10 bp of a gap are known", "missing",
+             *checked(rows, write(f"known{number}.gfa", gapped(bp, alleles, links, unknown - 10)), *listing))
+    hanging = [gapped(4000, "p 50 q 50 a 4000 b 4000", links, 2000) for links in (HANGS, HANGS.removeprefix("r1+p+ "))]
+    source, lacks = (write(f"hangs{n}.gfa", text) for n, text in enumerate(hanging))
+    hold("an allele that hangs by one end, where the graph has a way back from both", "missing",
+         *checked(fold(lacks, "hangs", "--drop-n-skips"), source, *listing))
+    tiers = []
+    for name, walks in (("parted", []), ("whole", [("i", 1, "c", ["1", "7", "9", "6"])])):
+        source = write(f"{name}.gfa", plain_gfa(BESIDE_WALKS + walks, BESIDE, "8"))
+        subprocess.run([BINARY, source, "--reference", "ref", "--layout", "contig", "-o", folder / name], check=True, capture_output=True)
+        tiers.append((fold(source, f"{name}-tier", "--reference", "ref", "--drop-n-skips"), source, "--index", f"{folder / name}.graph.bed.gz"))
+    let_go("the two sides of a haplotype's gap, joined", "route", *checked(*tiers[0], *listing))
+    hold("the same way missing, where one haplotype goes it with no gap", "missing", *checked(tiers[0][0], *tiers[1][1:], *listing))
+    hold("the same way drawn, where none does", "gaps", *checked(tiers[1][0], *tiers[0][1:], *listing))
     if failures:
         sys.exit("\n".join(failures))
-    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN)} planted faults are caught")
+    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN) + len(GAPPED) + 3} planted faults are caught")
 
 
 main()

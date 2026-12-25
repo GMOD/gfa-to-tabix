@@ -946,6 +946,47 @@ mod tests {
         assert!(left.contains(&"z1 0-500".to_string()), "{left:?}");
     }
 
+    #[test]
+    fn an_allele_that_a_cut_parts_from_the_reference_takes_another_way_or_goes() {
+        // x1 and x2 lead r1 to r5 across the gap, which is a deletion. ya and yc, as long as
+        // what they replace, need x1 on their way back, and yb, which starts nowhere, needs x2's
+        // link to r5
+        let long = A.repeat(50);
+        let tier = |alleles: &[&str]| {
+            let mut lines = vec![
+                format!("S x1 {A} SN:Z:h SO:i:0 SR:i:1"),
+                format!("S x2 {A} SN:Z:h SO:i:50 SR:i:1"),
+                format!("S yb {long} SN:Z:yb SO:i:0 SR:i:1"),
+                "L r1 + x1 + 0M".into(),
+                "L x1 + x2 + 0M".into(),
+                "L yb + x2 + 0M".into(),
+                "L x2 + r5 + 0M".into(),
+            ];
+            for name in alleles {
+                lines.push(format!("S {name} {long} SN:Z:{name} SO:i:0 SR:i:1"));
+                lines.push(format!("L x2 + {name} + 0M"));
+                lines.push(format!("L {name} + r5 + 0M"));
+            }
+            let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+            let known = A.repeat(10);
+            tier_without_gaps([&known, &N.repeat(30), &known], &lines, 100)
+        };
+        let has = |rows: &[String], row: &str| rows.iter().any(|r| r == row);
+        // the link that one needs is cut, not one that two need, and yb goes on by ya
+        let both = tier(&["ya", "yc"]);
+        for row in [
+            "r1+ x1+", "x1+ x2+", "x2+ ya+", "ya+ r5+", "x2+ yc+", "yc+ r5+", "yb+ x2+",
+        ] {
+            assert!(has(&both, row), "{row} in {both:?}");
+        }
+        assert!(!has(&both, "x2+ r5+"), "{both:?}");
+        // x1 is as much needed by ya as x2's link by yb, so the first link is cut, and nothing
+        // else leads ya to r1
+        let one = tier(&["ya"]);
+        assert!(!has(&one, "ya 0-500"), "{one:?}");
+        assert!(has(&one, "yb+ x2+") && has(&one, "x2+ r5+"), "{one:?}");
+    }
+
     // the reference is r1 to r5, 100 bp each but for r3's 300. h leaves it after r1 for x, has
     // a gap, then y, and comes back at r5. g steps from x to y with no gap and goes on to r2
     const PARTED: [&str; 15] = [

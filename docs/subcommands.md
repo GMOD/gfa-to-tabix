@@ -303,6 +303,10 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
     whose paths step between segments with no link is refused, as paths that lack some of
     their steps don't say which links they take
 
+  Alleles that stay can still be joined into such a way. It loses the link that the fewest
+  of them need to come back to the reference by. One that needed it comes back another way,
+  and an allele with no other goes, since it would hang by one end
+
   N is found in the segments' sequence, so a GFA whose reference segments are `*` is
   refused
 - `--add <list>` adds large changes that haplotypes carry and the graph has no

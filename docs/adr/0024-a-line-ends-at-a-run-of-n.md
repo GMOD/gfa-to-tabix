@@ -13,7 +13,9 @@
   - from 6.8.4 `fold --drop-n-skips` also leaves out a way through alleles that skips more
     reference than it has sequence, where at least half of that reference is gaps, or where
     the paths that take one of its links all have a gap there. N adds nothing to the size
-    of a skip. 6.8.0 to 6.8.3 did this for links alone
+    of a skip. 6.8.0 to 6.8.3 did this for links alone. Where alleles that stay make such a
+    way, the link of it that the fewest of them need goes, those that needed it come back to
+    the reference another way, and one with no other goes
   - `events` writes no row for a departure with `nBp:i:`
   - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
     alleles, and counts it in column 9. A bubble with no other allele but the reference's gives
@@ -99,9 +101,11 @@
     human, 8 in mouse, 1 in fly. The gap's own length was drawn as deleted with each
   - sequence that fills a gap of the reference and is shorter than the gap is stated to be:
     in all 1.9 Mb in human, 0.6 in mouse, 0.2 in fly, 0.1 in dog, 0.04 in Arabidopsis
-- **Reference that is partly N.** 88 of human's 2,484 deletions still hold a gap, 40 of them
-  10 to 50% N, and are drawn as wide as the gap makes them. Leaving out every deletion with
-  a gap in it would take 430 of dog's 1,615, over gaps of 100 bases
+- **What remains: reference that is partly N.** 63 deletions of 10 kb or more are 10 to 50% N,
+  40 in human, 21 in mouse and 2 in fly. Each is drawn as wide as the gap's stated length makes
+  it, most often the 50 kb given to a gap of unknown size, and so are the few with less N. In rice,
+  cattle, dog, tomato and Arabidopsis none is over 10% N. Leaving out every deletion with a gap
+  in it would take 426 of dog's 1,598, over gaps of 100 bases
 
 ## Alternatives rejected
 <!-- record -->
