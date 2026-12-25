@@ -12,9 +12,8 @@
     a base of it in a gap goes, but for the reference's own
   - `events` writes no row for a departure with `nBp:i:`
   - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
-    alleles, and counts it in column 9. 6.8.0 left the allele out whole, so where every other
-    allele had a gap there was no row: 718 bubbles of dog, one of 2.4 Mb where the
-    variability track read as nothing varying
+    alleles, and counts it in column 9. A bubble with no other allele but the reference's gives
+    way to the bubbles inside it, and keeps its row where there are none
   - `gaps` lists the runs of a graph's own paths, and `build` marks them
   - no row or tag of a walk file changes. A reader of
     [ADR 0023](0023-a-departure-counts-its-n.md)'s tags needs nothing new
@@ -70,6 +69,23 @@
   49 bp beside a gap, which `from-gaf` leaves in, as it looks only at those of 50 and
   over. A walk it makes is within 1 kb of where its contig is, and not on it, so some may
   hold no N
+
+- **A bubble that only gaps make says nothing of what varies in it.** 746 bubbles of four
+  graphs have no allele but the reference's and ones with a gap. 6.8.0 wrote none of them, and dog's
+  chr11:8,560,078-10,955,747 read as 2.4 Mb where nothing varies. 6.8.2 wrote them whole, and it
+  read as the most variable stretch in sight, one bubble of 79,365 segments. 24 have bubbles
+  inside, which are written in their place, among them every one of 10 kb or more. The other 722
+  are most often insertions of unknown length after one reference base, 606 of dog's:
+
+| graph | such bubbles | kept | replaced | by |
+|---|---|---|---|---|
+| dog | 718 | 704 | 14 | 66,896 |
+| Arabidopsis | 9 | 4 | 5 | 65,431 |
+| fly | 16 | 11 | 5 | 5,477 |
+| rice | 3 | 3 | 0 | 0 |
+
+  In all four VCFs each nested record lies in the span of its parent, comes after it, and overlaps no
+  sibling, 8,526,227 records in all
 
 ## Alternatives rejected
 <!-- record -->

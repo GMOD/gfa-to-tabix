@@ -181,8 +181,8 @@ fn the_records_bcftools_split_from_one_are_one_bubble() {
 }
 
 // The first record has an allele of 14 bp with a gap in it, of 12 N, beside one of 3 bp.
-// The second has none but one with a gap, and keeps its row: only the lengths
-// leave such an allele out, and column 9 counts it
+// The second has none but one with a gap and no snarl inside, and keeps its row: only the
+// lengths leave such an allele out, and column 9 counts it
 #[test]
 fn an_allele_with_a_gap_in_it_counts_in_all_but_the_lengths() {
     let whole = "x\t5\t>1>4\tGGGG\tGNNNNnnnnNNNNC,GGG\t60\t.\tAT=>1>3>4,>1>2>4,>1>5>4;LV=0\n\
@@ -199,6 +199,27 @@ fn an_allele_with_a_gap_in_it_counts_in_all_but_the_lengths() {
     // nor are 12 apart
     let apart = "x\t5\t>1>4\tGGGG\tGNNNNNNCNNNNNN\t60\t.\tAT=>1>3>4,>1>2>4;LV=0\n";
     assert!(bubbles_of("apart", apart).starts_with("x\t4\t8\t4\t2\t0\t4\t14\t"));
+}
+
+// In bubbles-inside.vcf >1>9 is a bubble only through an allele with a gap, so what is inside
+// stands for it: two known ones, one of them with a snarl of its own that no row states, and
+// >4>8, which is so itself and gives way to >5>7. >6>7 says it is in >1>9 and lies past its
+// end. >20>29 is so too, with nothing inside but an insertion of unknown length, which keeps
+// its row and its count. >30>39 has a known allele besides, so what is inside stays out
+#[test]
+fn a_bubble_that_only_alleles_with_a_gap_make_gives_way_to_those_inside_it() {
+    let vcf = include_str!("data/bubbles-inside.vcf");
+    let rows = "x\t4\t5\t4\t2\t0\t1\t1\t.\t.\t.\t1@4,2\n\
+                x\t6\t7\t3\t2\t0\t1\t3\t.\t.\t.\t2@6,4\n\
+                x\t9\t10\t4\t2\t0\t1\t1\t.\t.\t.\t5@9,7\n\
+                x\t31\t32\t3\t2\t0\t1\t1\t1\t.\t.\t21@31,23\n\
+                x\t40\t44\t4\t3\t0\t1\t4\t1\t.\t.\t30@40,39\n";
+    assert_eq!(bubbles_of("inside", vcf), rows);
+    // whichever of a POS comes first
+    let mut lines: Vec<&str> = vcf.lines().collect();
+    lines.swap(2, 3);
+    lines.swap(4, 5);
+    assert_eq!(bubbles_of("inside-first", &lines.join("\n")), rows);
 }
 
 #[test]
