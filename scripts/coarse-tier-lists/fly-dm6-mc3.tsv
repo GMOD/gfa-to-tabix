@@ -2,5 +2,5 @@
 # for gfa-to-tabix fold --add (docs/subcommands.md). 0-based, half-open. An end
 # within 1 kb of a change the graph or this list holds is given as that one's.
 # sequence	start	end	kind	haplotypes with both ends in one piece	source
-dm6#0#chr2L	2230297	13156571	inversion	1	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(2L)t 2225744-13154180
+dm6#0#chr2L	2225744	13154180	inversion	1	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(2L)t 2225744-13154180
 dm6#0#chr3R	16432211	24744047	inversion	3	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(3R)P 16432209-24744010
