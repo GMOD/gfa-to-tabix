@@ -23,6 +23,9 @@ human	GRCh38#0#chr1	152529056	152636742	1035	deleted	152549246	152616553	6	.	LCE
 human	GRCh38#0#chr1	109678378	109707890	284	deleted	109683912	109702357	391	.	GSTM1, 18.4 kb. gnomAD DEL_chr1_7ab3bc7b, in 64%
 human	GRCh38#0#chr1	196734044	196869538	1303	deleted	196759449	196844133	139	.	CFHR3 and CFHR1, 84.7 kb. Hughes 2006; gnomAD DEL_chr1_04532a11
 human	GRCh38#0#chr4	68472920	68660620	1805	deleted	68508114	68625427	229	.	UGT2B17, 117 kb. gnomAD DEL_chr4_e841862e, 117,314 bp in 35%
+human	GRCh38#0#chr6	31978000	32045000	644	deleted	31996629	32029366	155	.	C4: one whole copy, 32.7 kb, in haplotypes with one C4 gene. Sekar 2016
+human	GRCh38#0#chr6	31978000	32045000	644	deleted	31984685	31991052	17	.	the first C4 gene, short: without the 6.4 kb HERV-K(C4) insertion. Dangel 1994; Sekar 2016
+human	GRCh38#0#chr6	31978000	32045000	644	deleted	32017423	32023790	225	.	the second C4 gene, short: without the 6.4 kb HERV-K(C4) insertion. Dangel 1994; Sekar 2016
 human	GRCh38#0#chr22	38953641	39001538	461	deleted	38962621	38992557	77	.	APOBEC3B, 29.9 kb. gnomAD DEL_chr22_a45c26a5, in 9%; Kidd 2007
 human	GRCh38#0#chr5	150817577	150849729	309	deleted	150823606	150843701	154	.	20.1 kb before IRGM. McCarroll 2008
 human	GRCh38#0#chr1	72286986	72359811	700	deleted	72300640	72346156	306	.	45.5 kb by NEGR1. gnomAD DEL_chr1_9470d2ff, the same two ends, in 62%
