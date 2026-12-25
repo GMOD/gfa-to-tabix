@@ -202,6 +202,15 @@ vg deconstruct -P K12 -a -O graph.gbz > graph.snarls.vcf
 gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
 ```
 
+**`gfa-to-tabix bubbles --rgfa <gfa> -o <prefix>`** writes an rGFA's, which `gfatools bubble`,
+on PATH, finds. `build` writes the same. gfatools counts N as bases and gives the two extreme
+alleles alone, so a bubble with a gap in a segment between its ends states no lengths: `.` in
+`shortest` and `longest`, and `unknown` has how many such segments there are. A run of N
+split over two segments with under 10 in each is not seen. gfatools lists no bubble inside
+another, so such a row keeps its place.
+
+For a snarl VCF:
+
 - `-a` makes `vg deconstruct` write the `LV` tag, and the command keeps the
   `LV=0` snarls, none of which overlap
 - The reference's contig names in the VCF must match the segment files', so
@@ -219,7 +228,8 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
   the alleles of one snarl no longer show as one bubble
 
 - An allele with a run of 10 N or more holds a gap in an assembly, so its length is not
-  known. `shortest` and `longest` leave it out, and `unknown` counts it
+  known, the reference's own no more than another's. `shortest` and `longest` leave it out, and
+  `unknown` counts it. Where no length is known, both are `.`
 - Where every other allele holds a gap, what lies between the bubble's ends is not known to
   vary as a whole. The bubbles inside it, one level further down in the VCF, are written in its
   place, by the same rule at each level. With none inside, as at an insertion of unknown
@@ -236,9 +246,9 @@ base early, and `start`, `shortest` and `longest` count that base:
 | 4 | `segments` | int | segments in the bubble |
 | 5 | `walks` | int | paths through the bubble |
 | 6 | `inversion` | 0 or 1 | 1 where alleles read an inner segment both ways |
-| 7 | `shortest` | int | bp of the shortest allele |
-| 8 | `longest` | int | bp of the longest allele |
-| 9 | `unknown` | int or `.` | alleles that hold a gap in an assembly; `.` for none |
+| 7 | `shortest` | int or `.` | bp of the shortest allele whose length is known |
+| 8 | `longest` | int or `.` | bp of the longest one |
+| 9 | `unknown` | int or `.` | alleles that hold a gap in an assembly; `.` for none. In a row from gfatools, segments that do; -1 for none |
 | 10 to 11 | | `.` | not filled in |
 | 12 | `ids` | string list | the two end segments, the first with its reference start (`544433@3943363`) |
 

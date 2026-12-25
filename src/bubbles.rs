@@ -10,7 +10,8 @@
 //
 // Columns are those of gfatools, and only the ones MinigraphBubbleAdapter reads are
 // meaningful: chrom, start, end, segments, walks, inversion, shortest, longest,
-// the alleles of unknown length where there are any, `.` twice, then the
+// both `.` where no length is known, the alleles of unknown length where there are
+// any, `.` twice, then the
 // comma-separated segment ids. gfatools has -1 in the three before the ids.
 
 use std::collections::{HashMap, HashSet};
@@ -28,8 +29,8 @@ struct Bubble {
     segments: usize,
     walks: usize,
     inversion: bool,
-    shortest: usize,
-    longest: usize,
+    // the shortest and longest alleles whose length is known
+    lengths: Option<(usize, usize)>,
     gapped: usize,
     ids: Vec<String>,
 }
@@ -210,8 +211,12 @@ impl Record {
             .iter()
             .any(|&(way, id)| way == '<' && read.contains(&('>', id)) && !ends.contains(&id));
         let segments: HashSet<&str> = read.iter().map(|step| step.1).collect();
-        let lengths = std::iter::once(self.reference.len())
-            .chain(self.alleles.iter().filter(|a| *a != ".").map(String::len));
+        // the reference's own is no better known than another's across a gap
+        let reference_gapped = holds_gap(self.reference.as_bytes());
+        let lengths = std::iter::once(&self.reference)
+            .filter(|_| !reference_gapped)
+            .chain(self.alleles.iter().filter(|a| *a != "."))
+            .map(String::len);
         // The source segment is qualified by the reference start: pggb folds
         // repeats, so the reference path can walk one snarl more than once and
         // `vg deconstruct` reports it once per visit.
@@ -230,9 +235,8 @@ impl Record {
             segments: segments.len(),
             walks: traversals.len(),
             inversion,
-            shortest: lengths.clone().min().unwrap_or(0),
-            longest: lengths.max().unwrap_or(0),
-            gapped: self.gapped,
+            lengths: lengths.clone().min().zip(lengths.max()),
+            gapped: self.gapped + usize::from(reference_gapped),
             ids,
         })
     }
@@ -431,6 +435,7 @@ pub fn run(
 
     let out = format!("{prefix}.bubbles.bed.gz");
     let mut writer = Writer::create(&out)?;
+    let or_dot = |known: Option<usize>| known.map_or(".".to_string(), |n| n.to_string());
     for b in &kept {
         let line = format!(
             "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t.\t.\t{}\n",
@@ -440,13 +445,9 @@ pub fn run(
             b.segments,
             b.walks,
             u8::from(b.inversion),
-            b.shortest,
-            b.longest,
-            if b.gapped > 0 {
-                b.gapped.to_string()
-            } else {
-                ".".to_string()
-            },
+            or_dot(b.lengths.map(|(shortest, _)| shortest)),
+            or_dot(b.lengths.map(|(_, longest)| longest)),
+            or_dot(Some(b.gapped).filter(|&n| n > 0)),
             b.ids.join(",")
         );
         writer.push(b.chrom.as_bytes(), b.start, b.end, line.as_bytes())?;

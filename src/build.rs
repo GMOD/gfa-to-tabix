@@ -13,6 +13,7 @@ use crate::bed::{self, Layout, Line, Row};
 use crate::bubbles;
 use crate::edits;
 use crate::fold::Kept;
+use crate::gaps::LEAST_N;
 use crate::gfa::{self, Graph, haplotype, sample};
 use crate::json::{Json, object, text};
 use crate::place::Placed;
@@ -200,10 +201,33 @@ impl Bubbler {
     }
 }
 
-fn bubble_rows(text: &[u8]) -> Result<Vec<Line>, String> {
+// A row of gfatools' with a gap in a segment between its ends, whose length is not known.
+// gfatools gives the two extreme alleles alone, counting N as bases, so no length is
+// stated, nor the alleles' own bases, and the ninth column, -1 in its rows, has how many
+// such segments there are
+fn without_lengths(fields: &[&[u8]], graph: &Graph) -> Option<Vec<u8>> {
+    let runs = &graph.n_runs.as_ref()?.of;
+    let gapped = |id: &&&[u8]| {
+        let runs = graph.node_ids.get(id).and_then(|id| runs.get(&id));
+        runs.is_some_and(|runs| runs.iter().any(|run| run.1 - run.0 >= LEAST_N))
+    };
+    let ids: Vec<&[u8]> = fields.get(11)?.split(|&b| b == b',').collect();
+    let inside = ids.get(1..ids.len() - 1).unwrap_or_default();
+    let held = inside.iter().filter(gapped).count();
+    if held == 0 {
+        return None;
+    }
+    let held = held.to_string();
+    let mut stated = fields.to_vec();
+    (stated[6], stated[7], stated[8]) = (b".", b".", held.as_bytes());
+    stated.iter_mut().skip(12).for_each(|bases| *bases = b"*");
+    Some(stated.join(&b'\t'))
+}
+
+fn bubble_rows(text: &[u8], graph: &Graph) -> Result<Vec<Line>, String> {
     let mut rows: Vec<Line> = Vec::new();
     for line in text.split(|&b| b == b'\n').filter(|l| !l.is_empty()) {
-        let fields: Vec<&[u8]> = line.splitn(4, |&b| b == b'\t').collect();
+        let fields: Vec<&[u8]> = line.split(|&b| b == b'\t').collect();
         let number = |i: usize| {
             fields
                 .get(i)
@@ -220,10 +244,38 @@ fn bubble_rows(text: &[u8]) -> Result<Vec<Line>, String> {
             chrom: fields[0].to_vec(),
             start: number(1)?,
             end: number(2)?,
-            text: [line, b"\n"].concat(),
+            text: match without_lengths(&fields, graph) {
+                Some(stated) => [&stated, &b"\n"[..]].concat(),
+                None => [line, b"\n"].concat(),
+            },
         });
     }
     Ok(rows)
+}
+
+fn write_rows(mut rows: Vec<Line>, prefix: &str) -> Result<(), String> {
+    let path = format!("{prefix}.bubbles.bed.gz");
+    let index = bed::write_lines(&path, b"", &mut rows)?;
+    eprintln!(
+        "{} bubbles from gfatools -> {path} (+ .{index})",
+        rows.len()
+    );
+    Ok(())
+}
+
+// `bubbles --rgfa`: an rGFA's bubble file alone
+pub fn rgfa_bubbles(gfa: &str, prefix: &str) -> Result<(), String> {
+    let (bubbler, tee) = Bubbler::spawn().map_err(|e| format!("gfatools: {e}"))?;
+    let mut sniffer = Sniffer::new(crate::open_input(gfa)?, Some(tee));
+    let graph = Graph::read_with_n(BufReader::with_capacity(1 << 20, &mut sniffer))?;
+    if !sniffer.finish() {
+        bubbler.cancel();
+        return Err(format!(
+            "{gfa}: not every S line has an SN tag, which gfatools bubble needs. A plain GFA's \
+             bubbles come from --snarls"
+        ));
+    }
+    write_rows(bubble_rows(&bubbler.finish()?, &graph)?, prefix)
 }
 
 // `gfatools` is the bubbler, or the note that says why there is none.
@@ -235,17 +287,9 @@ fn bubble_file(
     placed: &Placed,
     prefix: &str,
 ) -> Result<bool, String> {
-    let path = format!("{prefix}.bubbles.bed.gz");
     match (route, gfatools.and_then(Bubbler::finish), snarls) {
-        (Route::Rgfa, Ok(text), _) => match bubble_rows(&text) {
-            Ok(mut rows) => {
-                let index = bed::write_lines(&path, b"", &mut rows)?;
-                eprintln!(
-                    "{} bubbles from gfatools -> {path} (+ .{index})",
-                    rows.len()
-                );
-                Ok(true)
-            }
+        (Route::Rgfa, Ok(text), _) => match bubble_rows(&text, graph) {
+            Ok(rows) => write_rows(rows, prefix).map(|()| true),
             Err(why) => {
                 eprintln!("note: {why}, {NO_BUBBLES}");
                 Ok(false)

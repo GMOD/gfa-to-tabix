@@ -411,6 +411,67 @@ fn gfatools_reads_the_graph_and_its_bubbles_are_sorted() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+// s2 holds a run of 12 N and s5 one of 9, which is no gap. The first bubble has s2 between
+// its ends, so it states no length and no bases. The second starts from it, and the third
+// has s5 inside, so both read as gfatools wrote them. `bubbles --rgfa` and `build` agree
+#[test]
+fn a_bubble_with_a_gap_inside_states_no_length() {
+    let dir = scratch();
+    fake_gfatools(
+        &dir,
+        "printf 'chr1\\t4\\t18\\t4\\t2\\t0\\t3\\t14\\t-1\\t-1\\t-1\\ts1,s2,s3,s4\\tACG\\tANNNNNNNNNNNNC\\n\
+         chr1\\t18\\t22\\t3\\t2\\t0\\t0\\t4\\t-1\\t-1\\t-1\\ts2,s4,s6\\t*\\tACGT\\n\
+         chr1\\t26\\t37\\t3\\t2\\t0\\t0\\t11\\t-1\\t-1\\t-1\\ts6,s5,s7\\t*\\tANNNNNNNNNC\\n'",
+    );
+    let tags = |at: u32, rank: u32| format!("SN:Z:chr1\tSO:i:{at}\tSR:i:{rank}");
+    let segments = [
+        ("s1", "ACGT", 0, 0),
+        ("s2", "ANNNNNNNNNNNNC", 4, 0),
+        ("s3", "ACG", 4, 1),
+        ("s4", "ACGT", 18, 0),
+        ("s6", "ACGT", 22, 0),
+        ("s5", "ANNNNNNNNNC", 26, 0),
+        ("s7", "ACGT", 37, 0),
+    ];
+    let links = [
+        "s1\t+\ts2",
+        "s1\t+\ts3",
+        "s2\t+\ts4",
+        "s3\t+\ts4",
+        "s4\t+\ts6",
+        "s6\t+\ts5",
+        "s6\t+\ts7",
+        "s5\t+\ts7",
+    ];
+    let gfa: String = segments
+        .iter()
+        .map(|(id, bases, at, rank)| format!("S\t{id}\t{bases}\t{}\n", tags(*at, *rank)))
+        .chain(links.iter().map(|link| format!("L\t{link}\t+\t0M\n")))
+        .collect();
+    let graph = dir.join("gapped.gfa");
+    fs::write(&graph, gfa).unwrap();
+    let rows = "chr1\t4\t18\t4\t2\t0\t.\t.\t1\t-1\t-1\ts1,s2,s3,s4\t*\t*\n\
+                chr1\t18\t22\t3\t2\t0\t0\t4\t-1\t-1\t-1\ts2,s4,s6\t*\tACGT\n\
+                chr1\t26\t37\t3\t2\t0\t0\t11\t-1\t-1\t-1\ts6,s5,s7\t*\tANNNNNNNNNC\n";
+    let graph = graph.to_str().unwrap();
+    let output = build(
+        &dir,
+        &[graph, "-o", dir.join("out").to_str().unwrap()],
+        None,
+    );
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(gunzip(&dir.join("out.bubbles.bed.gz")), rows);
+    let output = Command::new(BINARY)
+        .args(["bubbles", "--rgfa", graph, "-o"])
+        .arg(dir.join("alone"))
+        .env("PATH", &dir)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(gunzip(&dir.join("alone.bubbles.bed.gz")), rows);
+    fs::remove_dir_all(&dir).unwrap();
+}
+
 // A failed gfatools costs the bubbles only, as a missing one does.
 fn build_past_failing_gfatools(script: &str) -> String {
     let dir = scratch();
