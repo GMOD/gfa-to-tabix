@@ -1,7 +1,7 @@
 ---
 name: breaks-with-no-gap-drawn-as-skips
 description:
-  from-gaf ends a W line where an alignment ends, and the viewer joined the contig across a short break with no N in it; in mouse 465 such breaks are drawn as deletions of 10 kb and over, 179 of them false. A bandage-core branch draws none of them, since no one alignment steps over what is skipped. Not released.
+  Mouse drew a deletion wherever a contig's alignment broke off and another picked up further along, 189 false of 490. bandage-core 40.1.3 draws none across a break of under 10 kb, and gfa-to-tabix 6.8.1 states a break where two alignments touch. Left are an inversion now named wrongly at one mouse place, some inversions and repeats beside a break cut short, and guesses at 2 Mb zoom.
 metadata:
   repo: gfa-to-tabix, bandage-core
 ---
@@ -37,19 +37,23 @@ takes from random stretches of the same strain:
   contig within 1 Mb, against 86 of the 245: the walk hops between copies, and each hop forward is
   drawn as a deletion
 
-**The rule, built and not released: reference is drawn as deleted only where one alignment steps over
-it.** bandage-core branch `skips-over-breaks`, `withBrokenSkip` in `src/threadFold.ts`. Each W line is
-one alignment. None of the 465 breaks is one alignment split in two, so none has an alignment that
-makes the skip. A skip under the fold's threshold is still joined. No cut-off, no format change, no
-rebuilt file, and the same answer at both ends. `walkEvents.ts` and `departureAlleles.ts` already
-counted only jumps with no missing bp
+**The rule, released 12-25 in bandage-core 40.1.3: reference skipped across a break between two alignments
+is not drawn as deleted.** `withBrokenSkip` in `src/threadFold.ts`. Each W line from-gaf writes is one
+alignment, and none of the 465 breaks is one alignment split in two, so none has an alignment that makes the
+skip. A skip under the fold's threshold is still joined. The answer is the same at both ends, and no format
+changed. `walkEvents.ts` and `departureAlleles.ts` already counted only jumps with no missing bp
 
-| distinct deletions drawn in 597 mouse windows of 400 kb round the skips' ends | 40.1.2 | branch |
-|---|---|---|
-| one alignment steps over it | 1,215 | 1,215 |
-| in the walk's own steps | 3,674 | 3,674 |
-| over a break with bp missing | 444 | 0 |
-| over two W lines that touch | 16 | 16 |
+**Only a break of under 10 kb counts.** Minigraph-Cactus clips 10 kb or more out of one alignment, so its breaks
+are not between two: of those with no N, 2 of 236,409 in HPRC v2.1 are shorter, 11 of 1,370 in fly, 24 of 9,351
+in rice, and 13,460 of 19,168 in mouse. Without the limit, 18 human windows of 2 Mb changed 220 events, among them
+a 2.9 Mb deletion 411 haplotypes share at chr2:92.5 Mb. With it they change none
+
+| distinct deletions drawn in 597 mouse windows of 400 kb round the skips' ends | 40.1.2 | 40.1.3 | and the 6.8.1 file |
+|---|---|---|---|
+| one alignment steps over it | 1,215 | 1,215 | 1,215 |
+| in the walk's own steps | 3,674 | 3,674 | 3,674 |
+| over a break with bp missing | 444 | 0 | 0 |
+| over two W lines that touch | 16 | 16 | 0 |
 
 Nothing is newly named deleted and the same bp off the reference is drawn. LP_J loses 2.9 kb, under
 the fold, at chr13:119.9 Mb. Eight repeat and inversion
@@ -80,10 +84,22 @@ neighbour 10 times longer on both sides. 106 of the 465 are over half N in mm39
   over, 2,618 have fewer copies, 928 have as many or more on the chromosome, and 94 can't be counted.
   Whether the sequence is still at that spot was tested too, but the test is weak: of the 106 breaks
   known false that it could judge it calls 14 still there, 49 partly and 43 absent
-- **Two W lines that touch** state no missing bp, so their departure row reads as a jump inside one: 24
-  of 10 kb and over in mouse, 9 false. NZO_HlLtJ's `skips 637 kb` at chr4:145,350,008 is one, where five
-  other assemblies have a break of 13 to 47 bp. from-gaf makes them where it trims two alignments that
-  overlap on the contig to one base. Fix it there or in the writer, not in the viewer, and rebuild mouse
+- **An inversion named wrongly, new in 40.1.3,** LP_J at mouse chrX:168.6-169.0 Mb:
+  `-168856818-168859022 + 168909035-168910796`, then a skip. 40.1.2 names the reversed 2.2 kb, 40.1.3 the 1.8 kb
+  read forward, since graph-fold turns a piece the way most of it reads. 40.1.2 does this at about 10 other mouse
+  places. A trial in graph-fold's `prepare-walks.js` takes the strand both ends' departures state: it fixed this and
+  most of those, but some inversions it added look doubtful. It needs a review of its own
+- **Inversions and repeats beside a skip are named by the part on one side, or not at all.** Mouse chr17:38.79 Mb,
+  FVB, 96.2 kb becomes 31.7; C3H's 48.5 kb at chrX:124.13 Mb and CAST's 26.9 kb at chr1:85.44 Mb go; three repeats
+  at chr17:38.89-38.94 Mb go. Marking the link in place of cutting the thread, as `GraphEdge.swapped` does, would keep
+  these, the inversion above and a swap
+- **At a view of about 2 Mb** the fold joins breaks of 10 to 20 kb, so mouse still draws guesses there: 222 rows
+  against 3,487 that go
+- **Where a contig changes strand at the break,** reference beside the inversion can still be named deleted: LP_J's
+  99 kb at chr4:147,792,784
+- **Two W lines that touch** are fixed in from-gaf 6.8.1, which leaves a base between them: 24 jumps of 10 kb and over
+  in mouse, and 181 pairs in all. A from-gaf graph built before it still has them: tomato's, and the rice, worm and
+  Arabidopsis minigraph demos in `demo-files-with-no-gaps-marked.md`
 - **A swap across a break,** contig records `a | c b d`, is called a deletion, where 40.1.2 says swapped.
   None found in a hosted graph
 - **`haplotypeStructures` makes the same guess** (`skipOf` in `src/structures/structures.ts`). The JBrowse
