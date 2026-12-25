@@ -17,6 +17,7 @@ use std::thread;
 use std::time::Instant;
 
 use crate::departures::{self, Departure, End, Holes, Own};
+use crate::gaps::{Gaps, n_within, read_gaps, warn_unlisted};
 use crate::gfa::{
     GraphHash, blunt_error, collision, haplotype, is_blunt, parse_u64, read_path_name, sample,
     text, w_coordinate,
@@ -33,6 +34,8 @@ pub struct Options {
     pub sequences: bool,
     pub stay: u64,
     pub budget: routes::Budget,
+    // the BED file of the assemblies' runs of N
+    pub gaps: Option<String>,
 }
 
 impl Options {
@@ -47,6 +50,7 @@ impl Options {
                 cost: 1_000_000,
                 bytes: 3_000_000,
             },
+            gaps: None,
         }
     }
 }
@@ -1283,6 +1287,7 @@ impl Builder {
         let own = |from: usize, to: usize| Own {
             bp: before[to] - before[from],
             missing: 0,
+            n: 0,
         };
         let (chunk_of, chunks) = (&self.chunk_of, &self.chunks);
         let tiles_of = |s: u32, steps: std::ops::Range<usize>| {
@@ -1360,14 +1365,17 @@ impl Builder {
         &mut self,
         records: &[Record],
         links: &[Link],
+        gaps: &Gaps,
     ) -> Result<(), String> {
         for r in 0..self.references.len() {
             let ends = std::mem::take(&mut self.ends[r]);
             let mut filed = (0, 0);
             for (&(k, s), here) in &ends {
                 let record = &records[k as usize];
+                let name = self.names[record.name as usize].as_slice();
+                let runs = gaps.get(name).map_or(&[][..], Vec::as_slice);
                 let (next, between) =
-                    contig_after(records, links, k, |j| ends.contains_key(&(j, s)));
+                    contig_after(records, links, k, runs, |j| ends.contains_key(&(j, s)));
                 if next != NONE {
                     let there = &ends[&(next, s)];
                     let own = here.tail + between + there.lead;
@@ -1424,34 +1432,40 @@ fn step_end(handle: u32, at: Visit, length: u64, passes: u32, leave: bool) -> En
 // The nearest record after record `k` on its contig with a step on S, NONE
 // for none, and the contig's own sequence for S between the two: the records
 // between, which have no step on S, and the gaps between the records, which
-// no line covers. `on_s` says whether a record has a step on S.
+// no line covers, with how many of those are in `runs`, the contig's runs of N.
+// `on_s` says whether a record has a step on S.
 fn contig_after(
     records: &[Record],
     links: &[Link],
     k: u32,
+    runs: &[(i64, i64)],
     on_s: impl Fn(u32) -> bool,
 ) -> (u32, Own) {
-    let gap = |from: u32, to: u32| records[to as usize].start - records[from as usize].end;
+    let between = |from: u32, to: u32| {
+        let (start, end) = (records[from as usize].end, records[to as usize].start);
+        Own {
+            bp: end - start,
+            missing: end - start,
+            // coordinates are checked against MAX_COORDINATE
+            n: n_within(runs, start as i64, end as i64) as u64,
+        }
+    };
     let mut own = Own::default();
     let mut edge = k;
     let mut at = links[k as usize].next;
     while at != NONE && !on_s(at) {
-        let (record, missing) = (&records[at as usize], gap(edge, at));
+        let record = &records[at as usize];
         own = own
+            + between(edge, at)
             + Own {
-                bp: missing + record.end - record.start,
-                missing,
+                bp: record.end - record.start,
+                ..Own::default()
             };
         edge = at;
         at = links[at as usize].next;
     }
     if at != NONE {
-        let missing = gap(edge, at);
-        own = own
-            + Own {
-                bp: missing,
-                missing,
-            };
+        own = own + between(edge, at);
     }
     (at, own)
 }
@@ -1938,6 +1952,20 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     let mut names = Interner::default();
     let (graph, references, records) = first_pass(gfa, options, &mut names)?;
     let links = link_records(&records, &names)?;
+    let gaps = match &options.gaps {
+        Some(path) => {
+            let gaps = read_gaps(path)?;
+            if !gaps.keys().any(|name| names.get(name).is_some()) {
+                return Err(format!("{path}: names no contig of the GFA"));
+            }
+            let is_reference =
+                |name: &[u8]| options.refs.iter().any(|r| sample(name) == r.as_bytes());
+            let contigs = records.iter().map(|r| names[r.name as usize].as_slice());
+            warn_unlisted(path, &gaps, contigs.filter(|name| !is_reference(name)));
+            gaps
+        }
+        None => Gaps::new(),
+    };
     let mut ends: HashMap<u32, (u32, u64)> = HashMap::new();
     for (r, reference) in references.iter().enumerate() {
         let mut extend = |name: u32, end: u64| {
@@ -1997,7 +2025,7 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
         },
         _ => Ok(()),
     })?;
-    builder.record_contig_departures(&records, &links)?;
+    builder.record_contig_departures(&records, &links, &gaps)?;
     eprintln!(
         "{} {} paths, {} steps",
         elapsed(),
@@ -2027,11 +2055,15 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
         ..
     } = builder;
     let threads = thread::available_parallelism().map_or(4, |n| n.get());
+    // the runs of N read, without which a departure that states none says nothing
+    let runs_read = options.gaps.as_ref().map_or(String::new(), |_| {
+        format!("\tnRuns:i:{}", gaps.values().map(Vec::len).sum::<usize>())
+    });
     let mut outputs = Vec::with_capacity(references.len());
     for reference in &references {
         let path = format!("{prefix}.{}.walks.gz", text(&reference.sample));
         let mut header = format!(
-            "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}\n#reference\t{}\n",
+            "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}{runs_read}\n#reference\t{}\n",
             chunks.size,
             reference.visits_of.len(),
             options.stay,

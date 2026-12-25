@@ -141,7 +141,7 @@ walks = [t for t in first if not t.startswith('bytes:i:')]
 if walks[0] != '#walks' or [t for t in walks if t.startswith('format:i:')] != ['format:i:8'] or len(stated) != 1:
     fail('directory line 1 is not a format 8 #walks line with one bytes:i:')
 for name, form in [(f'{n}:i:', NUMBER) for n in ('format', 'tile', 'revisited', 'stay', 'abridge', 'abridgebytes',
-                                                 'leftout', 'bytes')] + [('graph:Z:', '[0-9a-f]{16}')]:
+                                                 'leftout', 'nRuns', 'bytes')] + [('graph:Z:', '[0-9a-f]{16}')]:
     values = [t for t in first if t.startswith(name[:-2])]
     if len(values) > 1 or not all(t.startswith(name) and re.fullmatch(form, t[len(name):]) for t in values):
         fail(f'the #walks line states {" ".join(values)}, not one {name} of {form}')
@@ -166,6 +166,7 @@ if not numbers(*(c[2] for _, c in length_lines)):
     fail('a #length line states a length that is not a number as the page writes one')
 stated_lengths = {c[1]: int(c[2]) for _, c in length_lines}
 header_end = int(directory[1][2])
+runs_read = any(t.startswith('nRuns:') for t in walks)
 tables = [(c[0], int(c[1]), int(c[2])) for c in listed]
 reference_haplotypes = {listed_under(c[0]) for c in listed}
 stated_tile = int(next(t for t in walks if t.startswith('tile:i:'))[7:])
@@ -322,6 +323,11 @@ def check_unit(at, length, text):
             fail(f'a coordinate above 2^53 at {at}: {line[:80]}')
         if kind == 'departures':
             stats['departure_lines'] += 1
+            counted = [t for t in c[15:] if t.startswith('nBp:')]
+            if counted and not (runs_read and len(counted) == 1 and re.fullmatch(f'nBp:i:{NUMBER}', counted[0])
+                                and 0 < int(counted[0][6:]) <= int(c[7])):
+                fail(f'a departure row states {" ".join(counted)}, not one nBp:i: from 1 to its missingBp in a file '
+                     f'that states nRuns:i: {line[:80]}')
             if name != '.':
                 fail(f'departure block {lo} {hi} named {name}, not .')
             if lo % (hi - lo):

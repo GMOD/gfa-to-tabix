@@ -22,11 +22,12 @@ pub struct End {
 }
 
 // A stretch of a contig that is the path's own sequence for S: its bp, and
-// the bp of it no line of the contig covers
+// the bp of it no line of the contig covers, and those of them that are N
 #[derive(Clone, Copy, Default)]
 pub struct Own {
     pub bp: u64,
     pub missing: u64,
+    pub n: u64,
 }
 
 impl std::ops::Add for Own {
@@ -36,6 +37,7 @@ impl std::ops::Add for Own {
         Own {
             bp: self.bp + other.bp,
             missing: self.missing + other.missing,
+            n: self.n + other.n,
         }
     }
 }
@@ -83,7 +85,8 @@ impl Departure<'_> {
     }
 
     // `departure path hapStart ownBp missingBp leavePos leaveStrand
-    // leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles`
+    // leavePasses rejoinPos rejoinStrand rejoinPasses ownTiles`, then
+    // `nBp:i:` where any of the missing bp are N
     fn body(&self, out: &mut Vec<u8>) {
         out.extend_from_slice(b"departure\t");
         out.extend_from_slice(self.path);
@@ -106,6 +109,10 @@ impl Departure<'_> {
                 out.push(b',');
             }
             push_u64(out, tile);
+        }
+        if self.own.n > 0 {
+            out.extend_from_slice(b"\tnBp:i:");
+            push_u64(out, self.own.n);
         }
     }
 

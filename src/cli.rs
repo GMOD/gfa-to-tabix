@@ -93,6 +93,12 @@ pub struct Cli {
     #[arg(long, requires = "walks", help_heading = WALKS)]
     pub sequences: bool,
 
+    /// The runs of N in the assemblies, a BED file with the GFA's contig names, as
+    /// `seqtk gap -l 10` writes. A departure says how many of its missing bp are N, so
+    /// a reader doesn't join a contig across a gap in its assembly
+    #[arg(long, value_name = "BED", requires = "walks", help_heading = WALKS)]
+    pub gaps: Option<String>,
+
     /// Keep a path's piece in its tile across a stretch elsewhere that
     /// returns to it with at most BP of reference nodes, all passed more than
     /// once, each moved to a pass in the tile within BP of where the path

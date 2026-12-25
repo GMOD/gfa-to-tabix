@@ -103,6 +103,8 @@ name-e9	walks-two-refs.gfa	verify7 spec8	H#1#h named with the byte 0xE9 after it
 name-hash-haplotype	walks-two-refs.gfa	verify7 spec8	the #haplotype line of H#1 stating #H#1
 name-hash-rows	walks-two-refs.gfa	verify7 spec8	H#1#h named #H#1#h in its walk rows and its record, and nowhere in the header or the directory
 name-space	walks-two-refs.gfa	verify7 spec8	H#1#h named with a space after its H, in every row and in its #haplotype line
+nbp-above-missing	walks-records.gfa	verify7	the nBp:i:7 of H's record, which lacks 22 bp, made 23
+nbp-without-nruns	walks-records.gfa	verify7	the nRuns:i:2 taken off the #walks line of a file whose record of H states nBp:i:7
 node-two-lengths	broken/ends-off.gfa	claims7 audit7 rebuild	node 12, 7 bp in the nodes rows of tiles 10 and 20, stated as 9 bp in tile 0's, where A and F each walk it once
 nodes-bases	broken/follow.gfa	audit7	the first base of node 11 in the tile's nodes row made T
 nodes-bases-abridged	broken/follow.gfa	audit7	the same in B's detail record

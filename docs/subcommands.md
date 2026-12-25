@@ -424,10 +424,10 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   nothing, and one that is all N reads as an insertion. The sequence near a gap is
   often misassembled too. Any assembly with scaffolds needs this option
   - a walk stops at a run of N that an indel of 50 bp or more lies within 1 kb of,
-    and the contig's next W line starts past both, so an insertion there is gone. **A
-    track can still draw a deletion there.** The two W lines are as far apart as the
-    run is long, and where that is less than the smallest change a view shows, the
-    track reads them as one contig
+    and the contig's next W line starts past both, so an insertion there is gone
+  - **give `--walks` the same list.** The two W lines are as far apart as the run is
+    long, so without it a track reads a short run as known sequence and draws the
+    reference across it as a deletion
   - a run with no such indel stays inside its walk, and so does an indel further
     from a run than 1 kb. In 18 mouse assemblies some of those are wrong too: indels
     are commoner than chance out to 5 kb
@@ -438,6 +438,7 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   ```bash
   for s in s1 s2; do seqtk gap -l 10 $s.fa; done > gaps.bed
   gfa-to-tabix from-gaf graph.rgfa.gz s1.gaf s2.gaf --gaps gaps.bed -o graph.walks.gfa.gz
+  gfa-to-tabix graph.walks.gfa.gz --walks --refs mm39 --gaps gaps.bed
   ```
 
 <a id="events"></a>

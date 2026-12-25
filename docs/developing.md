@@ -184,6 +184,8 @@ JBrowse has since dropped them for this tool.
   format 8 keeps its fixed tiles, its walk-row order and a row per piece
 - [ADR 0022](adr/0022-a-coarse-tier-holds-listed-changes.md): a coarse tier
   can hold listed large changes its graph has no link for
+- [ADR 0023](adr/0023-a-departure-counts-its-n.md): a departure says how many of
+  its missing bases are N
 
 ## Records: agent-docs and the issues log
 

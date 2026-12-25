@@ -17,7 +17,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs::{self, File};
-use std::io::{BufRead, Write};
+use std::io::Write;
 use std::iter::once;
 use std::ops::RangeInclusive;
 use std::thread;
@@ -25,9 +25,10 @@ use std::thread;
 use flate2::Compression;
 use indexmap::IndexMap;
 
+use crate::gaps::{columns, each_line, int, join_overlaps, read_gaps, warn_unlisted};
 use crate::gfa::{parse_u64, text};
+use crate::parallel_bgzf;
 use crate::units::Temp;
-use crate::{open_input, parallel_bgzf};
 
 // The shortest variant minigraph puts in a graph, its -L
 const SHOWN: i64 = 50;
@@ -130,48 +131,11 @@ impl Out {
     }
 }
 
-fn each_line(
-    path: &str,
-    mut handle: impl FnMut(&[&[u8]]) -> Result<(), String>,
-) -> Result<(), String> {
-    let mut input = open_input(path)?;
-    let mut line = Vec::new();
-    while input
-        .read_until(b'\n', &mut line)
-        .map_err(|e| format!("{path}: {e}"))?
-        > 0
-    {
-        let body = line.strip_suffix(b"\n").unwrap_or(&line);
-        let body = body.strip_suffix(b"\r").unwrap_or(body);
-        let fields: Vec<&[u8]> = body.split(|&b| b == b'\t').collect();
-        handle(&fields)?;
-        line.clear();
-    }
-    Ok(())
-}
-
 fn tag<'a>(fields: &[&'a [u8]], key: &[u8]) -> Option<&'a [u8]> {
     fields
         .iter()
         .find(|f| f.starts_with(key))
         .map(|f| &f[key.len()..])
-}
-
-fn int(bytes: &[u8], what: &str) -> Result<i64, String> {
-    i64::try_from(parse_u64(bytes, what)?)
-        .map_err(|_| format!("{what}: {} is too large", text(bytes)))
-}
-
-fn columns(fields: &[&[u8]], n: usize, path: &str) -> Result<(), String> {
-    if fields.len() < n {
-        Err(format!(
-            "{path}: a {} line has {} columns, not {n}",
-            text(fields[0]),
-            fields.len()
-        ))
-    } else {
-        Ok(())
-    }
 }
 
 fn pansn(name: &[u8]) -> Result<[&[u8]; 3], String> {
@@ -960,62 +924,6 @@ fn read_alignments(gafs: &[String], lengths: &HashMap<u64, i64>) -> Result<Conti
     Ok(contigs)
 }
 
-// By contig, its runs of N, from a BED file's first three columns
-type Gaps = HashMap<Vec<u8>, Vec<(i64, i64)>>;
-
-fn read_gaps(path: &str) -> Result<Gaps, String> {
-    let mut gaps = Gaps::new();
-    each_line(path, |f| {
-        if f[0].is_empty() || f[0].starts_with(b"#") {
-            return Ok(());
-        }
-        columns(f, 3, path)?;
-        let named = |e: String| format!("{path}: {e}");
-        let start = int(f[1], "a gap's start").map_err(named)?;
-        let end = int(f[2], "a gap's end").map_err(named)?;
-        if start < end {
-            gaps.entry(f[0].to_vec()).or_default().push((start, end));
-        }
-        Ok(())
-    })?;
-    if gaps.is_empty() {
-        return Err(format!(
-            "{path}: holds no run of N. Leave --gaps out if the assemblies have none"
-        ));
-    }
-    for runs in gaps.values_mut() {
-        runs.sort_unstable();
-        join_overlaps(runs);
-    }
-    Ok(gaps)
-}
-
-// Spans in order, with each that overlaps or touches the one before joined to it
-fn join_overlaps(spans: &mut Vec<(i64, i64)>) {
-    spans.dedup_by(|next, held| {
-        let joins = next.0 <= held.1;
-        if joins {
-            held.1 = held.1.max(next.1);
-        }
-        joins
-    });
-}
-
-// The haplotypes `gaps` names no contig of: ones with no run of N, or ones the BED
-// file calls something else
-fn without_gaps(contigs: &Contigs, gaps: &Gaps) -> Result<Vec<String>, String> {
-    let mut named = BTreeMap::new();
-    for name in contigs.keys() {
-        let [sample, hap, _] = pansn(name)?;
-        *named.entry((sample, hap)).or_insert(false) |= gaps.contains_key(name);
-    }
-    Ok(named
-        .into_iter()
-        .filter(|&(_, named)| !named)
-        .map(|((sample, hap), _)| format!("{}#{}", text(sample), text(hap)))
-        .collect())
-}
-
 // Chooses the indels under SHOWN that go in the graph. The ones each walk needs
 // go in every walk that has them, which moves those walks, so each then
 // corrects itself alone, by indels no other walk has where it can. Sharing the
@@ -1080,10 +988,7 @@ pub fn run(rgfa: &str, gafs: &[String], gaps: Option<&str>, out_path: &str) -> R
         if !contigs.keys().any(|name| gaps.contains_key(name)) {
             return Err(format!("{path}: names no contig of the GAFs"));
         }
-        let without = without_gaps(&contigs, gaps)?;
-        if !without.is_empty() {
-            eprintln!("{path} names no contig of {}", without.join(", "));
-        }
+        warn_unlisted(path, gaps, contigs.keys().map(Vec::as_slice));
         for (name, pieces) in &mut contigs {
             let Some(gaps) = gaps.get(name) else {
                 continue;

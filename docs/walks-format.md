@@ -242,6 +242,7 @@ The `#walks` line is `#walks` and then tags alone, written
 | `revisited:i:` | How many nodes the reference's paths pass more than once, all its sequences counted. 0 means every position in the file is a fact of the graph ([Exact and chosen](#exact-and-chosen)) |
 | `graph:Z:` | A hash of the GFA's segments, the one the full-resolution [node and link index](index-format.md#the-header-node-rows-and-link-rows) of the same GFA states ([Header rules](#header-rules)) |
 | `leftout:i:` | How many of the GFA's W and P lines with a step visit no node of the reference, and so have no piece in the file |
+| `nRuns:i:` | How many runs of N in the assemblies the writer read a list of. A `departure` row with no `nBp:i:` says nothing about N in a file without this tag, nor about an assembly the list left out ([N in an assembly](#n-in-an-assembly)) |
 | `stay:i:` `abridge:i:` `abridgebytes:i:` | The writer's settings ([options](walks-writer.md#options-of---walks)); 0 means none. A reader ignores them |
 
 <!-- C50 -->
@@ -521,8 +522,33 @@ reads one, with a figure.
   `rejoinPos > leavePos` for a `-` leave; equal breakpoints are sequence
   of its own between adjacent steps; and any other case is a jump
   forward. Breakpoints compare with the holes before them removed
+- **A tag, `nBp:i:`, after the last column:** how many of the bases counted
+  in `missingBp` lie in the listed runs of N. A row where none do has no tag
+  ([N in an assembly](#n-in-an-assembly))
 - [Departure rules](#departure-rules) has the fine print of `start end`
   and `ownTiles`, and of a path on several sequences of the reference
+
+### N in an assembly
+
+A run of N is a gap in an assembly. The assembler put the two sides in
+order without knowing the sequence between them, and the run's length is often a
+placeholder. So `missingBp` across one is not a distance.
+
+- **The header** states `nRuns:i:` when the writer read a list of runs, with how
+  many it read, those that overlap or touch counted as one <!-- C213 -->
+- **`nBp:i:`** counts the bases of those runs that lie between two lines of the
+  contig. The bases of a run inside a line are not counted <!-- C214 -->
+- **A reader doesn't join the two sides** of a departure that has `nBp`: the
+  walk stops at the leave and starts again at the rejoin, which can be one
+  point. What the path has between them is not known, so it is neither the
+  reference nor a change
+- The rest of the row's `ownBp` is no part of the gap, and the row doesn't say
+  on which side of the gap it lies
+- A reader that ignores the tag may join the two sides, and then draws the
+  reference between them as a deletion
+
+Both are [later additions](#later-additions)
+([ADR 0023](adr/0023-a-departure-counts-its-n.md)).
 
 ## Abridged tiles
 
@@ -1171,8 +1197,8 @@ of format 8 reads a file that has them as it reads one that doesn't
   lies before that sequence's table and is listed there <!-- C196 -->, so
   a unit about no sequence is a file of its own
 - an addition doesn't change what a row this page gives means, so a
-  reader that ignores it draws nothing false. A change that can't keep to
-  that is another format
+  reader that ignores it draws what it would without it. A change that
+  can't keep to that is another format
 - only this page gives a unit kind, a row kind, a header line word or a
   tag name a meaning in format 8. <!-- C124 --> A file that holds a unit
   kind, a header line word or a tag name the page doesn't give, or a row

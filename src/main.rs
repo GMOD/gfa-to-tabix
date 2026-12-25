@@ -9,6 +9,7 @@ mod events;
 mod fold;
 mod fold_routes;
 mod from_gaf;
+mod gaps;
 mod gfa;
 mod intern;
 mod json;
@@ -161,6 +162,7 @@ fn index(cli: Cli) -> Result<(), String> {
                 cost: cli.abridge_steps.unwrap_or(default.budget.cost),
                 bytes: cli.abridge_bytes.unwrap_or(default.budget.bytes),
             },
+            gaps: cli.gaps,
             ..default
         };
         return walks::run(&gfa, &prefix, &options);

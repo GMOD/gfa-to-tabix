@@ -18,6 +18,8 @@ build() {
 build t0 "$DATA/walks-two-refs.gfa" GRCh38 --tile 10 --stay 0
 build t311 "$DATA/walks-two-refs.gfa" GRCh38 --tile 10
 build rr "$DATA/walks-records.gfa" R --tile 10
+printf 'H#1#h\t17\t22\nH#1#h\t30\t34\n' > "$W/gaps.bed"
+build gp "$DATA/walks-records.gfa" R --tile 1000 --gaps "$W/gaps.bed"
 build rp "$DATA/walks-repeat.gfa" R --tile 10
 build sq "$DATA/walks-sequences.gfa" R --tile 10 --sequences
 build b "$BROKEN/blocks.gfa" R --tile 36 --abridge-bytes 1
@@ -30,6 +32,7 @@ build tp "$HAPBP/two-pieces.gfa" R --tile 12 --stay 0 --abridge-bytes 1
 T0=$W/t0.GRCh38.walks.gz
 T311=$W/t311.GRCh38.walks.gz
 RR=$W/rr.R.walks.gz
+GP=$W/gp.R.walks.gz
 RP=$W/rp.R.walks.gz
 SQ=$W/sq.R.walks.gz
 B=$W/b.R.walks.gz
@@ -343,6 +346,8 @@ corrupt tile-empty "$T0" $'#unit\t'$G$'\t20\t30\tdepartures\t.\n'"$D24$I18" $'#u
 corrupt detail-unit-empty "$T10" $'#unit\t'$G$'\t0\t12\tdetail\t0:2\n'$G$'\t0\t12\twalk\tH#1#h\t100\t100\t0\t2\t2\t.\n' $'#unit\t'$G$'\t0\t12\tdetail\t0:2\n'
 corrupt table-empty "$T0" --empty-table 'GRCh38#0#chs'
 corrupt number-tag-leading-zero "$T0" 'tile:i:10' 'tile:i:010'
+corrupt nbp-above-missing "$GP" 'nBp:i:7' 'nBp:i:23'
+corrupt nbp-without-nruns "$GP" $'\tnRuns:i:2' ''
 corrupt number-tag-minus "$T0" 'leftout:i:1' 'leftout:i:-1'
 corrupt number-start-leading-zero "$T0" $G$'\t0\t6\twalk\tI#1#i' $G$'\t00\t6\twalk\tI#1#i'
 corrupt number-nsteps-space "$T0" $'walk\tI#1#i\t0\t0\t0\t1\t2\t.' $'walk\tI#1#i\t0\t0\t0\t 1\t2\t.'

@@ -3225,6 +3225,77 @@ fn a_contig_departs_once_from_each_w_line_to_the_next_with_a_step_on_r() {
     );
 }
 
+// H's lines are 0-12, 20-26 with no step on R, and 40-60; G's are 0-12 and 30-36
+fn build_with_gaps(name: &str, bed: &[&str]) -> Built {
+    let path = std::env::temp_dir().join(format!("gaps-{name}-{}.bed", std::process::id()));
+    fs::write(&path, tsv(bed)).unwrap();
+    let args = ["--refs", "R", "--gaps", path.to_str().unwrap()];
+    let built = build("walks-records.gfa", &args);
+    fs::remove_file(&path).unwrap();
+    built
+}
+
+#[test]
+fn a_departure_counts_the_listed_n_between_its_lines_and_no_other() {
+    // of H's: 3 bp before the line at 20-26 that a run runs on into, 4 bp after it, and
+    // none of the run inside it, inside 40-60 or past the end; G has none between lines
+    let built = build_with_gaps(
+        "between",
+        &[
+            "H#1#h 17 22",
+            "H#1#h 23 25",
+            "H#1#h 30 34",
+            "H#1#h 41 45",
+            "H#1#h 90 99",
+            "G#1#g 5 12",
+            "X#1#x 0 50",
+            "X#1#x 40 60",
+        ],
+    );
+    assert!(built.output.status.success(), "{:?}", built.output);
+    let stderr = String::from_utf8_lossy(&built.output.stderr);
+    assert!(!stderr.contains("names no contig of"), "{stderr}");
+    let walks = built.file("R");
+    let first = header(walks);
+    assert!(
+        first.lines().next().unwrap().ends_with("\tnRuns:i:7"),
+        "{first}"
+    );
+    assert_eq!(
+        departures(walks),
+        tsv(&[
+            "R#0#chr 6 12 departure H#1#h 12 28 22 12 + 1 6 + 1 . nBp:i:7",
+            "R#0#chr 6 24 departure G#1#g 12 18 18 12 + 1 18 + 1 .",
+        ])
+    );
+    // the list changes those two things and nothing else but where units start
+    let rows = |text: &str| joined(text.lines().filter(|line| !line.starts_with("#entry")));
+    let plain = build("walks-records.gfa", &["--refs", "R"]);
+    assert_eq!(
+        rows(walks)
+            .replace("\tnRuns:i:7", "")
+            .replace("\tnBp:i:7", ""),
+        rows(plain.file("R"))
+    );
+}
+
+#[test]
+fn a_haplotype_the_gap_list_names_no_contig_of_is_named() {
+    let built = build_with_gaps("unlisted", &["H#1#h 30 34"]);
+    assert!(built.output.status.success(), "{:?}", built.output);
+    let stderr = String::from_utf8_lossy(&built.output.stderr);
+    assert!(stderr.contains(".bed names no contig of G#1\n"), "{stderr}");
+}
+
+#[test]
+fn a_gap_list_that_names_no_contig_of_the_gfa_is_refused() {
+    let built = build_with_gaps("names", &["chr1 17 22"]);
+    assert_eq!(built.output.status.code(), Some(1));
+    assert!(built.walks.is_empty());
+    let stderr = String::from_utf8_lossy(&built.output.stderr);
+    assert!(stderr.contains("names no contig of the GFA"), "{stderr}");
+}
+
 // A GFA of `lines`, written with tabs for spaces, built with `args`
 fn build_text(name: &str, lines: &[&str], args: &[&str]) -> Built {
     let path = std::env::temp_dir().join(format!("walks-{name}-{}.gfa", std::process::id()));

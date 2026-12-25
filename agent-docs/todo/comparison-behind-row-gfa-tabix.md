@@ -29,6 +29,10 @@ Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
   (`anchoredCut` drops alleles hanging outside the window and keeps moved
   stubs) and `gfaTabixFile.ts`'s rGFA cut, which writes `wb:i:1`; the
   comparison times only `WalkFile.getCutForRange`, which neither touches
+- **No run is owed for 14.5.0.** It looks for an `nBp:i:` tag on each departure
+  row and adds an `nBp` column to a cut's tables. Every cut, run, form and count
+  of 81 random windows of the hosted HPRC file, 5 to 200 kb, was the same from
+  14.4.2 and from it, and 69 cuts took 27.5 s and 27.2 s
 - **At the next release, patch releases included,** the check fails again,
   since a row allows one exact pair. Read the diff the same
   way: if a cut doesn't change, update the row; if it does, re-measure and
@@ -36,6 +40,8 @@ Taken 2026-12-16. `docs/comparison/results/behind.tsv` allows 14.1.2 behind
 - **A re-measurement starts from nothing.** `ada:~/work/gfaidx-compare` is gone,
   so `docs/comparison/scripts/setup.sh` has to fetch and build everything.
   `prepare.sh` keeps 50 GB free, and `times.sh` waits for a load under 3
+- **gfa-to-tabix's row moved to 6.7.0 on 2026-12-24.** 6.7.0 adds `--walks
+  --gaps`. Without it the file is the same bytes, which the tests hold
 - **gfa-to-tabix's row moved to 6.3.0 on 2026-12-18.** 6.3.0 adds the
   `events` subcommand and moves FNV-1a into a shared function in `gfa.rs`;
   walk files and the index are the same bytes, which the tests hold, so
