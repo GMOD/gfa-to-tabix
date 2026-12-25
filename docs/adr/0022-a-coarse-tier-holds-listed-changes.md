@@ -60,11 +60,12 @@ adds them with no new row for a reader to learn.
 - **An inversion's ends, two rules** (2026-12-25), each give or take the 1 kb by which
   the list gives an end as a neighbouring change's:
   - **where the carriers turn.** The end lies between the last base they read forward
-    and the first they read backwards, in at least half of them. Every inversion on the
-    three lists meets it. `scripts/check-list-ends.sh` reads it from the walk file
+    and the first they read backwards, and no more than half of them read against it. A
+    carrier that aligns near neither side isn't against it. Every inversion on the three
+    lists meets the rule. `scripts/check-list-ends.sh` reads it from the walk file
   - **one place in both copies.** Where two reversed copies of a repeat hold the ends,
     they swap at one place, so the two ends are the same place in each. A line names its
-    copies, 21 of human's 29 and mouse chr3's, or says why it has none.
+    copies, 23 of human's 29 and mouse chr3's, or says why it has none.
     `scripts/check-list-sources.py` checks it
 
   The first alone passes an end far out where no carrier aligns: human chrY's ran through

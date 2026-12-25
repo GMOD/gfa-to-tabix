@@ -10,7 +10,7 @@
 //        line says where those genomes' longer runs stop.
 // TURN   an inversion's end is not where its carriers turn. It has to lie between the
 //        last base they read forward and the first they read backwards, give or take
-//        that 1 kb, in at least half of them. A carrier is a genome whose walks read the
+//        that 1 kb, and no more than half of them may read against that. A carrier is a genome whose walks read the
 //        reference backwards at two or three of the places a quarter, a half and three
 //        quarters of the way through, and that carries no listed inversion around this
 //        one. It is against an end where it reads only

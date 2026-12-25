@@ -23,7 +23,8 @@ A line with `none:` rests on the other rule alone, that of check-list-ends.sh: i
 be where the genomes that carry it turn.
 
 --ucsc looks each pair up in UCSC's genomicSuperDups track, and needs the network. Mouse mm39
-and fly dm6 have no such track: mouse's pair was measured by aligning mm39 to itself.
+and fly dm6 have no such track: mouse's pair was measured by aligning mm39 to itself. So were
+human chr3's two, in hg38, which UCSC doesn't list, so --ucsc reports those two lines.
 
 Exits 1 on any failure. check-list-sources-plants.py plants a fault for each rule.
 """
