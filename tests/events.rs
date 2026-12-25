@@ -286,6 +286,44 @@ fn a_departure_over_missing_bases_keeps_them_apart() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+// N skips node 2 between two lines, G between two lines with a run of N there, and I on a
+// line that steps 5, which is a run of N. What G and I have in place of node 2 is not
+// known, so only N's is an event
+#[test]
+fn a_departure_across_a_gap_in_the_assembly_is_no_event() {
+    let dir = scratch();
+    let gaps = dir.join("gaps.bed");
+    fs::write(&gaps, "G#1#c\t6000\t6100\nI#1#c\t6000\t6100\n").unwrap();
+    let walks = walk_file(
+        &dir,
+        &gfa(
+            &[(1, 6000), (2, 6000), (3, 6000), (4, 6000), (5, 100)],
+            &[
+                "GRCh38 0 chr 0 >1>2>3>4",
+                "N 1 c 0 >1",
+                "N 1 c 6100 >3",
+                "G 1 c 0 >1",
+                "G 1 c 6100 >3",
+                "I 1 c 0 >1>5>3",
+            ],
+        ),
+        &["--tile", "10000", "--gaps", gaps.to_str().unwrap()],
+    );
+    let text = gunzip(&fs::read(&walks).unwrap());
+    // each in the two bins it is over
+    assert_eq!(text.matches("nBp:i:100").count(), 4, "{text}");
+    let out = dir.join("e").to_str().unwrap().to_string();
+    assert!(events_of(&walks, &out).status.success());
+    assert_eq!(
+        rows(&out),
+        tabbed(&[
+            "GRCh38#0#chr 0    24000 cover 0,1,2",
+            "GRCh38#0#chr 5999 12001 event 6000 + 12000 + 100 100 2",
+        ])
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
 // S walks node 2, of 500 bp, reversed: two strand switches 500 bp apart,
 // each a row. K skips node 2: 500 bp on one strand, no row
 #[test]

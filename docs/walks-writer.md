@@ -37,7 +37,7 @@ chr22.CHM13.walks.gz   chr22.CHM13.walks.gz.idx
 | `--stay <bp>`     | Keep a piece in its tile across a short stretch elsewhere over nodes the reference passes more than once, each moved to a pass in the tile. Default 311, the `-k 311` minimum match of the HPRC pggb graphs; 0 turns it off. |
 | `--abridge-steps <n>` | Move a tile's costliest paths to its detail units until the rest cost at most n interior steps. Default 1000000; 0 turns it off. |
 | `--abridge-bytes <bytes>` | ...and until the rest hold at most this many bytes of rows, uncompressed, as [Abridging](#abridging-which-pieces-move-to-detail-units) says. Default 3000000; 0 turns it off. |
-| `--gaps <bed>` | The runs of N in the assemblies, a BED file whose first column is the path name as the file's `path` column has it, `sample#hap#seqid`. The tool counts every run listed, however short; `seqtk gap -l 10` lists those of 10 and over. A list that names no contig of the GFA is an error |
+| `--gaps <bed>` | The runs of N in the assemblies, a BED file whose first column is the path name as the file's `path` column has it, `sample#hap#seqid`. The tool takes every run listed, however short; `seqtk gap -l 10` lists those of 10 and over. A run inside a line ends it at the segment that is N there. A list that names no contig of the GFA is an error. With no list, the tool warns of a graph that has gaps in its segments |
 
 <!-- C6 C7 C8 C65 -->
 
@@ -108,7 +108,8 @@ format's [Path names](walks-format.md#path-names) states what a reader
 does with a `path`.
 
 - **A W line's** `path` is its `sample#haplotype#contig` and its
-  `fragStart` its start column <!-- C181 -->
+  `fragStart` its start column, or where the part starts that a gap leaves of it
+  <!-- C181 -->
 - **A P line** has one name and no column for a start, so the tool reads
   the name from its right end, once it has summed the bp of the line's
   steps, `bp` below. A **name number** is one to nineteen of the digits

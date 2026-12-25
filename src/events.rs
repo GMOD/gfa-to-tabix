@@ -457,7 +457,11 @@ impl Sequence<'_> {
         let mut records = Vec::new();
         for line in rows.split(|&b| b == b'\n') {
             let c = cols(line);
-            if c.len() < 13 || c[3] != b"departure" {
+            // one across a gap in the assembly is no event
+            if c.len() < 13
+                || c[3] != b"departure"
+                || c.iter().skip(15).any(|tag| tag.starts_with(b"nBp:i:"))
+            {
                 continue;
             }
             records.push(Record {

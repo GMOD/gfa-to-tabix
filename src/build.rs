@@ -3,7 +3,7 @@
 // writer reads the GFA itself. Ports jbrowse-components'
 // build_pangenome_graph.sh.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::io::{self, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -12,6 +12,7 @@ use std::thread::{self, JoinHandle};
 use crate::bed::{self, Layout, Line, Row};
 use crate::bubbles;
 use crate::edits;
+use crate::fold::Kept;
 use crate::gfa::{self, Graph, haplotype, sample};
 use crate::json::{Json, object, text};
 use crate::place::Placed;
@@ -547,8 +548,11 @@ struct Walks {
 fn walk_file(options: &Options, reference: Result<(bool, String), String>) -> Option<Walks> {
     let written = reference.and_then(|(twice, reference)| {
         let path = format!("{}.{reference}.walks.gz", options.prefix);
-        let refs = walks::Options::new(vec![reference]);
-        walks::run(&options.graph, &options.prefix, &refs).map(|()| Walks { path, twice })
+        let with_gaps = walks::Options {
+            gaps: Some(walks::GapList::Graph),
+            ..walks::Options::new(vec![reference])
+        };
+        walks::run(&options.graph, &options.prefix, &with_gaps).map(|()| Walks { path, twice })
     });
     written
         .map_err(|why| eprintln!("note: no walk file for this graph: {why}"))
@@ -570,7 +574,7 @@ pub fn run(options: &Options) -> Result<(), String> {
         }
     };
     let mut sniffer = Sniffer::new(crate::open_input(&options.graph)?, tee);
-    let graph = Graph::read_counting_n(BufReader::with_capacity(1 << 20, &mut sniffer))?;
+    let graph = Graph::read_with_n(BufReader::with_capacity(1 << 20, &mut sniffer))?;
     let tagged = sniffer.finish();
     let (mut graph, placed) =
         crate::place_graph(&options.graph, graph, options.reference.as_deref())?;
@@ -639,13 +643,17 @@ pub fn run(options: &Options) -> Result<(), String> {
                 (50, Layout::Contig)
             };
             let tier = options.tier.unwrap_or(default_tier);
-            let links = edits::without_n_skips(graph, placed);
-            if let Err(why) = &links {
+            let (links, left_out) = edits::without_gaps(graph, placed).unwrap_or_else(|why| {
                 eprintln!("note: {why}, so the coarse tier keeps any link across an assembly gap");
-            }
+                (graph.links.clone(), HashSet::new())
+            });
+            let kept = Kept {
+                links: &links,
+                left_out: &left_out,
+            };
             crate::write_tier(
                 graph,
-                links.as_ref().unwrap_or(&graph.links),
+                kept,
                 placed,
                 tier,
                 layout,

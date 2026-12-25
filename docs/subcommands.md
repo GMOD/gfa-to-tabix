@@ -9,6 +9,7 @@ What each subcommand writes:
 | [fold](#fold-the-coarse-tier-with-small-variants-folded-into-the-reference) | the coarse tier: the graph with small variants folded |
 | [paths](#paths-one-row-per-bubble-and-sample-from-minigraph-calls) | one row per bubble and sample, from `minigraph --call` |
 | [from-gaf](#from-gaf-a-gfa-with-w-lines-from-each-assemblys-gaf) | a minigraph graph's haplotype walks, from each assembly's GAF |
+| [gaps](#gaps-the-gaps-in-the-assemblies-listed-from-their-graph) | the runs of N in a graph's paths, the list `--gaps` reads |
 | [events](#events-a-walk-files-large-events-and-coverage) | a walk file's events file, from the walk file alone |
 
 <a id="build"></a>
@@ -217,6 +218,9 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
   command leaves out and counts. `norm -f` moves each allele it splits off, so
   the alleles of one snarl no longer show as one bubble
 
+- An allele with a run of 10 N or more is left out. It holds a gap in an assembly, so its
+  length says nothing of the haplotype
+
 The columns are `gfatools bubble`'s. A VCF starts an insertion or a deletion one
 base early, and `start`, `shortest` and `longest` count that base:
 
@@ -276,10 +280,16 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
   to another assembly before folding the tier from its GFA to get them: in four of the
   five species checked, such an assembly showed fewer of them than of the changes the
   rGFA's tier has
-- `--drop-n-skips` leaves out links that jump reference at least half N. Such a
-  link is a gap in the assembly, which a track would draw as a deletion. N is
-  counted in the segments' sequence, so a GFA whose reference segments are `*`
-  is refused
+- `--drop-n-skips` leaves out what is a gap in an assembly, which a track would draw as a
+  deletion. A gap is a run of 10 N or more along one sequence, in however many segments:
+  - a link that jumps reference at least half of it gaps
+  - a segment off the reference that holds some of one, with its links. It would fold into
+    an allele that replaces all the reference across the gap
+  - a link at a reference base in one, but for the reference's own. A haplotype whose N
+    lies on the reference's jumps on from there
+
+  N is found in the segments' sequence, so a GFA whose reference segments are `*` is
+  refused
 - `--add <list>` adds large changes that haplotypes carry and the graph has no
   link for, such as an inversion whose ends lie in repeats. **Such a tier is no
   longer the graph alone:** a listed change is in the tier and absent from the
@@ -427,7 +437,10 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
     and the contig's next W line starts past both, so an insertion there is gone
   - **give `--walks` the same list.** The two W lines are as far apart as the run is
     long, so without it a track reads a short run as known sequence and draws the
-    reference across it as a deletion
+    reference across it as a deletion. A walk also ends at a run inside it where the
+    segment it steps is N or states no bases, as those this command adds for an
+    insertion do. A walk is within 1 kb of where its contig is, so that can be an
+    insertion of under 50 bp near the run
   - a run with no such indel stays inside its walk, and so does an indel further
     from a run than 1 kb. In 18 mouse assemblies some of those are wrong too: indels
     are commoner than chance out to 5 kb
@@ -440,6 +453,27 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   gfa-to-tabix from-gaf graph.rgfa.gz s1.gaf s2.gaf --gaps gaps.bed -o graph.walks.gfa.gz
   gfa-to-tabix graph.walks.gfa.gz --walks --refs mm39 --gaps gaps.bed
   ```
+
+<a id="gaps"></a>
+
+## `gaps`: the gaps in the assemblies, listed from their graph
+
+`gfa-to-tabix gaps <gfa> [-o <bed>]` writes the runs of 10 N or more in a GFA's
+W and P lines, the list `--walks --gaps` reads. A run of N is a gap in an
+assembly. Minigraph-Cactus and pggb keep it as sequence, and a track then draws
+the reference across it as deleted.
+
+```bash
+gfa-to-tabix gaps dog.full.gfa.gz -o gaps.bed
+gfa-to-tabix dog.gfa.gz --walks --refs canFam4 --gaps gaps.bed
+```
+
+- **Give it the unclipped graph.** `cactus-pangenome --gfa clip full` writes both. The
+  clipped one, `dog.gfa.gz`, lacks the gaps in what was clipped
+- `--walks` warns of a graph that has gaps and was given no list, and `build` lists
+  its graph's own
+- A minigraph graph has no paths. List each assembly's gaps with `seqtk gap -l 10`
+  for [`from-gaf`](#from-gaf)
 
 <a id="events"></a>
 

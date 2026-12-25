@@ -1,6 +1,7 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 
+use crate::gaps::LEAST_N;
 use crate::intern::Interner;
 
 pub struct Placement {
@@ -85,8 +86,41 @@ pub struct Graph {
     pub misstated: Option<String>,
     // the first segment whose SN tag comes without all that places it
     pub untagged: Option<String>,
-    // the N of each segment that states its sequence, where asked for
-    pub n_bases: Option<Vec<Option<u64>>>,
+    // where asked for
+    pub n_runs: Option<NRuns>,
+}
+
+// The runs of N in a graph's segments
+#[derive(Default)]
+pub struct NRuns {
+    // by segment that has any
+    pub of: HashMap<u32, Vec<(i64, i64)>>,
+    // the segments that state no bases
+    pub unstated: HashSet<u32>,
+}
+
+fn is_n(base: &u8) -> bool {
+    matches!(base, b'N' | b'n')
+}
+
+// Whether some bases hold a gap, a run of LEAST_N N or more, which one of every LEAST_N
+// bases would lie in
+pub fn holds_gap(bases: &[u8]) -> bool {
+    let least = LEAST_N as usize;
+    bases.iter().skip(least - 1).step_by(least).any(is_n)
+        && runs_of_n(bases).iter().any(|run| run.1 - run.0 >= LEAST_N)
+}
+
+// Where each run of N in some bases starts and ends
+pub fn runs_of_n(bases: &[u8]) -> Vec<(i64, i64)> {
+    let mut runs: Vec<(i64, i64)> = Vec::new();
+    for (at, _) in (0..).zip(bases).filter(|(_, b)| is_n(b)) {
+        match runs.last_mut().filter(|run| run.1 == at) {
+            Some(run) => run.1 += 1,
+            None => runs.push((at, at + 1)),
+        }
+    }
+    runs
 }
 
 pub fn text(bytes: &[u8]) -> String {
@@ -249,13 +283,13 @@ impl Graph {
         Graph::default().fill(input)
     }
 
-    // `read`, with each segment's N bases counted into `n_bases`
-    pub fn read_counting_n(input: impl BufRead) -> Result<Graph, String> {
-        let counting = Graph {
-            n_bases: Some(Vec::new()),
+    // `read`, with the runs of N in its segments
+    pub fn read_with_n(input: impl BufRead) -> Result<Graph, String> {
+        let graph = Graph {
+            n_runs: Some(NRuns::default()),
             ..Graph::default()
         };
-        counting.fill(input)
+        graph.fill(input)
     }
 
     fn fill(self, input: impl BufRead) -> Result<Graph, String> {
@@ -360,12 +394,14 @@ impl Graph {
         } else {
             Some(cols[2].len() as u64)
         };
-        if let Some(n_bases) = &mut self.n_bases {
-            n_bases.resize(self.lengths.len(), None);
-            n_bases[node] = (cols[2] != b"*").then(|| {
-                let n = cols[2].iter().filter(|b| matches!(b, b'N' | b'n'));
-                n.count() as u64
-            });
+        if let Some(n_runs) = &mut self.n_runs {
+            if cols[2] == b"*" {
+                n_runs.unstated.insert(node as u32);
+            }
+            let runs = runs_of_n(cols[2]);
+            if !runs.is_empty() {
+                n_runs.of.insert(node as u32, runs);
+            }
         }
         if name.is_some() && self.untagged.is_none() {
             let lacks = [

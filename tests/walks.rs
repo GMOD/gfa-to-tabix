@@ -3237,17 +3237,15 @@ fn build_with_gaps(name: &str, bed: &[&str]) -> Built {
 
 #[test]
 fn a_departure_counts_the_listed_n_between_its_lines_and_no_other() {
-    // of H's: 3 bp before the line at 20-26 that a run runs on into, 4 bp after it, and
-    // none of the run inside it, inside 40-60 or past the end; G has none between lines
+    // of H's: 3 bp up to the line at 20-26, 4 bp after it, and none of the run past the
+    // end; G has none between lines
     let built = build_with_gaps(
         "between",
         &[
-            "H#1#h 17 22",
-            "H#1#h 23 25",
+            "H#1#h 17 20",
             "H#1#h 30 34",
-            "H#1#h 41 45",
             "H#1#h 90 99",
-            "G#1#g 5 12",
+            "G#1#g 70 80",
             "X#1#x 0 50",
             "X#1#x 40 60",
         ],
@@ -3255,10 +3253,11 @@ fn a_departure_counts_the_listed_n_between_its_lines_and_no_other() {
     assert!(built.output.status.success(), "{:?}", built.output);
     let stderr = String::from_utf8_lossy(&built.output.stderr);
     assert!(!stderr.contains("names no contig of"), "{stderr}");
+    assert!(!stderr.contains("on a run of N left out"), "{stderr}");
     let walks = built.file("R");
     let first = header(walks);
     assert!(
-        first.lines().next().unwrap().ends_with("\tnRuns:i:7"),
+        first.lines().next().unwrap().ends_with("\tnRuns:i:5"),
         "{first}"
     );
     assert_eq!(
@@ -3273,10 +3272,211 @@ fn a_departure_counts_the_listed_n_between_its_lines_and_no_other() {
     let plain = build("walks-records.gfa", &["--refs", "R"]);
     assert_eq!(
         rows(walks)
-            .replace("\tnRuns:i:7", "")
+            .replace("\tnRuns:i:5", "")
             .replace("\tnBp:i:7", ""),
         rows(plain.file("R"))
     );
+}
+
+// R#0#chr is 1 2 3 4 and 5 to 7 are off it, 10 bp each; 2 and 6 hold N, and 7 states no
+// bases. The list has a run in 6 for H, which reads it between 5 and 7; for G, which reads
+// it backwards; and for M, a P line that comes before the segments. K's is in 2, on the
+// reference, L's line is 6 alone, and J's is in 7. A's is in 3, which has bases there, as a
+// walk made from an alignment can, so its line goes on, and so does the reference's own
+#[test]
+fn a_line_ends_at_each_segment_that_holds_a_listed_run_as_n() {
+    let bed = std::env::temp_dir().join(format!("gaps-inside-{}.bed", std::process::id()));
+    fs::write(
+        &bed,
+        tsv(&[
+            "H#1#h 123 126",
+            "G#1#g 10 20",
+            "M#1#m 16 18",
+            "K#1#k 12 13",
+            "K#1#k 15 16",
+            "L#1#l 0 10",
+            "J#1#j 14 19",
+            "A#1#a 22 28",
+            "R#0#chr 12 14",
+        ]),
+    )
+    .unwrap();
+    let build = |name: &str, first: &[&str], lines: &[&str]| {
+        let segments = (1..=7).map(|n| match n {
+            2 | 6 => format!("S {n} ACGTNNNNGT"),
+            7 => format!("S {n} * LN:i:10"),
+            _ => format!("S {n} ACGTACGTGT"),
+        });
+        let gfa: Vec<String> = first
+            .iter()
+            .map(|line| line.to_string())
+            .chain(segments)
+            .chain(["W R 0 chr 0 40 >1>2>3>4".to_string()])
+            .chain(lines.iter().map(|line| line.to_string()))
+            .collect();
+        let gfa: Vec<&str> = gfa.iter().map(String::as_str).collect();
+        let args = ["--refs", "R", "--gaps", bed.to_str().unwrap()];
+        let built = build_text(name, &gfa, &args);
+        assert!(built.output.status.success(), "{:?}", built.output);
+        built
+    };
+    let built = build(
+        "inside",
+        &["P M#1#m[5] 1+,6+,4+ *"],
+        &[
+            "W H 1 h 100 150 >1>5>6>7>4",
+            "W G 1 g 0 30 <4<6<1",
+            "W K 1 k 0 40 >1>2>3>4",
+            "W L 1 l 0 10 >6",
+            "W J 1 j 0 30 >1>7>4",
+            "W A 1 a 0 40 >1>2>3>4",
+        ],
+    );
+    let by_hand = build(
+        "by-hand",
+        &["P M#1#m[5] 1+ *", "P M#1#m[25] 4+ *"],
+        &[
+            "W H 1 h 100 120 >1>5",
+            "W H 1 h 130 150 >7>4",
+            "W G 1 g 0 10 <4",
+            "W G 1 g 20 30 <1",
+            "W K 1 k 0 10 >1",
+            "W K 1 k 20 40 >3>4",
+            // l is a gap alone, so off the reference either way
+            "W L 1 l 0 10 >5",
+            "W J 1 j 0 10 >1",
+            "W J 1 j 20 30 >4",
+            "W A 1 a 0 40 >1>2>3>4",
+        ],
+    );
+    fs::remove_file(&bed).unwrap();
+    assert_eq!(built.file("R"), by_hand.file("R"));
+    assert_eq!(
+        departures(built.file("R")),
+        tsv(&[
+            "R#0#chr 0 30 departure K#1#k 10 10 10 10 + 1 20 + 1 . nBp:i:2",
+            "R#0#chr 0 40 departure G#1#g 10 10 10 30 - 1 10 - 1 . nBp:i:10",
+            "R#0#chr 0 40 departure H#1#h 110 30 10 10 + 1 30 + 1 0,30 nBp:i:3",
+            "R#0#chr 0 40 departure J#1#j 10 10 10 10 + 1 30 + 1 . nBp:i:5",
+            "R#0#chr 0 40 departure M#1#m 15 10 10 10 + 1 30 + 1 . nBp:i:2",
+        ])
+    );
+    let stderr = String::from_utf8_lossy(&built.output.stderr);
+    assert!(
+        stderr.contains("6 steps on a run of N left out")
+            && stderr.contains(": 28 bp of them are not N"),
+        "{stderr}"
+    );
+}
+
+// 2, the reference's own gap, and 3, of 9 N, are none; 4 comes before its S line
+// S and H hold 6, a run of N, where R has 2
+#[test]
+fn a_reference_s_own_gap_ends_its_line_in_another_s_file_and_not_in_its_own() {
+    let bed = std::env::temp_dir().join(format!("gaps-two-refs-{}.bed", std::process::id()));
+    fs::write(&bed, tsv(&["S#0#chr 10 20", "H#1#h 10 20"])).unwrap();
+    let build = |name: &str, refs: &str| {
+        let lines = [
+            "S 1 ACGTACGTAC",
+            "S 2 ACGTACGTACGT",
+            "S 3 ACGTACGTAC",
+            "S 6 NNNNNNNNNN",
+            "W R 0 chr 0 32 >1>2>3",
+            "W S 0 chr 0 30 >1>6>3",
+            "W H 1 h 0 30 >1>6>3",
+        ];
+        let built = build_text(
+            name,
+            &lines,
+            &["--refs", refs, "--gaps", bed.to_str().unwrap()],
+        );
+        assert!(built.output.status.success(), "{:?}", built.output);
+        built
+    };
+    let both = build("gap-both-refs", "R,S");
+    for sample in ["R", "S"] {
+        assert_eq!(both.file(sample), build("gap-one-ref", sample).file(sample));
+    }
+    let gap = |path: &str| {
+        tsv(&[&format!(
+            "R#0#chr 0 32 departure {path} 10 10 10 10 + 1 22 + 1 . nBp:i:10"
+        )])
+    };
+    for path in ["S#0#chr", "H#1#h"] {
+        assert!(both.file("R").contains(&gap(path)), "{}", both.file("R"));
+    }
+    let own = tsv(&["S#0#chr 10 20 ref S#0#chr 0 10 1 1 12 10 ."]);
+    assert!(both.file("S").contains(&own), "{}", both.file("S"));
+    fs::remove_file(&bed).unwrap();
+}
+
+#[test]
+fn a_line_off_the_reference_is_left_out_once_however_many_gaps_end_it() {
+    let bed = std::env::temp_dir().join(format!("gaps-left-out-{}.bed", std::process::id()));
+    fs::write(&bed, tsv(&["H#1#h 10 20", "G#1#g 0 10"])).unwrap();
+    let lines = [
+        "S 1 ACGTACGTAC",
+        "S 5 ACGTACGTAC",
+        "S 6 NNNNNNNNNN",
+        "S 7 ACGTACGTAC",
+        "W R 0 chr 0 10 >1",
+        "W H 1 h 0 30 >5>6>7",
+        "W G 1 g 0 10 >6",
+    ];
+    let args = ["--refs", "R", "--gaps", bed.to_str().unwrap()];
+    let built = build_text("left-out", &lines, &args);
+    assert!(
+        header(&built.walks).contains("\tleftout:i:2\t"),
+        "{}",
+        built.walks
+    );
+    fs::remove_file(&bed).unwrap();
+}
+
+#[test]
+fn two_lines_that_overlap_at_a_gap_alone_are_refused() {
+    let bed = std::env::temp_dir().join(format!("gaps-overlap-{}.bed", std::process::id()));
+    fs::write(&bed, tsv(&["H#1#h 10 20"])).unwrap();
+    let lines = [
+        "S 1 ACGTACGTAC",
+        "S 2 ACGTACGTAC",
+        "S 6 NNNNNNNNNN",
+        "W R 0 chr 0 20 >1>2",
+        "W H 1 h 0 20 >1>6",
+        "W H 1 h 10 30 >6>2",
+    ];
+    let args = ["--refs", "R", "--gaps", bed.to_str().unwrap()];
+    let stderr = refused_in_first_pass(&build_text("gap-overlap", &lines, &args));
+    assert!(
+        stderr.contains("path H#1#h: the line covering 0-20 overlaps the one covering 10-30"),
+        "{stderr}"
+    );
+    fs::remove_file(&bed).unwrap();
+}
+
+#[test]
+fn a_gap_off_the_reference_with_no_gap_list_is_warned_of() {
+    let gfa = |fourth: &str| {
+        [
+            "P H#1#h 1+,3+,4+ *",
+            "S 1 ACGTACGTAC",
+            "S 2 NNNNNNNNNNNN",
+            "S 3 ACNNNNNNNNNGT",
+            fourth,
+            "W R 0 chr 0 22 >1>2",
+        ]
+        .map(String::from)
+    };
+    let warned = |name: &str, fourth: &str| {
+        let lines = gfa(fourth);
+        let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+        let built = build_text(name, &lines, &["--refs", "R"]);
+        assert!(built.output.status.success(), "{:?}", built.output);
+        String::from_utf8_lossy(&built.output.stderr).contains("1 segments off the reference")
+    };
+    assert!(warned("gap", "S 4 ACnnnnNNNNNNGT"));
+    assert!(!warned("no-gap", "S 4 ACGTACGTACGTGT"));
+    assert!(!warned("bare", "S 4 * LN:i:14"));
 }
 
 #[test]

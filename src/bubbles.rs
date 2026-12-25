@@ -15,7 +15,7 @@ use std::collections::{HashMap, HashSet};
 use std::io::BufRead;
 
 use crate::bed::Writer;
-use crate::gfa::Graph;
+use crate::gfa::{Graph, holds_gap};
 use crate::intern::Interner;
 use crate::place::Placed;
 
@@ -271,11 +271,16 @@ pub fn run(
             continue;
         }
         top += 1;
+        // An allele that holds a gap in an assembly has no known length. AT has the
+        // reference's walk first, then one per allele
+        let alleles: Vec<&str> = f[4].split(',').collect();
+        let has_gap = |at: usize| alleles.get(at).is_some_and(|a| holds_gap(a.as_bytes()));
         let traversals: Vec<String> = info(f[7], "AT")
             .unwrap_or("")
             .split(',')
-            .filter(|t| !steps(t).is_empty())
-            .map(str::to_string)
+            .enumerate()
+            .filter(|&(at, t)| !steps(t).is_empty() && !(at > 0 && has_gap(at - 1)))
+            .map(|(_, t)| t.to_string())
             .collect();
         if traversals.is_empty() {
             unread += 1;
@@ -286,7 +291,10 @@ pub fn run(
             pos: f[1].to_string(),
             id: f[2].to_string(),
             reference: f[3].to_string(),
-            alleles: f[4].split(',').map(str::to_string).collect(),
+            alleles: (0..alleles.len())
+                .filter(|&at| !has_gap(at))
+                .map(|at| alleles[at].to_string())
+                .collect(),
             traversals,
         };
         if !open.as_mut().is_some_and(|held| held.absorb(&mut record))

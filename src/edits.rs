@@ -6,11 +6,12 @@
 //   skip is one, `a + b +`; an inversion is two, `a + c -` and `b - d +`, with
 //   a ending at its start, b starting there, c ending at its end and d
 //   starting there. A piece past a cut is named `<segment>.<its start>`
-// - `--drop-n-skips`: links that jump reference at least half N, an assembly gap
-//   and no deletion
+// - `--drop-n-skips`: what is a gap in an assembly and no change: links that jump
+//   reference at least half N, those at a run of N, and segments that hold one
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use crate::gaps::{LEAST_N, join_overlaps, n_within};
 use crate::gfa::{Graph, Link, parse_u64, text};
 use crate::place::{Node, Placed};
 
@@ -288,60 +289,95 @@ pub fn crowded(
     Ok(())
 }
 
-// The links but those between two reference segments, read one way, that jump
-// at least half N: a gap in the reference's assembly, not a deletion. An error
-// names a reference segment that states no sequence to count N in
-pub fn without_n_skips(graph: &Graph, placed: &Placed) -> Result<Vec<Link>, String> {
-    let bases = graph
-        .n_bases
-        .as_ref()
-        .expect("read with its N bases counted");
-    let by_sequence = reference(placed);
-    // the N before each reference segment, along its sequence
-    let mut n_before: HashMap<u32, Vec<u64>> = HashMap::new();
-    for (&sequence, segments) in &by_sequence {
-        let mut sums = vec![0];
-        for &(_, _, node) in segments {
-            let n = bases.get(node as usize).copied().flatten().ok_or_else(|| {
-                format!(
-                    "segment {} states no sequence to count N in",
-                    text(&graph.node_ids[node as usize])
-                )
-            })?;
-            sums.push(sums[sums.len() - 1] + n);
-        }
-        n_before.insert(sequence, sums);
+// The links and segments a tier has of its graph where no assembly has a gap: the links
+// it keeps, and the segments it leaves out. A gap is a run of LEAST_N N or more along one
+// sequence, in however many segments. What is left out:
+//
+// - a segment off the reference that holds some of one, with its links. Its haplotype has
+//   no known sequence there, so what it replaces is not known either
+// - a link between two reference segments, read one way, that jumps reference at least half
+//   of it gaps. The reference has no sequence there, so it is no deletion
+// - a link at a reference base in a gap, but for the reference's own. A path that has the N
+//   too says nothing of the reference past it
+//
+// An error names a reference segment that states no bases
+pub fn without_gaps(graph: &Graph, placed: &Placed) -> Result<(Vec<Link>, HashSet<u32>), String> {
+    let runs = graph.n_runs.as_ref().expect("read with its runs of N");
+    let place = |node: u32| placed.nodes[node as usize].as_ref();
+    let on_reference = |node: u32| place(node).filter(|place| place.rank == 0);
+    if let Some(&node) = runs
+        .unstated
+        .iter()
+        .filter(|&&n| on_reference(n).is_some())
+        .min()
+    {
+        return Err(format!(
+            "segment {} states no sequence to find N in",
+            text(&graph.node_ids[node as usize])
+        ));
     }
-    let jumps_n = |link: &Link| {
-        let ends = (
-            placed.nodes[link.source as usize].as_ref(),
-            placed.nodes[link.target as usize].as_ref(),
-        );
-        match ends {
+    let mut gaps: HashMap<u32, Vec<(i64, i64)>> = HashMap::new();
+    for (&node, runs) in &runs.of {
+        if let Some(at) = place(node) {
+            let turned = placed.flipped[node as usize];
+            let along = runs.iter().map(|&(from, to)| match turned {
+                false => (at.start as i64 + from, at.start as i64 + to),
+                true => (at.end as i64 - to, at.end as i64 - from),
+            });
+            gaps.entry(at.sequence).or_default().extend(along);
+        }
+    }
+    for runs in gaps.values_mut() {
+        runs.sort_unstable();
+        join_overlaps(runs);
+        runs.retain(|run| run.1 - run.0 >= LEAST_N);
+    }
+    let in_gaps = |sequence: u32, from: u64, to: u64| {
+        gaps.get(&sequence)
+            .map_or(0, |runs| n_within(runs, from as i64, to as i64))
+    };
+    let holds_gap = |at: &&Node| at.rank != 0 && in_gaps(at.sequence, at.start, at.end) > 0;
+    let left_out: HashSet<u32> = runs
+        .of
+        .keys()
+        .copied()
+        .filter(|&node| place(node).filter(holds_gap).is_some())
+        .collect();
+    // the reference base at the end a link leaves or comes to
+    let ends_in_gap = |node: u32, at_end: bool| {
+        on_reference(node).is_some_and(|at| {
+            let base = if at_end { at.end.max(1) - 1 } else { at.start };
+            in_gaps(at.sequence, base, base + 1) > 0
+        })
+    };
+    let kept = |link: &&Link| {
+        if left_out.contains(&link.source) || left_out.contains(&link.target) {
+            return false;
+        }
+        let along = match (on_reference(link.source), on_reference(link.target)) {
             (Some(a), Some(b))
-                if a.rank == 0
-                    && b.rank == 0
-                    && a.sequence == b.sequence
-                    && link.source_reversed == link.target_reversed =>
+                if a.sequence == b.sequence && link.source_reversed == link.target_reversed =>
             {
                 let (left, right) = if link.source_reversed { (b, a) } else { (a, b) };
-                let segments = &by_sequence[&a.sequence];
-                let sums = &n_before[&a.sequence];
-                let index = |at: u64| segments.partition_point(|&(start, _, _)| start < at);
-                right.start > left.end && {
-                    let n = sums[index(right.start)] - sums[index(left.end)];
-                    2 * n >= right.start - left.end
-                }
+                Some((a.sequence, left.end, right.start))
             }
-            _ => false,
+            _ => None,
+        };
+        match along {
+            Some((_, from, to)) if from == to => true,
+            Some((sequence, from, to))
+                if from < to && 2 * in_gaps(sequence, from, to) >= (to - from) as i64 =>
+            {
+                false
+            }
+            _ => {
+                !ends_in_gap(link.source, !link.source_reversed)
+                    && !ends_in_gap(link.target, link.target_reversed)
+            }
         }
     };
-    Ok(graph
-        .links
-        .iter()
-        .filter(|link| !jumps_n(link))
-        .copied()
-        .collect())
+    let links = graph.links.iter().filter(kept).copied().collect();
+    Ok((links, left_out))
 }
 
 #[cfg(test)]
@@ -373,7 +409,11 @@ mod tests {
         let (mut graph, mut placed) = crate::place_graph("test", graph, None).unwrap();
         let changes = parse(&list.replace(' ', "\t"))?;
         add(&mut graph, &mut placed, &changes, below)?;
-        let (tier, placed) = crate::folded_tier(&graph, &graph.links, &placed, below as i64)?;
+        let kept = crate::fold::Kept {
+            links: &graph.links,
+            left_out: &HashSet::new(),
+        };
+        let (tier, placed) = crate::folded_tier(&graph, kept, &placed, below as i64)?;
         crowded(&tier, &placed, &changes, below)?;
         Ok(rows(&tier, &placed))
     }
@@ -553,9 +593,27 @@ mod tests {
         assert!(rows.contains(&"r2+ r3.380+".to_string()), "{rows:?}");
     }
 
-    // r1 to r5, 10 bp each, r2 and r3 as given, with a link from r1 to r4
-    fn jumping(second: &str, third: &str, link: &str) -> Result<usize, String> {
-        let text = gfa(&[
+    // the links and segments left out of a graph
+    fn left_out(text: &str) -> Result<Vec<String>, String> {
+        let graph = Graph::read_with_n(text.as_bytes()).unwrap();
+        let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
+        let (kept, segments) = without_gaps(&graph, &placed)?;
+        let kept: HashSet<_> = kept.iter().map(Link::key).collect();
+        let name = |node: u32| String::from_utf8_lossy(&graph.node_ids[node as usize]).into_owned();
+        let links = graph
+            .links
+            .iter()
+            .filter(|link| !kept.contains(&link.key()));
+        let links = links.map(|link| format!("{} {}", name(link.source), name(link.target)));
+        let mut out: Vec<String> = links.chain(segments.into_iter().map(name)).collect();
+        out.sort();
+        Ok(out)
+    }
+
+    // r1 to r4, 10 bp each, r2 and r3 as given, with one link more: whether it goes, and
+    // nothing else does
+    fn jumping(second: &str, third: &str, link: &str) -> Result<bool, String> {
+        let out = left_out(&gfa(&[
             &format!("S r1 {A} SN:Z:chr SO:i:0 SR:i:0"),
             &format!("S r2 {second} LN:i:10 SN:Z:chr SO:i:10 SR:i:0"),
             &format!("S r3 {third} SN:Z:chr SO:i:20 SR:i:0"),
@@ -564,23 +622,95 @@ mod tests {
             "L r2 + r3 + 0M",
             "L r3 + r4 + 0M",
             link,
-        ]);
-        let graph = Graph::read_counting_n(text.as_bytes()).unwrap();
-        let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
-        Ok(graph.links.len() - without_n_skips(&graph, &placed)?.len())
+        ]))?;
+        assert!(out.len() < 2, "{out:?}");
+        Ok(!out.is_empty())
     }
 
     #[test]
     fn a_link_over_reference_at_least_half_n_goes_and_no_other_does() {
-        assert_eq!(jumping(N, A, "L r1 + r4 + 0M"), Ok(1));
-        assert_eq!(jumping(A, N, "L r4 - r1 - 0M"), Ok(1));
-        assert_eq!(jumping("nnnnnnnnnA", A, "L r1 + r4 + 0M"), Ok(0));
+        assert_eq!(jumping(N, A, "L r1 + r4 + 0M"), Ok(true));
+        assert_eq!(jumping(A, N, "L r4 - r1 - 0M"), Ok(true));
+        assert_eq!(jumping("nnnnnnnnnA", A, "L r1 + r4 + 0M"), Ok(false));
         // an inversion's link turns, and a repeat's goes back
-        assert_eq!(jumping(N, N, "L r1 + r3 - 0M"), Ok(0));
-        assert_eq!(jumping(N, N, "L r3 + r2 + 0M"), Ok(0));
+        assert_eq!(jumping(N, "NNNNNNNNNA", "L r1 + r3 - 0M"), Ok(false));
+        assert_eq!(
+            jumping("ANNNNNNNNN", "NNNNNNNNNA", "L r3 + r2 + 0M"),
+            Ok(false)
+        );
         assert_eq!(
             jumping("*", N, "L r1 + r4 + 0M").unwrap_err(),
-            "segment r2 states no sequence to count N in"
+            "segment r2 states no sequence to find N in"
         );
+    }
+
+    #[test]
+    fn a_link_at_a_reference_base_in_a_gap_goes_but_for_the_references_own() {
+        // a path that has the N of r2 jumps on from it to r4, or comes to it from r4 read
+        // backwards
+        assert_eq!(jumping(N, A, "L r2 + r4 + 0M"), Ok(true));
+        assert_eq!(jumping(N, A, "L r4 - r2 - 0M"), Ok(true));
+        assert_eq!(jumping(N, A, "L r2 + r4 - 0M"), Ok(true));
+        // the run's end alone is in r2, and its start in r3
+        assert_eq!(
+            jumping("ACGTNNNNNN", "NNNNACGTAC", "L r2 + r4 + 0M"),
+            Ok(true)
+        );
+        // the side with bases, and a run under 10
+        assert_eq!(jumping(N, "NNNNNNNNNA", "L r3 + r1 + 0M"), Ok(false));
+        assert_eq!(jumping("ANNNNNNNNN", A, "L r2 + r4 + 0M"), Ok(false));
+        // the reference's own, stated the other way round
+        assert_eq!(jumping(N, N, "L r3 - r2 - 0M"), Ok(false));
+    }
+
+    // r1 to r3, 10 bp each, with x and what follows it, off the reference, in place of r2
+    fn hanging(lines: &[&str]) -> Vec<String> {
+        let reference = [
+            &format!("S r1 {A} SN:Z:chr SO:i:0 SR:i:0"),
+            &format!("S r2 {A} SN:Z:chr SO:i:10 SR:i:0"),
+            "S r3 NNNNNNNNNA SN:Z:chr SO:i:20 SR:i:0",
+            "L r1 + r2 + 0M",
+            "L r2 + r3 + 0M",
+            "L r1 + x + 0M",
+        ];
+        left_out(&gfa(&[&reference[..], lines].concat())).unwrap()
+    }
+
+    #[test]
+    fn a_segment_off_the_reference_that_holds_a_gap_goes_with_its_links() {
+        let alone = |bases: &str| {
+            let x = format!("S x {bases} LN:i:90 SN:Z:h SO:i:0 SR:i:1");
+            hanging(&[&x, "L x + r3 + 0M"])
+        };
+        assert_eq!(alone(&format!("{A}{N}{A}")), ["r1 x", "x", "x r3"]);
+        assert_eq!(alone("nnnnnnnnnn"), ["r1 x", "x", "x r3"]);
+        // ten N in two runs, and a segment that states no bases
+        assert_eq!(alone("NNNNNANNNNN"), [""; 0]);
+        assert_eq!(alone("*"), [""; 0]);
+        // a run of 12 in two segments, and two runs of 6 in two that do not abut
+        let two = |start: u64| {
+            let y = format!("S y NNNNNNACGT SN:Z:h SO:i:{start} SR:i:1");
+            let x = "S x ACGTNNNNNN SN:Z:h SO:i:0 SR:i:1";
+            hanging(&[x, &y, "L x + y + 0M", "L y + r3 + 0M"])
+        };
+        assert_eq!(two(10), ["r1 x", "x", "x y", "y", "y r3"]);
+        assert_eq!(two(11), [""; 0]);
+    }
+
+    #[test]
+    fn a_segment_its_path_reads_reversed_has_its_run_where_the_path_has_it() {
+        // h reads x backwards, so the run it ends on goes on in y
+        let text = gfa(&[
+            &format!("S r1 {A} SN:Z:r#0#chr SO:i:0 SR:i:0"),
+            &format!("S r2 {A} SN:Z:r#0#chr SO:i:10 SR:i:0"),
+            "S x NNNNNNACGT SN:Z:s#1#h SO:i:10 SR:i:1",
+            "S y NNNNACGTAC SN:Z:s#1#h SO:i:20 SR:i:1",
+            "L r1 + r2 + 0M",
+            "L r1 + x - 0M",
+            "L x - y + 0M",
+            "L y + r2 + 0M",
+            "W s 1 h 0 40 >r1<x>y>r2",
+        ]);
+        assert_eq!(left_out(&text).unwrap(), ["r1 x", "x", "x y", "y", "y r2"]);
     }
 }

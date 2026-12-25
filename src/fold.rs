@@ -300,11 +300,18 @@ fn rgfa(nodes: &[Node], out_nodes: &[OutNode], out_edges: &[OutEdge]) -> Vec<u8>
     text
 }
 
-// The graph folded over `links`, its own or those of them a tier keeps, as
-// rGFA text, every segment `*` with its length and place in
+// What of a graph a tier is folded from: its own links or some of them, and every segment
+// but those in `left_out`
+#[derive(Clone, Copy)]
+pub struct Kept<'a> {
+    pub links: &'a [gfa::Link],
+    pub left_out: &'a HashSet<u32>,
+}
+
+// What is kept of the graph, folded, as rGFA text, every segment `*` with its length and place in
 // the tags, which `gfa-to-tabix` files it by.
-pub fn fold(graph: &Graph, links: &[gfa::Link], placed: &Placed, below: i64) -> Vec<u8> {
-    let work = prepare(graph, links, placed);
+pub fn fold(graph: &Graph, kept: Kept, placed: &Placed, below: i64) -> Vec<u8> {
+    let work = prepare(graph, kept, placed);
     if below <= 0 || !work.nodes.iter().any(Node::backbone) {
         let out_nodes: Vec<OutNode> = (0..work.nodes.len()).map(|i| (i, None)).collect();
         let out_edges: Vec<OutEdge> = work
@@ -339,11 +346,14 @@ pub struct Work<'a> {
     pub allele: Vec<usize>,
 }
 
-fn prepare<'a>(graph: &'a Graph, links: &[gfa::Link], placed: &'a Placed) -> Work<'a> {
+fn prepare<'a>(graph: &'a Graph, kept: Kept, placed: &'a Placed) -> Work<'a> {
     let mut compact: Vec<Option<usize>> = vec![None; graph.node_ids.len()];
     let mut nodes: Vec<Node> = Vec::new();
     for (i, node) in placed.nodes.iter().enumerate() {
-        if let Some(node) = node {
+        if let Some(node) = node
+            .as_ref()
+            .filter(|_| !kept.left_out.contains(&(i as u32)))
+        {
             compact[i] = Some(nodes.len());
             nodes.push(Node {
                 name: &graph.node_ids[i],
@@ -354,7 +364,8 @@ fn prepare<'a>(graph: &'a Graph, links: &[gfa::Link], placed: &'a Placed) -> Wor
             });
         }
     }
-    let edges: Vec<Edge> = links
+    let edges: Vec<Edge> = kept
+        .links
         .iter()
         .filter_map(|l| {
             let (a, b) = (compact[l.source as usize]?, compact[l.target as usize]?);
@@ -561,7 +572,11 @@ mod tests {
     fn folded_on(text: &str, below: i64, reference: Option<&str>) -> String {
         let graph = Graph::read(text.as_bytes()).unwrap();
         let (graph, placed) = crate::place_graph("test", graph, reference).unwrap();
-        String::from_utf8(fold(&graph, &graph.links, &placed, below)).unwrap()
+        let all = Kept {
+            links: &graph.links,
+            left_out: &HashSet::new(),
+        };
+        String::from_utf8(fold(&graph, all, &placed, below)).unwrap()
     }
 
     fn twice(text: &str, first: i64, below: i64) -> String {

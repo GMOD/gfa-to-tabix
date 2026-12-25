@@ -106,8 +106,9 @@ what it refuses or ignores.
 
 ### Terms
 
-- **Line:** a W or P line of the GFA. A **contig** is the sequence a
-  line is a stretch of, which its `path` names, and several lines can be
+- **Line:** a W or P line of the GFA, or, where a gap in the assembly
+  [ends one](#n-in-an-assembly), a part the gaps leave of it. A **contig** is the
+  sequence a line is a stretch of, which its `path` names, and several lines can be
   stretches of one contig
 - **The reference:** the paths a file's `ref` rows are cut from: one or
   more whole haplotypes of the `#reference` sample
@@ -242,7 +243,7 @@ The `#walks` line is `#walks` and then tags alone, written
 | `revisited:i:` | How many nodes the reference's paths pass more than once, all its sequences counted. 0 means every position in the file is a fact of the graph ([Exact and chosen](#exact-and-chosen)) |
 | `graph:Z:` | A hash of the GFA's segments, the one the full-resolution [node and link index](index-format.md#the-header-node-rows-and-link-rows) of the same GFA states ([Header rules](#header-rules)) |
 | `leftout:i:` | How many of the GFA's W and P lines with a step visit no node of the reference, and so have no piece in the file |
-| `nRuns:i:` | How many runs of N in the assemblies the writer read a list of. A `departure` row with no `nBp:i:` says nothing about N in a file without this tag, nor about an assembly the list left out ([N in an assembly](#n-in-an-assembly)) |
+| `nRuns:i:` | How many runs of N in the assemblies the writer read a list of. A `departure` row with no `nBp:i:` says nothing about N in a file without this tag, nor about an assembly or a stretch the list left out ([N in an assembly](#n-in-an-assembly)) |
 | `stay:i:` `abridge:i:` `abridgebytes:i:` | The writer's settings ([options](walks-writer.md#options-of---walks)); 0 means none. A reader ignores them |
 
 <!-- C50 -->
@@ -490,7 +491,7 @@ reads one, with a figure.
 | 5 | `path` | string | the path that departs. A contig's lines count as one path, in start order |
 | 6 | `hapStart` | int | where the path's own sequence between the ends starts on its contig, right after the leave step |
 | 7 | `ownBp` | int | how far that sequence runs, 0 for a direct jump: every base between the ends, on nodes of the path's own, on the reference's other sequences, in lines with no step on this one, or in no line |
-| 8 | `missingBp` | int | the part of `ownBp` between two lines of the contig, which the graph lacks |
+| 8 | `missingBp` | int | the part of `ownBp` between two lines of the contig, so on no node in the file |
 | 9 | `leavePos` | int | the breakpoint where the path's sequence stops following the reference sequence: the node's end for a leave step along the sequence, its start for one against it |
 | 10 | `leaveStrand` | `+` or `-` | whether the leave step runs along or against the sequence's orientation at its pass |
 | 11 | `leavePasses` | int | how many times the reference's paths pass the leave node, as on a `ref` row. Above 1, the end's pass is the writer's choice, and so is the departure |
@@ -536,8 +537,14 @@ placeholder. So `missingBp` across one is not a distance.
 
 - **The header** states `nRuns:i:` when the writer read a list of runs, with how
   many it read, those that overlap or touch counted as one <!-- C213 -->
+- **A line ends at a run inside it.** The writer leaves out a segment that a run
+  lies on and that has an N among its bases or states none. The steps before it and
+  after it are two lines of the contig, as they would be if the GFA had two. Where the
+  segment has bases alone, as it can on a walk made from an alignment, the line goes on.
+  The reference's own lines stay whole in its file, and end in another reference's
+  <!-- C215 -->
 - **`nBp:i:`** counts the bases of those runs that lie between two lines of the
-  contig. The bases of a run inside a line are not counted <!-- C214 -->
+  contig <!-- C214 -->
 - **A reader doesn't join the two sides** of a departure that has `nBp`: the
   walk stops at the leave and starts again at the rejoin, which can be one
   point. What the path has between them is not known, so it is neither the
@@ -548,7 +555,8 @@ placeholder. So `missingBp` across one is not a distance.
   reference between them as a deletion
 
 Both are [later additions](#later-additions)
-([ADR 0023](adr/0023-a-departure-counts-its-n.md)).
+([ADR 0023](adr/0023-a-departure-counts-its-n.md),
+[ADR 0024](adr/0024-a-line-ends-at-a-run-of-n.md)).
 
 ## Abridged tiles
 
@@ -989,7 +997,8 @@ writer keeps, a checker tests and a reader refuses or ignores.
 - For a W line, `path` and `fragStart` are its `sample#haplotype#contig`
   and its start column, and for a P line what its name reads as, by the
   three steps of [Path names](walks-writer.md#path-names) and no other
-  rule <!-- C158 -->
+  rule. After a gap that ends a line, `fragStart` is where the next part of it starts
+  <!-- C158 -->
 - A `path` is final: a reader takes it whole and reads no start, range
   or field out of it, whatever its text looks like <!-- C180 -->
 

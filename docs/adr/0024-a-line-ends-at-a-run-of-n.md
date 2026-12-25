@@ -1,0 +1,101 @@
+# ADR 0024: A line ends at a run of N inside it
+
+- **Status:** accepted, 2026-12-25
+- **Decides:**
+  - `--walks --gaps` ends a line at each segment where the contig has a listed run
+    of N and the graph has N too, or no bases. The segment is in no line, and the
+    departure across it counts its bases in `missingBp` and its N in `nBp:i:`. The
+    reference's own lines stay whole in its file, since they place every other's
+  - `fold --drop-n-skips` leaves such a segment and its links out of a tier. A tier is
+    folded without the walks, so there a gap is a run of 10 N or more along one
+    sequence, in however many segments. A segment of the reference stays, and a link at
+    a base of it in a gap goes, but for the reference's own
+  - `events` writes no row for a departure with `nBp:i:`, and `bubbles` leaves out
+    an allele with a run of 10 N or more
+  - `gaps` lists the runs of a graph's own paths, and `build` marks them
+  - no row, column or tag changes. A reader of
+    [ADR 0023](0023-a-departure-counts-its-n.md)'s tags needs nothing new
+- **Rejects:** ending a line at every listed run; sparing the runs on the reference;
+  a tag on the `route` row; finding N in the segments' letters, with no list
+
+## Context
+
+- **Minigraph-Cactus keeps a run of N inside a contig's walk,** as a segment of
+  its own or part of one. ADR 0023 marks a run between two lines of a contig, so
+  it marked none of these
+- **So the reference across one is drawn as deleted,** as mouse's was:
+
+| graph | gaps drawn over 10 kb of reference or more, where that is not itself half N | of those, with own sequence under a tenth of it | the largest |
+|---|---|---|---|
+| dog | 458 | 262 | 3.7 Mb, Wolf_GW#2 chr2:55,614,131-59,313,320 |
+| HPRC v2.1 | 169, in 124 haplotypes | 49 | 3.6 Mb, NA18879#1 chr16:30,311,847-33,912,805 |
+| fly | 136 | 41 | 252 kb, BS1_A3#1 chr3R:2,806,373-3,058,177 |
+| Arabidopsis | 33 | 9 | 1.2 Mb, Areeiro-1#1 Chr1:14,123,903-15,288,809 |
+| rice | 9 | 2 | 70 kb, CW06#1 chr11:26,295,998-26,366,087 |
+| cattle | 0 | 0 | |
+
+- **Where the graph has N, the path has N.** A walk of these graphs spells its contig,
+  so a segment's N under a listed run is the gap itself. A walk that `from-gaf` makes
+  from an alignment can step a segment with bases of its own while its contig has N:
+  it states no change there, and goes on
+
+- **What it takes away is changes, not only bases.** 196 of dog's 458, 120 of HPRC's
+  169 and 95 of fly's 136 have own sequence of a tenth of the reference they replace or
+  more. The haplotype may well differ there, but with a gap in the middle its length is
+  not known, and neither is which side of the gap the reference is missing on
+
+## What was measured
+
+- **The rule is the one in the GFA.** Scripts that share no code with the writer end the
+  lines in the GFA instead, and from that 6.7.0 writes the same bytes as this writer does
+  from the graph as it is, but for the count of lines left out: on fly's and
+  Arabidopsis's graphs
+  ([cut_lines.py](../walks-container/checks/gap-lines/cut_lines.py)), and for one to three
+  references of 12,000 random ones
+  ([fuzz.py](../walks-container/checks/gap-lines/fuzz.py)). Without a list this writer
+  and 6.7.0 write the same bytes
+- **Little is left out.** Minigraph-Cactus segments are 1,024 bp at most, so a gap takes
+  one or two with it, up to 1,948 bp in fly. In all that is 949 kb in dog's 25
+  assemblies, 280 kb in HPRC's 462, 148 kb in fly's 29, 28 kb in Arabidopsis's 26 and
+  18 kb in rice's 47
+- **A minigraph graph loses next to nothing.** None of the eight behind the hosted tiers
+  has a segment off the reference with a gap, and one, fly's, has 3 links at a reference
+  base in one
+- **pggb is not measured.** Its segments have no greatest length, so a segment left out
+  can hold more than its N
+- **Mouse loses 17 segments,** 278 bp apart from their N. They are insertions of 3 to
+  49 bp beside a gap, which `from-gaf` leaves in, as it looks only at those of 50 and
+  over. A walk it makes is within 1 kb of where its contig is, and not on it, so some may
+  hold no N
+
+## Alternatives rejected
+<!-- record -->
+
+- **Ending a line at every listed run.** In mouse it would take 0.59 Mb of reference
+  that aligns, in 133 segments, out of the walks
+- **Sparing the runs on the reference.** An aligner can lay a haplotype's N on the
+  reference's own. In fly 6 such paths go on to a jump of 10 kb or more, the largest
+  165 kb, and that would have stayed a deletion
+- **A tag on the `route` row.** It keeps the segment, for a change to the format
+  and to every reader
+- **Finding N in the letters, with no list.** An S line can state `*`, as those of
+  `from-gaf`'s insertions do, and the runs between lines need the list anyway
+
+## Consequences
+<!-- record -->
+
+- **The file no longer holds every step of its GFA.** A check that compares the two
+  has to end the lines first, as `cut_lines.py` does
+- **The GFA, its VCF and its bubbles still hold the alleles.** A bubble across a gap
+  gives the gap's length as its shortest allele. So a VCF made from the graph confirms
+  nothing here: HPRC's has NA18879's 3.6 Mb, and the hosted list of confirmed events
+  took it from there
+- **A stretch between two gaps is placed by itself.** Where it lies wholly in a repeat
+  the reference passes more than once, it goes to the first pass, though what lies past
+  the gaps showed 6.7.0 which. No Minigraph-Cactus graph hosted has such nodes
+- **The list decides.** A run of any length in it ends a line, so it should hold gaps
+  alone, runs of 10 and over, and not every ambiguous base
+- **`gaps` needs the unclipped graph for a whole list.** Minigraph-Cactus's
+  `.full.gfa.gz` has every contig whole. For rice, Arabidopsis and fly it gives what the
+  assemblies' FASTA does, but for 4 runs on a contig the graph lacks, and the right names,
+  which FASTA headers can lack

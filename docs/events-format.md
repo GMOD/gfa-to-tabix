@@ -147,7 +147,9 @@ A path takes an event at each of these, on the reference sequence:
   `rejoinStrand`, `ownBp` and `missingBp`
   ([departure](walks-format.md#departure)). A record repeated in several
   departure bins is one record: records with the same `path`, `hapStart`,
-  `leavePos` and `rejoinPos` count once
+  `leavePos` and `rejoinPos` count once. A record with `nBp:i:` is no event: the
+  path has a gap in its assembly there, so what it has between the ends is not
+  known ([N in an assembly](walks-format.md#n-in-an-assembly))
 
 A route with no entry or no exit is no event: its piece starts or ends off
 the reference there, and where the path rejoins the sequence in another
@@ -168,7 +170,7 @@ step.
 | 7 | `rejoinPos` | int | the other end |
 | 8 | `rejoinStrand` | `+` or `-` | its strand |
 | 9 | `ownBp` | int | the bp of the path's own sequence between the ends, 0 for a direct jump. A departure's counts every base between the ends: on nodes of the path's own, on the reference's other sequences, and missing |
-| 10 | `missingBp` | int | sequence the graph lacks: bases of the path's contig between two of its lines, part of `ownBp` |
+| 10 | `missingBp` | int | sequence on no node in the walk file: bases of the path's contig between two of its lines, part of `ownBp` |
 | 11 | `haps` | list | the haplotypes that take the event, in ascending order. One that takes it `k` times, `k` above 1, is written `i*k`: `0,5,6*2` is haplotypes 0, 5 and 6, the last twice. `k` adds up all the paths listed under the haplotype, whichever direction they take the event in |
 
 - **Two ways round:** an event read `leavePos leaveStrand rejoinPos
@@ -257,8 +259,8 @@ piece's routes are in its detail unit and its haplotype is in its tile's
   depends on the order a path takes its events in, which is in the walk
   file's rows and not here. A reader that pairs two switch rows into a
   reversed stretch states its own inference
-- **`missingBp` is sequence the graph lacks.** An event with `missingBp`
-  above 0 is a break in the graph's copy of the contig. It is not an
+- **`missingBp` is sequence the walk file lacks.** An event with `missingBp`
+  above 0 is a break in its copy of the contig. It is not an
   insertion, and the reference between its breakpoints is not shown
   deleted. A strand switch with `missingBp` above 0 turns somewhere in
   those bases, not at the breakpoints

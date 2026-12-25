@@ -94,8 +94,9 @@ pub struct Cli {
     pub sequences: bool,
 
     /// The runs of N in the assemblies, a BED file with the GFA's contig names, as
-    /// `seqtk gap -l 10` writes. A departure says how many of its missing bp are N, so
-    /// a reader doesn't join a contig across a gap in its assembly
+    /// `gaps` or `seqtk gap -l 10` writes. A line ends at one inside it, and a departure
+    /// says how many of its missing bp are N, so a reader doesn't join a contig across a
+    /// gap in its assembly
     #[arg(long, value_name = "BED", requires = "walks", help_heading = WALKS)]
     pub gaps: Option<String>,
 
@@ -187,6 +188,12 @@ it is left out. With --gaps, a contig also has a new W line after each run of N
 it stops at.
 Then: gfa-to-tabix OUT.gfa.gz --walks --refs REFERENCE";
 
+const GAPS_ABOUT: &str =
+    "Write the runs of 10 N or more in a GFA's W and P lines as BED, by the names
+`--walks --gaps` takes. A run is a gap in an assembly, which Minigraph-Cactus and
+pggb keep as sequence. A clipped graph lacks the runs in what was clipped, so for
+Minigraph-Cactus give the unclipped graph, .full.gfa.gz.";
+
 const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
 (docs/events-format.md): for each reference sequence, which haplotypes step \
 the reference tile by tile, and each place a path leaves the sequence and \
@@ -261,6 +268,15 @@ pub enum Command {
         #[arg(short, long = "out", value_name = "OUT.gfa.gz")]
         out: String,
     },
+    #[command(about = "List the runs of N in a graph's paths, the BED file --gaps reads", long_about = GAPS_ABOUT, args_override_self = true)]
+    Gaps {
+        /// A GFA whose S lines state their bases, gz accepted. From a pipe (-), its paths
+        /// have to come after them
+        gfa: String,
+        /// The BED file to write. Default: stdout
+        #[arg(short, long = "out", value_name = "OUT.bed")]
+        out: Option<String>,
+    },
     #[command(about = "Write a walk file's events file: its large events and coverage, per reference sequence", long_about = EVENTS_ABOUT, args_override_self = true)]
     Events {
         /// The walk file, its .idx beside it
@@ -291,8 +307,9 @@ pub enum Command {
         /// half-open, then anything. A line the graph can't take is refused
         #[arg(long, value_name = "TSV")]
         add: Option<String>,
-        /// Leave out links that jump reference at least half N, which are gaps in the
-        /// assembly and no deletions
+        /// Leave out what is a gap in an assembly, a run of 10 N or more, and no change: a link
+        /// that jumps reference at least half N or ends in a gap of it, and a segment off the
+        /// reference that holds one
         #[arg(long)]
         drop_n_skips: bool,
         /// Output prefix

@@ -43,13 +43,16 @@ percent of the aligned sequence in rice.
 cactus-pangenome ./js seqfile.txt --outDir out --outName dog \
   --reference canFam4 --refContigs chr1 chr2 ... chrX \
   --gfa clip full --vcf --maxMemory 100G --maxCores 20
-gfa-to-tabix out/dog.gfa.gz --walks --refs canFam4 -o dog
+gfa-to-tabix gaps out/dog.full.gfa.gz -o gaps.bed
+gfa-to-tabix out/dog.gfa.gz --walks --refs canFam4 --gaps gaps.bed -o dog
 ```
 
 - The seqfile names the reference with no suffix and each other haplotype
   `<sample>.<hap>`, so the graph's paths are named `canFam4#0#chr1` and
   `Sonar#2#chr1`, and a diploid's two haplotypes share a sample.
 - `--walks` reads the clipped graph, `<name>.gfa.gz`.
+- [`gaps`](subcommands.md#gaps) lists the assemblies' gaps. Without the list a track
+  draws the reference across one as deleted, up to 3.7 Mb of it in this graph.
 - `<name>.stats/clipped-by-genome.tsv` lists the sequence left out of each
   genome, and `<name>.WARNING` names a genome that lost much more than the others, such
   as a chromosome that never reached a chromosome graph.

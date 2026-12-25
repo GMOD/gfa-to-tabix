@@ -180,6 +180,25 @@ fn the_records_bcftools_split_from_one_are_one_bubble() {
     assert_eq!(bubbles_of("bare", &bare), rows);
 }
 
+// The first record has an allele of 2 bp with a gap in it, of 12 N, beside one of 1 bp;
+// the second has none but one with a gap, so it is no bubble
+#[test]
+fn an_allele_with_a_gap_in_it_is_left_out() {
+    let whole = "x\t5\t>1>4\tGGGG\tGNNNNnnnnNNNNC,GGG\t60\t.\tAT=>1>3>4,>1>2>4,>1>5>4;LV=0\n\
+                 x\t19\t>4>6\tGGGG\tGNNNNNNNNNN\t60\t.\tAT=>4>5>6,>4>7>6;LV=0\n";
+    let row = "x\t4\t8\t4\t2\t0\t3\t4\t.\t.\t.\t1@4,4\n";
+    assert_eq!(bubbles_of("gap", whole), row);
+    let split = "x\t5\t>1>4\tGGGG\tGNNNNnnnnNNNNC\t60\t.\tAT=>1>3>4,>1>2>4;LV=0\n\
+                 x\t5\t>1>4\tGGGG\tGGG\t60\t.\tAT=>1>3>4,>1>5>4;LV=0\n";
+    assert_eq!(bubbles_of("gap-split", split), row);
+    // 9 N are no gap
+    let nine = "x\t5\t>1>4\tGGGG\tGNNNNNNNNN\t60\t.\tAT=>1>3>4,>1>2>4;LV=0\n";
+    assert!(bubbles_of("nine", nine).starts_with("x\t4\t8\t4\t2\t0\t4\t10\t"));
+    // nor are 12 apart
+    let apart = "x\t5\t>1>4\tGGGG\tGNNNNNNCNNNNNN\t60\t.\tAT=>1>3>4,>1>2>4;LV=0\n";
+    assert!(bubbles_of("apart", apart).starts_with("x\t4\t8\t4\t2\t0\t4\t14\t"));
+}
+
 #[test]
 fn records_with_no_walks_or_cut_by_vcfwave_are_left_out_and_counted() {
     let dir = std::env::temp_dir().join(format!("gfa-to-tabix-unread-{}", std::process::id()));

@@ -357,7 +357,7 @@ the ids of nodes 2 and 8 are in the `ref` rows of tiles 0 and 60.
 | 5 | `path` | `HG002#2#chr1` | the W line, or all the W lines of its contig taken as one path |
 | 6 | `hapStart` | `20` | the position on the path's contig where it leaves the reference, as `hapOffset` is a position on the contig. It is 20 on the reference too, because `HG002#2` matches the reference up to there. The two differ on a path whose earlier sequence is longer or shorter than the reference's, as `CHM13#0`'s is after node 10 |
 | 7 | `ownBp` | `0` | the bp the path has between leaving and rejoining. 0 is a jump straight from node 2 to node 8 |
-| 8 | `missingBp` | `0` | the part of `ownBp` that lies in a gap between two W lines of the contig, which is sequence the graph lacks. 0 for a contig that is one W line |
+| 8 | `missingBp` | `0` | the part of `ownBp` that lies between two lines of the contig, so on no node in the file. 0 for a contig that is one line |
 | 9, 10 | `leavePos` `leaveStrand` | `20` `+` | the path leaves the reference at 20, walking forward along it |
 | 11 | `leavePasses` | `1` | how many times the reference passes the node the path leaves from. It is a number in every row, where `passes` can be `.` |
 | 12, 13 | `rejoinPos` `rejoinStrand` | `70` `+` | the path rejoins the reference at 70, walking forward along it |

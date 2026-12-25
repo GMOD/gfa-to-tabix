@@ -19,14 +19,21 @@ use std::time::Instant;
 use crate::departures::{self, Departure, End, Holes, Own};
 use crate::gaps::{Gaps, n_within, read_gaps, warn_unlisted};
 use crate::gfa::{
-    GraphHash, blunt_error, collision, haplotype, is_blunt, parse_u64, read_path_name, sample,
-    text, w_coordinate,
+    GraphHash, blunt_error, collision, haplotype, holds_gap, is_blunt, parse_u64, read_path_name,
+    sample, text, w_coordinate,
 };
 use crate::intern::{FastMap, Interner};
+use crate::list_gaps;
 use crate::node_ids::{NO_SEGMENT, NodeIds, ZERO_BP, permute};
 use crate::routes::{self, PieceRef, Span, Stretch};
 use crate::sorter::{Merged, Sorter};
 use crate::units::UnitFile;
+
+// Where the runs of N come from: a BED file, or the graph's own segments
+pub enum GapList {
+    Bed(String),
+    Graph,
+}
 
 pub struct Options {
     pub refs: Vec<String>,
@@ -35,7 +42,7 @@ pub struct Options {
     pub stay: u64,
     pub budget: routes::Budget,
     // the BED file of the assemblies' runs of N
-    pub gaps: Option<String>,
+    pub gaps: Option<GapList>,
 }
 
 impl Options {
@@ -107,9 +114,9 @@ fn is_rgfa_id(bytes: &[u8]) -> bool {
 // A P or W line: the name its rows carry, where the path starts and (on a W
 // line) ends on that sequence, and its steps as handles, 2 * id + reverse. A
 // P line holds its name as written, from 0, until `settle` reads it.
-struct PathLine<'a> {
-    name: Vec<u8>,
-    start: u64,
+pub struct PathLine<'a> {
+    pub name: Vec<u8>,
+    pub start: u64,
     end: Option<u64>,
     steps: &'a [u8],
     walk: bool,
@@ -149,7 +156,7 @@ fn named(path: PathLine) -> Result<Option<PathLine>, String> {
     }
 }
 
-fn path_line(line: &[u8]) -> Result<Option<PathLine<'_>>, String> {
+pub fn path_line(line: &[u8]) -> Result<Option<PathLine<'_>>, String> {
     let mut cols = line.split(|&b| b == b'\t');
     match cols.next() {
         Some(b"W") => {
@@ -218,7 +225,7 @@ impl PathLine<'_> {
 // A P line's path and start, which its name gives once its steps' bp are known,
 // refused where it starts past the highest coordinate. The path is the name
 // less what was read from its right, so the name is cut short in place.
-fn settle(mut path: PathLine, bp: u64) -> Result<PathLine, String> {
+pub fn settle(mut path: PathLine, bp: u64) -> Result<PathLine, String> {
     if path.walk {
         Ok(path)
     } else {
@@ -233,14 +240,14 @@ fn settle(mut path: PathLine, bp: u64) -> Result<PathLine, String> {
     }
 }
 
-fn bp_of(handles: &[u32], lengths: &[u32]) -> u64 {
+pub fn bp_of(handles: &[u32], lengths: &[u32]) -> u64 {
     handles
         .iter()
         .map(|&h| u64::from(lengths[(h >> 1) as usize]))
         .sum()
 }
 
-fn no_segment(path: &PathLine, id: u32) -> String {
+pub fn no_segment(path: &PathLine, id: u32) -> String {
     format!(
         "path {} visits segment {id}, which has no S line",
         text(&path.name)
@@ -249,7 +256,7 @@ fn no_segment(path: &PathLine, id: u32) -> String {
 
 // The line's steps as handles, 2 * index + reverse, a step on a segment of
 // 0 bp left out; returns the first id with no S line, where one has none
-fn parse_steps(
+pub fn parse_steps(
     path: &PathLine,
     nodes: &NodeIds,
     handles: &mut Vec<u32>,
@@ -311,6 +318,8 @@ struct Graph {
     lengths: Vec<u32>,
     sequence_at: Vec<u64>,
     bases: Vec<u8>,
+    // with a list of runs of N, whether a segment has an N among its bases or states none
+    holds_n: Vec<bool>,
     hash: GraphHash,
 }
 
@@ -497,7 +506,7 @@ impl Prefetched {
     }
 }
 
-fn read_lines(
+pub fn read_lines(
     path: &str,
     mut each: impl FnMut(u64, &[u8]) -> Result<(), String>,
 ) -> Result<(), String> {
@@ -512,6 +521,44 @@ fn read_lines(
         each(number, &line).map_err(|e| format!("{path}: line {number}: {e}"))?;
     }
     Ok(())
+}
+
+pub struct Segment<'a> {
+    pub id: u32,
+    written: &'a [u8],
+    // `*` where it states none
+    pub bases: &'a [u8],
+    pub bp: u32,
+}
+
+// Reads an S line
+pub fn segment(line: &[u8]) -> Result<Segment<'_>, String> {
+    let mut cols = line.split(|&b| b == b'\t').skip(1);
+    let (Some(written), Some(bases)) = (cols.next(), cols.next()) else {
+        return Err("S line with too few fields".into());
+    };
+    let id = node_id(written)?;
+    let bp = if bases == b"*" {
+        cols.filter_map(|tag| tag.strip_prefix(b"LN:i:"))
+            .last()
+            .map(|ln| parse_u64(ln, "LN tag"))
+            .transpose()?
+            .ok_or_else(|| {
+                format!(
+                    "segment {id} has no sequence and no LN:i: tag, so every \
+                     node after it on a path would be misplaced"
+                )
+            })?
+    } else {
+        bases.len() as u64
+    };
+    let bp = u32::try_from(bp).map_err(|_| format!("segment {id} is longer than 2^32 − 1 bp"))?;
+    Ok(Segment {
+        id,
+        written,
+        bases,
+        bp,
+    })
 }
 
 // Per node, the visiting path whose name sorts first in byte order and where
@@ -619,6 +666,7 @@ fn record(path: &PathLine, name: u32, end: u64) -> Result<Record, String> {
 fn first_pass(
     gfa: &str,
     options: &Options,
+    gaps: &Gaps,
     names: &mut Interner,
 ) -> Result<(Graph, Vec<Reference>, Vec<Record>), String> {
     let mut nodes = NodeIds::default();
@@ -626,6 +674,9 @@ fn first_pass(
     let mut lengths: Vec<u32> = Vec::new();
     let mut sequence_at: Vec<u64> = Vec::new();
     let mut bases = Vec::new();
+    let mut holds_n: Vec<bool> = Vec::new();
+    // without a list, the segments that hold a gap
+    let mut unlisted: Vec<u32> = Vec::new();
     let mut ref_walks: Vec<RefWalk> = Vec::new();
     let mut handles = Vec::new();
     let mut ids = Vec::new();
@@ -633,42 +684,33 @@ fn first_pass(
     let mut samples = Interner::default();
     let mut stepped: Vec<bool> = Vec::new();
     let mut stable = Stable::default();
-    let mut records: Vec<Record> = Vec::new();
+    // each line with steps, whole, to refuse two that overlap
+    let mut lines: Vec<Record> = Vec::new();
     let reference_of = |sample: &[u8]| options.refs.iter().position(|r| r.as_bytes() == sample);
-    // paths that reach a node before its S line, by line number and record,
-    // visited once every segment is numbered
-    let mut deferred: Vec<(u64, usize)> = Vec::new();
+    // the lines of paths that reach a node before its S line, visited once
+    // every segment is numbered
+    let mut deferred: Vec<u64> = Vec::new();
     read_lines(gfa, |number, line| {
         match line.first() {
             Some(b'S') if line.get(1) == Some(&b'\t') => {
-                let mut cols = line.split(|&b| b == b'\t').skip(1);
-                let (Some(written), Some(sequence)) = (cols.next(), cols.next()) else {
-                    return Err("S line with too few fields".into());
-                };
-                let id = node_id(written)?;
-                let length = if sequence == b"*" {
-                    cols.filter_map(|tag| tag.strip_prefix(b"LN:i:"))
-                        .last()
-                        .map(|ln| parse_u64(ln, "LN tag"))
-                        .transpose()?
-                        .ok_or_else(|| {
-                            format!(
-                                "segment {id} has no sequence and no LN:i: tag, so every \
-                                 node after it on a path would be misplaced"
-                            )
-                        })?
-                } else {
-                    sequence.len() as u64
-                };
-                if length > u64::from(u32::MAX) {
-                    return Err(format!("segment {id} is longer than 2^32 − 1 bp"));
-                }
+                let Segment {
+                    id,
+                    written,
+                    bases: sequence,
+                    bp: length,
+                } = segment(line)?;
                 if !nodes.add(id, length == 0) {
                     return Err(format!("segment {id} has two S lines"));
                 }
-                hash.add(written, Some(length));
+                hash.add(written, Some(u64::from(length)));
                 if length > 0 {
-                    lengths.push(length as u32);
+                    lengths.push(length);
+                    if !gaps.is_empty() {
+                        let has_n = || sequence.iter().any(|b| matches!(b, b'N' | b'n'));
+                        holds_n.push(sequence == b"*" || has_n());
+                    } else if holds_gap(sequence) {
+                        unlisted.push(lengths.len() as u32 - 1);
+                    }
                     if options.sequences {
                         if sequence == b"*" {
                             return Err(format!(
@@ -700,12 +742,7 @@ fn first_pass(
                 };
                 let unknown = parse_steps(&path, &nodes, &mut handles)?;
                 if unknown.is_some() && !path.walk {
-                    deferred.push((number, records.len()));
-                    records.push(Record {
-                        name: NONE,
-                        start: 0,
-                        end: 0,
-                    });
+                    deferred.push(number);
                 } else {
                     let path = settle(path, bp_of(&handles, &lengths))?;
                     if unknown.is_none() && handles.is_empty() {
@@ -719,7 +756,7 @@ fn first_pass(
                             ids.clear();
                             ids.extend(handles.iter().map(|h| h >> 1));
                             let end = stable.visit(names, name, path.start, &ids, &lengths);
-                            records.push(record(&path, name, end)?);
+                            lines.push(record(&path, name, end)?);
                             if let Some(reference) = reference_of(path.sample()) {
                                 ref_walks.push(RefWalk {
                                     reference,
@@ -729,12 +766,7 @@ fn first_pass(
                                 });
                             }
                         } else {
-                            deferred.push((number, records.len()));
-                            records.push(Record {
-                                name,
-                                start: path.start,
-                                end: path.start,
-                            });
+                            deferred.push(number);
                         }
                     }
                 }
@@ -757,13 +789,18 @@ fn first_pass(
             *h = 2 * new[(*h >> 1) as usize] + (*h & 1);
         }
     }
+    if !gaps.is_empty() {
+        holds_n = permute(&holds_n, &new);
+    }
+    for segment in &mut unlisted {
+        *segment = new[*segment as usize];
+    }
     if !deferred.is_empty() {
         let mut next = deferred.iter().peekable();
         read_lines(gfa, |number, line| {
-            let Some(&&(_, at)) = next.peek().filter(|(n, _)| *n == number) else {
+            if next.next_if(|&&n| n == number).is_none() {
                 return Ok(());
-            };
-            next.next();
+            }
             let Some(path) = path_line(line)? else {
                 return Ok(());
             };
@@ -771,8 +808,8 @@ fn first_pass(
                 return Err(no_segment(&path, id));
             }
             let path = settle(path, bp_of(&handles, &lengths))?;
-            records[at] = if handles.is_empty() {
-                record(&path, NONE, path.start)?
+            if handles.is_empty() {
+                record(&path, NONE, path.start)?;
             } else {
                 let name = names.id(&path.name);
                 let sample = samples.id(path.sample()) as usize;
@@ -789,11 +826,10 @@ fn first_pass(
                         handles: handles.clone(),
                     });
                 }
-                record(&path, name, end)?
-            };
+                lines.push(record(&path, name, end)?);
+            }
             Ok(())
         })?;
-        records.retain(|r| r.name != NONE);
     }
     let mut walks = vec![0u64; options.refs.len()];
     for walk in &ref_walks {
@@ -896,16 +932,25 @@ fn first_pass(
             &lengths,
         );
     }
+    unlisted.retain(|&id| !references.iter().any(|r| r.on_reference(id as usize)));
+    if !unlisted.is_empty() {
+        eprintln!(
+            "{} segments off the reference hold a run of 10 N or more, a gap in an assembly: a viewer draws the \
+             reference across one as deleted, unless --gaps has the list `gfa-to-tabix gaps` writes",
+            unlisted.len()
+        );
+    }
     Ok((
         Graph {
             nodes,
             lengths,
             sequence_at,
             bases,
+            holds_n,
             hash,
         },
         references,
-        records,
+        lines,
     ))
 }
 
@@ -1041,21 +1086,28 @@ struct Link {
     next: u32,
 }
 
-struct Builder {
+struct Builder<'a> {
+    options: &'a Options,
+    gaps: &'a Gaps,
+    // the steps on a gap, which no line has, and how many of their bases are not N
+    left_out: (u64, u64),
     graph: Graph,
     names: Interner,
     chunks: Chunks,
-    stay: u64,
     references: Vec<Reference>,
     rows: Sorter,
     // departure rows, keyed by the first chunk of their sequence, and how
     // many each sequence has
     departures: Sorter,
     departure_lines: HashMap<u32, u64>,
-    // by reference, then (record, sequence name id)
+    // each line cut, or part of one, and by reference, then (its record, sequence name
+    // id), its ends
+    records: Vec<Record>,
     ends: Vec<FastMap<(u32, u32), RecordEnds>>,
     paths: u64,
     steps: u64,
+    // by reference: whether the line being cut visits one of its nodes
+    placed: Vec<bool>,
     handles: Vec<u32>,
     // by step, and one past the last: where it starts on the path
     before: Vec<u64>,
@@ -1067,12 +1119,12 @@ struct Builder {
     pieces: Vec<(usize, usize)>,
 }
 
-impl Builder {
+impl Builder<'_> {
     fn path(&mut self, path: PathLine) -> Result<(), String> {
         let mut handles = std::mem::take(&mut self.handles);
         let result = match parse_steps(&path, &self.graph.nodes, &mut handles) {
             Ok(None) => settle(path, bp_of(&handles, &self.graph.lengths))
-                .and_then(|path| self.cut_path(&path, &handles)),
+                .and_then(|path| self.cut_line(path, &handles)),
             Ok(Some(id)) => Err(no_segment(&path, id)),
             Err(e) => Err(e),
         };
@@ -1080,7 +1132,55 @@ impl Builder {
         result
     }
 
-    fn cut_path(&mut self, path: &PathLine, handles: &[u32]) -> Result<(), String> {
+    fn cut_line(&mut self, path: PathLine, handles: &[u32]) -> Result<(), String> {
+        if handles.is_empty() {
+            return Ok(());
+        }
+        self.paths += 1;
+        self.steps += handles.len() as u64;
+        self.placed.fill(false);
+        self.cut_at_gaps(path, handles)?;
+        for (reference, placed) in self.references.iter_mut().zip(&self.placed) {
+            reference.unplaced += u64::from(!placed);
+        }
+        Ok(())
+    }
+
+    // Cuts a line for each file. In the file of its own sample, where that is a
+    // reference, it is whole, since its steps place every other's. In any other it ends
+    // at each step on a listed run of N of its contig that the graph holds as N, or on a
+    // segment that states no bases, and what is between two of those is a line of its
+    // own. A walk made from an alignment can step a segment with bases of its own there,
+    // and goes on
+    fn cut_at_gaps(&mut self, mut path: PathLine, handles: &[u32]) -> Result<(), String> {
+        if self.references.iter().any(|r| r.sample == path.sample()) {
+            self.cut_path(&path, handles, true)?;
+            if self.references.len() == 1 {
+                return Ok(());
+            }
+        }
+        let gaps = self.gaps;
+        let runs = gaps.get(&path.name);
+        let (mut from, mut at) = (0, path.start);
+        for (step, &h) in handles.iter().enumerate() {
+            let node = (h >> 1) as usize;
+            let end = at + u64::from(self.graph.lengths[node]);
+            if let Some(runs) = runs.filter(|_| self.graph.holds_n[node]) {
+                let n = n_within(runs, at as i64, end as i64) as u64;
+                if n > 0 {
+                    self.cut_path(&path, &handles[from..step], false)?;
+                    (from, path.start) = (step + 1, end);
+                    self.left_out.0 += 1;
+                    self.left_out.1 += end - at - n;
+                }
+            }
+            at = end;
+        }
+        self.cut_path(&path, &handles[from..], false)
+    }
+
+    // Cuts a line into pieces, for the file of its own sample or for every other
+    fn cut_path(&mut self, path: &PathLine, handles: &[u32], own_file: bool) -> Result<(), String> {
         self.before.clear();
         let mut offset = 0u64;
         for &h in handles {
@@ -1091,22 +1191,25 @@ impl Builder {
         if handles.is_empty() {
             return Ok(());
         }
-        let record = self.paths as u32;
-        self.paths += 1;
-        self.steps += handles.len() as u64;
-        for r in 0..self.references.len() {
-            let own = (self.references[r].sample == path.sample()).then(|| {
-                (
-                    self.names
-                        .get(&path.name)
-                        .expect("the first pass named every path"),
-                    path.start,
-                )
+        let name = self.names.get(&path.name);
+        let name = name.expect("the first pass named every path");
+        let record = self.records.len() as u32;
+        if !own_file {
+            self.records.push(Record {
+                name,
+                start: path.start,
+                end: path.start + offset,
             });
-            if !self.assign_chunks(r, handles, own) {
-                self.references[r].unplaced += 1;
+        }
+        for r in 0..self.references.len() {
+            let own = (self.references[r].sample == path.sample()).then_some((name, path.start));
+            if own.is_some() != own_file {
                 continue;
             }
+            if !self.assign_chunks(r, handles, own) {
+                continue;
+            }
+            self.placed[r] = true;
             if own.is_none() {
                 let haplotypes = &mut self.references[r].haplotypes;
                 let name = haplotype(&path.name);
@@ -1178,7 +1281,7 @@ impl Builder {
                 current = *chunk;
             }
         }
-        if own.is_none() && self.stay > 0 {
+        if own.is_none() && self.options.stay > 0 {
             stay_home(
                 &mut self.chunk_of,
                 &mut self.pass,
@@ -1189,7 +1292,7 @@ impl Builder {
                     lengths: &self.graph.lengths,
                 },
                 &self.chunks,
-                self.stay,
+                self.options.stay,
             );
         }
         true
@@ -1361,19 +1464,16 @@ impl Builder {
 
     // Files the departures across each contig's records, from a record's last
     // step on a reference sequence to the next record's first step there.
-    fn record_contig_departures(
-        &mut self,
-        records: &[Record],
-        links: &[Link],
-        gaps: &Gaps,
-    ) -> Result<(), String> {
+    fn record_contig_departures(&mut self) -> Result<(), String> {
+        let records = &self.records;
+        let links = &link_records(records, &self.names)?;
         for r in 0..self.references.len() {
             let ends = std::mem::take(&mut self.ends[r]);
             let mut filed = (0, 0);
             for (&(k, s), here) in &ends {
                 let record = &records[k as usize];
                 let name = self.names[record.name as usize].as_slice();
-                let runs = gaps.get(name).map_or(&[][..], Vec::as_slice);
+                let runs = self.gaps.get(name).map_or(&[][..], Vec::as_slice);
                 let (next, between) =
                     contig_after(records, links, k, runs, |j| ends.contains_key(&(j, s)));
                 if next != NONE {
@@ -1949,23 +2049,24 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
             peak_memory().map_or(String::new(), |gib| format!(", {gib:.1} GiB peak"))
         )
     };
-    let mut names = Interner::default();
-    let (graph, references, records) = first_pass(gfa, options, &mut names)?;
-    let links = link_records(&records, &names)?;
     let gaps = match &options.gaps {
-        Some(path) => {
-            let gaps = read_gaps(path)?;
-            if !gaps.keys().any(|name| names.get(name).is_some()) {
-                return Err(format!("{path}: names no contig of the GFA"));
-            }
-            let is_reference =
-                |name: &[u8]| options.refs.iter().any(|r| sample(name) == r.as_bytes());
-            let contigs = records.iter().map(|r| names[r.name as usize].as_slice());
-            warn_unlisted(path, &gaps, contigs.filter(|name| !is_reference(name)));
-            gaps
-        }
+        Some(GapList::Bed(path)) => read_gaps(path)?,
+        Some(GapList::Graph) => list_gaps::of(gfa)?,
         None => Gaps::new(),
     };
+    let mut names = Interner::default();
+    let (graph, references, lines) = first_pass(gfa, options, &gaps, &mut names)?;
+    link_records(&lines, &names)?;
+    if let Some(GapList::Bed(path)) = &options.gaps {
+        if !gaps.keys().any(|name| names.get(name).is_some()) {
+            return Err(format!("{path}: names no contig of the GFA"));
+        }
+        // a reference's own runs end none of its lines but in another's file
+        let whole =
+            |name: &[u8]| options.refs.len() == 1 && sample(name) == options.refs[0].as_bytes();
+        let contigs = lines.iter().map(|r| names[r.name as usize].as_slice());
+        warn_unlisted(path, &gaps, contigs.filter(|name| !whole(name)));
+    }
     let mut ends: HashMap<u32, (u32, u64)> = HashMap::new();
     for (r, reference) in references.iter().enumerate() {
         let mut extend = |name: u32, end: u64| {
@@ -2000,6 +2101,9 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     )));
     fs::create_dir_all(&temp.0).map_err(|e| format!("{}: {e}", temp.0.display()))?;
     let mut builder = Builder {
+        options,
+        gaps: &gaps,
+        left_out: (0, 0),
         graph,
         names,
         chunks,
@@ -2007,16 +2111,17 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
         rows: Sorter::new(&temp.0, "rows", SORT_BUDGET),
         departures: Sorter::new(&temp.0, "departures", DEPARTURE_SORT_BUDGET),
         departure_lines: HashMap::new(),
+        records: Vec::new(),
         ends: options.refs.iter().map(|_| FastMap::default()).collect(),
         paths: 0,
         steps: 0,
+        placed: vec![false; options.refs.len()],
         handles: Vec::new(),
         before: Vec::new(),
         chunk_of: Vec::new(),
         pass: Vec::new(),
         positions: Vec::new(),
         pieces: Vec::new(),
-        stay: options.stay,
     };
     read_lines(gfa, |_, line| match line.first() {
         Some(b'W' | b'P') if line.get(1) == Some(&b'\t') => match path_line(line)? {
@@ -2025,13 +2130,19 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
         },
         _ => Ok(()),
     })?;
-    builder.record_contig_departures(&records, &links, &gaps)?;
+    builder.record_contig_departures()?;
     eprintln!(
         "{} {} paths, {} steps",
         elapsed(),
         builder.paths,
         builder.steps
     );
+    if builder.left_out.0 > 0 {
+        eprintln!(
+            "{} steps on a run of N left out, where their line ends: {} bp of them are not N",
+            builder.left_out.0, builder.left_out.1
+        );
+    }
     for reference in &builder.references {
         eprintln!(
             "{}: {} pieces, {} departure records in {} rows, {} paths visit no {} node and are left out",
@@ -2056,9 +2167,10 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     } = builder;
     let threads = thread::available_parallelism().map_or(4, |n| n.get());
     // the runs of N read, without which a departure that states none says nothing
-    let runs_read = options.gaps.as_ref().map_or(String::new(), |_| {
-        format!("\tnRuns:i:{}", gaps.values().map(Vec::len).sum::<usize>())
-    });
+    let runs_read = match gaps.values().map(Vec::len).sum::<usize>() {
+        0 => String::new(),
+        n => format!("\tnRuns:i:{n}"),
+    };
     let mut outputs = Vec::with_capacity(references.len());
     for reference in &references {
         let path = format!("{prefix}.{}.walks.gz", text(&reference.sample));

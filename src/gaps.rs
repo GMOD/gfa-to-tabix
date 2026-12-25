@@ -44,6 +44,9 @@ pub fn columns(fields: &[&[u8]], n: usize, path: &str) -> Result<(), String> {
     }
 }
 
+// The shortest run of N that is a gap, as `seqtk gap -l 10` lists them
+pub const LEAST_N: i64 = 10;
+
 // By contig, its runs of N, from a BED file's first three columns
 pub type Gaps = HashMap<Vec<u8>, Vec<(i64, i64)>>;
 

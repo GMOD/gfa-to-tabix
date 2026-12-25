@@ -13,6 +13,7 @@ mod gaps;
 mod gfa;
 mod intern;
 mod json;
+mod list_gaps;
 mod node_ids;
 mod parallel_bgzf;
 mod paths;
@@ -22,6 +23,7 @@ mod sorter;
 mod units;
 mod walks;
 
+use std::collections::HashSet;
 use std::fs::File;
 use std::io::{self, BufRead, BufReader, Read, Seek, SeekFrom};
 use std::process;
@@ -32,7 +34,7 @@ use flate2::read::MultiGzDecoder;
 
 use bed::Layout;
 use cli::{Cli, Command};
-use gfa::{Graph, Link};
+use gfa::Graph;
 
 #[cfg(target_env = "musl")]
 #[global_allocator]
@@ -162,7 +164,7 @@ fn index(cli: Cli) -> Result<(), String> {
                 cost: cli.abridge_steps.unwrap_or(default.budget.cost),
                 bytes: cli.abridge_bytes.unwrap_or(default.budget.bytes),
             },
-            gaps: cli.gaps,
+            gaps: cli.gaps.map(walks::GapList::Bed),
             ..default
         };
         return walks::run(&gfa, &prefix, &options);
@@ -275,28 +277,28 @@ fn report(
 
 fn write_tier(
     graph: &Graph,
-    links: &[Link],
+    kept: fold::Kept,
     placed: &place::Placed,
     below: i64,
     layout: Layout,
     max_component: Option<u64>,
     prefix: &str,
 ) -> Result<(), String> {
-    let (tier, placed) = folded_tier(graph, links, placed, below)?;
+    let (tier, placed) = folded_tier(graph, kept, placed, below)?;
     write_graph(&tier, &placed, layout, max_component, prefix).map(drop)
 }
 
 fn folded_tier(
     graph: &Graph,
-    links: &[Link],
+    kept: fold::Kept,
     placed: &place::Placed,
     below: i64,
 ) -> Result<(Graph, place::Placed), String> {
-    let folded = Graph::read(io::Cursor::new(fold::fold(graph, links, placed, below)))?;
+    let folded = Graph::read(io::Cursor::new(fold::fold(graph, kept, placed, below)))?;
     eprintln!(
         "{} segments, {} links -> fold under {below} bp",
-        graph.segment_count(),
-        links.len()
+        graph.segment_count() - kept.left_out.len(),
+        kept.links.len()
     );
     // the fold states coordinates as rGFA tags, so the tier is placed from
     // them, whatever placed the graph it was folded from
@@ -340,6 +342,7 @@ fn run(cli: Cli) -> Result<(), String> {
             gaps,
             out,
         } => from_gaf::run(&rgfa, &gafs, gaps.as_deref(), &out),
+        Command::Gaps { gfa, out } => list_gaps::run(&gfa, out.as_deref()),
         Command::Events { walks, out } => events::run(&walks, out.as_deref().unwrap_or(&walks)),
         Command::Fold {
             gfa,
@@ -353,17 +356,21 @@ fn run(cli: Cli) -> Result<(), String> {
         } => {
             let input = open_input(&gfa)?;
             let graph = if drop_n_skips {
-                Graph::read_counting_n(input)?
+                Graph::read_with_n(input)?
             } else {
                 Graph::read(input)?
             };
             let (mut graph, mut placed) = place_graph(&gfa, graph, reference.as_deref())?;
+            let mut left_out = HashSet::new();
             if drop_n_skips {
-                let kept = edits::without_n_skips(&graph, &placed)
+                let (links, gaps) = edits::without_gaps(&graph, &placed)
                     .map_err(|e| format!("--drop-n-skips: {e}"))?;
-                let dropped = graph.links.len() - kept.len();
-                graph.links = kept;
-                eprintln!("{dropped} links that jump reference at least half N left out");
+                eprintln!(
+                    "{} links and {} segments at a gap in an assembly left out",
+                    graph.links.len() - links.len(),
+                    gaps.len()
+                );
+                (graph.links, left_out) = (links, gaps);
             }
             let changes = match &add {
                 Some(list) => {
@@ -376,7 +383,11 @@ fn run(cli: Cli) -> Result<(), String> {
                 }
                 None => Vec::new(),
             };
-            let (tier, tier_placed) = folded_tier(&graph, &graph.links, &placed, below)?;
+            let kept = fold::Kept {
+                links: &graph.links,
+                left_out: &left_out,
+            };
+            let (tier, tier_placed) = folded_tier(&graph, kept, &placed, below)?;
             edits::crowded(&tier, &tier_placed, &changes, below as u64)
                 .map_err(|e| format!("{}: {e}", add.unwrap_or_default()))?;
             write_graph(&tier, &tier_placed, layout, max_component.0, &out).map(drop)
