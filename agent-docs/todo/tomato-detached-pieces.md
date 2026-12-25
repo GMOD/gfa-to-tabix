@@ -12,7 +12,7 @@ metadata:
 # Tomato's anchored tier cuts pieces with no reference in the cut
 
 `scripts/check-tier.sh` on `tomato-microtom-minigraph.anchored.fold10000`, built
-with main 0e76e7b (`scripts/build-coarse-tiers.sh`), fails 3 of 611 windows,
+with main 0e76e7b (`scripts/build-hosted-graphs.sh` now builds it), fails 3 of 611 windows,
 each with one piece of the cut that holds no reference node inside it (the
 "detached" rule). The hosted contig tier it replaced failed 541 of 611.
 

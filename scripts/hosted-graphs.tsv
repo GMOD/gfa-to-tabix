@@ -1,0 +1,79 @@
+# The graphs jbrowse.org hosts and what each is built from by build-hosted-graphs.sh. A path
+# is ada's, below /mnt/sdb/cdiesh, and comes with its sha256
+#   reference  the sample the files are indexed on
+#   graph      the GFA, whose variants the tier folds
+#   walk-graph the GFA whose W and P lines are the walks, where `graph` has none of them
+#   walk-file  a walk file built elsewhere, which the tier is held to and nothing here rebuilds
+#   alignments a sha256sum list in hosted-graph-alignments/, of each assembly's
+#              `minigraph -cxasm --vc` alignment to `graph` in the order from-gaf takes them,
+#              for a minigraph rGFA, which has no walks
+#   gaps       the runs of 10 N or more in the assemblies: a graph with every contig whole,
+#              which `gaps` lists, or the list, `seqtk gap -l 10` of each assembly's FASTA
+#   snarls     cactus's raw VCF, for the bubbles. Without it `gfatools bubble` reads `graph`
+#   index      the published fine index, for check-tier-source.py to place a plain GFA's segments
+#   n-runs     the list in assembly-gaps/ of the reference's gaps, for check-tier-walks.py
+#   lacks      the share of changes of 10 kb or more the tier may lack of the walk file's
+#              (counted 2026-12-24, rounded up: HPRC's SV graph lacks some of what its base-level
+#              walks carry, and a minigraph rGFA what from-gaf added)
+# name	what	value	sha256
+hprc-v2.1-mc-grch38	reference	GRCh38
+hprc-v2.1-mc-grch38	graph	hprc-sv/hprc-v2.1-mc-grch38.sv.gfa.gz	c5a3be2a218e086d7454895cccd0761a5a61c5f273b022827ac81d6d043cd22d
+hprc-v2.1-mc-grch38	walk-graph	one-recipe-2026-12-25/hprc/hprc-v2.1-mc-grch38.gfa.gz	13b9be2821e26b84874f267ba969f8e2005c7aa152e0aa8dc7d5684e17c1af3f
+hprc-v2.1-mc-grch38	gaps	one-recipe-2026-12-25/a/inputs/hprc-v2.1-mc-grch38.gaps.bed	4c04117c4f115cb54113ce3a5b658749577210b4b8cbb46dd773936b2dbfdd56
+hprc-v2.1-mc-grch38	n-runs	hg38
+hprc-v2.1-mc-grch38	lacks	0.11
+fly-dm6-mc3	reference	dm6
+fly-dm6-mc3	graph	mc/fly-dm6-mc3/out/fly-dm6-mc3.gfa.gz	79193e805ad0f15354eb1f85a11bc3392cba3f1da20f7cb1ef75d5b9de99e17e
+fly-dm6-mc3	gaps	mc/fly-dm6-mc3/out/fly-dm6-mc3.full.gfa.gz	5e9c4ed42168b579da040b82138c5297c6c73dd175a8c1ce3f733acb15ab9582
+fly-dm6-mc3	snarls	mc/fly-dm6-mc3/out/fly-dm6-mc3.raw.vcf.gz	ac26450643fc1fefd940cace1aa48387d3fb3de02d4321f531ed7d194c0d7b80
+fly-dm6-mc3	index	mc/fly-dm6-mc3/publish/fly-dm6-mc3.graph.bed.gz
+fly-dm6-mc3	n-runs	dm6
+fly-dm6-mc3	lacks	0.06
+rice-agis1-mc	reference	Nipponbare
+rice-agis1-mc	graph	mc/rice-agis1-mc/out/rice-agis1-mc.gfa.gz	7b216b02658722d0d1184ce2b2cdeab1a3bd5d3f340ee266c5dcbab9c0ccb3dc
+rice-agis1-mc	gaps	mc/rice-agis1-mc/out/rice-agis1-mc.full.gfa.gz	348c9b7f37702fc9cc119af1a8dcd0dd820ad67cef0c9a943b32b542c36504ec
+rice-agis1-mc	snarls	mc/rice-agis1-mc/out/rice-agis1-mc.raw.vcf.gz	d03c32f7a51f85437d89bfdb96d8fed6a4ee80b844c722b5f239443b7c66135a
+rice-agis1-mc	index	mc/rice-agis1-mc/publish/rice-agis1-mc.graph.bed.gz
+rice-agis1-mc	lacks	0.06
+arabidopsis-tair10-mc	reference	TAIR10
+arabidopsis-tair10-mc	graph	mc/arabidopsis-tair10-mc/out/arabidopsis-tair10-mc.gfa.gz	6c1e3a223770601662682bc7068ada990be6ea674ec0c086bb6c367ddca7a5a8
+arabidopsis-tair10-mc	gaps	mc/arabidopsis-tair10-mc/out/arabidopsis-tair10-mc.full.gfa.gz	c8e75e6cf4e508e07051328729937bcbe93f1ec89de1578f5af9a8f6c482f385
+arabidopsis-tair10-mc	snarls	mc/arabidopsis-tair10-mc/out/arabidopsis-tair10-mc.raw.vcf.gz	904646c6b56e12e541b625c4ba499ca8c8159fa78ae3c7873a71483bf8839dcd
+arabidopsis-tair10-mc	index	mc/arabidopsis-tair10-mc/publish/arabidopsis-tair10-mc.graph.bed.gz
+arabidopsis-tair10-mc	lacks	0.06
+dog-canfam4-mc	reference	canFam4
+dog-canfam4-mc	graph	mc/dog-canfam4-mc/out/dog-canfam4-mc.gfa.gz	0e6da4c6db08d6b8a27c05bf10e9720c36662eda677c6b3ec6a994cd93a9cf55
+dog-canfam4-mc	gaps	mc/dog-canfam4-mc/out/dog-canfam4-mc.full.gfa.gz	e80c90c8a494fd1469251b46e03fbb0ad7705198657fe81e645b6961ef67f6ea
+dog-canfam4-mc	snarls	mc/dog-canfam4-mc/out/dog-canfam4-mc.raw.vcf.gz	be66ca9d4532976e5353aa131425ddd3f92f9b023c09e2c530c1ef3dfa325d11
+dog-canfam4-mc	index	mc/dog-canfam4-mc/publish/dog-canfam4-mc.graph.bed.gz
+dog-canfam4-mc	lacks	0.06
+bovine-arsucd12-minigraph	reference	bosTau9
+bovine-arsucd12-minigraph	graph	bovinePangenome/bovine-arsucd12-minigraph.rgfa.gz	a99c2b55373fe9269b4c0c8ebf75b9ff403a8cbc78a5fa5cb69964945e4d5cb6
+bovine-arsucd12-minigraph	walk-graph	bovineWalks/build/walks.gfa.gz	6fd9d66ebfa470160f2f95aec6319569564807f2c315b5e868dad8f1a956879a
+bovine-arsucd12-minigraph	lacks	0.06
+mouse-mm39-minigraph	reference	mm39
+mouse-mm39-minigraph	graph	mousePangenome/out/mouse-mm39-minigraph.rgfa.gz	b888af1c2c5defbcb6e53bfac6f97b4e311d5609fe39acfacfff35487d5d0251
+mouse-mm39-minigraph	gaps	mousePangenome/walks-2026-12-24/gaps.bed	eca65f3fd738ea289a9533f4759ed74daf52c0097e1fdd8cf2b71a97e08f7c6f
+mouse-mm39-minigraph	n-runs	mm39
+mouse-mm39-minigraph	lacks	0.27
+tomato-microtom-minigraph	reference	MicroTom
+tomato-microtom-minigraph	graph	tomatoPangenome/build/tomato-microtom-minigraph.rgfa.gz	c1782d278fbf776c99394a89a652ff0d552d4a59bf9ddf99579f65714ad8626c
+tomato-microtom-minigraph	walk-file	tomatoPangenome/walks-gapmarks-2026-12-25/tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz	9d3b57756412848cec7ec64da148456679479260ddfe2d5652341ef4e37f136b
+tomato-microtom-minigraph	lacks	0.11
+arabidopsis-tair10-minigraph	reference	TAIR10
+arabidopsis-tair10-minigraph	graph	arabidopsisPangenome/build/arabidopsis-tair10-minigraph.rgfa.gz	bca4ff97974a551dc4af39eba797bd05dac892849213b8c6e42b885862c200b8
+arabidopsis-tair10-minigraph	walk-file	walks610/arabidopsis/arabidopsis-tair10-minigraph.TAIR10.walks.gz	c17ba27f807eb246a083f4b7164cc5504af33568f3b787df52434044c1ecd7b7
+arabidopsis-tair10-minigraph	lacks	0.08
+celegans-ce11-minigraph	reference	ce11
+celegans-ce11-minigraph	graph	celegans_pangenome/build/celegans-ce11-minigraph.rgfa.gz	daf1aa04f26d0c21f99fcbb7eb394f4efeb73e65c4a4fce4392b241ce3571af4
+celegans-ce11-minigraph	walk-file	walks610/celegans/celegans-ce11-minigraph.ce11.walks.gz	7e3b4fce2cab27ce72f6d0cc8f787a63f58eb7d6003722abd204503226998617
+celegans-ce11-minigraph	lacks	0.15
+fly-dm6-minigraph	reference	dm6
+fly-dm6-minigraph	graph	flyPangenome/build/fly-dm6-minigraph.rgfa.gz	4e50691a92046725c636b46054e6486e5c7121f3f1cca7250cc2944ebe9b00ed
+fly-dm6-minigraph	walk-file	walks610/fly/fly-dm6-minigraph.dm6.walks.gz	262afbac692bc49dec83857d937090f06726780a3a3b8866ef4e1d2c6362f759
+fly-dm6-minigraph	n-runs	dm6
+fly-dm6-minigraph	lacks	0.22
+rice-agis1-minigraph	reference	Nipponbare
+rice-agis1-minigraph	graph	ricePangenome/build/rice-agis1-minigraph.rgfa.gz	51221e3c48007c1631f3c010c9abbed4af4387a044ae70f95486f8e8bb3b6d06
+rice-agis1-minigraph	walk-file	walks610/rice/rice-agis1-minigraph.Nipponbare.walks.gz	100976f4953c1dd09de3200a421dbc751fb68d572f30e71203feddc4d869784d
+rice-agis1-minigraph	lacks	0.06

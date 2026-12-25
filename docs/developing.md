@@ -93,7 +93,7 @@ It isn't in CI, because it reads the whole source graph.
   walks come from different graphs, and either can be the wrong one. CI runs the planted
   faults of both
   (`scripts/check-tier-source-plants.py`, `scripts/check-tier-walks-plants.py`), and
-  `scripts/build-coarse-tiers.sh` runs all three on every hosted tier
+  `scripts/build-hosted-graphs.sh` runs all three on every hosted tier
 
 ## Checks on events files
 
