@@ -22,5 +22,5 @@ The line has the paper's places since 6.8.2, and the tier is built from it.
 
 Left:
 1. Point `fly-dm6.json` in jb2hubs at the new tier, together with the new bubble file
-2. Delete this file once that is live. Ends like it in the human and mouse lists are in
-   [tier-list-ends-off-their-sources.md](tier-list-ends-off-their-sources.md)
+2. Delete this file once that is live. What is left of the ends in the human and mouse lists is in
+   [listed-inversion-ends-in-repeats.md](listed-inversion-ends-in-repeats.md)

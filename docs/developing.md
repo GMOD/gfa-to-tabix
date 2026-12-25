@@ -99,10 +99,21 @@ It isn't in CI, because it reads the whole source graph.
   faults of both
   (`scripts/check-tier-source-plants.py`, `scripts/check-tier-walks-plants.py`), and
   `scripts/build-hosted-graphs.sh` runs all three on every hosted tier
-- **A fourth holds the lists to the walks.** `scripts/check-list-ends.sh` fails a list in
-  `scripts/coarse-tier-lists/` where an end rests on a stray match: a few bases the walks
-  share with the reference past the place their alignment stops. It names that place, to
-  compare with the line's source. `scripts/build-hosted-graphs.sh` runs it on every tier with a list
+- **Two more hold the lists** in `scripts/coarse-tier-lists/`, and
+  `scripts/build-hosted-graphs.sh` runs both on every tier with a list. CI runs the planted
+  faults of both, too long and too short at either end
+  (`scripts/check-list-sources-plants.py`, `scripts/check-list-ends-plants.py`). Neither shows
+  that a change is real: read the carriers' own sequence for that before listing one
+  - `scripts/check-list-sources.py` holds a line to its source, and an inversion's ends to one
+    place in the two reversed copies of a repeat its last column names. CI runs it on every
+    list. `--ucsc hg38` looks those copies up in UCSC's track, which is worth a run when a line
+    changes
+  - `scripts/check-list-ends.sh` holds each end to the walks. It fails an end on a stray match,
+    a few bases the walks share with the reference past the place their alignment stops, and an
+    inversion's end that isn't where at least half of its carriers turn
+  - an end can pass one and fail the other. Human chrY's was drawn through the centromere, where
+    no carrier aligns, and only the repeat's copies say that is wrong. chr8's stopped 229 kb
+    short, and only the carriers do
 
 ## Checks on events files
 

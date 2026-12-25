@@ -39,6 +39,8 @@ jobs:
       - run: sudo apt-get install -y tabix
       - run: python3 scripts/check-tier-source-plants.py target/release/gfa-to-tabix
       - run: python3 scripts/check-tier-walks-plants.py target/release/gfa-to-tabix
+      - run: python3 scripts/check-list-sources-plants.py && python3 scripts/check-list-sources.py scripts/coarse-tier-lists/*.tsv
+      - run: python3 scripts/check-list-ends-plants.py target/release/gfa-to-tabix
       # jb2hubs reads docs/output-changes.tsv to find the hosted files a release has
       # put out of date
       - run: python3 scripts/check-output-changes.py target/release/gfa-to-tabix

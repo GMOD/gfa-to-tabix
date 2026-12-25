@@ -1,9 +1,8 @@
 # Large changes haplotypes of this pangenome carry that its graph has no link for,
 # for gfa-to-tabix fold --add (docs/subcommands.md). 0-based, half-open. An end
 # within 1 kb of a change the graph or this list holds is given as that one's.
-# sequence	start	end	kind	haplotypes with both ends in one piece	source
-mm39#0#chr1	48908949	49389957	inversion	1	Ferraj 2023 (zenodo 7644286) chr1-48911119-INV-478839 48911118-49389957
-mm39#0#chr17	7225318	8206047	inversion	5	independent assembly 129S1_NIH,CAST_JAX
-mm39#0#chr3	29016837	31663060	inversion	1	independent assembly DBA_JAX
-mm39#0#chr6	131185299	131320521	inversion	1	independent assembly NOD_ImmGen
-mm39#0#chr8	52291654	53054917	inversion	2	independent assembly CAST_JAX
+# sequence	start	end	kind	haplotypes with both ends in one piece	source	source places	reversed repeat pair
+mm39#0#chr1	48908949	49389957	inversion	1	Ferraj 2023 (zenodo 7644286) chr1-48911119-INV-478839	48911118-49389957	none: no reversed copies of 1 kb or more join the ends, by aligning mm39 to itself
+mm39#0#chr3	29016837	31663060	inversion	1	independent assembly DBA_JAX	28952702-31738842	28921316-29016828/31663069-31761536
+mm39#0#chr6	131185299	131318307	inversion	1	independent assembly NOD_ImmGen	131185287-131318307	none: no reversed copies of 1 kb or more join the ends, by aligning mm39 to itself
+mm39#0#chr8	52291654	53054917	inversion	2	independent assembly CAST_JAX	52291655-53054914	none: no reversed copies of 1 kb or more join the ends, by aligning mm39 to itself

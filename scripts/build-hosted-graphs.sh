@@ -15,7 +15,8 @@
 # One binary builds them all: jb2hubs' `pnpm check-hosted-files` fails while pages read files of
 # two versions. Several runs may share <out dir>, for graphs that build side by side.
 #
-# Each source is held to its sha256 first. A walk file goes through verify7.py, and a tier
+# Each source is held to its sha256 first. A list goes through check-list-sources.py before
+# its tier is built, a walk file through verify7.py, and a tier
 # through check-tier-source.py, against its graph and list, check-tier-walks.py, against the
 # walk file in <out dir>, check-list-ends.sh, which holds a list's ends to that walk file, and
 # check-tier.sh, on the windows a track cuts. Each step has its log beside its output, and
@@ -93,7 +94,10 @@ build_tier() {
   local tier=$out/$name.fold10000 edits=(--drop-n-skips) opts=() index=() gaps=() list n
   [ -s "$walks" ] || { echo "$name: the tier is held to its walk file, and $walks is not there" >&2; return 1; }
   list=$here/coarse-tier-lists/$name.tsv
-  [ ! -f "$list" ] || edits+=(--add "$list")
+  if [ -f "$list" ]; then
+    edits+=(--add "$list")
+    run check-list-sources "$here/check-list-sources.py" "$list" || return 1
+  fi
   # a plain GFA's coordinates come from its own index, the contig-layout one it is
   # published with, read a group of sequences at a time
   n=$(value "$name" index 3)

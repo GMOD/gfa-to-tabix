@@ -42,12 +42,37 @@ adds them with no new row for a reader to learn.
 
 - **An inversion:** an outside record it overlaps by 0.8 or more both ways, or an
   independent assembly of the strain; no record graded weak; and carriers that run
-  reversed over at least half of it. 29 human, 5 mouse and 2 fly inversions do.
+  reversed over at least half of it. 29 human, 4 mouse and 2 fly inversions do.
   Mouse chr6's 58 Mb inversion in C3H/HeJ is left out until its far end is settled:
   the walk's reversed run stops at 107.6 Mb, where the pair of ends says 120.8
+- **An assembly has to join the DNA outside an end to the DNA inside it.** Most of
+  these inversions end in two reversed copies of one repeat, and a contig that stops
+  in a copy fits a genome with no inversion as well. A contig through one end is
+  enough. So are two contigs that meet in a copy, where they overlap exactly and
+  differ from the other copy, as DBA_JAX's do at mouse chr3's right end: the last
+  1,204 bp of one are the first of the other, and 18 bases off the other copy.
+  Mouse chr17:7,402,936-8,160,652 came off the list for want of either on 2026-12-25.
+  Four of the graph's genomes hold it, and every contig of the three outside
+  assemblies stops in the repeats
 - **A skip:** a long-read call (HGSVC2, HGSVC3, dbVar nstd248) it overlaps by 0.8,
-  or a gnomAD-SV v4.1 deletion by 0.98. 34 of 53 candidates do, against 3 of 2,650
-  placed at random
+  or a short-read one by 0.98: gnomAD-SV v4.1, or for human chr11's a 1000 Genomes
+  call in dbVar. 34 of 53 candidates do, against 3 of 2,650 placed at random
+- **An inversion's ends, two rules** (2026-12-25), each give or take the 1 kb by which
+  the list gives an end as a neighbouring change's:
+  - **where the carriers turn.** The end lies between the last base they read forward
+    and the first they read backwards, in at least half of them. Every inversion on the
+    three lists meets it. `scripts/check-list-ends.sh` reads it from the walk file
+  - **one place in both copies.** Where two reversed copies of a repeat hold the ends,
+    they swap at one place, so the two ends are the same place in each. A line names its
+    copies, 21 of human's 29 and mouse chr3's, or says why it has none.
+    `scripts/check-list-sources.py` checks it
+
+  The first alone passes an end far out where no carrier aligns: human chrY's ran through
+  the centromere for that, and chr17's 246 kb past its repeat. The second alone passes
+  two ends moved in or out together. A rule of 5% of the length and 10 kb was tried for a
+  day and dropped. It never asked whether an end fell short, and passed chr8's, 229 kb in
+- **Where the source and the carriers differ, the carriers.** Their turn is the place in
+  this graph's genomes, and a source's can be a consensus or an optical map's
 
 ## What it costs
 

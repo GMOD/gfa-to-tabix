@@ -1,6 +1,6 @@
 # Large changes haplotypes of this pangenome carry that its graph has no link for,
 # for gfa-to-tabix fold --add (docs/subcommands.md). 0-based, half-open. An end
 # within 1 kb of a change the graph or this list holds is given as that one's.
-# sequence	start	end	kind	haplotypes with both ends in one piece	source
-dm6#0#chr2L	2225744	13154180	inversion	1	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(2L)t 2225744-13154180
-dm6#0#chr3R	16432211	24744047	inversion	3	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(3R)P 16432209-24744010
+# sequence	start	end	kind	haplotypes with both ends in one piece	source	source places	reversed repeat pair
+dm6#0#chr2L	2225744	13154180	inversion	1	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(2L)t	2225744-13154180	none: both ends are cuts in unique DNA, by the paper and by aligning dm6 to itself
+dm6#0#chr3R	16432211	24744047	inversion	3	Corbett-Detig & Hartl 2012 (PMC3527211), lifted dm3>dm6 In(3R)P	16432209-24744010	none: both ends are cuts in unique DNA, by the paper and by aligning dm6 to itself
