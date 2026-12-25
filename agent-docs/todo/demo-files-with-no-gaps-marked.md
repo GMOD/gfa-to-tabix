@@ -23,3 +23,6 @@ These don't yet, listed from jbrowse-components at 6ec8f116d0:
 - `paper_hprc.json` pins the files the v5 paper's figures were drawn with, so it stays
 - Cattle's 29 assemblies have no gap in the graph, and E. coli's are complete
 - How many gaps the three minigraph graphs draw as deletions is not counted
+- Fly's minigraph coarse tier, `fly-dm6-minigraph.joined.fold10000`, was folded by 6.4.1 and keeps 3 links at
+  gaps in dm6 itself, at chr2R:1.4 Mb and chr3R:3.1 Mb. 6.8.0 leaves them out, as ADR 0024 says. No config
+  reads this tier, so it stays
