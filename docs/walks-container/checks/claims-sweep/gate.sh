@@ -33,8 +33,10 @@ while [ $# -gt 0 ]; do
     *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <website dir>]" >&2; exit 2 ;;
   esac
 done
-local_walks=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz
-[ -f "$local_walks" ] && export WALKS=${WALKS:-$local_walks}
+for copy in hprc-v2.1-mc-grch38.gapmarks.GRCh38 hprc-v2.1-mc-grch38-f8.GRCh38; do
+  copy=$HOME/work/walks8-gates/agents/claims-sweep/data/$copy.walks.gz
+  [ ! -f "$copy" ] || export WALKS=${WALKS:-$copy}
+done
 # each other walk dataset: one per gate-windows-<id>.jsonl here, so a dataset given windows is swept with no list to
 # edit. Its walk file is the one the page reads (walksUrl in the jb2hubs checkout), ada's copy of the build where it
 # exists; a windows file whose dataset the page has no walk file for fails the gate, since a page it cannot read passes
@@ -53,11 +55,10 @@ if [ -n "$hubs" ]; then
     fi
     file=${url##*/}
     build=${file%%.*}
-    if [ -f "/mnt/sdb/cdiesh/mc/$build/walks/$file" ]; then
-      walks_of[$id]=/mnt/sdb/cdiesh/mc/$build/walks/$file
-    else
-      walks_of[$id]=$url
-    fi
+    walks_of[$id]=$url
+    for copy in "/mnt/sdb/cdiesh/mc/$build"/walks*/"$file"; do
+      [ ! -f "$copy" ] || walks_of[$id]=$copy
+    done
   done
 fi
 declare -A swept=()
@@ -403,6 +404,13 @@ if [ -n "$hubs" ]; then
   dogfgf4=canFam4#0#chr18:20722000-20725500
   on dog dogalleletext alleletext "$dogamy2b" allele-text
   on dog dogcitationyear citationyear "$dogfgf4" allele-text
+  # a dog's gap in its assembly: written as a change, and its dog left among those with none
+  doggap=canFam4#0#chr31:15625000-15655000
+  doggapfirst=canFam4#0#chr7:9218000-9248000
+  if grep -q 'run\.gap' "$hubs/src/pangenome/pangenomeWalkForms.ts"; then
+    on dog gapchange gapchange "$doggap" row-name
+    on dog gapreference gapreference "$doggapfirst" row-members
+  fi
 else
   plain
 fi

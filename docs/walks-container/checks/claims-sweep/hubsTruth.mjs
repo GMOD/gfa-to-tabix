@@ -94,6 +94,10 @@ const summed = ds => ds.map(piece).reduce((s, p) => ({ refStart: Math.min(s.refS
 
 const covers = (spans, a, b) => spans.some(([s, e]) => s <= a && e >= b)
 const less = (spans, cuts) => cuts.reduce((out, c) => out.flatMap(([a, b]) => (c.refEnd <= a || c.refStart >= b ? [[a, b]] : [[a, c.refStart], [c.refEnd, b]].filter(([s, e]) => s < e))), spans)
+// the stretches a haplotype's walks cover, less those across a gap in its
+// assembly, whose reference it may have or lack; one with none between its two
+// sides takes 1 bp
+const walkedOf = (read, h) => less(read.covered.get(h) ?? [], (read.departures.get(h) ?? []).filter(d => d.gap).map(d => ({ refStart: d.refStart, refEnd: Math.max(d.refEnd, d.refStart + 1) })))
 const overlapBp = (spans, a, b) => spans.reduce((n, [s, e]) => n + Math.max(0, Math.min(e, b) - Math.max(s, a)), 0)
 const merged = spans =>
   spans
@@ -108,7 +112,7 @@ const big = (c, floor) => Math.abs(c.delta) >= floor || c.inverted >= floor
 // a change of the floor or more: a side of it at the floor
 const reaches = (c, floor) => Math.max(c.ref, c.alt) >= floor
 // a departure of the reference's length joins no run: a run of its own
-const sameLength = departures => departures.filter(d => !structural(d)).map(d => ({ ...piece(d), alone: true }))
+const sameLength = departures => departures.filter(d => !structural(d) && !d.gap).map(d => ({ ...piece(d), alone: true }))
 // a run's changes as the page lists them: the run where a side of it reaches
 // the floor, else none
 const listedOf = (r, floor) => (reaches(r, floor) ? [r] : [])
@@ -125,7 +129,7 @@ export function haplotypeFacts(read) {
       const crossing = touching.filter(r => r.refStart < start || r.refEnd > end)
       const inside = touching.filter(r => !crossing.includes(r))
       const changes = inside.flatMap(r => listedOf(r, floor))
-      const covered = read.covered.get(h) ?? []
+      const covered = walkedOf(read, h)
       const calledSpans = less(covered, [...crossing, ...departures.filter(d => d.loaded === false)])
       // strict: a stretch it passes twice running past an edge has no call at any place it touches, as gfa-tabix's
       // calledOver has it, so one passing the whole window twice has none in it
@@ -227,7 +231,9 @@ export function haplotypeFacts(read) {
 //                wider read of it (read.wide). A run touching the window with a
 //                departure over contig the read did not load (`loaded: false`)
 //                is never read whole. A haplotype with one not read whole is
-//                in no row: it is not read whole here
+//                in no row: it is not read whole here. A departure across a gap
+//                in its assembly (`gap`) is not loaded either, and no run: it
+//                is no call
 //   written      sizes to two significant figures ("54 kb", "2.6 kb"), a
 //                rounded three-digit bp size marked "~" ("~570 bp"); a
 //                deletion or an insertion only where one side is 0 bp, else "A
@@ -243,7 +249,8 @@ export function haplotypeFacts(read) {
 //                touches (`passedTwice`: a tandem copy, the walk file's own
 //                count of its passes), unless the place holds that whole
 //                stretch clear of the window's edges: the graph has two
-//                answers for it there, not one
+//                answers for it there, not one. Or one a gap in its assembly
+//                touches
 //   a spot       of the changes of every placed haplotype at one place
 //                written alike, those whose starts and whose ends all lie
 //                within SAME_CHANGE_BP, the stretch of the first of them by
@@ -278,16 +285,18 @@ const joinAll = ds => {
   const runs = []
   for (const d of ds) {
     const last = runs.at(-1)
-    if (last && d.refStart - last.refEnd < STRUCTURAL_BP) {
+    if (last && !d.gap && !last.parts[0].gap && d.refStart - last.refEnd < STRUCTURAL_BP) {
       last.parts.push(d)
       last.refEnd = Math.max(last.refEnd, d.refEnd)
     } else runs.push({ refStart: d.refStart, refEnd: d.refEnd, parts: [d] })
   }
   return runs.map(r => ({ ...r, ref: r.parts.reduce((n, d) => n + d.refEnd - d.refStart, 0), alt: r.parts.reduce((n, d) => n + d.altLength, 0), inverted: r.parts.reduce((n, d) => n + d.invertedBp, 0), delta: r.parts.reduce((n, d) => n + d.altLength - (d.refEnd - d.refStart), 0) }))
 }
+// a departure across a gap in the haplotype's assembly (gfa-tabix's `gap`, a run
+// of N) is no change, and none joins across it
 export const joinedOf = departures => {
-  const ds = departures.filter(changing).toSorted((a, b) => a.refStart - b.refStart)
-  return [...joinAll(ds.filter(small)), ...joinAll(ds.filter(d => !small(d)))].sort((a, b) => a.refStart - b.refStart || a.refEnd - b.refEnd)
+  const ds = departures.filter(d => d.gap || changing(d)).toSorted((a, b) => a.refStart - b.refStart)
+  return [...joinAll(ds.filter(d => d.gap || small(d))), ...joinAll(ds.filter(d => d.gap || !small(d)))].filter(r => !r.parts[0].gap).sort((a, b) => a.refStart - b.refStart || a.refEnd - b.refEnd)
 }
 const touchesWin = (r, win) => (r.refStart === r.refEnd ? r.refStart >= win.start && r.refStart <= win.end : r.refEnd > win.start && r.refStart < win.end)
 
@@ -339,8 +348,8 @@ export function wholeRun(read, h, r) {
 // whether a haplotype has a call over a place: one of its covered spans holds
 // it whole, each stretch it passes twice that touches it lies inside it,
 // clear of the window's edges, and no departure over contig its read did not
-// load touches it, a point at either end included
-const calledAt = (covered, twice, [a, b], win, departures = []) => covers(covered, a, b) && twice.every(([s, e]) => e <= a || s >= b || (s >= a && e <= b && s > win.start && e < win.end)) && departures.every(d => d.loaded !== false || d.refEnd < a || d.refStart > b)
+// load, or across a gap in its assembly, touches it, a point at either end included
+const calledAt = (covered, twice, [a, b], win, departures = []) => covers(covered, a, b) && twice.every(([s, e]) => e <= a || s >= b || (s >= a && e <= b && s > win.start && e < win.end)) && departures.every(d => d.loaded !== false || (d.refStart === d.refEnd ? d.refEnd < a || d.refStart > b : d.refEnd <= a || d.refStart >= b))
 // the stretches of a window more than half of `walks` (each haplotype's
 // covered spans) walk, between their covered ends
 const mostWalk = (walks, win) => {
@@ -404,7 +413,7 @@ export function writtenLists(read, alleles = []) {
       const here = x.changes.filter(c => siteOf(c) === site)
       return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: NO_CALL, spot: [a, b] }]
     })
-    return { h: x.h, items, covered: x.covered }
+    return { h: x.h, items, covered: walkedOf(read, x.h) }
   })
   const byWords = new Map()
   for (const l of lists) {
@@ -429,7 +438,7 @@ export function writtenLists(read, alleles = []) {
   }
   // the stretches most placed haplotypes walk, read whole or not, and those
   // most of the ones read whole walk
-  const most = [[...read.reader.placed].map(h => read.covered.get(h) ?? []), lists.map(l => l.covered)].flatMap(walks => mostWalk(walks, win))
+  const most = [[...read.reader.placed].map(h => walkedOf(read, h)), lists.map(l => l.covered)].flatMap(walks => mostWalk(walks, win))
   const holes = covered => {
     const gaps = []
     let at = win.start
@@ -792,7 +801,7 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
   const { fold } = shown
   const rows = inRows(L)
   const compared = h => !EXCLUDED.some(p => h.startsWith(p))
-  const aligned = [...read.covered.entries()].filter(([h, covered]) => compared(h) && covered.some(([a, b]) => a < end && b > start)).map(([h]) => h)
+  const aligned = [...read.covered.keys()].filter(h => compared(h) && walkedOf(read, h).some(([a, b]) => a < end && b > start))
   const present = aligned.filter(h => !rows.has(h)).length
   const unjudged = fold?.unknown !== undefined
   const refused = !unjudged && fold?.refused === true
@@ -1017,7 +1026,7 @@ export function pageTruth(strings, read, shown = {}) {
   // a tandem copy lies at a point and walks again the stretch it copies
   // (`copied`), so it runs past an edge that stretch crosses
   const stretches = ds => [...joinedAll(ds), ...ds.flatMap(d => (d.copied ? [{ refStart: d.copied[0], refEnd: d.copied[1] }] : []))]
-  const crossesAsked = !!asked && all.some(h => stretches(read.departures.get(h) ?? []).some(r => (r.refStart < asked.start && r.refEnd > asked.start) || (r.refStart < asked.end && r.refEnd > asked.end)))
+  const crossesAsked = !!asked && all.some(h => stretches((read.departures.get(h) ?? []).filter(d => !d.gap)).some(r => (r.refStart < asked.start && r.refEnd > asked.start) || (r.refStart < asked.end && r.refEnd > asked.end)))
   for (const text of model.hints.filter(t => / run past .* so the map reads on /.test(t))) {
     check('region-widened', text, 'region', isWindow(regionOf(text), asked) && (window.start < asked.start || window.end > asked.end) && crossesAsked, [`asked ${asked?.start}-${asked?.end}, read ${window.start}-${window.end}, ${crossesAsked ? 'a run crosses its edge' : 'no run crosses its edge'}`])
   }

@@ -47,6 +47,8 @@
 #                 148 kb past chr2:242.06 Mb's start is put in a row
 #   nowalked      a run the second read joins taken as read whole though its walk stops short of 50 bp past its end
 #   unloadedwhole a run inside the window over contig the read did not load (`loaded: false`) written as a change
+#   gapchange     a gap in an assembly (`gap`) written as the change it would be if nothing lay in it
+#   gapreference  a haplotype with a gap in the window and no change left in the first row, "No change of 50 bp or more"
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -202,8 +204,21 @@ case $fault in
   marginfloor) plant "$p/pangenomeWalkForms.ts" 'touches(run, window) ? floorBp : Math.max(floorBp, FOLD_BELOW_BP)' 'floorBp' ;;
   nomargin) plant "$p/pangenomeWalkForms.ts" 'const touching = joinedRuns(departures).filter(run => touches(run, drawn))' 'const touching = joinedRuns(departures).filter(run => touches(run, window))' ;;
   allelemoved) plant "$p/pangenomePanels.ts" '      marks: r.marks,' '      marks: r.marks.map(m => (cited(r)(m) ? { ...m, start: m.start + 2000, end: m.end + 2000 } : m)),' ;;
-  smallpieces) plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
-    .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))' ;;
+  smallpieces)
+    if grep -qF 'd.gap ?? isSmall(d)' "$p/pangenomeWalkForms.ts"; then
+      plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(d => d.gap ?? isSmall(d)))
+    .concat(joinRun(structural.filter(d => d.gap ?? !isSmall(d))))' '  return joinRun(structural.filter(d => d.gap ?? !isSmall(d)))'
+    else
+      plant "$p/pangenomeWalkForms.ts" '  return joinRun(structural.filter(isSmall))
+    .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))'
+    fi
+    ;;
+  gapchange)
+    plant "$p/pangenomeWalkForms.ts" '    .filter(run => !run.gap)
+' ''
+    plant "$p/pangenomeWalkForms.ts" 'run.parts.some(d => d.loaded === false)' 'run.parts.some(d => d.loaded === false && !d.gap)'
+    ;;
+  gapreference) plant "$p/pangenomeComplex.ts" '    .filter(d => d.gap)' '    .filter(() => false)' ;;
   edgenarrow) plant "$p/pangenomeWalkForms.ts" '          run: w,' '          run,' ;;
   edgebound) plant "$p/pangenomeWalkForms.ts" 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP / 2' 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP * 2' ;;
   nowalked)

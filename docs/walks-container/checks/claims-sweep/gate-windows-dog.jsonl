@@ -6,3 +6,5 @@
 {"kind":"window","i":5,"windowKind":"uniform","id":"canFam4#0#chr15:30114000-30139500","wide":"30114000-30139500","belowBp":50,"lit":[],"record":"dog example kitlg"}
 {"kind":"window","i":6,"windowKind":"uniform","id":"canFam4#0#chr24:23891200-23892600","wide":"23891200-23892600","belowBp":50,"lit":[],"record":"dog example asip"}
 {"kind":"window","i":7,"windowKind":"uniform","id":"canFam4#0#chr14:52647900-52651000","wide":"52647900-52651000","belowBp":50,"lit":[],"record":"dog example eef2"}
+{"kind":"window","i":8,"windowKind":"uniform","id":"canFam4#0#chr31:15625000-15655000","wide":"15625000-15655000","belowBp":50,"lit":[],"record":"a gap in Wolf_GW#2's assembly across 8 kb where others have a change: no call"}
+{"kind":"window","i":9,"windowKind":"uniform","id":"canFam4#0#chr7:9218000-9248000","wide":"9218000-9248000","belowBp":50,"lit":[],"record":"a gap in GreatDane_Zoey's assembly across 5.5 kb, and no change of its own: not in the first row"}
