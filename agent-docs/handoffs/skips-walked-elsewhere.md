@@ -1,6 +1,6 @@
 ---
 name: skips-walked-elsewhere
-description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones holds in rice and fly, and is built on a bandage-core branch, not released. Next is the owner's call between storing the answer in the walk file and releasing it.
+description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. The fix draws a deletion only where one alignment steps over it, and is built and tested on a bandage-core branch, not released. Next is the owner's yes on the pictures.
 metadata:
   repo: gfa-to-tabix, bandage-core, jb2hubs
 ---
@@ -14,23 +14,21 @@ rule, what was turned down and what is open. This page has only what it doesn't.
 
 - Evidence and test scripts are on main. The viewer's fix is on a branch. No hosted file has changed,
   and the mouse page still draws all 465
-- The rule: a skip is no deletion where the same contig's walks step the stretch 0.75 times or more
+- The rule: reference is drawn as deleted only where one alignment steps over it. It replaced the 0.75
+  rule on 12-25, after three format reviews and a trace of the cause
 - Worktree `.claude/worktrees/place-by-neighbours` is level with main and free to reuse or remove
 
 ## Next, in order
 
-1. **Done 12-25: the 0.75 holds in rice and fly,** and the part of a skip in view is enough to go by, so
-   no tag from the writer is needed. The to-do has the tables
-2. **Done 12-25: built** on bandage-core's local branch `walked-elsewhere` (4576e393, on 40.1.1), not
-   pushed. **Not to be released before the owner chooses:** it judges the part of a skip in view, so 46 of mouse's change
-   their answer from one end to the other, and it takes a swap apart
-3. **Waiting on the owner:** store the whole skip's value in the walk file (advised), or release the
-   branch with the swap fixed. Pictures: https://claude.ai/artifact/QkMZBJe2oigk47V4r8Qoon
-4. **If stored:** measure it in the writer as `skips.cpp` does, take it through the three format reviews,
-   mark the link in place of cutting the thread, rebuild the mouse file under a new name
+1. **Waiting on the owner:** a yes to release, from the pictures at
+   https://claude.ai/artifact/QkMZBJe2oigk47V4r8Qoon. The question is the cost: real deletions that no one
+   alignment shows, as at chr14:69.5 Mb, lose their label too
+2. **Then release** bandage-core's local branch `skips-over-breaks` (62a64af0, on 40.1.2), not pushed: fetch,
+   rebase, run the suite and `gate:inversions` again, then the graph plugin, then the plugin list
+3. **Worth adding with it:** a line in the key where threads stop at such a break
 
-Trying the viewer before a tag from the writer was the last session's call, not the owner's. A tag is
-a format change, with the reviews that takes.
+On 12-25 the suite (4,271 tests), lint, format and types passed, and so did `gate:inversions`. The last
+test was added after, and only its file was run again. The branch has had no outside code review
 
 ## Data
 

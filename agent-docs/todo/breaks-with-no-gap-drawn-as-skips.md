@@ -1,7 +1,7 @@
 ---
 name: breaks-with-no-gap-drawn-as-skips
 description:
-  from-gaf ends a W line where an alignment ends, and the viewer joins the contig across a short break with no N in it; in mouse 465 such breaks are drawn as deletions of 10 kb and over. Counting copies, the assembly does lack the stretch at 245 and has as many copies or more at 179, so most must stay and the 179 are not deletions.
+  from-gaf ends a W line where an alignment ends, and the viewer joined the contig across a short break with no N in it; in mouse 465 such breaks are drawn as deletions of 10 kb and over, 179 of them false. A bandage-core branch draws none of them, since no one alignment steps over what is skipped. Not released.
 metadata:
   repo: gfa-to-tabix, bandage-core
 ---
@@ -37,75 +37,70 @@ takes from random stretches of the same strain:
   contig within 1 Mb, against 86 of the 245: the walk hops between copies, and each hop forward is
   drawn as a deletion
 
-**The rule, built and not released: a skip is no deletion where the same contig walks the stretch
-elsewhere.** bandage-core branch `walked-elsewhere`, `withWalkedSkip` in `src/threadFold.ts`.
-Over each stretch, the bp the contig's own W lines step, divided by its length, is how many times
-the contig walks it ([skips.cpp](../../docs/walks-container/checks/copy-count/skips.cpp) lists the
-skips and measures it). At 0.75 times or more, read off mouse and then held to three species it was
-not read off, each rebuilt with 6.6.0's `from-gaf --gaps`:
+**The rule, built and not released: reference is drawn as deleted only where one alignment steps over
+it.** bandage-core branch `skips-over-breaks`, `withBrokenSkip` in `src/threadFold.ts`. Each W line is
+one alignment. None of the 465 breaks is one alignment split in two, so none has an alignment that
+makes the skip. A skip under the fold's threshold is still joined. No cut-off, no format change, no
+rebuilt file, and the same answer at both ends. `walkEvents.ts` and `departureAlleles.ts` already
+counted only jumps with no missing bp
 
-| on a contig of the skip's own chromosome | nothing lost, removed | real, removed |
+| distinct deletions drawn in 597 mouse windows of 400 kb round the skips' ends | 40.1.2 | branch |
 |---|---|---|
-| mouse, all 465 | 118 of 179 | 3 of 245 |
-| rice, 47 assemblies | 26 of 144, at 6 of 23 places | **0 of 123** |
-| fly, 29 | 34 of 54, at 5 of 5 places | 1 of 9 |
-| worm, 39 | 0 of 3 | 0 of 2 |
+| one alignment steps over it | 1,215 | 1,215 |
+| in the walk's own steps | 3,674 | 3,674 |
+| over a break with bp missing | 444 | 0 |
+| over two W lines that touch | 16 | 16 |
 
-- **It is safe and it is partial.** Of rice's 24 real skips on another chromosome's contig it also
-  removes none. Fly's one is a chrY repeat with four reference copies, which the contig walks 1.8 times
-- **Few places.** Fly's 54 are at 5 and most are in chrX:23.2-23.45 Mb, and 50 of mouse's 179 are at
-  chr4:145-150 Mb. Worm has too few to say anything
-- All 7 confirmed mouse deletions are walked 0.02 times or less
-- Measure it on the W lines. On the GAF's alignments one stretch of the contig can lie on both of
-  mm39's copies, and four of the confirmed deletions then look walked whole
-- **What stays drawn:** 61 of mouse's, 118 of rice's. In rice most are one skip shared by many strains
-  that never walk it, as 11 do at chr1:20.0-20.5 Mb: the sequence is elsewhere on the chromosome
+Nothing is newly named deleted and the same bp off the reference is drawn. LP_J loses 2.9 kb, under
+the fold, at chr13:119.9 Mb. Eight repeat and inversion
+events go and 15 appear, at four places. Measured with `events2.mjs` in
+`ada:~/claude-scratch/walked-elsewhere/`, into `e5/`
 
-**Judged by the part in view it needs no format change, and is worse.** A window seldom holds a whole skip (the median is 539 kb in mouse), but
-the part in view does nearly as well, and the reader holds every walk over that part:
+- **What it costs:** the real ones go too. All 18 assemblies lack one of two copies at
+  chr14:69.49-69.71 Mb, and the drawing now thins there with no word of why
+- **Why not sort real from false:** every rule tried is a trade. By copies, of 490 (the 465 and 25 more
+  with nothing missing or uncounted before), 258 are real, 189 false and 43 not countable
 
-| walked 0.75 or more, of | mouse, nothing lost | mouse, real | rice, nothing lost and real | fly, the same |
-|---|---|---|---|---|
-| the whole skip | 118 of 179 | 3 of 245 | 26, 0 | 34, 1 |
-| its left 400 kb | 112 | 8 | 38, 0 | 32, 0 |
-| its middle 400 kb | 101 | 5 | 18, 0 | 32, 0 |
-| its right 200 kb | 94 | 4 | 19, 0 | 38, 1 |
-| its left 50 kb | 118 | 16 | 47, 0 | 31, 0 |
+| | false left | real left |
+|---|---|---|
+| hosted file, 40.1.2 | 189 | 258 |
+| the contig walks the stretch 0.75 times or more elsewhere, whole skip, of the 465 | 61 of 179 | 242 of 245 |
+| from-gaf without strays off a contig's heaviest colinear chain, under 100 kb | 92 | 183 |
+| the same, under 500 kb | 25 | 175 |
+| the same, any size: 429 Mb of alignments left out, one of 11.8 Mb | 11 | 170 |
 
-So a view of 50 kb can lose a real one that a wider view draws.
-
-**In the viewer the part in view gives a skip two answers.** Of the 149 false and 185 real skips
-40.1.1 names from a 400 kb window at either end (`ada:~/claude-scratch/walked-elsewhere/`, `drawn.mjs`,
-then `ends.py d3/all`):
-
-| | false, of 149 | real, of 185 | the same at both ends |
-|---|---|---|---|
-| built: the part in view | 57 gone, 37 more from one end only | 1 gone, 9 more from one end only | no |
-| the whole skip, worked out from the walks | 93 gone | 3 gone | yes |
-
-Judging the whole skip needs its value stored on the departure, a later addition to format 8 as `nBp`
-was. It is the owner's call. Of two expert reviews on 12-25, both would release what is built, one after
-the swap is fixed and one with the stored value as the next step; the session that built it advises
-waiting for the stored value.
-
-- **The count behind "nothing lost" is a mean.** By a reviewer's count, 9 of the 118, all CAST/EiJ at chr6:59.7-60.3 Mb, have
-  no copy at all of over a quarter of the stretch, and 11 of rice's 26. "No fewer copies on average"
-  is what it says, anywhere on the chromosome
-- **Rice is an easy test.** Its real skips are almost never walked, so any cut-off from 0.5 takes none
+**Where the false ones come from, traced 12-25.** Most are return trips: the strain has sequence mm39
+lacks there, the aligner puts it on a similar copy elsewhere, and the way back looks like a deletion.
+from-gaf's `astray` filter is for these and misses them at contig ends, within 1 Mb, and with no
+neighbour 10 times longer on both sides. 106 of the 465 are over half N in mm39
 
 **What it leaves:**
 
-- **A swap across a break is taken apart.** Contig records `a | c b d`: 40.1.1 says 30 kb is swapped with
-  60 kb, the branch says 30 kb is deleted. Marking the link, as `GraphEdge.swapped` does, in place of
-  cutting the thread would keep both this and a contig's own sequence. None found in a hosted graph
-- **Skips inside one walk record, or with no missing bp.** The rule judges breaks alone. Seven false
-  ones in mouse, such as NZO_HlLtJ at chr4:145,162,905-145,221,204, which it walks 1.67 times. They
-  were always drawn, and are now also named, since a contig in more pieces has each told apart. How
-  many there are in all is not counted. Count them by copies before widening the rule: these are
-  joins the aligner ran straight across, so more of them may be real
-- **A jump that changes strand is not judged,** as an inversion's own block is always walked. Beside
-  one, the fold can name reference deleted that another piece walks: 2 of 3,000 random graphs, none
-  of the 930 mouse windows
+- **Jumps inside one alignment can be of sequence the strain has elsewhere.** Of 3,640 of 10 kb and
+  over, 2,618 have fewer copies, 928 have as many or more on the chromosome, and 94 can't be counted.
+  Whether the sequence is still at that spot was tested too, but the test is weak: of the 106 breaks
+  known false that it could judge it calls 14 still there, 49 partly and 43 absent
+- **Two W lines that touch** state no missing bp, so their departure row reads as a jump inside one: 24
+  of 10 kb and over in mouse, 9 false. NZO_HlLtJ's `skips 637 kb` at chr4:145,350,008 is one, where five
+  other assemblies have a break of 13 to 47 bp. from-gaf makes them where it trims two alignments that
+  overlap on the contig to one base. Fix it there or in the writer, not in the viewer, and rebuild mouse
+- **A swap across a break,** contig records `a | c b d`, is called a deletion, where 40.1.2 says swapped.
+  None found in a hosted graph
+- **`haplotypeStructures` makes the same guess** (`skipOf` in `src/structures/structures.ts`). The JBrowse
+  plugin doesn't use it
+- **The key says nothing where a thread stops at such a break.** `breaksText` lists only those where the
+  graph lacks the threshold or more
+
+**Turned down: a tag on the departure row.** Three format reviews on 12-25 rejected storing how often the
+contig walks the skip. It would not have been breaking, but a reader can count it from the tiles (a
+median of 8.5 kB a skip, 1.23 MB at most), and passes are not bases: one contig walks a skip 0.76 times
+over 7.5% of it. They also found that `docs/departures/scripts/spec8.py` fails a departure row with any tag,
+`nBp` included (read, not run)
+
+**Turned down: the 0.75 rule itself,** built on branch `walked-elsewhere` (4576e393). It held in rice (26 of
+144 false removed, 0 of 123 real) and fly (34 of 54, 1 of 9), each rebuilt with 6.6.0's `from-gaf --gaps`.
+A window sees part of a skip, so 46 of mouse's got a different answer at each end.
+[skips.cpp](../../docs/walks-container/checks/copy-count/skips.cpp) lists a graph's skips and measures it
 
 **Tried and turned down: draw only the net of hops near each other.** With hops within 1 Mb of
 contig summed, 96 of the 179 go, and so do 31 of the 245 that are real.
