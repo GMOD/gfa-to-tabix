@@ -39,7 +39,33 @@ contig 418 bp apart.
 **Stopping the walk further from the gap is no fix.** It has to leave out as many bp
 as the deletion skips: 114 Mb of sequence that aligns well, over the 18 assemblies.
 
-The fix is a format change: a departure that says its missing bp are a gap, which a
-reader never bridges. `from-gaf` knows which they are. The GFA between it and
-`--walks` has to carry it too. Scripts: `split2.py` and `breaks.py` in
+## Design, for the owner to decide
+
+`gfa-to-tabix <gfa> --walks --gaps gaps.bed` ends a `departure` row with the tag
+`gap:i:1` where the bases it counts in `missingBp` hold a run of N. The BED file is the
+one `from-gaf --gaps` takes. A reader ends the walk there at every zoom, and says "a gap
+in the assembly, length unknown" on hover.
+
+- **It is a later addition, not a new format.** Readers ignore a tag they don't know, so
+  a file with it draws in an older reader as it does now, and no hosted file has to change
+- **What it removes in mouse:** 59 of the 64 deletions at gaps above. Over the whole
+  file, 1,002 of the 2,507 skips of 10 kb and over drawn across a break in a view 400 kb
+  wide. The other 1,505 hold no N: they are where one alignment ends and the next starts
+- **What it costs:** 8 bytes on each of 9,144 departures, before compression, in a file
+  of 50 MB
+- **The GFA needs nothing.** The writer reads the BED file, so a graph from
+  Minigraph-Cactus or pggb can use it too
+- **Three places change:** `--walks`, @gmod/gfa-tabix's departure, and bandage-core's
+  `foldedEndKind`. An events file needs none, since its reader draws no row with
+  `missingBp` above 0
+
+Rejected: a larger `missingBp`, which is a false number; a contig name for each piece,
+which no longer names a sequence in the assembly; and stopping the walk further from the
+gap, above.
+
+Not known: how much it removes in other species, whose N are not listed. Before it is
+built it gets the three fresh reviews a format change gets, on whether it is needed and
+on the tag.
+
+Scripts: `split2.py`, `breaks.py` and `gaptag.py` in
 `ada:~/claude-scratch/tier-fix-1224/scripts/`.
