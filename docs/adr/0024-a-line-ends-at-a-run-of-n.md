@@ -100,7 +100,12 @@
   - deletions of known reference, 10 kb or more past what the haplotype has there: 15 in
     human, 8 in mouse, 1 in fly. The gap's own length was drawn as deleted with each
   - sequence that fills a gap of the reference and is shorter than the gap is stated to be:
-    in all 1.9 Mb in human, 0.6 in mouse, 0.2 in fly, 0.1 in dog, 0.04 in Arabidopsis
+    in all 1.7 Mb in human, 0.6 in mouse, 0.2 in fly, 0.1 in dog, 0.04 in Arabidopsis
+- **Why the fold starts again without a link it cut.** Cutting alone left 18 ends in human and 2 in
+  mouse that hung free, where no end had, and one pulled chr17:26.8 Mb into a tangle. Taking any link
+  and starting again leaves none, but 85 alleles of 10 kb or more go in human, 3.6 Mb. Taking the one
+  the fewest need, 10 go, 0.2 Mb, and 23 come back, 0.4 Mb. The ends that still hang free, 8 in fly,
+  are each at a gap in their own assembly
 - **What remains: reference that is partly N.** 63 deletions of 10 kb or more are 10 to 50% N,
   40 in human, 21 in mouse and 2 in fly. Each is drawn as wide as the gap's stated length makes
   it, most often the 50 kb given to a gap of unknown size, and so are the few with less N. In rice,

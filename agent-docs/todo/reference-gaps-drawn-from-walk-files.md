@@ -23,14 +23,28 @@ bandage-core 40.1.3 over tiles of the whole genome, where at least half of what 
 **A place that shows it:** mouse chrX:31,250,000-31,520,000, `deletion 50 kb, 2 of 4 spanning
 haplotypes` at 31,430,723-31,480,726.
 
-**Who could know:**
+**Proposal: the track asks the reference's own sequence, as haplotype lanes do**
+(jbrowse-components, branch lanes-true, `readReferenceGaps`). No file format changes and there is no
+list to keep.
 
-- **The writer has the runs already.** `--walks --gaps` reads a list that holds the reference's own
-  for the Minigraph-Cactus graphs, though mouse's list lacks them. Saying them in the walk file is a
-  change to its format, so the owner decides
-- **The track could read them** from a small BED file its config names, or from the assembly's own
-  sequence. Neither changes a format. The second reads the bases of each deletion it draws
-- **`#hole` lines** already mean reference that no line covers, but they part the reference, and
-  bandage-core refuses to fold a window whose reference is in pieces
+- **Where from.** A `.2bit` lists each sequence's runs of N at the head of its record, and all eight
+  pages' references are one. The lanes branch gives `TwoBitAdapter` a `getRunsOfN(refName)`. The
+  plugin's worker, `GetSubgraph`, would call it on the assembly's sequence adapter beside
+  `getRunsForRange`, whose skips it then holds to the list
+- **What it costs.** The same at 400 kb and at 2 Mb, once for a chromosome: 8 bytes a run, so 1.3 kB
+  for GRCh38's chr1, in three small reads. The file's index is 0.2 to 60 kB,
+  and JBrowse reads that once. A FASTA lists nothing, so there the bases of what is skipped have to be
+  read, about 0.3 bytes each: 120 kB for 400 kb. The lanes stop at 1 Mb of bases in all, shortest
+  skips first. Past 1.4 Mb a track draws the coarse tier, which has no such skip
+- **What the track does with it.** The rule of the coarse tiers: where at least half of what is
+  skipped is N, no deletion and no "in place of" is said or drawn. Otherwise the known bases count
+- **One list for all.** `@gmod/gfa-tabix` 14.6.0 takes the same runs as `referenceGaps`,
+  `[start, end][]`, for its rows and tables, so the plugin can hand it the list it read
+- **Where a config has no sequence,** or one that can't be read, as with chrom.sizes: whether the
+  reference is N is unknown. The arc stays, since the haplotype does go that way, and it says "skips
+  90 kb" and not "deletion 90 kb"
+- **It needs** a JBrowse with `getRunsOfN`. Until then the plugin would read the bases, as for a FASTA
 
-`scripts/check-deletions.sh` counts these as `a gap in the reference`.
+**A place to test it:** human chr10:47,780,368-47,870,368, 90 kb that is all N.
+
+The check of the hosted pages, `scripts/check-deletions.sh`, counts these as `a gap in the reference`.
