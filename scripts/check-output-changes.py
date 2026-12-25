@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check-output-changes.py <gfa-to-tabix binary>
+"""check-output-changes.py <gfa-to-tabix binary> [table]
 check-output-changes.py --history
 
 Compares what the last release and this binary write for the fixtures of tests/data, a kind of file at a
@@ -220,11 +220,11 @@ def all_runs(binary, folder):
     return list(cases(sorted(folder.glob("*.walks.gz"))))
 
 
-def check(binary, folder):
+def check(binary, table, folder):
     last = release(None, folder)
     runs = all_runs(last, folder)
     found, compared = differing(runs, outputs(last, runs), outputs(binary, runs))
-    return [*faults(found, version_of(last), version_of(binary), rows(TABLE.read_text())), *not_run(compared)]
+    return [*faults(found, version_of(last), version_of(binary), rows(table.read_text())), *not_run(compared)]
 
 
 def history(folder):
@@ -267,8 +267,13 @@ def history(folder):
         expect(f"paths, with {what}", kinds, [f"{kind}:" for kind in differing(runs, before, newest)[0]])
     expect("the last two releases", [], [*not_run(compared)])
     expect("no fixture for paths", ["paths"], [*not_run([arguments for arguments in compared if "paths" not in arguments])])
-    # the whole check, on a binary whose bubbles are not the last release's
-    run = subprocess.run([sys.executable, __file__, binaries["6.8.1"]], capture_output=True, text=True)
+    # the whole check, on a binary whose bubbles are not the last release's, and a table with no row
+    # for a release still to come, which would say so
+    released = folder / TABLE.name
+    lines = TABLE.read_text().splitlines()
+    coming = [line for line in lines if line.split("\t")[0] in KINDS and number(line.split("\t")[1]) > number(recent[-1])]
+    released.write_text("".join(f"{line}\n" for line in lines if line not in coming))
+    run = subprocess.run([sys.executable, __file__, binaries["6.8.1"], released], capture_output=True, text=True)
     if run.returncode != 1 or not run.stdout.startswith("bubbles: this commit's files differ"):
         wrong.append(f"6.8.1 in place of a commit: {run.stdout}{run.stderr}")
     return wrong
@@ -276,7 +281,10 @@ def history(folder):
 
 def main():
     with tempfile.TemporaryDirectory() as folder:
-        wrong = history(Path(folder)) if sys.argv[1] == "--history" else check(Path(sys.argv[1]).resolve(), Path(folder))
+        if sys.argv[1] == "--history":
+            wrong = history(Path(folder))
+        else:
+            wrong = check(Path(sys.argv[1]).resolve(), Path(sys.argv[2]) if len(sys.argv) > 2 else TABLE, Path(folder))
     for fault in wrong:
         print(fault)
     sys.exit(bool(wrong))
