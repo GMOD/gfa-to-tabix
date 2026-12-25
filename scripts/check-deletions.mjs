@@ -15,8 +15,8 @@
 // lists. --known reads the rows and nothing else. --try is for what isn't released: it doesn't fail
 // on a known fault that is mended there.
 //
-// The rows are the variants we know: the true ones that have to be drawn, with their ends and the
-// least number of haplotypes, and the false ones that must not be. The table's head says how.
+// The rows are the variants we know: the true ones that have to be drawn, with their ends and
+// their number of haplotypes, and the false ones that must not be. The table's head says how.
 //
 // A walk file's window is 400 kb folded under 3.8 kb, and 1.4 Mb under 14.1 kb, the widest a
 // linear track folds one before it draws the tier. A skip with one end in view is drawn
@@ -93,8 +93,8 @@ const known = readFileSync(variantsPath ?? new URL('known-variants.tsv', here), 
   .split('\n')
   .filter(line => line && line[0] !== '#')
   .map(line => line.split('\t'))
-  .map(([page, ref, start, end, fold, expect, from, to, least, until, why]) => ({
-    page, ref, start: +start, end: +end, fold, expect, from: +from, to: +to, least: +least, until: until === '.' ? '' : until, why,
+  .map(([page, ref, start, end, fold, expect, from, to, haplotypes, until, why]) => ({
+    page, ref, start: +start, end: +end, fold, expect, from: +from, to: +to, haplotypes: +haplotypes, until: until === '.' ? '' : until, why,
   }))
 
 function random(state) {
@@ -158,7 +158,7 @@ async function judgeWindow(page, file, { ref, start, end, fold }) {
 }
 
 async function judgeWalkRow(page, file, row) {
-  const { ref, start, end, fold, expect, from, to, least, why } = row
+  const { ref, start, end, fold, expect, from, to, haplotypes, why } = row
   const { drawn, refused } = await file.window(ref, start, end, [+fold], isAt(row, END))
   const untested = refused ?? drawn[0].refused
   const fault = (key, text) => [{ page, place: `${ref}:${from}-${to}`, key, text: `${text} | ${why}` }]
@@ -172,8 +172,9 @@ async function judgeWalkRow(page, file, row) {
     return
   }
   const borneOut = stated.filter(s => s.what === 'deleted' && !s.why && s.causes.length === 0)
-  const most = Math.max(0, ...borneOut.map(s => s.haplotypes))
-  settle(row, most >= least ? [] : fault('true, and not drawn', `${most} of ${least} haplotypes`))
+  const said = Math.max(0, ...borneOut.map(s => s.haplotypes))
+  const key = said > haplotypes ? 'true, and of too many' : 'true, and not drawn'
+  settle(row, said === haplotypes ? [] : fault(key, `drawn in ${said} haplotypes, true of ${haplotypes}`))
 }
 
 // The two sides of an inversion can turn at different copies of a repeat, and a tier draws nothing
@@ -191,7 +192,7 @@ function judgeTierRow(page, row, ways) {
 
 // A stretch where genomes vary reads as neither empty nor one solid block
 async function judgeBubbles(page, file, row) {
-  const { ref, from, to, least, why } = row
+  const { ref, from, to, haplotypes: least, why } = row
   const rows = await file.rows(ref, from, to)
   const solid = rows.filter(([start, end]) => 2 * (Math.min(end, to) - Math.max(start, from)) > to - from)
   const right = rows.length >= least && solid.length === 0

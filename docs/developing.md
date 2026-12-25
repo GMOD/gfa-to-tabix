@@ -120,8 +120,8 @@ It isn't in CI, because it reads the whole source graph.
 `scripts/check-deletions/known-variants.tsv` lists variants we know, and
 `scripts/check-deletions.sh --known` fails when a graph draws one wrong.
 
-- **The true ones** have to be drawn, at their ends and in at least the haplotypes the row gives:
-  LCE3's 32.2 kb deletion, 17q21.31's inversion. Each names a source other than our own graph
+- **The true ones** have to be drawn, at their ends and in exactly as many haplotypes as the row
+  gives: LCE3's 32.2 kb deletion, 17q21.31's inversion. Each names a source other than our own graph
   where there is one
 - **The false ones** were each drawn once and must not be again: a gap in an assembly read as a
   deletion of 3.6 Mb, a break in a contig as one of 90 Mb. Each was seen to fail on the file or

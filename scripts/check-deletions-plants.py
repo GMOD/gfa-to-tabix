@@ -29,7 +29,7 @@ GRAPHS = {
     "has it further along the contig": ([steps((1, 100), (151, 250), (101, 150), (251, 300))], False),
     "has it in a second pass of the contig": ([steps((1, 100), (151, 200), (51, 300))], False),
 }
-TRUE, FALSE, WAITS = "true, and not drawn", "drawn, and false", "waits for a fix"
+TRUE, MANY, FALSE, WAITS = "true, and not drawn", "true, and of too many", "drawn, and false", "waits for a fix"
 VARIED, UNREAD = "variability", "can't be read"
 
 DOG = "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc"
@@ -41,8 +41,8 @@ TRACKS = [
 ]
 
 
-def row(expect, start=100000, end=150000, least=1, until=".", reference=REFERENCE):
-    return f"human\t{reference}\t60000\t190000\t1346\t{expect}\t{start}\t{end}\t{least}\t{until}\tplanted\n"
+def row(expect, start=100000, end=150000, haplotypes=1, until=".", reference=REFERENCE):
+    return f"human\t{reference}\t60000\t190000\t1346\t{expect}\t{start}\t{end}\t{haplotypes}\t{until}\tplanted\n"
 
 
 def plants():
@@ -52,7 +52,8 @@ def plants():
         yield f"BAD {name}, and the row calls it false", name, row("not"), FALSE
     lacks = "lacks it"
     yield "the deletion is 5 kb shorter than the row has it", lacks, row("deleted", end=155000), TRUE
-    yield "one haplotype has it of the row's two", lacks, row("deleted", least=2), TRUE
+    yield "one haplotype has it of the row's two", lacks, row("deleted", haplotypes=2), TRUE
+    yield "one haplotype more than the row has", lacks, row("deleted", haplotypes=0), MANY
     yield "nothing is drawn where the row has a false one", lacks, row("not", start=80000), None
     yield "a false one waits for a fix", lacks, row("not", until="a fix"), WAITS
     yield "the file has no such sequence", lacks, row("not", reference="GRCh38#0#1"), UNREAD
@@ -88,7 +89,7 @@ def main():
         run = subprocess.run(["sh", CHECK, "--known", "--name", page, *files, "--gaps", folder / "gaps.bed", "--variants", variants],
                              capture_output=True, text=True, env={**os.environ, "CORE": "40.1.5", "READER": "14.5.0"})
         found = [line.split("\t")[2] for line in run.stdout.splitlines() if line.count("\t") == 3]
-        exits = 2 if says == UNREAD else int(says in (TRUE, FALSE, VARIED))
+        exits = 2 if says == UNREAD else int(says in (TRUE, MANY, FALSE, VARIED))
         right = run.returncode == exits and found == ([says] if says and says != UNREAD else [])
         print(f"{'ok' if right else 'WRONG'}: {name}: {says or 'holds'}")
         if not right:
