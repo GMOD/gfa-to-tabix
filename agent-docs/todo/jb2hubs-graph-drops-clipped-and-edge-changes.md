@@ -27,6 +27,10 @@ A change of 1 kb or more draws no branch in the page's graph when:
   14.2.0): fly's `fly_minigraph_tier` at chr2L:2.20-2.26 Mb draws a plain line
   over a breakpoint of In(2L)t, though the window's rows hold both of its links
   (2,230,297 to 13,156,571).
+  bandage-core draws a deletion that runs past the window as a raised line
+  that never comes down (`openSkips`, `src/layout/openSkips.ts`), but reads it
+  off a node of 0 bp only the fold of walks makes, and a tier has no walks.
+  An inversion has no such mark in either.
 
 Live, where the page says "The graph shows the paths haplotypes take here."
 with no rows beside it:
