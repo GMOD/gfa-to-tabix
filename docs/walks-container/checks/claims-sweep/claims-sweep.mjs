@@ -53,7 +53,7 @@ const zoom = env.ZOOM !== 'off'
 const kinds = (env.KINDS ?? 'uniform,vcf,pieces,edges').split(',')
 const deepContext = Number(env.DEEP ?? 10000)
 const plant = env.PLANT ?? ''
-const url = env.WALKS ?? 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz'
+const url = env.WALKS ?? 'https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz'
 
 const gt = await import(`${stack}/node_modules/@gmod/gfa-tabix/esm/index.js`)
 const bc = p => import(`${stack}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)

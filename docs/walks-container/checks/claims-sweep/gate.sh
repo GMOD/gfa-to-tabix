@@ -400,9 +400,10 @@ if [ -n "$hubs" ]; then
   ricepstol1=Nipponbare#0#chr12:15863000-15892500
   on rice ricealleletext alleletext "$ricegl7" allele-text
   on rice ricecitationyear citationyear "$ricepstol1" allele-text
-  dogamy2b=canFam4#0#chr6:47370000-47402000
+  # not at AMY2B, whose rows are withheld and its cards with them: 3 of 25 dogs are in none, 2 of them for a gap
+  dogsmad2=canFam4#0#chr7:43775000-43802000
   dogfgf4=canFam4#0#chr18:20722000-20725500
-  on dog dogalleletext alleletext "$dogamy2b" allele-text
+  on dog dogalleletext alleletext "$dogsmad2" allele-text
   on dog dogcitationyear citationyear "$dogfgf4" allele-text
   # a dog's gap in its assembly: written as a change, and its dog left among those with none
   doggap=canFam4#0#chr31:15625000-15655000

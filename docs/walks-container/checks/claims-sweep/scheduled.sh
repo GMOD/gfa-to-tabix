@@ -11,7 +11,7 @@ git -C "$clone" fetch -q origin && git -C "$clone" checkout -q --detach origin/m
 here=$clone/docs/walks-container/checks/claims-sweep
 export PATH=$HOME/.local/node/bin:$PATH
 export STORE=$HOME/work/walks8-gates/pnpm-store
-export WALKS=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz
+export WALKS=$HOME/work/walks8-gates/agents/claims-sweep/data/hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz
 out=$HOME/work/claims-gate/scheduled/$(date +%Y%m%d-%H%M)
 mkdir -p "$out/stack"
 reader=$(npm view @gmod/gfa-tabix version)
