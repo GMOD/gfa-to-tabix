@@ -11,8 +11,10 @@
 
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::rc::Rc;
 
 use crate::fold::{Keep, Side, Work, at, continues};
+use crate::fold_turns::turns_round;
 
 // a kept segment and the side of it a way back lands on
 type Landing = (usize, Side);
@@ -61,6 +63,57 @@ pub enum First {
 // the same for any order nodes arrive in. Only `among` some segments, which nothing not
 // kept joins to any other
 pub fn ways_back(work: &Work, kept: &[bool], among: &[bool], first: First) -> Vec<Option<Way>> {
+    ways_back_to(work, kept, among, first, |_| true)
+}
+
+pub type Ways = Rc<Vec<Option<Way>>>;
+
+// The ways back to go through a segment by, those of its start and those of its end: the
+// nearest first, then with `straight_turns` those from an end of the reference to a start,
+// and those from a start to an end
+pub fn ways_through(work: &Work, kept: &[bool], among: &[bool], first: First) -> Vec<[Ways; 2]> {
+    let to = |lands: &[Side]| {
+        let ways = ways_back_to(work, kept, among, first, |side| lands.contains(&side));
+        Rc::new(ways)
+    };
+    let any = to(&[Side::Start, Side::End]);
+    let mut through = vec![[any.clone(), any]];
+    if work.straight_turns {
+        let [start, end] = [to(&[Side::Start]), to(&[Side::End])];
+        through.extend([[end.clone(), start.clone()], [start, end]]);
+    }
+    through
+}
+
+// Which of those a haplotype goes through what lies between two states by: the nearest, but
+// where these lead round a turn the nearest that don't, if it has any
+pub fn chosen<'a>(
+    work: &Work,
+    below: i64,
+    ends: [State; 2],
+    through: &'a [[Ways; 2]],
+) -> &'a [Ways; 2] {
+    let landings = |ways: &[Ways; 2]| {
+        let [a, b] = [0, 1].map(|n| ways[n][ends[n]].as_ref());
+        let state = |way: &Way| state_of(way.landing.0, way.landing.1);
+        Some((a?.bp + b?.bp, state(a?), state(b?)))
+    };
+    let round = landings(&through[0])
+        .is_some_and(|(_, a, b)| turns_round(&work.nodes, a, b, below).is_some());
+    let others = through[1..]
+        .iter()
+        .filter_map(|ways| Some((landings(ways)?.0, ways)));
+    let other = others.min_by_key(|&(bp, _)| bp).filter(|_| round);
+    other.map_or(&through[0], |(_, ways)| ways)
+}
+
+fn ways_back_to(
+    work: &Work,
+    kept: &[bool],
+    among: &[bool],
+    first: First,
+    lands_on: impl Fn(Side) -> bool,
+) -> Vec<Option<Way>> {
     let nodes = &work.nodes;
     let lands = |w: &Way| {
         let cost = match first {
@@ -81,7 +134,7 @@ pub fn ways_back(work: &Work, kept: &[bool], among: &[bool], first: First) -> Ve
     };
     for (i, links) in work.links.iter().enumerate() {
         for &(j, side, there) in links {
-            if among[i] && !kept[i] && kept[j] {
+            if among[i] && !kept[i] && kept[j] && (!nodes[j].backbone() || lands_on(there)) {
                 let way = Way {
                     turns: 0,
                     bp: 0,
@@ -118,8 +171,8 @@ pub fn ways_back(work: &Work, kept: &[bool], among: &[bool], first: First) -> Ve
 
 // The size of the route that a run of `own` bp makes with the way back from a state at each
 // end of it
-pub fn route_size(work: &Work, own: i64, ends: [State; 2], ways: &[Option<Way>]) -> i64 {
-    let [a, b] = ends.map(|state| ways[state].as_ref().expect("the state has a way"));
+pub fn route_size(work: &Work, own: i64, ends: [State; 2], ways: &[Ways; 2]) -> i64 {
+    let [a, b] = [0, 1].map(|n| ways[n][ends[n]].as_ref().expect("the state has a way"));
     let own = own + a.bp + b.bp;
     let (m, n) = (&work.nodes[a.landing.0], &work.nodes[b.landing.0]);
     if m.sequence == n.sequence && m.rank == n.rank {
@@ -129,8 +182,8 @@ pub fn route_size(work: &Work, own: i64, ends: [State; 2], ways: &[Option<Way>])
         } else {
             [feet[1], feet[0]]
         };
-        let beside_gap = ends.iter().any(|&state| goes_beside_gap(work, state, ways));
-        work.size(own, m.sequence, lo, hi, beside_gap)
+        let beside_gap = (0..2).any(|n| goes_beside_gap(work, ends[n], &ways[n]));
+        work.way_size(own, m.sequence, lo, hi, beside_gap)
     } else {
         own
     }
@@ -153,9 +206,9 @@ fn goes_beside_gap(work: &Work, from: State, ways: &[Option<Way>]) -> bool {
 
 // whether two ways back run through no segment twice, the one between them
 // included, whose bp they would count again
-fn apart(ways: &[Option<Way>], middle: usize, a: &Way, b: &Way) -> bool {
+fn apart(ways: &[Ways; 2], middle: usize, a: &Way, b: &Way) -> bool {
     let mut route = vec![middle];
-    for mut next in [a.next, b.next] {
+    for (mut next, ways) in [a.next, b.next].into_iter().zip(ways) {
         while let Some(state) = next {
             route.push(state / 2);
             next = ways[state].and_then(|way| way.next);
@@ -172,12 +225,13 @@ pub fn keep_routes(work: &Work, below: i64, afresh: &[bool], keep: &mut Keep) {
     let nodes = &work.nodes;
     let mut joined: HashSet<(Landing, Landing)> = HashSet::new();
     for first in [First::Turns, First::Length] {
-        let ways = ways_back(work, &keep.segments, afresh, first);
+        let through = ways_through(work, &keep.segments, afresh, first);
         // between each two landings, the largest route's size and middle
         let mut largest: HashMap<(Landing, Landing), (i64, usize)> = HashMap::new();
         for (i, node) in nodes.iter().enumerate() {
-            let sides = [Side::Start, Side::End].map(|side| ways[state_of(i, side)]);
-            let [Some(a), Some(b)] = sides else {
+            let ends_of = [Side::Start, Side::End].map(|side| state_of(i, side));
+            let ways = chosen(work, below, ends_of, &through);
+            let [Some(a), Some(b)] = [0, 1].map(|n| ways[n][ends_of[n]]) else {
                 continue;
             };
             let ends = (a.landing.min(b.landing), a.landing.max(b.landing));
@@ -185,19 +239,20 @@ pub fn keep_routes(work: &Work, below: i64, afresh: &[bool], keep: &mut Keep) {
             {
                 continue;
             }
-            let ends_of = [Side::Start, Side::End].map(|side| state_of(i, side));
-            let size = route_size(work, node.length, ends_of, &ways);
+            let size = route_size(work, node.length, ends_of, ways);
             let larger = largest.get(&ends).is_none_or(|&(held, middle)| {
                 size > held || (size == held && node.name < nodes[middle].name)
             });
-            if size >= below && larger && apart(&ways, i, &a, &b) {
+            if size >= below && larger && apart(ways, i, &a, &b) {
                 largest.insert(ends, (size, i));
             }
         }
         for (ends, (size, middle)) in largest {
             joined.insert(ends);
-            for side in [Side::Start, Side::End] {
-                keep.way_back(state_of(middle, side), &ways, size);
+            let ends_of = [Side::Start, Side::End].map(|side| state_of(middle, side));
+            let ways = chosen(work, below, ends_of, &through);
+            for n in 0..2 {
+                keep.way_back(ends_of[n], &ways[n], size);
             }
         }
     }

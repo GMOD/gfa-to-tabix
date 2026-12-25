@@ -1,0 +1,67 @@
+# ADR 0025: A tier has the turns of inversions, each as one link
+
+- **Status:** proposed, 2026-12-25
+- **Decides:** `fold --straight-turns`, which `build` and the hosted tiers use. A turn is where a
+  haplotype goes over from reading the reference one way to the other, and joins two ends of
+  reference segments, or two starts
+  - **a tier has a turn only of an inversion.** Two turns make one where a walk takes both and reads
+    what lies between them backwards. It leaves the reference at x, lands at y, reads back to
+    x', and lands at y', and `--below` or more is in both x to y' and x' to y. A turn pairs with
+    the nearest before it. Where a walk goes on within `--below` of where it left, it read a
+    copy, and the two turns are none
+  - **where an assembly breaks off between the two, or the graph has no walks, their places say it:** an
+    end-to-end turn at p and q and a start-to-start one at r and s, with p <= r < q <= s. In a graph with
+    walks both have to be of one haplotype
+  - **each is a link** between its two places, whatever sequence is on the way. Of those with both
+    places within `--below` of each other's one stays, the graph's own first
+  - **an allele at a turn replaces no reference.** It counts for its own length. A way through alleles
+    round a turn with less sequence than lies between its places is cut, as one across a gap is, and
+    an allele with no other way to the reference goes. One as long as that stays, since it claims
+    nothing lost
+- **The fold without the option** stays bandage-core's, byte for byte
+
+## Context
+
+- The fold sized an allele by the reference between its two feet, which is right for a skip. The
+  haplotype of a turn still has that reference. So 20 bp at an inversion's end stood in for
+  1 Mb, and a track drew a loop over it with no label: 251 of them in the tiers live on 2026-12-25
+  for rice, dog, Arabidopsis and fly
+- **A turn alone is worse than none.** Written as a link without its partner, one at dog
+  chr2:16.19-16.98 Mb was paired by the track with a small turn beside it, and drawn as an inversion with 700 kb deleted
+- **The places alone can mislead.** Two turns of an inverted copy that replaces other sequence have the same
+  order, and fly's In(3R)Payne, whose ends are repeats read both ways, breaks it. A walk tells each. Of the 557
+  turns of 10 kb or more that order alone makes an inversion's in dog, rice, Arabidopsis and fly, 10
+  are none by the walks, and it misses 15
+- **Half an inversion can be a real one.** Rice chr6's of 5.24 Mb is in 11 assemblies, none of which
+  reads through it. Three have both its ends, on two contigs
+
+- **What it costs in human's tier: 9 stretches of 10 kb or more, 392 kb.** Each leads from two ends of the
+  reference to each other, or from two starts, and is shorter than what lies between, so it was
+  drawn as that much lost. Zoomed in, the graph still has them
+
+  | where on GRCh38 | bp | of |
+  | --- | --- | --- |
+  | chr5:69.85-70.12 Mb | 82,594 | HG02602 |
+  | chr7:144.24-144.30 Mb | 36,749 | HG00235 |
+  | chrX:155.40-155.45 Mb | 26,817 | HG00438 |
+  | chr22:18.2-18.8 Mb, repeats | 78,951 | HG01175 |
+  | | 76,571 and 20,624 | NA19776 |
+  | | 35,467 | HG03453 |
+  | | 22,357 | HG03139 |
+  | | 11,565 | HG03470 |
+
+  84 kb of HG03654 go with them, at chr22:18.24-18.36 Mb, for the reference's gap of 100 kb there and for no turn. Without
+  the option they stayed as part of a way round one
+
+## Alternatives rejected
+<!-- record -->
+
+- **A tolerance between the two turns' places.** Arabidopsis Chr4's 1.17 Mb inversion has a turn
+  162 kb from its partner's
+- **Cutting an allele from the inner place before the fold,** at the last link that walks take on turns alone.
+  It took 130 more lines and left 12 loops that passed more reference than they held in human, fly
+  and Arabidopsis, where the way round is of several haplotypes
+- **Leaving an allele to hang from the outer place.** 71 more ends hung free in Arabidopsis and 42 in human, and a
+  segment that hangs by one end pulls a loop into a tangle
+- **Pairing a turn with the last one open and no other.** Two that make nothing between it and its partner then part
+  them, as at the 344 kb inversion of five rices on chr10

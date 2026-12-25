@@ -11,7 +11,8 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use crate::fold::Gaps;
+use crate::fold::{Gaps, Side};
+use crate::fold_turns::Turn;
 use crate::gaps::{LEAST_N, join_overlaps, n_within};
 use crate::gfa::{Graph, Link, LinkKey, Path, Step, parse_u64, text};
 use crate::place::{Node, Placed};
@@ -57,6 +58,22 @@ pub fn parse(list: &str) -> Result<Vec<Change>, String> {
         });
     }
     Ok(changes)
+}
+
+// The turns of the inversions a list adds, each a link of its own
+pub fn turns(changes: &[Change], placed: &Placed) -> Vec<Turn> {
+    let inversions = changes.iter().filter(|change| change.inversion);
+    let turns = inversions.flat_map(|change| {
+        let mut sequences = placed.sequences.iter();
+        let sequence = sequences.position(|name| *name == change.sequence);
+        [Side::End, Side::Start].map(|side| Turn {
+            sequence: sequence.expect("add found it") as u32,
+            side,
+            lo: change.start as i64,
+            hi: change.end as i64,
+        })
+    });
+    turns.collect()
 }
 
 // The reference's segments by where they start on each sequence
@@ -508,6 +525,7 @@ mod tests {
             left_out: &HashSet::new(),
             gaps: &Gaps::new(),
             beside_gaps: &HashSet::new(),
+            turns: crate::fold::Turns::AsAlleles,
         };
         let (tier, placed) = crate::folded_tier(&graph, kept, &placed, below as i64)?;
         crowded(&tier, &placed, &changes, below)?;
@@ -545,6 +563,7 @@ mod tests {
             left_out: &kept.left_out,
             gaps: &kept.gaps,
             beside_gaps: &kept.beside_gaps,
+            turns: crate::fold::Turns::AsAlleles,
         };
         let (tier, placed) = crate::folded_tier(&graph, kept, &placed, below as i64).unwrap();
         rows(&tier, &placed)
@@ -1088,6 +1107,7 @@ mod tests {
             left_out: &kept.left_out,
             gaps: &kept.gaps,
             beside_gaps: &kept.beside_gaps,
+            turns: crate::fold::Turns::AsAlleles,
         };
         let (tier, placed) = crate::folded_tier(&graph, kept, &placed, 100)?;
         let mut rows = rows(&tier, &placed);

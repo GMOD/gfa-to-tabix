@@ -72,7 +72,7 @@ Tabix index holds. The config then sets
   in 3 s. The track then draws haplotypes only up to 100 bp per pixel
 - The tier leaves out links that jump an assembly gap, as
   [`fold --drop-n-skips`](#fold) does, where the reference's segments state
-  their sequence
+  their sequence, and has each turn as one link, as `fold --straight-turns` does
 - `--max-component N` applies to the fine index and the coarse tier, as for
   the index; default 10000
 - `--assembly` sets the JBrowse assembly the tracks sit on. Default the
@@ -91,7 +91,7 @@ Tabix index holds. The config then sets
 - `zstd -dc graph.gfa.zst | gfa-to-tabix build - -o graph` reads other
   compression, with no walk file
 - The walk file and the tier are what `--walks --refs` and
-  `fold --drop-n-skips` write, byte for byte
+  `fold --drop-n-skips --straight-turns` write, byte for byte
 
 <a id="the-manifest"></a>
 
@@ -310,6 +310,19 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
 
   N is found in the segments' sequence, so a GFA whose reference segments are `*` is
   refused
+- `--straight-turns` keeps the turns of inversions, each as one link, and no other. At each
+  end of an inversion a haplotype goes over from reading the reference one way to reading it
+  the other. That turn joins two ends of reference segments, or two starts:
+  - two are an inversion's where a walk takes both and reads what lies between them, `bp` or
+    more, backwards. An inverted copy of a stretch elsewhere is none. Where a contig ends before
+    it turns back, another of its haplotype has to have the other turn, and the order of the
+    four places says it, as it does without walks
+    ([ADR 0025](adr/0025-a-tier-has-each-turn-as-one-link.md))
+  - sequence on the way through a turn replaces no reference. Without the option it is kept as
+    if it replaced all between the turn's two places, and a track draws an inversion of 1 Mb
+    as 1 Mb lost to a 20 bp segment. With it, an allele that is shorter than what lies between
+    and has no other way to the reference is left out
+  - of turns whose places are both within `bp` of each other's one stays
 - `--add <list>` adds large changes that haplotypes carry and the graph has no
   link for, such as an inversion whose ends lie in repeats. **Such a tier is no
   longer the graph alone:** a listed change is in the tier and absent from the
@@ -324,7 +337,7 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
   - a line the graph can't take is refused, by number: an end at a sequence's end
     or where no reference segment is, a change under `--below`, one the graph
     holds already, or one that ends within a tenth of `--below` of another
-- Both options change the graph before the fold, so a tier is the fold of the
+- `--drop-n-skips` and `--add` change the graph before the fold, so a tier is the fold of the
   graph and its list. `scripts/check-tier-source.py` holds a tier to that, with
   code of its own
 - The graph track folds each cut it draws the same way, at ten of the linear

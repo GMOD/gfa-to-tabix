@@ -312,6 +312,11 @@ pub enum Command {
         /// reference that holds one
         #[arg(long)]
         drop_n_skips: bool,
+        /// Keep a turn onto the reversed reference only where it is one of the two an
+        /// inversion has, as one link. Without this the sequence at a turn is kept as if it
+        /// replaced all the reference between the turn's two places
+        #[arg(long)]
+        straight_turns: bool,
         /// Output prefix
         #[arg(short, long = "out", value_name = "PREFIX")]
         out: String,

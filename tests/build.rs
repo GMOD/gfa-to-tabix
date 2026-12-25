@@ -686,7 +686,7 @@ fn build_writes_the_walk_file_and_tier_the_bare_commands_write() {
         bare(&[&gfa, "--walks", "--refs", sample, "-o", &at("bare")]);
         #[rustfmt::skip]
         bare(&["fold", &gfa, "--reference", reference, "--below", below, "--layout", layout,
-            "--drop-n-skips", "-o", &at(&format!("bare.fold{below}"))]);
+            "--drop-n-skips", "--straight-turns", "-o", &at(&format!("bare.fold{below}"))]);
         for file in [
             format!("{sample}.walks.gz"),
             format!("{sample}.walks.gz.idx"),

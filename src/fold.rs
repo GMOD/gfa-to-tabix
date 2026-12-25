@@ -22,11 +22,12 @@
 // small allele in one fold and not the other.
 
 use std::cmp::Reverse;
-use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::collections::{BTreeSet, BinaryHeap, HashMap, HashSet};
 
 use crate::fold_routes::{
-    First, State, Way, keep_routes, route_size, side_of, state_of, ways_back,
+    First, State, Way, chosen, keep_routes, route_size, side_of, state_of, ways_back, ways_through,
 };
+use crate::fold_turns::{Turn, straighten};
 use crate::gaps::n_within;
 use crate::gfa::{self, Graph, strand};
 use crate::place::Placed;
@@ -75,7 +76,7 @@ pub type Link = (usize, Side, Side);
 
 // both ends of a link, on each segment's own forward strand: `L a + b +` leaves
 // a's end and enters b's start
-fn edge(from: usize, from_strand: u8, to: usize, to_strand: u8) -> Edge {
+pub fn edge(from: usize, from_strand: u8, to: usize, to_strand: u8) -> Edge {
     Edge {
         from,
         from_side: if from_strand == b'-' {
@@ -184,7 +185,9 @@ fn content(group: &[usize], work: &Work) -> i64 {
         }
     }
     match sequence {
-        Some(sequence) if one && hi.0 > lo.0 => work.size(length, sequence, lo, hi, false),
+        Some(sequence) if one && hi.0 > lo.0 && !(work.straight_turns && lo.1 == hi.1) => {
+            work.size(length, sequence, lo, hi, false)
+        }
         _ => length,
     }
 }
@@ -321,7 +324,8 @@ fn keep_far_skips(work: &Work, below: i64, keep: &mut Keep) {
 }
 
 // Alleles that are kept each for itself can be joined by links that make a way on across a
-// gap no allele or route of the fold is, which a track would draw as a deletion. Each such
+// gap no allele or route of the fold is, which a track would draw as a deletion. So it would
+// a way round a turn, whose haplotype still has what lies between (fold_turns.rs). Each such
 // way loses a link that nothing kept needs, one that paths take only beside a gap before
 // others. Where each is needed, the least of what is kept loses its way back: it is the link
 // that the fewest bp need, the first of these. One that a small bubble passes is none to cut,
@@ -329,18 +333,20 @@ fn keep_far_skips(work: &Work, below: i64, keep: &mut Keep) {
 // each bubble along it. One of `back`, without which no such way is left, goes before any other
 fn cut_ways_across_gaps(work: &Work, below: i64, back: &HashSet<(State, State)>, keep: &mut Keep) {
     for (i, node) in work.nodes.iter().enumerate() {
-        if !node.backbone() || work.beside_gaps.is_empty() && !work.gaps.contains_key(node.sequence)
-        {
+        let gaps = !work.beside_gaps.is_empty() || work.gaps.contains_key(node.sequence);
+        if !node.backbone() || !gaps && !work.straight_turns {
             continue;
         }
-        let mut leaves: Vec<State> = work.links[i]
+        let mut leaves: Vec<(Side, State)> = work.links[i]
             .iter()
-            .filter(|&&(j, side, _)| side == Side::End && !work.nodes[j].backbone())
-            .map(|&(j, _, there)| state_of(j, there))
+            .filter(|&&(j, side, _)| {
+                (side == Side::End || work.straight_turns) && !work.nodes[j].backbone()
+            })
+            .map(|&(j, side, there)| (side, state_of(j, there)))
             .collect();
-        leaves.sort_unstable_by_key(|&s| (work.nodes[s / 2].name, s % 2));
-        for into in leaves {
-            while let Some(way) = way_across_a_gap(work, below, keep, i, into) {
+        leaves.sort_unstable_by_key(|&(side, s)| (side, work.nodes[s / 2].name, s % 2));
+        for (side, into) in leaves {
+            while let Some(way) = way_to_cut(work, below, keep, state_of(i, side), into) {
                 let needs = |link: Step| keep.ways.get(&key(link)).copied().unwrap_or(0);
                 let goes_first =
                     |&(a, b): &Step| (!back.contains(&key((a, b))), !work.is_beside_gap(a, b));
@@ -400,21 +406,22 @@ fn passed_by_small_bubbles(work: &Work, below: i64, keep: &Keep, way: &[Step]) -
     passed.collect()
 }
 
-// The links of the way with the least sequence of its own from the end of a reference
+// The links of the way with the least sequence of its own from an end of a reference
 // segment, by the side of an allele it goes into, on to where it skips `below` or more of
-// the reference and its size is nothing for a gap
-fn way_across_a_gap(
+// the reference and its size is nothing for a gap, or where it is round a turn and shorter
+// than what lies between
+fn way_to_cut(
     work: &Work,
     below: i64,
     keep: &Keep,
-    from: usize,
+    start: State,
     into: State,
 ) -> Option<Vec<Step>> {
-    let start = state_of(from, Side::End);
+    let from = &work.nodes[start / 2];
     if !keep.holds(work, below, start, into) {
         return None;
     }
-    let lo = (at(&work.nodes[from], Side::End), Side::End);
+    let lo = (at(from, side_of(start)), side_of(start));
     // by the side a segment is entered, and whether the way is beside a gap by then: the
     // state it was come to from, and that way's
     type Entered = (State, bool);
@@ -445,9 +452,9 @@ fn way_across_a_gap(
                 continue;
             }
             let hi = (at(node, there), there);
-            if node.sequence == work.nodes[from].sequence
+            if node.sequence == from.sequence
                 && hi.0 - lo.0 >= below
-                && work.size(own, node.sequence, lo, hi, beside) == 0
+                && work.way_size(own, node.sequence, lo, hi, beside) == 0
             {
                 let mut way = vec![(out, next)];
                 let mut entered = entered;
@@ -505,6 +512,18 @@ pub struct Kept<'a> {
     pub gaps: &'a Gaps,
     // links that paths take only on a way with a gap on it, by their place in `links`
     pub beside_gaps: &'a HashSet<usize>,
+    pub turns: Turns<'a>,
+}
+
+// How a tier has the graph's turns onto the reversed reference (fold_turns.rs)
+#[derive(Clone, Copy)]
+pub enum Turns<'a> {
+    // as bandage-core has them, with an allele at one sized as if it replaced reference
+    AsAlleles,
+    // those of inversions as links, by the graph's walks or a list
+    Whole(&'a BTreeSet<Turn>),
+    // or by the order of their feet, where the graph has no walks
+    InOrder,
 }
 
 // The runs of N by sequence, by its number among the placed ones, in order
@@ -530,6 +549,7 @@ pub fn fold(graph: &Graph, kept: Kept, placed: &Placed, below: i64) -> Vec<u8> {
             .collect();
         return rgfa(&work.nodes, &out_nodes, &out_edges);
     }
+    straighten(&mut work, placed, kept.turns, below);
     let keep = keep_no_way_across_a_gap(&mut work, below);
     let held = |e: &Edge| {
         let (a, b) = (state_of(e.from, e.from_side), state_of(e.to, e.to_side));
@@ -547,9 +567,30 @@ pub struct Work<'a> {
     gaps: HashMap<&'a [u8], &'a [(i64, i64)]>,
     // a link is the two states it leaves and enters by, the lower first
     beside_gaps: HashSet<(State, State)>,
+    pub straight_turns: bool,
 }
 
 impl Work<'_> {
+    // `size`, of a way between two feet. The haplotype of a turn still has the reference
+    // between its feet, so a way round one is as long as itself, and where that is less it
+    // would claim what is not lost
+    pub fn way_size(
+        &self,
+        own: i64,
+        sequence: &[u8],
+        lo: (i64, Side),
+        hi: (i64, Side),
+        beside_gap: bool,
+    ) -> i64 {
+        if !self.straight_turns || lo.1 != hi.1 {
+            self.size(own, sequence, lo, hi, beside_gap)
+        } else if own < hi.0 - lo.0 {
+            0
+        } else {
+            own
+        }
+    }
+
     // The size of a change that has `own` bp in place of the reference from `lo` to `hi`,
     // each with the side of the backbone there: the longer of the two. How much of a gap in
     // the reference there is to lose is not known, so a skip is as long as the bases it
@@ -580,7 +621,7 @@ impl Work<'_> {
     }
 
     // Takes links out of the graph, and what they joined into one allele apart
-    fn cut(&mut self, links: &HashSet<(State, State)>) -> Vec<Edge> {
+    pub fn cut(&mut self, links: &HashSet<(State, State)>) -> Vec<Edge> {
         for (i, of) in self.links.iter_mut().enumerate() {
             of.retain(|&(j, side, there)| {
                 let (a, b) = (state_of(i, side), state_of(j, there));
@@ -593,7 +634,7 @@ impl Work<'_> {
         cut
     }
 
-    fn join(&mut self, edges: Vec<Edge>) {
+    pub fn join(&mut self, edges: Vec<Edge>) {
         if edges.is_empty() {
             return;
         }
@@ -660,10 +701,11 @@ fn prepare<'a>(graph: &'a Graph, kept: Kept<'a>, placed: &'a Placed) -> Work<'a>
         allele,
         gaps: gaps.collect(),
         beside_gaps,
+        straight_turns: false,
     }
 }
 
-// All that the fold keeps. Where that makes a way across a gap, a link of it goes and the fold
+// All that the fold keeps. Where that makes a way across a gap or round a turn, a link of it goes and the fold
 // starts again without it, since what led back to the reference through it may have another
 // way. All that a link can lead to lies in one part of the graph, what the backbone's removal
 // leaves joined, so only the parts that lost one start again. A link that went for a way since
@@ -709,7 +751,7 @@ fn keep_no_way_across_a_gap(work: &mut Work, below: i64) -> Keep {
     }
 }
 
-fn link_of(e: &Edge) -> (State, State) {
+pub fn link_of(e: &Edge) -> (State, State) {
     key((state_of(e.from, e.from_side), state_of(e.to, e.to_side)))
 }
 
@@ -756,7 +798,8 @@ fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, 
             .push(i);
     }
 
-    let ways = ways_back(work, &backbone(work), afresh, First::Turns);
+    let through = ways_through(work, &backbone(work), afresh, First::Turns);
+    let ways = &through[0][0];
     for root in &order {
         let group = &members[root];
         if content(group, work) < below {
@@ -791,11 +834,13 @@ fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, 
                 continue;
             }
         }
+        let mut ways = &through[0];
+        let own = group.iter().map(|&i| nodes[i].length).sum();
         if let (Some(before), Some(after)) = (before, after) {
-            let own = group.iter().map(|&i| nodes[i].length).sum();
+            ways = chosen(work, below, [before, after], &through);
             // its ways back can come nearer each other than what it hangs from, so only a
-            // gap tells
-            if route_size(work, own, [before, after], &ways) == 0 {
+            // gap or a turn tells
+            if route_size(work, own, [before, after], ways) == 0 {
                 continue;
             }
         }
@@ -808,8 +853,10 @@ fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, 
                 }
             }
         }
-        for state in [before, after].into_iter().flatten() {
-            keep.way_back(state, &ways, size);
+        for (state, ways) in [before, after].into_iter().zip(ways) {
+            if let Some(state) = state {
+                keep.way_back(state, ways, size);
+            }
         }
     }
 }
@@ -946,6 +993,7 @@ mod tests {
             left_out: &HashSet::new(),
             gaps: &Gaps::new(),
             beside_gaps: &HashSet::new(),
+            turns: Turns::AsAlleles,
         };
         String::from_utf8(fold(&graph, all, &placed, below)).unwrap()
     }

@@ -3,7 +3,7 @@
 // writer reads the GFA itself. Ports jbrowse-components'
 // build_pangenome_graph.sh.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fs;
 use std::io::{self, BufReader, Read, Write};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -12,7 +12,8 @@ use std::thread::{self, JoinHandle};
 use crate::bed::{self, Layout, Line, Row};
 use crate::bubbles;
 use crate::edits;
-use crate::fold::{Gaps, Kept};
+use crate::fold::{Gaps, Kept, Turns};
+use crate::fold_turns::{Turn, of_walks};
 use crate::gfa::{self, Graph, haplotype, sample};
 use crate::json::{Json, object, text};
 use crate::place::Placed;
@@ -591,6 +592,12 @@ pub fn run(options: &Options) -> Result<(), String> {
             beside_gaps: HashSet::new(),
         }
     });
+    // a tier's turns are read off the walks, for the sizes it can be folded at
+    let sizes = options.tier.map_or(vec![10000, 50], |tier| vec![tier]);
+    let turns: HashMap<i64, Option<BTreeSet<Turn>>> = sizes
+        .into_iter()
+        .map(|below| (below, of_walks(&graph, &placed, &without.left_out, below)))
+        .collect();
     // The rows need no paths, which hold most of a pggb graph's memory.
     graph.paths = Vec::new();
     let route = if placed.from_tags && options.snarls.is_none() {
@@ -657,6 +664,7 @@ pub fn run(options: &Options) -> Result<(), String> {
                 left_out: &without.left_out,
                 gaps: &without.gaps,
                 beside_gaps: &without.beside_gaps,
+                turns: turns[&tier].as_ref().map_or(Turns::InOrder, Turns::Whole),
             };
             crate::write_tier(
                 graph,

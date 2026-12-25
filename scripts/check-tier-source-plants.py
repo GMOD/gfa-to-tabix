@@ -75,6 +75,31 @@ BESIDE = {"1": 1000, "2": 1000, "3": 3000, "4": 1000, "6": 1000, "7": 100, "8": 
 BESIDE_WALKS = [("ref", 0, "chr1", ["1", "2", "3", "4", "6"]), ("h", 1, "c", ["1", "7", "8", "9", "6"]),
                 ("g", 1, "c", ["1", "7", "9", "10", "2"])]
 
+# A reference of 3 kb segments, and walks that turn. The first of each is what a tier is held to, and the second what
+# it is made of, by a fold with --straight-turns or without
+WHOLE, HALF, OTHER_HALF, LARGE = ">1>7<3<2>4>5>6", ">1>2>3>4<5", "<5>6", ">1>8<3<2>4>5>6"
+TURNED = {
+    "halves of two haplotypes drawn as an inversion": ([("h", HALF), ("g", OTHER_HALF)], [("h", HALF), ("h", OTHER_HALF)], True),
+    "an inversion on two contigs of a haplotype missing": ([("h", HALF), ("h", OTHER_HALF)], [("h", HALF), ("g", OTHER_HALF)], True),
+    "a small allele drawn round a turn": ([("h", WHOLE)], [("h", WHOLE)], False),
+    "a larger one that is shorter than what it passes drawn round a turn": ([("h", LARGE)], [("h", LARGE)], False),
+}
+# the same with no walks, by the order of the places
+UNWALKED = ["r1+r2+", "r2+r3+", "r3+r4+", "r1+x+", "x+r3-", "r2-r4+"]
+
+
+def turned(walks):
+    lengths = {n: 3000 for n in "123456"} | {"7": 100, "8": 2000}
+    walks = [("ref", ">1>2>3>4>5>6"), *walks]
+    steps = [[(n, "+" if way == ">" else "-") for way, n in itertools.batched(walk, 2)] for _, walk in walks]
+    lines = [f"S\t{n}\t*\tLN:i:{bp}" for n, bp in lengths.items() if any(n in walk for _, walk in walks)]
+    links = {(*a, *b) for walk in steps for a, b in zip(walk, walk[1:])}
+    lines += ["\t".join(("L", *link, "0M")) for link in sorted(links)]
+    for contig, ((sample, walk), taken) in enumerate(zip(walks, steps)):
+        name = "chr1" if sample == "ref" else f"c{contig}"
+        lines.append(f"W\t{sample}\t{int(sample != 'ref')}\t{name}\t0\t{sum(lengths[n] for n, _ in taken)}\t{walk}")
+    return "\n".join(lines) + "\n"
+
 
 def gapped(bp, alleles, links, unknown):
     placed = [("r1", "chr", 0, 3000, 0), ("r2", "chr", 3000, 3000 + bp, 0), ("r3", "chr", 3000 + bp, 6000 + bp, 0)]
@@ -290,9 +315,28 @@ def main():
     let_go("the two sides of a haplotype's gap, joined", "route", *checked(*tiers[0], *listing))
     hold("the same way missing, where one haplotype goes it with no gap", "missing", *checked(tiers[0][0], *tiers[1][1:], *listing))
     hold("the same way drawn, where none does", "gaps", *checked(tiers[1][0], *tiers[0][1:], *listing))
+
+    def held(source, *options):
+        """The tier of a graph that turns, which has to pass, and what to hold another to it by"""
+        rows, by = fold(source, "turned", *options, "--straight-turns"), [source, "--straight-turns"]
+        if options:
+            subprocess.run([BINARY, source, *options, "--layout", "contig", "-o", source], check=True, capture_output=True)
+            by += ["--index", f"{source}.graph.bed.gz"]
+        code, said = checked(rows, *by)
+        if code:
+            failures.append(f"the good tier of {source} fails:\n{said}")
+        return by
+
+    for number, (name, (source, made_of, straight)) in enumerate(TURNED.items()):
+        by = held(write(f"turned{number}.gfa", turned(source)), "--reference", "ref")
+        options = ["--straight-turns"] if straight else []
+        hold(name, "turns", *checked(fold(write("made-of.gfa", turned(made_of)), "made-of", "--reference", "ref", *options), *by))
+    placed = [*((f"r{n + 1}", "chr", 3000 * n, 3000 * n + 3000, 0) for n in range(4)), ("x", "alt", 0, 100, 1)]
+    source = write("unwalked.gfa", lines_of(placed, UNWALKED))
+    hold("a small allele drawn round a turn of a graph with no walks", "turns", *checked(fold(source, "unwalked"), *held(source)))
     if failures:
         sys.exit("\n".join(failures))
-    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN) + len(GAPPED) + 3} planted faults are caught")
+    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN) + len(GAPPED) + 3 + len(TURNED) + 1} planted faults are caught")
 
 
 main()

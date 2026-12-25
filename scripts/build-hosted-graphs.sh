@@ -8,7 +8,7 @@
 #            its assembly. A minigraph graph's walks are made by `from-gaf`, into <name>.walks.gfa.gz
 #   bubbles  <name>.bubbles.bed.gz, the variability track
 #   tier     <name>.fold10000.graph.bed.gz, drawn zoomed out: `fold --below 10000 --layout anchored
-#            --drop-n-skips`, with --add for a name coarse-tier-lists/ has a list of. A minigraph
+#            --drop-n-skips --straight-turns`, with --add for a name coarse-tier-lists/ has a list of. A minigraph
 #            graph's is folded from the rGFA, without what `from-gaf` added to it for the walks: in
 #            four of five species other assemblies of the same strains show that less often than
 #            what the rGFA holds (agent-docs/todo/from-gaf-adds-changes-that-are-not-there.md)
@@ -92,7 +92,7 @@ build_bubbles() {
 }
 
 build_tier() {
-  local tier=$out/$name.fold10000 edits=(--drop-n-skips) opts=() index=() gaps=() list n
+  local tier=$out/$name.fold10000 edits=(--drop-n-skips --straight-turns) opts=() index=() gaps=() list n
   [ -s "$walks" ] || { echo "$name: the tier is held to its walk file, and $walks is not there" >&2; return 1; }
   list=$here/coarse-tier-lists/$name.tsv
   if [ -f "$list" ]; then

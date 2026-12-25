@@ -8,6 +8,7 @@ mod edits;
 mod events;
 mod fold;
 mod fold_routes;
+mod fold_turns;
 mod from_gaf;
 mod gaps;
 mod gfa;
@@ -352,6 +353,7 @@ fn run(cli: Cli) -> Result<(), String> {
             max_component,
             add,
             drop_n_skips,
+            straight_turns,
             out,
         } => {
             let input = open_input(&gfa)?;
@@ -376,6 +378,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 (left_out, gaps) = (without.left_out, without.gaps);
                 beside_gaps = without.beside_gaps;
             }
+            // by the walks as they are, before a list cuts segments they step on
+            let mut whole = straight_turns
+                .then(|| fold_turns::of_walks(&graph, &placed, &left_out, below))
+                .flatten();
             let changes = match &add {
                 Some(list) => {
                     let named = |e: String| format!("{list}: {e}");
@@ -387,11 +393,19 @@ fn run(cli: Cli) -> Result<(), String> {
                 }
                 None => Vec::new(),
             };
+            if let Some(whole) = &mut whole {
+                whole.extend(edits::turns(&changes, &placed));
+            }
             let kept = fold::Kept {
                 links: &graph.links,
                 left_out: &left_out,
                 gaps: &gaps,
                 beside_gaps: &beside_gaps,
+                turns: match &whole {
+                    Some(whole) => fold::Turns::Whole(whole),
+                    None if straight_turns => fold::Turns::InOrder,
+                    None => fold::Turns::AsAlleles,
+                },
             };
             let (tier, tier_placed) = folded_tier(&graph, kept, &placed, below)?;
             edits::crowded(&tier, &tier_placed, &changes, below as u64)
