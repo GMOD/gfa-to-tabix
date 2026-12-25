@@ -12,8 +12,7 @@ per graph. This page has only what is left to do.
 
 ## State
 
-- **Done and live:** gfa-to-tabix 6.8.0 is on main (753afe4). Its release was still in tests when
-  this was written: `gh release view v6.8.0`. Graph plugin 14.5.0 is hosted, and
+- **Done and live:** gfa-to-tabix 6.8.0 is released (753afe4), graph plugin 14.5.0 is hosted, and
   jbrowse-components main has the lanes (4db71727b4)
 - **Not live:** no hosted file has changed but mouse's, on 12-24. The site also locks gfa-tabix
   14.4.2, so its own haplotype map ignores the marks, mouse's too
@@ -23,7 +22,8 @@ per graph. This page has only what is left to do.
 
 ## Building unattended
 
-Both wait for the 6.8.0 binary, then write to new folders. Nothing uploads.
+Both servers started at about 09:25 UTC on 12-25, from the 6.8.0 release binary, into new
+folders. Nothing uploads.
 
 | where | what | done when |
 |---|---|---|
