@@ -696,6 +696,34 @@ fn astray(alignments: &[Alignment], reference: &HashMap<u64, Offset>) -> Vec<boo
         .collect()
 }
 
+// A contig's pieces, in contig order, with a base left between two that touch.
+// With none between them their walks would read as one that goes from the first
+// to the second, and what the reference has between as deleted, which neither
+// alignment says. It is taken off the one that loses less by it, as one that
+// ends on a base past an insertion loses that too, and else off the second
+fn a_base_apart(pieces: Vec<Alignment>) -> Vec<Alignment> {
+    let mut parted: Vec<Alignment> = Vec::with_capacity(pieces.len());
+    for mut piece in pieces {
+        let (from, to) = piece.query;
+        if let Some(last) = parted.pop_if(|last| last.query.1 == from) {
+            let start = last.query.0;
+            let first = last.clip((start, from - 1));
+            let second = piece.clip((from + 1, to));
+            let left =
+                |clipped: &Option<Alignment>| clipped.as_ref().map_or(0, |a| a.query.1 - a.query.0);
+            if from - start - left(&first) < to - from - left(&second) {
+                parted.extend(first);
+            } else {
+                parted.push(last);
+                let Some(second) = second else { continue };
+                piece = second;
+            }
+        }
+        parted.push(piece);
+    }
+    parted
+}
+
 // A contig's alignments as its W lines: clipped apart, then without the pieces
 // astray, clipped apart again from what is left of each alignment, so that a
 // stretch one astray took from another goes back to it. With the pieces left
@@ -980,7 +1008,7 @@ pub fn run(rgfa: &str, gafs: &[String], gaps: Option<&str>, out_path: &str) -> R
                 astray += 1;
                 astray_bp += alignment.query.1 - alignment.query.0;
             }
-            (name, pieces)
+            (name, a_base_apart(pieces))
         })
         .collect();
     let mut stops = 0;

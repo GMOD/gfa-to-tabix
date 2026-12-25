@@ -6,8 +6,8 @@
 //   bp inserted in s2 and 2 bp deleted from s7: s1 is cut at 5, and the walk is
 //   1 bp shorter than its contig
 // - a secondary alignment, which adds nothing
-// - forward over >s1>s2 at query 70: its first 6 bp are the first walk's, so it
-//   starts at 76, and s1 is cut at 6 too
+// - forward over >s1>s2 at query 70: its first 6 bp are the first walk's and a
+//   base is left between, so it starts at 77, and s1 is cut at 7 too
 //
 // from-gaf-b.gaf:
 // - b#1#ctg reverse over >s2>s3>s4>s5>s6 from query 60 to 1121, with 1011 bp
@@ -74,8 +74,8 @@ fn walks_from_the_alignments() {
         &lines[1..],
         [
             "S\t1\tAAAAA",
-            "S\t8\tC",
-            "S\t9\tCCCC",
+            "S\t8\tCC",
+            "S\t9\tCCC",
             "L\t1\t+\t8\t+\t0M",
             "L\t8\t+\t9\t+\t0M",
             "S\t2\tCCCCCGGGGG",
@@ -101,7 +101,7 @@ fn walks_from_the_alignments() {
             "L\t12\t+\t2\t+\t0M",
             "W\tref\t1\tchr\t0\t60\t>1>8>9>2>3>4>10>5>6",
             "W\ta\t1\tctg\t20\t75\t>8>9>2>7>4>10>5>6",
-            "W\ta\t1\tctg\t76\t90\t>9>2",
+            "W\ta\t1\tctg\t77\t90\t>9>2",
             "W\tb\t1\tctg\t60\t1121\t<6<5<10<11<4<3<2",
             "W\tc\t1\tctg\t0\t1520\t>1>8>9>12>2",
         ]
@@ -278,6 +278,46 @@ fn an_alignment_just_after_another_keeps_its_walk() {
 }
 
 #[test]
+fn alignments_that_touch_or_overlap_are_left_a_base_apart() {
+    // 600 bp on s1 and 400 on s3, either first, that touch or share 50
+    let line = |from: usize, to: usize, node: &str, cigar: &str, bp: usize| {
+        format!(
+            "a#1#c\t1000\t{from}\t{to}\t+\t>{node}\t1000\t0\t{bp}\t1\t1\t60\ttp:A:P\tcg:Z:{cigar}\n"
+        )
+    };
+    let whole = |from: usize, to: usize, node: &str| {
+        line(from, to, node, &format!("{}M", to - from), to - from)
+    };
+    let spans = |gaf: String| {
+        let (walks, _) = on_segments(&[1000, 1000, 1000], &gaf);
+        walks[1..]
+            .iter()
+            .map(|w| w.split('\t').skip(4).take(2).collect::<Vec<_>>().join("-"))
+            .collect::<Vec<_>>()
+    };
+    for shared in [0, 50] {
+        assert_eq!(
+            spans(whole(0, 600, "s1") + &whole(600 - shared, 1000, "s3")),
+            ["0-600", "601-1000"]
+        );
+        assert_eq!(
+            spans(whole(0, 400 + shared, "s1") + &whole(400, 1000, "s3")),
+            ["0-400", "401-1000"]
+        );
+    }
+    // the second starts on a base before an insertion of 100, which it keeps
+    assert_eq!(
+        spans(whole(0, 600, "s1") + &line(600, 1000, "s3", "1M100I299M", 300)),
+        ["0-599", "600-1000"]
+    );
+    // a base apart already
+    assert_eq!(
+        spans(whole(0, 600, "s1") + &whole(601, 1000, "s3")),
+        ["0-600", "601-1000"]
+    );
+}
+
+#[test]
 fn an_alignment_over_a_longer_one_keeps_both_sides_of_it() {
     // the second, reversed over s1, has the first in its middle, and its own
     // insertion lies across the first's start
@@ -290,7 +330,7 @@ fn an_alignment_over_a_longer_one_keeps_both_sides_of_it() {
         [
             "W\ta\t1\tc\t250\t280\t<5",
             "W\ta\t1\tc\t300\t900\t>2",
-            "W\ta\t1\tc\t900\t1000\t>3",
+            "W\ta\t1\tc\t901\t1000\t>3",
         ]
     );
 }
@@ -610,7 +650,7 @@ fn a_stretch_an_alignment_astray_took_goes_back_to_the_one_in_place() {
         .filter(|l| l.starts_with("W\ta"))
         .map(|w| w.split('\t').skip(4).take(2).collect::<Vec<_>>().join("-"))
         .collect();
-    assert_eq!(spans, ["0-600000", "650000-700000", "700000-1300000"]);
+    assert_eq!(spans, ["0-600000", "650000-700000", "700001-1300000"]);
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         !stderr.contains("bp left out, in a longer alignment"),

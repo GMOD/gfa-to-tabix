@@ -416,7 +416,9 @@ gfa-to-tabix graph.walks.gfa.gz --walks --refs ref -o graph
   none, so `--walks --sequences` refuses this GFA. Walks that insert the same
   number of bp at one place share a segment, though their bases can differ
 - Where a contig's alignments overlap, the longest keeps the stretch and the
-  others are clipped to the rest, so a contig's W lines never overlap
+  others are clipped to the rest, so a contig's W lines never overlap. Two that
+  would touch are left a base apart: with nothing between them, what the
+  reference has from one to the next would read as deleted
 - An alignment is left out where it lies on another reference sequence than the
   nearest ones either side that are 10 times as long, or over 1 Mb from where
   the reference goes between them: 0.3% of the aligned bp of 47 rice assemblies,
