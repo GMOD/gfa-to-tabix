@@ -37,7 +37,8 @@ takes from random stretches of the same strain:
   contig within 1 Mb, against 86 of the 245: the walk hops between copies, and each hop forward is
   drawn as a deletion
 
-**The rule to build: a skip is no deletion where the same contig walks the stretch elsewhere.**
+**The rule, built and not released: a skip is no deletion where the same contig walks the stretch
+elsewhere.** bandage-core branch `walked-elsewhere`, `withWalkedSkip` in `src/threadFold.ts`.
 Over each stretch, the bp the contig's own W lines step, divided by its length, is how many times
 the contig walks it ([skips.cpp](../../docs/walks-container/checks/copy-count/skips.cpp) lists the
 skips and measures it). At 0.75 times or more, read off mouse and then held to three species it was
@@ -73,6 +74,22 @@ the part in view does nearly as well, and the reader holds every walk over that 
 
 So a view of 50 kb can lose a real one that a wider view draws. What it says there is still true: the
 contig does walk the reference in view.
+
+**In the viewer, over a 400 kb window at either end of all 465** (`ada:~/claude-scratch/walked-elsewhere/`,
+`drawn.mjs` for what is named and `ink.mjs` for what is drawn): 124 distinct stretches are no longer
+named deletions, 108 with nothing lost, 14 real and 2 that can't be counted. No window draws a skip
+it did not before.
+
+**What it leaves:**
+
+- **Skips inside one walk record, or with no missing bp.** The rule judges breaks alone. Seven false
+  ones in mouse, such as NZO_HlLtJ at chr4:145,162,905-145,221,204, which it walks 1.67 times. They
+  were always drawn, and are now also named, since a contig in more pieces has each told apart. How
+  many there are in all is not counted. Count them by copies before widening the rule: these are
+  joins the aligner ran straight across, so more of them may be real
+- **A jump that changes strand is not judged,** as an inversion's own block is always walked. Beside
+  one, the fold can name reference deleted that another piece walks: 2 of 3,000 random graphs, none
+  of the 930 mouse windows
 
 **Tried and turned down: draw only the net of hops near each other.** With hops within 1 Mb of
 contig summed, 96 of the 179 go, and so do 31 of the 245 that are real.

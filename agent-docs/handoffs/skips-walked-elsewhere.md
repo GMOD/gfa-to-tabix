@@ -1,6 +1,6 @@
 ---
 name: skips-walked-elsewhere
-description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones holds in rice and fly. Next is to build it in bandage-core.
+description: Mouse draws 179 deletions of 10 kb and over where nothing is lost. A rule that removes 118 of them and 3 of the 245 real ones holds in rice and fly, and is built on a bandage-core branch. Next is to show it and release it.
 metadata:
   repo: gfa-to-tabix, bandage-core, jb2hubs
 ---
@@ -12,8 +12,8 @@ rule, what was turned down and what is open. This page has only what it doesn't.
 
 ## State
 
-- Evidence and both test scripts are on main (66b150d). No writer, reader or viewer code has
-  changed, no hosted file has changed, and the mouse page still draws all 465
+- Evidence and test scripts are on main. The viewer's fix is on a branch. No hosted file has changed,
+  and the mouse page still draws all 465
 - The rule: a skip is no deletion where the same contig's walks step the stretch 0.75 times or more
 - Worktree `.claude/worktrees/place-by-neighbours` is level with main and free to reuse or remove
 
@@ -21,12 +21,11 @@ rule, what was turned down and what is open. This page has only what it doesn't.
 
 1. **Done 12-25: the 0.75 holds in rice and fly,** and the part of a skip in view is enough to go by, so
    no tag from the writer is needed. The to-do has the tables
-2. **Build it in the viewer.** Start at `foldedEndKind` (bandage-core `src/threadFold.ts`), which stops
-   a walk that runs past the window across a gap, and the function after it, which lists the breaks
-   inside the reference drawn. Go by the part of the skip in view. The session on
-   `breakpoint-mark` lands first; branch from main after it
-3. **Show BEFORE and AFTER in JBrowse before any release.** Places to use: chr4:145-150 Mb, where 50
-   of the 179 are, and chr14:69,491,735-69,709,985, which is real and must stay
+2. **Done 12-25: built** on bandage-core's local branch `walked-elsewhere` (84984278, on 40.1.1), reviewed
+   once by a fresh reader, not pushed
+3. **Next: the owner sees the pairs, then it is released.** Merge it to bandage-core's main and release,
+   move the graph plugin to that core and release, then `pnpm dep` in `~/src/jbrowse-plugin-list`. No
+   hosted file changes. Another session releases both repos too: ask it first
 
 Trying the viewer before a tag from the writer was the last session's call, not the owner's. A tag is
 a format change, with the reviews that takes.
