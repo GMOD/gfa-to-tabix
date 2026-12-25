@@ -44,6 +44,13 @@ const namesHeld = (text, walkers) => {
   return more ? Number(more[1].replaceAll(',', '')) + 8 === walkers.size : text.split(', ').every(name => walkers.has(name))
 }
 
+// A node of a haplotype's own is titled "in place of" the reference its haplotypes lack, and "between" two bases
+// where one of them does not lack what lies there: it has it elsewhere, in an amount the fold's threshold draws, or
+// the read holds one side of the skip. So which is said goes with the fold and the read, and the bases do not
+const digits = n => n.toLocaleString('en-US')
+const number = text => Number(text.replaceAll(',', ''))
+export const lies = text => text.replace(/, between (.+:)([\d,]+) and ([\d,]+)$/, (said, where, a, b) => (number(b) - number(a) > 1 ? `, in place of ${where}${digits(number(a) + 1)}-${digits(number(b) - 1)}` : said))
+
 // a label the layout may leave out for room says nothing by its absence
 const mayBeLeftOut = c => c.surface.startsWith('label-') || c.surface.startsWith('figure-')
 
@@ -64,7 +71,7 @@ export function compareZoom(narrow, other, walkers) {
         : 'differs'
       : !target
         ? 'unmatched'
-        : texts?.includes(c.text)
+        : texts?.some(text => lies(text) === lies(c.text))
           ? 'same'
           : texts
             ? 'differs'
