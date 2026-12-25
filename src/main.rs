@@ -362,15 +362,19 @@ fn run(cli: Cli) -> Result<(), String> {
             };
             let (mut graph, mut placed) = place_graph(&gfa, graph, reference.as_deref())?;
             let mut left_out = HashSet::new();
+            let mut gaps = fold::Gaps::new();
+            let mut beside_gaps = HashSet::new();
             if drop_n_skips {
-                let (links, gaps) = edits::without_gaps(&graph, &placed)
+                let without = edits::without_gaps(&graph, &placed)
                     .map_err(|e| format!("--drop-n-skips: {e}"))?;
                 eprintln!(
                     "{} links and {} segments at a gap in an assembly left out",
-                    graph.links.len() - links.len(),
-                    gaps.len()
+                    graph.links.len() - without.links.len(),
+                    without.left_out.len()
                 );
-                (graph.links, left_out) = (links, gaps);
+                graph.links = without.links;
+                (left_out, gaps) = (without.left_out, without.gaps);
+                beside_gaps = without.beside_gaps;
             }
             let changes = match &add {
                 Some(list) => {
@@ -386,6 +390,8 @@ fn run(cli: Cli) -> Result<(), String> {
             let kept = fold::Kept {
                 links: &graph.links,
                 left_out: &left_out,
+                gaps: &gaps,
+                beside_gaps: &beside_gaps,
             };
             let (tier, tier_placed) = folded_tier(&graph, kept, &placed, below)?;
             edits::crowded(&tier, &tier_placed, &changes, below as u64)

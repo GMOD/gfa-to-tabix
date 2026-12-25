@@ -12,7 +12,7 @@ use std::thread::{self, JoinHandle};
 use crate::bed::{self, Layout, Line, Row};
 use crate::bubbles;
 use crate::edits;
-use crate::fold::Kept;
+use crate::fold::{Gaps, Kept};
 use crate::gfa::{self, Graph, haplotype, sample};
 use crate::json::{Json, object, text};
 use crate::place::Placed;
@@ -582,6 +582,15 @@ pub fn run(options: &Options) -> Result<(), String> {
         walk_reference(&options.graph, &graph, &placed)
             .map(|reference| (passes_twice(&graph, &reference), reference))
     });
+    let without = edits::without_gaps(&graph, &placed).unwrap_or_else(|why| {
+        eprintln!("note: {why}, so the coarse tier keeps any link across an assembly gap");
+        edits::WithoutGaps {
+            links: graph.links.clone(),
+            left_out: HashSet::new(),
+            gaps: Gaps::new(),
+            beside_gaps: HashSet::new(),
+        }
+    });
     // The rows need no paths, which hold most of a pggb graph's memory.
     graph.paths = Vec::new();
     let route = if placed.from_tags && options.snarls.is_none() {
@@ -643,13 +652,11 @@ pub fn run(options: &Options) -> Result<(), String> {
                 (50, Layout::Contig)
             };
             let tier = options.tier.unwrap_or(default_tier);
-            let (links, left_out) = edits::without_gaps(graph, placed).unwrap_or_else(|why| {
-                eprintln!("note: {why}, so the coarse tier keeps any link across an assembly gap");
-                (graph.links.clone(), HashSet::new())
-            });
             let kept = Kept {
-                links: &links,
-                left_out: &left_out,
+                links: &without.links,
+                left_out: &without.left_out,
+                gaps: &without.gaps,
+                beside_gaps: &without.beside_gaps,
             };
             crate::write_tier(
                 graph,

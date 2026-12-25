@@ -22,19 +22,22 @@ BELOW = "1000"
 # Another haplotype has a gap that lies on r2's N, past which it jumps to r5.
 # r5 turns back on itself at its end. h1 is an insertion with a gap inside it, i1 and i2
 # a route past r4 with one over where they meet, and j1 an insertion with ten N, none by
-# another. r3 ends in a lone N, and r6 in a gap, from which a haplotype jumps to r8
+# another. r3 ends in a lone N, and r6 in a gap, from which a haplotype jumps to r8.
+# k1 is 100 bp in place of r2's gap, and l1 and m1 a route of 100 bp past it
 REFERENCE = [("r1", 0, 3000), ("r2", 3000, 5000), ("r3", 5000, 8000), ("r4", 8000, 12000), ("r5", 12000, 20000),
              ("r6", 20000, 21500), ("r7", 21500, 24000), ("r8", 24000, 25000)]
 ALLELES = [("a1", "alt", 0, 1500), ("a2", "alt", 1500, 1700), ("b1", "alt2", 0, 100), ("c1", "alt2", 140, 240),
            ("d1", "alt3", 0, 1500), ("e1", "alt3", 1500, 1600), ("f1", "alt4", 0, 100),
            ("g1", "alt5", 0, 60), ("g2", "alt5", 60, 160), ("g3", "alt5", 160, 220),
-           ("h1", "alt6", 0, 1500), ("i1", "alt7", 0, 60), ("i2", "alt7", 60, 120), ("j1", "alt8", 0, 1200)]
+           ("h1", "alt6", 0, 1500), ("i1", "alt7", 0, 60), ("i2", "alt7", 60, 120), ("j1", "alt8", 0, 1200),
+           ("k1", "alt9", 0, 100), ("l1", "alt10", 0, 50), ("m1", "alt11", 0, 50)]
 # where the N of a segment that has other bases too start and end
 PARTLY = {"r3": [(2999, 3000)], "r6": [(1488, 1500)], "h1": [(700, 800)], "i1": [(54, 60)], "i2": [(0, 6)],
           "j1": [(at, at + 1) for at in range(100, 1100, 100)]}
 LINKS = ["r1+r2+", "r2+r3+", "r3+r4+", "r4+r5+", "r1+r3+", "r3+r5+", "r3+a1+", "a1+r4+", "r4+a2+", "a2+r5+", "r3+b1+", "b1+c1+",
          "c1+r5+", "r4+d1+", "d1+e1+", "d1+f1+", "f1+r5+", "r5+r5-", "r3+g1+", "g1+g2+", "g2+g3+", "g3+r5+", "r2+r5+",
-         "r5+r6+", "r6+r7+", "r7+r8+", "r6+r8+", "r4+h1+", "h1+r5+", "r3+i1+", "i1+i2+", "i2+r5+", "r7+j1+", "j1+r8+"]
+         "r5+r6+", "r6+r7+", "r7+r8+", "r6+r8+", "r4+h1+", "h1+r5+", "r3+i1+", "i1+i2+", "i2+r5+", "r7+j1+", "j1+r8+",
+         "r1+k1+", "k1+r3+", "r1+l1+", "l1+m1+", "m1+r3+"]
 LIST = ["chr 13000 15000 skip 3 callset DEL-1", "chr 16000 18500 inversion 2 callset INV-1"]
 # Plain GFAs of two chromosomes, which are read by their index: how many groups the links of each
 # join its sequences in, its walks over these segments beside the reference's, and a link of its tier
@@ -146,6 +149,12 @@ def main():
         partly = {segment: spans for segment, spans in PARTLY.items() if segment not in without}
         return fold(write(f"{name}.gfa", gfa(gaps=gaps, partly=partly)), name, "--add", listed, "--drop-n-skips")
 
+    def over_gap(*lost):
+        """The tier of the graph with bases for r2's N, less the skip over it and some links"""
+        links = [link for link in LINKS if link not in ("r1+r3+", *lost)]
+        name = "over" + "".join(c for c in lost[0] if c.isalnum())
+        return fold(write(f"{name}.gfa", gfa(links=links, gaps=("g2",))), name, "--add", listed, "--drop-n-skips")
+
     # the fold merges r1 to r3, whose joins no other kept link shares, into r1
     invented = "chr 0 18500 L r1+ r5.18500+ chr 0 8000 0 chr 18500 20000 0".split()
     plants = {
@@ -169,6 +178,8 @@ def main():
         "a turn at the reference's end lost before the merge": ("missing", folded_without("r5+r5-")),
         "a skip that is no gap missing": ("missing", without(lambda r: is_link(r, "r1+", "r5+"))),
         "a gap in the reference drawn as a skip": ("gaps", filled("r2", "g2")),
+        "a small allele over a gap in the reference drawn": ("gaps", over_gap("r1+l1+", "m1+r3+")),
+        "a route of small alleles over one drawn": ("gaps", over_gap("r1+k1+", "k1+r3+")),
         "a gap in a haplotype drawn as an allele": ("gaps", filled("g2", "r2")),
         "a jump from a gap that lies on the reference's": ("gaps", good + ["chr 0 20000 L r1+ r5+ chr 0 5000 0 chr 12000 13000 0".split()]),
         "a gap inside an insertion drawn": ("gaps", filled("h1", "r2", "g2", without=("h1",))),

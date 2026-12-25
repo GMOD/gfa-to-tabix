@@ -11,8 +11,9 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
+use crate::fold::Gaps;
 use crate::gaps::{LEAST_N, join_overlaps, n_within};
-use crate::gfa::{Graph, Link, parse_u64, text};
+use crate::gfa::{Graph, Link, LinkKey, Path, Step, parse_u64, text};
 use crate::place::{Node, Placed};
 
 pub struct Change {
@@ -289,8 +290,17 @@ pub fn crowded(
     Ok(())
 }
 
-// The links and segments a tier has of its graph where no assembly has a gap: the links
-// it keeps, and the segments it leaves out. A gap is a run of LEAST_N N or more along one
+pub struct WithoutGaps {
+    pub links: Vec<Link>,
+    pub left_out: HashSet<u32>,
+    pub gaps: Gaps,
+    // by their place among the links kept
+    pub beside_gaps: HashSet<usize>,
+}
+
+// What a tier is folded from where no assembly has a gap: the links it keeps, the segments
+// it leaves out, the gaps, which the fold counts as no reference, and the links beside one
+// (beside_gaps). A gap is a run of LEAST_N N or more along one
 // sequence, in however many segments. What is left out:
 //
 // - a segment off the reference that holds some of one, with its links. Its haplotype has
@@ -301,7 +311,7 @@ pub fn crowded(
 //   too says nothing of the reference past it
 //
 // An error names a reference segment that states no bases
-pub fn without_gaps(graph: &Graph, placed: &Placed) -> Result<(Vec<Link>, HashSet<u32>), String> {
+pub fn without_gaps(graph: &Graph, placed: &Placed) -> Result<WithoutGaps, String> {
     let runs = graph.n_runs.as_ref().expect("read with its runs of N");
     let place = |node: u32| placed.nodes[node as usize].as_ref();
     let on_reference = |node: u32| place(node).filter(|place| place.rank == 0);
@@ -316,7 +326,7 @@ pub fn without_gaps(graph: &Graph, placed: &Placed) -> Result<(Vec<Link>, HashSe
             text(&graph.node_ids[node as usize])
         ));
     }
-    let mut gaps: HashMap<u32, Vec<(i64, i64)>> = HashMap::new();
+    let mut gaps = Gaps::new();
     for (&node, runs) in &runs.of {
         if let Some(at) = place(node) {
             let turned = placed.flipped[node as usize];
@@ -343,6 +353,7 @@ pub fn without_gaps(graph: &Graph, placed: &Placed) -> Result<(Vec<Link>, HashSe
         .copied()
         .filter(|&node| place(node).filter(holds_gap).is_some())
         .collect();
+    let beside_gaps = beside_gaps(graph, placed, &left_out)?;
     // the reference base at the end a link leaves or comes to
     let ends_in_gap = |node: u32, at_end: bool| {
         on_reference(node).is_some_and(|at| {
@@ -376,8 +387,91 @@ pub fn without_gaps(graph: &Graph, placed: &Placed) -> Result<(Vec<Link>, HashSe
             }
         }
     };
-    let links = graph.links.iter().filter(kept).copied().collect();
-    Ok((links, left_out))
+    let links: Vec<Link> = graph.links.iter().filter(kept).copied().collect();
+    let is_beside = |&(_, link): &(usize, &Link)| beside_gaps.contains(&link.key());
+    let beside_gaps = links.iter().enumerate().filter(is_beside).map(|(i, _)| i);
+    Ok(WithoutGaps {
+        beside_gaps: beside_gaps.collect(),
+        links,
+        left_out,
+        gaps,
+    })
+}
+
+// The links that paths take only on a detour with a gap on it, where a detour is what a path
+// has between two steps on the reference. Leaving the gap out parts the detour in two. Where
+// another path goes round the gap's place, as through a repeat both have, the two are joined
+// again into a way that no path takes without the gap.
+//
+// An error names a path that steps from one segment to another with no link between: paths
+// cut down to some of their steps don't say which links they take
+fn beside_gaps(
+    graph: &Graph,
+    placed: &Placed,
+    gaps: &HashSet<u32>,
+) -> Result<HashSet<LinkKey>, String> {
+    let mut beside: HashMap<LinkKey, (usize, [Step; 2])> = HashMap::new();
+    if gaps.is_empty() {
+        return Ok(HashSet::new());
+    }
+    let on_reference = |step: &Step| {
+        let place = placed.nodes[step.node() as usize].as_ref();
+        place.is_some_and(|place| place.rank == 0)
+    };
+    // each detour, the steps on the reference it lies between with it, and whether it has a gap
+    let detours = |path: &Path, each: &mut dyn FnMut(&[Step], bool)| {
+        let mut from = 0;
+        let mut gap = false;
+        let last = path.steps.len().saturating_sub(1);
+        for (i, step) in path.steps.iter().enumerate() {
+            gap |= gaps.contains(&step.node());
+            if on_reference(step) || i == last {
+                each(&path.steps[from..=i], gap);
+                (from, gap) = (i, false);
+            }
+        }
+    };
+    let link = |pair: &[Step]| {
+        let link = Link {
+            source: pair[0].node(),
+            source_reversed: pair[0].reversed(),
+            target: pair[1].node(),
+            target_reversed: pair[1].reversed(),
+        };
+        link.key()
+    };
+    for (i, path) in graph.paths.iter().enumerate() {
+        detours(path, &mut |steps, gap| {
+            if gap {
+                let pairs = steps.windows(2).map(|p| (link(p), (i, [p[0], p[1]])));
+                beside.extend(pairs);
+            }
+        });
+    }
+    let mut unlinked: HashSet<LinkKey> = beside.keys().copied().collect();
+    for link in &graph.links {
+        unlinked.remove(&link.key());
+    }
+    if let Some((path, [a, b])) = unlinked.iter().map(|key| beside[key]).min_by_key(|u| u.0) {
+        let name = |step: Step| text(&graph.node_ids[step.node() as usize]);
+        return Err(format!(
+            "path {} steps from segment {} to {}, and no link joins them. Paths that lack \
+             some of their steps don't say what they have beside a gap",
+            text(&graph.paths[path].name),
+            name(a),
+            name(b),
+        ));
+    }
+    for path in &graph.paths {
+        detours(path, &mut |steps, gap| {
+            if !gap {
+                for pair in steps.windows(2) {
+                    beside.remove(&link(pair));
+                }
+            }
+        });
+    }
+    Ok(beside.into_keys().collect())
 }
 
 #[cfg(test)]
@@ -412,10 +506,48 @@ mod tests {
         let kept = crate::fold::Kept {
             links: &graph.links,
             left_out: &HashSet::new(),
+            gaps: &Gaps::new(),
+            beside_gaps: &HashSet::new(),
         };
         let (tier, placed) = crate::folded_tier(&graph, kept, &placed, below as i64)?;
         crowded(&tier, &placed, &changes, below)?;
         Ok(rows(&tier, &placed))
+    }
+
+    // the segments off the reference in a tier under `below` folded without its gaps, where
+    // x and y are off it, r1 and r5 are 100 bp of reference and r2 to r4 lie between
+    fn off_the_reference(middle: [&str; 3], lines: &[&str], below: u64) -> Vec<String> {
+        tier_without_gaps(middle, lines, below)
+            .into_iter()
+            .filter(|row| row.starts_with(['x', 'y']) && !row.contains('+'))
+            .collect()
+    }
+
+    fn tier_without_gaps(middle: [&str; 3], lines: &[&str], below: u64) -> Vec<String> {
+        let mut text = Vec::new();
+        let flank = A.repeat(10);
+        let mut start = 0;
+        for (i, bases) in [&flank, middle[0], middle[1], middle[2], &flank]
+            .iter()
+            .enumerate()
+        {
+            text.push(format!("S r{} {bases} SN:Z:chr SO:i:{start} SR:i:0", i + 1));
+            start += bases.len();
+        }
+        text.extend((1..5).map(|i| format!("L r{i} + r{} + 0M", i + 1)));
+        text.extend(lines.iter().map(|line| line.to_string()));
+        let text = gfa(&text.iter().map(String::as_str).collect::<Vec<_>>());
+        let graph = Graph::read_with_n(text.as_bytes()).unwrap();
+        let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
+        let kept = without_gaps(&graph, &placed).unwrap();
+        let kept = crate::fold::Kept {
+            links: &kept.links,
+            left_out: &kept.left_out,
+            gaps: &kept.gaps,
+            beside_gaps: &kept.beside_gaps,
+        };
+        let (tier, placed) = crate::folded_tier(&graph, kept, &placed, below as i64).unwrap();
+        rows(&tier, &placed)
     }
 
     fn rows(graph: &Graph, placed: &Placed) -> Vec<String> {
@@ -595,17 +727,23 @@ mod tests {
 
     // the links and segments left out of a graph
     fn left_out(text: &str) -> Result<Vec<String>, String> {
+        left_out_on(text, None)
+    }
+
+    fn left_out_on(text: &str, reference: Option<&str>) -> Result<Vec<String>, String> {
         let graph = Graph::read_with_n(text.as_bytes()).unwrap();
-        let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
-        let (kept, segments) = without_gaps(&graph, &placed)?;
-        let kept: HashSet<_> = kept.iter().map(Link::key).collect();
+        let (graph, placed) = crate::place_graph("test", graph, reference).unwrap();
+        let WithoutGaps {
+            links, left_out, ..
+        } = without_gaps(&graph, &placed)?;
+        let kept: HashSet<_> = links.iter().map(Link::key).collect();
         let name = |node: u32| String::from_utf8_lossy(&graph.node_ids[node as usize]).into_owned();
         let links = graph
             .links
             .iter()
             .filter(|link| !kept.contains(&link.key()));
         let links = links.map(|link| format!("{} {}", name(link.source), name(link.target)));
-        let mut out: Vec<String> = links.chain(segments.into_iter().map(name)).collect();
+        let mut out: Vec<String> = links.chain(left_out.into_iter().map(name)).collect();
         out.sort();
         Ok(out)
     }
@@ -712,5 +850,169 @@ mod tests {
             "W s 1 h 0 40 >r1<x>y>r2",
         ]);
         assert_eq!(left_out(&text).unwrap(), ["r1 x", "x", "x y", "y", "y r2"]);
+    }
+
+    #[test]
+    fn a_small_allele_across_a_gap_in_the_reference_is_no_deletion() {
+        let (gap, known) = (N.repeat(30), A.repeat(10));
+        let x = "S x ACGTACGT SN:Z:h SO:i:0 SR:i:1";
+        let across = ["L r1 + x + 0M", "L x + r5 + 0M"];
+        let tier = |middle: [&str; 3], below| {
+            off_the_reference(middle, &[&[x][..], &across].concat(), below)
+        };
+        // 300 bp of N and 200 known, where 300 known would be kept
+        assert_eq!(tier([&known, &gap, &known], 100), [""; 0]);
+        assert_eq!(tier([&known, &A.repeat(30), &known], 100), ["x 0-8"]);
+        // a gap under half of it: the 200 known bases count
+        let short = N.repeat(19);
+        assert_eq!(tier([&known, &short, &known], 200), ["x 0-8"]);
+        assert_eq!(tier([&known, &short, &known], 201), [""; 0]);
+    }
+
+    #[test]
+    fn a_route_of_small_alleles_across_a_gap_in_the_reference_is_no_deletion() {
+        let route = [
+            "S x ACGTACGT SN:Z:h SO:i:0 SR:i:1",
+            "S y ACGTACGT SN:Z:g SO:i:0 SR:i:1",
+            "L r1 + x + 0M",
+            "L x + y + 0M",
+            "L y + r5 + 0M",
+        ];
+        let known = A.repeat(10);
+        assert_eq!(
+            off_the_reference([&known, &A.repeat(30), &known], &route, 100),
+            ["x 0-8", "y 0-8"]
+        );
+        assert_eq!(
+            off_the_reference([&known, &N.repeat(30), &known], &route, 100),
+            [""; 0]
+        );
+    }
+
+    #[test]
+    fn an_allele_as_long_as_the_gap_it_fills_stays_and_a_shorter_one_goes() {
+        let tier = |bp: usize, lines: &[&str]| {
+            let x = format!("S x {} SN:Z:h SO:i:0 SR:i:1", A.repeat(bp / 10));
+            let y = "S y ACGTACGT SN:Z:g SO:i:0 SR:i:1";
+            let lines = [&[&x[..], y, "L r1 + x + 0M"][..], lines].concat();
+            off_the_reference([&A.repeat(10), &N.repeat(30), &A.repeat(10)], &lines, 100)
+        };
+        let straight = ["L x + r5 + 0M"];
+        assert_eq!(tier(500, &straight), ["x 0-500"]);
+        assert_eq!(tier(490, &straight), [""; 0]);
+        // through a small allele on its way back
+        let through = ["L x + y + 0M", "L y + r5 + 0M"];
+        assert_eq!(tier(500, &through), ["x 0-500", "y 0-8"]);
+        assert_eq!(tier(490, &through), [""; 0]);
+        // one that hangs by its other end from the far side of the gap turns, and skips nothing
+        assert_eq!(tier(490, &["L x + r4 - 0M"]), ["x 0-490"]);
+    }
+
+    #[test]
+    fn two_alleles_that_stay_are_not_joined_into_a_way_across_the_gap() {
+        // x and z are as long as the 500 bp they replace, and h3 goes from the first 10 bp of
+        // x to the last 10 of z
+        let long = A.repeat(49);
+        let lines = |cross: &str| {
+            let segments = [
+                format!("S x1 {A} SN:Z:h SO:i:0 SR:i:1"),
+                format!("S x2 {long} SN:Z:h SO:i:10 SR:i:1"),
+                format!("S z1 {long} SN:Z:g SO:i:0 SR:i:1"),
+                format!("S z2 {A} SN:Z:g SO:i:490 SR:i:1"),
+            ];
+            let links = [
+                "L r1 + x1 + 0M",
+                "L x1 + x2 + 0M",
+                "L x2 + r5 + 0M",
+                "L r1 + z1 + 0M",
+                "L z1 + z2 + 0M",
+                "L z2 + r5 + 0M",
+                cross,
+            ];
+            segments
+                .into_iter()
+                .chain(links.map(String::from))
+                .collect::<Vec<_>>()
+        };
+        let links = |middle: &str| {
+            let lines = lines("L x1 + z2 + 0M");
+            let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
+            tier_without_gaps([&A.repeat(10), middle, &A.repeat(10)], &lines, 100)
+        };
+        assert!(links(&A.repeat(30)).contains(&"x1+ z2+".to_string()));
+        let left = links(&N.repeat(30));
+        assert!(!left.contains(&"x1+ z2+".to_string()), "{left:?}");
+        assert!(left.contains(&"x1 0-500".to_string()), "{left:?}");
+        assert!(left.contains(&"z1 0-500".to_string()), "{left:?}");
+    }
+
+    // the reference is r1 to r5, 100 bp each but for r3's 300. h leaves it after r1 for x, has
+    // a gap, then y, and comes back at r5. g steps from x to y with no gap and goes on to r2
+    const PARTED: [&str; 15] = [
+        "L r1 + r2 + 0M",
+        "L r2 + r3 + 0M",
+        "L r3 + r4 + 0M",
+        "L r4 + r5 + 0M",
+        "L r1 + x + 0M",
+        "L x + n + 0M",
+        "L n + y + 0M",
+        "L x + y + 0M",
+        "L y + z + 0M",
+        "L z + r2 + 0M",
+        "L y + r5 + 0M",
+        "W r 0 chr 0 700 >r1>r2>r3>r4>r5",
+        "W s 1 h 0 230 >r1>x>n>y>r5",
+        "W s 2 g 0 230 >r1>x>y>z>r2",
+        "",
+    ];
+
+    // the segments off the reference in PARTED's tier under 100 bp, its last line as given
+    // and its first links left out
+    fn parted(last: &str, lacks: &str) -> Result<Vec<String>, String> {
+        let mut lines: Vec<String> = [("r1", 10), ("r2", 10), ("r3", 30), ("r4", 10), ("r5", 10)]
+            .iter()
+            .map(|(name, tens)| format!("S {name} {}", A.repeat(*tens)))
+            .collect();
+        lines.extend(["x", "y", "z"].map(|name| format!("S {name} {A}")));
+        lines.push(format!("S n {N}"));
+        lines.extend(
+            PARTED
+                .iter()
+                .filter(|l| **l != lacks)
+                .map(|l| l.to_string()),
+        );
+        lines.push(last.into());
+        lines.retain(|line| !line.is_empty());
+        let text = gfa(&lines.iter().map(String::as_str).collect::<Vec<_>>());
+        let graph = Graph::read_with_n(text.as_bytes()).unwrap();
+        let (graph, placed) = crate::place_graph("test", graph, Some("r")).unwrap();
+        let kept = without_gaps(&graph, &placed)?;
+        let kept = crate::fold::Kept {
+            links: &kept.links,
+            left_out: &kept.left_out,
+            gaps: &kept.gaps,
+            beside_gaps: &kept.beside_gaps,
+        };
+        let (tier, placed) = crate::folded_tier(&graph, kept, &placed, 100)?;
+        let mut rows = rows(&tier, &placed);
+        rows.retain(|row| !row.starts_with('r') && !row.contains('+'));
+        Ok(rows)
+    }
+
+    #[test]
+    fn the_two_sides_of_a_gap_make_no_deletion_through_another_path() {
+        assert_eq!(parted("", "").unwrap(), [""; 0]);
+        // one path that goes that way with no gap makes it a deletion
+        let gapless = "W s 3 i 0 220 >r1>x>y>r5";
+        assert_eq!(parted(gapless, "").unwrap(), ["x 100-110", "y 120-130"]);
+    }
+
+    #[test]
+    fn paths_that_lack_some_of_their_steps_are_refused() {
+        assert_eq!(
+            parted("", "L x + n + 0M").unwrap_err(),
+            "path s#1#h steps from segment x to n, and no link joins them. Paths that lack some \
+             of their steps don't say what they have beside a gap"
+        );
     }
 }

@@ -921,6 +921,38 @@ fn the_tier_leaves_out_a_link_across_an_assembly_gap() {
     fs::remove_dir_all(&dir).unwrap();
 }
 
+// build drops the paths once the graph is placed, and what they have beside a gap is
+// read from them
+#[test]
+fn the_tier_has_no_deletion_that_only_the_two_sides_of_a_gap_make() {
+    let dir = scratch();
+    let at = |name: &str| dir.join(name).to_str().unwrap().to_string();
+    let (long, bases) = ("A".repeat(20_000), "C".repeat(100));
+    let steps = [
+        ("ref\t0\tchr\t0\t60000", ">1>2>3"),
+        ("alt\t1\tctg\t0\t40250", ">1>4>5>6>3"),
+        ("other\t1\tctg\t0\t60200", ">1>4>6>2>3"),
+    ];
+    let mut text = format!("S\t1\t{long}\nS\t2\t{long}\nS\t3\t{long}\nS\t4\t{bases}\n");
+    text += &format!("S\t6\t{bases}\nS\t5\t{}\n", "N".repeat(50));
+    for (from, to) in ["12", "23", "14", "45", "56", "46", "62", "63"].map(|l| l.split_at(1)) {
+        text += &format!("L\t{from}\t+\t{to}\t+\t0M\n");
+    }
+    for (name, steps) in steps {
+        text += &format!("W\t{name}\t{steps}\n");
+    }
+    fs::write(at("gap.gfa"), text).unwrap();
+    let output = build(
+        &dir,
+        &[&at("gap.gfa"), "-o", &at("out"), "--reference", "ref"],
+        None,
+    );
+    assert!(output.status.success(), "{output:?}");
+    let tier = gunzip(&dir.join("out.fold10000.graph.bed.gz"));
+    assert!(!tier.contains("\t4\t") && !tier.contains("\t6\t"), "{tier}");
+    fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn a_graph_and_an_output_prefix_are_required() {
     let output = spawn(

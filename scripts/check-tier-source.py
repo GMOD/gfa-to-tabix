@@ -30,10 +30,14 @@ fails on:
             allele of --below or more leads on from to the reference, each way along
             it
   gaps      with --drop-n-skips, where a gap is a run of 10 N or more along one sequence,
-            in however many segments: a kept skip over reference at least half gaps, a
-            kept segment off the reference that holds some of one, or a link, not the
+            in however many segments: a kept skip over reference at least half gaps, or a
+            way through segments off the reference over such reference that is shorter than
+            it; a kept segment off the reference that holds some of one, or a link, not the
             reference's own, at a reference base in one. An index doesn't say which
-            segments it turned round, so where that alone settles it either is right
+            segments it turned round, so where that alone settles it either is right.
+            So is a way that runs through a link which W lines take only on a detour with a
+            gap on it. What the tier lacks is not missing where it would make either way, and
+            N counts for nothing in the reference an allele, a route or a skip passes
   crowded   reference under a tenth of --below beside a listed end that none of the
             graph's own changes shares, where it most likely repeats one of them
   the list  a line without a source, or one the graph holds already
@@ -48,6 +52,7 @@ import heapq
 import itertools
 import subprocess
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 
@@ -56,6 +61,12 @@ if(t=="LN:i:"&&$3=="*")l=v;else if(t=="SN:Z:")sn=v;else if(t=="SO:i:")so=v;else 
 print "S",$2,l,sn,so,sr} $1=="L"{print "L",$2,$3,$4,$5}"""
 N_RUNS = r"""$1=="S"{at=0;while(match($3,/[Nn]+/)){print $2,at+RSTART-1,at+RSTART+RLENGTH-1
 at+=RSTART+RLENGTH-1;$3=substr($3,RSTART+RLENGTH)}}"""
+# The steps of W lines, one a row, which a row that starts with W parts. The first two files name
+# the segments that hold a gap and the reference's. Prints the neighbours on each detour from the
+# reference that has a gap, or with a third file those of its pairs that a detour with none has
+DETOURS = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{gap[$1];next} FILENAME==ARGV[2]{on[$1];next} FILENAME!="-"{asked[$1];third=1;next}
+function done(i){if(g!=third)for(i=0;i<n;i++)print pair[i];n=g=0} /^W\t/{done();last="";next}
+{if(last!=""){k=last" "$1;if(!third||k in asked)pair[n++]=k} last=$1;if($1 in gap)g=1;if($1 in on)done()} END{done()}"""
 # the sequences each row of an index names: the one it is filed on, a link's two, a node's own
 NAMED = r"""{s=$1;if($4=="L")s=s FS $7 FS $11;else if(NF>8)s=s FS $7} !(s in seen){seen[s];print s}"""
 
@@ -249,7 +260,7 @@ def alleles_of(segments, links):
     return runs, run_at
 
 
-def routes_missing(segments, links, is_held, is_drawn, below):
+def routes_missing(segments, links, is_held, is_drawn, below, skipped):
     """Pairs of reference ends that a segment the tier lacks and its shortest way
     back from each side join by --below or more, and that no route of the tier's
     links joins so. Ties between ways go by name, as the fold's do"""
@@ -321,7 +332,7 @@ def routes_missing(segments, links, is_held, is_drawn, below):
                 offer((n, end_of[3]), key[0] + length[name], ways[state][1], state)
 
     def size(bp, a, b):
-        return max(bp, abs(a[2] - b[2]) if a[0] == b[0] else 0)
+        return skipped(bp, a, b) if a[0] == b[0] else bp
 
     def holds(a, b):
         """Whether some route along the tier's links joins a to b"""
@@ -357,6 +368,49 @@ def routes_missing(segments, links, is_held, is_drawn, below):
     return [(a, b, bp) for (a, b), bp in pairs.items() if not holds(a, b)]
 
 
+def landings(e, leads, beyond, beside):
+    """The reference that ways on from an end come to, each with whether a link on the way is
+    beside a gap, by the least sequence off the reference on it"""
+    found, seen, heap = {}, set(), [(0, e, False)]
+    while heap and len(seen) < 100_000:
+        bp, e, by_gap = heapq.heappop(heap)
+        if (e, by_gap) in seen:
+            continue
+        seen.add((e, by_gap))
+        for entered in leads.get(e, ()):
+            now = by_gap or min((e, entered), (entered, e)) in beside
+            if entered[1] == 0:
+                found.setdefault((entered, now), bp)
+            elif entered in beyond:
+                heapq.heappush(heap, (bp + abs(beyond[entered][2] - entered[2]), beyond[entered], now))
+    return found
+
+
+def beside_gaps(args, n_runs):
+    """The pairs of segments, in name order, that W lines step between only on a detour with a gap"""
+    on_reference = [c[4] for c in awk('$4=="N"&&$6==0', args.index)]
+    holds = set(n_runs) - set(on_reference)
+
+    def steps(*names):
+        with tempfile.TemporaryDirectory() as folder:
+            files = [f"{folder}/{i}" for i in range(len(names))]
+            for path, some in zip(files, names):
+                with open(path, "w") as out:
+                    out.writelines(f"{name}\n" for name in some)
+            reader = "zcat" if args.gfa.endswith(".gz") else "cat"
+            command = f"{reader} \"$0\" | grep '^W' | tr '<>' '\\n\\n' | awk \"$1\" \"${{@:2}}\" - | sort -u"
+            with subprocess.Popen(["bash", "-o", "pipefail", "-c", command, args.gfa, DETOURS, *files],
+                                  stdout=subprocess.PIPE, text=True) as run:
+                yield from (line.rstrip("\n") for line in run.stdout)
+
+    if not holds:
+        return set()
+    beside = set(steps(holds, on_reference))
+    both_ways = beside | {" ".join(pair.split(" ")[::-1]) for pair in beside}
+    taken = {tuple(sorted(pair.split(" "))) for pair in steps(holds, on_reference, both_ways)}
+    return {tuple(sorted(pair.split(" "))) for pair in beside} - taken
+
+
 def tier_of(path):
     """The tier's segments, by id, its links, and the ids it gives two segments"""
     tier, tier_links, twice = {}, set(), set()
@@ -374,12 +428,15 @@ def tier_of(path):
     return tier, tier_links, twice
 
 
-def check(args, n_runs, sequences, changes, tier, tier_links):
+def check(args, n_runs, pairs_by_gaps, sequences, changes, tier, tier_links):
     """How many segments, links and listed changes the graph has, or a group of its
     sequences, and what is wrong with the tier there"""
     gc.disable()
     segments, links = source_of(args, sequences)
     # n_runs is empty without --drop-n-skips
+    # the links between two segments that W lines go between only beside a gap
+    ends = {e: name for name, s in segments.items() for e in ((*s[:3], "S"), (*s[:2], s[3], "E"))} if pairs_by_gaps else {}
+    beside = {k for k in links if tuple(sorted(str(ends.get(e)) for e in k)) in pairs_by_gaps}
     readings = [gaps_on(segments, n_runs, turned) for turned in ([False] if args.index is None else [False, True])]
 
     def over(k, gaps):
@@ -409,6 +466,18 @@ def check(args, n_runs, sequences, changes, tier, tier_links):
             gap_ends |= {(sequence, rank, start, "S"), (sequence, rank, stop, "E")}
     over_gap = {k for k in links | tier_links if settled([over(k, gaps) for gaps in readings], k in tier_links)}
     links = {k for k in links if gap_ends.isdisjoint(k) and k not in over_gap}
+
+    def skipped(own, a, b):
+        """The size of a change with own bp in place of the reference between two ends: its
+        known bases, and nothing where at least half is gaps and own is shorter. By the
+        reading of the graph that makes it the least"""
+        low, high = sorted((a, b), key=lambda e: (e[2], e[3] == "S"))
+        reference = high[2] - low[2]
+        if (low[3], high[3]) != ("E", "S"):
+            return max(own, reference)
+        gap = max(in_gaps(gaps, low[0], low[2], high[2]) for gaps in readings)
+        return 0 if gap and own < reference <= 2 * gap else max(own, reference - gap)
+
     runs, run_at = alleles_of(segments, links)
     problems = collections.defaultdict(list)
 
@@ -418,13 +487,12 @@ def check(args, n_runs, sequences, changes, tier, tier_links):
         for a, b in (k, k[::-1]):
             if a[1] and not b[1]:
                 spans = hooks[id(run_at[a])]
-                low, high = spans.get(b[0], (b[2], b[2]))
-                spans[b[0]] = (min(low, b[2]), max(high, b[2]))
+                low, high = spans.get(b[0], (b, b))
+                spans[b[0]] = (min(low, b, key=lambda e: (e[2], e[3] == "S")), max(high, b, key=lambda e: (e[2], e[3] == "S")))
 
     def size(run):
-        spans = hooks.get(id(run), {})
-        replaced = [high - low for low, high in spans.values()] if len(spans) == 1 else []
-        return max([run[1] - run[0], *replaced])
+        spans, own = hooks.get(id(run), {}), run[1] - run[0]
+        return skipped(own, *next(iter(spans.values()))) if len(spans) == 1 else own
 
     added, listed_ends = set(), collections.defaultdict(set)
     for at, sequence, start, stop, kind in changes:
@@ -462,7 +530,7 @@ def check(args, n_runs, sequences, changes, tier, tier_links):
     for k in added - tier_links:
         problems["missing"].append(f"listed link {k}")
     for k in links - tier_links:
-        if k[0][1] == 0 and jumps(k) >= args.below:
+        if k[0][1] == 0 and jumps(k) >= args.below and skipped(0, *k) >= args.below:
             problems["missing"].append(f"skip {k}")
     for (sequence, rank), spans in held.items():
         spans.sort()
@@ -535,13 +603,78 @@ def check(args, n_runs, sequences, changes, tier, tier_links):
                 heapq.heappush(heap, (bp + stop - start, other))
         return False
 
+    def ends_beyond(nodes):
+        """The other end of each segment off the reference, by either"""
+        ends = {(s, r, start, "S"): (s, r, stop, "E") for s, r, start, stop in nodes if r}
+        return ends | {b: a for a, b in ends.items()}
+
+    source_ways = []
+
+    def is_for_a_gap(own, a, b, by_gap):
+        """Whether a way with own bp between two ends on the reference says nothing for a gap"""
+        low, high = sorted((a, b), key=lambda e: e[2])
+        return a[0] == b[0] and a[2] != b[2] and (skipped(own, a, b) == 0 or by_gap and (
+            low[3], high[3]) == ("E", "S") and own < high[2] - low[2])
+
+    def over_a_gap(ways):
+        """Whether two ends on the reference, each reached by one of two ways out of something
+        with so much sequence on the way, are over a gap that the way between is shorter than"""
+        return any(is_for_a_gap(m + n, a, b, i or j)
+                   for (a, i), m in ways[0].items() for (b, j), n in ways[1].items())
+
+    def is_over_a_gap(pieces):
+        """The same of a way through any of some links or segments, each its two ends and bp"""
+        if not any(readings):
+            return False
+        if not source_ways:
+            leads = collections.defaultdict(list)
+            for k in links:
+                if k[0][1] or k[1][1]:
+                    leads[k[0]].append(k[1])
+                    leads[k[1]].append(k[0])
+            source_ways.extend((leads, ends_beyond(segments.values())))
+        leads, beyond = source_ways
+        for a, b, own, by_gap in pieces:
+            ways = [{(e, by_gap): 0} if on else landings(e, leads, beyond, beside) for e, on in (a, b)]
+            if over_a_gap([{(e, by_gap or i): bp + own for (e, i), bp in ways[0].items()}, ways[1]]):
+                return True
+        return False
+
+    def through(k):
+        """A link as a piece of a way: from each of its segments on, by the other end"""
+        out, own = [], 0
+        for e in k:
+            if e[1]:
+                sequence, rank, start, stop = segment_at[e]
+                own += stop - start
+                out.append(((sequence, rank, stop, "E") if e[3] == "S" else (sequence, rank, start, "S"), False))
+            else:
+                out.append((e, True))
+        return [(*out, own, k in beside)]
+
+    segment_at = {e: s for s in segments.values() if s[1] for e in ((*s[:3], "S"), (*s[:2], s[3], "E"))}
+
+    def along(run):
+        """The segments of a run, as pieces"""
+        return [(((*s[:3], "S"), False), ((*s[:2], s[3], "E"), False), s[3] - s[2], False)
+                for s in segments.values() if s[1] and run_at.get((*s[:3], "S")) is run]
+
+    # a way over a gap in the tier itself
+    tier_beyond = ends_beyond(tier.values())
+    for e in [e for e in out_of if e[1] == 0 and e[3] == "E"] if any(readings) else ():
+        for (b, by_gap), own in landings(e, out_of, tier_beyond, beside).items():
+            if e[0] == b[0] and b[3] == "S" and b[2] - e[2] >= args.below and own < b[2] - e[2] and (by_gap or all(
+                    b[2] - e[2] <= 2 * in_gaps(gaps, e[0], e[2], b[2]) for gaps in readings)):
+                problems["gaps"].append(f"{own} bp {'beside a gap' if by_gap else 'over N'} in place of {e[0]}:{e[2]}-{b[2]}")
+
     for k in links - tier_links:
         # skips along the reference are looked at above, and the reference brings
         # the ends of a small one that near
-        along = k[0][1] == 0 and jumps(k)
-        if along or None in (place(k[0]), place(k[1])) or is_drawn(k) or is_small(k) and near(k):
+        along_reference = k[0][1] == 0 and jumps(k)
+        if along_reference or None in (place(k[0]), place(k[1])) or is_drawn(k) or is_small(k) and near(k):
             continue
-        problems["missing"].append(f"link {k}")
+        if not is_over_a_gap(through(k)):
+            problems["missing"].append(f"link {k}")
 
     # the ends of segments off the reference that a walk along the tier's links leads
     # from to it, going into each segment by one end and out by the other
@@ -572,19 +705,26 @@ def check(args, n_runs, sequences, changes, tier, tier_links):
             if rank:
                 ends = (sequence, rank, start, "S"), (sequence, rank, stop, "E")
                 beyond |= dict([ends, ends[::-1]])
+    def gone_for_a_gap(a, b):
+        """Whether the tier lacks a link that would make a way over a gap"""
+        k = min((a, b), (b, a))
+        return any(readings) and not is_drawn(k) and is_over_a_gap(through(k))
+
     # the ends no walk leads on from, which is each end met on a search that found none
     nowhere = set()
     for ends in ends_of.values():
         for e in ends:
             seen, ahead, found = {e}, [e], False
             while ahead and not found:
-                entered = leads.get(ahead.pop(), ())
+                left = ahead.pop()
+                entered = [b for b in leads.get(left, ()) if not gone_for_a_gap(left, b)]
                 found = any(b[1] == 0 for b in entered)
                 more = {beyond[b] for b in entered if b[1]} - seen - nowhere
                 seen |= more
                 ahead.extend(more)
             if found:
-                problems["missing"].append(f"the way to the reference from {e}")
+                if not is_over_a_gap(along(run_at[e])):
+                    problems["missing"].append(f"the way to the reference from {e}")
                 break
             nowhere |= seen
     whole_starts = {(sequence, start) for sequence, rank, start, _ in segments.values() if rank == 0}
@@ -601,13 +741,15 @@ def check(args, n_runs, sequences, changes, tier, tier_links):
         last = bisect.bisect_left(spans, (stop, 0))
         return sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last]) >= stop - start
 
-    for a, b, bp in routes_missing(segments, links, is_held, is_drawn, args.below):
+    for a, b, bp in routes_missing(segments, links, is_held, is_drawn, args.below, skipped):
         problems["missing"].append(f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {bp} bp")
     for (sequence, rank), run in runs:
         start, stop = run
         if rank and size(run) < args.below:
             continue
         if not is_held((sequence, rank, start, stop)):
+            if rank and is_over_a_gap(along(run)):
+                continue
             what = "allele" if rank else "reference"
             problems["missing"].append(f"{what} {sequence}:{start}-{stop}, {size(run)} bp")
     return (len(segments), len(links), len(changes)), dict(problems)
@@ -640,9 +782,10 @@ def main():
         with ProcessPoolExecutor(args.jobs) as pool:
             groups = groups_of(args, pool, sequences, changes, tier, tier_links)
             print(f"groups of sequences that links join: {len(groups)}", flush=True)
-            results = list(pool.map(partial(check, args, n_runs), *zip(*groups)))
+            pairs_by_gaps = beside_gaps(args, n_runs) if args.drop_n_skips else set()
+            results = list(pool.map(partial(check, args, n_runs, pairs_by_gaps), *zip(*groups)))
     else:
-        results = [check(args, n_runs, None, changes, tier, tier_links)]
+        results = [check(args, n_runs, set(), None, changes, tier, tier_links)]
     segments, links, listed = map(sum, zip(*(counts for counts, _ in results)))
     problems = collections.defaultdict(list)
     for name in twice:

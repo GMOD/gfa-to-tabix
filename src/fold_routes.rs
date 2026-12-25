@@ -115,13 +115,39 @@ pub fn ways_back(work: &Work, kept: &[bool], first: First) -> Vec<Option<Way>> {
     ways
 }
 
-fn between(work: &Work, a: Landing, b: Landing) -> i64 {
-    let (m, n) = (&work.nodes[a.0], &work.nodes[b.0]);
+// The size of the route that a run of `own` bp makes with the way back from a state at each
+// end of it
+pub fn route_size(work: &Work, own: i64, ends: [State; 2], ways: &[Option<Way>]) -> i64 {
+    let [a, b] = ends.map(|state| ways[state].as_ref().expect("the state has a way"));
+    let own = own + a.bp + b.bp;
+    let (m, n) = (&work.nodes[a.landing.0], &work.nodes[b.landing.0]);
     if m.sequence == n.sequence && m.rank == n.rank {
-        (at(n, b.1) - at(m, a.1)).abs()
+        let feet = [a, b].map(|w| (at(&work.nodes[w.landing.0], w.landing.1), w.landing.1));
+        let [lo, hi] = if feet[0].0 <= feet[1].0 {
+            feet
+        } else {
+            [feet[1], feet[0]]
+        };
+        let beside_gap = ends.iter().any(|&state| goes_beside_gap(work, state, ways));
+        work.size(own, m.sequence, lo, hi, beside_gap)
     } else {
-        0
+        own
     }
+}
+
+fn goes_beside_gap(work: &Work, from: State, ways: &[Option<Way>]) -> bool {
+    let mut next = Some(from);
+    while let Some(state) = next {
+        let way = ways[state].expect("a way back runs through states with one");
+        let into = way
+            .next
+            .map_or(state_of(way.landing.0, way.landing.1), |s| s ^ 1);
+        if work.is_beside_gap(state, into) {
+            return true;
+        }
+        next = way.next;
+    }
+    false
 }
 
 // whether two ways back run through no segment twice, the one between them
@@ -158,7 +184,8 @@ pub fn keep_routes(work: &Work, below: i64, keep: &mut Keep) {
             {
                 continue;
             }
-            let size = (node.length + a.bp + b.bp).max(between(work, a.landing, b.landing));
+            let ends_of = [Side::Start, Side::End].map(|side| state_of(i, side));
+            let size = route_size(work, node.length, ends_of, &ways);
             let larger = largest.get(&ends).is_none_or(|&(held, middle)| {
                 size > held || (size == held && node.name < nodes[middle].name)
             });

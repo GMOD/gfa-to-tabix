@@ -18,9 +18,11 @@ pub struct Link {
     pub target_reversed: bool,
 }
 
+pub type LinkKey = (u32, bool, u32, bool);
+
 impl Link {
     // The same for an L line and its reverse, `L 1 + 2 +` and `L 2 - 1 -`
-    pub fn key(&self) -> (u32, bool, u32, bool) {
+    pub fn key(&self) -> LinkKey {
         let forward = (
             self.source,
             self.source_reversed,

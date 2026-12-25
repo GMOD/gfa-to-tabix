@@ -293,6 +293,16 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
   - a link at a reference base in one, but for the reference's own. A haplotype whose N
     lies on the reference's jumps on from there
 
+  It also leaves out an allele, or a route of several, that skips reference and has less
+  sequence of its own than that reference, where what it lacks is not known:
+  - at least half of the reference it skips is gaps. Otherwise it is as large as the known
+    bases it skips, and N adds nothing
+  - it runs through a link that the graph's paths take only with a gap in their own
+    sequence, between two steps on the reference. Leaving the gap out would join its two
+    sides through what another path has there. A graph without paths can't show this. One
+    whose paths step between segments with no link is refused, as paths that lack some of
+    their steps don't say which links they take
+
   N is found in the segments' sequence, so a GFA whose reference segments are `*` is
   refused
 - `--add <list>` adds large changes that haplotypes carry and the graph has no

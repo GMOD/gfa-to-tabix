@@ -1,6 +1,6 @@
 # ADR 0024: A line ends at a run of N inside it
 
-- **Status:** accepted, 2026-12-25; amended the same day for `bubbles`, below
+- **Status:** accepted, 2026-12-25; amended the same day for `bubbles`, and for `fold` in 6.8.4, below
 - **Decides:**
   - `--walks --gaps` ends a line at each segment where the contig has a listed run
     of N and the graph has N too, or no bases. The segment is in no line, and the
@@ -10,6 +10,10 @@
     folded without the walks, so there a gap is a run of 10 N or more along one
     sequence, in however many segments. A segment of the reference stays, and a link at
     a base of it in a gap goes, but for the reference's own
+  - from 6.8.4 `fold --drop-n-skips` also leaves out a way through alleles that skips more
+    reference than it has sequence, where at least half of that reference is gaps, or where
+    the paths that take one of its links all have a gap there. N adds nothing to the size
+    of a skip. 6.8.0 to 6.8.3 did this for links alone
   - `events` writes no row for a departure with `nBp:i:`
   - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
     alleles, and counts it in column 9. A bubble with no other allele but the reference's gives
@@ -86,6 +90,18 @@
 
   In all four VCFs each nested record lies in the span of its parent, comes after it, and overlaps no
   sibling, 8,526,227 records in all
+
+- **What 6.8.4 takes out of the tiers.** Alleles and routes drawn as a deletion of 10 kb or
+  more, over reference at least half N: 57 in human, 20 in mouse, 3 in fly and 1 in
+  Arabidopsis, and 9 in dog and 1 in Arabidopsis that only a path with a gap there takes.
+  None is left. What goes with them:
+  - deletions of known reference, 10 kb or more past what the haplotype has there: 15 in
+    human, 8 in mouse, 1 in fly. The gap's own length was drawn as deleted with each
+  - sequence that fills a gap of the reference and is shorter than the gap is stated to be:
+    in all 1.9 Mb in human, 0.6 in mouse, 0.2 in fly, 0.1 in dog, 0.04 in Arabidopsis
+- **Reference that is partly N.** 88 of human's 2,484 deletions still hold a gap, 40 of them
+  10 to 50% N, and are drawn as wide as the gap makes them. Leaving out every deletion with
+  a gap in it would take 430 of dog's 1,615, over gaps of 100 bases
 
 ## Alternatives rejected
 <!-- record -->
