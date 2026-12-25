@@ -48,6 +48,10 @@ are not between two: of those with no N, 2 of 236,409 in HPRC v2.1 are shorter, 
 in rice, and 13,460 of 19,168 in mouse. Without the limit, 18 human windows of 2 Mb changed 220 events, among them
 a 2.9 Mb deletion 411 haplotypes share at chr2:92.5 Mb. With it they change none
 
+**Live 12-25:** graph plugin 14.5.2, and mouse's walk file `mouse-mm39-minigraph.parted.mm39`, with
+`.gapmarks` still hosted to go back to. Seven mouse pages opened live read as the pictures the owner approved, and at
+chr4:145.1 Mb `skips 637 kb` is gone too. Pictures: https://claude.ai/artifact/QkMZBJe2oigk47V4r8Qoon
+
 | distinct deletions drawn in 597 mouse windows of 400 kb round the skips' ends | 40.1.2 | 40.1.3 | and the 6.8.1 file |
 |---|---|---|---|
 | one alignment steps over it | 1,215 | 1,215 | 1,215 |
