@@ -44,16 +44,17 @@ TSV
 )
 # name  its track's walk file  runs of N  the share of changes of 10 kb or more it may lack
 # (counted 12-24, rounded up: HPRC's SV graph lacks some of what its base-level walks
-# carry, and a minigraph rGFA what from-gaf added)
+# carry, and a minigraph rGFA what from-gaf added). The walk files with `gapmarks` end a
+# line at each gap in an assembly, so `events` lists no change across one
 walks=$(cat <<TSV
-hprc-v2.1-mc-grch38	$M/hprcCatGenes/walks/hprc-v2.1-mc-grch38-f8.GRCh38.walks.gz	hg38	0.11
-fly-dm6-mc3	$M/mc/fly-dm6-mc3/walks/fly-dm6-mc3.dm6.walks.gz	dm6	0.06
-rice-agis1-mc	$M/mc/rice-agis1-mc/walks/rice-agis1-mc.Nipponbare.walks.gz	-	0.06
-arabidopsis-tair10-mc	$M/mc/arabidopsis-tair10-mc/walks/arabidopsis-tair10-mc.TAIR10.walks.gz	-	0.06
-dog-canfam4-mc	$M/mc/dog-canfam4-mc/walks/dog-canfam4-mc.canFam4.walks.gz	-	0.06
+hprc-v2.1-mc-grch38	$M/hprcCatGenes/walks-gapmarks-2026-12-25/hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz	hg38	0.11
+fly-dm6-mc3	$M/mc/fly-dm6-mc3/walks-gapmarks-2026-12-25/fly-dm6-mc3.gapmarks.dm6.walks.gz	dm6	0.06
+rice-agis1-mc	$M/mc/rice-agis1-mc/walks-gapmarks-2026-12-25/rice-agis1-mc.gapmarks.Nipponbare.walks.gz	-	0.06
+arabidopsis-tair10-mc	$M/mc/arabidopsis-tair10-mc/walks-gapmarks-2026-12-25/arabidopsis-tair10-mc.gapmarks.TAIR10.walks.gz	-	0.06
+dog-canfam4-mc	$M/mc/dog-canfam4-mc/walks-gapmarks-2026-12-25/dog-canfam4-mc.gapmarks.canFam4.walks.gz	-	0.06
 bovine-arsucd12-minigraph	$M/bovineWalks/build/bovine-arsucd12-minigraph.bosTau9.walks.gz	-	0.06
-mouse-mm39-minigraph	$M/mousePangenome/walks-2026-12-24/mouse-mm39-minigraph.mm39.walks.gz	mm39	0.27
-tomato-microtom-minigraph	$M/walks610/tomato/tomato-microtom-minigraph.MicroTom.walks.gz	-	0.11
+mouse-mm39-minigraph	$M/mousePangenome/walks-gapmarks-2026-12-24/mouse-mm39-minigraph.mm39.walks.gz	mm39	0.27
+tomato-microtom-minigraph	$M/tomatoPangenome/walks-gapmarks-2026-12-25/tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz	-	0.11
 arabidopsis-tair10-minigraph	$M/walks610/arabidopsis/arabidopsis-tair10-minigraph.TAIR10.walks.gz	-	0.08
 celegans-ce11-minigraph	$M/walks610/celegans/celegans-ce11-minigraph.ce11.walks.gz	-	0.15
 fly-dm6-minigraph	$M/walks610/fly/fly-dm6-minigraph.dm6.walks.gz	dm6	0.22

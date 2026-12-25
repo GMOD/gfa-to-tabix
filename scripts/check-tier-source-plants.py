@@ -18,24 +18,35 @@ BELOW = "1000"
 # r2 is an assembly gap, a1 a 1.5 kb insertion, a2 one that folds, and b1 and c1,
 # 100 bp each and 40 bp apart on one sequence, one route past r4's 4 kb. d1 is an
 # insertion that leads on through f1, before its own end, e1, that leads nowhere.
-# The reference's end turns back on itself
-REFERENCE = [("r1", 0, 3000), ("r2", 3000, 5000), ("r3", 5000, 8000), ("r4", 8000, 12000), ("r5", 12000, 20000)]
+# g1 to g3 are a haplotype past r4's 4 kb with an assembly gap, g2, in the middle.
+# Another haplotype has a gap that lies on r2's N, past which it jumps to r5.
+# r5 turns back on itself at its end. h1 is an insertion with a gap inside it, i1 and i2
+# a route past r4 with one over where they meet, and j1 an insertion with ten N, none by
+# another. r3 ends in a lone N, and r6 in a gap, from which a haplotype jumps to r8
+REFERENCE = [("r1", 0, 3000), ("r2", 3000, 5000), ("r3", 5000, 8000), ("r4", 8000, 12000), ("r5", 12000, 20000),
+             ("r6", 20000, 21500), ("r7", 21500, 24000), ("r8", 24000, 25000)]
 ALLELES = [("a1", "alt", 0, 1500), ("a2", "alt", 1500, 1700), ("b1", "alt2", 0, 100), ("c1", "alt2", 140, 240),
-           ("d1", "alt3", 0, 1500), ("e1", "alt3", 1500, 1600), ("f1", "alt4", 0, 100)]
+           ("d1", "alt3", 0, 1500), ("e1", "alt3", 1500, 1600), ("f1", "alt4", 0, 100),
+           ("g1", "alt5", 0, 60), ("g2", "alt5", 60, 160), ("g3", "alt5", 160, 220),
+           ("h1", "alt6", 0, 1500), ("i1", "alt7", 0, 60), ("i2", "alt7", 60, 120), ("j1", "alt8", 0, 1200)]
+# where the N of a segment that has other bases too start and end
+PARTLY = {"r3": [(2999, 3000)], "r6": [(1488, 1500)], "h1": [(700, 800)], "i1": [(54, 60)], "i2": [(0, 6)],
+          "j1": [(at, at + 1) for at in range(100, 1100, 100)]}
 LINKS = ["r1+r2+", "r2+r3+", "r3+r4+", "r4+r5+", "r1+r3+", "r3+r5+", "r3+a1+", "a1+r4+", "r4+a2+", "a2+r5+", "r3+b1+", "b1+c1+",
-         "c1+r5+", "r4+d1+", "d1+e1+", "d1+f1+", "f1+r5+", "r5+r5-"]
+         "c1+r5+", "r4+d1+", "d1+e1+", "d1+f1+", "f1+r5+", "r5+r5-", "r3+g1+", "g1+g2+", "g2+g3+", "g3+r5+", "r2+r5+",
+         "r5+r6+", "r6+r7+", "r7+r8+", "r6+r8+", "r4+h1+", "h1+r5+", "r3+i1+", "i1+i2+", "i2+r5+", "r7+j1+", "j1+r8+"]
 LIST = ["chr 13000 15000 skip 3 callset DEL-1", "chr 16000 18500 inversion 2 callset INV-1"]
 
 
-def gfa(reference=REFERENCE, links=LINKS):
+def gfa(reference=REFERENCE, links=LINKS, gaps=("r2", "g2"), partly=PARTLY):
     draw = random.Random(1)
     lines = []
-    for name, start, end in reference:
-        bases = "N" * (end - start) if name == "r2" else "".join(draw.choices("ACGT", k=end - start))
-        lines.append(f"S\t{name}\t{bases}\tSN:Z:chr\tSO:i:{start}\tSR:i:0")
-    for name, sequence, start, end in ALLELES:
-        bases = "".join(draw.choices("ACGT", k=end - start))
-        lines.append(f"S\t{name}\t{bases}\tSN:Z:{sequence}\tSO:i:{start}\tSR:i:1")
+    placed = [(name, "chr", start, end, 0) for name, start, end in reference] + [(*allele, 1) for allele in ALLELES]
+    for name, sequence, start, end, rank in placed:
+        bases = ["N"] * (end - start) if name in gaps else draw.choices("ACGT", k=end - start)
+        for low, high in partly.get(name, ()):
+            bases[low:high] = "N" * (high - low)
+        lines.append(f"S\t{name}\t{''.join(bases)}\tSN:Z:{sequence}\tSO:i:{start}\tSR:i:{rank}")
     for link in links:
         a, b = link[:-1].replace("-", "+").rsplit("+", 1)
         lines.append(f"L\t{a}\t{link[len(a)]}\t{b}\t{link[-1]}\t0M")
@@ -109,6 +120,11 @@ def main():
         name = "lost" + "".join(c for c in "".join(lost) if c.isalnum())
         return fold(write(f"{name}.gfa", gfa(links=links)), name, "--add", listed, "--drop-n-skips")
 
+    # the graph with other bases in place of a gap's N, whose tier keeps what goes through it
+    def filled(name, *gaps, without=()):
+        partly = {segment: spans for segment, spans in PARTLY.items() if segment not in without}
+        return fold(write(f"{name}.gfa", gfa(gaps=gaps, partly=partly)), name, "--add", listed, "--drop-n-skips")
+
     # the fold merges r1 to r3, whose joins no other kept link shares, into r1
     invented = "chr 0 18500 L r1+ r5.18500+ chr 0 8000 0 chr 18500 20000 0".split()
     plants = {
@@ -131,7 +147,14 @@ def main():
         "the rest of that way lost before the merge": ("missing", folded_without("f1+r5+")),
         "a turn at the reference's end lost before the merge": ("missing", folded_without("r5+r5-")),
         "a skip that is no gap missing": ("missing", without(lambda r: is_link(r, "r1+", "r5+"))),
-        "a gap drawn as a skip": ("gaps", fold(graph, "gap", "--add", listed)),
+        "a gap in the reference drawn as a skip": ("gaps", filled("r2", "g2")),
+        "a gap in a haplotype drawn as an allele": ("gaps", filled("g2", "r2")),
+        "a jump from a gap that lies on the reference's": ("gaps", good + ["chr 0 20000 L r1+ r5+ chr 0 5000 0 chr 12000 13000 0".split()]),
+        "a gap inside an insertion drawn": ("gaps", filled("h1", "r2", "g2", without=("h1",))),
+        "such an insertion kept with no link": ("gaps", good + ["alt6 0 1500 N h1 1".split()]),
+        "a gap over two segments drawn as an allele": ("gaps", filled("i1", "r2", "g2", without=("i1", "i2"))),
+        "a jump from a reference segment that ends in a gap": ("gaps", filled("r6", "r2", "g2", without=("r6",))),
+        "an insertion with ten N apart missing": ("missing", without(lambda r: "j1" in {c.rstrip("+-") for c in r[4:6]})),
         "a stretch of reference missing": ("missing", without(lambda r: r[3:5] == ["N", "r4"])),
         "reference twice": ("invented", changed(lambda r: one(r, 8, "12500", lambda r: r[3:5] == ["N", "r4"]))),
         "a segment ten times too long": ("invented", changed(lambda r: one(r, 8, "15000", lambda r: r[3:5] == ["N", "a1"]))),

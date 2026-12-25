@@ -1,7 +1,7 @@
 """Writes the events file a graph track draws its walk-event marks from: the full file's rows less every mark
 HPRC's raw VCF does not confirm by size.
 
-Usage: python3 -I confirmed.py EVENTS EVENTS_IDX VERDICTS OUT_EVENTS [SHARE] [MIN_BP]
+Usage: python3 -I confirmed.py EVENTS EVENTS_IDX VERDICTS GAPS OUT_EVENTS [SHARE] [MIN_BP]
 
 VERDICTS is markcheck.py's per-haplotype output for candidates.py's rows: every row a cut of a coarse tier
 can draw at any zoom, with the haplotypes it would count. A mark is the candidate rows of one sequence with
@@ -11,7 +11,11 @@ between its ends, within 1% of that or 1,000 bp, whichever is larger: in a recor
 of the haplotype too, as chr1:120.46 Mb's 691,850 bp site does, ALT-REF sums them, and the haplotype is
 confirmed only where they sum to under that. A mark is confirmed where SHARE (0.9) of its haplotypes are, each
 row's haplotypes counted apart. A haplotype the VCF leaves uncalled, calls REF or holds in no record is not
-confirmed.
+confirmed. Nor is a mark over reference at least half N, by GAPS (scripts/assembly-gaps/), since that skips a gap
+in the reference and no sequence.
+
+The VCF is made from the graph the events are of, so it cannot tell a gap in a haplotype's assembly from a
+deletion. EVENTS has to come from a walk file with those gaps marked (nRuns:i:), whose events leave them out.
 
 OUT_EVENTS holds, in the events file container (docs/events-format.md), the full file's header line, every
 cover row, and the event rows of confirmed marks, each the full file's line as it stands; no other event row,
@@ -26,9 +30,22 @@ import sys
 import zlib
 from collections import defaultdict
 
-events_path, idx_path, verdicts_path, out_path = sys.argv[1:5]
-share = float(sys.argv[5]) if len(sys.argv) > 5 else 0.9
-min_bp = int(sys.argv[6]) if len(sys.argv) > 6 else 60_000
+events_path, idx_path, verdicts_path, gaps_path, out_path = sys.argv[1:6]
+share = float(sys.argv[6]) if len(sys.argv) > 6 else 0.9
+min_bp = int(sys.argv[7]) if len(sys.argv) > 7 else 60_000
+
+gaps = defaultdict(list)
+for line in open(gaps_path):
+    if not line.startswith('#'):
+        chrom, start, end = line.split('\t')[:3]
+        gaps[chrom].append((int(start), int(end)))
+
+
+def over_gap(mark):
+    """Whether at least half the reference a mark skips is N"""
+    seq, leave, rejoin = mark
+    n = sum(max(0, min(end, rejoin) - max(start, leave)) for start, end in gaps[seq.split('#')[-1]])
+    return rejoin > leave and 2 * n >= rejoin - leave
 
 CALLED = {'size', 'nested', 'size-off'}
 
@@ -54,7 +71,8 @@ with open(verdicts_path) as f:
         ok = r['verdict'] in CALLED and r['altMinusRef'] != '' and within(int(r['altMinusRef']), int(r['rowDelta']))
         m['ok'] += ok
         m['verdicts'][r['verdict'] if r['verdict'] not in CALLED else ('confirmed' if ok else 'off')] += 1
-confirmed = {key for key, m in marks.items() if m['n'] > 0 and m['ok'] >= share * m['n']}
+over_gaps = {key for key in marks if over_gap(key)}
+confirmed = {key for key, m in marks.items() if m['n'] > 0 and m['ok'] >= share * m['n']} - over_gaps
 
 with open(f'{out_path}.marks.tsv', 'w') as f:
     f.write('#seq\tleavePos\trejoinPos\townBp\thaplotypeVerdicts\tconfirmedVerdicts\tconfirmed\tverdicts\n')
@@ -62,7 +80,7 @@ with open(f'{out_path}.marks.tsv', 'w') as f:
         m = marks[key]
         own = sorted(m['rows'])
         f.write('\t'.join([key[0], str(key[1]), str(key[2]), f'{own[0]}..{own[-1]}', str(m['n']), str(m['ok']),
-                           'yes' if key in confirmed else 'no',
+                           'yes' if key in confirmed else 'over a gap' if key in over_gaps else 'no',
                            ' '.join(f'{k}={v}' for k, v in sorted(m['verdicts'].items()))]) + '\n')
 
 # the full file's sequences in its order, with their lengths, and its rows by unit
@@ -135,7 +153,8 @@ blob += EOF_BLOCK
 open(out_path, 'wb').write(blob)
 open(f'{out_path}.idx', 'w').write('\n'.join([f'{header_line}\tbytes:i:{len(blob)}'] + directory) + '\n')
 print(f'rule\tthe innermost VCF record holding a row that calls its haplotype calls an ALT with ALT-REF within '
-      f'max(1%, 1,000 bp) of ownBp less the span, for {share:.0%} of a mark\'s haplotypes; marks are + + rows '
+      f'max(1%, 1,000 bp) of ownBp less the span, for {share:.0%} of a mark\'s haplotypes, and under half the span '
+      f'is N; marks are + + rows '
       f'with missingBp 0, under half their span uncovered, of {min_bp:,} bp or more, by their haplotypes stepping '
       f'no reference inside')
-print(f'counts\t{len(marks)} candidate marks, {len(confirmed)} confirmed, {counts["rows"]} event rows kept')
+print(f'counts\t{len(marks)} candidate marks, {len(over_gaps)} over a gap in the reference, {len(confirmed)} confirmed, {counts["rows"]} event rows kept')

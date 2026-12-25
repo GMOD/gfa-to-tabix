@@ -25,7 +25,11 @@ fails on:
             brings the two that near each other without it; the outermost place an
             allele of --below or more leads on from to the reference, each way along
             it
-  gaps      with --drop-n-skips, a kept skip over reference at least half N
+  gaps      with --drop-n-skips, where a gap is a run of 10 N or more along one sequence,
+            in however many segments: a kept skip over reference at least half gaps, a
+            kept segment off the reference that holds some of one, or a link, not the
+            reference's own, at a reference base in one. An index doesn't say which
+            segments it turned round, so where that alone settles it either is right
   crowded   reference under a tenth of --below beside a listed end that none of the
             graph's own changes shares, where it most likely repeats one of them
   the list  a line without a source, or one the graph holds already
@@ -44,7 +48,8 @@ from concurrent.futures import ProcessPoolExecutor
 SEGMENTS = r"""$1=="S"{l=length($3);sn=so=sr="";for(i=4;i<=NF;i++){t=substr($i,1,5);v=substr($i,6)
 if(t=="LN:i:"&&$3=="*")l=v;else if(t=="SN:Z:")sn=v;else if(t=="SO:i:")so=v;else if(t=="SR:i:")sr=v}
 print "S",$2,l,sn,so,sr} $1=="L"{print "L",$2,$3,$4,$5}"""
-N_BASES = r'$1=="S"{n=gsub(/[Nn]/,"",$3);if(n)print $2,n}'
+N_RUNS = r"""$1=="S"{at=0;while(match($3,/[Nn]+/)){print $2,at+RSTART-1,at+RSTART+RLENGTH-1
+at+=RSTART+RLENGTH-1;$3=substr($3,RSTART+RLENGTH)}}"""
 
 
 def awk(program, path):
@@ -150,6 +155,36 @@ def source_of(args, chromosome):
 
 def sequences_of(index):
     return subprocess.run(["tabix", "-l", index], check=True, capture_output=True, text=True).stdout.split()
+
+
+def gaps_on(segments, n_runs, turned):
+    """By sequence, where its runs of 10 N or more start and end, a segment's own read from its other end if turned"""
+    along = collections.defaultdict(list)
+    for name, spans in n_runs.items():
+        if name in segments:
+            sequence, _, start, stop = segments[name]
+            along[sequence] += [(stop - b, stop - a) if turned else (start + a, start + b) for a, b in spans]
+    gaps = {}
+    for sequence, spans in along.items():
+        joined = []
+        for low, high in sorted(spans):
+            if joined and joined[-1][1] == low:
+                joined[-1][1] = high
+            else:
+                joined.append([low, high])
+        gaps[sequence] = [run for run in joined if run[1] - run[0] >= 10]
+    return gaps
+
+
+def in_gaps(gaps, sequence, low, high):
+    """How many bases of a sequence's low to high are in its gaps"""
+    runs = gaps.get(sequence, ())
+    at = bisect.bisect_right(runs, low, key=lambda run: run[1])
+    total = 0
+    while at < len(runs) and runs[at][0] < high:
+        total += min(runs[at][1], high) - max(runs[at][0], low)
+        at += 1
+    return total
 
 
 def alleles_of(segments, links):
@@ -291,13 +326,60 @@ def routes_missing(segments, links, is_held, is_drawn, below):
     return [(a, b, bp) for (a, b), bp in pairs.items() if not holds(a, b)]
 
 
-def check(args, n_bases, chromosome):
+def tier_of(args, chromosome):
+    """The tier's segments, by id, and links on a chromosome"""
+    tier, tier_links = {}, set()
+    for row in gzip.open(args.tier, "rt"):
+        if row[0] == "#":
+            continue
+        c = row.rstrip("\n").split("\t")
+        if c[3] == "N":
+            node = index_node(c)
+            if on(chromosome, node[0]):
+                tier[c[4]] = node
+        elif on(chromosome, c[6], c[10]):
+            tier_links.add(index_link(c))
+    return tier, tier_links
+
+
+def check(args, n_runs, chromosome):
     gc.disable()
     changes, _ = read_list(args.add) if args.add else ([], [])
     here = [c for c in changes if on(chromosome, c[1])]
     segments, links, crossing = source_of(args, chromosome)
     if crossing:
         return chromosome, f"{crossing} links join it to another chromosome", None
+    tier, tier_links = tier_of(args, chromosome)
+    # n_runs is empty without --drop-n-skips
+    readings = [gaps_on(segments, n_runs, turned) for turned in ([False] if args.index is None else [False, True])]
+
+    def over(k, gaps):
+        """Whether a link skips reference at least half in gaps, or is at a reference base in one and not the reference's own"""
+        if joins(k) and k[0][1] == 0:
+            return False
+        low, high = sorted(k, key=lambda e: e[2])
+        if k[0][1] == 0 and jumps(k) and (low[3], high[3]) == ("E", "S"):
+            if 2 * in_gaps(gaps, low[0], low[2], high[2]) >= high[2] - low[2]:
+                return True
+        return any(e[1] == 0 and in_gaps(gaps, e[0], e[2] - (e[3] == "E"), e[2] + (e[3] == "S")) for e in k)
+
+    def settled(answers, kept):
+        """Whether something is over a gap, by each reading of the graph: where they differ, as the tier has it"""
+        return answers[0] if len(set(answers)) == 1 else not kept
+
+    held = collections.defaultdict(list)
+    for sequence, rank, start, stop in tier.values():
+        held[sequence, rank].append((start, stop))
+    gap_spans, gap_ends = collections.defaultdict(list), set()
+    for name in [name for name in n_runs if name in segments and segments[name][1]]:
+        sequence, rank, start, stop = segments[name]
+        if settled([in_gaps(gaps, sequence, start, stop) > 0 for gaps in readings],
+                   any(a < stop and start < b for a, b in held[sequence, rank])):
+            del segments[name]
+            gap_spans[sequence, rank].append((start, stop))
+            gap_ends |= {(sequence, rank, start, "S"), (sequence, rank, stop, "E")}
+    over_gap = {k for k in links | tier_links if settled([over(k, gaps) for gaps in readings], k in tier_links)}
+    links = {k for k in links if gap_ends.isdisjoint(k) and k not in over_gap}
     runs, run_at = alleles_of(segments, links)
     problems = collections.defaultdict(list)
 
@@ -315,29 +397,6 @@ def check(args, n_bases, chromosome):
         replaced = [high - low for low, high in spans.values()] if len(spans) == 1 else []
         return max([run[1] - run[0], *replaced])
 
-    reference = collections.defaultdict(list)
-    for name, (sequence, rank, start, stop) in segments.items():
-        if rank == 0:
-            reference[sequence].append((start, stop, n_bases.get(name, 0)))
-    n_before = {}
-    for sequence, spans in reference.items():
-        spans.sort()
-        sums = [0]
-        for _, _, n in spans:
-            sums.append(sums[-1] + n)
-        n_before[sequence] = [start for start, _, _ in spans], sums
-
-    def gap(k):
-        """Whether a link skips reference at least half N"""
-        if not args.drop_n_skips or k[0][1] != 0 or not jumps(k) or turns(k):
-            return False
-        low, high = sorted(k, key=lambda e: e[2])
-        if (low[3], high[3]) != ("E", "S"):
-            return False
-        starts, sums = n_before[low[0]]
-        n = sums[bisect.bisect_left(starts, high[2])] - sums[bisect.bisect_left(starts, low[2])]
-        return 2 * n >= high[2] - low[2]
-
     added, listed_ends = set(), collections.defaultdict(set)
     for at, sequence, start, stop, kind in here:
         for k in listed_links(sequence, start, stop, kind):
@@ -346,20 +405,7 @@ def check(args, n_bases, chromosome):
             added.add(k)
         listed_ends[sequence] |= {start, stop}
 
-    tier, tier_links = {}, set()
-    for row in gzip.open(args.tier, "rt"):
-        if row[0] == "#":
-            continue
-        c = row.rstrip("\n").split("\t")
-        if c[3] == "N":
-            node = index_node(c)
-            if on(chromosome, node[0]):
-                tier[c[4]] = node
-        elif on(chromosome, c[6], c[10]):
-            tier_links.add(index_link(c))
-
     shared = {e[:3] for k in tier_links - added if not joins(k) for e in k}
-    held = collections.defaultdict(list)
     for name, node in tier.items():
         sequence, rank, start, stop = node
         cuts = listed_ends[sequence] if rank == 0 else ()
@@ -374,19 +420,20 @@ def check(args, n_bases, chromosome):
         alone = [at for at in {start, stop} & set(cuts) if (sequence, 0, at) not in shared]
         if rank == 0 and stop - start < args.below / 10 and alone:
             problems["crowded"].append(f"{stop - start} bp of reference at {sequence}:{start}-{stop}")
-        held[sequence, rank].append((start, stop))
+        if any(a < stop and start < b for a, b in gap_spans.get((sequence, rank), ())):
+            problems["gaps"].append(f"segment {name} {sequence}:{start}-{stop} holds a run of N")
     for k in tier_links - links - added:
         if not (joins(k) and k[0][1] == 0 and k[0][2] in listed_ends[k[0][0]]):
             problems["invented"].append(f"link {k}")
     for k in tier_links:
         if k[0][1] == 0 and 0 < jumps(k) < args.below:
             problems["invented"].append(f"skip of {jumps(k)} bp {k}")
-        if gap(k):
-            problems["gaps"].append(f"skip over N {k}")
+        if k in over_gap or not gap_ends.isdisjoint(k):
+            problems["gaps"].append(f"link over N {k}")
     for k in added - tier_links:
         problems["missing"].append(f"listed link {k}")
     for k in links - tier_links:
-        if k[0][1] == 0 and jumps(k) >= args.below and not gap(k):
+        if k[0][1] == 0 and jumps(k) >= args.below:
             problems["missing"].append(f"skip {k}")
     for (sequence, rank), spans in held.items():
         spans.sort()
@@ -511,7 +558,7 @@ def check(args, n_bases, chromosome):
                 problems["missing"].append(f"the way to the reference from {e}")
                 break
             nowhere |= seen
-    whole_starts = {(sequence, start) for sequence, spans in reference.items() for start, _, _ in spans}
+    whole_starts = {(sequence, start) for sequence, rank, start, _ in segments.values() if rank == 0}
     for sequence, cuts in listed_ends.items():
         for at in cuts:
             k = ((sequence, 0, at, "E"), (sequence, 0, at, "S"))
@@ -548,7 +595,9 @@ def main():
     parser.add_argument("--drop-n-skips", action="store_true")
     parser.add_argument("--jobs", type=int, default=4)
     args = parser.parse_args()
-    n_bases = {name: int(n) for name, n in awk(N_BASES, args.gfa)} if args.drop_n_skips else {}
+    n_runs = collections.defaultdict(list)
+    for name, start, stop in awk(N_RUNS, args.gfa) if args.drop_n_skips else ():
+        n_runs[name].append((int(start), int(stop)))
     changes, unsourced = read_list(args.add) if args.add else ([], [])
     failed = bool(unsourced)
     for problem in unsourced:
@@ -557,12 +606,12 @@ def main():
         chromosomes = sorted({n.split("#")[-1] for n in sequences_of(args.index)})
         unknown = [c for c in changes if c[1] not in sequences_of(args.index)]
         with ProcessPoolExecutor(args.jobs) as pool:
-            results = list(pool.map(check, *zip(*[(args, n_bases, c) for c in chromosomes])))
+            results = list(pool.map(check, *zip(*[(args, n_runs, c) for c in chromosomes])))
         if any(problems is None for _, _, problems in results):
             print("links join chromosomes, so the graph is read whole")
-            results = [check(args, n_bases, None)]
+            results = [check(args, n_runs, None)]
     else:
-        unknown, results = [], [check(args, n_bases, None)]
+        unknown, results = [], [check(args, n_runs, None)]
     for at, sequence, *_ in unknown:
         failed = True
         print(f"FAIL the list: line {at}: the graph has no sequence {sequence}")
