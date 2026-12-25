@@ -82,8 +82,19 @@ lacks there, the aligner puts it on a similar copy elsewhere, and the way back l
 from-gaf's `astray` filter is for these and misses them at contig ends, within 1 Mb, and with no
 neighbour 10 times longer on both sides. 106 of the 465 are over half N in mm39
 
+**From bandage-core 40.1.6 nothing is said across any break,** at any zoom, however much the contig has
+there and however much of it the graph lacks. To 40.1.5 mouse chrX:31.4 Mb said `57.9 kb in place of
+90.7 Mb` across a break of 7 bp, and human windows past 1 Mb joined what Minigraph-Cactus clipped. The key
+says where such threads stop. The rows on 2 Mb views and on two lines that touch, below, are answered by it
+
 **What it leaves:**
 
+- **A jump to the other strand is still joined,** and reference beside the inversion it opens can be named
+  deleted: JF1/MsJ at mouse chr1:85,164,577-85,227,836, `deletion 63.3 kb, 1 of 9 spanning haplotypes`, where the
+  contig's next alignment starts 3 bp on at 85,324,736 on the other strand. Read alone at their ends, 1 place of
+  10 kb or more is left in mouse and about 15 in tomato. Parting the thread there too changes the names of
+  inversions and repeats: in 55 human windows 412 haplotype labels of inversions went and 680 others came, so it
+  needs a review of its own
 - **Jumps inside one alignment can be of sequence the strain has elsewhere.** Of 3,640 of 10 kb and
   over, 2,618 have fewer copies, 928 have as many or more on the chromosome, and 94 can't be counted.
   Whether the sequence is still at that spot was tested too, but the test is weak: of the 106 breaks
