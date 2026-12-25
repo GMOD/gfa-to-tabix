@@ -332,9 +332,14 @@ fn run(cli: Cli) -> Result<(), String> {
         }),
         Command::Bubbles {
             snarls,
+            rgfa,
             out,
             min_alleles,
-        } => bubbles::run(&snarls, &out, min_alleles, None),
+        } => match (snarls, rgfa) {
+            (Some(snarls), _) => bubbles::run(&snarls, &out, min_alleles, None),
+            (_, Some(rgfa)) => build::rgfa_bubbles(&rgfa, &out),
+            _ => unreachable!("one of the two is required"),
+        },
         Command::Paths { out, files } => paths::run(&out, &files),
         Command::FromGaf {
             rgfa,

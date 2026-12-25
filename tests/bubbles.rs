@@ -222,6 +222,35 @@ fn a_bubble_that_only_alleles_with_a_gap_make_gives_way_to_those_inside_it() {
     assert_eq!(bubbles_of("inside-first", &lines.join("\n")), rows);
 }
 
+// The reference's allele is judged like another: across a gap its length is not known. With
+// a known one beside it that one's is stated, and with none neither column has a number
+#[test]
+fn a_gap_in_the_reference_leaves_its_length_out_too() {
+    const N: &str = "NNNNNNNNNNNN";
+    let row = |alleles: &str, walks: &str| {
+        let text = bubbles_of(
+            "reference-gap",
+            &format!("x\t5\t>1>4\t{alleles}\t60\t.\tAT={walks};LV=0\n"),
+        );
+        text.split('\t')
+            .skip(2)
+            .take(7)
+            .collect::<Vec<_>>()
+            .join(" ")
+    };
+    let two = ">1>2>4,>1>3>4";
+    assert_eq!(row(&format!("A{N}\tACG"), two), "17 4 2 0 3 3 1");
+    assert_eq!(row(&format!("A{N}\tC{N}"), two), "17 4 2 0 . . 2");
+    let three = ">1>2>4,>1>3>4,>1>4";
+    assert_eq!(row(&format!("A{N}\tC{N},A"), three), "17 4 3 0 1 1 2");
+    // split from one record by `bcftools norm -m-`, the reference's is still one allele
+    let split = format!(
+        "x\t5\t>1>4\tA{N}\tC{N}\t60\t.\tAT=>1>2>4,>1>3>4;LV=0\n\
+         x\t5\t>1>4\tA{N}\tA\t60\t.\tAT=>1>2>4,>1>4;LV=0\n"
+    );
+    assert!(bubbles_of("reference-gap-split", &split).starts_with("x\t4\t17\t4\t3\t0\t1\t1\t2\t"));
+}
+
 #[test]
 fn records_with_no_walks_or_cut_by_vcfwave_are_left_out_and_counted() {
     let dir = std::env::temp_dir().join(format!("gfa-to-tabix-unread-{}", std::process::id()));

@@ -141,11 +141,12 @@ gfatools on PATH; when it is missing, fails or crashes, the build notes why and
 writes no bubble file.";
 
 const BUBBLES_ABOUT: &str =
-    "Write PREFIX.bubbles.bed.gz (+ .tbi) from a `vg deconstruct` snarl VCF (gz
-accepted; `pggb -V` writes one too), in the layout `gfatools bubble` writes for
-an rGFA. gfatools finds no bubbles on a plain GFA, and a snarl VCF has each
-bubble's reference span and alleles. Keeps the top-level snarls, none of which
-overlap.";
+    "Write PREFIX.bubbles.bed.gz (+ .tbi). A plain GFA's come from a `vg deconstruct`
+snarl VCF (gz accepted; `pggb -V` writes one too), in the layout `gfatools
+bubble` writes for an rGFA. gfatools finds no bubbles on a plain GFA, and a snarl
+VCF has each bubble's reference span and alleles. Keeps the top-level snarls, none
+of which overlap. An rGFA's come from gfatools, which has to be on PATH, less the
+lengths of those with a gap inside.";
 
 const PATHS_ABOUT: &str =
     "Write PREFIX.bed.gz (+ .tbi) from the files `minigraph -cxasm --call graph.rgfa
@@ -231,11 +232,14 @@ pub enum Command {
         #[arg(long, value_name = "N", default_value = "10000", value_parser = component_limit)]
         max_component: ComponentLimit,
     },
-    #[command(about = "Write the bubbles from a snarl VCF", long_about = BUBBLES_ABOUT, args_override_self = true)]
+    #[command(about = "Write the bubbles from a snarl VCF, or an rGFA by gfatools", long_about = BUBBLES_ABOUT, args_override_self = true)]
     Bubbles {
-        /// The snarl VCF
-        #[arg(long, value_name = "VCF")]
-        snarls: String,
+        /// A plain GFA's snarl VCF
+        #[arg(long, value_name = "VCF", required_unless_present = "rgfa")]
+        snarls: Option<String>,
+        /// An rGFA, whose bubbles gfatools finds, gz accepted
+        #[arg(long, value_name = "GFA", conflicts_with_all = ["snarls", "min_alleles"])]
+        rgfa: Option<String>,
         /// Output prefix
         #[arg(short, long = "out", value_name = "PREFIX")]
         out: String,

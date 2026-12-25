@@ -25,8 +25,7 @@
 # and chr2L:6-10 Mb (2 windows), tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows) cut a piece
 # with no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
 #
-# Needs gfatools, bgzip and tabix for a graph with no `snarls`. BGZF bytes depend on the
-# compressor, so a file bgzip writes can differ from the hosted one and hold the same rows.
+# Needs gfatools for a graph with no `snarls`.
 set -uo pipefail
 [ $# -ge 2 ] || { sed -n '2,3p' "$0" | cut -c3-; exit 2; }
 bin=$(realpath "$1"); out=$(realpath -m "$2"); shift 2
@@ -79,14 +78,13 @@ build_walks() {
 }
 
 build_bubbles() {
-  local snarls bed=$out/$name.bubbles.bed.gz
+  local snarls
   snarls=$(source_of snarls) || return 1
   if [ -n "$snarls" ]; then
     run bubbles "$bin" bubbles --snarls "$snarls" -o "$out/$name"
   else
-    gfatools version > "$out/$name.bubbles.log"
-    gzip -dc "$graph" | gfatools bubble - 2>> "$out/$name.bubbles.log" | LC_ALL=C sort -k1,1 -k2,2n | bgzip > "$bed" &&
-      tabix -f -p bed "$bed"
+    gfatools version > "$out/$name.gfatools.txt"
+    run bubbles "$bin" bubbles --rgfa "$graph" -o "$out/$name"
   fi
 }
 
