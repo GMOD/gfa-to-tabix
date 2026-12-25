@@ -102,9 +102,9 @@ neighbour 10 times longer on both sides. 106 of the 465 are over half N in mm39
 - **Where a contig changes strand at the break,** reference beside the inversion can still be named deleted: LP_J's
   99 kb at chr4:147,792,784
 - **Two W lines that touch** are fixed in from-gaf 6.8.1, which leaves a base between them: 24 jumps of 10 kb and over
-  in mouse, and 181 pairs in all. A from-gaf graph built before it still has them: tomato's hosted
-  12-25 file, with 1,640 pairs in 38,098 W lines, and the rice, worm and Arabidopsis minigraph demos in
-  `demo-files-with-no-gaps-marked.md`. Rebuild with 6.8.1. The owner has approved mouse alone
+  in mouse, and 181 pairs in all. On 12-25 it rebuilt the from-gaf graphs that jbrowse.org's configs
+  read: mouse, tomato (1,640 pairs in 38,098 W lines), rice, C. elegans, Arabidopsis and E. coli. Fly's
+  minigraph walk file is 6.2.0's, and no config reads it
 - **A swap across a break,** contig records `a | c b d`, is called a deletion, where 40.1.2 says swapped.
   None found in a hosted graph
 - **`haplotypeStructures` makes the same guess** (`skipOf` in `src/structures/structures.ts`). The JBrowse

@@ -27,9 +27,9 @@ others' still do not. The walk files are written from the same GFA, so these cha
 drawn up close.
 
 - **Gaps:** a run of N lies in or within 1 kb of 68% of C. elegans's gained changes, 34%
-  of fly's, 19% of Arabidopsis's and 1.4% of tomato's. `--gaps` stops walks there. Mouse's
-  walks are rebuilt with it; the other species' are not. First move: rebuild
-  C. elegans's, fold it and test again, since what is not at a gap holds as well as the
+  of fly's, 19% of Arabidopsis's and 1.4% of tomato's. `--gaps` stops walks there. Every
+  species' walks but fly's are rebuilt with it since 12-25. First move: fold
+  C. elegans's and test again, since what is not at a gap holds as well as the
   rest
 - **Slivers:** many rest on a short aligned stretch between two large differences, 591 bp
   at the median in fly against 4,781. In Arabidopsis, those with 1 kb or more aligned
