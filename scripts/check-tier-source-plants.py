@@ -36,6 +36,17 @@ LINKS = ["r1+r2+", "r2+r3+", "r3+r4+", "r4+r5+", "r1+r3+", "r3+r5+", "r3+a1+", "
          "c1+r5+", "r4+d1+", "d1+e1+", "d1+f1+", "f1+r5+", "r5+r5-", "r3+g1+", "g1+g2+", "g2+g3+", "g3+r5+", "r2+r5+",
          "r5+r6+", "r6+r7+", "r7+r8+", "r6+r8+", "r4+h1+", "h1+r5+", "r3+i1+", "i1+i2+", "i2+r5+", "r7+j1+", "j1+r8+"]
 LIST = ["chr 13000 15000 skip 3 callset DEL-1", "chr 16000 18500 inversion 2 callset INV-1"]
+# Plain GFAs of two chromosomes, which are read by their index: how many groups the links of each
+# join its sequences in, its walks over these segments beside the reference's, and a link of its tier
+BASES = {"1": 3000, "2": 3000, "3": 3000, "4": 3000, "5": 3000, "7": 2000, "8": 300, "9": 2000}
+WALKS = [("ref", 0, "chr1", "123"), ("ref", 0, "chr2", "45")]
+PLAIN = {
+    "chromosomes that no link joins": (2, [("a", 1, "chr1", "1723"), ("a", 1, "chr2", "495")], "7+ 2+"),
+    "an assembly that swaps their names": (2, [("a", 1, "chr2", "1723"), ("a", 1, "chr1", "495")], "7+ 2+"),
+    # chr1's insertion, s7, holds a piece, s8, that a chr2 walk of a haplotype listed first reaches
+    # first, so it is named on chr2
+    "chromosomes that links join": (1, [("a", 1, "chr2", "485"), ("b", 1, "chr1", "178923")], "7+ 8+"),
+}
 
 
 def gfa(reference=REFERENCE, links=LINKS, gaps=("r2", "g2"), partly=PARTLY):
@@ -50,6 +61,14 @@ def gfa(reference=REFERENCE, links=LINKS, gaps=("r2", "g2"), partly=PARTLY):
     for link in links:
         a, b = link[:-1].replace("-", "+").rsplit("+", 1)
         lines.append(f"L\t{a}\t{link[len(a)]}\t{b}\t{link[-1]}\t0M")
+    return "\n".join(lines) + "\n"
+
+
+def plain_gfa(walks):
+    lines = [f"S\t{n}\t*\tLN:i:{bp}" for n, bp in BASES.items() if any(n in walk for *_, walk in walks)]
+    lines += [f"L\t{a}\t+\t{b}\t+\t0M" for a, b in sorted({pair for *_, walk in walks for pair in zip(walk, walk[1:])})]
+    for sample, haplotype, sequence, walk in walks:
+        lines.append(f"W\t{sample}\t{haplotype}\t{sequence}\t0\t{sum(BASES[n] for n in walk)}\t>{'>'.join(walk)}")
     return "\n".join(lines) + "\n"
 
 
@@ -74,13 +93,15 @@ def main():
     graph, listed = write("graph.gfa", gfa()), write("list.tsv", changes())
     good = fold(graph, "good", "--add", listed, "--drop-n-skips")
 
-    def verdict(rows, against=listed):
+    def checked(rows, source, *options):
         path = folder / "tier.graph.bed.gz"
         with gzip.open(path, "wt") as tier:
             tier.writelines("\t".join(map(str, row)) + "\n" for row in rows)
-        run = subprocess.run([sys.executable, CHECK, path, graph, "--below", BELOW, "--add", against, "--drop-n-skips"],
-                             capture_output=True, text=True)
+        run = subprocess.run([sys.executable, CHECK, path, source, "--below", BELOW, *options], capture_output=True, text=True)
         return run.returncode, run.stdout + run.stderr
+
+    def verdict(rows, against=listed):
+        return checked(rows, graph, "--add", against, "--drop-n-skips")
 
     def is_link(row, a, b):
         return row[3:6] == ["L", a, b]
@@ -158,6 +179,7 @@ def main():
         "a stretch of reference missing": ("missing", without(lambda r: r[3:5] == ["N", "r4"])),
         "reference twice": ("invented", changed(lambda r: one(r, 8, "12500", lambda r: r[3:5] == ["N", "r4"]))),
         "a segment ten times too long": ("invented", changed(lambda r: one(r, 8, "15000", lambda r: r[3:5] == ["N", "a1"]))),
+        "one id for two segments": ("invented", ["chr 12000 13000 N a1 0 chr 12000 13000".split(), *good]),
         "every change missing": ("missing", without(lambda r: r[3] == "L" and (r[6] != r[10] or r[8] != r[11]))),
         "a change listed beside one of the graph's": ("crowded", crowded, beside),
         "a list line that names no source": ("the list", good, write("bare.tsv", changes([LIST[0], "chr 16000 18500 inversion 2 "]))),
@@ -169,44 +191,32 @@ def main():
         failures.append(f"the good tier fails:\n{said}")
     if refused.returncode == 0 or "is 40 bp from" not in refused.stderr:
         failures.append(f"fold took a change listed 40 bp from another: {refused.stderr}")
-    for name, (heading, rows, *against) in plants.items():
-        code, said = verdict(rows, *against)
+
+    def hold(name, heading, code, said):
         caught = code == 1 and any(line.strip().removeprefix("FAIL ").startswith(f"{heading}:") for line in said.splitlines())
         print(f"{'caught' if caught else 'MISSED'}: {name}")
         if not caught:
             failures.append(f"{name}, not under {heading}:\n{said}")
-    # a plain GFA of two chromosomes whose chr1 insertion, s7, holds a piece, s8, that
-    # a chr2 walk of a haplotype listed first reaches first, so it is named on chr2
-    bases = {"1": 3000, "2": 3000, "3": 3000, "4": 3000, "5": 3000, "7": 2000, "8": 300, "9": 2000}
-    links = ["1+2+", "2+3+", "4+5+", "1+7+", "7+8+", "8+9+", "9+2+", "4+8+", "8+5+"]
-    walks = [("ref", 0, "chr1", "123"), ("ref", 0, "chr2", "45"), ("a", 1, "chr2", "485"), ("b", 1, "chr1", "178923")]
-    crossing = "".join(f"S\t{n}\t*\tLN:i:{bp}\n" for n, bp in bases.items())
-    crossing += "".join(f"L\t{k[0]}\t{k[1]}\t{k[2]}\t{k[3]}\t0M\n" for k in links)
-    crossing += "".join(f"W\t{s}\t{h}\t{c}\t0\t{sum(bases[n] for n in w)}\t{''.join('>' + n for n in w)}\n" for s, h, c, w in walks)
-    plain = write("crossing.gfa", crossing)
-    rows = fold(plain, "crossing", "--reference", "ref")
-    subprocess.run([BINARY, plain, "--reference", "ref", "--layout", "contig", "-o", folder / "contig"], check=True, capture_output=True)
 
-    def whole(rows):
-        path = folder / "crossing.tier.gz"
-        with gzip.open(path, "wt") as tier:
-            tier.writelines("\t".join(row) + "\n" for row in rows)
-        run = subprocess.run([sys.executable, CHECK, path, plain, "--below", BELOW, "--index", folder / "contig.graph.bed.gz"],
-                             capture_output=True, text=True)
-        return run.returncode, run.stdout + run.stderr
-
-    code, said = whole(rows)
-    if code or "read whole" not in said:
-        failures.append(f"a good tier whose links join two chromosomes fails, or is not read whole:\n{said}")
-    lacking = [row for row in rows if not is_link(row, "7+", "8+")]
-    assert len(lacking) < len(rows)
-    code, said = whole(lacking)
-    print(f"{'caught' if code == 1 else 'MISSED'}: a link between chromosomes missing")
-    if code != 1:
-        failures.append(f"a link between chromosomes missing:\n{said}")
+    for name, (heading, rows, *against) in plants.items():
+        hold(name, heading, *verdict(rows, *against))
+    for number, (name, (groups, walks, kept)) in enumerate(PLAIN.items()):
+        source, index = write(f"plain{number}.gfa", plain_gfa(WALKS + walks)), folder / f"index{number}"
+        rows = fold(source, f"plain{number}", "--reference", "ref")
+        subprocess.run([BINARY, source, "--reference", "ref", "--layout", "contig", "-o", index], check=True, capture_output=True)
+        by_index = "--index", f"{index}.graph.bed.gz"
+        code, said = checked(rows, source, *by_index)
+        if code or f"links join: {groups}\n" not in said:
+            failures.append(f"the good tier of {name} fails, or is not read in {groups} groups:\n{said}")
+        lacking = [row for row in rows if row[3] != "L" or row[4:6] != kept.split()]
+        assert len(lacking) < len(rows)
+        hold(f"{name}: a link missing", "missing", *checked(lacking, source, *by_index))
+        for what, row in (("a link between them that the graph lacks", "ref#0#chr1 0 3000 L 1+ 5+ ref#0#chr1 0 3000 0 ref#0#chr2 3000 6000 0"),
+                          ("a segment on a sequence the graph lacks", "ref#0#chr9 0 5000 N 6 0 ref#0#chr9 0 5000")):
+            hold(f"{name}: {what}", "invented", *checked([*rows, row.split()], source, *by_index))
     if failures:
         sys.exit("\n".join(failures))
-    print(f"the good tier passes and all {len(plants) + 1} planted faults are caught")
+    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN)} planted faults are caught")
 
 
 main()

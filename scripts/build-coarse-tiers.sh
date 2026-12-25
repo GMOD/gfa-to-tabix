@@ -76,7 +76,7 @@ while IFS=$'\t' read -r name src sum opts; do
     echo "$name: build failed, $out/$name.build.log"; status=1; continue
   fi
   # a plain GFA's coordinates come from its own index, the contig-layout one it is
-  # published with, read a chromosome at a time
+  # published with, read a group of sequences at a time
   index=(); [ -n "$opts" ] && index=(--index "$M/mc/$name/publish/$name.graph.bed.gz")
   if ! "$here/check-tier-source.py" "$out/$name.fold10000.graph.bed.gz" "$src" --below 10000 \
       "${edits[@]}" "${index[@]}" > "$out/$name.source.log" 2>&1; then

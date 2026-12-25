@@ -6,17 +6,21 @@ check-tier-source.py <tier.graph.bed.gz> <graph.gfa[.gz]> --below BP
     [--drop-n-skips] [--jobs N]
 
 An rGFA is read whole. A plain GFA's coordinates come from its paths, so for one
-give the graph's own index in the contig layout, which is read a chromosome (what
-follows a sequence name's last #) at a time, N at once. Where links join two
-chromosomes, as in a graph built from whole genomes, it is read whole instead.
+give the graph's own index in the contig layout. It is read a group of sequences at a
+time, N at once. A group is every sequence that links of the graph or the tier join,
+directly or through others. No check looks past a group, so what is found is what
+reading the graph whole finds. A Minigraph-Cactus graph has a group for each
+chromosome of its reference, whatever its assemblies call theirs. A group takes
+about 1.8 GB for each million segments.
 
 It shares no code with src/fold.rs or src/edits.rs. A link is compared by the
 (sequence, rank, coordinate, side) of its two ends, so segments the fold merged
 compare without their ids. A segment of no length off the reference shares its ends
 with its neighbours, so a graph with some can fail here though its tier is right. It
 fails on:
-  invented  a tier segment the graph's segments do not tile, a tier link in neither
-            the graph nor the list, a skip under --below
+  invented  a tier segment the graph's segments do not tile, one id for two tier
+            segments, a tier link in neither the graph nor the list, a skip under
+            --below
   missing   reference, or an allele or skip of --below or more, that the graph has
             and the tier lacks; two places on the reference that a route of --below
             or more joins through segments the tier lacks, and that no route of the
@@ -41,22 +45,27 @@ import collections
 import gc
 import gzip
 import heapq
+import itertools
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 SEGMENTS = r"""$1=="S"{l=length($3);sn=so=sr="";for(i=4;i<=NF;i++){t=substr($i,1,5);v=substr($i,6)
 if(t=="LN:i:"&&$3=="*")l=v;else if(t=="SN:Z:")sn=v;else if(t=="SO:i:")so=v;else if(t=="SR:i:")sr=v}
 print "S",$2,l,sn,so,sr} $1=="L"{print "L",$2,$3,$4,$5}"""
 N_RUNS = r"""$1=="S"{at=0;while(match($3,/[Nn]+/)){print $2,at+RSTART-1,at+RSTART+RLENGTH-1
 at+=RSTART+RLENGTH-1;$3=substr($3,RSTART+RLENGTH)}}"""
+# the sequences each row of an index names: the one it is filed on, a link's two, a node's own
+NAMED = r"""{s=$1;if($4=="L")s=s FS $7 FS $11;else if(NF>8)s=s FS $7} !(s in seen){seen[s];print s}"""
 
 
-def awk(program, path):
-    """The lines an awk program prints over a GFA, as lists of columns"""
-    reader = "zcat" if path.endswith(".gz") else "cat"
-    command = f'{reader} "$0" | awk -F"\\t" -v OFS="\\t" "$1"'
-    with subprocess.Popen(["bash", "-o", "pipefail", "-c", command, path, program],
+def awk(program, path, *sequences):
+    """The lines an awk program prints over a GFA, or over an index's rows on some
+    sequences, as lists of columns"""
+    reader = "tabix" if sequences else "zcat" if path.endswith(".gz") else "cat"
+    command = f'{reader} "$0" "${{@:2}}" | awk -F"\\t" -v OFS="\\t" "$1"'
+    with subprocess.Popen(["bash", "-o", "pipefail", "-c", command, path, program, *sequences],
                           stdout=subprocess.PIPE, text=True) as run:
         for line in run.stdout:
             yield line.rstrip("\n").split("\t")
@@ -119,16 +128,10 @@ def listed_links(sequence, start, stop, kind):
     return [link(left, "+", inside, "-"), link(inside, "-", right, "+")]
 
 
-def on(chromosome, *sequences):
-    """Whether sequences are all on a chromosome; None is the whole graph"""
-    return chromosome is None or all(s.split("#")[-1] == chromosome for s in sequences)
-
-
-def source_of(args, chromosome):
-    """The graph's segments by id, its links, and how many more join this chromosome
-    to another"""
-    segments, links, crossing = {}, set(), 0
-    if args.index is None:
+def source_of(args, sequences):
+    """The segments by id and the links of the graph, or of some sequences of its index"""
+    segments, links = {}, set()
+    if sequences is None:
         named = []
         for c in awk(SEGMENTS, args.gfa):
             if c[0] == "S":
@@ -137,24 +140,63 @@ def source_of(args, chromosome):
                 named.append(c[1:])
         for a, a_strand, b, b_strand in named:
             links.add(link(segments[a], a_strand, segments[b], b_strand))
-        return segments, links, crossing
-    names = [n for n in sequences_of(args.index) if on(chromosome, n)]
-    with subprocess.Popen(["tabix", args.index, *names], stdout=subprocess.PIPE, text=True) as run:
-        for row in run.stdout:
-            c = row.rstrip("\n").split("\t", 14)
-            if c[3] == "N":
-                segments[c[4]] = index_node(c)
-            elif on(chromosome, c[6], c[10]):
-                links.add(index_link(c))
-            else:
-                crossing += 1
-    if run.returncode:
-        sys.exit(f"{args.index}: tabix failed")
-    return segments, links, crossing
+    elif sequences:
+        with subprocess.Popen(["tabix", args.index, *sequences], stdout=subprocess.PIPE, text=True) as run:
+            for row in run.stdout:
+                c = row.rstrip("\n").split("\t", 14)
+                if c[3] == "N":
+                    segments[c[4]] = index_node(c)
+                else:
+                    links.add(index_link(c))
+        if run.returncode:
+            sys.exit(f"{args.index}: tabix failed")
+    return segments, links
 
 
 def sequences_of(index):
     return subprocess.run(["tabix", "-l", index], check=True, capture_output=True, text=True).stdout.split()
+
+
+def root(parent, n):
+    """The one that stands for all that n is joined to"""
+    while n in parent:
+        above = parent[n]
+        if above in parent:
+            parent[n] = parent[above]
+        n = above
+    return n
+
+
+def unite(parent, m, n):
+    m, n = root(parent, m), root(parent, n)
+    if m != n:
+        parent[m] = n
+
+
+def named_together(index, sequences):
+    return list(awk(NAMED, index, *sequences))
+
+
+def groups_of(args, pool, sequences, changes, tier, tier_links):
+    """The groups of sequences that links join: of each, those in the graph's index, and
+    what the list and the tier have on it. One that the graph lacks is in a group too"""
+    parts = [sequences[n :: args.jobs] for n in range(min(args.jobs, len(sequences)))]
+    parent = {}
+    for first, *others in itertools.chain(*pool.map(partial(named_together, args.index), parts)):
+        for other in others:
+            unite(parent, first, other)
+    for a, b in tier_links:
+        unite(parent, a[0], b[0])
+    groups = collections.defaultdict(lambda: ([], [], {}, set()))
+    for sequence in sequences:
+        groups[root(parent, sequence)][0].append(sequence)
+    for change in changes:
+        groups[root(parent, change[1])][1].append(change)
+    for name, node in tier.items():
+        groups[root(parent, node[0])][2][name] = node
+    for k in tier_links:
+        groups[root(parent, k[0][0])][3].add(k)
+    return list(groups.values())
 
 
 def gaps_on(segments, n_runs, turned):
@@ -220,33 +262,22 @@ def routes_missing(segments, links, is_held, is_drawn, below):
     # apart, to hold such a route: the search is left to those, since a base-level
     # graph has tens of millions of segments
     parent = {}
-
-    def root(n):
-        while n in parent:
-            above = parent[n]
-            if above in parent:
-                parent[n] = parent[above]
-            n = above
-        return n
-
     for a, b in links:
         m, n = at.get(a), at.get(b)
         if m is not None and n is not None:
-            m, n = root(m), root(n)
-            if m != n:
-                parent[m] = n
+            unite(parent, m, n)
     bases, spans = collections.Counter(), {}
     for name in lacking:
-        bases[root(name)] += segments[name][3] - segments[name][2]
+        bases[root(parent, name)] += segments[name][3] - segments[name][2]
     for k in links:
         for a, b in (k, k[::-1]):
             if b[1] == 0 and a in at:
-                key = root(at[a]), b[0]
+                key = root(parent, at[a]), b[0]
                 low, high = spans.get(key, (b[2], b[2]))
                 spans[key] = min(low, b[2]), max(high, b[2])
     wide = {n for n, bp in bases.items() if bp >= below}
     wide |= {n for (n, _), (low, high) in spans.items() if high - low >= below}
-    searched = {n for n in lacking if root(n) in wide}
+    searched = {n for n in lacking if root(parent, n) in wide}
     del parent, bases, spans
     # what else those routes and the tier's own meet: the reference they land on
     # and the alleles the tier holds
@@ -326,30 +357,28 @@ def routes_missing(segments, links, is_held, is_drawn, below):
     return [(a, b, bp) for (a, b), bp in pairs.items() if not holds(a, b)]
 
 
-def tier_of(args, chromosome):
-    """The tier's segments, by id, and links on a chromosome"""
-    tier, tier_links = {}, set()
-    for row in gzip.open(args.tier, "rt"):
+def tier_of(path):
+    """The tier's segments, by id, its links, and the ids it gives two segments"""
+    tier, tier_links, twice = {}, set(), set()
+    for row in gzip.open(path, "rt"):
         if row[0] == "#":
             continue
         c = row.rstrip("\n").split("\t")
         if c[3] == "N":
             node = index_node(c)
-            if on(chromosome, node[0]):
-                tier[c[4]] = node
-        elif on(chromosome, c[6], c[10]):
+            if tier.get(c[4], node) != node:
+                twice.add(c[4])
+            tier[c[4]] = node
+        else:
             tier_links.add(index_link(c))
-    return tier, tier_links
+    return tier, tier_links, twice
 
 
-def check(args, n_runs, chromosome):
+def check(args, n_runs, sequences, changes, tier, tier_links):
+    """How many segments, links and listed changes the graph has, or a group of its
+    sequences, and what is wrong with the tier there"""
     gc.disable()
-    changes, _ = read_list(args.add) if args.add else ([], [])
-    here = [c for c in changes if on(chromosome, c[1])]
-    segments, links, crossing = source_of(args, chromosome)
-    if crossing:
-        return chromosome, f"{crossing} links join it to another chromosome", None
-    tier, tier_links = tier_of(args, chromosome)
+    segments, links = source_of(args, sequences)
     # n_runs is empty without --drop-n-skips
     readings = [gaps_on(segments, n_runs, turned) for turned in ([False] if args.index is None else [False, True])]
 
@@ -398,7 +427,7 @@ def check(args, n_runs, chromosome):
         return max([run[1] - run[0], *replaced])
 
     added, listed_ends = set(), collections.defaultdict(set)
-    for at, sequence, start, stop, kind in here:
+    for at, sequence, start, stop, kind in changes:
         for k in listed_links(sequence, start, stop, kind):
             if k in links:
                 problems["the list"].append(f"line {at}: the graph holds {k}")
@@ -581,8 +610,7 @@ def check(args, n_runs, chromosome):
         if not is_held((sequence, rank, start, stop)):
             what = "allele" if rank else "reference"
             problems["missing"].append(f"{what} {sequence}:{start}-{stop}, {size(run)} bp")
-    counts = f"{len(segments)} segments, {len(links)} links, {len(here)} listed"
-    return chromosome, counts, dict(problems)
+    return (len(segments), len(links), len(changes)), dict(problems)
 
 
 def main():
@@ -602,25 +630,30 @@ def main():
     failed = bool(unsourced)
     for problem in unsourced:
         print(f"FAIL the list: {problem}")
+    tier, tier_links, twice = tier_of(args.tier)
     if args.index:
-        chromosomes = sorted({n.split("#")[-1] for n in sequences_of(args.index)})
-        unknown = [c for c in changes if c[1] not in sequences_of(args.index)]
+        sequences = sequences_of(args.index)
+        for at, sequence, *_ in changes:
+            if sequence not in sequences:
+                failed = True
+                print(f"FAIL the list: line {at}: the graph has no sequence {sequence}")
         with ProcessPoolExecutor(args.jobs) as pool:
-            results = list(pool.map(check, *zip(*[(args, n_runs, c) for c in chromosomes])))
-        if any(problems is None for _, _, problems in results):
-            print("links join chromosomes, so the graph is read whole")
-            results = [check(args, n_runs, None)]
+            groups = groups_of(args, pool, sequences, changes, tier, tier_links)
+            print(f"groups of sequences that links join: {len(groups)}", flush=True)
+            results = list(pool.map(partial(check, args, n_runs), *zip(*groups)))
     else:
-        unknown, results = [], [check(args, n_runs, None)]
-    for at, sequence, *_ in unknown:
-        failed = True
-        print(f"FAIL the list: line {at}: the graph has no sequence {sequence}")
-    for chromosome, counts, problems in results:
-        failed |= bool(problems)
-        print(f"{'FAIL' if problems else 'ok  '} {chromosome or 'whole graph'}: {counts}")
-        for kind, found in problems.items():
-            print(f"  {kind}: {len(found)}; " + "; ".join(map(str, sorted(found)[:3])))
-    sys.exit(failed)
+        results = [check(args, n_runs, None, changes, tier, tier_links)]
+    segments, links, listed = map(sum, zip(*(counts for counts, _ in results)))
+    problems = collections.defaultdict(list)
+    for name in twice:
+        problems["invented"].append(f"segment {name} at two places")
+    for _, by_kind in results:
+        for kind, found in by_kind.items():
+            problems[kind] += found
+    print(f"{'FAIL' if problems else 'ok  '} whole graph: {segments} segments, {links} links, {listed} listed")
+    for kind, found in sorted(problems.items()):
+        print(f"  {kind}: {len(found)}; " + "; ".join(sorted(found)[:3]))
+    sys.exit(failed or bool(problems))
 
 
 if __name__ == "__main__":
