@@ -267,15 +267,18 @@ def history(folder):
         expect(f"paths, with {what}", kinds, [f"{kind}:" for kind in differing(runs, before, newest)[0]])
     expect("the last two releases", [], [*not_run(compared)])
     expect("no fixture for paths", ["paths"], [*not_run([arguments for arguments in compared if "paths" not in arguments])])
-    # the whole check, on a binary whose bubbles are not the last release's, and a table with no row
-    # for a release still to come, which would say so
+    # the whole check, on the last release but with a bubble more, one of a single allele, and a table with
+    # no row for a release still to come, which could say so. Neither moves as releases do
+    planted = folder / "planted"
+    planted.write_text(f'#!/bin/sh\ncase $1 in bubbles) set -- "$@" --min-alleles 1 ;; esac\nexec {binaries[recent[-1]]} "$@"\n')
+    planted.chmod(0o755)
     released = folder / TABLE.name
     lines = TABLE.read_text().splitlines()
     coming = [line for line in lines if line.split("\t")[0] in KINDS and number(line.split("\t")[1]) > number(recent[-1])]
     released.write_text("".join(f"{line}\n" for line in lines if line not in coming))
-    run = subprocess.run([sys.executable, __file__, binaries["6.8.1"], released], capture_output=True, text=True)
-    if run.returncode != 1 or not run.stdout.startswith("bubbles: this commit's files differ"):
-        wrong.append(f"6.8.1 in place of a commit: {run.stdout}{run.stderr}")
+    run = subprocess.run([sys.executable, __file__, planted, released], capture_output=True, text=True)
+    if run.returncode != 1 or [line.split(":")[0] for line in run.stdout.splitlines()] != ["bubbles"]:
+        wrong.append(f"{recent[-1]} with a bubble more: {run.stdout}{run.stderr}")
     return wrong
 
 
