@@ -17,11 +17,12 @@
 #
 # Each source is held to its sha256 first. A walk file goes through verify7.py, and a tier
 # through check-tier-source.py, against its graph and list, check-tier-walks.py, against the
-# walk file in <out dir>, and check-tier.sh, on the windows a track cuts. Each step has its log
-# beside its output, and <name>.SHA256SUMS lists what came out. Exits 1 if a source differs, a build
-# fails, or a .py check does. A window check-tier.sh fails is reported, not fatal: fly chr3R:20-22
-# Mb and chr2L:6-10 Mb (2 windows), tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows) cut a piece with
-# no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
+# walk file in <out dir>, check-list-ends.sh, which holds a list's ends to that walk file, and
+# check-tier.sh, on the windows a track cuts. Each step has its log beside its output, and
+# <name>.SHA256SUMS lists what came out. Exits 1 if a source differs, a build fails, or a check
+# but check-tier.sh does. A window check-tier.sh fails is reported, not fatal: fly chr3R:20-22 Mb
+# and chr2L:6-10 Mb (2 windows), tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows) cut a piece
+# with no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
 #
 # Needs gfatools, bgzip and tabix for a graph with no `snarls`. BGZF bytes depend on the
 # compressor, so a file bgzip writes can differ from the hosted one and hold the same rows.
@@ -104,6 +105,7 @@ build_tier() {
     run events "$bin" events "$walks" -o "$out/$name" &&
     run check-tier-walks "$here/check-tier-walks.py" "$tier.graph.bed.gz" "$out/$name.events.gz" --below 10000 \
       "${gaps[@]}" --most-missing "$(value "$name" lacks 3)" --out "$out/$name.missing.tsv" || return 1
+  [ ! -f "$list" ] || run check-list-ends "$here/check-list-ends.sh" "$list" "$walks" || return 1
   "$here/check-tier.sh" "$tier.graph.bed.gz" "$graph" "${opts[@]}" --out "$out/$name.check-tier.jsonl" \
     > "$out/$name.check-tier.log" 2>&1
   echo "$name: check-tier exit $?, $out/$name.check-tier.log"

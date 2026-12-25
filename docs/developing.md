@@ -94,6 +94,10 @@ It isn't in CI, because it reads the whole source graph.
   faults of both
   (`scripts/check-tier-source-plants.py`, `scripts/check-tier-walks-plants.py`), and
   `scripts/build-hosted-graphs.sh` runs all three on every hosted tier
+- **A fourth holds the lists to the walks.** `scripts/check-list-ends.sh` fails a list in
+  `scripts/coarse-tier-lists/` where an end rests on a stray match: a few bases the walks
+  share with the reference past the place their alignment stops. It names that place, to
+  compare with the line's source. `scripts/build-hosted-graphs.sh` runs it on every tier with a list
 
 ## Checks on events files
 
