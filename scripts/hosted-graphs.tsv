@@ -58,16 +58,16 @@ mouse-mm39-minigraph	n-runs	mm39
 mouse-mm39-minigraph	lacks	0.27
 tomato-microtom-minigraph	reference	MicroTom
 tomato-microtom-minigraph	graph	tomatoPangenome/build/tomato-microtom-minigraph.rgfa.gz	c1782d278fbf776c99394a89a652ff0d552d4a59bf9ddf99579f65714ad8626c
-tomato-microtom-minigraph	walk-file	tomatoPangenome/walks-gapmarks-2026-12-25/tomato-microtom-minigraph.gapmarks.MicroTom.walks.gz	9d3b57756412848cec7ec64da148456679479260ddfe2d5652341ef4e37f136b
+tomato-microtom-minigraph	gaps	tomatoPangenome/walks-parted-2026-12-25/gaps.bed	e5aab86850d32c0599b94db4735efb9cfdb7098d14217f909358f5009bf1e4ae
 tomato-microtom-minigraph	lacks	0.11
 arabidopsis-tair10-minigraph	reference	TAIR10
 arabidopsis-tair10-minigraph	graph	arabidopsisPangenome/build/arabidopsis-tair10-minigraph.rgfa.gz	bca4ff97974a551dc4af39eba797bd05dac892849213b8c6e42b885862c200b8
-arabidopsis-tair10-minigraph	walk-file	walks610/arabidopsis/arabidopsis-tair10-minigraph.TAIR10.walks.gz	c17ba27f807eb246a083f4b7164cc5504af33568f3b787df52434044c1ecd7b7
-arabidopsis-tair10-minigraph	lacks	0.08
+arabidopsis-tair10-minigraph	gaps	arabidopsisPangenome/walks-parted-2026-12-25/gaps.bed	430b4fb4a29429c200c337f12ef1f2a23a825b63c073376817b1408d48b0846a
+arabidopsis-tair10-minigraph	lacks	0.07
 celegans-ce11-minigraph	reference	ce11
 celegans-ce11-minigraph	graph	celegans_pangenome/build/celegans-ce11-minigraph.rgfa.gz	daf1aa04f26d0c21f99fcbb7eb394f4efeb73e65c4a4fce4392b241ce3571af4
-celegans-ce11-minigraph	walk-file	walks610/celegans/celegans-ce11-minigraph.ce11.walks.gz	7e3b4fce2cab27ce72f6d0cc8f787a63f58eb7d6003722abd204503226998617
-celegans-ce11-minigraph	lacks	0.15
+celegans-ce11-minigraph	gaps	celegans_pangenome/walks-parted-2026-12-25/gaps.bed	363f2af45b3212cb3a9f76065105a2a5dec8936d447cdf05a18eaf930fb86e00
+celegans-ce11-minigraph	lacks	0.08
 fly-dm6-minigraph	reference	dm6
 fly-dm6-minigraph	graph	flyPangenome/build/fly-dm6-minigraph.rgfa.gz	4e50691a92046725c636b46054e6486e5c7121f3f1cca7250cc2944ebe9b00ed
 fly-dm6-minigraph	walk-file	walks610/fly/fly-dm6-minigraph.dm6.walks.gz	262afbac692bc49dec83857d937090f06726780a3a3b8866ef4e1d2c6362f759
@@ -75,5 +75,5 @@ fly-dm6-minigraph	n-runs	dm6
 fly-dm6-minigraph	lacks	0.22
 rice-agis1-minigraph	reference	Nipponbare
 rice-agis1-minigraph	graph	ricePangenome/build/rice-agis1-minigraph.rgfa.gz	51221e3c48007c1631f3c010c9abbed4af4387a044ae70f95486f8e8bb3b6d06
-rice-agis1-minigraph	walk-file	walks610/rice/rice-agis1-minigraph.Nipponbare.walks.gz	100976f4953c1dd09de3200a421dbc751fb68d572f30e71203feddc4d869784d
+rice-agis1-minigraph	gaps	ricePangenome/walks-parted-2026-12-25/gaps.bed	a712c5ed00ed2d295c95b27d721445e3b966902734e7913497b129b642d64efd
 rice-agis1-minigraph	lacks	0.06
