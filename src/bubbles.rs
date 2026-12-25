@@ -5,7 +5,8 @@
 // Each VCF record has what a bubble needs: POS and REF give its span on the
 // reference, LV its level in the snarl tree and AT one traversal per allele,
 // the reference's first. Top level (LV=0) is the cut gfatools makes by
-// reporting top-level bubbles only.
+// reporting top-level bubbles only. A top-level snarl that is one only through
+// alleles with a gap in their assembly gives way to the snarls inside it.
 //
 // Columns are those of gfatools, and only the ones MinigraphBubbleAdapter reads are
 // meaningful: chrom, start, end, segments, walks, inversion, shortest, longest,
@@ -143,10 +144,12 @@ fn info<'a>(field: &'a str, key: &str) -> Option<&'a str> {
     })
 }
 
-// A top-level record's fields, and those of the records after it that
-// `bcftools norm -m-` split from the same one, an allele each beside the
-// reference's walk
+// A record's fields, and those of the others at its POS that `bcftools norm -m-`
+// split from the same one, an allele each beside the reference's walk
 struct Record {
+    // LV, and for a nested snarl the ID of the one it is in, PS
+    level: u32,
+    parent: Option<String>,
     chrom: String,
     pos: String,
     id: String,
@@ -176,6 +179,12 @@ impl Record {
             }
         }
         same
+    }
+
+    // Whether the reference would be alone here but for alleles with a gap, so
+    // that nothing known varies between the snarl's ends as a whole
+    fn only_gapped(&self) -> bool {
+        self.gapped > 0 && self.alleles.iter().all(|a| a == ".")
     }
 
     fn bubble(&self, vcf: &str, source: Option<&Source>) -> Result<Bubble, String> {
@@ -229,32 +238,80 @@ impl Record {
     }
 }
 
+// Bubbles as the records come, a POS at a time
+struct Rows<'a> {
+    vcf: &'a str,
+    min_alleles: usize,
+    source: Option<&'a Source<'a>>,
+    bubbles: Vec<Bubble>,
+    // those that only alleles with a gap make, each with whether a snarl inside it
+    // has been taken in its place, and where each ID has them: a reference that
+    // walks a snarl twice gives two of one ID
+    gapped: Vec<(Bubble, bool)>,
+    by_id: HashMap<String, Vec<usize>>,
+    checked: usize,
+    foreign: Option<String>,
+}
+
+impl Rows<'_> {
+    // The records of one POS, which may list a snarl before the one it is in
+    fn settle(&mut self, records: &mut Vec<Record>) -> Result<(), String> {
+        records.sort_by_key(|record| record.level);
+        for record in records.drain(..) {
+            let inside = record.parent.as_ref().map(|id| self.by_id.get(id));
+            if record.traversals.len() < self.min_alleles || inside.is_some_and(|at| at.is_none()) {
+                continue;
+            }
+            let bubble = record.bubble(self.vcf, self.source)?;
+            if let Some(at) = inside.flatten() {
+                let holds = |outer: &Bubble| {
+                    outer.chrom == bubble.chrom
+                        && outer.start <= bubble.start
+                        && bubble.end <= outer.end
+                };
+                let Some(&outer) = at.iter().find(|&&at| holds(&self.gapped[at].0)) else {
+                    continue;
+                };
+                self.gapped[outer].1 = true;
+            }
+            if let Some(source) = self.source.filter(|source| source.holds(&bubble)) {
+                self.checked += 1;
+                self.foreign = self.foreign.take().or_else(|| {
+                    let mut walks = record.traversals.iter().map(|t| steps(t));
+                    let why = walks.find_map(|walk| source.lacks(&walk))?;
+                    Some(format!("the snarl {} {why}", record.id))
+                });
+            }
+            if record.only_gapped() {
+                let at = self.gapped.len();
+                self.by_id.entry(record.id).or_default().push(at);
+                self.gapped.push((bubble, false));
+            } else {
+                self.bubbles.push(bubble);
+            }
+        }
+        Ok(())
+    }
+}
+
 pub fn run(
     vcf: &str,
     prefix: &str,
     min_alleles: usize,
     source: Option<&Source>,
 ) -> Result<(), String> {
-    let (mut total, mut top, mut unread, mut checked) = (0, 0, 0, 0);
-    let mut open: Option<Record> = None;
-    let mut bubbles: Vec<Bubble> = Vec::new();
-    let mut foreign: Option<String> = None;
-    let mut finish = |record: Record, bubbles: &mut Vec<Bubble>| -> Result<(), String> {
-        if record.traversals.len() < min_alleles {
-            return Ok(());
-        }
-        let bubble = record.bubble(vcf, source)?;
-        if let Some(source) = source.filter(|source| source.holds(&bubble)) {
-            checked += 1;
-            foreign = foreign.take().or_else(|| {
-                let mut walks = record.traversals.iter().map(|t| steps(t));
-                let why = walks.find_map(|walk| source.lacks(&walk))?;
-                Some(format!("the snarl {} {why}", record.id))
-            });
-        }
-        bubbles.push(bubble);
-        Ok(())
+    let (mut total, mut top, mut unread) = (0, 0, 0);
+    let mut rows = Rows {
+        vcf,
+        min_alleles,
+        source,
+        bubbles: Vec::new(),
+        gapped: Vec::new(),
+        by_id: HashMap::new(),
+        checked: 0,
+        foreign: None,
     };
+    let mut here: Vec<Record> = Vec::new();
     for line in crate::open_input(vcf)?.lines() {
         let line = line.map_err(|e| format!("{vcf}: {e}"))?;
         if line.starts_with('#') {
@@ -273,10 +330,15 @@ pub fn run(
         }
         // a nested snarl's span sits inside its parent's, so drawing both would
         // double the node count and overlap the backbone walk
-        if info(f[7], "LV") != Some("0") {
+        let Some(level) = info(f[7], "LV").and_then(|level| level.parse().ok()) else {
+            continue;
+        };
+        let parent = info(f[7], "PS").filter(|_| level > 0).map(str::to_string);
+        if level == 0 {
+            top += 1;
+        } else if parent.is_none() {
             continue;
         }
-        top += 1;
         let traversals: Vec<String> = info(f[7], "AT")
             .unwrap_or("")
             .split(',')
@@ -284,12 +346,14 @@ pub fn run(
             .map(str::to_string)
             .collect();
         if traversals.is_empty() {
-            unread += 1;
+            unread += usize::from(level == 0);
             continue;
         }
         let (gapped, alleles): (Vec<&str>, Vec<&str>) =
             f[4].split(',').partition(|a| holds_gap(a.as_bytes()));
         let mut record = Record {
+            level,
+            parent,
             chrom: f[0].to_string(),
             pos: f[1].to_string(),
             id: f[2].to_string(),
@@ -298,15 +362,31 @@ pub fn run(
             gapped: gapped.len(),
             traversals,
         };
-        if !open.as_mut().is_some_and(|held| held.absorb(&mut record))
-            && let Some(whole) = open.replace(record)
+        if here
+            .first()
+            .is_some_and(|held| (&held.chrom, &held.pos) != (&record.chrom, &record.pos))
         {
-            finish(whole, &mut bubbles)?;
+            rows.settle(&mut here)?;
+        }
+        if !here.iter_mut().any(|held| held.absorb(&mut record)) {
+            here.push(record);
         }
     }
-    if let Some(whole) = open {
-        finish(whole, &mut bubbles)?;
-    }
+    rows.settle(&mut here)?;
+    let Rows {
+        mut bubbles,
+        gapped,
+        checked,
+        foreign,
+        ..
+    } = rows;
+    let opened = gapped.iter().filter(|(_, opened)| *opened).count();
+    bubbles.extend(
+        gapped
+            .into_iter()
+            .filter(|(_, opened)| !opened)
+            .map(|(b, _)| b),
+    );
 
     if total > 0 && top == 0 && unread == 0 {
         eprintln!(
@@ -381,6 +461,12 @@ pub fn run(
             String::new()
         }
     );
+    if opened > 0 {
+        eprintln!(
+            "note: {opened} bubbles came only from alleles with a gap in them, so the bubbles inside \
+             are written in their place"
+        );
+    }
     Ok(())
 }
 

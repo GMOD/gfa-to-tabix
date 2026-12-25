@@ -219,8 +219,11 @@ gfa-to-tabix bubbles --snarls graph.snarls.vcf -o graph
   the alleles of one snarl no longer show as one bubble
 
 - An allele with a run of 10 N or more holds a gap in an assembly, so its length is not
-  known. `shortest` and `longest` leave it out and `unknown` counts it, so a bubble where every
-  other allele has a gap states the reference's length alone
+  known. `shortest` and `longest` leave it out, and `unknown` counts it
+- Where every other allele holds a gap, what lies between the bubble's ends is not known to
+  vary as a whole. The bubbles inside it, one level further down in the VCF, are written in its
+  place, by the same rule at each level. With none inside, as at an insertion of unknown
+  length, the row stays and states the reference's length alone
 
 The columns are `gfatools bubble`'s. A VCF starts an insertion or a deletion one
 base early, and `start`, `shortest` and `longest` count that base:
