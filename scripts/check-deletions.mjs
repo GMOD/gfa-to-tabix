@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+// Holds what a graph track says haplotypes lack of the reference to the assemblies: fails on
+// each deletion, and each sequence said to be in place of reference, that rests on a gap in
+// an assembly, a gap in the reference, a break in a contig, a turn or no jump of the haplotype,
+// or where another of the haplotype's walks, or the same one elsewhere, has that reference.
+//
+//   check-deletions.mjs [--known] [--try] [--page human,mouse,...] [--sample 3] [--seed 1] [--jobs 4]
+//   check-deletions.mjs [--known] --name <page> [--walks <file or URL>] [--tier <prefix>]
+//                       [--bubbles <file or URL>] [--gaps <bed>] [--variants <tsv>]
+//
+// The first reads jbrowse.org's pangenome pages as they are hosted: the files their configs name, by
+// ranges, for each row of check-deletions/known-variants.tsv, in some windows by a fixed seed, and
+// each coarse tier, a process a page. The second reads other files in place of a page's, and only
+// the rows that those files can answer. --gaps and --variants take the place of the page's own
+// lists. --known reads the rows and nothing else. --try is for what isn't released: it doesn't fail
+// on a known fault that is mended there.
+//
+// The rows are the variants we know: the true ones that have to be drawn, with their ends and the
+// least number of haplotypes, and the false ones that must not be. The table's head says how.
+//
+// A walk file's window is 400 kb folded under 3.8 kb, and 1.4 Mb under 14.1 kb, the widest a
+// linear track folds one before it draws the tier. A skip with one end in view is drawn
+// where one with both can be parted, so each end of a known fault has a window of its own.
+//
+// It prints a row for each fault, then how many of each by page. Exits 1 on any, or where a row of
+// the table doesn't hold, and 2 where a file can't be read. A window the reader refuses is untested:
+// it is named, and one of the table's fails the check. A tier's turn with no other near its ends,
+// half an inversion, is a fault too.
+//
+// It can't see reference that a haplotype has as sequence of its own, turned round or too unlike
+// to align: the graph says "in place of" there, and only the assembly says otherwise.
+// Run it through check-deletions.sh. check-deletions-plants.py plants each fault.
+import { spawn } from 'node:child_process'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { gunzipSync } from 'node:zlib'
+import { Bubbles, Tier, Walks, gapList, mostlyN } from './check-deletions/drawn.mjs'
+import { ask, read } from './check-deletions/handle.mjs'
+
+const here = new URL('./check-deletions/', import.meta.url)
+const args = process.argv.slice(2)
+const option = (name, otherwise) => {
+  const i = args.indexOf(name)
+  return i < 0 ? otherwise : args.splice(i, 2)[1]
+}
+const PAGES = {
+  human: 'hprc-grch38',
+  mouse: 'mouse-mm39',
+  cattle: 'bovine-arsucd12',
+  tomato: 'tomato-microtom',
+  dog: 'dog-canfam4',
+  fly: 'fly-dm6',
+  rice: 'rice-agis1',
+  arabidopsis: 'arabidopsis-tair10',
+}
+const flag = name => {
+  const i = args.indexOf(name)
+  return i >= 0 && args.splice(i, 1).length > 0
+}
+const onlyKnown = flag('--known')
+const name = option('--name')
+const trial = flag('--try') || !!name
+const pages = name ? [name] : option('--page', Object.keys(PAGES).join(',')).split(',')
+const [sample, seed, jobs] = [+option('--sample', 3), +option('--seed', 1), +option('--jobs', 4)]
+const own = { walks: option('--walks'), tier: option('--tier'), bubbles: option('--bubbles') }
+const [gapsPath, variantsPath] = [option('--gaps'), option('--variants')]
+if (args.length > 0 || pages.some(page => !PAGES[page]) || !name === Object.values(own).some(Boolean)) {
+  const usage = readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter(line => /^\/\/ {3,}/.test(line))
+  console.error(usage.map(line => line.slice(5)).join('\n'))
+  process.exit(2)
+}
+
+const NEAR = { size: 400_000, fold: 3846 }
+const WIDE = { size: 1_400_000, fold: 14_100 }
+const TIER_BELOW = 10_000
+// how far a drawn end can be from a known one's
+const END = 1000
+
+async function hosted(page) {
+  const config = JSON.parse(Buffer.from(await ask(`https://jbrowse.org/pangenome/${PAGES[page]}/config.json`)))
+  const { adapter } = config.tracks.find(track => track.type === 'GraphTrack' && track.adapter.walksUri)
+  const bubbles = config.tracks.find(track => track.adapter?.type === 'MinigraphBubbleAdapter')
+  return { walks: `${adapter.walksUri}.walks.gz`, tier: adapter.coarse?.uri, bubbles: bubbles?.adapter.uri }
+}
+
+function gapsOf(page) {
+  if (gapsPath) return gapList(readFileSync(gapsPath, 'utf8'))
+  const path = new URL(`gaps/${page}.bed.gz`, here)
+  return gapList(existsSync(path) ? gunzipSync(readFileSync(path)).toString() : '')
+}
+
+const known = readFileSync(variantsPath ?? new URL('known-variants.tsv', here), 'utf8')
+  .split('\n')
+  .filter(line => line && line[0] !== '#')
+  .map(line => line.split('\t'))
+  .map(([page, ref, start, end, fold, expect, from, to, least, until, why]) => ({
+    page, ref, start: +start, end: +end, fold, expect, from: +from, to: +to, least: +least, until: until === '.' ? '' : until, why,
+  }))
+
+function random(state) {
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
+    return state / 2 ** 32
+  }
+}
+
+function sampled(lengths) {
+  const next = random(seed)
+  const total = lengths.reduce((sum, [, length]) => sum + length, 0)
+  return Array.from({ length: sample }, (_, i) => {
+    const { size, fold } = i % 3 === 2 ? WIDE : NEAR
+    let at = Math.floor(next() * total)
+    const [ref, length] = lengths.find(([, bp]) => (at -= bp) < 0)
+    const start = Math.max(0, Math.min(length - size, at + length))
+    return { ref, start, end: Math.min(length, start + size), fold }
+  })
+}
+
+const failed = []
+const skipped = []
+const waiting = []
+const counts = new Map()
+const count = (page, what, by = 1) => {
+  counts.set(page, { ...counts.get(page), [what]: (counts.get(page)?.[what] ?? 0) + by })
+}
+
+// A row that waits for a fix has to be wrong until then: right, it has to lose the word
+function settle({ page, ref, from, to, until, why }, faults) {
+  if (!until) {
+    failed.push(...faults)
+  } else if (faults.length > 0) {
+    waiting.push({ ...faults[0], key: `waits for ${until}` })
+  } else {
+    const right = { page, place: `${ref}:${from}-${to}`, key: 'right now', text: `no longer waits for ${until}: ${why}` }
+    ;(trial ? waiting : failed).push(right)
+  }
+}
+
+const isAt = (row, by) => drawn => Math.abs(drawn.start - row.from) <= by && Math.abs(drawn.end - row.to) <= by
+
+async function judgeWindow(page, file, { ref, start, end, fold }) {
+  const { drawn, refused } = await file.window(ref, start, end, [fold])
+  const untested = refused ?? drawn[0].refused
+  count(page, 'windows')
+  if (untested) {
+    skipped.push({ page, place: `${ref}:${start}-${end}`, key: 'untested', text: `${untested}, folded under ${fold} bp` })
+    return
+  }
+  const { stated } = drawn[0]
+  count(page, 'stated', stated.length)
+  for (const s of stated) {
+    const cause = s.why ?? s.causes[0]?.[1]
+    const [place, key] = [`${ref}:${s.start}-${s.end}`, `${s.what} ${cause}`]
+    if (!cause || failed.some(f => f.place === place && f.key === key)) continue
+    count(page, key)
+    failed.push({ page, place, key, text: `${s.label} | ${s.why ? '' : `${s.causes[0][0]}, `}drawn at ${ref}:${start}-${end}` })
+  }
+}
+
+async function judgeWalkRow(page, file, row) {
+  const { ref, start, end, fold, expect, from, to, least, why } = row
+  const { drawn, refused } = await file.window(ref, start, end, [+fold], isAt(row, END))
+  const untested = refused ?? drawn[0].refused
+  const fault = (key, text) => [{ page, place: `${ref}:${from}-${to}`, key, text: `${text} | ${why}` }]
+  if (untested) {
+    failed.push(...fault('untested', `${untested}, folded under ${fold} bp`))
+    return
+  }
+  const { stated } = drawn[0]
+  if (expect === 'not') {
+    settle(row, stated.length > 0 ? fault('drawn, and false', stated[0].label) : [])
+    return
+  }
+  const borneOut = stated.filter(s => s.what === 'deleted' && !s.why && s.causes.length === 0)
+  const most = Math.max(0, ...borneOut.map(s => s.haplotypes))
+  settle(row, most >= least ? [] : fault('true, and not drawn', `${most} of ${least} haplotypes`))
+}
+
+// A tier draws nothing smaller than TIER_BELOW, and the two sides of an inversion can turn at
+// different copies of a repeat
+function judgeTierRow(page, row, ways) {
+  const { ref, from, to, expect, why } = row
+  const at = ways.filter(isAt(row, TIER_BELOW))
+  const turned = new Set(at.map(way => way.turns).filter(Boolean))
+  const is = { not: at.length > 0, deleted: at.some(way => !way.turns), inverted: turned.size === 2 }[expect]
+  const right = expect === 'not' ? !is : is
+  const text = `${at.map(way => way.turns ?? 'skip').join(' and ') || 'nothing'} there | ${why}`
+  const key = expect === 'not' ? 'tier: drawn, and false' : 'tier: true, and not drawn'
+  settle(row, right ? [] : [{ page, place: `${ref}:${from}-${to}`, key, text }])
+}
+
+// A stretch where genomes vary reads as neither empty nor one solid block
+async function judgeBubbles(page, file, row) {
+  const { ref, from, to, least, why } = row
+  const rows = await file.rows(ref, from, to)
+  const solid = rows.filter(([start, end]) => 2 * (Math.min(end, to) - Math.max(start, from)) > to - from)
+  const right = rows.length >= least && solid.length === 0
+  const text = `${rows.length} bubbles, ${solid.length} over half of it | ${why}`
+  settle(row, right ? [] : [{ page, place: `${ref}:${from}-${to}`, key: 'variability', text }])
+}
+
+async function judgeTier(page, file, lengths, rows) {
+  for (const [ref, length] of lengths) {
+    const here = rows.filter(row => row.ref === ref)
+    if (onlyKnown && here.length === 0) continue
+    const ways = await file.sequence(ref, length, TIER_BELOW)
+    for (const row of here) judgeTierRow(page, row, ways)
+    if (onlyKnown) continue
+    const turns = ways.filter(way => way.turns)
+    const skips = ways.filter(way => !way.turns)
+    count(page, 'tier skips', skips.length)
+    const faults = [
+      ...skips.filter(way => mostlyN(way.n, way.end - way.start)).map(way => ({ way, key: 'tier: a gap in the reference' })),
+      ...turns
+        .filter(a => !turns.some(b => b.turns !== a.turns && 2 * (Math.abs(a.start - b.start) + Math.abs(a.end - b.end)) < a.end - a.start))
+        .map(way => ({ way, key: 'tier: half an inversion' })),
+    ]
+    for (const { way, key } of faults) {
+      count(page, key)
+      failed.push({ page, place: `${ref}:${way.start}-${way.end}`, key, text: `${way.end - way.start} bp, ${way.own} bp in place, ${way.n} N` })
+    }
+  }
+}
+
+async function judgePage(page) {
+  const files = name ? own : await hosted(page)
+  const gaps = gapsOf(page)
+  const rows = known.filter(row => row.page === page)
+  count(page, 'known variants', rows.length)
+  const on = kind => rows.filter(row => (/^\d/.test(row.fold) ? 'walks' : row.fold) === kind)
+  if (files.tier) {
+    const file = new Tier(files.tier, gaps)
+    await judgeTier(page, file, await file.lengths(), on('tier'))
+  }
+  if (files.bubbles) {
+    const file = new Bubbles(files.bubbles)
+    for (const row of on('bubbles')) await judgeBubbles(page, file, row)
+  }
+  if (!files.walks) return
+  const file = new Walks(files.walks, gaps)
+  const windows = onlyKnown ? [] : sampled([...(await file.file.getSequenceLengths())])
+  const reads = [...on('walks').map(row => () => judgeWalkRow(page, file, row)), ...windows.map(w => () => judgeWindow(page, file, w))]
+  let next = 0
+  await Promise.all(
+    Array.from({ length: 4 }, async () => {
+      while (next < reads.length) await reads[next++]()
+    }),
+  )
+}
+
+const started = performance.now()
+
+// Each page in a process of its own, `jobs` at once: what it prints, then the worst it exits with
+async function judgeApart() {
+  const left = [...pages]
+  let worst = 0
+  await Promise.all(
+    Array.from({ length: jobs }, async () => {
+      while (left.length > 0) {
+        const page = left.shift()
+        const asked = ['--page', page, '--sample', `${sample}`, '--seed', `${seed}`, ...(onlyKnown ? ['--known'] : []), ...(trial ? ['--try'] : [])]
+        const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...asked], { stdio: ['ignore', 'pipe', 'inherit'] })
+        const said = []
+        child.stdout.on('data', part => said.push(part))
+        worst = Math.max(worst, await new Promise(resolve => child.on('close', code => resolve(code ?? 2))))
+        process.stdout.write(Buffer.concat(said))
+      }
+    }),
+  )
+  console.log(`${pages.length} pages in ${Math.round((performance.now() - started) / 1000)} s`)
+  process.exit(worst)
+}
+
+if (pages.length > 1) await judgeApart()
+try {
+  await judgePage(pages[0])
+} catch (e) {
+  console.error(`check-deletions: ${e.stack}`)
+  process.exit(2)
+}
+for (const { page, place, key, text } of [...failed, ...waiting, ...skipped]) console.log(`${page}\t${place}\t${key}\t${text}`)
+for (const [page, seen] of counts) console.log(`${page}: ${Object.entries(seen).map(([what, n]) => `${n} ${what}`).join(', ')}`)
+const seconds = Math.round((performance.now() - started) / 1000)
+console.log(`${pages[0]}: ${failed.length} faults, ${waiting.length} known ones that wait for a fix, ${skipped.length} of the sampled windows untested; ${seconds} s, ${(read.bytes / 1e6).toFixed(1)} MB in ${read.requests} requests`)
+process.exitCode = failed.length > 0 ? 1 : 0

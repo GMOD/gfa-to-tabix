@@ -115,6 +115,26 @@ It isn't in CI, because it reads the whole source graph.
     no carrier aligns, and only the repeat's copies say that is wrong. chr8's stopped 229 kb
     short, and only the carriers do
 
+## Known variants
+
+`scripts/check-deletions/known-variants.tsv` lists variants we know, and
+`scripts/check-deletions.sh --known` fails when a graph draws one wrong.
+
+- **The true ones** have to be drawn, at their ends and in at least the haplotypes the row gives:
+  LCE3's 32.2 kb deletion, 17q21.31's inversion. Each names a source other than our own graph
+  where there is one
+- **The false ones** were each drawn once and must not be again: a gap in an assembly read as a
+  deletion of 3.6 Mb, a break in a contig as one of 90 Mb. Each was seen to fail on the file or
+  the bandage-core that drew it
+- **A false one still drawn** names what it waits for. The check fails when it is mended, until
+  the row stops waiting, so no fix goes by unrecorded
+- **Where it runs:** every six hours on the live site, from jb2hubs, which opens an issue; on each
+  push of bandage-core, with that core; and in `scripts/build-hosted-graphs.sh`, on each file
+  before it is hosted. CI here plants faults in it (`scripts/check-deletions-plants.py`)
+
+Add a row for every variant found drawn wrong, before it is fixed. Without `--known` the check
+also looks for false deletions in windows no row names.
+
 ## Checks on events files
 
 - `tests/events.rs` builds walk files whose events reach 1 kb and checks

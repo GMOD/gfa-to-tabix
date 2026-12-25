@@ -19,8 +19,9 @@
 # its tier is built, a walk file through verify7.py, and a tier
 # through check-tier-source.py, against its graph and list, check-tier-walks.py, against the
 # walk file in <out dir>, check-list-ends.sh, which holds a list's ends to that walk file, and
-# check-tier.sh, on the windows a track cuts. Each step has its log beside its output, and
-# <name>.SHA256SUMS lists what came out. Exits 1 if a source differs, a build fails, or a check
+# check-tier.sh, on the windows a track cuts. What a page of jbrowse.org reads goes through
+# check-deletions.sh, which holds it to the variants we know. Each step has its log beside its
+# output, and <name>.SHA256SUMS lists what came out. Exits 1 if a source differs, a build fails, or a check
 # but check-tier.sh does. A window check-tier.sh fails is reported, not fatal: fly chr3R:20-22 Mb
 # and chr2L:6-10 Mb (2 windows), tomato chr5:15-20 Mb and chr9:42-46 Mb (2 windows) cut a piece
 # with no reference (agent-docs/todo/allele-spanning-cut-drawn-detached.md).
@@ -115,6 +116,15 @@ build_tier() {
   echo "$name: check-tier exit $?, $out/$name.check-tier.log"
 }
 
+check_known_variants() {
+  local page files=()
+  page=$(value "$name" page 3)
+  [ ! -f "$walks" ] || files+=(--walks "$walks")
+  [ ! -f "$out/$name.fold10000.graph.bed.gz" ] || files+=(--tier "$out/$name.fold10000")
+  [ ! -f "$out/$name.bubbles.bed.gz" ] || files+=(--bubbles "$out/$name.bubbles.bed.gz")
+  [ -z "$page" ] || run known-variants "$here/check-deletions.sh" --known --name "$page" "${files[@]}"
+}
+
 [ $# -gt 0 ] || mapfile -t all < <(awk -F'\t' '$2 == "reference" { print $1 }' "$table")
 status=0
 for asked in "${@:-${all[@]}}"; do
@@ -127,6 +137,7 @@ for asked in "${@:-${all[@]}}"; do
   for part in ${parts//,/ }; do
     if "build_$part"; then echo "$name: $part built"; else echo "$name: $part FAILED"; status=1; break; fi
   done
+  check_known_variants || { echo "$name: a known variant is drawn wrong"; status=1; }
   (cd "$out" && sha256sum "$name".*.gz "$name".*.tbi "$name".*.idx "$name".*.bed 2> /dev/null > "$name.SHA256SUMS")
 done
 exit $status

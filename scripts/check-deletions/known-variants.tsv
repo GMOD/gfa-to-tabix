@@ -1,0 +1,126 @@
+# The variants we know, for check-deletions.mjs. The true ones have to be drawn and the false ones
+# must not be. Add a row for each one found, true or false: a fault that has a row can't come back.
+#
+# page       a page of jbrowse.org/pangenome
+# sequence   the reference sequence, as the walk file names it
+# start end  the window to read, for a walk file
+# fold       the change below which the window folds, or `tier` for the whole coarse tier, or
+#            `bubbles` for the variability track
+# expect     deleted   drawn as a deletion from `from` to `to`, in at least `least` haplotypes that
+#                      their walks bear out
+#            inverted  the tier turns round at both `from` and `to`
+#            not       not drawn as deleted or replaced from `from` to `to`
+#            varied    at least `least` bubbles, none over more than half of the stretch
+# from to    the variant's ends, each good to 1 kb, or to 10 kb in a tier
+# until      what a known fault waits for. The row has to fail until then, and once it holds, the
+#            check fails until the word is taken out
+# what       what is there, and who says so other than our own graph
+#
+# page	sequence	start	end	fold	expect	from	to	least	until	what
+# True, and drawn from the walk file
+human	GRCh38#0#chr1	152529056	152636742	1035	deleted	152583073	152615256	264	.	LCE3B and LCE3C, 32.2 kb. gnomAD DEL_chr1_c6a056d8, 32,199 bp in 41%; de Cid 2009
+human	GRCh38#0#chr1	152529056	152636742	1035	deleted	152549246	152616553	6	.	LCE3, 67.3 kb. gnomAD DEL_chr1_2c04aec0, 67,304 bp
+human	GRCh38#0#chr1	109678378	109707890	284	deleted	109683912	109702357	391	.	GSTM1, 18.4 kb. gnomAD DEL_chr1_7ab3bc7b, in 64%
+human	GRCh38#0#chr1	196734044	196869538	1303	deleted	196759449	196844133	139	.	CFHR3 and CFHR1, 84.7 kb. Hughes 2006; gnomAD DEL_chr1_04532a11
+human	GRCh38#0#chr4	68472920	68660620	1805	deleted	68508114	68625427	229	.	UGT2B17, 117 kb. gnomAD DEL_chr4_e841862e, 117,314 bp in 35%
+human	GRCh38#0#chr22	38953641	39001538	461	deleted	38962621	38992557	77	.	APOBEC3B, 29.9 kb. gnomAD DEL_chr22_a45c26a5, in 9%; Kidd 2007
+human	GRCh38#0#chr5	150817577	150849729	309	deleted	150823606	150843701	154	.	20.1 kb before IRGM. McCarroll 2008
+human	GRCh38#0#chr1	72286986	72359811	700	deleted	72300640	72346156	306	.	45.5 kb by NEGR1. gnomAD DEL_chr1_9470d2ff, the same two ends, in 62%
+human	GRCh38#0#chr1	25244321	25356842	1082	deleted	25265418	25335744	86	.	RHD, 70.3 kb, the Rh negative blood group. gnomAD DEL_chr1_759a6e5b, in 30%
+human	GRCh38#0#chr22	25096916	25668744	5498	deleted	25252869	25512791	1	.	260 kb, beside the false 82.9 kb of HG01243
+human	GRCh38#0#chr11	1769956	2169956	3846	deleted	1894044	1915719	463	.	21.7 kb that only GRCh38 has
+mouse	mm39#0#chr2	161035256	161435256	3846	deleted	161210747	161217989	14	.	7.2 kb that 14 lack
+fly	dm6#0#chrX	18800000	19200000	3846	deleted	18957123	18965733	29	.	8.6 kb that 29 lack
+rice	Nipponbare#0#chr6	4000000	4400000	3846	deleted	4024766	4062822	46	.	38.1 kb that 46 lack
+arabidopsis	TAIR10#0#Chr5	14400000	14800000	3846	deleted	14405559	14464858	26	.	59.3 kb that 26 lack
+cattle	bosTau9#0#chr9	71600000	72000000	3846	deleted	71959500	71977972	11	.	18.5 kb that 11 lack
+tomato	MicroTom#1#chr6	14220000	14290000	673	deleted	14253745	14264637	2	.	10.9 kb that 2 lack
+# False, and once drawn from the walk file
+human	GRCh38#0#chr22	24600000	26000000	18000	not	25284786	25367667	.	.	82.9 kb that HG01243 has, clipped out of the graph. Its contig aligns there unbroken at 99.6%
+human	GRCh38#0#chr1	103000000	104400000	14100	not	103676921	103714600	.	.	37.7 kb that NA20346 has: it jumps back for an extra amylase copy
+human	GRCh38#0#chr9	42500000	43900000	18000	not	43173749	43220467	.	.	46.7 kb that HG02602 has, clipped out of the graph
+human	GRCh38#0#chr8	12310000	12410000	18000	not	7916670	12338567	.	.	4.4 Mb in 227 haplotypes: they have the 8p23.1 inversion
+human	GRCh38#0#chr16	30100000	30500000	3846	not	30311847	33912805	.	.	3.6 Mb over a gap in the assembly of NA18879
+mouse	mm39#0#chrX	31250000	31520000	2596	not	31386856	122118295	.	.	90.7 Mb over a break of 7 bp in C57BL/6NJ
+mouse	mm39#0#chrX	31250000	31520000	2596	not	31430581	122118295	.	.	90.7 Mb over a break in DBA/2J
+mouse	mm39#0#chrX	122298000	123698000	14100	not	123131528	125735547	.	.	2.6 Mb over a gap in an assembly
+mouse	mm39#0#chrX	122298000	123698000	14100	not	123418467	123562968	.	bandage-core 40.1.7	145 kb in CAST/EiJ, whose contig turns round there at a break
+mouse	mm39#0#chr6	19950000	20350000	3846	not	20152600	79801139	.	.	59.6 Mb over a break
+mouse	mm39#0#chr14	69450000	69750000	2885	not	69491735	69709985	.	.	218 kb over a gap in 6 assemblies
+mouse	mm39#0#chr14	69450000	69750000	2885	not	63525859	69697459	.	.	6.2 Mb over a gap in an assembly
+dog	canFam4#0#chr2	55300000	55700000	3846	not	55614131	59313320	.	.	3.7 Mb over a gap in the assembly of Wolf_GW
+fly	dm6#0#chr3R	2600000	3000000	3846	not	2806373	3058177	.	.	252 kb over a gap in the assembly of BS1_A3
+rice	Nipponbare#0#chr11	26100000	26330000	3846	not	26295998	26366087	.	.	70.1 kb over a gap in the assembly of CW06
+arabidopsis	TAIR10#0#Chr1	13900000	14300000	3846	not	14123903	15288809	.	.	1.2 Mb over a gap in the assembly of Areeiro-1
+tomato	MicroTom#1#chr8	15664000	17064000	14100	not	16204717	36039329	.	.	19.8 Mb in huaylasense LA1982, whose contig turns round there at a break
+human	GRCh38#0#chr10	47757868	47892868	1298	not	47780368	47870368	.	gaps in the reference in the graph track	90 kb of which every base is N in GRCh38, drawn as replaced in 459
+human	GRCh38#0#chr11	50112543	50366557	2442	not	50154879	50324222	.	the reference turned round, in the graph track	169 kb that 155 haplotypes have, turned round
+human	GRCh38#0#chr22	22019491	23080144	10199	not	22196266	22903368	.	bandage-core 40.1.7	HG03470 has 703,614 of these 707,102 bp on another contig
+dog	canFam4#0#chr26	25754950	26373763	5950	not	25858085	26270627	.	bandage-core 40.1.7	Sonar has 388 of these 413 kb on another pass of its contig
+cattle	bosTau9#0#chr27	6125000	6575000	4327	not	6345695	7202077	.	the cattle walk file with gaps	Angus has 500 N here, not a deletion of 856 kb
+tomato	MicroTom#1#chr1	15631178	15976301	3318	not	15803739	16187210	.	.	383 kb over two alignments that touch, in chmielewskii_LA1028
+tomato	MicroTom#1#chr1	16712477	16784800	695	not	16748638	16828997	.	.	80 kb over two alignments that touch, in chmielewskii_LA1028
+tomato	MicroTom#1#chr1	26108542	26208115	957	not	26158328	26268965	.	.	111 kb over two alignments that touch, in pennellii_LA0716
+tomato	MicroTom#1#chr1	38968377	39175130	1988	not	39071753	39301479	.	.	230 kb over two alignments that touch, in cerasiforme_BGV006768
+tomato	MicroTom#1#chr10	11934418	11988740	522	not	11961579	12021937	.	.	60 kb over two alignments that touch, in habrochaites_LA1777
+tomato	MicroTom#1#chr10	25202155	25602155	3846	not	25402155	27761865	.	.	2.4 Mb over two alignments that touch, in habrochaites_LA1777
+tomato	MicroTom#1#chr10	40447169	40760390	3012	not	40603779	40951803	.	.	348 kb over two alignments that touch, in pennellii_LA0716
+tomato	MicroTom#1#chr10	50824224	50964980	1353	not	50894602	51050998	.	.	156 kb over two alignments that touch, in chilense_LA0458
+tomato	MicroTom#1#chr11	21997834	22127212	1244	not	22062523	22206277	.	.	144 kb over two alignments that touch, in cheesmaniae_LA0166
+tomato	MicroTom#1#chr11	22056930	22380409	3110	not	22218669	22578091	.	.	359 kb over two alignments that touch, in galapagense_LA0426
+tomato	MicroTom#1#chr11	40500636	40549517	470	not	40525076	40579389	.	.	54 kb over two alignments that touch, in habrochaites_LA1777
+tomato	MicroTom#1#chr12	31330230	31470937	1353	not	31400583	31556925	.	.	156 kb over two alignments that touch, in neorickii_LA0735
+tomato	MicroTom#1#chr12	32614410	32634410	240	not	32624410	32638154	.	.	14 kb over two alignments that touch, in pennellii_LA0716
+tomato	MicroTom#1#chr2	20577731	20977731	3846	not	20777731	22080926	.	.	1.3 Mb over two alignments that touch, in huaylasense_LA1982
+tomato	MicroTom#1#chr3	40909547	40957541	461	not	40933544	40986871	.	.	53 kb over two alignments that touch, in galapagense_LA0426 and 1 more
+tomato	MicroTom#1#chr3	41421181	41505065	807	not	41463123	41556328	.	.	93 kb over two alignments that touch, in huaylasense_LA1982
+tomato	MicroTom#1#chr4	4241330	4261330	240	not	4251330	4263486	.	.	12 kb over two alignments that touch, in neorickii_LA0735
+tomato	MicroTom#1#chr4	10935573	11335573	3846	not	11135573	11737429	.	.	602 kb over two alignments that touch, in habrochaites_LA1777
+tomato	MicroTom#1#chr4	41841595	41874001	312	not	41857798	41893805	.	.	36 kb over two alignments that touch, in pennellii_LA0716
+tomato	MicroTom#1#chr4	57506629	57906629	3846	not	57706629	59273115	.	.	1.6 Mb over two alignments that touch, in cerasiforme_BGV006232
+tomato	MicroTom#1#chr4	58390926	58586845	1884	not	58488885	58706573	.	.	218 kb over two alignments that touch, in pimpinellifolium_LA2093 and 1 more
+tomato	MicroTom#1#chr4	58427889	58598898	1644	not	58513393	58703404	.	.	190 kb over two alignments that touch, in Heinz1706 and 3 more
+tomato	MicroTom#1#chr5	30164121	30517806	3401	not	30340963	30733947	.	.	393 kb over two alignments that touch, in peruvianum_LA0111
+tomato	MicroTom#1#chr5	42590402	42650361	577	not	42620381	42687003	.	.	67 kb over two alignments that touch, in peruvianum_LA0111
+tomato	MicroTom#1#chr6	14248088	14310665	602	not	14279376	14348907	.	.	70 kb over two alignments that touch, in cerasiforme_BGV006768
+tomato	MicroTom#1#chr6	14147081	14440516	2821	not	14293798	14619837	.	.	326 kb over two alignments that touch, in cerasiforme_BGV006768
+tomato	MicroTom#1#chr6	14258781	14499454	2314	not	14379117	14646532	.	.	267 kb over two alignments that touch, in cerasiforme_BGV006232
+tomato	MicroTom#1#chr6	14460374	14723176	2527	not	14591775	14883778	.	.	292 kb over two alignments that touch, in cerasiforme_BGV006232
+tomato	MicroTom#1#chr6	19431678	19661923	2214	not	19546800	19802628	.	.	256 kb over two alignments that touch, in neorickii_LA0735
+tomato	MicroTom#1#chr7	21955917	22156101	1925	not	22056009	22278436	.	.	222 kb over two alignments that touch, in cerasiforme_BGV006232
+tomato	MicroTom#1#chr8	9958414	10358414	3846	not	10158414	12923196	.	.	2.8 Mb over two alignments that touch, in cerasiforme_BGV006768
+tomato	MicroTom#1#chr8	25920617	25947539	259	not	25934078	25963992	.	.	30 kb over two alignments that touch, in neorickii_LA0735
+tomato	MicroTom#1#chr9	42507209	42907209	3846	not	42707209	44500812	.	.	1.8 Mb over two alignments that touch, in peruvianum_LA0111
+tomato	MicroTom#1#chr9	56017332	56417332	3846	not	56217332	56784281	.	.	567 kb over two alignments that touch, in huaylasense_LA1982
+mouse	mm39#0#chr4	146560450	147170734	5868	not	146812919	146826596	.	bandage-core 40.1.7	13.7 kb in LP/J and 129S1, whose contigs turn round at a break beside it
+mouse	mm39#0#chrX	168820693	168945288	1198	not	168859022	168909035	.	gaps in the reference in the graph track	50 kb of N in mm39, where NZO and BALB/c turn round at a break
+tomato	MicroTom#1#chr11	42460321	43538150	10364	not	42756547	43093288	.	bandage-core 40.1.7	337 kb in neorickii LA0735, whose contig turns round at a break
+tomato	MicroTom#1#chr6	22625174	23866620	11937	not	23357788	23525771	.	bandage-core 40.1.7	168 kb in pennellii LA0716, whose contig turns round at a break
+tomato	MicroTom#1#chr6	2099321	2987686	8542	not	2343875	2405759	.	bandage-core 40.1.7	61.9 kb in neorickii LA0735, whose contig turns round at a break
+tomato	MicroTom#1#chr1	21295524	22143237	8151	not	21528991	21578616	.	bandage-core 40.1.7	49.6 kb in pennellii LA0716, whose contig turns round at a break
+tomato	MicroTom#1#chr9	22564403	22604403	385	not	22598923	22609884	.	.	11 kb over two alignments that touch, in pennellii_LA0716
+# True, in a coarse tier
+human	GRCh38#0#chr17	.	.	tier	inverted	45573555	46489282	.	.	17q21.31, 916 kb. Stefansson 2005; HGSVC2 chr17-45568281-INV-926875
+human	GRCh38#0#chr8	.	.	tier	inverted	8010377	12234234	.	the tiers of 6.8.4	8p23.1, 4.2 Mb, between where its carriers turn
+human	GRCh38#0#chrY	.	.	tier	inverted	6234811	9919592	.	the tiers of 6.8.4	3.7 Mb of Yp, which was drawn as 4.6 Mb and through the centromere
+human	GRCh38#0#chr16	.	.	tier	inverted	21583120	22436966	.	.	16p12.2, 854 kb. HGSVC2 chr16-21583512-INV-848871
+human	GRCh38#0#chr15	.	.	tier	inverted	30377808	32153205	.	the tiers of 6.8.4	15q13.3, 1.8 Mb. dbVar nsv4761962
+human	GRCh38#0#chr4	.	.	tier	deleted	68508114	68625427	.	.	UGT2B17, 117 kb
+human	GRCh38#0#chr1	.	.	tier	deleted	196759449	196844133	.	.	CFHR3 and CFHR1, 84.7 kb
+human	GRCh38#0#chr1	.	.	tier	deleted	152549246	152616553	.	.	LCE3, 67.3 kb
+human	GRCh38#0#chr15	.	.	tier	deleted	30562857	30614918	.	.	52.1 kb that 7 lack
+mouse	mm39#0#chr3	.	.	tier	inverted	29016837	31663060	.	.	2.6 Mb in DBA, by a second assembly of the strain
+mouse	mm39#0#chr8	.	.	tier	inverted	52291654	53054917	.	.	763 kb in CAST, by a second assembly of the strain
+mouse	mm39#0#chr6	.	.	tier	inverted	131185299	131318307	.	.	133 kb in NOD, by a second assembly of the strain
+fly	dm6#0#chr2L	.	.	tier	inverted	2225744	13154180	.	.	In(2L)t, 10.9 Mb. Corbett-Detig and Hartl 2012
+fly	dm6#0#chr3R	.	.	tier	inverted	16432211	24744047	.	.	In(3R)P, 8.3 Mb. Corbett-Detig and Hartl 2012
+arabidopsis	TAIR10#0#Chr4	.	.	tier	inverted	1610384	2782623	.	.	1.17 Mb of the short arm, by the knob. Zapata 2016
+rice	Nipponbare#0#chr6	.	.	tier	inverted	13266913	18507740	.	.	5.2 Mb over the centromere
+dog	canFam4#0#chr13	.	.	tier	inverted	41005178	41462869	.	.	458 kb, borne out by the walks
+# False, and once drawn in a coarse tier
+human	GRCh38#0#chr14	.	.	tier	not	19499830	19617569	.	the tiers of 6.8.4	118 kb of which 100 kb is N
+human	GRCh38#0#chr10	.	.	tier	not	41582059	41693521	.	the tiers of 6.8.4	111 kb, mostly N
+human	GRCh38#0#chr11	.	.	tier	not	70955696	71055697	.	the tiers of 6.8.4	100 kb, mostly N
+mouse	mm39#0#chr17	.	.	tier	not	35653603	35747672	.	the tiers of 6.8.4	94 kb, half of it N
+# The variability track
+dog	canFam4#0#chr11	.	.	bubbles	varied	8560078	10955747	20000	the site reads the .inside. files	2.4 Mb that read as nothing varying, and in 6.8.2 as one solid block
