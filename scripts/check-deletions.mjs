@@ -23,7 +23,7 @@
 // where one with both can be parted, so each end of a known fault has a window of its own.
 //
 // It prints a row for each fault, then how many of each by page. Exits 1 on any, or where a row of
-// the table doesn't hold, and 2 where a file can't be read. A window the reader refuses is untested:
+// the table doesn't hold, and 2 where a file can't be read or lacks a row's sequence. A window the reader refuses is untested:
 // it is named, and one of the table's fails the check. A tier's turn with no other near its ends,
 // half an inversion, is a fault too.
 //
@@ -34,7 +34,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
-import { Bubbles, Tier, Walks, gapList, mostlyN } from './check-deletions/drawn.mjs'
+import { Bubbles, Tier, Walks, among, gapList, mostlyN } from './check-deletions/drawn.mjs'
 import { ask, read } from './check-deletions/handle.mjs'
 
 const here = new URL('./check-deletions/', import.meta.url)
@@ -176,11 +176,11 @@ async function judgeWalkRow(page, file, row) {
   settle(row, most >= least ? [] : fault('true, and not drawn', `${most} of ${least} haplotypes`))
 }
 
-// A tier draws nothing smaller than TIER_BELOW, and the two sides of an inversion can turn at
-// different copies of a repeat
+// The two sides of an inversion can turn at different copies of a repeat, and a tier draws nothing
+// smaller than TIER_BELOW
 function judgeTierRow(page, row, ways) {
   const { ref, from, to, expect, why } = row
-  const at = ways.filter(isAt(row, TIER_BELOW))
+  const at = ways.filter(isAt(row, expect === 'inverted' ? TIER_BELOW : END))
   const turned = new Set(at.map(way => way.turns).filter(Boolean))
   const is = { not: at.length > 0, deleted: at.some(way => !way.turns), inverted: turned.size === 2 }[expect]
   const right = expect === 'not' ? !is : is
@@ -200,6 +200,7 @@ async function judgeBubbles(page, file, row) {
 }
 
 async function judgeTier(page, file, lengths, rows) {
+  for (const { ref } of rows) among(lengths.map(([name]) => name), ref)
   for (const [ref, length] of lengths) {
     const here = rows.filter(row => row.ref === ref)
     if (onlyKnown && here.length === 0) continue
@@ -238,7 +239,9 @@ async function judgePage(page) {
   }
   if (!files.walks) return
   const file = new Walks(files.walks, gaps)
-  const windows = onlyKnown ? [] : sampled([...(await file.file.getSequenceLengths())])
+  const lengths = [...(await file.file.getSequenceLengths())]
+  for (const { ref } of on('walks')) among(lengths.map(([name]) => name), ref)
+  const windows = onlyKnown ? [] : sampled(lengths)
   const reads = [...on('walks').map(row => () => judgeWalkRow(page, file, row)), ...windows.map(w => () => judgeWindow(page, file, w))]
   let next = 0
   await Promise.all(

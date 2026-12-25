@@ -65,6 +65,12 @@ export function nWithin(runs = [], start, end) {
   return bp
 }
 
+// `name`, which a file has to have: one it lacks would read as nothing drawn there
+export function among(names, name) {
+  if (!names.includes(name)) throw new Error(`no ${name} in the file, which has ${names.slice(0, 3).join(', ')} ...`)
+  return name
+}
+
 // Reference mostly N says nothing of what is missing
 export const mostlyN = (n, bp) => n > 0 && 2 * n >= bp
 
@@ -424,10 +430,11 @@ export class Bubbles {
     this.file = new TabixIndexedFile({ filehandle: handle(url), tbiFilehandle: handle(`${url}.tbi`) })
   }
 
-  // The rows that touch a span, as [start, end]
+  // The rows that touch a span, as [start, end]. The file has chr11 for canFam4#0#chr11
   async rows(ref, start, end) {
     const rows = []
-    await this.file.getLines(ref, start, end, line => rows.push(line.split('\t', 3).slice(1).map(Number)))
+    const name = among(await this.file.getReferenceSequenceNames(), ref.split('#').at(-1))
+    await this.file.getLines(name, start, end, line => rows.push(line.split('\t', 3).slice(1).map(Number)))
     return rows
   }
 }

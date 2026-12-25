@@ -11,7 +11,7 @@
 #            inverted  the tier turns round at both `from` and `to`
 #            not       not drawn as deleted or replaced from `from` to `to`
 #            varied    at least `least` bubbles, none over more than half of the stretch
-# from to    the variant's ends, each good to 1 kb, or to 10 kb in a tier
+# from to    the variant's ends, each good to 1 kb, or to 10 kb for `inverted`
 # until      what a known fault waits for. The row has to fail until then, and once it holds, the
 #            check fails until the word is taken out
 # what       what is there, and who says so other than our own graph
@@ -126,4 +126,4 @@ human	GRCh38#0#chr10	.	.	tier	not	41582059	41693521	.	the tiers of 6.8.4	111 kb,
 human	GRCh38#0#chr11	.	.	tier	not	70955696	71055697	.	the tiers of 6.8.4	100 kb, mostly N
 mouse	mm39#0#chr17	.	.	tier	not	35653603	35747672	.	the tiers of 6.8.4	94 kb, half of it N
 # The variability track
-dog	canFam4#0#chr11	.	.	bubbles	varied	8560078	10955747	20000	the site reads the .inside. files	2.4 Mb that read as nothing varying, and in 6.8.2 as one solid block
+dog	canFam4#0#chr11	.	.	bubbles	varied	8560078	10955747	20000	.	2.4 Mb that read as nothing varying, and in 6.8.2 as one solid block
