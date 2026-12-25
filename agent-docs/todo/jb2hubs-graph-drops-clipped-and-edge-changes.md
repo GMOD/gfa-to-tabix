@@ -23,14 +23,12 @@ A change of 1 kb or more draws no branch in the page's graph when:
   the flanks, see walks-release-path.md).
 - **its far end lies past the window**, sequence in the graph or not: the
   carrier's thread stops at the line with no arch.
-  JBrowse's graph track does the same on a coarse tier (seen 2026-12-24, plugin
-  14.2.0): fly's `fly_minigraph_tier` at chr2L:2.20-2.26 Mb draws a plain line
-  over a breakpoint of In(2L)t, though the window's rows hold both of its links
-  (2,230,297 to 13,156,571).
-  bandage-core draws a deletion that runs past the window as a raised line
-  that never comes down (`openSkips`, `src/layout/openSkips.ts`), but reads it
-  off a node of 0 bp only the fold of walks makes, and a tier has no walks.
-  An inversion has no such mark in either.
+  On a coarse tier JBrowse's graph track draws a skip whose far end is past the
+  window as a line that leaves the pane. bandage-core's raised line for one
+  (`openSkips`, `src/layout/openSkips.ts`) is read off a node of 0 bp only the
+  fold of walks makes, and a tier has no walks. An inversion has its arrow there,
+  lost from bandage-core 39.0.0 to 40.1.0 and held since by core's
+  `scripts/inversions-gate.mjs`.
 
 Live, where the page says "The graph shows the paths haplotypes take here."
 with no rows beside it:
