@@ -43,7 +43,7 @@ import { numbered, pageTemplate, readTemplates, statusOf, templater } from './te
 import { Refused, hubs } from './hubs.mjs'
 import { inversionChecker } from './inversions.mjs'
 import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth, syntenyHref } from './hubsTruth.mjs'
-import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
+import { compareZoom, foldScope, lies, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const [stack, seedArg, countArg, outFile] = process.argv.slice(2)
@@ -402,7 +402,7 @@ const holds = (narrow, there) => {
     ? closed[1] === m[1] && closed[4] === m[4] && (m[2] === 'to' ? closed[3] : closed[2]) === m[3]
     : edge && whole
       ? whole[1] === edge[1] && (edge[2] === 'up to' ? whole[3] : whole[2]) === edge[3]
-      : site(narrow) === site(there)
+      : site(narrow) === site(there) || lies(narrow) === lies(there)
 }
 // the haplotypes another read holds walking 1 bp or more of a stretch, the
 // reference among them, by the names a hover gives them: what a reference node
@@ -458,14 +458,14 @@ const exitHeld = (c, deletions) => {
   return said && (link === undefined) === (c.part !== 'ends') ? (said() ? 'same' : 'differs') : undefined
 }
 
-// The key's "347 haplotypes break off near 2.65 Mb: the graph lacks 10.1–320 kb
-// of each", held to the walk file's runs of the window: the haplotypes with a
+// The key's "347 haplotypes break off near 2.65 Mb: 10.1–320 kb of each is left
+// out", held to the walk file's runs of the window: the haplotypes with a
 // fragment that ends at bp the graph lacks and goes on further along the
 // reference, or departs past the window through `belowBp` or more of them, from a
 // base `belowBp` or more inside the reference read, and the least and most bp.
 // A gap in the assembly is another line's. A key that says it of none, or leaves it
 // out where some do, differs
-const BREAKS = /^([\d,]+) haplotypes? breaks? off (.+): the graph lacks (.+) of (?:it|each)$/
+const BREAKS = /^([\d,]+) haplotypes? breaks? off (.+): (.+) of (?:it|each) is left out$/
 const breaksHeld = (claims, runs, belowBp) => {
   const { walks, stretches } = runs
   const reference = walks.names.findIndex(name => haplotypeName(name) === haplotypeName(runs.refName))
