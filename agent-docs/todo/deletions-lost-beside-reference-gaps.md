@@ -61,3 +61,9 @@ At chr22:18,239,129-18,339,129 of GRCh38, 100,000 bp of N, HG03654#2#JBHDTO01000
 lost and still goes. `content` in src/fold.rs measures an allele between the outermost places it is linked to, here to
 chr22:18,359,963 by another haplotype's link, and against those 121 kb it is shorter than a stretch mostly N. Measured by its own
 ways back, as `route_size` does, it would stay
+
+**An insertion that goes with the allele that shares its link**
+
+Fly's tier lacks 10,088 bp of B6 at chr2L:21,455,172, beside a gap in B6's own assembly. They share their first link with 80 kb
+of B6 that would make a way over that gap. The fold cuts the link, and both go, though without the 80 kb the 10 kb would
+make no such way. `keep_no_way_across_a_gap` gives a cut link back once its way is gone, but not what needed it

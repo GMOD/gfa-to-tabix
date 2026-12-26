@@ -867,8 +867,9 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
 
     def beyond_a_gap(run):
         """Why the tier lacks an allele, if for a gap: with its ways back it is over one itself,
-        or it has none that would not join what the tier keeps into a way over one"""
-        without, why = set(cut_for_a_gap), None
+        or it has none that would not join what the tier keeps into a way over one. And the
+        links of those ways"""
+        without, why, needs = set(cut_for_a_gap), None, set()
         own = sum(stop - start for start, stop in spans_in[id(run)])
         # the outermost of its ends that have a way back
         led = [next((e for e in sorted(ends_in[id(run)], key=lambda e: outward * e[2]) if e[3] == side and way_back(e)), None)
@@ -877,23 +878,24 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         while True:
             ways = ways_through(led, without)
             if None in ways:
-                return why or "no way back but by a link that is not in the tier for a gap"
+                return why or "no way back but by a link that is not in the tier for a gap", needs
             on = {(min(k), max(k)) for _, way in ways for k in way}
+            needs |= on
             if len(ways) == 2:
                 by_gap, landed = not beside.isdisjoint(on), [way[-1][1] for _, way in ways]
                 total = own + sum(bp for bp, _ in ways)
                 if is_for_a_gap(total, *landed, by_gap):
-                    return in_place(total, *landed, by_gap)
+                    return in_place(total, *landed, by_gap), needs
             over = joined_over_a_gap(on, run)
             if not over:
                 return None
             why = why or f"with its way back the tier has {next(iter(over.values()))}"
             without |= over.keys()
 
-    def joined_over_a_gap(on, run=None):
+    def joined_over_a_gap(on, run):
         """The links, of those of some ways the tier lacks, by which it would have a way over a gap
         with them and an allele"""
-        ends = {e for k in on for e in k if e[1]} | set(ends_in[id(run)] if run else ())
+        ends = {e for k in on for e in k if e[1]} | set(ends_in[id(run)])
         ends |= {beyond[e] for e in ends}
         added = [(a, b) for a in ends for b in leads.get(a, ())
                  if b not in kept_leads.get(a, ()) and (b[1] == 0 or b in ends or place(b) is not None)
@@ -973,18 +975,8 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         last = bisect.bisect_left(spans, (stop, 0))
         return sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last]) >= stop - start
 
-    for a, b, bp, own, by_gap, on in routes_missing(segments, links, is_held, is_drawn, args.below, skipped, beside):
-        if args.straight_turns and is_turn(a, b, args.below):
-            continue
-        what = f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {abs(a[2] - b[2])} bp"
-        if bp < args.below:
-            let_go.append(f"{what}: {own} bp in place of it, {bp} bp without its N")
-        elif by_gap and is_for_a_gap(own, a, b, by_gap):
-            let_go.append(f"{what}: {own} bp in place of it, beside a gap")
-        elif cuts_ways and (over := joined_over_a_gap(on)):
-            let_go.append(f"{what}: with it the tier has {next(iter(over.values()))}")
-        else:
-            problems["missing"].append(what)
+    # the links that lead back from those alleles that went for a gap
+    needed_by_gone = set()
     for (sequence, rank), run in runs:
         start, stop = run
         if rank and size(run) < args.below:
@@ -996,9 +988,22 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
             what = f"{'allele' if rank else 'reference'} {sequence}:{start}-{stop}, {size(run)} bp"
             by = rank and cuts_ways and beyond_a_gap(run)
             if by:
-                let_go.append(f"{what}: {by}")
+                let_go.append(f"{what}: {by[0]}")
+                needed_by_gone |= by[1]
             else:
                 problems["missing"].append(what)
+    for a, b, bp, own, by_gap, on in routes_missing(segments, links, is_held, is_drawn, args.below, skipped, beside):
+        if args.straight_turns and is_turn(a, b, args.below):
+            continue
+        what = f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {abs(a[2] - b[2])} bp"
+        if bp < args.below:
+            let_go.append(f"{what}: {own} bp in place of it, {bp} bp without its N")
+        elif by_gap and is_for_a_gap(own, a, b, by_gap):
+            let_go.append(f"{what}: {own} bp in place of it, beside a gap")
+        elif not needed_by_gone.isdisjoint(on):
+            let_go.append(f"{what}: needs a link that an allele not in the tier for a gap needs too")
+        else:
+            problems["missing"].append(what)
     return (len(segments), len(links), len(changes)), dict(problems), sorted(set(let_go))
 
 
