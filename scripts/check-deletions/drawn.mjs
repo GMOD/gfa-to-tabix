@@ -11,6 +11,7 @@
 // turned round or too unlike to align, reads as lacking here: only its assembly tells.
 import { gunzipSync } from 'node:zlib'
 import { CUT_PRESETS, GfaTabixFile, WalkFile } from '@gmod/gfa-tabix'
+import * as reader from '@gmod/gfa-tabix'
 import { TabixIndexedFile } from '@gmod/tabix'
 import { deletionEdges } from '@jbrowse/bandage-core/deletionEdges'
 import { columnPick, foldedCut } from '@jbrowse/bandage-core/foldedCut'
@@ -74,15 +75,18 @@ export function among(names, name) {
 // Reference mostly N says nothing of what is missing
 export const mostlyN = (n, bp) => n > 0 && 2 * n >= bp
 
+const tabix = url => new TabixIndexedFile({ filehandle: handle(url), tbiFilehandle: handle(`${url}.tbi`) })
 const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 const contigOf = name => name.replace(/ piece \d+$/, '').replace(/:\d+-\d+$/, '')
 
 export class Walks {
-  // `passed` where the plugin hands the fold the reference's own runs of N
-  constructor(url, gaps, passed) {
+  // `passed` where the plugin hands the fold the reference's own runs of N, and `moved` its
+  // list of moved copies, where it has one. A list that can't be read fails the check
+  constructor(url, gaps, passed, moved) {
     this.passed = passed
     this.data = handle(url)
     this.file = new WalkFile({ walksFilehandle: this.data, idxFilehandle: handle(`${url}.idx`) })
+    this.moved = moved && new reader.MovedCopiesFile({ list: tabix(moved), walks: this.file })
     this.gaps = gaps
     this.tiles = new Map()
     this.spans = new Map()
@@ -158,9 +162,12 @@ export class Walks {
       return { refused: e.name }
     }
     const jumps = await this.jumps(runs, ref, start, end)
+    const known = {
+      ...(this.passed ? { referenceGaps: this.gaps.get(ref) ?? [] } : {}),
+      ...(this.moved ? { movedCopies: await this.moved.getMovedCopiesForRange(ref, Math.max(0, start - 1000), end + 1000) } : {}),
+    }
     const drawn = []
     for (const fold of folds) {
-      const known = this.passed ? { referenceGaps: this.gaps.get(ref) ?? [] } : {}
       let made = foldThreadRuns(runs, fold, known)
       if (!made.folded) {
         try {
@@ -438,7 +445,7 @@ function waysOf(graph, ref) {
 
 export class Bubbles {
   constructor(url) {
-    this.file = new TabixIndexedFile({ filehandle: handle(url), tbiFilehandle: handle(`${url}.tbi`) })
+    this.file = tabix(url)
   }
 
   // The rows that touch a span, as [start, end]. The file has chr11 for canFam4#0#chr11

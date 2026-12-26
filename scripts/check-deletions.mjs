@@ -6,15 +6,16 @@
 //
 //   check-deletions.mjs [--known] [--try] [--page human,mouse,...] [--sample 3] [--seed 1] [--jobs 4]
 //   check-deletions.mjs [--known] --name <page> [--walks <file or URL>] [--tier <prefix>]
-//                       [--bubbles <file or URL>] [--gaps <bed>] [--variants <tsv>]
+//                       [--bubbles <file or URL>] [--gaps <bed>] [--moved <bed.gz>] [--variants <tsv>]
 //
 // The first reads jbrowse.org's pangenome pages as they are hosted: the files their configs name, by
 // ranges, for each row of check-deletions/known-variants.tsv, in some windows by a fixed seed, and
 // each coarse tier, a process a page. The second reads other files in place of a page's, and only
-// the rows that those files can answer. --gaps and --variants take the place of the page's own
-// lists. --known reads the rows and nothing else. --try is for what isn't released: it doesn't fail
-// on a known fault that is mended there. --passes-gaps is for a plugin that hands the core the
-// reference's own runs of N: check-deletions.sh knows which do.
+// the rows that those files can answer. --gaps, --moved and --variants take the place of the
+// page's own lists. --moved is the list of moved copies (docs/moved-copies.md), which a page's
+// config names once its plugin reads it. --known reads the rows and nothing else. --try is for
+// what isn't released: it doesn't fail on a known fault that is mended there. --passes-gaps is for
+// a plugin that hands the core the reference's own runs of N: check-deletions.sh knows which do.
 //
 // The rows are the variants we know: the true ones that have to be drawn, with their ends and
 // their number of haplotypes, and the false ones that must not be. The table's head says how.
@@ -64,7 +65,7 @@ const trial = flag('--try') || !!name
 const passesGaps = flag('--passes-gaps')
 const pages = name ? [name] : option('--page', Object.keys(PAGES).join(',')).split(',')
 const [sample, seed, jobs] = [+option('--sample', 3), +option('--seed', 1), +option('--jobs', 4)]
-const own = { walks: option('--walks'), tier: option('--tier'), bubbles: option('--bubbles') }
+const own = { walks: option('--walks'), tier: option('--tier'), bubbles: option('--bubbles'), moved: option('--moved') }
 const [gapsPath, variantsPath] = [option('--gaps'), option('--variants')]
 if (args.length > 0 || pages.some(page => !PAGES[page]) || !name === Object.values(own).some(Boolean)) {
   const usage = readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter(line => /^\/\/ {3,}/.test(line))
@@ -84,7 +85,7 @@ async function hosted(page) {
   const config = JSON.parse(Buffer.from(await ask(`https://jbrowse.org/pangenome/${PAGES[page]}/config.json`)))
   const { adapter } = config.tracks.find(track => track.type === 'GraphTrack' && track.adapter.walksUri)
   const bubbles = config.tracks.find(track => track.adapter?.type === 'MinigraphBubbleAdapter')
-  return { walks: `${adapter.walksUri}.walks.gz`, tier: adapter.coarse?.uri, bubbles: bubbles?.adapter.uri }
+  return { walks: `${adapter.walksUri}.walks.gz`, tier: adapter.coarse?.uri, bubbles: bubbles?.adapter.uri, moved: adapter.movedCopies }
 }
 
 function gapsOf(page) {
@@ -275,7 +276,7 @@ async function judgePage(page) {
     for (const row of on('bubbles')) await judgeBubbles(page, file, row)
   }
   if (!files.walks) return
-  const file = new Walks(files.walks, gaps, passesGaps)
+  const file = new Walks(files.walks, gaps, passesGaps, files.moved)
   const lengths = [...(await file.file.getSequenceLengths())]
   for (const { ref } of on('walks')) among(lengths.map(([name]) => name), ref)
   const windows = onlyKnown ? [] : sampled(lengths)
