@@ -261,8 +261,8 @@ export async function hubsPage(dir, walksPath) {
   // with the wrong gene copy, a fault no check against the walk file can see. The reader is still held to the walk
   // file there, and the plants that need those windows still run; its own tests hold that the page shows nothing
   // there. `misread` haplotypes, left out at CFHR, HP and others for the same fault, are read here too, and so is a
-  // locus whose page reads no walks, its own lanes and a figure in their place (dog AMY2B)
-  const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined, misread: undefined, lanes: l.lanes?.figure ? undefined : l.lanes })) }
+  // locus whose page reads no walks, its own lanes in their place, with a figure (dog AMY2B) or alone (SMN)
+  const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined, misread: undefined, lanes: l.lanes?.figure || l.lanes?.alone ? undefined : l.lanes })) }
   // the page's name for its reference, and the walk file's, which the graph's words use
   const references = [dataset.reference.label, ...(await m.walkFile(walksUrl).getHeader()).references]
   const examples = m.pangenomeExamples(dataset)
