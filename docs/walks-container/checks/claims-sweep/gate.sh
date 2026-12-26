@@ -167,8 +167,8 @@ plain() {
   hollowbp
   inversions
 }
-# the counts inversions' labels print (inversions.mjs), and two cores that must go red, in copies of the stack: one that
-# prints how many take the links, and one that prints how many read the stretch backwards, which only the way contigs run
+# the lengths and counts inversions' labels print (inversions.mjs), and three cores that must go red, in copies of the
+# stack: one that prints how many take the links, one that prints a fifth too long, and one that prints how many read the stretch backwards, which only the way contigs run
 # far off tells from who has it inverted
 inversions() {
   local p from='const carrying = at.shared || !counts ? 0 : readers ? agreed :'
@@ -177,6 +177,7 @@ inversions() {
   cat "$work"/inversions.[0-3].log | sed 's/^/inversions: /'
   [ "$(grep -l '^PASS: ' "$work"/inversions.[0-3].log | wc -l)" = 4 ] || status=1
   inversionplant takers "$from" "${from/readers \? agreed/false ? agreed}" 'GRCh38#0#chr5:70600000-70700000'
+  inversionplant lengths 'stretches.size === 1 ? stretch :' 'stretches.size === 1 ? 1.2 * stretch :' 'GRCh38#0#chrX:154260000-154520000'
   inversionplant readers "$from" "${from/readers \? agreed/readers ? read ?? 0}" 'canFam4#0#chr7:27068788-27206785'
 }
 inversionplant() {
