@@ -30,23 +30,25 @@ fails on:
             allele of --below or more leads on from to the reference, each way along
             it
   gaps      with --drop-n-skips, where a gap is a run of 10 N or more along one sequence,
-            in however many segments: a kept skip over reference at least half gaps, or a
-            way through segments off the reference over such reference that is shorter than
-            it; a kept segment off the reference that holds some of one, or a link, not the
-            reference's own, at a reference base in one. An index doesn't say which
-            segments it turned round, so where that alone settles it either is right.
-            So is a way that runs through a link which W lines take only on a detour with a
-            gap on it. What the tier lacks is not missing where it would make either way, and
-            N counts for nothing in the reference an allele, a route or a skip passes.
-            --let-go lists each such change, with the way that is the reason
+            in however many segments: a kept skip over reference at least half gaps; a kept
+            segment off the reference that holds some of one, or a link, not the
+            reference's own, at a reference base in one; and a way through segments off the
+            reference that says nothing, where a link of it is on no change of --below or
+            more. A way says nothing where it passes more reference than it has sequence and
+            at least half of that reference is gaps, or where it runs through a link which W
+            lines take only on a detour with a gap on it. An index doesn't say which
+            segments it turned round, so where that alone settles it either is right. What
+            the tier lacks is not missing where no change runs through it, and N counts for
+            nothing in the reference an allele, a route or a skip passes. --let-go lists each
+            such link, allele and route, with the way that is the reason
   turns     with --straight-turns. A turn joins two ends of the reference, or two starts,
             --below or more apart, and is an inversion's where a W line takes it and another
             and reads --below or more between them backwards. Of those left alone by one
             haplotype's W lines, or with no W lines, where an end-to-end one at p and q and
-            a start-to-start one at r and s have p <= r < q <= s. It fails on a turn in the tier that is no inversion's, on one of
-            an inversion that the tier has none within --below of at both places, and on
-            alleles that lead round one with less sequence than lies between its places. A
-            link that would is not missing, nor is an allele with no other way to the reference
+            a start-to-start one at r and s have p <= r < q <= s. It fails on a turn in the
+            tier that is no inversion's, on one of an inversion that the tier has none within
+            --below of at both places, and on alleles that lead round one with less sequence
+            than lies between its places, which says nothing either
   crowded   reference under a tenth of --below beside a listed end that none of the
             graph's own changes shares, where it most likely repeats one of them
   the list  a line without a source, or one the graph holds already
@@ -289,7 +291,7 @@ def alleles_of(segments, links):
 def routes_missing(segments, links, is_held, is_drawn, below, skipped, beside):
     """Pairs of reference ends that a segment the tier lacks and its shortest way
     back from each side join by --below or more, and that no route of the tier's
-    links joins so, each with whether a link on it is beside a gap, and its links. Ties between
+    links joins so, each with whether a link on it is beside a gap. Ties between
     ways go by name, as the fold's do"""
     lacking = {n for n, s in segments.items() if s[1] and not is_held(s)}
     at = {}
@@ -388,17 +390,17 @@ def routes_missing(segments, links, is_held, is_drawn, below, skipped, beside):
         bp = length[name] + first[0] + last[0]
         if a[1] or b[1] or max(bp, abs(a[2] - b[2]) if a[0] == b[0] else 0) < below:
             continue
-        route, on = [name], set()
+        route, by_gap = [name], False
         for state, following in (((name, "S"), after_a), ((name, "E"), after_b)):
             while state:
                 left = end_of(*state)
                 entered = end_of(following[0], other[following[1]]) if following else ways[state][1]
-                on.add(min((left, entered), (entered, left)))
+                by_gap |= min((left, entered), (entered, left)) in beside
                 route.extend(following[:1] if following else ())
                 state, following = following, ways[following][2] if following else None
         if len(set(route)) == len(route):
             ends = min((a, b), (b, a))
-            pairs[ends] = max(pairs.get(ends, (0,)), (size(bp, a, b), bp, not beside.isdisjoint(on), sorted(on)))
+            pairs[ends] = max(pairs.get(ends, (0,)), (size(bp, a, b), bp, by_gap))
     return [(a, b, *found) for (a, b), found in pairs.items() if not holds(a, b)]
 
 
@@ -418,6 +420,41 @@ def landings(e, leads, beyond, beside):
             elif entered in beyond:
                 heapq.heappush(heap, (bp + abs(beyond[entered][2] - entered[2]), beyond[entered], now))
     return found
+
+
+class Reach:
+    """The same with the ways: the links to each such place, in order. `by_turns` finds those that change sequence the
+    fewest times before those that are the shortest, as the fold keeps them"""
+
+    def __init__(self, e, leads, beyond, beside, link=None, by_turns=False):
+        self.landed, self.came = {}, {}
+        # by this link alone from where it sets out, or by any
+        heap, count = [((0, 0), 0, 0, (e, False), None)], itertools.count(1)
+        while heap and len(self.came) < 100_000:
+            (turned, _), bp, _, state, last = heapq.heappop(heap)
+            if state in self.came:
+                continue
+            self.came[state] = last
+            for entered in leads.get(state[0], ()) if link is None or last else (link,):
+                k = min((state[0], entered), (entered, state[0]))
+                now = state[1] or k in beside
+                if entered[1] == 0:
+                    self.landed.setdefault((entered, now), (bp, state))
+                elif entered in beyond:
+                    to = bp + abs(beyond[entered][2] - entered[2])
+                    cost = (turned + (not joins(k)), to) if by_turns else (0, to)
+                    heapq.heappush(heap, (cost, to, next(count), (beyond[entered], now), (state, entered)))
+
+    def way(self, landing):
+        _, state = self.landed[landing]
+        return [*self.way_to(state), (state[0], landing[0])]
+
+    def way_to(self, state):
+        links = []
+        while self.came[state]:
+            state, entered = self.came[state]
+            links.append((state[0], entered))
+        return links[::-1]
 
 
 def over_walks(args, program, *files, of=None):
@@ -472,7 +509,7 @@ def read_walks(args, n_runs):
 
 
 def turns_of_inversions(rows, below):
-    """Those of the turns walks take that are an inversion's, by the rows of WALKED"""
+    """The pairs of the turns walks take that are an inversion's, by the rows of WALKED"""
     found, waiting, within, alone, whose = set(), [], (0, 0), collections.defaultdict(set), None
     for row in (*rows, "part"):
         kind, *row = row.split(" ")
@@ -498,7 +535,7 @@ def turns_of_inversions(rows, below):
             if min(inner[1], outer[1]) - max(inner[0], outer[0]) >= below and backward > forward:
                 del waiting[at:]
                 within = tuple(bp + now - then for bp, now, then in zip(within, read, had))
-                found |= {(sequence, side, *sorted((left, landed))), (sequence, other, *sorted((before, went)))}
+                found.add(((sequence, side, *sorted((left, landed))), (sequence, other, *sorted((before, went)))))
                 break
         else:
             if waiting and waiting[-1][0] != side and abs(waiting[-1][2] - landed) < below:
@@ -509,7 +546,7 @@ def turns_of_inversions(rows, below):
 
 
 def turns_by_order(turns, below):
-    """Those of some turns that make an inversion by the order of their places alone"""
+    """The pairs of some turns that make an inversion by the order of their places alone"""
     starts = collections.defaultdict(list)
     for sequence, side, low, high in turns:
         if side == "S":
@@ -518,7 +555,7 @@ def turns_by_order(turns, below):
     for sequence, side, low, high in turns:
         for r, z in starts[sequence] if side == "E" else ():
             if low <= r <= high - below and high <= z:
-                found |= {(sequence, "E", low, high), (sequence, "S", r, z)}
+                found.add(((sequence, "E", low, high), (sequence, "S", r, z)))
     return found
 
 
@@ -756,32 +793,9 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
                 if stays:
                     kept_leads[a].append(b)
 
-    def way_back(e, without=(), side=None):
-        """The fold's way to the reference, or to one side of it, from an end, by no link of some: that which changes
-        sequence the fewest times, then the shortest, then of the fewest segments. Its bp, and
-        its links in order"""
-        came, heap = {}, [((0, 0, 0), e, None)]
-        while heap:
-            (turned, bp, steps), e, link = heapq.heappop(heap)
-            if e in came:
-                continue
-            came[e] = link
-            if e[1] == 0 and side not in (None, e[3]):
-                continue
-            if e[1] == 0:
-                way = [link]
-                while came[way[-1][0]]:
-                    way.append(came[way[-1][0]])
-                return bp, way[::-1]
-            for b in leads.get(e, ()):
-                if (min(e, b), max(e, b)) in without:
-                    continue
-                if b[1] == 0:
-                    heapq.heappush(heap, ((turned, bp, steps), b, (e, b)))
-                else:
-                    turned_by = turned + (not joins((min(e, b), max(e, b))))
-                    heapq.heappush(heap, ((turned_by, bp + abs(beyond[b][2] - b[2]), steps + 1), beyond[b], (e, b)))
-        return None
+    def leaves_out_a_gap(one, other, gaps):
+        beside = [sorted((one[2], other[2])), sorted((one[3], other[3]))]
+        return any(b - a >= args.below and 2 * in_gaps(gaps, one[0], a, b) >= b - a for a, b in beside)
 
     if args.straight_turns:
         own_turns = {named_turn(*k) for k in straight}
@@ -792,6 +806,9 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
             by_a_way = {named_turn(a, b) for a in list(leads) if a[1] == 0
                         for b, _ in landings(a, leads, beyond, ()) if is_turn(a, b, args.below)}
             whole, needed = (turns_by_order(turns, args.below) for turns in (own_turns | by_a_way, own_turns))
+        # one that leaves out a gap beside it would be drawn as an inversion and a deletion
+        whole = {turn for pair in whole if not all(leaves_out_a_gap(*pair, gaps) for gaps in readings) for turn in pair}
+        needed = {turn for pair in needed if not any(leaves_out_a_gap(*pair, gaps) for gaps in readings) for turn in pair}
         of_tier = {named_turn(*k) for k in tier_turns}
         here = {s[0] for s in segments.values() if s[1] == 0}
         for turn in sorted(of_tier - whole):
@@ -801,12 +818,6 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
             if not any(t[:2] == turn[:2] and abs(t[2] - turn[2]) < args.below and abs(t[3] - turn[3]) < args.below
                        for t in with_listed):
                 problems["turns"].append(f"the tier has none near {turn}")
-        off_reference = {a: [b for b in bs if a[1] or b[1]] for a, bs in out_of.items()}
-        in_tier = ends_beyond(tier.values())
-        for a in [a for a in off_reference if a[1] == 0]:
-            for (b, _), own in landings(a, off_reference, in_tier, ()).items():
-                if a[2] < b[2] and is_turn(a, b, args.below) and own < b[2] - a[2]:
-                    problems["turns"].append(f"{own} bp of alleles lead from {a} to {b}")
 
     def link_over_a_gap(k):
         """The way over a gap, if any, that a link would make with what the tier keeps"""
@@ -822,118 +833,147 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         found = [way for way in found if abs(way[1][2] - way[2][2]) >= args.below and is_for_a_gap(*way)]
         return in_place(*min(found)) if found else None
 
-    def links_over_a_gap(some):
-        """The same by link, of some that are most of a way, which can be thousands: each place on the reference that
-        their part of the graph meets is searched from once, and not each link"""
-        met, ahead = set(), [e for k in some for e in k if e[1]]
-        places = set()
-        while ahead:
-            e = ahead.pop()
-            if e in met:
+    def bp_lacking(segment):
+        sequence, rank, start, stop = segment
+        spans = held.get((sequence, rank), [])
+        first = max(0, bisect.bisect_left(spans, (start, 0)) - 1)
+        last = bisect.bisect_left(spans, (stop, 0))
+        return stop - start - sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last])
+
+    def is_held(segment):
+        return bp_lacking(segment) <= 0
+
+    def is_a_change(own, a, b, by_gap):
+        """Whether a way with own bp between two places on the reference is a change of --below or more"""
+        if a[0] != b[0]:
+            return own >= args.below
+        return not is_for_a_gap(own, a, b, by_gap) and skipped(own, a, b) >= args.below
+
+    def change_through(e, leads, beyond, link=None, orders=(False, True)):
+        """The shortest way through the segment that has an end, by a link of that end or any, that is a change and runs
+        through no segment twice: its links"""
+        own = abs(e[2] - beyond[e][2])
+        for by_turns in orders:
+            one = Reach(e, leads, beyond, beside, link, by_turns)
+            other = Reach(beyond[e], leads, beyond, beside, None, by_turns)
+            found = sorted((m + n + own, a, b) for a, (m, _) in one.landed.items() for b, (n, _) in other.landed.items()
+                           if is_a_change(m + n + own, a[0], b[0], a[1] or b[1]))
+            for _, a, b in found:
+                links = one.way(a) + other.way(b)
+                if is_simple(links, beyond):
+                    return links
+        return None
+
+    def is_simple(links, beyond):
+        through = [min(entered, beyond[entered]) for _, entered in links if entered[1]]
+        return len(set(through)) == len(through)
+
+    def is_on_a_change(k, leads, beyond):
+        a, b = k if k[0][1] else k[::-1]
+        return change_through(a, leads, beyond, b) is not None
+
+    def is_on_a_longer_change(k, leads, beyond):
+        """Whether a way through a link and any one other segment is a change. It can have what the shortest way would
+        claim as lost. The longest is intractable to find, so where only this finds one a tier is right with the link and
+        without it"""
+        a, b = k if k[0][1] else k[::-1]
+        sides = Reach(a, leads, beyond, beside, b), Reach(beyond[a], leads, beyond, beside)
+        for one, other in (sides, sides[::-1]):
+            for state in filter(one.came.get, one.came):
+                on, to = Reach(state[0], leads, beyond, beside), one.way_to(state)
+                for p, q in itertools.product(on.landed, other.landed):
+                    links = [*to, *on.way(p), *other.way(q)]
+                    own = abs(a[2] - beyond[a][2]) + sum(abs(e[2] - beyond[e][2]) for _, e in links if e[1])
+                    if is_a_change(own, p[0], q[0], state[1] or p[1] or q[1]) and is_simple(links, beyond):
+                        return True
+        return False
+
+    def change_of(run):
+        """A change that runs through some segment of an allele that the tier lacks, by the ways that change sequence the
+        fewest times, as the fold looks for one. Where nothing leads on from a segment but along the allele, it is its
+        neighbour's"""
+        sequence, rank = run_of[id(run)]
+        parts = sorted(spans_in[id(run)], key=lambda part: part[0] - part[1])
+        parts = [part for part in parts if not is_held((sequence, rank, *part))]
+        for start, stop in sorted(parts, key=lambda part: part not in (parts[0], min(parts), max(parts)))[:200]:
+            ends = (sequence, rank, start, "S"), (sequence, rank, stop, "E")
+            if any(run_at.get(b) is not run for e in ends for b in leads.get(e, ())):
+                links = change_through(ends[0], leads, beyond, orders=(True,))
+                if links:
+                    return links
+        return None
+
+    def way_back(e):
+        """The links by which the fold leads an end back to the reference: the way that changes sequence the fewest times,
+        then the shortest"""
+        came, count, heap = {}, itertools.count(1), [((0, 0, 0), 0, e, None)]
+        while heap:
+            (turned, bp, steps), _, e, last = heapq.heappop(heap)
+            if e in came:
                 continue
-            met |= {e, beyond[e]}
-            for b in (*kept_leads.get(e, ()), *kept_leads.get(beyond[e], ())):
-                (ahead.append if b[1] else places.add)(b)
-        if len(places) > len(some):
-            return {k: link_over_a_gap(k) for k in some}
-        # by an end, how far it is to each place on from it, as landings has it
-        to = collections.defaultdict(dict)
-        for at in places:
-            seen, heap = set(), [(0, e, (min(e, at), max(e, at)) in beside) for e in kept_leads[at] if e[1]]
-            heapq.heapify(heap)
-            while heap:
-                bp, e, by_gap = heapq.heappop(heap)
-                if (e, by_gap) in seen:
-                    continue
-                seen.add((e, by_gap))
-                to[e][at, by_gap] = bp
-                entered = beyond[e]
-                for b in kept_leads.get(entered, ()):
-                    if b[1]:
-                        now = by_gap or (min(b, entered), max(b, entered)) in beside
-                        heapq.heappush(heap, (bp + abs(e[2] - entered[2]), b, now))
-        # of two places, whether a way with nothing of its own between them would be over a gap
-        places |= {e for k in some for e in k if not e[1]}
-        across = {a: [b for b in places if abs(a[2] - b[2]) >= args.below and is_for_a_gap(0, a, b, True)] for a in places}
-        over = {}
-        for k in some:
-            own = sum(abs(beyond[e][2] - e[2]) for e in k if e[1])
-            one, other = (to[beyond[e]] if e[1] else {(e, False): 0} for e in k)
-            found = [(m + other[b, j] + own, a, b, i or j or k in beside) for (a, i), m in one.items()
-                     for b in across[a] for j in (False, True) if (b, j) in other]
-            found = [way for way in found if is_for_a_gap(*way)]
-            over[k] = in_place(*min(found)) if found else None
-        return over
+            came[e] = last
+            if e[1] == 0:
+                links = []
+                while came[e]:
+                    links.append(came[e])
+                    e = came[e][0]
+                return links
+            for b in leads.get(e, ()):
+                along = b[1] == 0 or joins((min(e, b), max(e, b)))
+                on = b if b[1] == 0 else beyond[b]
+                heapq.heappush(heap, ((turned + (not along), bp + abs(on[2] - b[2]), steps + 1), next(count), on, (e, b)))
+        return []
 
-    def ways_through(ends, without):
-        """The ways back from the ends of an allele: the nearest, but where these lead round a turn the nearest from
-        an end of the reference to a start"""
-        ways = [way_back(e, without) for e in ends]
-        if None in ways or len(ways) < 2 or not (
-                args.straight_turns and is_turn(*(way[-1][1] for _, way in ways), args.below)):
-            return ways
-        others = [[way_back(e, without, side) for e, side in zip(ends, sides)] for sides in ("ES", "SE")]
-        return min((ways for ways in others if None not in ways), key=lambda ways: sum(bp for bp, _ in ways), default=ways)
+    def ways_of_alleles():
+        """The links by which a long allele that the tier holds comes back to the reference, and those of a change through
+        its outermost and its longest segment"""
+        links = set()
+        for (sequence, rank), run in runs:
+            if rank and size(run) >= args.below and is_held((sequence, rank, *run)):
+                parts = spans_in[id(run)]
+                for start, stop in {min(parts), max(parts), max(parts, key=lambda part: part[1] - part[0])}:
+                    change = change_through((sequence, rank, start, "S"), leads, beyond, orders=(True,))
+                    links |= {(min(k), max(k)) for k in change or ()}
+                for side, outward in (("S", 1), ("E", -1)):
+                    for start, stop in sorted(spans_in[id(run)], key=lambda part: outward * part[side == "E"]):
+                        way = way_back((sequence, rank, start if side == "S" else stop, side))
+                        if way:
+                            links |= {(min(k), max(k)) for k in way}
+                            break
+        return links
 
-    def beyond_a_gap(run):
-        """Why the tier lacks an allele, if for a gap: with its ways back it is over one itself,
-        or it has none that would not join what the tier keeps into a way over one. And the
-        links of those ways"""
-        without, why, needs = set(cut_for_a_gap), None, set()
-        own = sum(stop - start for start, stop in spans_in[id(run)])
-        # the outermost of its ends that have a way back
-        led = [next((e for e in sorted(ends_in[id(run)], key=lambda e: outward * e[2]) if e[3] == side and way_back(e)), None)
-               for side, outward in (("S", 1), ("E", -1))]
-        led = [e for e in led if e]
-        while True:
-            ways = ways_through(led, without)
-            if None in ways:
-                return why or "no way back but by a link that is not in the tier for a gap", needs
-            on = {(min(k), max(k)) for _, way in ways for k in way}
-            needs |= on
-            if len(ways) == 2:
-                by_gap, landed = not beside.isdisjoint(on), [way[-1][1] for _, way in ways]
-                total = own + sum(bp for bp, _ in ways)
-                if is_for_a_gap(total, *landed, by_gap):
-                    return in_place(total, *landed, by_gap), needs
-            over = joined_over_a_gap(on, run)
-            if not over:
-                return None
-            why = why or f"with its way back the tier has {next(iter(over.values()))}"
-            without |= over.keys()
+    def idle(e, b, by_gap):
+        """A link of the shortest way in the tier between two places that no change runs through, nor what the tier keeps
+        needs: with none, the way stays, since each of its links is a true change's"""
+        for k in Reach(e, off_reference, tier_beyond, beside).way((b, by_gap)):
+            if (min(k), max(k)) not in needed_links and not joins((min(k), max(k))) and not any(
+                    on(k, off_reference, tier_beyond) for on in (is_on_a_change, is_on_a_longer_change)):
+                return k
+        return None
 
-    def joined_over_a_gap(on, run):
-        """The links, of those of some ways the tier lacks, by which it would have a way over a gap
-        with them and an allele"""
-        ends = {e for k in on for e in k if e[1]} | set(ends_in[id(run)])
-        ends |= {beyond[e] for e in ends}
-        added = [(a, b) for a in ends for b in leads.get(a, ())
-                 if b not in kept_leads.get(a, ()) and (b[1] == 0 or b in ends or place(b) is not None)
-                 and (min(a, b), max(a, b)) not in cut_for_a_gap]
-        both = {pair for a, b in added for pair in ((a, b), (b, a))}
-        for a, b in both:
-            kept_leads[a].append(b)
-        over = links_over_a_gap(on)
-        for a, b in both:
-            kept_leads[a].remove(b)
-        return {k: way for k, way in over.items() if way}
-
-    ends_in, spans_in = collections.defaultdict(list), collections.defaultdict(list)
+    spans_in, run_of = collections.defaultdict(list), {}
     for sequence, rank, start, stop in segments.values() if cuts_ways else ():
         if rank:
             run = id(run_at[sequence, rank, start, "S"])
-            ends_in[run] += [(sequence, rank, start, "S"), (sequence, rank, stop, "E")]
             spans_in[run].append((start, stop))
-
-    # a way over a gap in the tier itself
+            run_of[run] = sequence, rank
     tier_beyond = ends_beyond(tier.values())
+    off_reference = {a: [b for b in bs if a[1] or b[1]] for a, bs in out_of.items()}
+    needed_links = ways_of_alleles() if cuts_ways else set()
+
+    # a way over a gap, or round a turn, in the tier itself
     for e in [e for e in out_of if e[1] == 0 and e[3] == "E"] if any(readings) else ():
         for (b, by_gap), own in landings(e, out_of, tier_beyond, beside).items():
             if e[0] == b[0] and b[3] == "S" and b[2] - e[2] >= args.below and own < b[2] - e[2] and (by_gap or all(
-                    b[2] - e[2] <= 2 * in_gaps(gaps, e[0], e[2], b[2]) for gaps in readings)):
-                problems["gaps"].append(f"{own} bp {'beside a gap' if by_gap else 'over N'} in place of {e[0]}:{e[2]}-{b[2]}")
+                    b[2] - e[2] <= 2 * in_gaps(gaps, e[0], e[2], b[2]) for gaps in readings)) and idle(e, b, by_gap):
+                problems["gaps"].append(f"{own} bp {'beside a gap' if by_gap else 'over N'} in place of {e[0]}:{e[2]}-{b[2]}, "
+                                        f"by {idle(e, b, by_gap)} for no change")
 
-    cut_for_a_gap = set()
+    for a in [a for a in off_reference if a[1] == 0] if args.straight_turns else ():
+        for (b, by_gap), own in landings(a, off_reference, tier_beyond, beside).items():
+            if a[2] < b[2] and is_turn(a, b, args.below) and own < b[2] - a[2] and idle(a, b, by_gap):
+                problems["turns"].append(f"{own} bp of alleles lead from {a} to {b}, by {idle(a, b, by_gap)} for no change")
+
     for k in links - tier_links:
         # skips along the reference are looked at above, and the reference brings
         # the ends of a small one that near
@@ -941,9 +981,10 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         if along_reference or None in (place(k[0]), place(k[1])) or is_drawn(k) or is_small(k) and near(k):
             continue
         by = cuts_ways and link_over_a_gap(k)
-        if by:
+        if by and not is_on_a_change(k, kept_leads, beyond):
             let_go.append(f"link {k}: {by}")
-            cut_for_a_gap.add(k)
+        elif is_small(k) and k not in needed_links and not is_on_a_change(k, kept_leads, beyond):
+            let_go.append(f"link {k}: skips {jumps(k)} bp for no change")
         else:
             problems["missing"].append(f"link {k}")
 
@@ -968,7 +1009,7 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
     for ends in ends_of.values():
         # each end is further out than any with a way in the tier
         for e in sorted(filter(place, ends), key=outward[ends[0][3]], reverse=True):
-            if way_back(e):
+            if landings(e, leads, beyond, ()):
                 problems["missing"].append(f"the way to the reference from {e}")
                 break
     whole_starts = {(sequence, start) for sequence, rank, start, _ in segments.values() if rank == 0}
@@ -978,42 +1019,26 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
             if (sequence, at) not in whole_starts and k not in tier_links:
                 problems["missing"].append(f"link {k}, where a listed change cuts the reference")
 
-    def is_held(segment):
-        sequence, rank, start, stop = segment
-        spans = held.get((sequence, rank), [])
-        first = max(0, bisect.bisect_left(spans, (start, 0)) - 1)
-        last = bisect.bisect_left(spans, (stop, 0))
-        return sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last]) >= stop - start
-
-    # the links that lead back from those alleles that went for a gap
-    needed_by_gone = set()
     for (sequence, rank), run in runs:
         start, stop = run
-        if rank and size(run) < args.below:
-            hangs = [high[2] - low[2] for low, high in hooks.get(id(run), {}).values()]
-            if len(hangs) == 1 and hangs[0] >= args.below and not is_held((sequence, rank, start, stop)):
-                let_go.append(f"allele {sequence}:{start}-{stop}: over {hangs[0]} bp, {size(run)} without its N")
+        if is_held((sequence, rank, start, stop)):
             continue
-        if not is_held((sequence, rank, start, stop)):
-            what = f"{'allele' if rank else 'reference'} {sequence}:{start}-{stop}, {size(run)} bp"
-            by = rank and cuts_ways and beyond_a_gap(run)
-            if by:
-                let_go.append(f"{what}: {by[0]}")
-                needed_by_gone |= by[1]
-            else:
-                problems["missing"].append(what)
-    for a, b, bp, own, by_gap, on in routes_missing(segments, links, is_held, is_drawn, args.below, skipped, beside):
-        if args.straight_turns and is_turn(a, b, args.below):
-            continue
-        what = f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {abs(a[2] - b[2])} bp"
-        if bp < args.below:
-            let_go.append(f"{what}: {own} bp in place of it, {bp} bp without its N")
-        elif by_gap and is_for_a_gap(own, a, b, by_gap):
-            let_go.append(f"{what}: {own} bp in place of it, beside a gap")
-        elif not needed_by_gone.isdisjoint(on):
-            let_go.append(f"{what}: needs a link that an allele not in the tier for a gap needs too")
+        spans = list(hooks.get(id(run), {}).values())
+        round_a_turn = args.straight_turns and len(spans) == 1 and is_turn(*spans[0], args.below)
+        what = f"{'allele' if rank else 'reference'} {sequence}:{start}-{stop}, {size(run)} bp"
+        if rank and size(run) < args.below and not round_a_turn:
+            if len(spans) == 1 and spans[0][1][2] - spans[0][0][2] >= args.below:
+                let_go.append(f"{what} without N, over {spans[0][1][2] - spans[0][0][2]} bp")
+        elif rank and cuts_ways and not change_of(run):
+            let_go.append(f"{what}: on no way that is a change")
         else:
             problems["missing"].append(what)
+    for a, b, bp, own, by_gap in routes_missing(segments, links, is_held, is_drawn, args.below, skipped, beside):
+        what = f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {abs(a[2] - b[2])} bp"
+        if is_a_change(own, a, b, by_gap):
+            problems["missing"].append(what)
+        else:
+            let_go.append(f"{what}: {own} bp in place of it says nothing")
     return (len(segments), len(links), len(changes)), dict(problems), sorted(set(let_go))
 
 

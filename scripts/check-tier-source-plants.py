@@ -52,6 +52,7 @@ PLAIN = {
     # first, so it is named on chr2
     "chromosomes that links join": (1, [("a", 1, "chr2", "485"), ("b", 1, "chr1", "178923")], "7+ 8+"),
 }
+# r1 p q r3 is a way over the gap, by links that a's haplotype and b's, a contig that starts there, take too
 HANGS = "r1+p+ p+q+ q+a+ a+r3+ b+q+ q+r3+"
 # What a tier lacks for a gap, one of each kind check-tier-source.py lets go, in a graph of its own: r1 and r3
 # have the bp of a gap's reference, r2, between them. Each has the alleles, by sequence and bp, the links, how much of
@@ -64,8 +65,6 @@ GAPPED = {
     "a route of small alleles": (4000, "p 50 q 50", "r1+p+ p+q+ q+r3+", 2000, "route"),
     "a link that joins two alleles past it": (
         4000, "a.1 100 a.2 4000 b.1 4000 b.2 100", "r1+a.1+ a.1+a.2+ a.2+r3+ r1+b.1+ b.1+b.2+ b.2+r3+ a.1+b.2+", 2000, "link"),
-    # the short way r1 p q r3 has only links that a's way back needs, or b's, which starts nowhere
-    "an allele with no way back but by such a link": (4000, "p 50 q 50 a 4000 b 4000", HANGS, 2000, "allele"),
     # a.1 stays as b's way back
     "the rest of an allele that stays in part": (
         4000, "p 50 a.1 600 a.2 600 q 50 b 3500", "r1+p+ p+a.1+ a.1+a.2+ a.2+q+ q+r3+ a.1+b+ b+r3+", 2000, "allele"),
@@ -87,6 +86,13 @@ TURNED = {
 # the same with no walks, by the order of the places
 UNWALKED = ["r1+r2+", "r2+r3+", "r3+r4+", "r1+x+", "x+r3-", "r2-r4+"]
 
+# Alleles by sequence and bp and their links, beside a reference of five segments of 3 kb, and what a tier can't lack of the
+# links or can have. x hangs from two starts, those of r2 and r5. By the nearest it is a small insertion, and one haplotype
+# goes on from it to r5
+SHARED = "m 100 big 1500 x 100", "r1+m+ m+big+ big+r2+ m+x+ x+r2+", " x+r5+"
+# a.1 and a.2 lead round a turn, from r2 to r4, with less than lies between, and with c between them with more
+LONGER = "a.0 1000 a.1 2500 a.2 3000 c 700", "r2+a.0+ a.0+a.1+ a.1+a.2+ a.2+r4+ r2-a.1+ a.1+c+ c+a.2+"
+
 
 def turned(walks):
     lengths = {n: 3000 for n in "123456"} | {"7": 100, "8": 2000}
@@ -101,14 +107,22 @@ def turned(walks):
     return "\n".join(lines) + "\n"
 
 
-def gapped(bp, alleles, links, unknown):
-    placed = [("r1", "chr", 0, 3000, 0), ("r2", "chr", 3000, 3000 + bp, 0), ("r3", "chr", 3000 + bp, 6000 + bp, 0)]
+def off_reference(alleles):
     at = collections.Counter()
     for name, length in itertools.batched(alleles.split(), 2):
         sequence = f"alt-{name.split('.')[0]}"
-        placed.append((name, sequence, at[sequence], at[sequence] + int(length), 1))
+        yield name, sequence, at[sequence], at[sequence] + int(length), 1
         at[sequence] += int(length)
-    return lines_of(placed, ["r1+r2+", "r2+r3+", *links.split()], partly={"r2": [(100, 100 + unknown)]})
+
+
+def gapped(bp, alleles, links, unknown):
+    placed = [("r1", "chr", 0, 3000, 0), ("r2", "chr", 3000, 3000 + bp, 0), ("r3", "chr", 3000 + bp, 6000 + bp, 0)]
+    return lines_of([*placed, *off_reference(alleles)], ["r1+r2+", "r2+r3+", *links.split()], partly={"r2": [(100, 100 + unknown)]})
+
+
+def beside_five(alleles, links):
+    placed = [(f"r{n}", "chr", 3000 * n - 3000, 3000 * n, 0) for n in range(1, 6)]
+    return lines_of([*placed, *off_reference(alleles)], [*(f"r{n}+r{n + 1}+" for n in range(1, 5)), *links.split()])
 
 
 def gfa(reference=REFERENCE, links=LINKS, gaps=("r2", "g2"), partly=PARTLY):
@@ -307,6 +321,9 @@ def main():
     source, lacks = (write(f"hangs{n}.gfa", text) for n, text in enumerate(hanging))
     hold("an allele that hangs by one end, where the graph has a way back from both", "missing",
          *checked(fold(lacks, "hangs", "--drop-n-skips"), source, *listing))
+    alone = write("alone.gfa", gapped(4000, "p 50 q 50 b 4000", HANGS.replace(" q+a+ a+r3+", ""), 2000))
+    hold("an allele that shares its links with a way over a gap", "missing",
+         *checked(fold(alone, "alone", "--drop-n-skips"), source, *listing))
     tiers = []
     for name, walks in (("parted", []), ("whole", [("i", 1, "c", ["1", "7", "9", "6"])])):
         source = write(f"{name}.gfa", plain_gfa(BESIDE_WALKS + walks, BESIDE, "8"))
@@ -334,9 +351,14 @@ def main():
     placed = [*((f"r{n + 1}", "chr", 3000 * n, 3000 * n + 3000, 0) for n in range(4)), ("x", "alt", 0, 100, 1)]
     source = write("unwalked.gfa", lines_of(placed, UNWALKED))
     hold("a small allele drawn round a turn of a graph with no walks", "turns", *checked(fold(source, "unwalked"), *held(source)))
+    alleles, links, one = SHARED
+    source, lacks = write("shared.gfa", beside_five(alleles, links + one)), write("unshared.gfa", beside_five(alleles, links))
+    hold("a deletion through an allele that is a small insertion by its nearest ways", "missing",
+         *checked(fold(lacks, "unshared", "--straight-turns"), *held(source)))
+    held(write("longer.gfa", beside_five(*LONGER)))
     if failures:
         sys.exit("\n".join(failures))
-    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN) + len(GAPPED) + 3 + len(TURNED) + 1} planted faults are caught")
+    print(f"the good tiers pass and all {len(plants) + 3 * len(PLAIN) + len(GAPPED) + 4 + len(TURNED) + 2} planted faults are caught")
 
 
 main()
