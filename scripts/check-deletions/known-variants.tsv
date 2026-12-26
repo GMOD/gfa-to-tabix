@@ -60,7 +60,7 @@ human	GRCh38#0#chr16	30100000	30500000	3846	not	30311847	33912805	.	.	3.6 Mb ove
 mouse	mm39#0#chrX	31250000	31520000	2596	not	31386856	122118295	.	.	90.7 Mb over a break of 7 bp in C57BL/6NJ
 mouse	mm39#0#chrX	31250000	31520000	2596	not	31430581	122118295	.	.	90.7 Mb over a break in DBA/2J
 mouse	mm39#0#chrX	122298000	123698000	14100	not	123131528	125735547	.	.	2.6 Mb over a gap in an assembly
-mouse	mm39#0#chrX	122298000	123698000	14100	skipped	123418467	123562968	.	bandage-core 40.1.7	145 kb in CAST/EiJ, whose contig turns round there at a break
+mouse	mm39#0#chrX	122298000	123698000	14100	skipped	123418467	123562968	.	bandage-core 40.2.1	145 kb in CAST/EiJ, whose contig turns round there at a break
 mouse	mm39#0#chr6	19950000	20350000	3846	not	20152600	79801139	.	.	59.6 Mb over a break
 mouse	mm39#0#chr14	69450000	69750000	2885	not	69491735	69709985	.	.	218 kb over a gap in 6 assemblies
 mouse	mm39#0#chr14	69450000	69750000	2885	not	63525859	69697459	.	.	6.2 Mb over a gap in an assembly
@@ -71,8 +71,8 @@ arabidopsis	TAIR10#0#Chr1	13900000	14300000	3846	not	14123903	15288809	.	.	1.2 M
 tomato	MicroTom#1#chr8	15664000	17064000	14100	not	16204717	36039329	.	.	19.8 Mb in huaylasense LA1982, whose contig turns round there at a break
 human	GRCh38#0#chr10	47757868	47892868	1298	not	47780368	47870368	.	gaps in the reference in the graph track	90 kb of which every base is N in GRCh38, drawn as replaced in 459
 human	GRCh38#0#chr11	50112543	50366557	2442	not	50154879	50324222	.	the reference turned round, in the graph track	169 kb that 155 haplotypes have, turned round
-human	GRCh38#0#chr22	22019491	23080144	10199	skipped	22196266	22903368	.	bandage-core 40.1.7	HG03470 has 703,614 of these 707,102 bp on another contig
-dog	canFam4#0#chr26	25754950	26373763	5950	skipped	25858085	26270627	.	bandage-core 40.1.7	Sonar has 388 of these 413 kb on another pass of its contig
+human	GRCh38#0#chr22	22019491	23080144	10199	skipped	22196266	22903368	.	bandage-core 40.2.1	HG03470 has 703,614 of these 707,102 bp on another contig
+dog	canFam4#0#chr26	25754950	26373763	5950	skipped	25858085	26270627	.	bandage-core 40.2.1	Sonar has 388 of these 413 kb on another pass of its contig
 cattle	bosTau9#0#chr27	6125000	6575000	4327	not	6345695	7202077	.	the cattle walk file with gaps	856 kb in Gaur, whose assembly has 577 kb of N from 6,606,404. Its next contig holds the stretch
 tomato	MicroTom#1#chr1	15631178	15976301	3318	not	15803739	16187210	.	.	383 kb over two alignments that touch, in chmielewskii_LA1028
 tomato	MicroTom#1#chr1	16712477	16784800	695	not	16748638	16828997	.	.	80 kb over two alignments that touch, in chmielewskii_LA1028
@@ -108,12 +108,12 @@ tomato	MicroTom#1#chr8	9958414	10358414	3846	not	10158414	12923196	.	.	2.8 Mb ov
 tomato	MicroTom#1#chr8	25920617	25947539	259	not	25934078	25963992	.	.	30 kb over two alignments that touch, in neorickii_LA0735
 tomato	MicroTom#1#chr9	42507209	42907209	3846	not	42707209	44500812	.	.	1.8 Mb over two alignments that touch, in peruvianum_LA0111
 tomato	MicroTom#1#chr9	56017332	56417332	3846	not	56217332	56784281	.	.	567 kb over two alignments that touch, in huaylasense_LA1982
-mouse	mm39#0#chr4	146560450	147170734	5868	skipped	146812919	146826596	.	bandage-core 40.1.7	13.7 kb in LP/J and 129S1, whose contigs turn round at a break beside it
+mouse	mm39#0#chr4	146560450	147170734	5868	skipped	146812919	146826596	.	bandage-core 40.2.1	13.7 kb in LP/J and 129S1, whose contigs turn round at a break beside it
 mouse	mm39#0#chrX	168820693	168945288	1198	not	168859022	168909035	.	gaps in the reference in the graph track	50 kb of N in mm39, where NZO and BALB/c turn round at a break
-tomato	MicroTom#1#chr11	42460321	43538150	10364	skipped	42756547	43093288	.	bandage-core 40.1.7	337 kb in neorickii LA0735, whose contig turns round at a break
-tomato	MicroTom#1#chr6	22625174	23866620	11937	skipped	23357788	23525771	.	bandage-core 40.1.7	168 kb in pennellii LA0716, whose contig turns round at a break
-tomato	MicroTom#1#chr6	2099321	2987686	8542	skipped	2343875	2405759	.	bandage-core 40.1.7	61.9 kb in neorickii LA0735, whose contig turns round at a break
-tomato	MicroTom#1#chr1	21295524	22143237	8151	skipped	21528991	21578616	.	bandage-core 40.1.7	49.6 kb in pennellii LA0716, whose contig turns round at a break
+tomato	MicroTom#1#chr11	42460321	43538150	10364	skipped	42756547	43093288	.	bandage-core 40.2.1	337 kb in neorickii LA0735, whose contig turns round at a break
+tomato	MicroTom#1#chr6	22625174	23866620	11937	skipped	23357788	23525771	.	bandage-core 40.2.1	168 kb in pennellii LA0716, whose contig turns round at a break
+tomato	MicroTom#1#chr6	2099321	2987686	8542	skipped	2343875	2405759	.	bandage-core 40.2.1	61.9 kb in neorickii LA0735, whose contig turns round at a break
+tomato	MicroTom#1#chr1	21295524	22143237	8151	skipped	21528991	21578616	.	bandage-core 40.2.1	49.6 kb in pennellii LA0716, whose contig turns round at a break
 tomato	MicroTom#1#chr9	22564403	22604403	385	not	22598923	22609884	.	.	11 kb over two alignments that touch, in pennellii_LA0716
 human	GRCh38#0#chr1	161500000	161640000	1346	not	161510085	161591409	.	copies told apart by their sequence	FCGR, 81.3 kb in 41 haplotypes. 39 of them do lack 81 kb, by their CAT genes, but the copy with FCGR3B, 81 kb further on: the four aligned have FCGR2A and FCGR3A
 # True, in a coarse tier
