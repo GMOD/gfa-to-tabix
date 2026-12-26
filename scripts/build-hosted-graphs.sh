@@ -18,7 +18,7 @@
 # Each source is held to its sha256 first. A list goes through check-list-sources.py before
 # its tier is built, a walk file through verify7.py, and a tier
 # through check-tier-source.py, against its graph and list, check-tier-walks.py, against the
-# walk file in <out dir>, check-list-ends.sh, which holds a list's ends to that walk file, and
+# walk file in <out dir>, check-tier-losses.py, which holds it to the tier its page shows now, check-list-ends.sh, which holds a list's ends to that walk file, and
 # check-tier.sh, on the windows a track cuts. What a page of jbrowse.org reads goes through
 # check-deletions.sh, which holds it to the variants we know. Each step has its log beside its
 # output, and <name>.SHA256SUMS lists what came out. Exits 1 if a source differs, a build fails, or a check
@@ -110,10 +110,25 @@ build_tier() {
     run events "$bin" events "$walks" -o "$out/$name" &&
     run check-tier-walks "$here/check-tier-walks.py" "$tier.graph.bed.gz" "$out/$name.events.gz" --below 10000 \
       "${gaps[@]}" --most-missing "$(value "$name" lacks 3)" --out "$out/$name.missing.tsv" || return 1
+  check_losses || return 1
   [ ! -f "$list" ] || run check-list-ends "$here/check-list-ends.sh" "$list" "$walks" || return 1
   "$here/check-tier.sh" "$tier.graph.bed.gz" "$graph" "${opts[@]}" --out "$out/$name.check-tier.jsonl" \
     > "$out/$name.check-tier.log" 2>&1
   echo "$name: check-tier exit $?, $out/$name.check-tier.log"
+}
+
+# holds the tier to the one its page shows now: no deletion that a haplotype carries may go
+check_losses() {
+  local page live listed=()
+  page=$(value "$name" page 3)
+  [ -n "$page" ] || { echo "$name: no page shows a tier of it, so nothing to hold this one to"; return; }
+  # the page's address, as check-deletions.mjs has it
+  page=$(sed -n "s/^  $page: '\([^']*\)',$/\1/p" "$here/check-deletions.mjs")
+  live=$(curl -fsS "https://jbrowse.org/pangenome/$page/config.json" | grep -oE 'https://[^" ]*fold10000' | head -1)
+  [ -n "$live" ] && curl -fsS -o "$out/$name.live.graph.bed.gz" "$live.graph.bed.gz" || return 1
+  [ ! -f "$list" ] || listed=(--add "$list")
+  run check-tier-losses "$here/check-tier-losses.py" "$out/$name.live.graph.bed.gz" "$tier.graph.bed.gz" "$out/$name.events.gz" \
+    --below 10000 "${gaps[@]}" "${listed[@]}" --walks "$walks" --out "$out/$name.losses.tsv"
 }
 
 check_known_variants() {
