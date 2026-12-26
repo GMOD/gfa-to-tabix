@@ -100,6 +100,33 @@ gfa-tabix, or a walk file that misstates a haplotype, passes both page and
 check. Those departures are held to the raw VCF nightly through the page's
 own read (`walks-against-vcf.md`, "The page's own read").
 
+Which of them state a change is the check's own reading (`unknownMarked`,
+since 25 December), whatever `gap` the reader gives. A row may say that
+reference is deleted, shorter or replaced only where one unbroken stretch of
+the haplotype's assembly shows it, so a departure is no call where:
+
+- its record has `missingBp`: a run of N in the assembly, or contig the graph
+  left out. The check reads the records off the file's own rows
+- it leaves out a run of 10 N or more in the reference, by
+  `reference-gaps.tsv`. Those rows come from the references' 2bit files, and
+  agree with the lists the page's own came from but where HPRC's GRCh38 is
+  masked further
+
+chr2:88.80-88.82 Mb and chr2:97.43-97.50 Mb hold the page to the two, with a
+plant for each (`leftoutchange`, `referencegap`); `gapchange` and
+`gapreference` are the assembly's own gaps.
+
+A departure under 50 bp of the reference from where a walk stops at one of these
+is no call too, and so is the next as near to it (`besidegap`): the graph has 1
+bp of fly's GUM_HiFi between 457 kb it lacks and a jump of 4.6 kb at
+chr2L:2.22 Mb, which are in those.
+
+Where a window has no row, a haplotype with such a departure over the floor or
+more of it is in none, so the page says "Changes here are not listed." once
+they are a tenth of those aligned (`inRows`). At NPHP1 the graph lacks over 60
+kb of 331 of 457, and the page would otherwise draw one path and say nothing
+(`gappedalike`).
+
 ### Rows against the raw VCF: not built, on purpose (13 December)
 
 A nightly holding jb2hubs' rows to the raw vg-deconstruct VCF, sharing no

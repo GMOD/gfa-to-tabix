@@ -255,6 +255,9 @@ if [ -n "$hubs" ]; then
   nphp1=GRCh38#0#chr2:110080000-110210000
   # FLNA: its allele card, and its 38 kb inversion's row
   flna=GRCh38#0#chrX:154340000-154440000
+  # 10 kb of 370 haplotypes' contigs that the graph lacks, and GRCh38's own 50,000 N
+  leftout=GRCh38#0#chr2:88800000-88818000
+  refn=GRCh38#0#chr2:97430000-97500000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -319,6 +322,11 @@ if [ -n "$hubs" ]; then
   # row where the graph draws it, 1 kb or more, and only there
   caseplant marginfloor marginfloor row-members
   caseplant nomargin nomargin row-members
+  # contig the graph lacks, or N in the reference, states no change
+  page leftoutchange leftoutchange "$leftout" row-members
+  page referencegap referencegap "$refn" complex-rows
+  # nor is a window with no row one where they are alike
+  page gappedalike gappedalike "$nphp1" complex
   # every row drawn where there are at most COMPLETE_PANEL_SIZE
   caseplant capcliff capcliff rows-drawn
   # a place a haplotype passes twice has no call
@@ -384,10 +392,12 @@ if [ -n "$hubs" ]; then
   # change where the row draws it
   flygarnet=dm6#0#chrX:13720000-13745000
   flycyp6g1wide=dm6#0#chr2R:12172500-12202500
+  flybesidegap=dm6#0#chr2L:2220000-2236000
   on fly flyalleletext alleletext "$flygarnet" allele-text
   on fly citationyear citationyear "$flygarnet" allele-text
   on fly genedouble genedouble "$flycyp6g1wide" gene-named
   on fly allelemoved allelemoved "$flygarnet" row-place
+  on fly besidegap besidegap "$flybesidegap" row-members
   # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to
   # their entries. No row there names its allele (the walks make rpm1-null and the RPS5 deletion replacements, and a
   # walk page names only a pure loss), so allelemoved has no row to move

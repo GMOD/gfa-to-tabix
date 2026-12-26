@@ -14,6 +14,7 @@ const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gf
 
 const change = (refStart, refEnd, altLength) => ({ refStart, refEnd, altLength, invertedBp: 0, repeatedBp: 0 })
 const unloaded = (refStart, refEnd, altLength) => ({ ...change(refStart, refEnd, altLength), loaded: false })
+const unknown = (refStart, refEnd, altLength) => ({ ...unloaded(refStart, refEnd, altLength), gap: true })
 const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) => Array.from({ length: n }, (_, i) => ({ haplotype: `${prefix}${i}#1`, covered, departures }))
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
 const STATE_TITLES = { uncalled: 'No call here' }
@@ -22,7 +23,7 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [], fo
   const walks = {
     getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes }),
     getFormsForRange: async () => wide,
-    getHeader: async () => ({ haplotypes: haplotypes.map(h => h.haplotype) }),
+    getHeader: async () => ({ references: ['GRCh38'], haplotypes: haplotypes.map(h => h.haplotype) }),
   }
   const forms = await wf.walkFileForms(walks, { chrom: 'c', ...window })
   const structural = panels.structuralPanel(forms, { windowBp: window.end - window.start, alleles })
@@ -136,6 +137,9 @@ const CASES = [
   // chr1:108.38 Mb: a departure over contig the read did not load (gfa-tabix 14.2.0's `loaded: false`) states no
   // change, so its haplotypes are not read whole; the checker once wrote its summed sides as a change
   { name: 'a departure over contig the read did not load', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'HOLE', [unloaded(20_000, 25_000, 3000)])], says: '2 kb deletion' },
+  // chr2:88.81 Mb: 10 kb of contig that the graph lacks is no change, whatever its length, and its haplotypes have no
+  // call at the deletion others make there; the page once said "10 kb replaced by 10 kb" of 339
+  { name: 'contig the graph lacks beside a deletion of the same stretch', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(20_000, 30_000, 0), change(50_000, 52_000, 0)]), ...many(10, 'LEFT', [unknown(20_000, 30_000, 10_000), change(50_000, 52_000, 0)])], says: '10 kb deletion, 2 kb deletion' },
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
   // a window whose changes the page does not list, here 30 haplotypes with a change each alone has, and lanes of its

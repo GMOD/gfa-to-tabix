@@ -92,11 +92,50 @@ const runsOf = departures => joinedOf(departures).map(r => ({ ...r, repeated: r.
 export const runsOfDepartures = departures => runsOf(departures)
 const summed = ds => ds.map(piece).reduce((s, p) => ({ refStart: Math.min(s.refStart, p.refStart), refEnd: Math.max(s.refEnd, p.refEnd), ref: s.ref + p.ref, alt: s.alt + p.alt, delta: s.delta + p.delta, inverted: s.inverted + p.inverted, repeated: s.repeated + p.repeated }), { refStart: Infinity, refEnd: -Infinity, ref: 0, alt: 0, delta: 0, inverted: 0, repeated: 0 })
 
+// A haplotype's departures as this check takes them, whatever the reader said of
+// each: across contig the graph lacks (`lacking`, the departure records with
+// `missingBp`, by where and on which strand they leave the reference and rejoin
+// it), a run of N in the assembly or a stretch the graph's builder left out, and
+// over a run of N in the reference (`referenceN`), what the haplotype has is not
+// known, so the departure is no change (`gap`) and its haplotype has no call
+// there. HPRC's graph lacks 10 kb of 370 haplotypes at chr2:88,807,032 that is
+// GRCh38's own sequence, and GRCh38 has 50,000 N at chr2:97,439,618. A record may
+// be one part of what the reader gives as one departure, which it then shares an
+// end with: a walk on the + strand leaves at a departure's start and rejoins at
+// its end, one on the - strand the other way round. Fly's BDSC_1570 leaves at
+// chrX:2,781,262 twice, on the + strand for sequence it has and on the - strand
+// for 40 kb the graph lacks
+const holdsRecord = (d, { leave, rejoin }) =>
+  (Math.min(leave.pos, rejoin.pos) >= d.refStart && Math.max(leave.pos, rejoin.pos) <= d.refEnd) ||
+  leave.pos === (leave.reversed ? d.refEnd : d.refStart) ||
+  rejoin.pos === (rejoin.reversed ? d.refStart : d.refEnd)
+export const unknownMarked = (departures, lacking = [], referenceN = []) => {
+  const stops = lacking.flatMap(r => [r.leave.pos, r.rejoin.pos])
+  const out = departures.map(({ gap, loaded, ...d }) => {
+    const overN = d.refEnd > d.refStart && referenceN.some(([a, b]) => a < d.refEnd && b > d.refStart)
+    if (overN) stops.push(d.refStart, d.refEnd)
+    return overN || lacking.some(r => holdsRecord(d, r)) ? { ...d, loaded: false, gap: true } : loaded === false && !gap ? { ...d, loaded } : d
+  })
+  // One that leaves or rejoins the reference under STRUCTURAL_BP from where a walk stops at one of these has too
+  // little of its contig on that side to show that what it leaves out is not in the contig nobody sees, and neither
+  // has the next one as near to it, small pieces by themselves and the rest by themselves, as runs join. The graph
+  // has 1 bp of fly's GUM_HiFi between 457 kb it lacks and a jump of 4.6 kb at chr2L:2.22 Mb, which are in those
+  for (const kind of [small, d => !small(d)]) {
+    let near = [...stops]
+    while (near.length > 0) {
+      const taken = out.filter(d => !d.gap && (changing(d) || d.loaded === false) && kind(d) && near.some(p => [d.refStart, d.refEnd].some(e => Math.abs(e - p) < STRUCTURAL_BP)))
+      for (const d of taken) Object.assign(d, { loaded: false, gap: true })
+      near = taken.flatMap(d => [d.refStart, d.refEnd])
+    }
+  }
+  return out
+}
+
 const covers = (spans, a, b) => spans.some(([s, e]) => s <= a && e >= b)
 const less = (spans, cuts) => cuts.reduce((out, c) => out.flatMap(([a, b]) => (c.refEnd <= a || c.refStart >= b ? [[a, b]] : [[a, c.refStart], [c.refEnd, b]].filter(([s, e]) => s < e))), spans)
-// the stretches a haplotype's walks cover, less those across a gap in its
-// assembly, whose reference it may have or lack; one with none between its two
-// sides takes 1 bp
+// the stretches a haplotype's walks cover, less those across a gap
+// (unknownMarked), whose reference it may have or lack; one with none between
+// its two sides takes 1 bp
 const walkedOf = (read, h) => less(read.covered.get(h) ?? [], (read.departures.get(h) ?? []).filter(d => d.gap).map(d => ({ refStart: d.refStart, refEnd: Math.max(d.refEnd, d.refStart + 1) })))
 const overlapBp = (spans, a, b) => spans.reduce((n, [s, e]) => n + Math.max(0, Math.min(e, b) - Math.max(s, a)), 0)
 const merged = spans =>
@@ -231,9 +270,10 @@ export function haplotypeFacts(read) {
 //                wider read of it (read.wide). A run touching the window with a
 //                departure over contig the read did not load (`loaded: false`)
 //                is never read whole. A haplotype with one not read whole is
-//                in no row: it is not read whole here. A departure across a gap
-//                in its assembly (`gap`) is not loaded either, and no run: it
-//                is no call
+//                in no row: it is not read whole here. A departure over a run
+//                of N, in the assembly or in the reference, or over contig the
+//                graph lacks (`gap`, unknownMarked) is not loaded either, and
+//                no run: it is no call
 //   written      sizes to two significant figures ("54 kb", "2.6 kb"), a
 //                rounded three-digit bp size marked "~" ("~570 bp"); a
 //                deletion or an insertion only where one side is 0 bp, else "A
@@ -249,7 +289,7 @@ export function haplotypeFacts(read) {
 //                touches (`passedTwice`: a tandem copy, the walk file's own
 //                count of its passes), unless the place holds that whole
 //                stretch clear of the window's edges: the graph has two
-//                answers for it there, not one. Or one a gap in its assembly
+//                answers for it there, not one. Or one a departure with `gap`
 //                touches
 //   a spot       of the changes of every placed haplotype at one place
 //                written alike, those whose starts and whose ends all lie
@@ -292,8 +332,7 @@ const joinAll = ds => {
   }
   return runs.map(r => ({ ...r, ref: r.parts.reduce((n, d) => n + d.refEnd - d.refStart, 0), alt: r.parts.reduce((n, d) => n + d.altLength, 0), inverted: r.parts.reduce((n, d) => n + d.invertedBp, 0), delta: r.parts.reduce((n, d) => n + d.altLength - (d.refEnd - d.refStart), 0) }))
 }
-// a departure across a gap in the haplotype's assembly (gfa-tabix's `gap`, a run
-// of N) is no change, and none joins across it
+// a departure with `gap` (unknownMarked) is no change, and none joins across it
 export const joinedOf = departures => {
   const ds = departures.filter(d => d.gap || changing(d)).toSorted((a, b) => a.refStart - b.refStart)
   return [...joinAll(ds.filter(d => d.gap || small(d))), ...joinAll(ds.filter(d => d.gap || !small(d)))].filter(r => !r.parts[0].gap).sort((a, b) => a.refStart - b.refStart || a.refEnd - b.refEnd)
@@ -348,7 +387,7 @@ export function wholeRun(read, h, r) {
 // whether a haplotype has a call over a place: one of its covered spans holds
 // it whole, each stretch it passes twice that touches it lies inside it,
 // clear of the window's edges, and no departure over contig its read did not
-// load, or across a gap in its assembly, touches it, a point at either end included
+// load, or with `gap`, touches it, a point at either end included
 const calledAt = (covered, twice, [a, b], win, departures = []) => covers(covered, a, b) && twice.every(([s, e]) => e <= a || s >= b || (s >= a && e <= b && s > win.start && e < win.end)) && departures.every(d => d.loaded !== false || (d.refStart === d.refEnd ? d.refEnd < a || d.refStart > b : d.refEnd <= a || d.refStart >= b))
 // the stretches of a window more than half of `walks` (each haplotype's
 // covered spans) walk, between their covered ends
@@ -451,7 +490,8 @@ export function writtenLists(read, alleles = []) {
   const cut = { start: win.start - CUT_CONTEXT_BP, end: win.end + CUT_CONTEXT_BP }
   const drawnPast = h => joinedOf(read.departures.get(h) ?? []).some(r => !touchesWin(r, win) && touchesWin(r, cut) && Math.max(r.ref, r.alt) >= Math.max(floor, FOLD_BP))
   const leftOut = new Set(lists.filter(l => l.items.length === 0 && (holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
-  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
+  const gapped = new Set(kept.map(x => x.h).filter(h => (read.departures.get(h) ?? []).some(d => d.gap && Math.min(d.refEnd, win.end) - Math.max(d.refStart, win.start) >= floor)))
+  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, gapped, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
 // the page as rows: each row of the map with its hovers and marks, and the
@@ -778,7 +818,9 @@ const SHOWN_ROWS = 7
 // whole, left out, a list under minCarriers and a list past those drawn each
 // leave a haplotype out. Where
 // no row besides the reference's would be drawn the page draws no map and
-// counts its forms instead, which hold every placed haplotype read whole
+// counts its forms instead, which hold every placed haplotype read whole, less
+// those with no call over the floor or more of the window at a departure with
+// `gap`: no row says so of them, and the page can't say that they are alike
 const drawnLists = L => {
   const common = L.groups
     .filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers)
@@ -788,7 +830,7 @@ const drawnLists = L => {
 export function inRows(L) {
   const drawn = drawnLists(L)
   const reference = (L.groups.find(g => g.key === '')?.haplotypes ?? []).filter(h => !L.leftOut.has(h))
-  return new Set(drawn.length === 0 ? L.placed : reference.concat(drawn.flatMap(g => g.haplotypes)))
+  return new Set(drawn.length === 0 ? L.placed.filter(h => !L.gapped.has(h)) : reference.concat(drawn.flatMap(g => g.haplotypes)))
 }
 
 // `read.covered` each haplotype of the read's stretches; `shown.fold` the

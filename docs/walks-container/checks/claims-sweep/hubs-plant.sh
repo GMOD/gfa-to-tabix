@@ -49,6 +49,13 @@
 #   unloadedwhole a run inside the window over contig the read did not load (`loaded: false`) written as a change
 #   gapchange     a gap in an assembly (`gap`) written as the change it would be if nothing lay in it
 #   gapreference  a haplotype with a gap in the window and no change left in the first row, "No change of 50 bp or more"
+#   leftoutchange contig the graph lacks written as the change its length makes: "10 kb replaced by 10 kb" on 345
+#                 haplotypes at chr2:88.81 Mb, whose 10 kb there are GRCh38's own sequence
+#   referencegap  a run of N in the reference written as lost: "50 kb replaced by 1 kb" on 459 at chr2:97.44 Mb
+#   besidegap     a jump 1 bp from contig the graph lacks written as a deletion: "4.6 kb deletion" on fly's GUM_HiFi,
+#                 whose contig has the 4.6 kb in the 457 kb before it
+#   gappedalike   a window with no row counted as if its haplotypes with a gap were alike: NPHP1, where the graph
+#                 lacks over 60 kb of 331 of 457, drawn as one path with nothing said
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -219,6 +226,30 @@ case $fault in
     plant "$p/pangenomeWalkForms.ts" 'run.parts.some(d => d.loaded === false)' 'run.parts.some(d => d.loaded === false && !d.gap)'
     ;;
   gapreference) plant "$p/pangenomeComplex.ts" '    .filter(d => d.gap)' '    .filter(() => false)' ;;
+  leftoutchange) plant "$p/pangenomeWalkForms.ts" '  const result = placing(read.haplotypes, window)
+  const placed = placedBy(result)
+' '  for (const d of read.haplotypes.flatMap(h => h.departures)) {
+    if (d.gap && d.altLength >= 10_000) {
+      delete d.gap
+      delete d.loaded
+    }
+  }
+  const result = placing(read.haplotypes, window)
+  const placed = placedBy(result)
+' ;;
+  besidegap) plant "$p/pangenomeWalkForms.ts" '  const result = placing(read.haplotypes, window)
+  const placed = placedBy(result)
+' '  for (const d of read.haplotypes.flatMap(h => h.departures)) {
+    if (d.gap && d.altLength === 0) {
+      delete d.gap
+      delete d.loaded
+    }
+  }
+  const result = placing(read.haplotypes, window)
+  const placed = placedBy(result)
+' ;;
+  gappedalike) plant "$p/pangenomeAnswer.ts" 'members: f.members.filter(h => !gapped.has(h)),' 'members: f.members,' ;;
+  referencegap) plant "$p/pangenomeWalkForms.ts" 'await referenceGapsIn(walks, region.chrom, signal)' '[] as [number, number][]' ;;
   edgenarrow) plant "$p/pangenomeWalkForms.ts" '          run: w,' '          run,' ;;
   edgebound) plant "$p/pangenomeWalkForms.ts" 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP / 2' 'export const EDGE_READ_BP = MAX_DETAIL_WINDOW_BP * 2' ;;
   nowalked)
@@ -262,8 +293,14 @@ case $fault in
   complexnodes) plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(branches === false || leavesOutMany)' ;;
   complexrefused) plant "$p/pangenomeComplex.ts" "  error instanceof Error && 'regionTooLarge' in error" '  false' ;;
   complexeverywhere) plant "$p/pangenomeComplex.ts" '        rows.flatMap(r => r.members),' '        [],' ;;
-  complexforms) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, forms.forms)' ;;
-  complexrare) plant "$p/pangenomeAnswer.ts" 'tooManyUnplaced(aligned, panel?.rows ?? forms.forms)' 'tooManyUnplaced(aligned, (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)))' ;;
+  complexforms) plant "$p/pangenomeAnswer.ts" '      panel?.rows ??
+        forms.forms.map(f => ({
+          members: f.members.filter(h => !gapped.has(h)),
+        })),' '      forms.forms,' ;;
+  complexrare) plant "$p/pangenomeAnswer.ts" '      panel?.rows ??
+        forms.forms.map(f => ({
+          members: f.members.filter(h => !gapped.has(h)),
+        })),' '      (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)),' ;;
   complexwithrows)
     plant "$p/PangenomeRegionBox.tsx" '  const panel = unplaced ? undefined : reading?.panel' '  const panel = reading?.panel'
     # a page with lanes of a locus' own draws them after the graph

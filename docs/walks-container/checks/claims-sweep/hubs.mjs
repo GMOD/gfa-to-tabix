@@ -7,9 +7,21 @@
 //   graph  the drawn graph's fold and the caption under it
 // and the page as rendered for each read (hubsPage.mjs), whose every string
 // the forms route lists
+import { readFileSync } from 'node:fs'
 import { hubsPage } from './hubsPage.mjs'
-import { joinedOf, reachOf, spansAtMost, wholeRun } from './hubsTruth.mjs'
+import { joinedOf, reachOf, spansAtMost, unknownMarked, wholeRun } from './hubsTruth.mjs'
 import { foldScope } from './zoom.mjs'
+
+// The runs of 10 N or more in each walk file's reference, by its sample and
+// sequence: reference-gaps.tsv, read off the references' own 2bit files, and
+// off the graph where its reference is masked further
+const REFERENCE_GAPS = Map.groupBy(
+  readFileSync(new URL('reference-gaps.tsv', import.meta.url), 'utf8')
+    .split('\n')
+    .filter(l => l && !l.startsWith('#'))
+    .map(l => l.split('\t')),
+  ([sample, sequence]) => `${sample} ${sequence}`,
+)
 
 export async function hubs(dir, walksPath) {
   const src = f => import(`${dir}/src/pangenome/${f}.ts`)
@@ -19,6 +31,31 @@ export async function hubs(dir, walksPath) {
   const [walkForms, prose, windows] = await Promise.all(['pangenomeWalkForms', 'pangenomeProse', 'pangenomeWindow'].map(src))
   const file = new gt.WalkFile({ walksPath })
   const page = await hubsPage(dir, walksPath)
+
+  // Where what a haplotype has is not known over a window, by this file's own
+  // reading of the walk file and of the reference: its departure records with
+  // contig the graph lacks (`missingBp`, a run of N or not), read off the
+  // file's rows apart from gfa-tabix's cut, and the reference's runs of N.
+  // unknownMarked sets the departures over either as no call, whatever the
+  // reader the page is built on says of them
+  const unknownOver = async (refName, start, end) => {
+    const names = await file.getReferenceSequences()
+    const sequence = names.find(n => n === refName || n.split('#').at(-1) === refName.split('#').at(-1))
+    const units = sequence ? (await file.getUnits(sequence)).filter(u => u.kind === 'departures' && u.start <= end && u.end >= start) : []
+    const rows = [...new Set((await file.container.read(units)).flat())].map(l => l.split('\t')).filter(c => c[3] === 'departure' && Number(c[7]) > 0)
+    const [sample, , contig] = (sequence ?? '').split('#')
+    return {
+      lacking: Map.groupBy(
+        rows.map(c => ({ h: gt.panSNHaplotypeOrSample(c[4]), leave: { pos: Number(c[8]), reversed: c[9] === '-' }, rejoin: { pos: Number(c[11]), reversed: c[12] === '-' } })),
+        r => r.h,
+      ),
+      referenceN: (REFERENCE_GAPS.get(`${sample} ${contig}`) ?? []).map(g => [Number(g[2]), Number(g[3])]),
+    }
+  }
+  const marked = async (refName, haplotypes, start, end) => {
+    const unknown = await unknownOver(refName, start, end)
+    return new Map(haplotypes.map(h => [h.haplotype, unknownMarked(h.departures, unknown.lacking.get(h.haplotype) ?? [], unknown.referenceN)]))
+  }
 
   // the walk rows each read of the page was made from, as departures by
   // haplotype; before getWholeFormsForRange the page read the asked window
@@ -41,7 +78,7 @@ export async function hubs(dir, walksPath) {
     // who gfa-tabix places, as the reader's own structuralForms says
     const placing = gt.structuralForms(read.haplotypes, { window, exclude: ['CHM13'] })
     const reader = { placed: new Set(placing.forms.flatMap(f => f.members)), pastEdge: placing.pastEdge, minCarriers: placing.minCarriers }
-    return { forms, window, reader, asked: { start: w.start, end: w.end }, departures: new Map(read.haplotypes.map(h => [h.haplotype, h.departures])), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])), passedTwice: new Map(read.haplotypes.map(h => [h.haplotype, h.passedTwice ?? []])) }
+    return { forms, window, reader, asked: { start: w.start, end: w.end }, departures: await marked(w.refName, read.haplotypes, window.start, window.end), covered: new Map(read.haplotypes.map(h => [h.haplotype, h.covered])), passedTwice: new Map(read.haplotypes.map(h => [h.haplotype, h.passedTwice ?? []])) }
   }
 
   const forms = async w => {
@@ -71,21 +108,21 @@ export async function hubs(dir, walksPath) {
         spans.map(span =>
           file
             .getFormsForRange(w.refName, span.start, span.end)
-            .then(hs => [{ ...span, departures: new Map(hs.map(h => [h.haplotype, h.departures])), covered: new Map(hs.map(h => [h.haplotype, h.covered])) }])
+            .then(async hs => [{ ...span, departures: await marked(w.refName, hs, span.start, span.end), covered: new Map(hs.map(h => [h.haplotype, h.covered])) }])
             .catch(() => []),
         ),
       )
     ).flat()
-    const marked = new Set([...reader.placed].filter(h => haplotypeMarks(departures.get(h) ?? [], { floorBp, window }).length > 0))
+    const changing = new Set([...reader.placed].filter(h => haplotypeMarks(departures.get(h) ?? [], { floorBp, window }).length > 0))
     return {
       window,
-      reader: { ...reader, marked },
+      reader: { ...reader, marked: changing },
       walkForms: result,
       departures,
       covered,
       passedTwice,
       edges,
-      wide: wideRead && new Map(wideRead.map(h => [h.haplotype, h.departures])),
+      wide: wideRead && (await marked(w.refName, wideRead, Math.max(0, reach.start), reach.end)),
       floorBp,
       asked,
       haplotypes: result.forms.flatMap(f => f.members),
