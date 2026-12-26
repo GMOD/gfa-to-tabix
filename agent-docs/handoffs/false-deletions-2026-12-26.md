@@ -126,17 +126,21 @@ from before 22:10 EST on 25 December came from a broken test.
 
 ## 4. Needs no server
 
-**Calling moves out of the viewer.** The session "Deletion and inversion film"
-is building a caller that reads the bases (`spikes/jumpcall` on branch
-`spike-calls`) and will store its answers in a file. It has 17 of 19 human
-places exact, where core 40.3.0 has 12. So add no calling rule to bandage-core,
-and hold what is marked *waits for the calls* below until that file's form is
-settled. The rules in `skippedReference.ts` should go once the answers are there;
-the owner hasn't ruled on that. Where a graph has no bases of the haplotypes, as
-minigraph's, `judgeChanges.py` answers the same question from the FASTAs.
+**Whether calling moves out of the viewer is the owner's to rule.** They said it
+belongs in an outside program. The session "Deletion and inversion film" has a
+spike (`spikes/jumpcall`, branch `spike-calls`), under review and not to be built
+on. It has 17 of 19 human places exact, where core 40.3.0 has 12, but part of the
+table came from the graph too. It leans to an ordinary VCF or BED track beside
+the graph, and to published calls before our own: HPRC release 2 has PAV, dipcall
+and SVIM-asm calls for each person, made from the assemblies. Until there is a
+ruling:
 
-It also asks whether cattle's walks need cutting at all (section 2): a file that
-says "refuted" would leave them as published. Settle that before `finish.sh`.
+- add no calling rule to bandage-core, and leave `skippedReference.ts` as it is
+- hold what is marked *waits for the calls* below
+- don't cut refuted places out of cattle's walks (section 2, `finish.sh`): that
+  session and I would keep them as published, with the skip drawn and called a
+  skip. The verdicts in `judged.tsv` are worth having either way, since jumpcall
+  can't read minigraph's graphs
 
 In the order I'd do them:
 
