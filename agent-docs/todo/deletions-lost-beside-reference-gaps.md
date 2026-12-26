@@ -54,3 +54,10 @@ or it draws the gap as deleted again.
 | place | N in it | own sequence | known bases lacking past that | assembly the graph has it from |
 |---|---|---|---|---|
 | chr3L:26,881,575-27,075,770 | 107,760 | 15,995 | 70,440 | BDSC_1282#1#chr3L, BDSC_156#1#chr3L, BDSC_2969#1#chr3L, QI2#1#chr3L |
+
+**Sequence longer than the gap it fills**
+
+At chr22:18,239,129-18,339,129 of GRCh38, 100,000 bp of N, HG03654#2#JBHDTO010000052.1 has 109,265 bp, which claims nothing
+lost and still goes. `content` in src/fold.rs measures an allele between the outermost places it is linked to, here to
+chr22:18,359,963 by another haplotype's link, and against those 121 kb it is shorter than a stretch mostly N. Measured by its own
+ways back, as `route_size` does, it would stay
