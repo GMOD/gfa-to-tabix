@@ -16,6 +16,12 @@ const from = id => cue[id].start
 const to = id => cue[id].end
 // a moment part of the way through a line
 const at = (id, k) => lerp(from(id), to(id), k)
+// about when the narrator comes to some words of a line
+const when = (id, words) => {
+  const i = cue[id].text.indexOf(words)
+  if (i < 0) throw new Error(`"${words}" is not in the line ${id}`)
+  return at(id, i / cue[id].text.length)
+}
 const everyone = { ...copies }
 for (const name of Object.keys(copies)) if (copies[name].chromosomes) copies[name] = { ...copies[name], chromosomes: copies[name].chromosomes.filter(c => c.name !== 'CHM13#0') }
 for (const turn of claims.turns) turn.chromosomes = turn.chromosomes.filter(c => c.name !== 'CHM13#0')
@@ -239,12 +245,11 @@ function breaks(t) {
 // ---------------------------------------------------------------- the four tests
 
 const TESTS = [
-  ['One unbroken match spans the jump', true],
-  ['No gap in the assembly lies in it', true],
-  ['It runs the same way on both sides', false],
-  ['No extra copy makes up for it', false],
+  ['One unbroken match spans the jump', 'One unbroken match'],
+  ['No gap in the assembly or the reference', 'with no gap'],
+  ['It runs the same way on both sides', 'Then the chromosome'],
+  ['No extra copy makes up for it', 'no extra copy'],
 ]
-const TOLD = [0.27, 0.42, 0.6, 0.77]
 function sign(i, x, y) {
   const c = C.route
   if (i === 0) line([[x - 50, y + 16], [x - 26, y + 16], ...arch(x - 26, x + 26, y + 6, 32, 20), [x + 26, y + 16], [x + 50, y + 16]], c, 6)
@@ -255,23 +260,23 @@ function sign(i, x, y) {
 function rule(t) {
   faded(during(t, from('rule') + 0.2, from('turned') + 0.25, 0.45), () => {
     text('four tests, put to the graph', 230, 120, { size: 46, weight: 700 })
-    TESTS.forEach(([words, live], i) => {
+    TESTS.forEach(([words, said], i) => {
       const y = 232 + i * 104 + (i > 1 ? 56 : 0)
-      faded(prog(t, at('rule', TOLD[i]), 0.5), () => {
+      faded(prog(t, when('rule', said), 0.5), () => {
         sign(i, 290, y)
         text(words, 380, y, { size: 36, weight: 600 })
-        if (!live) text('in the next release', 380, y + 38, { size: 26, color: AMBER, weight: 650 })
       })
     })
-    const outcome = (y, when, draw) =>
-      faded(prog(t, at('rule', when), 0.5), () => {
+    const outcome = (y, said, draw) =>
+      faded(prog(t, when('rule', said), 0.5), () => {
         line([[1190, y - 78], [1214, y - 78], [1214, y + 78], [1190, y + 78]], C.faint, 4)
         text('if not', 1250, y, { size: 30, color: C.soft })
         draw(1500, y)
       })
-    outcome(284, 0.5, (x, y) => text('we say nothing', x, y, { size: 36, weight: 700, color: C.soft, align: 'center' }))
-    outcome(548, 0.92, (x, y) => stamp('skips', x, y, C.route))
-    faded(prog(t, at('rule', 0.97), 0.5), () => {
+    outcome(284, 'If not, we say nothing', (x, y) => text('we say nothing', x, y, { size: 36, weight: 700, color: C.soft, align: 'center' }))
+    outcome(548, 'If not, or', (x, y) => stamp('skips', x, y, C.route))
+    faded(prog(t, when('rule', 'or if the view'), 0.5), () => text('or the view ends too soon to tell', 1500, 626, { size: 28, color: C.soft, align: 'center' }))
+    faded(prog(t, to('rule') - 0.2, 0.5), () => {
       line([[230, 700], [1690, 700]], C.hair, 3)
       text('all four hold', 380, 780, { size: 36, weight: 600 })
       stamp('deletion', 1500, 780, C.red)
@@ -582,12 +587,14 @@ function moved(t) {
 const drawn = board.rows.map((r, i) => ({ ...r, i })).filter(r => ['deleted', 'inverted', 'varied'].includes(r.expect))
 const never = board.rows.map((r, i) => ({ ...r, i })).filter(r => !drawn.some(d => d.i === r.i))
 const globinRow = board.rows.findIndex(r => r.start === '5249062')
-const today = board.runs.length - 1
+// when the narrator comes to each release, and how it is named on screen
+const RUNS = ['The one from', "the next day's", 'and version'].map((words, i) => ({ at: when('replay', words), ...board.runs[i] }))
+const NEWEST = RUNS.length - 1
 function tableScene(t) {
   faded(during(t, from('table') + 0.2, from('cost') + 0.25, 0.45), () => {
-    const old = prog(t, from('replay') + 0.9, 0.01) - prog(t, at('replay', 0.34), 0.01)
-    const played = t > from('replay') + 0.9
-    const run = board.runs[old > 0 ? 0 : today]
+    const now = RUNS.findLastIndex(r => t >= r.at)
+    const played = now >= 0
+    const run = RUNS[Math.max(0, now)]
     const group = (rows, x, cols, name, when) => {
       faded(prog(t, when, 0.5), () => text(name, x, 160, { size: 34, weight: 650 }))
       rows.forEach((r, k) => {
@@ -597,7 +604,7 @@ function tableScene(t) {
           if (state === 'known') box(px, py, 66, 54, 6, { fill: '#dde4ec' })
           if (state === 'right') box(px, py, 66, 54, 6, { fill: C.route })
           if (state === 'wrong' || state === 'waits') {
-            const c = state === 'wrong' || old > 0 ? C.red : AMBER
+            const c = now < NEWEST ? C.red : AMBER
             box(px + 1.5, py + 1.5, 63, 51, 6, { fill: '#fff', stroke: c, width: 3 })
             line([[px + 24, py + 18], [px + 42, py + 36]], c, 5)
             line([[px + 42, py + 18], [px + 24, py + 36]], c, 5)
@@ -607,7 +614,7 @@ function tableScene(t) {
     }
     group(drawn, 150, 7, 'true: must be drawn', at('table', 0.24))
     group(never, 800, 10, 'false: must not be', at('table', 0.52))
-    faded(during(t, at('replay', 0.55), to('replay') + 0.3, 0.4), () => {
+    faded(during(t, when('replay', 'At the fetal'), when('replay', 'The other'), 0.4), () => {
       const k = drawn.findIndex(r => r.i === globinRow)
       const [px, py] = [150 + (k % 7) * 78, 200 + Math.floor(k / 7) * 66]
       box(px - 6, py - 6, 78, 66, 9, { stroke: C.ink, width: 5 })
@@ -616,11 +623,16 @@ function tableScene(t) {
       text('fetal', 118, py + 12, { size: 26, weight: 650, align: 'right' })
       text('globin', 118, py + 42, { size: 26, weight: 650, align: 'right' })
     })
+    // what the label at the fetal globin genes says, before and after
+    faded(during(t, when('replay', 'the first two'), when('replay', 'The other'), 0.4), () => {
+      text('40.0.1 and 40.1.6 say 347 lost a copy', 805, 808, { size: 32, weight: 600, color: C.red })
+      faded(prog(t, when('replay', 'The newest'), 0.4), () => text('40.3.0 says 4', 805, 862, { size: 32, weight: 600 }))
+    })
     faded(played ? 1 : 0, () => {
       const right = run.state.filter(s => s === 'right').length
-      text(old > 0 ? 'the release of 24 December' : 'live today', 150, 806, { size: 34, weight: 650, color: old > 0 ? C.red : C.ink })
+      text(`release ${run.version}, ${run.date}`, 150, 806, { size: 34, weight: 650, color: now < NEWEST ? C.red : C.ink })
       text(`${right} of ${run.state.length} right`, 150, 862, { size: 60, weight: 700 })
-      faded(old > 0 ? 0 : prog(t, at('replay', 0.46), 0.5), () => {
+      faded(now < NEWEST ? 0 : prog(t, when('replay', 'The other'), 0.5), () => {
         const waits = run.state.filter(s => s === 'waits').length
         box(805, 790, 40, 34, 5, { fill: '#fff', stroke: AMBER, width: 3 })
         text(`${waits} wrong, each waiting for a named fix`, 862, 808, { size: 32, weight: 600, color: AMBER })

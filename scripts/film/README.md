@@ -46,8 +46,10 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 ```
 
 - For the second film, run `trace-claims.mjs ../claims.json`, `count-copies.mjs ../copies-cache ../copies.json`,
-  `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
-  `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
+  `check-deletions.sh --known` with `CORE` set to 40.0.1, 40.1.6 and 40.3.0 and its output in `out-<version>.txt`,
+  `board.py` with `40.0.1="24 December" 40.1.6="25 December" 40.3.0="26 December"`, and
+  `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`.
+  All three releases are scored on the table that expects the newest one, so what 40.3.0 mends doesn't wait there
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
 - `shots/` holds two pictures: RHD in JBrowse in a 1440 by 920 window at 1.5 pixels to one, and the rows of the C4 page
   at 2 to one. `SHOT` in `web/film.js` has where the first draws the ends of the deletion, so a new picture needs new

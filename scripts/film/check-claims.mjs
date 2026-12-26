@@ -10,7 +10,7 @@ const jump = name => copies[name].chromosomes.filter(c => people(c) && c.jumps)
 const lostWithReference = name => copies[name].chromosomes.filter(c => c.jumps && c.copies < copies[name].copies)
 const lost = name => jump(name).filter(c => c.copies < copies[name].copies)
 const right = i => board.runs[i].state.filter(s => s === 'right').length
-const live = board.runs.at(-1).state
+const newest = board.runs.at(-1).state
 const [flna, ctrb] = claims.turns
 const back = (t, zone) => t.chromosomes.filter(c => people(c) && c.back[zone] > 0.5).length
 const size = t => t.chromosomes.filter(people).length
@@ -19,7 +19,7 @@ const byStrand = t => copies.turns[t.name].filter(c => people(c) && c.before ===
 const inGraph = t => t.chromosomes.filter(c => people(c) && c.back[1] > 0.5)
 const same = (a, b) => a.map(c => c.name).sort().join() === b.map(c => c.name).sort().join()
 const places = Object.keys(copies).filter(p => p !== 'turns')
-const gained = board.rows.filter((_, i) => board.runs[0].state[i] !== 'right' && live[i] === 'right')
+const gained = board.rows.filter((_, i) => board.runs[0].state[i] !== 'right' && newest[i] === 'right')
 
 const wrongRow = table.find(l => l.lost === 0)
 const globin = board.rows.findIndex(r => r.start === '5249062')
@@ -50,10 +50,13 @@ const facts = [
   ['moved', 'We have corrected the table', board.rows.find(r => r.start === String(wrongRow.start)).expect === 'skipped'],
   ['table', '117 entries', board.rows.length === 117],
   ['table', 'eight species', new Set(board.rows.map(r => r.page)).size === 8],
-  ['replay', '34 right', right(0) === 34],
-  ['replay', 'gets 84', right(board.runs.length - 1) === 84],
-  ['replay', 'The other 33', live.filter(s => s === 'waits').length === 33 && !live.includes('wrong')],
-  ['replay', 'the label says that 347 lost a copy, where only four did', live[globin] === 'waits' && board.drawn[globin] === 'drawn in 347 haplotypes, true of 4' && board.said.HBG === 4],
+  ['replay', 'We ran three releases', board.runs.length === 3],
+  ['replay', '24 December gets 34 right', right(0) === 34 && board.runs[0].date === '24 December'],
+  ['replay', "the next day's gets 84", right(1) === 84 && board.runs[1].date === '25 December'],
+  ['replay', 'version 40.3 gets 97', right(2) === 97 && board.runs[2].version.startsWith('40.3.')],
+  ['replay', 'the first two say that 347 lost a copy', [0, 1].every(i => board.runs[i].drawn[globin] === 'drawn in 347 haplotypes, true of 4')],
+  ['replay', 'The newest says four', newest[globin] === 'right' && board.said.HBG === 4],
+  ['replay', 'The other 20', newest.filter(s => s === 'waits').length === 20 && !newest.includes('wrong')],
   ['hard', 'most of the gain is one fault, in the tomato genomes', gained.filter(r => r.page === 'tomato' && r.what.includes('alignments that touch')).length * 2 > gained.length],
 ]
 const wrong = facts.filter(([line, words, holds]) => !holds || !said[line].includes(words))

@@ -53,7 +53,7 @@
     {
       "id": "rule",
       "after": 1.2,
-      "text": "We can't count copies for every jump, so the viewer puts four tests to the graph. One unbroken match has to span the jump, with no gap in the assembly. If not, we say nothing. Then the chromosome has to run the same way on both sides, and no extra copy may make up for it. If not, we only say that it skips."
+      "text": "We can't count copies for every jump, so the viewer puts four tests to the graph. One unbroken match has to span the jump, with no gap in the assembly or in the reference. If not, we say nothing. Then the chromosome has to run the same way on both sides, and no extra copy may make up for it. If not, or if the view ends too soon to tell, we only say that it skips."
     },
     {
       "id": "turned",
@@ -103,7 +103,7 @@
     {
       "id": "replay",
       "after": 0.6,
-      "text": "We ran older releases against it. The one from 24 December gets 34 right, and the one live today gets 84. The other 33 are still drawn wrong. At the fetal globin genes, the label says that 347 lost a copy, where only four did. Each names the fix it waits for."
+      "text": "We ran three releases against it. The one from 24 December gets 34 right, the next day's gets 84, and version 40.3 gets 97. At the fetal globin genes, the first two say that 347 lost a copy. The newest says four. The other 20 are still drawn wrong, and each names the fix it waits for."
     },
     {
       "id": "hard",
