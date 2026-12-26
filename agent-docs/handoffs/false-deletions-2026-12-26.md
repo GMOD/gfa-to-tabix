@@ -167,9 +167,14 @@ In the order I'd do them:
    the view, so a deletion over a third of it says "skips"
 4. **Dog chr15:17.12 Mb:** the inversion's arrow covers 25.5 kb, of which 15.8 kb
    are reversed (`pictures/dog15.mjs`). The label is right, the arrow is not
-5. **HLA-DRB** (chr6:32.51-32.60 Mb) paints in 31 s with 14.8.0 and in 28 s with
-   14.7.0. It now reads hg38.2bit, 70 kb of it for 20 s. If the paint waits for
-   that, it shouldn't
+5. **"Skips" in every wide view: mended, not live.** With plugin 14.8.0 a view of
+   about 350 kb or more calls no skip a deletion: UGT2B17 reads "skips 117 kb" at
+   600 kb and "deletion 117 kb" at 195 kb. The plugin took the reference's gaps as
+   unknown past 1 Mb of read. It now reads them off the .2bit's own list, 70 kB
+   (`twoBitRunsOfN.ts`, on the plugin's main). Release it once the site's deploy of
+   2026-12-26 is through, and look at that place on the live page at both widths:
+   check-deletions.sh hands the gaps to the core itself, so it can't see this.
+   HLA-DRB is not slower with 14.8.0, by one round of timings
 6. bandage-core 40.3.0 in panbandage, ggbandage and jb2hubs. jb2hubs only after
    the deploy. The session that had this is closed
 7. An ADR for what "deletion" means: reference that a haplotype lacks at this
