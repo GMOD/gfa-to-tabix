@@ -250,8 +250,12 @@ turns to read {ref} backwards	bc32-turn-key	no
 inversion	bc32-turn-key	no
 inversion, {n} of {n} hap.	bc39-inversion-count	no
 inversion, {n} hap.	bc39-inversion-count	no
+inversion, {bp}	bc403-inversion-length	no
+inversion, {bp}, {n} of {n} hap.	bc403-inversion-length	no
+inversion, {bp}, {n} hap.	bc403-inversion-length	no
 continues outside the region	bc26-line-end	yes
 link direction	bc32-link-heads	no
+link goes back or turns strand	bc403-link-heads	no
 Thickness	bc-width-keys	no
 {bp}: {n} haplotypes	bc26-site-lengths	no
 {bp}: {n} haplotype	bc26-site-lengths	no
