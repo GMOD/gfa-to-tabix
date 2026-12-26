@@ -323,6 +323,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {n} sites under {bp} folded, {n} carried by most haplotypes	bc-threadfold-key	no	consistency:foldScope	
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] link direction	bc32-link-heads	no	none	
+[svg text] link goes back or turns strand	bc403-link-heads	no	none	
 [svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
 [svg text] skips {ref} past the region's edge	bc29-skip-key	no	none	
