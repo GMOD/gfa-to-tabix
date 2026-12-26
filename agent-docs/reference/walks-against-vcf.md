@@ -72,8 +72,11 @@ check read the published reader against the VCF.
   haplotype's own steps from `getCutForRange` (every walk read in full)
   and holds the called allele to be one pass's traversal: twice-agree,
   held exactly per window like agree, or red as twice-different (no pass
-  takes it) or twice-unread (the steps could not be read). A departure not
-  loaded wins: such a record is reader-empty, as below
+  takes it) or twice-unread (the steps could not be read). A departure over
+  contig the read did not load wins: such a record is reader-empty, as below.
+  One with `gap` doesn't, since the steps can still be read: 577,228 such
+  calls stay held to them where gfa-tabix 14.6.0 gives a `gap` over contig
+  the graph left out
 - **A departure not loaded:** a record that one of the haplotype's
   departures with `loaded: false` touches has no call, as the reader's
   `calledOver` decides, and is reader-empty, held to `expected.tsv` like

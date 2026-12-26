@@ -19,7 +19,8 @@
 //   different        anything else: a departure crossing the span's edge, a net length change other than the
 //                    ALT's, a departure where the call is allele 0, or an exact ALT placed or sized otherwise
 //   reader-empty     the VCF calls the haplotype but the reader covers none of the span, or gives a departure
-//                    over contig it did not load (loaded: false) that touches it, which states no call
+//                    with loaded: false that touches it, over contig it did not load or with `gap`, which states no
+//                    call
 //   reader-partial   the reader covers some of the span, not all
 //   not-in-reader    the VCF calls a haplotype the reader does not return
 // A record the haplotype passes twice (the reader's passedTwice touches it and it does not hold the stretch whole)
@@ -137,7 +138,8 @@ function indexHaplotype(h, read) {
   const deps = h.departures.map(d => ({ d, span: spanOf(d) })).sort((a, b) => a.span[0] - b.span[0])
   const widest = deps.reduce((m, x) => Math.max(m, x.span[1] - x.span[0]), 0)
   const unloaded = deps.filter(x => x.d.loaded === false).map(x => x.span)
-  return { covered: h.covered, passedTwice: h.passedTwice ?? [], unloaded, read, deps, widest }
+  const unread = deps.filter(x => x.d.loaded === false && !x.d.gap).map(x => x.span)
+  return { covered: h.covered, passedTwice: h.passedTwice ?? [], unloaded, unread, read, deps, widest }
 }
 
 function overlapping(hx, lo, hi) {
@@ -149,16 +151,18 @@ function overlapping(hx, lo, hi) {
 // A record a departure not loaded touches, a point at either of its ends included, has no call and is
 // reader-empty, as @gmod/gfa-tabix's calledOver. Otherwise a record holding a whole stretch of `passedTwice` (R the
 // haplotype passes twice), clear of the read's edges, is entered and left once and read by `covered` as any other;
-// one inside such a stretch or straddling its end is passed twice
+// one inside such a stretch or straddling its end is passed twice. So is one there that a departure with `gap`
+// touches (from 14.6.0 over contig the graph left out too): the reader gives it no call either way, and the
+// haplotype's steps, read in full, are still held to the VCF's
 function coverage(hx, r) {
   const start = r.lo - r.pad
   const touching = hx.passedTwice.filter(([lo, hi]) => lo < r.hi && hi > start)
   const heldWhole = ([lo, hi]) => lo >= start && hi <= r.hi && lo > hx.read.start && hi < hx.read.end
   const notLoaded = ([a, b]) => (a === b ? a >= start && a <= r.hi : a < r.hi && b > start)
-  return hx.unloaded.some(notLoaded)
-    ? 'none'
-    : !touching.every(heldWhole)
-      ? 'twice'
+  return !touching.every(heldWhole) && !hx.unread.some(notLoaded)
+    ? 'twice'
+    : hx.unloaded.some(notLoaded)
+      ? 'none'
       : hx.covered.some(([a, b]) => a <= start && b >= r.hi)
         ? 'full'
         : hx.covered.some(([a, b]) => a < r.hi && b > start)
