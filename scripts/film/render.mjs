@@ -71,7 +71,7 @@ if (mode === 'stills') {
     Array.from({ length: Number(workers) }, async (_, i) => {
       const page = await filmPage()
       const part = join(work, `${i}.mp4`)
-      const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', part]
+      const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+full_chroma_inp', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', part]
       await run('ffmpeg', encode, async stdin => {
         for (let f = i * each; f < Math.min(total, (i + 1) * each); f++) {
           if (!stdin.write(await frame(page, f / Number(fps), 'image/jpeg', 0.96))) await once(stdin, 'drain')
