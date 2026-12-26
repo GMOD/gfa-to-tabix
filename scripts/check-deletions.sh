@@ -17,8 +17,8 @@ if [ -z "${CORE:-}" ] || [ -z "${READER:-}" ]; then
   CORE=${CORE:-$(asked @jbrowse/bandage-core)} READER=${READER:-$(asked @gmod/gfa-tabix)}
   echo "plugin $served as served, bandage-core $CORE, gfa-tabix $READER"
 fi
-# The plugin reads the reference's own gaps and hands them to the core from the release after
-# 14.6.0. A live page is judged as its plugin draws it, so one that doesn't gets no help here
-if [ -n "$tried" ] || [ "$served" != 14.6.0 ]; then set -- --passes-gaps "$@"; fi
+# The plugin reads the reference's own gaps and hands them to the core from 14.8.0. A live page is
+# judged as its plugin draws it, so one that doesn't gets no help here
+case ${tried:+tried}$served in 14.6.0 | 14.7.0) ;; *) set -- --passes-gaps "$@" ;; esac
 export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=6000}"
 exec "$here/run-with-packages.sh" "@gmod/gfa-tabix@$READER @gmod/tabix@3.13.2 @jbrowse/bandage-core@$CORE" "$here/check-deletions.mjs" "$@"
