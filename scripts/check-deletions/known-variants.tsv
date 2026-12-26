@@ -73,7 +73,7 @@ human	GRCh38#0#chr10	47757868	47892868	1298	not	47780368	47870368	.	gaps in the 
 human	GRCh38#0#chr11	50112543	50366557	2442	not	50154879	50324222	.	the reference turned round, in the graph track	169 kb that 155 haplotypes have, turned round
 human	GRCh38#0#chr22	22019491	23080144	10199	skipped	22196266	22903368	.	bandage-core 40.1.7	HG03470 has 703,614 of these 707,102 bp on another contig
 dog	canFam4#0#chr26	25754950	26373763	5950	skipped	25858085	26270627	.	bandage-core 40.1.7	Sonar has 388 of these 413 kb on another pass of its contig
-cattle	bosTau9#0#chr27	6125000	6575000	4327	not	6345695	7202077	.	the cattle walk file with gaps	Angus has 500 N here, not a deletion of 856 kb
+cattle	bosTau9#0#chr27	6125000	6575000	4327	not	6345695	7202077	.	the cattle walk file with gaps	856 kb in Gaur, whose assembly has 577 kb of N from 6,606,404. Its next contig holds the stretch
 tomato	MicroTom#1#chr1	15631178	15976301	3318	not	15803739	16187210	.	.	383 kb over two alignments that touch, in chmielewskii_LA1028
 tomato	MicroTom#1#chr1	16712477	16784800	695	not	16748638	16828997	.	.	80 kb over two alignments that touch, in chmielewskii_LA1028
 tomato	MicroTom#1#chr1	26108542	26208115	957	not	26158328	26268965	.	.	111 kb over two alignments that touch, in pennellii_LA0716
