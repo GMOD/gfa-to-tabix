@@ -34,6 +34,8 @@ VARIED, UNREAD = "variability", "can't be read"
 
 DOG = "https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc"
 DOG_ROW = "dog\tcanFam4#0#chr11\t.\t.\tbubbles\tvaried\t8560078\t10955747\t20000\t.\tplanted\n"
+COW = "cattle\tbosTau9#0#chr9\t71945000\t71992000\t452\tdeleted\t71959500\t71977972\t99\t.\tplanted\n"
+HUMAN = "human\tGRCh38#0#chr1\t152529056\t152636742\t1035\tnot\t152560000\t152570000\t.\t.\tplanted\n"
 TRACKS = [
     ("2.4 Mb of dog's chr11 has no bubble", "gapmarks.bubbles", VARIED),
     ("one bubble covers it", "bubbles", VARIED),
@@ -97,6 +99,15 @@ def main():
 
     for name, graph, text, says in plants():
         check(name, "human", ["--walks", folder / f"{graph}.GRCh38.walks.gz"], text, says)
+    # cattle's row is wrong and read in a second or two, and human's hold and take longer
+    variants = folder / "pages.tsv"
+    variants.write_text(COW + HUMAN * 6)
+    run = subprocess.run(["sh", CHECK, "--known", "--page", "cattle,human", "--variants", variants],
+                         capture_output=True, text=True, env={**os.environ, "CORE": "40.1.6", "READER": "14.5.0"})
+    right = run.returncode == 1 and TRUE in run.stdout
+    print(f"{'ok' if right else 'WRONG'}: a page with a fault ends before one without: exit {run.returncode}")
+    if not right:
+        failures.append(run.stdout + run.stderr)
     for name, file, says in TRACKS:
         check(name, "dog", ["--bubbles", f"{DOG}.{file}.bed.gz"], DOG_ROW, says)
     if failures:

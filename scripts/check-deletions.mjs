@@ -298,7 +298,7 @@ async function judgeApart() {
     Array.from({ length: jobs }, async () => {
       while (left.length > 0) {
         const page = left.shift()
-        const asked = ['--page', page, '--sample', `${sample}`, '--seed', `${seed}`, ...(onlyKnown ? ['--known'] : []), ...(trial ? ['--try'] : []), ...(passesGaps ? ['--passes-gaps'] : [])]
+        const asked = ['--page', page, '--sample', `${sample}`, '--seed', `${seed}`, ...(onlyKnown ? ['--known'] : []), ...(trial ? ['--try'] : []), ...(passesGaps ? ['--passes-gaps'] : []), ...(gapsPath ? ['--gaps', gapsPath] : []), ...(variantsPath ? ['--variants', variantsPath] : [])]
         const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...asked], { stdio: ['ignore', 'pipe', 'inherit'] })
         const said = []
         child.stdout.on('data', part => said.push(part))
