@@ -50,8 +50,9 @@
   | | 22,357 | HG03139 |
   | | 11,565 | HG03470 |
 
-  84 kb of HG03654 go with them, at chr22:18.24-18.36 Mb, for the reference's gap of 100 kb there and for no turn. Without
-  the option they stayed as part of a way round one
+  84 kb of HG03654 go with them, at chr22:18.24-18.36 Mb, for no turn. It has 109 kb where the reference has 100 kb of
+  N. The fold measures it to the furthest place it is linked to, 21 kb on, by another haplotype's link, and against that it is
+  shorter than a stretch mostly N, which says nothing (ADR 0024)
 
 ## Alternatives rejected
 <!-- record -->
