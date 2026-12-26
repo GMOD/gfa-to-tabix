@@ -1,0 +1,90 @@
+// Draws web/film.html to pictures or video.
+//
+//   node render.mjs stills <web dir> <out dir> <seconds,seconds,…>
+//   node render.mjs video <web dir> <voice.wav> <out.mp4> [frames a second] [Chromes]
+//
+// Each frame is a function of its time, so the film is split among several Chromes that each
+// encode a stretch of it, and ffmpeg joins the stretches with the voice.
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { createReadStream, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { extname, join, normalize } from 'node:path'
+
+import { openPage } from './chrome.mjs'
+
+const [mode, web, ...rest] = process.argv.slice(2)
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' }
+const server = createServer((req, res) => {
+  const path = join(web, normalize(new URL(req.url, 'http://x').pathname))
+  if (!existsSync(path)) return res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' })
+  createReadStream(path).pipe(res)
+}).listen(0, '127.0.0.1')
+await once(server, 'listening')
+const url = `http://127.0.0.1:${server.address().port}/film.html`
+
+async function filmPage() {
+  const page = await openPage()
+  await page.goto(url)
+  try {
+    await page.until('window.ready === true', 40)
+  } catch (e) {
+    throw new Error(`${e.message}\n${page.logs.join('\n')}`)
+  }
+  return page
+}
+const frame = async (page, t, type, quality) => {
+  const data = await page.evaluate(
+    `(draw(${t}), document.getElementById('film').toDataURL('${type}', ${quality}))`,
+  )
+  return Buffer.from(data.slice(data.indexOf(',') + 1), 'base64')
+}
+const run = async (command, args, input) => {
+  const child = spawn(command, args, { stdio: [input ? 'pipe' : 'ignore', 'inherit', 'inherit'] })
+  if (input) await input(child.stdin)
+  const [code] = await once(child, 'exit')
+  if (code) throw new Error(`${command} exited with ${code}`)
+}
+
+if (mode === 'stills') {
+  const [out, times] = rest
+  mkdirSync(out, { recursive: true })
+  const page = await filmPage()
+  for (const t of times.split(',').map(Number)) {
+    writeFileSync(join(out, `${t.toFixed(1).padStart(5, '0')}.jpg`), await frame(page, t, 'image/jpeg', 0.9))
+  }
+  console.log(page.logs.join('\n') || 'no errors')
+  await page.close()
+} else {
+  const [voice, out, fps = '60', workers = '6'] = rest
+  const work = mkdtempSync(join(tmpdir(), 'film-'))
+  const probe = await filmPage()
+  const total = Math.ceil((await probe.evaluate('film.seconds')) * Number(fps))
+  await probe.close()
+  const each = Math.ceil(total / Number(workers))
+  const parts = await Promise.all(
+    Array.from({ length: Number(workers) }, async (_, i) => {
+      const page = await filmPage()
+      const part = join(work, `${i}.mp4`)
+      const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', part]
+      await run('ffmpeg', encode, async stdin => {
+        for (let f = i * each; f < Math.min(total, (i + 1) * each); f++) {
+          if (!stdin.write(await frame(page, f / Number(fps), 'image/jpeg', 0.96))) await once(stdin, 'drain')
+        }
+        stdin.end()
+      })
+      const { logs } = page
+      await page.close()
+      if (logs.length) throw new Error(logs.join('\n'))
+      return part
+    }),
+  )
+  const list = join(work, 'list.txt')
+  writeFileSync(list, parts.map(p => `file '${p}'`).join('\n'))
+  await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', voice, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out])
+  rmSync(work, { recursive: true })
+  console.log(out, total, 'frames')
+}
+server.close()
