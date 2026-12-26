@@ -1,0 +1,32 @@
+# The variants we know, for check-deletions.mjs. The true ones have to be drawn and the false ones
+# must not be. Add a row for each one found, true or false: a fault that has a row can't come back.
+#
+# page       a page of jbrowse.org/pangenome
+# sequence   the reference sequence, as the walk file names it
+# start end  the window to read, for a walk file. For `deleted`, at least the deletion's length to
+#            each side of it: read nearer, it is only said to be skipped, as a copy set down beside
+#            it would not be seen
+# fold       the change below which the window folds, or `tier` for the whole coarse tier, or
+#            `bubbles` for the variability track. The page itself folds under up to 14 kb, and a
+#            reader can set more
+# expect     deleted   drawn as a deletion from `from` to `to`, in exactly `haplotypes` that their
+#                      walks bear out. One more is as wrong as one less
+#            inverted  the tier turns round at both `from` and `to`
+#            not       nothing is drawn from `from` to `to`: no haplotype is known to go that way
+#            skipped   not drawn as deleted or replaced. Its haplotypes do go that way, and have the
+#                      sequence elsewhere or turn round, so "skips" is right
+#            varied    at least `haplotypes` bubbles, none over more than half of the stretch
+# from to    the variant's ends, each good to 1 kb, or to 10 kb for `inverted`
+# until      what a known fault waits for. The row has to fail until then, and once it holds, the
+#            check fails until the word is taken out
+# what       what is there, and who says so other than our own graph
+#
+# page	sequence	start	end	fold	expect	from	to	haplotypes	until	what
+# True, and drawn from the walk file
+# False, and once drawn from the walk file
+# True, in a coarse tier
+# False, and once drawn in a coarse tier
+# The variability track
+human	GRCh38#0#chr2	.	.	tier	deleted	88832774	89142575	.	.	309.8 kb of the kappa locus, which 9 lack. HG01940's contig CM088629.1 goes from one end to the other with 4 bp between
+human	GRCh38#0#chr18	.	.	tier	deleted	20696283	20921585	.	.	225 kb, 51 kb of it N, which 85 skip there. HG01978's contig CM089280.1 has 20.698-20.840 Mb 100 kb before, so GRCh38 may have its pieces between gaps in another order
+human	GRCh38#0#chr16	.	.	tier	deleted	33214595	33491341	.	.	277 kb, 100 kb of it N, in place of which 136 have about 38 kb. HG01940's contig CM088668.1 has 38.6 kb between the two ends

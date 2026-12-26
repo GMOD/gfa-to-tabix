@@ -74,7 +74,12 @@ made by a rule that loses true deletions: never host it.
 4. `scripts/check-deletions.sh` for the pages with `tier` rows. On human's trial
    tier it still lists 160 ways over a gap (343 live) and 49 half inversions (59
    live) when run without `--known`. Look at some on the page before hosting
-5. Then: merge, release 6.8.4, upload under new names, `hosted-files.tsv`, the
+5. The branch's docs: ADR 0024 and 0025 state the final rule with some numbers
+   from before it, ADR 0025 lacks the leftover loops per species and its cost
+   table (`tiers/gone.py` lists what one tier has and another lacks), and
+   `deletions-lost-beside-reference-gaps.md` is out of date: five of human's 15
+   are back in the trial tier. Main has moved on, so rebase first
+6. Then: merge, release 6.8.4, upload under new names, `hosted-files.tsv`, the
    configs of all eight and the demo tiers, "It adds 5 large inversions" to 4 in
    mouse-mm39.json (two places), jb2hubs branches `drop-6.8.3-exceptions`,
    `fly-in2lt-switch`, `human-walks-682`, jbrowse-components branch
