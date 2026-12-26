@@ -25,7 +25,8 @@ use std::cmp::Reverse;
 use std::collections::{BTreeSet, BinaryHeap, HashMap, HashSet};
 
 use crate::fold_routes::{
-    First, State, Way, chosen, keep_routes, route_size, side_of, state_of, ways_back, ways_through,
+    First, State, Step, Way, change_through, keep_routes, key, reached, route_size, side_of,
+    state_of, ways_back,
 };
 use crate::fold_turns::{Turn, straighten};
 use crate::gaps::n_within;
@@ -146,7 +147,10 @@ fn alleles(nodes: &[Node], edges: &[Edge]) -> Vec<usize> {
 // where that is longer: a 93 bp segment standing in for 7 kb of reference is a
 // 7 kb deletion. The backbone is never folded. A link beside a gap says nothing of what
 // it replaces.
-fn content(group: &[usize], work: &Work) -> i64 {
+//
+// None where that says nothing and its ways back have to: over a gap, or from two ends or two
+// starts, which are a turn's, or of two changes that share this allele and go on elsewhere
+fn content(group: &[usize], work: &Work) -> Option<i64> {
     let Work {
         nodes,
         links,
@@ -154,7 +158,7 @@ fn content(group: &[usize], work: &Work) -> i64 {
         ..
     } = work;
     if nodes[group[0]].backbone() {
-        return i64::MAX;
+        return Some(i64::MAX);
     }
     let mut length = 0;
     let mut sequence: Option<&[u8]> = None;
@@ -185,18 +189,13 @@ fn content(group: &[usize], work: &Work) -> i64 {
         }
     }
     match sequence {
-        Some(sequence) if one && hi.0 > lo.0 && !(work.straight_turns && lo.1 == hi.1) => {
-            work.size(length, sequence, lo, hi, false)
+        Some(_) if one && hi.0 > lo.0 && work.straight_turns && lo.1 == hi.1 => None,
+        Some(sequence) if one && hi.0 > lo.0 => {
+            let size = work.size(length, sequence, lo, hi, false);
+            (size > 0).then_some(size)
         }
-        _ => length,
+        _ => Some(length),
     }
-}
-
-// A link as a way takes it: the state it leaves and the one it enters by
-type Step = (State, State);
-
-fn key((a, b): Step) -> (State, State) {
-    (a.min(b), a.max(b))
 }
 
 // What the fold keeps: segments, the links its ways back and routes run through,
@@ -204,19 +203,14 @@ fn key((a, b): Step) -> (State, State) {
 // A link is the two states it leaves and enters by, the lower first
 pub struct Keep {
     pub segments: Vec<bool>,
-    // the bp of the alleles and routes that each link is in or on the way back of
-    ways: HashMap<(State, State), i64>,
+    ways: HashSet<(State, State)>,
     small: HashSet<(State, State)>,
     across_gaps: HashSet<(State, State)>,
 }
 
 impl Keep {
-    fn need(&mut self, link: Step, bp: i64) {
-        *self.ways.entry(key(link)).or_default() += bp;
-    }
-
     // Keeps a way back from a state to where it lands, and every link on it
-    pub fn way_back(&mut self, from: State, ways: &[Option<Way>], bp: i64) {
+    pub fn way_back(&mut self, from: State, ways: &[Option<Way>]) {
         let mut next = Some(from);
         while let Some(state) = next {
             let way = ways[state].expect("a way back runs through states with one");
@@ -224,19 +218,18 @@ impl Keep {
                 .next
                 .map_or(state_of(way.landing.0, way.landing.1), |s| s ^ 1);
             self.segments[state / 2] = true;
-            self.need((state, into), bp);
+            self.ways.insert(key((state, into)));
             next = way.next;
         }
     }
 
-    // Lets go of all that was kept among some segments, but for the backbone
-    fn forget(&mut self, work: &Work, of: &[bool]) {
-        for (i, node) in work.nodes.iter().enumerate() {
-            self.segments[i] &= node.backbone() || !of[i];
+    // Keeps the segments off the backbone that a way runs through, and its links
+    pub fn way(&mut self, way: &[Step]) {
+        for &(out, into) in way {
+            self.segments[out / 2] = true;
+            self.segments[into / 2] = true;
+            self.ways.insert(key((out, into)));
         }
-        let stays = |&(a, b): &(State, State)| !of[a / 2] && !of[b / 2];
-        self.ways.retain(|link, _| stays(link));
-        self.small.retain(stays);
     }
 
     fn holds(&self, work: &Work, below: i64, a: State, b: State) -> bool {
@@ -317,7 +310,7 @@ fn keep_far_skips(work: &Work, below: i64, keep: &mut Keep) {
     skips.sort_unstable_by_key(|&(skip, a, b)| (skip, name(a), name(b)));
     for (_, a, b) in skips {
         let link = (a.min(b), a.max(b));
-        if !keep.near(work, below, a, b, keep.ways.contains_key(&link)) {
+        if !keep.near(work, below, a, b, keep.ways.contains(&link)) {
             keep.small.insert(link);
         }
     }
@@ -326,152 +319,111 @@ fn keep_far_skips(work: &Work, below: i64, keep: &mut Keep) {
 // Alleles that are kept each for itself can be joined by links that make a way on across a
 // gap no allele or route of the fold is, which a track would draw as a deletion. So it would
 // a way round a turn, whose haplotype still has what lies between (fold_turns.rs). Each such
-// way loses a link that nothing kept needs, one that paths take only beside a gap before
-// others. Where each is needed, the least of what is kept loses its way back: it is the link
-// that the fewest bp need, the first of these. One that a small bubble passes is none to cut,
-// since what needed it would take the bubble's other side and make the way again, once for
-// each bubble along it. One of `back`, without which no such way is left, goes before any other
-fn cut_ways_across_gaps(work: &Work, below: i64, back: &HashSet<(State, State)>, keep: &mut Keep) {
-    for (i, node) in work.nodes.iter().enumerate() {
+// way loses a link that no change of `below` or more runs through, one that paths take only
+// beside a gap before others. Where each has one it stays: what a haplotype has is never
+// lost for what none has
+fn cut_ways_across_gaps(work: &Work, below: i64, keep: &mut Keep) {
+    // whether a change runs through a link, which a cut elsewhere doesn't alter
+    let mut spare: HashMap<Step, bool> = HashMap::new();
+    for (i, node) in work
+        .nodes
+        .iter()
+        .enumerate()
+        .filter(|(_, node)| node.backbone())
+    {
         let gaps = !work.beside_gaps.is_empty() || work.gaps.contains_key(node.sequence);
-        if !node.backbone() || !gaps && !work.straight_turns {
-            continue;
-        }
-        let mut leaves: Vec<(Side, State)> = work.links[i]
-            .iter()
-            .filter(|&&(j, side, _)| {
-                (side == Side::End || work.straight_turns) && !work.nodes[j].backbone()
-            })
-            .map(|&(j, side, there)| (side, state_of(j, there)))
-            .collect();
-        leaves.sort_unstable_by_key(|&(side, s)| (side, work.nodes[s / 2].name, s % 2));
-        for (side, into) in leaves {
-            while let Some(way) = way_to_cut(work, below, keep, state_of(i, side), into) {
-                let needs = |link: Step| keep.ways.get(&key(link)).copied().unwrap_or(0);
-                let goes_first =
-                    |&(a, b): &Step| (!back.contains(&key((a, b))), !work.is_beside_gap(a, b));
-                let free = way.iter().copied().filter(|&link| needs(link) == 0);
-                let link = free.min_by_key(goes_first).unwrap_or_else(|| {
-                    let ends = [way[0], way[way.len() - 1]];
-                    let passed = passed_by_small_bubbles(work, below, keep, &way);
-                    let closing = way.iter().zip(passed).filter(|&(_, passed)| !passed);
-                    let closing = closing.map(|(&link, _)| link);
-                    let least = closing.min_by_key(|&link| needs(link));
-                    least.unwrap_or(ends[usize::from(needs(ends[1]) < needs(ends[0]))])
-                });
-                keep.across_gaps.insert(key(link));
-            }
-        }
-    }
-}
-
-// Whether each link of a way has a walk past it that leaves the way before it and comes back
-// on after it, with less than `below` of its own
-fn passed_by_small_bubbles(work: &Work, below: i64, keep: &Keep, way: &[Step]) -> Vec<bool> {
-    let place: HashMap<State, usize> = way.iter().enumerate().map(|(i, w)| (w.1, i)).collect();
-    // how many walks have come to pass each link, less those that no longer do
-    let mut change = vec![0i64; way.len() + 1];
-    for (i, &link) in way.iter().enumerate() {
-        let mut heap = BinaryHeap::from([Reverse((0, link.0))]);
-        let mut seen = HashSet::new();
-        while let Some(Reverse((bp, out))) = heap.pop() {
-            if !seen.insert(out) {
+        for side in [Side::Start, Side::End] {
+            let hangs = |&(j, leaves, _): &Link| leaves == side && !work.nodes[j].backbone();
+            let looks = work.straight_turns || gaps && side == Side::End;
+            if !looks || !work.links[i].iter().any(hangs) {
                 continue;
             }
-            for &(j, side, there) in &work.links[out / 2] {
-                let into = state_of(j, there);
-                let step = (out, into);
-                if side != side_of(out) || step == link || keep.across_gaps.contains(&key(step)) {
-                    continue;
-                }
-                let bp = bp + work.nodes[j].length;
-                match place.get(&into) {
-                    Some(&last) if last >= i => {
-                        change[i] += 1;
-                        change[last + 1] -= 1;
-                    }
-                    None if bp < below && !work.nodes[j].backbone() => {
-                        heap.push(Reverse((bp, into ^ 1)));
-                    }
-                    _ => {}
-                }
+            let start = state_of(i, side);
+            let lo = (at(node, side), side);
+            let mut stay = HashSet::new();
+            loop {
+                let holds = |a: State, b: State| {
+                    let along = work.nodes[a / 2].backbone() && work.nodes[b / 2].backbone();
+                    !along && keep.holds(work, below, a, b)
+                };
+                let from = reached(work, start, First::Length, &holds);
+                let false_way = from.landings.iter().position(|landing| {
+                    let end = &work.nodes[landing.at / 2];
+                    let hi = (at(end, side_of(landing.at)), side_of(landing.at));
+                    end.sequence == node.sequence
+                        && hi.0 - lo.0 >= below
+                        && !stay.contains(&landing.at)
+                        && work.way_size(landing.own, node.sequence, lo, hi, landing.beside_gap)
+                            == 0
+                });
+                let Some(landing) = false_way else {
+                    break;
+                };
+                let mut way = from.way(landing);
+                way.retain(|&link| !keep.ways.contains(&key(link)));
+                way.sort_by_key(|&(a, b)| !work.is_beside_gap(a, b));
+                let link = way.into_iter().find(|&link| {
+                    *spare
+                        .entry(key(link))
+                        .or_insert_with(|| !is_on_a_change(work, below, link, &holds))
+                });
+                match link {
+                    Some(link) => keep.across_gaps.insert(key(link)),
+                    None => stay.insert(from.landings[landing].at),
+                };
             }
         }
     }
-    let mut passing = 0;
-    let passed = change[..way.len()].iter().map(|change| {
-        passing += change;
-        passing > 0
-    });
-    passed.collect()
 }
 
-// The links of the way with the least sequence of its own from an end of a reference
-// segment, by the side of an allele it goes into, on to where it skips `below` or more of
-// the reference and its size is nothing for a gap, or where it is round a turn and shorter
-// than what lies between
-fn way_to_cut(
+// Lets go of what a cut leaves hanging by one end: a kept segment that the graph leads on from
+// to the backbone and what is kept doesn't. One the graph leads nowhere from is where a
+// contig ends
+fn drop_loose(work: &Work, below: i64, keep: &mut Keep) {
+    let leads = |holds: &dyn Fn(State, State) -> bool| {
+        let backbone = |state: &State| work.nodes[state / 2].backbone();
+        let mut leads = vec![false; 2 * work.nodes.len()];
+        let mut ahead: Vec<State> = (0..leads.len()).filter(backbone).collect();
+        while let Some(into) = ahead.pop() {
+            for &(j, side, there) in &work.links[into / 2] {
+                let out = state_of(j, there);
+                if side == side_of(into) && !backbone(&out) && !leads[out] && holds(out, into) {
+                    leads[out] = true;
+                    ahead.push(out ^ 1);
+                }
+            }
+        }
+        leads
+    };
+    let graph = leads(&|_, _| true);
+    let kept = leads(&|a, b| keep.holds(work, below, a, b));
+    for (i, node) in work.nodes.iter().enumerate() {
+        let loose = (2 * i..2 * i + 2).any(|state| graph[state] && !kept[state]);
+        keep.segments[i] &= node.backbone() || !loose;
+    }
+}
+
+// Whether a way of `below` or more, over no gap and with nothing claimed at a turn, runs
+// through a link
+fn is_on_a_change(
     work: &Work,
     below: i64,
-    keep: &Keep,
-    start: State,
-    into: State,
-) -> Option<Vec<Step>> {
-    let from = &work.nodes[start / 2];
-    if !keep.holds(work, below, start, into) {
-        return None;
-    }
-    let lo = (at(from, side_of(start)), side_of(start));
-    // by the side a segment is entered, and whether the way is beside a gap by then: the
-    // state it was come to from, and that way's
-    type Entered = (State, bool);
-    let mut came: HashMap<Entered, Entered> = HashMap::new();
-    let first = (into, work.is_beside_gap(start, into));
-    let own = work.nodes[into / 2].length;
-    let mut heap = BinaryHeap::from([Reverse((own, first, (start, false)))]);
-    while let Some(Reverse((own, entered, last))) = heap.pop() {
-        if came.contains_key(&entered) {
-            continue;
-        }
-        came.insert(entered, last);
-        let (into, beside) = entered;
-        let out = into ^ 1;
-        for &(j, side, there) in &work.links[into / 2] {
-            let next = state_of(j, there);
-            if side != side_of(out) || !keep.holds(work, below, out, next) {
-                continue;
-            }
-            let beside = beside || work.is_beside_gap(out, next);
-            let node = &work.nodes[j];
-            if !node.backbone() {
-                heap.push(Reverse((
-                    own + node.length,
-                    (next, beside),
-                    (out, entered.1),
-                )));
-                continue;
-            }
-            let hi = (at(node, there), there);
-            if node.sequence == from.sequence
-                && hi.0 - lo.0 >= below
-                && work.way_size(own, node.sequence, lo, hi, beside) == 0
-            {
-                let mut way = vec![(out, next)];
-                let mut entered = entered;
-                loop {
-                    let (last, beside) = came[&entered];
-                    way.push((last, entered.0));
-                    if last == start {
-                        break;
-                    }
-                    entered = (last ^ 1, beside);
-                }
-                way.reverse();
-                return Some(way);
-            }
-        }
-    }
-    None
+    (out, into): Step,
+    holds: &impl Fn(State, State) -> bool,
+) -> bool {
+    let nodes = &work.nodes;
+    // through the one of its segments that is off the backbone, by this link on the one side
+    let (i, through) = if nodes[out / 2].backbone() {
+        (into / 2, (into, out))
+    } else {
+        (out / 2, (out, into))
+    };
+    let only = |a: State, b: State| holds(a, b) && (a != through.0 || b == through.1);
+    // the shortest ways through it can claim what longer ones have
+    let orders = [First::Length, First::Turns];
+    orders
+        .into_iter()
+        .any(|first| change_through(work, below, i, first, &only).is_some())
 }
 
 // a segment, with the length of the run merged into it
@@ -549,8 +501,15 @@ pub fn fold(graph: &Graph, kept: Kept, placed: &Placed, below: i64) -> Vec<u8> {
             .collect();
         return rgfa(&work.nodes, &out_nodes, &out_edges);
     }
-    straighten(&mut work, placed, kept.turns, below);
-    let keep = keep_no_way_across_a_gap(&mut work, below);
+    straighten(&mut work, placed, kept.turns, kept.gaps, below);
+    let work = work;
+    let mut keep = keep(&work, below);
+    // again after the cuts, which can part two ends that were near each other
+    for _ in 0..2 {
+        keep_far_skips(&work, below, &mut keep);
+        cut_ways_across_gaps(&work, below, &mut keep);
+        drop_loose(&work, below, &mut keep);
+    }
     let held = |e: &Edge| {
         let (a, b) = (state_of(e.from, e.from_side), state_of(e.to, e.to_side));
         keep.holds(&work, below, a, b)
@@ -571,6 +530,16 @@ pub struct Work<'a> {
 }
 
 impl Work<'_> {
+    // The links by segment and the alleles they join, from the edges
+    pub fn join(&mut self) {
+        self.links = vec![Vec::new(); self.nodes.len()];
+        for e in &self.edges {
+            self.links[e.from].push((e.to, e.from_side, e.to_side));
+            self.links[e.to].push((e.from, e.to_side, e.from_side));
+        }
+        self.allele = alleles(&self.nodes, &self.edges);
+    }
+
     // `size`, of a way between two feet. The haplotype of a turn still has the reference
     // between its feet, so a way round one is as long as itself, and where that is less it
     // would claim what is not lost
@@ -620,32 +589,6 @@ impl Work<'_> {
         }
     }
 
-    // Takes links out of the graph, and what they joined into one allele apart
-    pub fn cut(&mut self, links: &HashSet<(State, State)>) -> Vec<Edge> {
-        for (i, of) in self.links.iter_mut().enumerate() {
-            of.retain(|&(j, side, there)| {
-                let (a, b) = (state_of(i, side), state_of(j, there));
-                !links.contains(&(a.min(b), a.max(b)))
-            });
-        }
-        let cut = self.edges.extract_if(.., |e| links.contains(&link_of(e)));
-        let cut = cut.collect();
-        self.allele = alleles(&self.nodes, &self.edges);
-        cut
-    }
-
-    pub fn join(&mut self, edges: Vec<Edge>) {
-        if edges.is_empty() {
-            return;
-        }
-        for e in &edges {
-            self.links[e.from].push((e.to, e.from_side, e.to_side));
-            self.links[e.to].push((e.from, e.to_side, e.from_side));
-        }
-        self.edges.extend(edges);
-        self.allele = alleles(&self.nodes, &self.edges);
-    }
-
     pub fn is_beside_gap(&self, a: State, b: State) -> bool {
         self.beside_gaps.contains(&(a.min(b), a.max(b)))
     }
@@ -684,99 +627,27 @@ fn prepare<'a>(graph: &'a Graph, kept: Kept<'a>, placed: &'a Placed) -> Work<'a>
             Some(edge)
         })
         .collect();
-    let mut links: Vec<Vec<Link>> = vec![Vec::new(); nodes.len()];
-    for e in &edges {
-        links[e.from].push((e.to, e.from_side, e.to_side));
-        links[e.to].push((e.from, e.to_side, e.from_side));
-    }
-    let allele = alleles(&nodes, &edges);
     let gaps = kept.gaps.iter().map(|(&sequence, runs)| {
         let name: &[u8] = &placed.sequences[sequence as usize];
         (name, &runs[..])
     });
-    Work {
+    let mut work = Work {
         nodes,
         edges,
-        links,
-        allele,
+        links: Vec::new(),
+        allele: Vec::new(),
         gaps: gaps.collect(),
         beside_gaps,
         straight_turns: false,
-    }
-}
-
-// All that the fold keeps. Where that makes a way across a gap or round a turn, a link of it goes and the fold
-// starts again without it, since what led back to the reference through it may have another
-// way. All that a link can lead to lies in one part of the graph, what the backbone's removal
-// leaves joined, so only the parts that lost one start again. A link that went for a way since
-// gone comes back
-fn keep_no_way_across_a_gap(work: &mut Work, below: i64) -> Keep {
-    let mut keep = Keep {
-        segments: backbone(work),
-        ways: HashMap::new(),
-        small: HashSet::new(),
-        across_gaps: HashSet::new(),
     };
-    let mut afresh = vec![true; work.nodes.len()];
-    // the part each segment is in, and whether each state had a way back before any link went
-    let mut whole: Option<(Vec<usize>, Vec<bool>)> = None;
-    let mut gone: Vec<Edge> = Vec::new();
-    loop {
-        let led = whole.as_ref().map(|(_, led)| &led[..]);
-        keep_alleles(work, below, &afresh, led, &mut keep);
-        keep_routes(work, below, &afresh, &mut keep);
-        keep_far_skips(work, below, &mut keep);
-        cut_ways_across_gaps(work, below, &HashSet::new(), &mut keep);
-        if keep.across_gaps.is_empty() {
-            let back = gone.iter().map(link_of).collect();
-            work.join(gone);
-            cut_ways_across_gaps(work, below, &back, &mut keep);
-            return keep;
-        }
-        let (parts, _) = whole.get_or_insert_with(|| {
-            let ways = ways_back(work, &backbone(work), &afresh, First::Turns);
-            (parts(work), ways.iter().map(Option::is_some).collect())
-        });
-        let cut = std::mem::take(&mut keep.across_gaps);
-        let off = cut.iter().flat_map(|&(a, b)| [a / 2, b / 2]);
-        let lost: HashSet<usize> = off
-            .filter(|&i| !work.nodes[i].backbone())
-            .map(|i| parts[i])
-            .collect();
-        for (i, part) in parts.iter().enumerate() {
-            afresh[i] = lost.contains(part);
-        }
-        gone.extend(work.cut(&cut));
-        keep.forget(work, &afresh);
-    }
+    work.join();
+    work
 }
 
-pub fn link_of(e: &Edge) -> (State, State) {
-    key((state_of(e.from, e.from_side), state_of(e.to, e.to_side)))
-}
-
-fn backbone(work: &Work) -> Vec<bool> {
-    work.nodes.iter().map(Node::backbone).collect()
-}
-
-fn parts(work: &Work) -> Vec<usize> {
-    let mut parent: Vec<usize> = (0..work.nodes.len()).collect();
-    for e in &work.edges {
-        if !work.nodes[e.from].backbone() && !work.nodes[e.to].backbone() {
-            let (a, b) = (find(&mut parent, e.from), find(&mut parent, e.to));
-            parent[a] = b;
-        }
-    }
-    (0..parent.len()).map(|i| find(&mut parent, i)).collect()
-}
-
-// Keeps every allele of `below` or more, and the ways back, among the segments to look at
-// `afresh`
-//
-// `led` says which states had a way back before links were cut for a gap. What of an allele
-// is past the outermost that still has one would hang loose there, and goes, and the whole of
-// it where none has
-fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, keep: &mut Keep) {
+// The backbone, every allele of `below` or more, the ways back, and the routes through what
+// is left. Alleles that only their ways can size come after the routes, which end where they
+// meet one that is kept
+fn keep(work: &Work, below: i64) -> Keep {
     let Work {
         nodes,
         links,
@@ -786,9 +657,6 @@ fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, 
     let mut order: Vec<usize> = Vec::new();
     let mut members: HashMap<usize, Vec<usize>> = HashMap::new();
     for (i, &root) in allele.iter().enumerate() {
-        if !afresh[i] || nodes[i].backbone() {
-            continue;
-        }
         members
             .entry(root)
             .or_insert_with(|| {
@@ -798,67 +666,91 @@ fn keep_alleles(work: &Work, below: i64, afresh: &[bool], led: Option<&[bool]>, 
             .push(i);
     }
 
-    let through = ways_through(work, &backbone(work), afresh, First::Turns);
-    let ways = &through[0][0];
-    for root in &order {
-        let group = &members[root];
-        if content(group, work) < below {
-            continue;
-        }
-        let outward = |i: usize, side: Side| match side {
-            Side::Start => -nodes[i].start,
-            Side::End => at(&nodes[i], side),
-        };
-        let outermost = |side: Side, leads: &dyn Fn(State) -> bool| {
+    let backbone: Vec<bool> = nodes.iter().map(Node::backbone).collect();
+    let ways = ways_back(work, &backbone, First::Turns);
+    let mut keep = Keep {
+        segments: backbone,
+        ways: HashSet::new(),
+        small: HashSet::new(),
+        across_gaps: HashSet::new(),
+    };
+    let keep_if_large = |keep: &mut Keep, group: &[usize], content: Option<i64>| {
+        // each way along it, from the outermost segment with a way back
+        let [before, after] = [Side::Start, Side::End].map(|side| {
+            let outward = |i: usize| match side {
+                Side::Start => -nodes[i].start,
+                Side::End => at(&nodes[i], side),
+            };
             group
                 .iter()
-                .map(|&i| (outward(i, side), nodes[i].name, state_of(i, side)))
-                .filter(|&(_, _, state)| leads(state))
+                .map(|&i| (outward(i), nodes[i].name, state_of(i, side)))
+                .filter(|&(_, _, state)| ways[state].is_some())
                 .max()
                 .map(|(_, _, state)| state)
-        };
-        // each way along it, from the outermost segment with a way back
-        let sides = [Side::Start, Side::End];
-        let ends = sides.map(|side| outermost(side, &|state| ways[state].is_some()));
-        let [before, after] = ends;
-        let mut group = group.clone();
-        if let Some(led) = led {
-            for (side, end) in sides.into_iter().zip(ends) {
-                if outermost(side, &|state| led[state]) != end {
-                    group.retain(|&i| {
-                        end.is_some_and(|end| outward(i, side) <= outward(end / 2, side))
-                    });
+        });
+        let own = group.iter().map(|&i| nodes[i].length).sum();
+        let mut size = content.unwrap_or(own);
+        let mut others = Vec::new();
+        if let (Some(before), Some(after)) = (before, after) {
+            // its ways back can come nearer each other than what it hangs from, so where that
+            // sizes it only a gap or a turn tells
+            let route = route_size(work, own, [before, after], &ways);
+            if route == 0 || content.is_none() && route < below {
+                // other haplotypes can come to it or leave it further along
+                let changes = |i: usize| change_through(work, below, i, First::Turns, &|_, _| true);
+                let longest = group
+                    .iter()
+                    .max_by_key(|&&i| (nodes[i].length, nodes[i].name));
+                let mut through = vec![before / 2, after / 2, *longest.expect("a group has one")];
+                through.sort_unstable();
+                through.dedup();
+                others.extend(through.iter().filter_map(|&i| changes(i)));
+                if others.is_empty() {
+                    let branches =
+                        |&&i: &&usize| links[i].iter().any(|&(j, ..)| allele[j] != allele[i]);
+                    others.extend(group.iter().filter(branches).find_map(|&i| changes(i)));
+                }
+                if others.is_empty() {
+                    return;
                 }
             }
-            if group.is_empty() || content(&group, work) < below {
-                continue;
-            }
+            let larger = others.iter().map(|other| other.size).max();
+            size = size.max(route).max(larger.unwrap_or(0));
         }
-        let mut ways = &through[0];
-        let own = group.iter().map(|&i| nodes[i].length).sum();
-        if let (Some(before), Some(after)) = (before, after) {
-            ways = chosen(work, below, [before, after], &through);
-            // its ways back can come nearer each other than what it hangs from, so only a
-            // gap or a turn tells
-            if route_size(work, own, [before, after], ways) == 0 {
-                continue;
-            }
+        if size < below {
+            return;
         }
-        let size = content(&group, work);
-        for &i in &group {
+        for &i in group {
             keep.segments[i] = true;
             for &(j, side, there) in &links[i] {
-                if side == Side::End && continues(&nodes[i], side, &nodes[j], there) {
-                    keep.need((state_of(i, side), state_of(j, there)), size);
+                if continues(&nodes[i], side, &nodes[j], there) {
+                    keep.ways
+                        .insert(key((state_of(i, side), state_of(j, there))));
                 }
             }
         }
-        for (state, ways) in [before, after].into_iter().zip(ways) {
-            if let Some(state) = state {
-                keep.way_back(state, ways, size);
+        for other in &others {
+            keep.way(&other.way);
+        }
+        if others.is_empty() {
+            for state in [before, after].into_iter().flatten() {
+                keep.way_back(state, &ways);
             }
         }
+    };
+    let alleles = order.iter().map(|root| &members[root][..]);
+    let sized = alleles.map(|group| (group, content(group, work)));
+    let (sized, by_ways): (Vec<_>, Vec<_>) = sized
+        .filter(|(group, size)| !nodes[group[0]].backbone() && size.is_none_or(|bp| bp >= below))
+        .partition(|(_, size)| size.is_some());
+    for (group, size) in sized {
+        keep_if_large(&mut keep, group, size);
     }
+    keep_routes(work, below, &mut keep);
+    for (group, size) in by_ways {
+        keep_if_large(&mut keep, group, size);
+    }
+    keep
 }
 
 fn merge_runs(nodes: &[Node], edges: &[&Edge], kept: &[bool], allele: &[usize]) -> Vec<u8> {

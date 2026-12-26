@@ -303,10 +303,9 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
     whose paths step between segments with no link is refused, as paths that lack some of
     their steps don't say which links they take
 
-  Alleles that stay can still be joined into such a way. It loses a link that none of them
-  needs to come back to the reference by, or else the one that the fewest bp of them need.
-  What needed it comes back another way, and an allele with no other goes, since it would
-  hang by one end
+  Alleles that stay can still be joined into such a way. It then loses a link that no change
+  of `bp` or more runs through, and what hangs by one end after that goes. Where every link
+  of it has such a change the way stays, since a cut would lose what a haplotype has
 
   N is found in the segments' sequence, so a GFA whose reference segments are `*` is
   refused
@@ -320,8 +319,8 @@ gfa-to-tabix fold hprc.sv.gfa.gz --below 10000 -o hprc.fold10000
     ([ADR 0025](adr/0025-a-tier-has-each-turn-as-one-link.md))
   - sequence on the way through a turn replaces no reference. Without the option it is kept as
     if it replaced all between the turn's two places, and a track draws an inversion of 1 Mb
-    as 1 Mb lost to a 20 bp segment. With it, an allele that is shorter than what lies between
-    and has no other way to the reference is left out
+    as 1 Mb lost to a 20 bp segment. With it, a way through a turn that is shorter than what
+    lies between loses a link by the same rule as one across a gap
   - of turns whose places are both within `bp` of each other's one stays
 - `--add <list>` adds large changes that haplotypes carry and the graph has no
   link for, such as an inversion whose ends lie in repeats. **Such a tier is no

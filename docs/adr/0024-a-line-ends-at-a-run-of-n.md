@@ -13,10 +13,9 @@
   - from 6.8.4 `fold --drop-n-skips` also leaves out a way through alleles that skips more
     reference than it has sequence, where at least half of that reference is gaps, or where
     the paths that take one of its links all have a gap there. N adds nothing to the size
-    of a skip. 6.8.0 to 6.8.3 did this for links alone. Where alleles that stay make such a
-    way, a link of it goes that none of them needs, or else the one that the fewest bp of
-    them need. What needed it comes back to the reference another way, and an allele with no
-    other goes
+    of a skip. 6.8.0 to 6.8.3 did this for links alone. Alleles that stay can still make such a
+    way. It loses a link that no change of `--below` or more runs through, and what hangs by
+    one end after that goes. Where every link has such a change the way stays
   - `events` writes no row for a departure with `nBp:i:`
   - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
     alleles, and counts it in column 9. A bubble with no other allele but the reference's gives

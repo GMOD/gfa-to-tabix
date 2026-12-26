@@ -596,7 +596,12 @@ pub fn run(options: &Options) -> Result<(), String> {
     let sizes = options.tier.map_or(vec![10000, 50], |tier| vec![tier]);
     let turns: HashMap<i64, Option<BTreeSet<Turn>>> = sizes
         .into_iter()
-        .map(|below| (below, of_walks(&graph, &placed, &without.left_out, below)))
+        .map(|below| {
+            (
+                below,
+                of_walks(&graph, &placed, &without.left_out, &without.gaps, below),
+            )
+        })
         .collect();
     // The rows need no paths, which hold most of a pggb graph's memory.
     graph.paths = Vec::new();

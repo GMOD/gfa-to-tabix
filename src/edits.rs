@@ -966,21 +966,22 @@ mod tests {
     }
 
     #[test]
-    fn an_allele_that_a_cut_parts_from_the_reference_takes_another_way_or_goes() {
-        // x1 and x2 lead r1 to r5 across the gap, which is a deletion. ya and yc, as long as
-        // what they replace, need x1 on their way back, and yb, which starts nowhere, needs x2's
-        // link to r5
+    fn what_haplotypes_have_does_not_go_for_a_way_across_a_gap_that_shares_its_links() {
+        // x1 and x2 lead r1 to r5 across the gap, which reads as a deletion. ya and yc, as long as
+        // what they replace, go by x1 and x2 too, and yb, the start of a contig, by x2 to r5
         let long = A.repeat(50);
-        let tier = |alleles: &[&str]| {
+        let tier = |alleles: &[&str], begins: bool| {
             let mut lines = vec![
                 format!("S x1 {A} SN:Z:h SO:i:0 SR:i:1"),
                 format!("S x2 {A} SN:Z:h SO:i:50 SR:i:1"),
-                format!("S yb {long} SN:Z:yb SO:i:0 SR:i:1"),
                 "L r1 + x1 + 0M".into(),
                 "L x1 + x2 + 0M".into(),
-                "L yb + x2 + 0M".into(),
                 "L x2 + r5 + 0M".into(),
             ];
+            if begins {
+                lines.push(format!("S yb {long} SN:Z:yb SO:i:0 SR:i:1"));
+                lines.push("L yb + x2 + 0M".into());
+            }
             for name in alleles {
                 lines.push(format!("S {name} {long} SN:Z:{name} SO:i:0 SR:i:1"));
                 lines.push(format!("L x2 + {name} + 0M"));
@@ -991,27 +992,25 @@ mod tests {
             tier_without_gaps([&known, &N.repeat(30), &known], &lines, 100)
         };
         let has = |rows: &[String], row: &str| rows.iter().any(|r| r == row);
-        // the link that one needs is cut, not one that two need, and yb goes on by ya
-        let both = tier(&["ya", "yc"]);
         for row in [
-            "r1+ x1+", "x1+ x2+", "x2+ ya+", "ya+ r5+", "x2+ yc+", "yc+ r5+", "yb+ x2+",
+            "r1+ x1+", "x1+ x2+", "x2+ ya+", "ya+ r5+", "x2+ yc+", "yc+ r5+", "yb+ x2+", "x2+ r5+",
         ] {
-            assert!(has(&both, row), "{row} in {both:?}");
+            let rows = tier(&["ya", "yc"], true);
+            assert!(has(&rows, row), "{row} in {rows:?}");
         }
-        assert!(!has(&both, "x2+ r5+"), "{both:?}");
-        // x1 is as much needed by ya as x2's link by yb, so the first link is cut, and nothing
-        // else leads ya to r1
-        let one = tier(&["ya"]);
-        assert!(!has(&one, "ya 0-500"), "{one:?}");
-        assert!(has(&one, "yb+ x2+") && has(&one, "x2+ r5+"), "{one:?}");
+        // no contig but one with the gap goes from x2 to r5
+        let rows = tier(&["ya", "yc"], false);
+        assert!(has(&rows, "x2+ ya+") && !has(&rows, "x2+ r5+"), "{rows:?}");
+        let rows = tier(&[], false);
+        assert!(!has(&rows, "r1+ x1+") && !has(&rows, "x1 0-50"), "{rows:?}");
     }
 
     #[test]
-    fn a_way_across_a_gap_through_a_chain_of_small_bubbles_is_closed_at_once() {
+    fn a_way_across_a_gap_through_a_long_chain_of_small_bubbles_takes_the_fold_no_time() {
         // y leaves r1 through 5,000 one-base bubbles, whose other sides are x's, and then has
         // 40 kb of its own on to r5. xz leads from the last bubble to r5, across the gap, and yv
-        // and yw need it to come back to r1 and to r5. A link cut inside the chain is passed by
-        // the bubble's other side, so a fold that cuts there starts again for each bubble
+        // and yw, contigs of 40 kb, come to it from r1 and from it to r5. A link cut inside the
+        // chain is passed by the bubble's other side, once for each bubble
         const BUBBLES: usize = 5000;
         let start = |i: usize| 2 * i;
         let mut lines = vec!["L r1 + ys0 + 0M".to_string()];
@@ -1054,11 +1053,22 @@ mod tests {
             .recv_timeout(std::time::Duration::from_secs(30))
             .expect("the fold ends");
         let has = |row: &str| rows.iter().any(|r| r == row);
-        // the link into xz is the first of those that the fewest bp need, and yv has no other way
-        for row in ["r1+ ys0+", "ys0 0-50000", "ys0+ r5+", "yw+ xz+", "xz+ r5+"] {
-            assert!(has(row), "{row} in {rows:?}");
+        for row in [
+            "r1+ ys0+",
+            "ys0+ yl+",
+            "yl+ r5+",
+            "xz+ yv+",
+            "yv+ r5+",
+            "yw+ xz+",
+            "xz+ r5+",
+            "yv 0-40000",
+        ] {
+            assert!(
+                has(row),
+                "{row} in {:?}",
+                rows.iter().take(40).collect::<Vec<_>>()
+            );
         }
-        assert!(!has("yv 0-40000"), "{rows:?}");
     }
 
     // the reference is r1 to r5, 100 bp each but for r3's 300. h leaves it after r1 for x, has

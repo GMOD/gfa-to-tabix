@@ -12,9 +12,9 @@
 // - any other turn goes. It is half an inversion, whose other end the graph lacks, or the
 //   way to an inverted copy of a stretch elsewhere, and a track that finds another beside it
 //   draws an inversion or a deletion no haplotype has
-// - no way through the alleles kept leads round a turn with less sequence on it than lies
-//   between its feet. The fold cuts it as it does a way across a gap (fold.rs), and an
-//   allele that had no other way to the reference goes
+// - a way through the alleles kept that leads round a turn with less sequence on it than lies
+//   between its feet loses a link as a way across a gap does (fold.rs): one that no change runs
+//   through
 //
 // Two turns are an inversion's where one walk takes both and reads what lies between them
 // backwards: it leaves the backbone at x, lands at y, reads back to x', and lands at y', and
@@ -28,8 +28,9 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use crate::fold::{Edge, Node, Side, Turns, Work, at, edge, link_of};
+use crate::fold::{Edge, Gaps, Node, Side, Turns, Work, at, edge};
 use crate::fold_routes::{First, State, side_of, state_of, ways_back};
+use crate::gaps::n_within;
 use crate::gfa::{Graph, haplotype};
 use crate::place::Placed;
 
@@ -85,6 +86,7 @@ pub fn of_walks(
     graph: &Graph,
     placed: &Placed,
     gaps: &HashSet<u32>,
+    reference_gaps: &Gaps,
     below: i64,
 ) -> Option<BTreeSet<Turn>> {
     let mut whole = BTreeSet::new();
@@ -128,7 +130,9 @@ pub fn of_walks(
                     if let Some(i) = open.iter().rposition(|t| makes(t) == Some(Pair::Inversion)) {
                         // what an inversion inside another reads is its own
                         read = open[i].read;
-                        whole.extend([open[i].turn, turn]);
+                        if !leaves_out_a_gap(&open[i].turn, &turn, reference_gaps, below) {
+                            whole.extend([open[i].turn, turn]);
+                        }
                         open.truncate(i);
                     } else if open.last().and_then(makes) == Some(Pair::Back) {
                         open.pop();
@@ -142,12 +146,29 @@ pub fn of_walks(
         }
         alone.extend(open.into_iter().map(|taken| taken.turn));
     }
-    whole.extend(alone.values().flat_map(|turns| in_order(turns, below)));
+    whole.extend(
+        alone
+            .values()
+            .flat_map(|turns| in_order(turns, reference_gaps, below)),
+    );
     (!graph.paths.is_empty()).then_some(whole)
 }
 
+// Whether two turns of one inversion leave out `below` or more of the reference between a foot
+// of one and that of the other, at least half of it gaps: a track draws that as deleted
+fn leaves_out_a_gap(one: &Turn, other: &Turn, gaps: &Gaps, below: i64) -> bool {
+    let Some(runs) = gaps.get(&one.sequence) else {
+        return false;
+    };
+    let beside = [(one.lo, other.lo), (one.hi, other.hi)];
+    beside.iter().any(|&(a, b)| {
+        let (lo, hi) = (a.min(b), a.max(b));
+        hi - lo >= below && 2 * n_within(runs, lo, hi) >= hi - lo
+    })
+}
+
 // The turns that make an inversion of `below` or more by the order of their feet
-fn in_order(turns: &BTreeSet<Turn>, below: i64) -> BTreeSet<Turn> {
+fn in_order(turns: &BTreeSet<Turn>, gaps: &Gaps, below: i64) -> BTreeSet<Turn> {
     let mut whole = BTreeSet::new();
     for ends in turns.iter().filter(|turn| turn.side == Side::End) {
         let start = |lo, hi| Turn {
@@ -157,7 +178,8 @@ fn in_order(turns: &BTreeSet<Turn>, below: i64) -> BTreeSet<Turn> {
             ..*ends
         };
         let inside = turns.range(start(ends.lo, ends.hi)..=start(ends.hi - below, i64::MAX));
-        for starts in inside.filter(|starts| starts.hi >= ends.hi) {
+        let pairs = inside.filter(|starts| starts.hi >= ends.hi);
+        for starts in pairs.filter(|starts| !leaves_out_a_gap(ends, starts, gaps, below)) {
             whole.extend([*ends, *starts]);
         }
     }
@@ -166,7 +188,7 @@ fn in_order(turns: &BTreeSet<Turn>, below: i64) -> BTreeSet<Turn> {
 
 // Gives a graph the turns of inversions, each as a link, and takes out any other of `below`
 // or more
-pub fn straighten(work: &mut Work, placed: &Placed, turns: Turns, below: i64) {
+pub fn straighten(work: &mut Work, placed: &Placed, turns: Turns, gaps: &Gaps, below: i64) {
     let names = placed.sequences.iter().map(|name| &name[..]);
     let number: HashMap<&[u8], u32> = names.zip(0..).collect();
     let turn_of = |nodes: &[Node], a: State, b: State| {
@@ -191,9 +213,7 @@ pub fn straighten(work: &mut Work, placed: &Placed, turns: Turns, below: i64) {
             let mut found: BTreeSet<Turn> = links.filter_map(|e| of_link(nodes, e)).collect();
             // and those through alleles, by the way back from each that hangs from the backbone
             let backbone: Vec<bool> = nodes.iter().map(Node::backbone).collect();
-            let all = vec![true; nodes.len()];
-            for ways in [First::Turns, First::Length].map(|by| ways_back(work, &backbone, &all, by))
-            {
+            for ways in [First::Turns, First::Length].map(|by| ways_back(work, &backbone, by)) {
                 for (foot, links) in work.links.iter().enumerate().filter(|&(i, _)| backbone[i]) {
                     found.extend(links.iter().filter_map(|&(i, side, there)| {
                         let (to, lands) = ways[state_of(i, there.flip())].as_ref()?.landing;
@@ -201,13 +221,11 @@ pub fn straighten(work: &mut Work, placed: &Placed, turns: Turns, below: i64) {
                     }));
                 }
             }
-            in_order(&found, below)
+            in_order(&found, gaps, below)
         }
     };
-    let is_lone = |e: &&Edge| of_link(&work.nodes, e).is_some_and(|turn| !whole.contains(&turn));
-    let lone = work.edges.iter().filter(is_lone).map(link_of).collect();
-    work.cut(&lone);
-    let nodes = &work.nodes;
+    let Work { nodes, edges, .. } = work;
+    edges.retain(|e| of_link(nodes, e).is_none_or(|turn| whole.contains(&turn)));
     let feet = |turn: &Turn| [turn.lo, turn.hi].map(|at| (turn.sequence, turn.side, at));
     let ends: HashSet<(u32, Side, i64)> = whole.iter().flat_map(feet).collect();
     let mut state: HashMap<(u32, Side, i64), State> = HashMap::new();
@@ -219,12 +237,7 @@ pub fn straighten(work: &mut Work, placed: &Placed, turns: Turns, below: i64) {
             }
         }
     }
-    let mut held: BTreeSet<Turn> = work
-        .edges
-        .iter()
-        .filter_map(|e| of_link(nodes, e))
-        .collect();
-    let mut new = Vec::new();
+    let mut held: BTreeSet<Turn> = edges.iter().filter_map(|e| of_link(nodes, e)).collect();
     for turn in &whole {
         let from = |lo| Turn { lo, hi: 0, ..*turn };
         let one_is_near = held
@@ -238,10 +251,10 @@ pub fn straighten(work: &mut Work, placed: &Placed, turns: Turns, below: i64) {
                 Side::End => (b'+', b'-'),
                 Side::Start => (b'-', b'+'),
             };
-            new.push(edge(lo / 2, leaves, hi / 2, lands));
+            edges.push(edge(lo / 2, leaves, hi / 2, lands));
         }
     }
-    work.join(new);
+    work.join();
     work.straight_turns = true;
 }
 
@@ -259,7 +272,7 @@ pub fn turns_round(nodes: &[Node], a: State, b: State, below: i64) -> Option<[i6
 mod tests {
     use std::collections::HashSet;
 
-    use super::of_walks;
+    use super::{Turn, in_order, of_walks};
     use crate::fold::{Gaps, Kept, Side, Turns, fold};
     use crate::gfa::Graph;
 
@@ -299,7 +312,7 @@ mod tests {
         let text: String = lines.iter().map(|l| l.replace(' ', "\t") + "\n").collect();
         let graph = Graph::read(text.as_bytes()).unwrap();
         let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
-        let whole = of_walks(&graph, &placed, &HashSet::new(), 100);
+        let whole = of_walks(&graph, &placed, &HashSet::new(), &Gaps::new(), 100);
         let kept = Kept {
             links: &graph.links,
             left_out: &HashSet::new(),
@@ -373,6 +386,43 @@ mod tests {
             let rows = ["r1 + r2 -", "r1 + x +", "r2 - r3 +", "x", &on];
             assert_eq!(tier(&[("x", 500)], &links, &[], true), rows);
         }
+    }
+
+    #[test]
+    fn two_deletions_that_end_in_one_small_allele_both_stay() {
+        // x hangs from two starts alone, as at a turn, and m leads to it from r1. m is kept for
+        // big, so no route to the reference by x runs through what the fold drops
+        let links = [
+            "r1 + m +",
+            "m + big +",
+            "big + r2 +",
+            "m + x +",
+            "x + r3 +",
+            "x + r5 +",
+        ];
+        let mut rows = [&links[..], &["big", "m", "x"]].concat();
+        rows.sort();
+        let alleles = [("m", 20), ("big", 500), ("x", 30)];
+        assert_eq!(tier(&alleles, &links, &[], false), rows);
+        assert_eq!(tier(&alleles, &links, &[], true), rows);
+    }
+
+    #[test]
+    fn a_deletion_through_an_allele_whose_nearest_ways_back_are_small_stays() {
+        // x hangs from two starts, those of r2 and r5. By the nearest it is a small insertion,
+        // and one haplotype goes on from it to r5
+        let links = [
+            "r1 + m +",
+            "m + big +",
+            "big + r2 +",
+            "m + x +",
+            "x + r2 +",
+            "x + r5 +",
+        ];
+        let mut rows = [&links[..], &["big", "m", "x"]].concat();
+        rows.sort();
+        let alleles = [("m", 20), ("big", 500), ("x", 30)];
+        assert_eq!(tier(&alleles, &links, &[], true), rows);
     }
 
     #[test]
@@ -506,7 +556,7 @@ mod tests {
         let graph = Graph::read(text.as_bytes()).unwrap();
         let (graph, placed) = crate::place_graph("test", graph, None).unwrap();
         let gaps = HashSet::from([gap as u32 - 1]);
-        let whole = of_walks(&graph, &placed, &gaps, 100).unwrap();
+        let whole = of_walks(&graph, &placed, &gaps, &Gaps::new(), 100).unwrap();
         whole.into_iter().map(|t| (t.side, t.lo, t.hi)).collect()
     }
 
@@ -535,6 +585,22 @@ mod tests {
         // an inversion of 50 bp near its end
         let whole = [(Side::Start, 100, 1170), (Side::End, 100, 1170)];
         assert_eq!(turns(&[100, 1000, 50, 20, 100], ">1<4>3<2>5"), whole);
+    }
+
+    #[test]
+    fn an_inversion_beside_a_gap_it_leaves_out_is_none() {
+        // 1200 to 2200 turned, and 100 to 1200 left out before it, which is a gap or is known
+        let turn = |side, lo| Turn {
+            sequence: 0,
+            side,
+            lo,
+            hi: 2200,
+        };
+        let turns = [turn(Side::End, 100), turn(Side::Start, 1200)].into();
+        let with = |run| in_order(&turns, &Gaps::from([(0, vec![run])]), 100);
+        assert!(with((100, 1100)).is_empty());
+        assert_eq!(with((100, 500)), turns);
+        assert_eq!(with((1300, 2200)), turns);
     }
 
     #[test]

@@ -12,12 +12,19 @@
   - **where an assembly breaks off between the two, or the graph has no walks, their places say it:** an
     end-to-end turn at p and q and a start-to-start one at r and s, with p <= r < q <= s. In a graph with
     walks both have to be of one haplotype
+  - **an inversion that leaves out a gap beside it is none.** Where its two turns are `--below` or more apart at one
+    end, a track draws what lies there as deleted, and at least half of it is N
   - **each is a link** between its two places, whatever sequence is on the way. Of those with both
     places within `--below` of each other's one stays, the graph's own first
-  - **an allele at a turn replaces no reference.** It counts for its own length. A way through alleles
-    round a turn with less sequence than lies between its places is cut, as one across a gap is, and
-    an allele with no other way to the reference goes. One as long as that stays, since it claims
-    nothing lost
+  - **an allele at a turn replaces no reference.** It counts for its own length
+  - **a way round a turn with less sequence than lies between its places says nothing,** as one across a gap
+    with less sequence than the gap says nothing (ADR 0024). A track would draw either as reference lost.
+    The fold takes a link out of it, but only one that no true change of `--below` or more runs through,
+    by the ways it searches: the shortest, and the one that changes sequence the fewest times. Where each of
+    its links is on such a change, the way stays. What hangs by one end after a cut goes
+  - **an allele that hangs from two ends or two starts of the reference is kept for a change through it, or for
+    none.** The distance between its places is no size of it. Where its nearest ways back make no change of
+    `--below`, the fold looks at its other ways
 - **The fold without the option** stays bandage-core's, byte for byte
 
 ## Context

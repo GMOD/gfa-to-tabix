@@ -380,7 +380,7 @@ fn run(cli: Cli) -> Result<(), String> {
             }
             // by the walks as they are, before a list cuts segments they step on
             let mut whole = straight_turns
-                .then(|| fold_turns::of_walks(&graph, &placed, &left_out, below))
+                .then(|| fold_turns::of_walks(&graph, &placed, &left_out, &gaps, below))
                 .flatten();
             let changes = match &add {
                 Some(list) => {
