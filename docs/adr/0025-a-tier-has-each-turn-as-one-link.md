@@ -54,6 +54,16 @@
   N. The fold measures it to the furthest place it is linked to, 21 kb on, by another haplotype's link, and against that it is
   shorter than a stretch mostly N, which says nothing (ADR 0024)
 
+## What remains
+
+- **A graph with no walks goes by the order of the places,** which is wrong for about 2 turns in 100. Human, mouse, cattle and
+  tomato have such graphs
+- **Fly's tier lacks 10,088 bp of B6 at chr2L:21,455,172,** beside a gap in B6's own assembly. It goes with 80 kb whose
+  link it shares (agent-docs/todo/deletions-lost-beside-reference-gaps.md)
+- **A page draws fewer small deletions inside an inversion that has both its turns.** It folds what is under its own threshold,
+  60 kb where 6 Mb are in view. Rice chr6's of 5.24 Mb had 13 deletions of 10 to 21 kb drawn in it at that width while the tier
+  had one of its turns, and none with both. The tier has them all, and at 2 Mb they are drawn
+
 ## Alternatives rejected
 <!-- record -->
 
