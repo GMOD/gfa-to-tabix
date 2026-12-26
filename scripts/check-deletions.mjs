@@ -302,7 +302,9 @@ async function judgeApart() {
         const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...asked], { stdio: ['ignore', 'pipe', 'inherit'] })
         const said = []
         child.stdout.on('data', part => said.push(part))
-        worst = Math.max(worst, await new Promise(resolve => child.on('close', code => resolve(code ?? 2))))
+        // read after the wait, as another page can have ended meanwhile
+        const exits = await new Promise(resolve => child.on('close', code => resolve(code ?? 2)))
+        worst = Math.max(worst, exits)
         process.stdout.write(Buffer.concat(said))
       }
     }),
