@@ -59,10 +59,11 @@ import gc
 import gzip
 import heapq
 import itertools
+import os
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import partial
 
 SEGMENTS = r"""$1=="S"{l=length($3);sn=so=sr="";for(i=4;i<=NF;i++){t=substr($i,1,5);v=substr($i,6)
@@ -454,7 +455,7 @@ def turns_of_walks(args, n_runs):
     def lines(command, program, *files):
         command = f'{reader} "$0" | grep "^W" | {command}'
         with subprocess.Popen(["bash", "-o", "pipefail", "-c", command, args.gfa, program, *files],
-                              stdout=subprocess.PIPE, text=True) as run:
+                              stdout=subprocess.PIPE, text=True, env=os.environ | {"LC_ALL": "C"}) as run:
             yield from (line.rstrip("\n") for line in run.stdout)
 
     steps = r"""sed 's/>/\n+/g;s/</\n-/g'"""
@@ -832,10 +833,12 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         or it has none that would not join what the tier keeps into a way over one"""
         without, why = set(cut_for_a_gap), None
         own = sum(stop - start for start, stop in spans_in[id(run)])
-        led = {side: [e for e in sorted(ends_in[id(run)], key=lambda e: outward * e[2])
-                      if e[3] == side and way_back(e)] for side, outward in (("S", 1), ("E", -1))}
+        # the outermost of its ends that have a way back
+        led = [next((e for e in sorted(ends_in[id(run)], key=lambda e: outward * e[2]) if e[3] == side and way_back(e)), None)
+               for side, outward in (("S", 1), ("E", -1))]
+        led = [e for e in led if e]
         while True:
-            ways = ways_through([ends[0] for ends in led.values() if ends], without)
+            ways = ways_through(led, without)
             if None in ways:
                 return why or "no way back but by a link that is not in the tier for a gap"
             on = {(min(k), max(k)) for _, way in ways for k in way}
@@ -989,8 +992,11 @@ def main():
         with ProcessPoolExecutor(args.jobs) as pool:
             groups = groups_of(args, pool, sequences, changes, tier, tier_links)
             print(f"groups of sequences that links join: {len(groups)}", flush=True)
-            pairs_by_gaps = beside_gaps(args, n_runs) if args.drop_n_skips else set()
-            walked = turns_of_walks(args, n_runs) if args.straight_turns else None
+            # each reads all the walks of a graph, which takes the most of the time
+            with ThreadPoolExecutor() as readers:
+                walked = readers.submit(turns_of_walks, args, n_runs) if args.straight_turns else None
+                pairs_by_gaps = beside_gaps(args, n_runs) if args.drop_n_skips else set()
+            walked = walked and walked.result()
             results = list(pool.map(partial(check, args, n_runs, pairs_by_gaps, walked), *zip(*groups)))
     else:
         results = [check(args, n_runs, set(), None, None, changes, tier, tier_links)]
