@@ -86,3 +86,40 @@ export const curve = (a, b, c, d, n = 40) =>
     const j = 1 - k
     return [0, 1].map(v => j ** 3 * a[v] + 3 * j * j * k * b[v] + 3 * j * k * k * c[v] + k ** 3 * d[v])
   })
+
+// the narration as captions, a sentence at a time
+export function captioner(timing) {
+  const captions = timing.cues.flatMap(c => {
+    let done = 0
+    return c.text.split(/(?<=[.?!])\s+/).map(s => {
+      const start = c.start + ((c.end - c.start) * done) / c.text.length
+      done += s.length + 1
+      return { text: s, start, end: Math.min(c.end + 0.35, c.start + ((c.end - c.start) * done) / c.text.length) }
+    })
+  })
+  return t => {
+    const now = captions.find(c => t >= c.start - 0.05 && t < c.end)
+    if (!now) return
+    ctx.font = '500 34px Film'
+    const words = now.text.split(' ')
+    const wide = s => ctx.measureText(s).width
+    // one line, or two broken where they come out most even
+    const breaks = words.map((_, i) => [words.slice(0, i).join(' '), words.slice(i).join(' ')])
+    const lines =
+      wide(now.text) <= 1360 ? [now.text] : breaks.reduce((a, b) => (Math.max(...b.map(wide)) < Math.max(...a.map(wide)) ? b : a))
+    lines.forEach((l, i) => text(l, 960, 984 + (i - (lines.length - 1) / 2) * 44, { size: 34, weight: 500, align: 'center' }))
+  }
+}
+// draws a film's scenes at a time, and tells render.mjs it is ready
+export function play(timing, scenes) {
+  window.draw = t => {
+    ctx.setTransform(canvas.width / 1920, 0, 0, canvas.width / 1920, 0, 0)
+    ctx.globalAlpha = 1
+    ctx.fillStyle = C.bg
+    ctx.fillRect(0, 0, 1920, 1080)
+    for (const scene of scenes) scene(t)
+  }
+  window.film = { seconds: timing.seconds }
+  window.draw(0)
+  window.ready = true
+}

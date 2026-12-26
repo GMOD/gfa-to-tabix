@@ -1,7 +1,7 @@
 // The film. Shapes, counts and byte ranges come from data/*.json, which trace-*.mjs write by running
 // the released tools on the hosted files; this file says only when and how they move.
 import {
-  C, X0, X1, arch, arrow, box, canvas, clamp, count, ctx, curve, during, faded, lerp, line, prog, rainbow, settle,
+  C, X0, X1, arch, arrow, box, captioner, clamp, count, ctx, curve, during, faded, lerp, line, play, prog, rainbow, settle,
   sizeText, smooth, text, upTo,
 } from './kit.js'
 
@@ -18,7 +18,6 @@ await Promise.all([picture.decode(), rowsShot.decode(), document.fonts.load('500
 const cue = Object.fromEntries(timing.cues.map(c => [c.id, c]))
 const from = id => cue[id].start
 const to = id => cue[id].end
-export const seconds = timing.seconds
 
 const WINDOW = [25_255_000, 25_345_000]
 const WIDE = [25_222_000, 25_372_000]
@@ -740,7 +739,7 @@ function repeats(t) {
   if (t < begin || t > end) return
   const pull = from('unroll') + 1.6
   const live = prog(t, to('unroll') + 0.1, 0.8)
-  faded(live * (1 - prog(t, end - 0.7, 0.7)), () => {
+  faded(live * (1 - prog(t, from('end') - 0.7, 0.6)), () => {
     const [w, h] = [1560, (1560 * rowsShot.height) / rowsShot.width]
     ctx.drawImage(rowsShot, 960 - w / 2, 56, w, h)
     text('the same rows in JBrowse, with two more people', 960, 56 + h + 52, { size: 32, weight: 600, align: 'center' })
@@ -843,36 +842,4 @@ function summary(t) {
 function title(t) {
   faded(during(t, 0.15, 3.3, 0.6), () => text('A genome graph in a genome browser', 960, 520, { size: 78, weight: 700, align: 'center' }))
 }
-const captions = timing.cues.flatMap(c => {
-  const parts = c.text.split(/(?<=[.?!])\s+/)
-  const total = c.text.length
-  let done = 0
-  return parts.map(s => {
-    const start = c.start + ((c.end - c.start) * done) / total
-    done += s.length + 1
-    return { text: s, start, end: Math.min(c.end + 0.35, c.start + ((c.end - c.start) * done) / total) }
-  })
-})
-function caption(t) {
-  const now = captions.find(c => t >= c.start - 0.05 && t < c.end)
-  if (!now) return
-  ctx.font = '500 34px Film'
-  const words = now.text.split(' ')
-  const wide = s => ctx.measureText(s).width
-  // one line, or two broken where they come out most even
-  const breaks = words.map((_, i) => [words.slice(0, i).join(' '), words.slice(i).join(' ')])
-  const lines =
-    wide(now.text) <= 1360 ? [now.text] : breaks.reduce((a, b) => (Math.max(...b.map(wide)) < Math.max(...a.map(wide)) ? b : a))
-  lines.forEach((l, i) => text(l, 960, 984 + (i - (lines.length - 1) / 2) * 44, { size: 34, weight: 500, align: 'center' }))
-}
-
-window.draw = t => {
-  ctx.setTransform(canvas.width / 1920, 0, 0, canvas.width / 1920, 0, 0)
-  ctx.globalAlpha = 1
-  ctx.fillStyle = C.bg
-  ctx.fillRect(0, 0, 1920, 1080)
-  for (const scene of [wholeGraph, people, tile, strip, routes, folding, drawn, header, jbrowse, repeats, summary, title, caption]) scene(t)
-}
-window.film = { seconds: timing.seconds, cues: timing.cues }
-window.draw(0)
-window.ready = true
+play(timing, [wholeGraph, people, tile, strip, routes, folding, drawn, header, jbrowse, repeats, summary, title, captioner(timing)])

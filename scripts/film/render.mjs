@@ -1,7 +1,9 @@
-// Draws web/film.html to pictures or video.
+// Draws web/film.html, or another film, to pictures or video.
 //
 //   node render.mjs stills <web dir> <out dir> <seconds,seconds,…>
 //   node render.mjs video <web dir> <voice.wav> <out.mp4> [frames a second] [Chromes]
+//
+// FILM=claims draws web/claims.html.
 //
 // Each frame is a function of its time, so the film is split among several Chromes that each
 // encode a stretch of it, and ffmpeg joins the stretches with the voice.
@@ -15,6 +17,7 @@ import { extname, join, normalize } from 'node:path'
 import { openPage } from './chrome.mjs'
 
 const [mode, web, ...rest] = process.argv.slice(2)
+const name = process.env.FILM ?? 'film'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' }
 const server = createServer((req, res) => {
   const path = join(web, normalize(new URL(req.url, 'http://x').pathname))
@@ -23,7 +26,7 @@ const server = createServer((req, res) => {
   createReadStream(path).pipe(res)
 }).listen(0, '127.0.0.1')
 await once(server, 'listening')
-const url = `http://127.0.0.1:${server.address().port}/film.html`
+const url = `http://127.0.0.1:${server.address().port}/${name}.html`
 
 async function filmPage() {
   const page = await openPage()
@@ -68,7 +71,7 @@ if (mode === 'stills') {
     Array.from({ length: Number(workers) }, async (_, i) => {
       const page = await filmPage()
       const part = join(work, `${i}.mp4`)
-      const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', part]
+      const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', part]
       await run('ffmpeg', encode, async stdin => {
         for (let f = i * each; f < Math.min(total, (i + 1) * each); f++) {
           if (!stdin.write(await frame(page, f / Number(fps), 'image/jpeg', 0.96))) await once(stdin, 'drain')

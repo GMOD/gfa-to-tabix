@@ -1,0 +1,124 @@
+{
+  "voice": "af_heart",
+  "speed": 1.0,
+  "spoken": {
+    "UGT2B17": "U G T 2 B 17",
+    "FLNA": "F L N A",
+    "EMD": "E M D",
+    "CTRB1": "C T R B 1",
+    "C4": "C four",
+    "CHM13": "C H M 13"
+  },
+  "lines": [
+    {
+      "id": "jump",
+      "after": 0.5,
+      "text": "In a genome graph, each chromosome is a route along the reference. Some routes jump over part of it."
+    },
+    {
+      "id": "claim",
+      "after": 0.6,
+      "text": "The jump is something we can see. Before we call it a deletion, we have to show that the DNA is gone."
+    },
+    {
+      "id": "ask",
+      "after": 0.6,
+      "text": "So we go to the assemblies, the sequence put together for each chromosome. In 462 of them, we count the copies of the jumped DNA near that place."
+    },
+    {
+      "id": "ugt",
+      "after": 1.2,
+      "text": "At a gene called UGT2B17, 229 jump, and none of them has it there. The other 233 all do. This is a deletion."
+    },
+    {
+      "id": "globin",
+      "after": 1.2,
+      "text": "At the fetal globin genes, 346 make the same kind of jump. But 342 of them still have two copies or more. Only four have lost one."
+    },
+    {
+      "id": "beside",
+      "after": 0.9,
+      "text": "Here is why. The route skips the reference's copy, then sets down one of its own, a few dozen letters later."
+    },
+    {
+      "id": "gap",
+      "after": 0.8,
+      "text": "Some jumps cross a gap in the assembly. This one passes 3.6 million letters of the reference. In their place the assembly has little but the letter N, which means that it was never read."
+    },
+    {
+      "id": "break",
+      "after": 0.9,
+      "text": "Others have no match that spans them. This mouse is a close relative of the reference mouse, and it seemed to lose over 90 million letters, more than half of its X chromosome. But its DNA matches the reference in one place, then in another far away, and no match runs from one to the other."
+    },
+    {
+      "id": "rule",
+      "after": 1.2,
+      "text": "We can't count copies for every jump, so the viewer puts four tests to the graph. One unbroken match has to span the jump, with no gap in the assembly. If not, we say nothing. Then the chromosome has to run the same way on both sides, and no extra copy may make up for it. If not, we only say that it skips."
+    },
+    {
+      "id": "turned",
+      "after": 0.9,
+      "text": "DNA can also be turned round. Here are 346 X chromosomes at the genes FLNA and EMD. They all run forwards on both sides. Inside, 190 run backwards, and that is an inversion."
+    },
+    {
+      "id": "sides",
+      "after": 0.8,
+      "text": "We compare with both sides because an assembly can be written down from either end."
+    },
+    {
+      "id": "odd",
+      "after": 0.9,
+      "text": "And backwards only means unlike the reference. At CTRB1, 439 of 462 run backwards, so the reference is the unusual one."
+    },
+    {
+      "id": "ends",
+      "after": 1.0,
+      "text": "The weak point is where an inversion ends. Both of these ends lie in a repeat of 11 thousand letters, almost the same at each end, so the graph can't say where inside it the DNA turned. We still draw one exact spot."
+    },
+    {
+      "id": "circular",
+      "after": 0.9,
+      "text": "How do we check the viewer? Not with anything made from the same graph. The gene lists for these genomes were made through a graph like this one, so agreeing with them proves little. The assemblies come before the graph, so we count in them."
+    },
+    {
+      "id": "five",
+      "after": 1.2,
+      "text": "Our own numbers for these five genes came from the graph and the gene lists. Counting in the assemblies gave the same five, and the same two inversions."
+    },
+    {
+      "id": "all",
+      "after": 0.8,
+      "text": "Then we counted all 22 human deletions that our table listed. 19 match to the chromosome, two are close, and one was our mistake."
+    },
+    {
+      "id": "moved",
+      "after": 1.2,
+      "text": "The table said that 463 chromosomes, CHM13's among them, had lost these 22 thousand letters. Every one of them still has them, turned round and set down further along. It is the reference that differs. We have corrected the table."
+    },
+    {
+      "id": "table",
+      "after": 0.6,
+      "text": "The whole table is our answer sheet, with 117 entries from eight species. A true deletion has to be drawn, in the right number of chromosomes. A false one must never come back. It runs with each change to the drawing code, and every six hours on the live site."
+    },
+    {
+      "id": "replay",
+      "after": 0.6,
+      "text": "We ran older releases against it. The one from 24 December gets 34 right, and the one live today gets 84. The other 33 are still drawn wrong. At the globin genes, for one, it says that 347 lost a copy, where four did. Each names the fix it waits for."
+    },
+    {
+      "id": "hard",
+      "after": 1.0,
+      "text": "This is not an error rate. Most entries are there because a release got them wrong, and most of the gain is one fault, in the tomato genomes."
+    },
+    {
+      "id": "cost",
+      "after": 1.0,
+      "text": "Being strict has a cost. In mouse, no match spans 490 of the jumps. Counting copies suggests that 258 were real, but no rule we tried sorts them all, so we call none of them deletions."
+    },
+    {
+      "id": "end",
+      "after": 3.0,
+      "text": "So we can't prove every deletion in a picture, and an assembly can be wrong too. We can say what each word means, show the evidence where we have checked, and keep what we got right from breaking."
+    }
+  ]
+}

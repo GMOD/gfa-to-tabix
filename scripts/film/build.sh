@@ -17,4 +17,6 @@ spans = lambda r: list(zip(*([int(n) for n in r[k].strip(',').split(',')] for k 
 json.dump([dict(name=r['name2'], start=r['txStart'], end=r['txEnd'], exons=spans(r)) for r in rows], open(f'{sys.argv[1]}/web/data/genes.json', 'w'))
 PY
 
+# the second film
+[ ! -d "$work/voice-claims" ] || { cp "$work"/{copies,claims,board,table}.json "$work/web/data/"; cp "$work/voice-claims/timing.json" "$work/web/data/timing-claims.json"; node "$here/check-claims.mjs" "$work/web"; }
 node "$here/check-words.mjs" "$work/web"
