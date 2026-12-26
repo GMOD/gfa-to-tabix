@@ -26,5 +26,13 @@ again at 10 kb, as the graph track does, loses 103 of 111 again. The fix is one 
 in both folds, `fold` and bandage-core's `foldVariants`: keep the routes a walk takes.
 
 `scripts/check-tier-source.py` can't see the loss, since it sizes a change by the
-fold's own shortest way. First move: a checker that takes the walks, from `any.py`
+fold's own shortest way. `scripts/check-tier-losses.py` sees it only where the tier before
+had the deletion. First move: a checker that takes the walks, from `any.py`
 and `one.py` in those folders, and prints the lost share per chromosome.
+
+**6.8.4 loses one more this way: fly chr2L:21,437,042-21,535,543,** 98.5 kb in OreR and
+BOG1_A2, with 16 and 19 kb of their own there. They go by small pieces, OreR 21,495,759-21,496,396
+and BDSC_662 21,687,325-21,687,523, that lie between alleles kept already. The tier of 6.8.3 drew the
+deletion by other strains' links. Those run through B6's own bases at a few SNPs, which only B6
+takes, and B6 has a gap beside them. So by those links alone the way is one across a gap
+([ADR 0024](../../docs/adr/0024-a-line-ends-at-a-run-of-n.md)), and it is cut
