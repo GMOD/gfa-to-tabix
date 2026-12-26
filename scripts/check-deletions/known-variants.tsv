@@ -44,7 +44,6 @@ human	GRCh38#0#chr5	150802000	150865000	309	deleted	150823606	150843701	154	.	20
 human	GRCh38#0#chr1	72254000	72393000	700	deleted	72300640	72346156	306	.	45.5 kb by NEGR1. gnomAD DEL_chr1_9470d2ff, the same two ends, in 62%
 human	GRCh38#0#chr1	25194000	25408000	1082	deleted	25265418	25335744	86	.	RHD, 70.3 kb, the Rh negative blood group. gnomAD DEL_chr1_759a6e5b, in 30%. 86 of 462 have none in their own CAT genes
 human	GRCh38#0#chr22	24991000	25774000	5498	deleted	25252869	25512791	1	.	260 kb, beside the false 82.9 kb of HG01243
-human	GRCh38#0#chr11	1769956	2169956	3846	deleted	1894044	1915719	463	.	21.7 kb that only GRCh38 has
 mouse	mm39#0#chr2	161035256	161435256	3846	deleted	161210747	161217989	14	.	7.2 kb that 14 lack
 fly	dm6#0#chrX	18800000	19200000	3846	deleted	18957123	18965733	29	.	8.6 kb that 29 lack
 rice	Nipponbare#0#chr6	3985000	4400000	3846	deleted	4024766	4062822	46	.	38.1 kb that 46 lack
@@ -119,6 +118,7 @@ tomato	MicroTom#1#chr6	2099321	2987686	8542	skipped	2343875	2405759	.	bandage-co
 tomato	MicroTom#1#chr1	21295524	22143237	8151	skipped	21528991	21578616	.	bandage-core 40.2.1	49.6 kb in pennellii LA0716, whose contig turns round at a break
 tomato	MicroTom#1#chr9	22564403	22604403	385	not	22598923	22609884	.	.	11 kb over two alignments that touch, in pennellii_LA0716
 human	GRCh38#0#chr1	161500000	161640000	1346	not	161510085	161591409	.	copies told apart by their sequence	FCGR, 81.3 kb in 41 haplotypes. 39 of them do lack 81 kb, by their CAT genes, but the copy with FCGR3B, 81 kb further on: the four aligned have FCGR2A and FCGR3A
+human	GRCh38#0#chr11	1769956	2169956	3846	skipped	1894044	1915719	.	copies told apart by their sequence	21.7 kb that all 463 have turned round, 24 kb further on: each assembly's own bases have it on the other strand from both sides (scripts/film/count-copies.mjs). It stood as a true deletion that only GRCh38 escapes
 # True, in a coarse tier
 human	GRCh38#0#chr17	.	.	tier	inverted	45573555	46489282	.	.	17q21.31, 916 kb. Stefansson 2005; HGSVC2 chr17-45568281-INV-926875
 human	GRCh38#0#chr8	.	.	tier	inverted	8010377	12234234	.	the tiers of 6.8.4	8p23.1, 4.2 Mb, between where its carriers turn
