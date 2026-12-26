@@ -4,3 +4,5 @@
 {"kind":"window","i":3,"windowKind":"uniform","id":"TAIR10#0#Chr4:9475000-9570000","wide":"9475000-9570000","belowBp":50,"lit":[],"record":"RPP5, unlisted: too complex for the page to summarize"}
 {"kind":"window","i":4,"windowKind":"uniform","id":"TAIR10#0#Chr5:3240500-3260000","wide":"3240500-3260000","belowBp":50,"lit":[],"record":"HPA1 by name: two routes over lanes of its own, and its card","asked":"HPA1"}
 {"kind":"window","i":5,"windowKind":"uniform","id":"TAIR10#0#Chr2:3550000-3566000","wide":"3550000-3566000","belowBp":50,"lit":[],"record":"2 bp of Rabacal-1 between 482 kb of contig the graph lacks and a jump of 1.3 kb: no call"}
+{"kind":"window","i":6,"windowKind":"uniform","id":"TAIR10#0#Chr1:9543000-9614000","wide":"9543000-9614000","belowBp":50,"lit":[],"record":"a copy of 23 kb the graph moved on 3 haplotypes: no call"}
+{"kind":"window","i":7,"windowKind":"uniform","id":"TAIR10#0#Chr2:3950000-3970000","wide":"3950000-3970000","belowBp":50,"lit":[],"record":"6.6 kb that Angit-1 lacks beside a stretch the graph moved: a loss"}

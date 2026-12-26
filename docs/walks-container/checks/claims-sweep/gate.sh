@@ -258,6 +258,10 @@ if [ -n "$hubs" ]; then
   # 10 kb of 370 haplotypes' contigs that the graph lacks, and GRCh38's own 50,000 N
   leftout=GRCh38#0#chr2:88800000-88818000
   refn=GRCh38#0#chr2:97430000-97500000
+  # HBG1 and HBG2, one of which the graph has 342 haplotypes skip and hold beside
+  hbg=GRCh38#0#chr11:5242862-5260114
+  # one that starts past the copy of 16 haplotypes and holds the 24 kb that they skip
+  pastcopy=GRCh38#0#chr15:75264811-75337642
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -324,6 +328,8 @@ if [ -n "$hubs" ]; then
   caseplant nomargin nomargin row-members
   # contig the graph lacks, or N in the reference, states no change
   page leftoutchange leftoutchange "$leftout" row-members
+  page movedcopy movedcopy "$hbg" row-members
+  page movedpastedge movedpastedge "$pastcopy" row-members
   page referencegap referencegap "$refn" complex-rows
   # nor is a window with no row one where they are alike
   page gappedalike gappedalike "$nphp1" complex

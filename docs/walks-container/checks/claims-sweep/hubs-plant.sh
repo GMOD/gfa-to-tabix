@@ -54,6 +54,10 @@
 #   referencegap  a run of N in the reference written as lost: "50 kb replaced by 1 kb" on 459 at chr2:97.44 Mb
 #   besidegap     a jump 1 bp from contig the graph lacks written as a deletion: "4.6 kb deletion" on fly's GUM_HiFi,
 #                 whose contig has the 4.6 kb in the 457 kb before it
+#   movedcopy     a copy the graph moved written as lost: "4.9 kb deletion, 4.9 kb insertion" of 217 haplotypes at HBG1
+#                 and HBG2, whose contigs have both genes in line with GRCh38
+#   movedpastedge whose copy the graph moved read off the window alone: "24 kb deletion" of 107 haplotypes at
+#                 chr15:75.26-75.34 Mb, 16 of which have those 24 kb just before the window
 #   gappedalike   a window with no row counted as if its haplotypes with a gap were alike: NPHP1, where the graph
 #                 lacks over 60 kb of 331 of 457, drawn as one path with nothing said
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
@@ -226,28 +230,30 @@ case $fault in
     plant "$p/pangenomeWalkForms.ts" 'run.parts.some(d => d.loaded === false)' 'run.parts.some(d => d.loaded === false && !d.gap)'
     ;;
   gapreference) plant "$p/pangenomeComplex.ts" '    .filter(d => d.gap)' '    .filter(() => false)' ;;
-  leftoutchange) plant "$p/pangenomeWalkForms.ts" '  const result = placing(read.haplotypes, window)
+  leftoutchange) plant "$p/pangenomeWalkForms.ts" '  const result = placing(haplotypes, window)
   const placed = placedBy(result)
-' '  for (const d of read.haplotypes.flatMap(h => h.departures)) {
+' '  for (const d of haplotypes.flatMap(h => h.departures)) {
     if (d.gap && d.altLength >= 10_000) {
       delete d.gap
       delete d.loaded
     }
   }
-  const result = placing(read.haplotypes, window)
+  const result = placing(haplotypes, window)
   const placed = placedBy(result)
 ' ;;
-  besidegap) plant "$p/pangenomeWalkForms.ts" '  const result = placing(read.haplotypes, window)
+  besidegap) plant "$p/pangenomeWalkForms.ts" '  const result = placing(haplotypes, window)
   const placed = placedBy(result)
-' '  for (const d of read.haplotypes.flatMap(h => h.departures)) {
+' '  for (const d of haplotypes.flatMap(h => h.departures)) {
     if (d.gap && d.altLength === 0) {
       delete d.gap
       delete d.loaded
     }
   }
-  const result = placing(read.haplotypes, window)
+  const result = placing(haplotypes, window)
   const placed = placedBy(result)
 ' ;;
+  movedcopy) plant "$p/pangenomeWalkForms.ts" 'await withoutMovedCopies(read.haplotypes, window).catch(' 'await Promise.resolve(read.haplotypes).catch(' ;;
+  movedpastedge) plant "$p/pangenomeMovedCopies.ts" '    const moved = await Promise.all(near.map(movedAt))' '    const moved = near.map(c => new Map(haplotypes.map(h => [h.haplotype, movedPieces(h.departures, c)])))' ;;
   gappedalike) plant "$p/pangenomeAnswer.ts" 'members: f.members.filter(h => !gapped.has(h)),' 'members: f.members,' ;;
   referencegap) plant "$p/pangenomeWalkForms.ts" 'await referenceGapsIn(walks, region.chrom, signal)' '[] as [number, number][]' ;;
   edgenarrow) plant "$p/pangenomeWalkForms.ts" '          run: w,' '          run,' ;;

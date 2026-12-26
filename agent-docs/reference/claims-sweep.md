@@ -121,6 +121,18 @@ is no call too, and so is the next as near to it (`besidegap`): the graph has 1
 bp of fly's GUM_HiFi between 457 kb it lacks and a jump of 4.6 kb at
 chr2L:2.22 Mb, which are in those.
 
+Nor is there a call at the skip of a stretch of `moved-copies.tsv`, and at the
+copy beside it, where a haplotype has both (`movedPieces`). Of two near-identical
+copies the graph took the other for the missing one, and the haplotype's own
+contig matches the stretch in line with the reference: 342 have both HBG1 and
+HBG2, and read "4.9 kb deletion, 4.9 kb insertion" (`movedcopy`). Whose copy
+moved is read at the stretch with its own length on either side, since a window
+can end between the two: 16 of the 107 haplotypes with "24 kb deletion" at
+chr15:75,264,811-75,337,642 have the 24 kb just before it (`movedpastedge`).
+Every other change near a stretch stands. The windows on all 16 places of the
+human page, three wide ones that hold one and three at an edge or half of one are
+in `gate-windows.jsonl`.
+
 Where a window has no row, a haplotype with such a departure over the floor or
 more of it is in none, so the page says "Changes here are not listed." once
 they are a tenth of those aligned (`inRows`). At NPHP1 the graph lacks over 60

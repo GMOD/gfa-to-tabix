@@ -131,6 +131,32 @@ export const unknownMarked = (departures, lacking = [], referenceN = []) => {
   return out
 }
 
+// Of a haplotype's changes over a stretch of moved-copies.tsv and the stretch's
+// own length on either side, the skip of it and the copy beside it, each four
+// fifths of it or more: the haplotype has the stretch after all, so neither is a
+// change. The skip lies on the stretch by four fifths. The copy is the nearest
+// gain that is enough, or else the nearest that are together
+const grownBy = d => d.altLength - (d.refEnd - d.refStart)
+const sized = d => !d.gap && Math.abs(grownBy(d)) >= STRUCTURAL_BP
+export const movedPieces = (departures, [start, end]) => {
+  const least = 0.8 * (end - start)
+  const apart = d => Math.max(d.refStart - end, start - d.refEnd, 0)
+  const covers = d => Math.min(d.refEnd, end) - Math.max(d.refStart, start)
+  const skipped = departures.filter(d => sized(d) && grownBy(d) < 0 && covers(d) >= 0.8 * (d.refEnd - d.refStart))
+  if (skipped.reduce((n, d) => n + covers(d), 0) < least) return []
+  const gains = departures.filter(d => sized(d) && grownBy(d) > 0 && apart(d) <= end - start).sort((a, b) => apart(a) - apart(b))
+  const alone = gains.find(d => grownBy(d) >= least)
+  if (alone) return [...skipped, alone]
+  let made = 0
+  const together = gains.filter(d => made < least && (made += grownBy(d)) > 0)
+  return made >= least ? [...skipped, ...together] : []
+}
+// Those pieces, found again in a read of another window
+export const movedMarked = (departures, pieces) => {
+  const same = (a, b) => grownBy(a) > 0 === grownBy(b) > 0 && a.refStart - b.refEnd <= STRUCTURAL_BP && b.refStart - a.refEnd <= STRUCTURAL_BP
+  return pieces.length === 0 ? departures : departures.map(d => (sized(d) && pieces.some(p => same(d, p)) ? { ...d, loaded: false, gap: true } : d))
+}
+
 const covers = (spans, a, b) => spans.some(([s, e]) => s <= a && e >= b)
 const less = (spans, cuts) => cuts.reduce((out, c) => out.flatMap(([a, b]) => (c.refEnd <= a || c.refStart >= b ? [[a, b]] : [[a, c.refStart], [c.refEnd, b]].filter(([s, e]) => s < e))), spans)
 // the stretches a haplotype's walks cover, less those across a gap
