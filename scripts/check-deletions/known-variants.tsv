@@ -29,6 +29,14 @@ human	GRCh38#0#chr4	68472920	68660620	1805	deleted	68508114	68625427	229	.	UGT2B
 human	GRCh38#0#chr6	31978000	32045000	644	deleted	31996629	32029366	46	copies set down beside the place they are skipped	C4: one whole copy, 32.7 kb. 46 have one C4 gene in their own CAT genes. Drawn in 155: 109 have another copy before it
 human	GRCh38#0#chr6	31978000	32045000	644	deleted	31984685	31991052	17	.	the first C4 gene, short: without the 6.4 kb HERV-K(C4) insertion. Dangel 1994; Sekar 2016
 human	GRCh38#0#chr6	31978000	32045000	644	deleted	32017423	32023790	225	.	the second C4 gene, short: without the 6.4 kb HERV-K(C4) insertion. Dangel 1994; Sekar 2016
+human	GRCh38#0#chr11	5237027	5265948	278	deleted	5249062	5253982	4	copies set down beside the place they are skipped	HBG1 and HBG2, the fetal globins, 4.9 kb. Drawn in 347: 343 have as much of their own 27 to 53 bp after it, and the three tested have the skipped sequence there
+human	GRCh38#0#chr8	6984549	7027653	414	deleted	6996787	7015890	48	copies set down beside the place they are skipped	19.1 kb among the alpha defensins. Drawn in 213: 165 have as much of their own beside it
+human	GRCh38#0#chr12	38791762	38818858	261	deleted	38803775	38806869	48	copies set down beside the place they are skipped	3.1 kb. Drawn in 396: 348 have as much of their own beside it
+human	GRCh38#0#chr13	66129343	66158619	282	deleted	66141366	66146641	23	copies set down beside the place they are skipped	5.3 kb. Drawn in 340: 317 have 5.3 to 6.5 kb of their own beside it
+human	GRCh38#0#chr13	83896297	83925410	280	deleted	83908353	83913465	1	copies set down beside the place they are skipped	5.1 kb. Drawn in 203: 202 have as much of their own beside it
+human	GRCh38#0#chr9	114310738	114341510	296	deleted	114322776	114329547	6	copies set down beside the place they are skipped	6.8 kb. Drawn in 159: 153 have as much of their own beside it
+human	GRCh38#0#chrX	55067936	55105870	365	deleted	55079940	55093873	2	copies set down beside the place they are skipped	13.9 kb. Drawn in 44: 42 have 17 kb of their own beside it
+human	GRCh38#0#chr15	75254345	75307754	514	deleted	75268941	75293217	97	copies set down beside the place they are skipped	24.3 kb. Drawn in 113: 16 have as much of their own beside it
 human	GRCh38#0#chr22	38953641	39001538	461	deleted	38962621	38992557	77	.	APOBEC3B, 29.9 kb. gnomAD DEL_chr22_a45c26a5, in 9%; Kidd 2007. 78 of 462 have none in their own CAT genes
 human	GRCh38#0#chr5	150817577	150849729	309	deleted	150823606	150843701	154	.	20.1 kb before IRGM. McCarroll 2008
 human	GRCh38#0#chr1	72286986	72359811	700	deleted	72300640	72346156	306	.	45.5 kb by NEGR1. gnomAD DEL_chr1_9470d2ff, the same two ends, in 62%
