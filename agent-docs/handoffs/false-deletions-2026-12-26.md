@@ -149,10 +149,12 @@ ruling:
 
 In the order I'd do them:
 
-1. **A blank view.** Human chr17:45.4-46.7 Mb, 1.3 Mb wide, draws nothing but
-   "Zoom in to about 210 kb", while 600 kb and 2.3 Mb draw. Where the walk file's
-   cut is refused for size, the plugin should draw the tier: `tierAt`, `cutFor`
-   and `refusedAt` in `LinearGraphDisplay/model.ts`
+1. **Blank views. Done, and held back.** Human chr17:45.4-46.7 Mb and
+   chr14:19.0-20.2 Mb draw nothing but a notice to zoom in, as the walk file's cut
+   is refused for its size. The plugin's branch `blank-view` (pushed, 292 tests of
+   the track pass) draws the tier there. Release it with the tiers of section 1 and
+   not before: at chr14:19.6 Mb the live tier has a known false deletion, which the
+   blank view hides today
 2. **Frequencies**, asked for by the owner. *Waits for the calls.* The count goes on an arc's own label
    ("32.7 kb, 46 hap."), since screenshots don't show a hover, and lines get
    thickness by haplotypes in the zoomed-out view. More labels were turned down.
