@@ -63,8 +63,9 @@ import os
 import subprocess
 import sys
 import tempfile
-from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 from functools import partial
+from pathlib import Path
 
 SEGMENTS = r"""$1=="S"{l=length($3);sn=so=sr="";for(i=4;i<=NF;i++){t=substr($i,1,5);v=substr($i,6)
 if(t=="LN:i:"&&$3=="*")l=v;else if(t=="SN:Z:")sn=v;else if(t=="SO:i:")so=v;else if(t=="SR:i:")sr=v}
@@ -85,8 +86,8 @@ TURNS = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{of[$1]=$2;from[$1]=$3;to[$1]=$4;bac
 /^W\t/{print $2"#"$3;last="";g=0;read[0]=read[1]=0;next} {way=substr($0,1,1)=="-";id=substr($0,2)} id in gap{g=1;next} !(id in of){next}
 {way=(way!=back[id]);if(last!=""&&(last!=of[id]||way!=was&&g))print "";else if(last!=""&&way!=was)print was?"S":"E",last,left,way?to[id]:from[id],read[0],read[1]
 read[way]+=to[id]-from[id];last=of[id];was=way;left=way?from[id]:to[id];g=0}"""
-# the reference's own W lines, by the sequences the first file names
-OWN = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{on[$1];next} ($2"#"$3"#"$4) in on"""
+# the steps the reference's own W lines take backwards, by the sequences the first file names
+OWN = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{on[$1];next} /^W\t/{own=($2"#"$3"#"$4) in on;next} own&&/^-/"""
 # the sequences each row of an index names: the one it is filed on, a link's two, a node's own
 NAMED = r"""{s=$1;if($4=="L")s=s FS $7 FS $11;else if(NF>8)s=s FS $7} !(s in seen){seen[s];print s}"""
 
@@ -283,7 +284,7 @@ def alleles_of(segments, links):
 def routes_missing(segments, links, is_held, is_drawn, below, skipped, beside):
     """Pairs of reference ends that a segment the tier lacks and its shortest way
     back from each side join by --below or more, and that no route of the tier's
-    links joins so, each with whether a link on it is beside a gap. Ties between
+    links joins so, each with whether a link on it is beside a gap, and its links. Ties between
     ways go by name, as the fold's do"""
     lacking = {n for n, s in segments.items() if s[1] and not is_held(s)}
     at = {}
@@ -382,17 +383,17 @@ def routes_missing(segments, links, is_held, is_drawn, below, skipped, beside):
         bp = length[name] + first[0] + last[0]
         if a[1] or b[1] or max(bp, abs(a[2] - b[2]) if a[0] == b[0] else 0) < below:
             continue
-        route, by_gap = [name], False
+        route, on = [name], set()
         for state, following in (((name, "S"), after_a), ((name, "E"), after_b)):
             while state:
                 left = end_of(*state)
                 entered = end_of(following[0], other[following[1]]) if following else ways[state][1]
-                by_gap |= min((left, entered), (entered, left)) in beside
+                on.add(min((left, entered), (entered, left)))
                 route.extend(following[:1] if following else ())
                 state, following = following, ways[following][2] if following else None
         if len(set(route)) == len(route):
             ends = min((a, b), (b, a))
-            pairs[ends] = max(pairs.get(ends, (0,)), (size(bp, a, b), bp, by_gap))
+            pairs[ends] = max(pairs.get(ends, (0,)), (size(bp, a, b), bp, not beside.isdisjoint(on), sorted(on)))
     return [(a, b, *found) for (a, b), found in pairs.items() if not holds(a, b)]
 
 
@@ -414,28 +415,36 @@ def landings(e, leads, beyond, beside):
     return found
 
 
-def beside_gaps(args, n_runs):
-    """The pairs of segments, in name order, that W lines step between only on a detour with a gap"""
-    on_reference = [c[4] for c in awk('$4=="N"&&$6==0', args.index)]
+def over_walks(args, steps, program, *files, unique=False):
+    """The lines an awk program prints over the W lines of a graph, each a row and then its steps, a row each, as `steps`
+    parts them. The walks are dealt out among --jobs of it, which takes the most of the time on a base-level graph"""
+    with tempfile.TemporaryDirectory() as folder:
+        for i, names in enumerate(files):
+            with open(f"{folder}/in{i}", "w") as out:
+                out.writelines(f"{name}\n" for name in names)
+        named = " ".join(f"{folder}/in{i}" for i in range(len(files)))
+        each = f'{steps} | awk "$PROGRAM" {named} - {"| sort -u " if unique else ""}> $FILE'
+        reader = "zcat" if args.gfa.endswith(".gz") else "cat"
+        command = f'{reader} "$0" | grep "^W" | split -n r/{args.jobs} --filter="$EACH" - {folder}/out'
+        env = os.environ | {"LC_ALL": "C", "SHELL": "/bin/bash", "PROGRAM": program, "EACH": f"set -o pipefail; {each}"}
+        if subprocess.run(["bash", "-o", "pipefail", "-c", command, args.gfa], env=env).returncode:
+            sys.exit(f"{args.gfa}: its W lines could not be read")
+        for part in sorted(Path(folder).glob("out*")):
+            with open(part) as rows:
+                yield from (row.rstrip("\n") for row in rows)
+
+
+def beside_gaps(args, n_runs, on_reference):
+    """The pairs of segments, in name order, that W lines step between only on a detour with a gap. The reference's
+    segments are each a name, its sequence, and where it starts and ends"""
+    on_reference = [c[0] for c in on_reference]
     holds = set(n_runs) - set(on_reference)
-
-    def steps(*names):
-        with tempfile.TemporaryDirectory() as folder:
-            files = [f"{folder}/{i}" for i in range(len(names))]
-            for path, some in zip(files, names):
-                with open(path, "w") as out:
-                    out.writelines(f"{name}\n" for name in some)
-            reader = "zcat" if args.gfa.endswith(".gz") else "cat"
-            command = f"{reader} \"$0\" | grep '^W' | tr '<>' '\\n\\n' | awk \"$1\" \"${{@:2}}\" - | sort -u"
-            with subprocess.Popen(["bash", "-o", "pipefail", "-c", command, args.gfa, DETOURS, *files],
-                                  stdout=subprocess.PIPE, text=True) as run:
-                yield from (line.rstrip("\n") for line in run.stdout)
-
     if not holds:
         return set()
-    beside = set(steps(holds, on_reference))
+    steps = partial(over_walks, args, r"tr '<>' '\n\n'", DETOURS, holds, on_reference, unique=True)
+    beside = set(steps())
     both_ways = beside | {" ".join(pair.split(" ")[::-1]) for pair in beside}
-    taken = {tuple(sorted(pair.split(" "))) for pair in steps(holds, on_reference, both_ways)}
+    taken = {tuple(sorted(pair.split(" "))) for pair in steps(both_ways)}
     return {tuple(sorted(pair.split(" "))) for pair in beside} - taken
 
 
@@ -448,59 +457,44 @@ def named_turn(a, b):
     return (a[0], a[3], *sorted((a[2], b[2])))
 
 
-def turns_of_walks(args, n_runs):
+def turns_of_walks(args, n_runs, on_reference):
     """The turns of inversions, each its sequence, side, and two places, by the W lines of a graph"""
-    reader = "zcat" if args.gfa.endswith(".gz") else "cat"
-
-    def lines(command, program, *files):
-        command = f'{reader} "$0" | grep "^W" | {command}'
-        with subprocess.Popen(["bash", "-o", "pipefail", "-c", command, args.gfa, program, *files],
-                              stdout=subprocess.PIPE, text=True, env=os.environ | {"LC_ALL": "C"}) as run:
-            yield from (line.rstrip("\n") for line in run.stdout)
-
     steps = r"""sed 's/>/\n+/g;s/</\n-/g'"""
-    with tempfile.TemporaryDirectory() as folder:
-        names, places, holds = (f"{folder}/{name}" for name in ("names", "places", "holds"))
-        on_reference = [(c[4], *c[:3]) for c in awk('$4=="N"&&$6==0', args.index)]
-        with open(names, "w") as out:
-            out.writelines(f"{name}\n" for name in {c[1] for c in on_reference})
-        # the segments the reference's own W lines read backwards
-        turned_round = {line[1:] for line in lines(f'awk "$1" "$2" - | {steps}', OWN, names) if line[0] == "-"}
-        with open(places, "w") as out:
-            out.writelines("\t".join((*c, "1" if c[0] in turned_round else "0")) + "\n" for c in on_reference)
-        with open(holds, "w") as out:
-            out.writelines(f"{name}\n" for name in set(n_runs) - {c[0] for c in on_reference})
-        del on_reference
-        found, waiting, within, alone, whose = set(), [], (0, 0), collections.defaultdict(set), None
-        for row in itertools.chain(lines(f'{steps} | awk "$1" "$2" "$3" -', TURNS, places, holds), [""]):
-            if " " not in row:
-                alone[whose] |= {(of, side, *sorted((left, landed))) for side, of, left, landed, _ in waiting}
-                waiting, within, whose = [], (0, 0), row or whose
+    # the segments the reference's own W lines read backwards
+    backwards = over_walks(args, steps, OWN, {c[1] for c in on_reference}, unique=True)
+    turned_round = {row[1:] for row in backwards}
+    places = ["\t".join((*c, "1" if c[0] in turned_round else "0")) for c in on_reference]
+    holds = set(n_runs) - {c[0] for c in on_reference}
+    found, waiting, within, alone, whose = set(), [], (0, 0), collections.defaultdict(set), None
+    for row in itertools.chain(over_walks(args, steps, TURNS, places, holds), [""]):
+        if " " not in row:
+            alone[whose] |= {(of, side, *sorted((left, landed))) for side, of, left, landed, _ in waiting}
+            waiting, within, whose = [], (0, 0), row or whose
+            continue
+        side, sequence, *numbers = row.split(" ")
+        left, landed, *read = map(int, numbers)
+        # but for what an inversion within one still open reads
+        read = tuple(bp - inner for bp, inner in zip(read, within))
+        for at in reversed(range(len(waiting))):
+            other, _, before, went, had = waiting[at]
+            if other == side:
                 continue
-            side, sequence, *numbers = row.split(" ")
-            left, landed, *read = map(int, numbers)
-            # but for what an inversion within one still open reads
-            read = tuple(bp - inner for bp, inner in zip(read, within))
-            for at in reversed(range(len(waiting))):
-                other, _, before, went, had = waiting[at]
-                if other == side:
-                    continue
-                # what lies between the two, as the walk that comes to them reading forward has it
-                inner = (left, went) if side == "S" else (went, left)
-                outer = (before, landed) if side == "S" else (landed, before)
-                forward, backward = (now - then for now, then in zip(read, had))
-                if side == "E":
-                    forward, backward = backward, forward
-                if min(inner[1], outer[1]) - max(inner[0], outer[0]) >= args.below and backward > forward:
-                    del waiting[at:]
-                    within = tuple(bp + now - then for bp, now, then in zip(within, read, had))
-                    found |= {(sequence, side, *sorted((left, landed))), (sequence, other, *sorted((before, went)))}
-                    break
-            else:
-                if waiting and waiting[-1][0] != side and abs(waiting[-1][2] - landed) < args.below:
-                    waiting.pop()
-                elif abs(left - landed) >= args.below:
-                    waiting.append((side, sequence, left, landed, read))
+            # what lies between the two, as the walk that comes to them reading forward has it
+            inner = (left, went) if side == "S" else (went, left)
+            outer = (before, landed) if side == "S" else (landed, before)
+            forward, backward = (now - then for now, then in zip(read, had))
+            if side == "E":
+                forward, backward = backward, forward
+            if min(inner[1], outer[1]) - max(inner[0], outer[0]) >= args.below and backward > forward:
+                del waiting[at:]
+                within = tuple(bp + now - then for bp, now, then in zip(within, read, had))
+                found |= {(sequence, side, *sorted((left, landed))), (sequence, other, *sorted((before, went)))}
+                break
+        else:
+            if waiting and waiting[-1][0] != side and abs(waiting[-1][2] - landed) < args.below:
+                waiting.pop()
+            elif abs(left - landed) >= args.below:
+                waiting.append((side, sequence, left, landed, read))
     return found.union(*(turns_by_order(turns, args.below) for turns in alone.values()))
 
 
@@ -818,6 +812,49 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         found = [way for way in found if abs(way[1][2] - way[2][2]) >= args.below and is_for_a_gap(*way)]
         return in_place(*min(found)) if found else None
 
+    def links_over_a_gap(some):
+        """The same by link, of some that are most of a way, which can be thousands: each place on the reference that
+        their part of the graph meets is searched from once, and not each link"""
+        met, ahead = set(), [e for k in some for e in k if e[1]]
+        places = set()
+        while ahead:
+            e = ahead.pop()
+            if e in met:
+                continue
+            met |= {e, beyond[e]}
+            for b in (*kept_leads.get(e, ()), *kept_leads.get(beyond[e], ())):
+                (ahead.append if b[1] else places.add)(b)
+        if len(places) > len(some):
+            return {k: link_over_a_gap(k) for k in some}
+        # by an end, how far it is to each place on from it, as landings has it
+        to = collections.defaultdict(dict)
+        for at in places:
+            seen, heap = set(), [(0, e, (min(e, at), max(e, at)) in beside) for e in kept_leads[at] if e[1]]
+            heapq.heapify(heap)
+            while heap:
+                bp, e, by_gap = heapq.heappop(heap)
+                if (e, by_gap) in seen:
+                    continue
+                seen.add((e, by_gap))
+                to[e][at, by_gap] = bp
+                entered = beyond[e]
+                for b in kept_leads.get(entered, ()):
+                    if b[1]:
+                        now = by_gap or (min(b, entered), max(b, entered)) in beside
+                        heapq.heappush(heap, (bp + abs(e[2] - entered[2]), b, now))
+        # of two places, whether a way with nothing of its own between them would be over a gap
+        places |= {e for k in some for e in k if not e[1]}
+        across = {a: [b for b in places if abs(a[2] - b[2]) >= args.below and is_for_a_gap(0, a, b, True)] for a in places}
+        over = {}
+        for k in some:
+            own = sum(abs(beyond[e][2] - e[2]) for e in k if e[1])
+            one, other = (to[beyond[e]] if e[1] else {(e, False): 0} for e in k)
+            found = [(m + other[b, j] + own, a, b, i or j or k in beside) for (a, i), m in one.items()
+                     for b in across[a] for j in (False, True) if (b, j) in other]
+            found = [way for way in found if is_for_a_gap(*way)]
+            over[k] = in_place(*min(found)) if found else None
+        return over
+
     def ways_through(ends, without):
         """The ways back from the ends of an allele: the nearest, but where these lead round a turn the nearest from
         an end of the reference to a start"""
@@ -864,7 +901,7 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         both = {pair for a, b in added for pair in ((a, b), (b, a))}
         for a, b in both:
             kept_leads[a].append(b)
-        over = {k: link_over_a_gap(k) for k in on}
+        over = links_over_a_gap(on)
         for a, b in both:
             kept_leads[a].remove(b)
         return {k: way for k, way in over.items() if way}
@@ -936,7 +973,7 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
         last = bisect.bisect_left(spans, (stop, 0))
         return sum(max(0, min(stop, b) - max(start, a)) for a, b in spans[first:last]) >= stop - start
 
-    for a, b, bp, own, by_gap in routes_missing(segments, links, is_held, is_drawn, args.below, skipped, beside):
+    for a, b, bp, own, by_gap, on in routes_missing(segments, links, is_held, is_drawn, args.below, skipped, beside):
         if args.straight_turns and is_turn(a, b, args.below):
             continue
         what = f"route {a[0]}:{a[2]} to {b[0]}:{b[2]}, {abs(a[2] - b[2])} bp"
@@ -944,6 +981,8 @@ def check(args, n_runs, pairs_by_gaps, turns_walked, sequences, changes, tier, t
             let_go.append(f"{what}: {own} bp in place of it, {bp} bp without its N")
         elif by_gap and is_for_a_gap(own, a, b, by_gap):
             let_go.append(f"{what}: {own} bp in place of it, beside a gap")
+        elif cuts_ways and (over := joined_over_a_gap(on)):
+            let_go.append(f"{what}: with it the tier has {next(iter(over.values()))}")
         else:
             problems["missing"].append(what)
     for (sequence, rank), run in runs:
@@ -992,11 +1031,11 @@ def main():
         with ProcessPoolExecutor(args.jobs) as pool:
             groups = groups_of(args, pool, sequences, changes, tier, tier_links)
             print(f"groups of sequences that links join: {len(groups)}", flush=True)
-            # each reads all the walks of a graph, which takes the most of the time
-            with ThreadPoolExecutor() as readers:
-                walked = readers.submit(turns_of_walks, args, n_runs) if args.straight_turns else None
-                pairs_by_gaps = beside_gaps(args, n_runs) if args.drop_n_skips else set()
-            walked = walked and walked.result()
+            of_walks = args.drop_n_skips or args.straight_turns
+            on_reference = [(c[4], *c[:3]) for c in awk('$4=="N"&&$6==0', args.index)] if of_walks else []
+            pairs_by_gaps = beside_gaps(args, n_runs, on_reference) if args.drop_n_skips else set()
+            walked = turns_of_walks(args, n_runs, on_reference) if args.straight_turns else None
+            del on_reference
             results = list(pool.map(partial(check, args, n_runs, pairs_by_gaps, walked), *zip(*groups)))
     else:
         results = [check(args, n_runs, set(), None, None, changes, tier, tier_links)]
