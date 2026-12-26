@@ -131,21 +131,14 @@ from before 22:10 EST on 25 December came from a broken test.
 
 ## 4. Needs no server
 
-**Whether calling moves out of the viewer is the owner's to rule.** They said it
-belongs in an outside program. The session "Deletion and inversion film" has a
-spike (`spikes/jumpcall`, branch `spike-calls`), under review and not to be built
-on. It has 17 of 19 human places exact, where core 40.3.0 has 12, but part of the
-table came from the graph too. It leans to an ordinary VCF or BED track beside
-the graph, and to published calls before our own: HPRC release 2 has PAV, dipcall
-and SVIM-asm calls for each person, made from the assemblies. Until there is a
-ruling:
+**Calling stays where it is, for now.** On 2026-12-26 a file of outside calls
+(PAV) and loops painted with the reference they match were both tried and
+dropped: `false-deletions-site-tables-lanes-2026-12-26.md` says why. The rules
+and words of core 40.3.0 stay until the owner picks others. So:
 
 - add no calling rule to bandage-core, and leave `skippedReference.ts` as it is
-- hold what is marked *waits for the calls* below
-- don't cut refuted places out of cattle's walks (section 2, `finish.sh`): that
-  session and I would keep them as published, with the skip drawn and called a
-  skip. The verdicts in `judged.tsv` are worth having either way, since jumpcall
-  can't read minigraph's graphs
+- don't cut refuted places out of cattle's walks (section 2, `finish.sh`). The
+  verdicts in `judged.tsv` are worth having either way
 
 In the order I'd do them:
 
@@ -155,7 +148,7 @@ In the order I'd do them:
    the track pass) draws the tier there. Release it with the tiers of section 1 and
    not before: at chr14:19.6 Mb the live tier has a known false deletion, which the
    blank view hides today
-2. **Frequencies**, asked for by the owner. *Waits for the calls.* The count goes on an arc's own label
+2. **Frequencies**, asked for by the owner. The count goes on an arc's own label
    ("32.7 kb, 46 hap."), since screenshots don't show a hover, and lines get
    thickness by haplotypes in the zoomed-out view. More labels were turned down.
    The counts come from an events file for each page (`gfa-to-tabix events`, 0.4
@@ -163,7 +156,7 @@ In the order I'd do them:
    `frequency/match.py` matches 73 to 98% of a tier's marks. A count is too low
    where ends differ by over 1 kb. Pictures before it goes live. Tell "C4 tube map
    key placement" before touching the thickness rows of graphKey.ts
-3. **The word "deletion" in the tube map.** *Waits for the calls.* It reads only
+3. **The word "deletion" in the tube map.** Waits for the owner's wording. It reads only
    the view, so a deletion over a third of it says "skips"
 4. **Dog chr15:17.12 Mb:** the inversion's arrow covers 25.5 kb, of which 15.8 kb
    are reversed (`pictures/dog15.mjs`). The label is right, the arrow is not
@@ -171,16 +164,18 @@ In the order I'd do them:
    about 350 kb or more calls no skip a deletion: UGT2B17 reads "skips 117 kb" at
    600 kb and "deletion 117 kb" at 195 kb. The plugin took the reference's gaps as
    unknown past 1 Mb of read. It now reads them off the .2bit's own list, 70 kB
-   (`twoBitRunsOfN.ts`, on the plugin's main). Release it once the site's deploy of
-   2026-12-26 is through, and look at that place on the live page at both widths:
+   (`twoBitRunsOfN.ts`, on the plugin's main). Release it once `turned-copies` has
+   measured how often the graph's "deletion" is false where the copy stands further
+   off or turned round, and look at that place on the live page at both widths:
    check-deletions.sh hands the gaps to the core itself, so it can't see this.
    HLA-DRB is not slower with 14.8.0, by one round of timings
 6. bandage-core 40.3.0 in panbandage, ggbandage and jb2hubs. jb2hubs only after
    the deploy. The session that had this is closed
 7. An ADR for what "deletion" means: reference that a haplotype lacks at this
    place. Anything else, or not known, is "skips"
-8. **Copies told apart by their sequence.** *This is what the caller does.* 10 rows
-   of the table wait for it.
+8. **Copies told apart by their sequence.** 10 rows of the table wait for it. The
+   list of moved copies that jb2hubs' branch `turned-copies` makes from people's
+   contigs could tell the graph, if the walk file carried it. Not proposed yet.
    Worst are human chr13:66.14 Mb (255 for 23) and chrX:55.08 Mb (44 for 2). Size
    alone can't decide it further off than one length of the skip. Then the
    reference turned round at chr11:50.15 Mb
