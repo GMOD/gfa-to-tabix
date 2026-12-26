@@ -25,20 +25,20 @@
 # True, and drawn from the walk file
 human	GRCh38#0#chr1	152480000	152685000	1035	deleted	152583073	152615256	264	.	LCE3B and LCE3C, 32.2 kb. gnomAD DEL_chr1_c6a056d8, 32,199 bp in 41%; de Cid 2009. With the 67.3 kb one, 270 of 462 have neither gene in their own CAT genes
 human	GRCh38#0#chr1	152480000	152685000	1035	deleted	152549246	152616553	6	.	LCE3, 67.3 kb. gnomAD DEL_chr1_2c04aec0, 67,304 bp
-human	GRCh38#0#chr1	109664000	109722000	284	deleted	109683912	109702357	307	copies set down beside the place they are skipped	GSTM1, 18.4 kb, 66%. gnomAD DEL_chr1_7ab3bc7b, 64%. 305 of 462 have no GSTM1 in their own CAT genes. Drawn in 391: 84 have it 20 bp on
+human	GRCh38#0#chr1	109664000	109722000	284	deleted	109683912	109702357	307	copies told apart by their sequence	GSTM1, 18.4 kb, 66%. gnomAD DEL_chr1_7ab3bc7b, 64%. 305 of 462 have no GSTM1 in their own CAT genes. Drawn in 391: 84 have it 20 bp on
 human	GRCh38#0#chr1	196673000	196930000	1303	deleted	196759449	196844133	128	copies told apart by their sequence	CFHR3 and CFHR1, 84.7 kb. Hughes 2006; gnomAD DEL_chr1_04532a11. Drawn in 139: 11 have CFHR3 and lack CFHR1 and CFHR4, by their assemblies and by their own CAT genes, which have no CFHR3 in 127 of 462. CHM13 is the 128th
 human	GRCh38#0#chr4	68389000	68744000	1805	deleted	68508114	68625427	229	.	UGT2B17, 117 kb. gnomAD DEL_chr4_e841862e, 117,314 bp in 35%. The same 229 have no UGT2B17 in their own CAT genes
-human	GRCh38#0#chr6	31962000	32064000	644	deleted	31996629	32029366	46	copies set down beside the place they are skipped	C4: one whole copy, 32.7 kb. 46 have one C4 gene in their own CAT genes. Drawn in 155: 109 have another copy before it
+human	GRCh38#0#chr6	31962000	32064000	644	deleted	31996629	32029366	46	.	C4: one whole copy, 32.7 kb. 46 have one C4 gene in their own CAT genes. Drawn in 155: 109 have another copy before it
 human	GRCh38#0#chr6	31962000	32064000	644	deleted	31984685	31991052	17	.	the first C4 gene, short: without the 6.4 kb HERV-K(C4) insertion. Dangel 1994; Sekar 2016
 human	GRCh38#0#chr6	31962000	32064000	644	deleted	32017423	32023790	225	.	the second C4 gene, short: without the 6.4 kb HERV-K(C4) insertion. Dangel 1994; Sekar 2016. 20 more lack it and have a third C4 copy of their own set down there, short as well, drawn as a loop of 26.4 kb: 245 in all, as their assemblies' C4 genes say
-human	GRCh38#0#chr11	5237027	5265948	278	deleted	5249062	5253982	4	copies set down beside the place they are skipped	HBG1 and HBG2, the fetal globins, 4.9 kb. Drawn in 347: 343 have as much of their own 27 to 53 bp after it, and the three tested have the skipped sequence there
-human	GRCh38#0#chr8	6976000	7036000	414	deleted	6996787	7015890	48	copies set down beside the place they are skipped	19.1 kb among the alpha defensins. Drawn in 213: 165 have as much of their own beside it
-human	GRCh38#0#chr12	38791762	38818858	261	deleted	38803775	38806869	48	copies set down beside the place they are skipped	3.1 kb. Drawn in 396: 348 have as much of their own beside it
-human	GRCh38#0#chr13	66129343	66158619	282	deleted	66141366	66146641	23	copies set down beside the place they are skipped	5.3 kb. Drawn in 340: 317 have 5.3 to 6.5 kb of their own beside it
-human	GRCh38#0#chr13	83896297	83925410	280	deleted	83908353	83913465	1	copies set down beside the place they are skipped	5.1 kb. Drawn in 203: 202 have as much of their own beside it
-human	GRCh38#0#chr9	114310738	114341510	296	deleted	114322776	114329547	6	copies set down beside the place they are skipped	6.8 kb. Drawn in 159: 153 have as much of their own beside it
-human	GRCh38#0#chrX	55065000	55109000	365	deleted	55079940	55093873	2	copies set down beside the place they are skipped	13.9 kb. Drawn in 44: 42 have 17 kb of their own beside it
-human	GRCh38#0#chr15	75243000	75319000	514	deleted	75268941	75293217	97	copies set down beside the place they are skipped	24.3 kb. Drawn in 113: 16 have as much of their own beside it
+human	GRCh38#0#chr11	5237027	5265948	278	deleted	5249062	5253982	4	.	HBG1 and HBG2, the fetal globins, 4.9 kb. Drawn in 347: 343 have as much of their own 27 to 53 bp after it, and the three tested have the skipped sequence there
+human	GRCh38#0#chr8	6976000	7036000	414	deleted	6996787	7015890	48	copies told apart by their sequence	19.1 kb among the alpha defensins. Drawn in 213: 165 have as much of their own beside it
+human	GRCh38#0#chr12	38791762	38818858	261	deleted	38803775	38806869	48	.	3.1 kb. Drawn in 396: 348 have as much of their own beside it
+human	GRCh38#0#chr13	66129343	66158619	282	deleted	66141366	66146641	23	copies told apart by their sequence	5.3 kb. Drawn in 340: 317 have 5.3 to 6.5 kb of their own beside it
+human	GRCh38#0#chr13	83896297	83925410	280	deleted	83908353	83913465	1	.	5.1 kb. Drawn in 203: 202 have as much of their own beside it
+human	GRCh38#0#chr9	114310738	114341510	296	deleted	114322776	114329547	6	copies told apart by their sequence	6.8 kb. Drawn in 159: 153 have as much of their own beside it
+human	GRCh38#0#chrX	55065000	55109000	365	deleted	55079940	55093873	2	copies told apart by their sequence	13.9 kb. Drawn in 44: 42 have 17 kb of their own beside it
+human	GRCh38#0#chr15	75243000	75319000	514	deleted	75268941	75293217	97	.	24.3 kb. Drawn in 113: 16 have as much of their own beside it
 human	GRCh38#0#chr22	38931000	39024000	461	deleted	38962621	38992557	77	.	APOBEC3B, 29.9 kb. gnomAD DEL_chr22_a45c26a5, in 9%; Kidd 2007. 78 of 462 have none in their own CAT genes
 human	GRCh38#0#chr5	150802000	150865000	309	deleted	150823606	150843701	154	.	20.1 kb before IRGM. McCarroll 2008
 human	GRCh38#0#chr1	72254000	72393000	700	deleted	72300640	72346156	306	.	45.5 kb by NEGR1. gnomAD DEL_chr1_9470d2ff, the same two ends, in 62%
@@ -51,8 +51,8 @@ arabidopsis	TAIR10#0#Chr5	14345000	14800000	3846	deleted	14405559	14464858	26	.	
 cattle	bosTau9#0#chr9	71600000	72000000	3846	deleted	71959500	71977972	11	.	18.5 kb that 11 lack
 tomato	MicroTom#1#chr6	14220000	14290000	673	deleted	14253745	14264637	2	.	10.9 kb that 2 lack
 fly	dm6#0#chr2R	3230000	3255000	240	deleted	3239922	3242599	2	copies told apart by their sequence	2.7 kb. Drawn in 14: 12 have as much of their own 3.5 kb after it. BDSC_5295's contig aligned to dm6 has no net loss here
-fly	dm6#0#chr3R	25716000	25751000	336	deleted	25725879	25734986	29	.	9.1 kb transposon that only dm6 has here, between two copies of ACTGT. BDSC_576 has one like it 6.6 kb on, between two of CGTAT: a loss and a gain, not a moved copy
-fly	dm6#0#chrX	3484000	3520000	346	deleted	3493141	3502247	28	.	9.1 kb transposon between two copies of GGAAT, which 28 of 29 strains have once. BOG1_A2 has one like it 9.1 kb on
+fly	dm6#0#chr3R	25716000	25751000	336	deleted	25725879	25734986	29	copies told apart by their sequence	9.1 kb transposon that only dm6 has here, between two copies of ACTGT. BDSC_576 has one like it 6.6 kb on, between two of CGTAT: a loss and a gain, not a moved copy. One less is said to lack it, for its like-sized piece nearby
+fly	dm6#0#chrX	3484000	3520000	346	deleted	3493141	3502247	28	copies told apart by their sequence	9.1 kb transposon between two copies of GGAAT, which 28 of 29 strains have once. BOG1_A2 has one like it 9.1 kb on. One less is said to lack it, for its like-sized piece nearby
 # False, and once drawn from the walk file
 human	GRCh38#0#chr22	24600000	26000000	18000	not	25284786	25367667	.	.	82.9 kb that HG01243 has, clipped out of the graph. Its contig aligns there unbroken at 99.6%
 human	GRCh38#0#chr1	103000000	104400000	14100	not	103676921	103714600	.	.	37.7 kb that NA20346 has: it jumps back for an extra amylase copy
@@ -62,7 +62,7 @@ human	GRCh38#0#chr16	30100000	30500000	3846	not	30311847	33912805	.	.	3.6 Mb ove
 mouse	mm39#0#chrX	31250000	31520000	2596	not	31386856	122118295	.	.	90.7 Mb over a break of 7 bp in C57BL/6NJ
 mouse	mm39#0#chrX	31250000	31520000	2596	not	31430581	122118295	.	.	90.7 Mb over a break in DBA/2J
 mouse	mm39#0#chrX	122298000	123698000	14100	not	123131528	125735547	.	.	2.6 Mb over a gap in an assembly
-mouse	mm39#0#chrX	122298000	123698000	14100	skipped	123418467	123562968	.	bandage-core 40.2.1	145 kb in CAST/EiJ, whose contig turns round there at a break
+mouse	mm39#0#chrX	122298000	123698000	14100	skipped	123418467	123562968	.	.	145 kb in CAST/EiJ, whose contig turns round there at a break
 mouse	mm39#0#chr6	19950000	20350000	3846	not	20152600	79801139	.	.	59.6 Mb over a break
 mouse	mm39#0#chr14	69450000	69750000	2885	not	69491735	69709985	.	.	218 kb over a gap in 6 assemblies
 mouse	mm39#0#chr14	69450000	69750000	2885	not	63525859	69697459	.	.	6.2 Mb over a gap in an assembly
@@ -71,10 +71,10 @@ fly	dm6#0#chr3R	2600000	3000000	3846	not	2806373	3058177	.	.	252 kb over a gap i
 rice	Nipponbare#0#chr11	26100000	26330000	3846	not	26295998	26366087	.	.	70.1 kb over a gap in the assembly of CW06
 arabidopsis	TAIR10#0#Chr1	13900000	14300000	3846	not	14123903	15288809	.	.	1.2 Mb over a gap in the assembly of Areeiro-1
 tomato	MicroTom#1#chr8	15664000	17064000	14100	not	16204717	36039329	.	.	19.8 Mb in huaylasense LA1982, whose contig turns round there at a break
-human	GRCh38#0#chr10	47757868	47892868	1298	not	47780368	47870368	.	gaps in the reference in the graph track	90 kb of which every base is N in GRCh38, drawn as replaced in 459
+human	GRCh38#0#chr10	47757868	47892868	1298	not	47780368	47870368	.	.	90 kb of which every base is N in GRCh38, drawn as replaced in 459
 human	GRCh38#0#chr11	50112543	50366557	2442	not	50154879	50324222	.	the reference turned round, in the graph track	169 kb that 155 haplotypes have, turned round
-human	GRCh38#0#chr22	22019491	23080144	10199	skipped	22196266	22903368	.	bandage-core 40.2.1	HG03470 has 703,614 of these 707,102 bp on another contig
-dog	canFam4#0#chr26	25754950	26373763	5950	skipped	25858085	26270627	.	bandage-core 40.2.1	Sonar has 388 of these 413 kb on another pass of its contig
+human	GRCh38#0#chr22	22019491	23080144	10199	skipped	22196266	22903368	.	.	HG03470 has 703,614 of these 707,102 bp on another contig
+dog	canFam4#0#chr26	25754950	26373763	5950	skipped	25858085	26270627	.	.	Sonar has 388 of these 413 kb on another pass of its contig
 cattle	bosTau9#0#chr27	6125000	6575000	4327	not	6345695	7202077	.	the cattle walk file with gaps	856 kb in Gaur, whose assembly has 577 kb of N from 6,606,404. Its next contig holds the stretch
 tomato	MicroTom#1#chr1	15631178	15976301	3318	not	15803739	16187210	.	.	383 kb over two alignments that touch, in chmielewskii_LA1028
 tomato	MicroTom#1#chr1	16712477	16784800	695	not	16748638	16828997	.	.	80 kb over two alignments that touch, in chmielewskii_LA1028
@@ -110,12 +110,12 @@ tomato	MicroTom#1#chr8	9958414	10358414	3846	not	10158414	12923196	.	.	2.8 Mb ov
 tomato	MicroTom#1#chr8	25920617	25947539	259	not	25934078	25963992	.	.	30 kb over two alignments that touch, in neorickii_LA0735
 tomato	MicroTom#1#chr9	42507209	42907209	3846	not	42707209	44500812	.	.	1.8 Mb over two alignments that touch, in peruvianum_LA0111
 tomato	MicroTom#1#chr9	56017332	56417332	3846	not	56217332	56784281	.	.	567 kb over two alignments that touch, in huaylasense_LA1982
-mouse	mm39#0#chr4	146560450	147170734	5868	skipped	146812919	146826596	.	bandage-core 40.2.1	13.7 kb in LP/J and 129S1, whose contigs turn round at a break beside it
-mouse	mm39#0#chrX	168820693	168945288	1198	not	168859022	168909035	.	gaps in the reference in the graph track	50 kb of N in mm39, where NZO and BALB/c turn round at a break
-tomato	MicroTom#1#chr11	42460321	43538150	10364	skipped	42756547	43093288	.	bandage-core 40.2.1	337 kb in neorickii LA0735, whose contig turns round at a break
-tomato	MicroTom#1#chr6	22625174	23866620	11937	skipped	23357788	23525771	.	bandage-core 40.2.1	168 kb in pennellii LA0716, whose contig turns round at a break
-tomato	MicroTom#1#chr6	2099321	2987686	8542	skipped	2343875	2405759	.	bandage-core 40.2.1	61.9 kb in neorickii LA0735, whose contig turns round at a break
-tomato	MicroTom#1#chr1	21295524	22143237	8151	skipped	21528991	21578616	.	bandage-core 40.2.1	49.6 kb in pennellii LA0716, whose contig turns round at a break
+mouse	mm39#0#chr4	146560450	147170734	5868	skipped	146812919	146826596	.	.	13.7 kb in LP/J and 129S1, whose contigs turn round at a break beside it
+mouse	mm39#0#chrX	168820693	168945288	1198	not	168859022	168909035	.	.	50 kb of N in mm39, where NZO and BALB/c turn round at a break
+tomato	MicroTom#1#chr11	42460321	43538150	10364	skipped	42756547	43093288	.	.	337 kb in neorickii LA0735, whose contig turns round at a break
+tomato	MicroTom#1#chr6	22625174	23866620	11937	skipped	23357788	23525771	.	.	168 kb in pennellii LA0716, whose contig turns round at a break
+tomato	MicroTom#1#chr6	2099321	2987686	8542	skipped	2343875	2405759	.	.	61.9 kb in neorickii LA0735, whose contig turns round at a break
+tomato	MicroTom#1#chr1	21295524	22143237	8151	skipped	21528991	21578616	.	.	49.6 kb in pennellii LA0716, whose contig turns round at a break
 tomato	MicroTom#1#chr9	22564403	22604403	385	not	22598923	22609884	.	.	11 kb over two alignments that touch, in pennellii_LA0716
 human	GRCh38#0#chr1	161500000	161640000	1346	not	161510085	161591409	.	copies told apart by their sequence	FCGR, 81.3 kb in 41 haplotypes. 39 of them do lack 81 kb, by their CAT genes, but the copy with FCGR3B, 81 kb further on: the four aligned have FCGR2A and FCGR3A
 human	GRCh38#0#chr11	1769956	2169956	3846	skipped	1894044	1915719	.	copies told apart by their sequence	21.7 kb that all 463 have turned round, 24 kb further on: each assembly's own bases have it on the other strand from both sides (scripts/film/count-copies.mjs). It stood as a true deletion that only GRCh38 escapes
