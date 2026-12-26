@@ -72,22 +72,27 @@ if(t=="LN:i:"&&$3=="*")l=v;else if(t=="SN:Z:")sn=v;else if(t=="SO:i:")so=v;else 
 print "S",$2,l,sn,so,sr} $1=="L"{print "L",$2,$3,$4,$5}"""
 N_RUNS = r"""$1=="S"{at=0;while(match($3,/[Nn]+/)){print $2,at+RSTART-1,at+RSTART+RLENGTH-1
 at+=RSTART+RLENGTH-1;$3=substr($3,RSTART+RLENGTH)}}"""
-# The steps of W lines, one a row, which a row that starts with W parts. The first two files name
-# the segments that hold a gap and the reference's. Prints the neighbours on each detour from the
-# reference that has a gap, or with a third file those of its pairs that a detour with none has
-DETOURS = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{gap[$1];next} FILENAME==ARGV[2]{on[$1];next} FILENAME!="-"{asked[$1];third=1;next}
-function done(i){if(g!=third)for(i=0;i<n;i++)print pair[i];n=g=0} /^W\t/{done();last="";next}
-{if(last!=""){k=last" "$1;if(!third||k in asked)pair[n++]=k} last=$1;if($1 in gap)g=1;if($1 in on)done()} END{done()}"""
-# The turns of W lines, by the places of the reference's segments in the first file: the side they
-# leave and land by, the sequence, where they leave and where they land, and the bp of reference read
-# each way by then. A walk starts with a row that names its haplotype, and an empty one parts two
-# sequences, and what is either side of a turn with a gap on it, whose segments the second file names
-TURNS = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{of[$1]=$2;from[$1]=$3;to[$1]=$4;back[$1]=$5;next} FILENAME==ARGV[2]{gap[$1];next}
-/^W\t/{print $2"#"$3;last="";g=0;read[0]=read[1]=0;next} {way=substr($0,1,1)=="-";id=substr($0,2)} id in gap{g=1;next} !(id in of){next}
-{way=(way!=back[id]);if(last!=""&&(last!=of[id]||way!=was&&g))print "";else if(last!=""&&way!=was)print was?"S":"E",last,left,way?to[id]:from[id],read[0],read[1]
-read[way]+=to[id]-from[id];last=of[id];was=way;left=way?from[id]:to[id];g=0}"""
-# the steps the reference's own W lines take backwards, by the sequences the first file names
-OWN = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{on[$1];next} /^W\t/{own=($2"#"$3"#"$4) in on;next} own&&/^-/"""
+# These read the steps of W lines, one a row with its way, + or -, which a row that starts with W parts.
+#
+# WALKED is given where the reference's segments are, each with its sequence, start, end, and whether the reference's own
+# walk reads it backwards, and then the segments off it that hold a gap. It prints
+# - "beside a b" for neighbours on a detour from the reference that has a gap, once
+# - "walk" and its haplotype for each walk, and "part" where a walk goes on along another sequence, or the other way by a
+#   detour with a gap
+# - "turn" where it goes on the other way: the side it leaves and lands by, the sequence, where it leaves and where it
+#   lands, and the bp of reference read each way by then
+WALKED = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{at[$1]=$2" "$3" "$4" "$5;next} FILENAME==ARGV[2]{gap[$1];next}
+function done(i){if(g)for(i=0;i<n;i++)if(!(pair[i] in told)){told[pair[i]];print "beside",pair[i]} n=g=0}
+/^W\t/{done();print "walk",$2"#"$3;before=last="";read[0]=read[1]=0;next}
+{way=substr($0,1,1)=="-";id=substr($0,2);if(before!="")pair[n++]=before" "id;before=id} id in gap{g=1;next} !(id in at){next}
+{split(at[id],a," ");way=way!=a[4];if(last!=""&&(last!=a[1]||way!=was&&g))print "part";else if(last!=""&&way!=was)print "turn",was?"S":"E",last,left,way?a[3]:a[2],read[0],read[1]
+read[way]+=a[3]-a[2];last=a[1];was=way;left=way?a[2]:a[3];done()} END{done()}"""
+# Of pairs that the third file names, those that some detour with no gap has
+TAKEN = r"""BEGIN{FS="\t"} FILENAME==ARGV[1]{on[$1];next} FILENAME==ARGV[2]{gap[$1];next} FILENAME==ARGV[3]{asked[$1];next}
+function done(i){if(!g)for(i=0;i<n;i++)if(!(pair[i] in told)){told[pair[i]];print pair[i]} n=g=0} /^W\t/{done();before="";next}
+{id=substr($0,2);if(before!=""){k=before" "id;if(k in asked)pair[n++]=k} before=id;if(id in gap)g=1;if(id in on)done()} END{done()}"""
+# the W lines of the sequences a file names
+OF = r"""BEGIN{FS="\t"} FILENAME!="-"{of[$1];next} ($2"#"$3"#"$4) in of"""
 # the sequences each row of an index names: the one it is filed on, a link's two, a node's own
 NAMED = r"""{s=$1;if($4=="L")s=s FS $7 FS $11;else if(NF>8)s=s FS $7} !(s in seen){seen[s];print s}"""
 
@@ -415,37 +420,24 @@ def landings(e, leads, beyond, beside):
     return found
 
 
-def over_walks(args, steps, program, *files, unique=False):
-    """The lines an awk program prints over the W lines of a graph, each a row and then its steps, a row each, as `steps`
-    parts them. The walks are dealt out among --jobs of it, which takes the most of the time on a base-level graph"""
+def over_walks(args, program, *files, of=None):
+    """The lines an awk program prints over the W lines of a graph, or over those of some sequences, dealt out among --jobs
+    of it, since these passes take the most of the time on a base-level graph"""
     with tempfile.TemporaryDirectory() as folder:
-        for i, names in enumerate(files):
+        for i, names in enumerate((*files, of or ())):
             with open(f"{folder}/in{i}", "w") as out:
                 out.writelines(f"{name}\n" for name in names)
         named = " ".join(f"{folder}/in{i}" for i in range(len(files)))
-        each = f'{steps} | awk "$PROGRAM" {named} - {"| sort -u " if unique else ""}> $FILE'
+        each = rf"""set -o pipefail; sed 's/>/\n+/g;s/</\n-/g' | awk "$PROGRAM" {named} - > $FILE"""
         reader = "zcat" if args.gfa.endswith(".gz") else "cat"
-        command = f'{reader} "$0" | grep "^W" | split -n r/{args.jobs} --filter="$EACH" - {folder}/out'
-        env = os.environ | {"LC_ALL": "C", "SHELL": "/bin/bash", "PROGRAM": program, "EACH": f"set -o pipefail; {each}"}
+        some = f"awk '{OF}' {folder}/in{len(files)} - |" if of else ""
+        command = f'{reader} "$0" | grep "^W" | {some} split -n r/{args.jobs} --filter="$EACH" - {folder}/out'
+        env = os.environ | {"LC_ALL": "C", "SHELL": "/bin/bash", "PROGRAM": program, "EACH": each}
         if subprocess.run(["bash", "-o", "pipefail", "-c", command, args.gfa], env=env).returncode:
             sys.exit(f"{args.gfa}: its W lines could not be read")
         for part in sorted(Path(folder).glob("out*")):
             with open(part) as rows:
                 yield from (row.rstrip("\n") for row in rows)
-
-
-def beside_gaps(args, n_runs, on_reference):
-    """The pairs of segments, in name order, that W lines step between only on a detour with a gap. The reference's
-    segments are each a name, its sequence, and where it starts and ends"""
-    on_reference = [c[0] for c in on_reference]
-    holds = set(n_runs) - set(on_reference)
-    if not holds:
-        return set()
-    steps = partial(over_walks, args, r"tr '<>' '\n\n'", DETOURS, holds, on_reference, unique=True)
-    beside = set(steps())
-    both_ways = beside | {" ".join(pair.split(" ")[::-1]) for pair in beside}
-    taken = {tuple(sorted(pair.split(" "))) for pair in steps(both_ways)}
-    return {tuple(sorted(pair.split(" "))) for pair in beside} - taken
 
 
 def is_turn(a, b, below):
@@ -457,21 +449,39 @@ def named_turn(a, b):
     return (a[0], a[3], *sorted((a[2], b[2])))
 
 
-def turns_of_walks(args, n_runs, on_reference):
-    """The turns of inversions, each its sequence, side, and two places, by the W lines of a graph"""
-    steps = r"""sed 's/>/\n+/g;s/</\n-/g'"""
-    # the segments the reference's own W lines read backwards
-    backwards = over_walks(args, steps, OWN, {c[1] for c in on_reference}, unique=True)
-    turned_round = {row[1:] for row in backwards}
-    places = ["\t".join((*c, "1" if c[0] in turned_round else "0")) for c in on_reference]
+def read_walks(args, n_runs):
+    """What the W lines of a graph say: the pairs of segments, in name order, that they step between only on a detour with
+    a gap, and the turns of inversions, each its sequence, side, and two places"""
+    on_reference = [(c[4], *c[:3]) for c in awk('$4=="N"&&$6==0', args.index)]
+    # the segments the reference's own walks read backwards
+    turned_round = {row[1:] for row in over_walks(args, "/^-/", of={c[1] for c in on_reference})}
+    places = ("\t".join((*c, "1" if c[0] in turned_round else "0")) for c in on_reference)
     holds = set(n_runs) - {c[0] for c in on_reference}
+    beside, turns = set(), []
+    for row in over_walks(args, WALKED, places, holds):
+        if row.startswith("beside "):
+            beside.add(row.removeprefix("beside "))
+        else:
+            turns.append(row)
+    if beside:
+        both_ways = beside | {" ".join(pair.split(" ")[::-1]) for pair in beside}
+        taken = over_walks(args, TAKEN, (c[0] for c in on_reference), holds, both_ways)
+        taken = {tuple(sorted(pair.split(" "))) for pair in taken}
+        beside = {tuple(sorted(pair.split(" "))) for pair in beside} - taken
+    return beside, turns_of_inversions(turns, args.below) if args.straight_turns else None
+
+
+def turns_of_inversions(rows, below):
+    """Those of the turns walks take that are an inversion's, by the rows of WALKED"""
     found, waiting, within, alone, whose = set(), [], (0, 0), collections.defaultdict(set), None
-    for row in itertools.chain(over_walks(args, steps, TURNS, places, holds), [""]):
-        if " " not in row:
+    for row in (*rows, "part"):
+        kind, *row = row.split(" ")
+        if kind != "turn":
             alone[whose] |= {(of, side, *sorted((left, landed))) for side, of, left, landed, _ in waiting}
-            waiting, within, whose = [], (0, 0), row or whose
+            waiting, within = [], (0, 0)
+            whose = row[0] if row else whose
             continue
-        side, sequence, *numbers = row.split(" ")
+        side, sequence, *numbers = row
         left, landed, *read = map(int, numbers)
         # but for what an inversion within one still open reads
         read = tuple(bp - inner for bp, inner in zip(read, within))
@@ -485,17 +495,17 @@ def turns_of_walks(args, n_runs, on_reference):
             forward, backward = (now - then for now, then in zip(read, had))
             if side == "E":
                 forward, backward = backward, forward
-            if min(inner[1], outer[1]) - max(inner[0], outer[0]) >= args.below and backward > forward:
+            if min(inner[1], outer[1]) - max(inner[0], outer[0]) >= below and backward > forward:
                 del waiting[at:]
                 within = tuple(bp + now - then for bp, now, then in zip(within, read, had))
                 found |= {(sequence, side, *sorted((left, landed))), (sequence, other, *sorted((before, went)))}
                 break
         else:
-            if waiting and waiting[-1][0] != side and abs(waiting[-1][2] - landed) < args.below:
+            if waiting and waiting[-1][0] != side and abs(waiting[-1][2] - landed) < below:
                 waiting.pop()
-            elif abs(left - landed) >= args.below:
+            elif abs(left - landed) >= below:
                 waiting.append((side, sequence, left, landed, read))
-    return found.union(*(turns_by_order(turns, args.below) for turns in alone.values()))
+    return found.union(*(turns_by_order(turns, below) for turns in alone.values()))
 
 
 def turns_by_order(turns, below):
@@ -1036,11 +1046,7 @@ def main():
         with ProcessPoolExecutor(args.jobs) as pool:
             groups = groups_of(args, pool, sequences, changes, tier, tier_links)
             print(f"groups of sequences that links join: {len(groups)}", flush=True)
-            of_walks = args.drop_n_skips or args.straight_turns
-            on_reference = [(c[4], *c[:3]) for c in awk('$4=="N"&&$6==0', args.index)] if of_walks else []
-            pairs_by_gaps = beside_gaps(args, n_runs, on_reference) if args.drop_n_skips else set()
-            walked = turns_of_walks(args, n_runs, on_reference) if args.straight_turns else None
-            del on_reference
+            pairs_by_gaps, walked = read_walks(args, n_runs) if n_runs or args.straight_turns else (set(), None)
             results = list(pool.map(partial(check, args, n_runs, pairs_by_gaps, walked), *zip(*groups)))
     else:
         results = [check(args, n_runs, set(), None, None, changes, tier, tier_links)]
