@@ -53,7 +53,7 @@ const facts = [
   ['replay', '34 right', right(0) === 34],
   ['replay', 'gets 84', right(board.runs.length - 1) === 84],
   ['replay', 'The other 33', live.filter(s => s === 'waits').length === 33 && !live.includes('wrong')],
-  ['replay', 'it says that 347 lost a copy, where four did', live[globin] === 'waits' && board.drawn[globin] === 'drawn in 347 haplotypes, true of 4' && board.said.HBG === 4],
+  ['replay', 'the label says that 347 lost a copy, where only four did', live[globin] === 'waits' && board.drawn[globin] === 'drawn in 347 haplotypes, true of 4' && board.said.HBG === 4],
   ['hard', 'most of the gain is one fault, in the tomato genomes', gained.filter(r => r.page === 'tomato' && r.what.includes('alignments that touch')).length * 2 > gained.length],
 ]
 const wrong = facts.filter(([line, words, holds]) => !holds || !said[line].includes(words))

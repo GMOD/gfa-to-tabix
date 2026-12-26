@@ -103,7 +103,7 @@
     {
       "id": "replay",
       "after": 0.6,
-      "text": "We ran older releases against it. The one from 24 December gets 34 right, and the one live today gets 84. The other 33 are still drawn wrong. At the globin genes, for one, it says that 347 lost a copy, where four did. Each names the fix it waits for."
+      "text": "We ran older releases against it. The one from 24 December gets 34 right, and the one live today gets 84. The other 33 are still drawn wrong. At the fetal globin genes, the label says that 347 lost a copy, where only four did. Each names the fix it waits for."
     },
     {
       "id": "hard",
