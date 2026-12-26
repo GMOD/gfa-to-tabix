@@ -16,3 +16,5 @@ Still open:
 - **Hover wording:** filed in `plugin-hover-and-paint-faults.md`.
 - **Old panbandage `?walks=` links** silently open the KIV-2 example.
 - **Size-label piles** (GSTM1, C4, the 54 kb insertion, the 1 Mb HLA view) belong to bandagejs-20's size-label decimation.
+- **Human chr14:19,000,001-20,200,000 draws no graph** in a window 1,400 px wide (2026-12-25): at 1.2 Mb the page reads the walk
+  file and not the coarse tier, and says "Zoom in to about 260 kb to see the graph". At 2 Mb the tier is drawn
