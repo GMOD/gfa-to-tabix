@@ -126,13 +126,25 @@ from before 22:10 EST on 25 December came from a broken test.
 
 ## 4. Needs no server
 
+**Calling moves out of the viewer.** The session "Deletion and inversion film"
+is building a caller that reads the bases (`spikes/jumpcall` on branch
+`spike-calls`) and will store its answers in a file. It has 17 of 19 human
+places exact, where core 40.3.0 has 12. So add no calling rule to bandage-core,
+and hold what is marked *waits for the calls* below until that file's form is
+settled. The rules in `skippedReference.ts` should go once the answers are there;
+the owner hasn't ruled on that. Where a graph has no bases of the haplotypes, as
+minigraph's, `judgeChanges.py` answers the same question from the FASTAs.
+
+It also asks whether cattle's walks need cutting at all (section 2): a file that
+says "refuted" would leave them as published. Settle that before `finish.sh`.
+
 In the order I'd do them:
 
 1. **A blank view.** Human chr17:45.4-46.7 Mb, 1.3 Mb wide, draws nothing but
    "Zoom in to about 210 kb", while 600 kb and 2.3 Mb draw. Where the walk file's
    cut is refused for size, the plugin should draw the tier: `tierAt`, `cutFor`
    and `refusedAt` in `LinearGraphDisplay/model.ts`
-2. **Frequencies**, asked for by the owner. The count goes on an arc's own label
+2. **Frequencies**, asked for by the owner. *Waits for the calls.* The count goes on an arc's own label
    ("32.7 kb, 46 hap."), since screenshots don't show a hover, and lines get
    thickness by haplotypes in the zoomed-out view. More labels were turned down.
    The counts come from an events file for each page (`gfa-to-tabix events`, 0.4
@@ -140,8 +152,8 @@ In the order I'd do them:
    `frequency/match.py` matches 73 to 98% of a tier's marks. A count is too low
    where ends differ by over 1 kb. Pictures before it goes live. Tell "C4 tube map
    key placement" before touching the thickness rows of graphKey.ts
-3. **The word "deletion" in the tube map.** It reads only the view, so a deletion
-   over a third of it says "skips". The events file mends that too
+3. **The word "deletion" in the tube map.** *Waits for the calls.* It reads only
+   the view, so a deletion over a third of it says "skips"
 4. **Dog chr15:17.12 Mb:** the inversion's arrow covers 25.5 kb, of which 15.8 kb
    are reversed (`pictures/dog15.mjs`). The label is right, the arrow is not
 5. **HLA-DRB** (chr6:32.51-32.60 Mb) paints in 31 s with 14.8.0 and in 28 s with
@@ -151,7 +163,8 @@ In the order I'd do them:
    the deploy. The session that had this is closed
 7. An ADR for what "deletion" means: reference that a haplotype lacks at this
    place. Anything else, or not known, is "skips"
-8. **Copies told apart by their sequence:** 10 rows of the table wait for it.
+8. **Copies told apart by their sequence.** *This is what the caller does.* 10 rows
+   of the table wait for it.
    Worst are human chr13:66.14 Mb (255 for 23) and chrX:55.08 Mb (44 for 2). Size
    alone can't decide it further off than one length of the skip. Then the
    reference turned round at chr11:50.15 Mb
