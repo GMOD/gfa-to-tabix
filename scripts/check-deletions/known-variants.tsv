@@ -41,6 +41,8 @@ rice	Nipponbare#0#chr6	4000000	4400000	3846	deleted	4024766	4062822	46	.	38.1 kb
 arabidopsis	TAIR10#0#Chr5	14400000	14800000	3846	deleted	14405559	14464858	26	.	59.3 kb that 26 lack
 cattle	bosTau9#0#chr9	71600000	72000000	3846	deleted	71959500	71977972	11	.	18.5 kb that 11 lack
 tomato	MicroTom#1#chr6	14220000	14290000	673	deleted	14253745	14264637	2	.	10.9 kb that 2 lack
+fly	dm6#0#chr3R	25716000	25751000	336	deleted	25725879	25734986	29	.	9.1 kb transposon that only dm6 has here, between two copies of ACTGT. BDSC_576 has one like it 6.6 kb on, between two of CGTAT: a loss and a gain, not a moved copy
+fly	dm6#0#chrX	3484000	3520000	346	deleted	3493141	3502247	28	.	9.1 kb transposon between two copies of GGAAT, which 28 of 29 strains have once. BOG1_A2 has one like it 9.1 kb on
 # False, and once drawn from the walk file
 human	GRCh38#0#chr22	24600000	26000000	18000	not	25284786	25367667	.	.	82.9 kb that HG01243 has, clipped out of the graph. Its contig aligns there unbroken at 99.6%
 human	GRCh38#0#chr1	103000000	104400000	14100	not	103676921	103714600	.	.	37.7 kb that NA20346 has: it jumps back for an extra amylase copy
