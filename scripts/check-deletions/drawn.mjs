@@ -78,7 +78,9 @@ const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 const contigOf = name => name.replace(/ piece \d+$/, '').replace(/:\d+-\d+$/, '')
 
 export class Walks {
-  constructor(url, gaps) {
+  // `passed` where the plugin hands the fold the reference's own runs of N
+  constructor(url, gaps, passed) {
+    this.passed = passed
     this.data = handle(url)
     this.file = new WalkFile({ walksFilehandle: this.data, idxFilehandle: handle(`${url}.idx`) })
     this.gaps = gaps
@@ -158,17 +160,24 @@ export class Walks {
     const jumps = await this.jumps(runs, ref, start, end)
     const drawn = []
     for (const fold of folds) {
-      let made = foldThreadRuns(runs, fold)
+      const known = this.passed ? { referenceGaps: this.gaps.get(ref) ?? [] } : {}
+      let made = foldThreadRuns(runs, fold, known)
       if (!made.folded) {
         try {
           const cut = await this.file.getCutForRange(ref, start, end, { ...CUT_PRESETS.browser, links: 'between' })
-          const { graph, threadEvents } = foldedCut(loadGraph(cut.tables(), 'cut', { referencePath: ref }), fold)
+          const { graph, threadEvents } = foldedCut(loadGraph(cut.tables(), 'cut', { referencePath: ref }), fold, known)
           made = { folded: !!threadEvents, graph, events: threadEvents }
         } catch (e) {
           if (e.name !== 'NodeLimitError') throw e
         }
       }
-      drawn.push(made.folded ? { fold, stated: await this.judged(made, jumps, ref, fold, { start, end, had: hadOf(runs, start, end) }, wanted) } : { fold, refused: 'NodeLimitError' })
+      if (!made.folded) {
+        drawn.push({ fold, refused: 'NodeLimitError' })
+        continue
+      }
+      const stated = await this.judged(made, jumps, ref, fold, { start, end, had: hadOf(runs, start, end) }, wanted)
+      const arcs = deletionEdges(made.graph).filter(arc => arc.refName === ref && wanted(arc))
+      drawn.push({ fold, stated, arcs })
     }
     return { drawn }
   }
@@ -259,9 +268,11 @@ export class Walks {
         ? 'moved'
         : event.label.startsWith('deletion')
           ? 'deleted'
-          : / in place of /.test(event.label)
-            ? 'in place of'
-            : undefined
+          : event.label.startsWith('skips')
+            ? 'skipped'
+            : / in place of /.test(event.label)
+              ? 'in place of'
+              : undefined
       if (!what || end - start < fold || !wanted({ start, end })) continue
       const n = nWithin(missing, start, end)
       const causes = new Map()
@@ -279,7 +290,7 @@ export class Walks {
         if (cause) causes.set(contig, cause)
         else if (what === 'moved') {
           if (2 * had < end - start) causes.set(contig, 'the haplotype has it nowhere else')
-        } else if (2 * had >= end - start) causes.set(contig, 'the haplotype has it elsewhere')
+        } else if (what !== 'skipped' && 2 * had >= end - start) causes.set(contig, 'the haplotype has it elsewhere')
       }
       const why = mostlyN(n, end - start) || end - start - n < fold ? 'a gap in the reference' : undefined
       stated.push({ ref, start, end, what, label: event.label, haplotypes: event.lacking ?? haplotypes.size, why, causes: [...causes] })

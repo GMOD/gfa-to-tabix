@@ -126,6 +126,8 @@ It isn't in CI, because it reads the whole source graph.
 - **The false ones** were each drawn once and must not be again: a gap in an assembly read as a
   deletion of 3.6 Mb, a break in a contig as one of 90 Mb. Each was seen to fail on the file or
   the bandage-core that drew it
+- **Each is read twice**, in the window its fault was seen in, and in the one the page reads for a
+  view of that variant, which is about three times as wide
 - **A false one still drawn** names what it waits for. The check fails when it is mended, until
   the row stops waiting, so no fix goes by unrecorded
 - **Where it runs:** every six hours on the live site, from jb2hubs, which opens an issue; on each

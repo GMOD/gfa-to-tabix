@@ -13,7 +13,8 @@
 // each coarse tier, a process a page. The second reads other files in place of a page's, and only
 // the rows that those files can answer. --gaps and --variants take the place of the page's own
 // lists. --known reads the rows and nothing else. --try is for what isn't released: it doesn't fail
-// on a known fault that is mended there.
+// on a known fault that is mended there. --passes-gaps is for a plugin that hands the core the
+// reference's own runs of N: check-deletions.sh knows which do.
 //
 // The rows are the variants we know: the true ones that have to be drawn, with their ends and
 // their number of haplotypes, and the false ones that must not be. The table's head says how.
@@ -60,6 +61,7 @@ const flag = name => {
 const onlyKnown = flag('--known')
 const name = option('--name')
 const trial = flag('--try') || !!name
+const passesGaps = flag('--passes-gaps')
 const pages = name ? [name] : option('--page', Object.keys(PAGES).join(',')).split(',')
 const [sample, seed, jobs] = [+option('--sample', 3), +option('--seed', 1), +option('--jobs', 4)]
 const own = { walks: option('--walks'), tier: option('--tier'), bubbles: option('--bubbles') }
@@ -73,6 +75,8 @@ if (args.length > 0 || pages.some(page => !PAGES[page]) || !name === Object.valu
 const NEAR = { size: 400_000, fold: 3846 }
 const WIDE = { size: 1_400_000, fold: 14_100 }
 const TIER_BELOW = 10_000
+// a longer variant doesn't fit a view that reads the walk file
+const WIDEST = 800_000
 // how far a drawn end can be from a known one's
 const END = 1000
 
@@ -136,6 +140,26 @@ function settle({ page, ref, from, to, until, why }, faults) {
   }
 }
 
+// What the plugin's linear track reads, and what it folds under, for a view `WIDTH` px wide that
+// holds the variant and a quarter of its length either side: its cutFor and foldFor. It takes the
+// wide cut, twice the snapped one, else the snapped one, else the view alone
+const WIDTH = 1200
+const FOLD_PX = 10
+function pageReads({ from, to }, length) {
+  const around = (to - from) / 4
+  const [start, end] = [Math.max(0, from - around), Math.min(length, to + around)]
+  const level = 2 ** (Math.ceil(Math.log2(end - start) * 2 - 1e-9) / 2)
+  const cuts = [2, 1].map(times => {
+    const centre = Math.round((start + end) / (level * times)) * ((level * times) / 2)
+    return {
+      start: Math.max(0, Math.round(centre - 0.75 * level * times)),
+      end: Math.min(length, Math.round(centre + 0.75 * level * times)),
+      fold: Math.round((FOLD_PX * level) / WIDTH),
+    }
+  })
+  return [...cuts, { start: Math.floor(start), end: Math.ceil(end), fold: Math.round((FOLD_PX * (end - start)) / WIDTH) }]
+}
+
 const isAt = (row, by) => drawn => Math.abs(drawn.start - row.from) <= by && Math.abs(drawn.end - row.to) <= by
 
 async function judgeWindow(page, file, { ref, start, end, fold }) {
@@ -157,24 +181,36 @@ async function judgeWindow(page, file, { ref, start, end, fold }) {
   }
 }
 
-async function judgeWalkRow(page, file, row) {
-  const { ref, start, end, fold, expect, from, to, haplotypes, why } = row
-  const { drawn, refused } = await file.window(ref, start, end, [+fold], isAt(row, END))
-  const untested = refused ?? drawn[0].refused
-  const fault = (key, text) => [{ page, place: `${ref}:${from}-${to}`, key, text: `${text} | ${why}` }]
-  if (untested) {
-    failed.push(...fault('untested', `${untested}, folded under ${fold} bp`))
-    return
+// A row's own window is where its fault was seen. The page's is what a reader sees who goes there
+async function judgeWalkRow(page, file, row, length) {
+  const own = await readRow(file, row, { ...row, fold: +row.fold })
+  let faults = own
+  if (faults.length === 0 && row.to - row.from <= WIDEST) {
+    for (const reads of pageReads(row, length)) {
+      faults = await readRow(file, row, reads)
+      if (faults[0]?.key !== 'untested') break
+    }
   }
-  const { stated } = drawn[0]
-  if (expect === 'not') {
-    settle(row, stated.length > 0 ? fault('drawn, and false', stated[0].label) : [])
-    return
+  if (faults[0]?.key === 'untested') failed.push(...faults.map(fault => ({ page, ...fault })))
+  else settle(row, faults.map(fault => ({ page, ...fault })))
+}
+
+async function readRow(file, row, { start, end, fold }) {
+  const { ref, expect, from, to, haplotypes, why } = row
+  const { drawn, refused } = await file.window(ref, start, end, [fold], isAt(row, END))
+  const untested = refused ?? drawn[0].refused
+  const fault = (key, text) => [{ place: `${ref}:${from}-${to}`, key, text: `${text} | ${why} | read at ${start}-${end} under ${fold} bp` }]
+  if (untested) return fault('untested', untested)
+  const { stated, arcs } = drawn[0]
+  if (expect !== 'deleted') {
+    const wrong = stated.find(s => expect === 'not' || s.what !== 'skipped')?.label
+    const arc = expect === 'not' && arcs.length > 0 ? 'an arc with no words' : undefined
+    return wrong || arc ? fault('drawn, and false', wrong ?? arc) : []
   }
   const borneOut = stated.filter(s => s.what === 'deleted' && !s.why && s.causes.length === 0)
   const said = Math.max(0, ...borneOut.map(s => s.haplotypes))
   const key = said > haplotypes ? 'true, and of too many' : 'true, and not drawn'
-  settle(row, said === haplotypes ? [] : fault(key, `drawn in ${said} haplotypes, true of ${haplotypes}`))
+  return said === haplotypes ? [] : fault(key, `drawn in ${said} haplotypes, true of ${haplotypes}`)
 }
 
 // The two sides of an inversion can turn at different copies of a repeat, and a tier draws nothing
@@ -239,11 +275,11 @@ async function judgePage(page) {
     for (const row of on('bubbles')) await judgeBubbles(page, file, row)
   }
   if (!files.walks) return
-  const file = new Walks(files.walks, gaps)
+  const file = new Walks(files.walks, gaps, passesGaps)
   const lengths = [...(await file.file.getSequenceLengths())]
   for (const { ref } of on('walks')) among(lengths.map(([name]) => name), ref)
   const windows = onlyKnown ? [] : sampled(lengths)
-  const reads = [...on('walks').map(row => () => judgeWalkRow(page, file, row)), ...windows.map(w => () => judgeWindow(page, file, w))]
+  const reads = [...on('walks').map(row => () => judgeWalkRow(page, file, row, lengths.find(([name]) => name === row.ref)[1])), ...windows.map(w => () => judgeWindow(page, file, w))]
   let next = 0
   await Promise.all(
     Array.from({ length: 4 }, async () => {
@@ -262,7 +298,7 @@ async function judgeApart() {
     Array.from({ length: jobs }, async () => {
       while (left.length > 0) {
         const page = left.shift()
-        const asked = ['--page', page, '--sample', `${sample}`, '--seed', `${seed}`, ...(onlyKnown ? ['--known'] : []), ...(trial ? ['--try'] : [])]
+        const asked = ['--page', page, '--sample', `${sample}`, '--seed', `${seed}`, ...(onlyKnown ? ['--known'] : []), ...(trial ? ['--try'] : []), ...(passesGaps ? ['--passes-gaps'] : [])]
         const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...asked], { stdio: ['ignore', 'pipe', 'inherit'] })
         const said = []
         child.stdout.on('data', part => said.push(part))
