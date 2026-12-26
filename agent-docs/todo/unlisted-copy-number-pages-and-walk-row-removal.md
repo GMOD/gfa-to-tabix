@@ -113,6 +113,12 @@ Each check fails when a break is planted.
   `pangenomeGeneModels.ts`, `--walks` in `generatePangenomeGeneModels.ts`)
   goes. It drops 3 to 46 models per haplotype today: GSTM1 on GSTM2, IG V
   segments, OR4F, GAGE, POTE, pseudoautosomal genes
+- Replaced for four genes on 25 December, after three reviews: SMN, C4, RHD and
+  RHCE are named from the haplotype's own sequence, and take the family's name
+  where it does not settle (jb2hubs `pangenomeGeneNames.ts`, held by
+  `checkHprcGeneNames.py`). CAT's name was wrong on 135 of 2,598 of them. A
+  family joins only on a published definition that reads the name from stated
+  bases; every other gene keeps the annotation's name
 - Visible at the listed GSTM1 page (an unnamed model where "GSTM2" is drawn
   on a lane lacking GSTM1): a before/after there first, then the gene
   rebuild
