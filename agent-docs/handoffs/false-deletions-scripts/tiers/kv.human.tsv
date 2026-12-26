@@ -1,0 +1,3 @@
+human	GRCh38#0#chr2	.	.	tier	deleted	88832774	89142575	.	.	309.8 kb of the kappa locus, which 9 lack. HG01940's contig CM088629.1 goes from one end to the other with 4 bp between
+human	GRCh38#0#chr18	.	.	tier	deleted	20696283	20921585	.	.	225 kb, 51 kb of it N, which 85 skip there. HG01978's contig CM089280.1 has 20.698-20.840 Mb 100 kb before, so GRCh38 may have its pieces between gaps in another order
+human	GRCh38#0#chr16	.	.	tier	deleted	33214595	33491341	.	.	277 kb, 100 kb of it N, in place of which 136 have about 38 kb. HG01940's contig CM088668.1 has 38.6 kb between the two ends

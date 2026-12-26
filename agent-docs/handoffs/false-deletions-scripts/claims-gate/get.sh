@@ -1,0 +1,2 @@
+b=https://jbrowse.org/demos; cd walks
+printf '%s\n' hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38 rice_pangenome/rice-agis1-mc.gapmarks.Nipponbare dog_pangenome/dog-canfam4-mc.gapmarks.canFam4 fly_pangenome/fly-dm6-mc3.gapmarks.dm6 arabidopsis_pangenome/arabidopsis-tair10-mc.gapmarks.TAIR10 | while read p; do for e in walks.gz walks.gz.idx; do echo "$b/$p.$e"; done; done | xargs -P 6 -n 1 curl -sSfO; ls -la

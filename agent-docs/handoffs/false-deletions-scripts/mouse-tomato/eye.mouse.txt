@@ -1,0 +1,39 @@
+right: both WSB_EiJ mm39 102613558-102625311 (11753 bp), skip on contig cl=99104202 cr=cl+0; inside 0.00
+    mm39 P-157021..P+76682  contig cl-160483..cl+56163 + div 0.0062  0.4kM 3.3kI 28.6kM 0.2kI 13.7kM 6.4kI 23.1kM 2.3kI 4.6kM 4.1kD 0.6kM 2.0kD 23.9kM 1.0kD 3.2kM 0.1kI 8.3kM 2.1kD 3.1kM 0.1kI 28.5kM 0.1kI 8.0kM 0.1kI 1.9kM 11.8kD 45.4kM 2.1kD 0.1kM 2.8kD 0.1kM 2.0kD 0.0kM 1.7kD 10.7kM
+
+right: pilot-only CAST_EiJ_T2T mm39 118067684-118093507 (25823 bp), skip on contig cl=142865103 cr=cl+855; inside 0.14
+    mm39 P-29167..P+63458  contig cl-22597..cl+44989 + div 0.0127  4.3kM 0.2kI 7.1kM 6.8kD 8.4kM 25.0kD 17.0kM 6.6kI 14.1kM 0.2kI 6.4kM 0.1kD 0.3kM 0.3kD 3.1kM
+
+right: pilot-only PWK_PhJ mm39 174222172-174233908 (11736 bp), skip on contig cl=170185054 cr=cl+314; inside 0.28
+    mm39 P+11736..P+207770  contig cl+314..cl+200164 + div 0.0211  1.3kM 0.3kI 1.6kM 0.1kI 2.7kM 0.4kD 6.8kM 0.1kD 2.6kM 0.9kD 7.4kM 0.1kI 5.5kM 0.2kD 5.8kM 0.1kI 3.4kM 0.1kD 2.0kM 0.3kI 0.6kM 0.2kD 8.8kM 7.1kD 9.7kM 0.1kD 1.5kM 0.1kD 0.7kM 0.2kD 20.3kM 0.1kI 22.1kM 7.3kI 1.7kM 0.1kI 4.4kM 1.7kI 6.6kM 0.1kD 15.2kM 0.2kD 12.3kM 0.2kI 9.5kM 0.1kD 0.3kM 1.9kI 1.6kM 0.3kI 1.2kM 0.1kI 7.8kM 0.1kD 2.0kM 2.1kI 4.1kM 0.1kD 10.8kM 0.1kD 5.8kM
+    mm39 P-35189..P-214  contig cl-26864..cl-215 + div 0.0136  1.2kM 1.1kD 14.8kM 7.2kD 10.7kM
+
+right: pilot-only WSB_EiJ mm39 44288707-44300139 (11432 bp), skip on contig cl=41571381 cr=cl+0; inside 0.15
+    mm39 P-198753..P+61210  contig cl-200000..cl+38897 + div 0.0086  82.7kM 0.3kI 0.1kM 0.1kI 3.0kM 0.1kD 18.1kM 0.1kD 25.0kM 0.1kI 33.2kM 0.2kI 2.4kM 0.1kI 21.0kM 0.3kI 8.7kM 0.2kI 4.5kM 11.4kD 0.6kM 0.1kI 10.4kM 2.2kD 5.2kM 6.4kD 5.1kM 5.1kD 5.7kM 0.2kI 2.0kM 0.2kD 0.8kM 1.0kD 3.3kM 3.8kI 1.9kM
+
+right: pilot-only 129S1_SvImJ mm39 161882845-161897738 (14893 bp), skip on contig cl=159381379 cr=cl+847; inside 0.02
+    mm39 P-206362..P+0  contig cl-200000..cl+0 + div 0.0029  40.5kM 0.2kD 41.5kM 0.1kI 1.7kM 6.3kD 16.3kM 0.1kI 56.0kM 0.1kI 43.9kM
+    mm39 P+14549..P+220418  contig cl+500..cl+200847 + div 0.0017  97.8kM 0.5kI 89.3kM 0.6kI 5.1kM 0.1kD 0.3kM 0.1kI 1.7kM 6.6kD 5.1kM
+
+wrong (a): first-pick-flagged C3H_HeJ mm39 63013946-63025479 (11533 bp), skip on contig cl=60432276 cr=cl+12001; inside 1.00
+    mm39 P-199690..P+206700  contig cl-200000..cl+212001 + div 0.0016  32.8kM 0.1kD 34.6kM 0.2kI 2.3kM 0.1kD 129.8kM 0.4kI 11.5kM 0.1kI 27.5kM 5.2kI 167.7kM
+
+wrong (c): mg-only-unflagged CAST_EiJ_T2T mm39 85509368-85525852 (16484 bp), skip on contig cl=109574130 cr=cl+6425; inside 1.00
+    mm39 P-42744..P+78295  contig cl-200000..cl-86876 + div 0.0161  3.6kM 0.3kD 0.3kM 1.7kD 0.0kM 1.2kD 1.8kM 0.1kI 12.8kM 0.1kI 2.9kM 3.5kD 5.2kM 8.4kD 9.2kM 0.1kD 3.4kM 0.1kI 6.1kM 0.1kD 16.8kM 0.1kD 9.8kM 6.5kI 3.7kM 0.6kI 23.9kM 0.1kD 5.9kM
+    mm39 P-32669..P+17768  contig cl+110200..cl+160404 + div 0.0190  11.6kM 0.2kD 37.6kM 0.1kI 1.0kM
+    mm39 P-59263..P-9250  contig cl-52608..cl-3232 + div 0.0171  8.1kM 0.3kI 12.0kM 0.3kD 5.2kM 0.1kI 7.3kM 0.7kD 4.7kM 0.2kD 11.6kM
+    mm39 P+17077..P+48385  contig cl+54044..cl+86410 - div 0.0230  0.7kM 0.5kI 3.9kM 0.7kD 8.3kM 1.3kI 14.5kM 0.1kD 3.2kM
+    mm39 P+11718..P+37749  contig cl+1494..cl+29564 + div 0.0209  0.1kM 0.1kI 6.1kM 0.1kD 4.0kM 0.6kI 0.3kM 0.1kD 0.6kM 0.1kI 7.6kM 1.3kI 7.1kM
+    mm39 P-27367..P+5455  contig cl+182261..cl+206425 - div 0.0234  6.3kM 0.2kD 11.6kM 8.4kD 6.3kM
+
+wrong (b): pilot-only JF1_MsJ mm39 141102495-141114971 (12476 bp), skip on contig cl=141604763 cr=cl+766; inside 0.84
+    mm39 P+27675..P+201467  contig cl+21642..cl+200766 + div 0.0184  2.7kM 7.3kI 8.3kM 1.6kD 2.9kM 2.2kI 2.8kM 0.4kD 8.2kM 0.1kD 1.2kM 0.1kD 5.5kM 2.2kI 0.1kM 0.5kI 3.2kM 0.1kD 22.3kM 6.6kD 26.6kM 0.1kD 5.4kM 0.4kD 0.8kM 0.5kD 2.9kM 0.1kD 7.9kM 0.1kI 17.9kM 0.1kI 10.9kM 7.2kI 7.9kM 2.4kD 6.3kM 0.1kI 13.6kM 2.0kD 2.2kM
+    mm39 P-81567..P+21991  contig cl-79478..cl+6574 + div 0.0178  0.7kM 0.6kD 11.4kM 0.1kD 1.0kM 0.1kI 28.5kM 0.2kD 20.8kM 0.1kI 2.1kM 0.1kD 2.4kM 0.1kD 0.3kM 0.7kD 4.0kM 0.3kD 4.9kM 0.1kI 3.4kM 15.3kD 5.2kM 0.1kD 1.3kM
+
+wrong (d): pilot-only PWK_PhJ mm39 108957146-108969236 (12090 bp), skip on contig cl=105227712 cr=cl+5219; inside 0.97
+    mm39 P-204024..P+20736  contig cl-193830..cl+13826 + div 0.0104  6.4kM 0.1kI 14.0kM 1.2kD 3.1kM 0.2kD 5.2kM 0.2kI 2.6kM 7.9kD 21.7kM 0.3kI 4.7kM 1.8kI 19.3kM 0.4kD 2.7kM 0.1kI 6.3kM 0.1kD 8.2kM 0.8kI 12.2kM 0.1kD 6.6kM 0.1kI 0.2kM 0.1kD 38.0kM 2.8kD 26.7kM 0.9kD 8.2kM 0.1kI 9.6kM 6.9kD 8.6kM
+    mm39 P+22908..P+114543  contig cl+13810..cl+97547 + div 0.0126  0.5kM 0.4kI 13.8kM 6.4kD 2.3kM 0.1kD 11.1kM 0.1kD 8.2kM 0.1kI 32.5kM 6.5kI 1.0kM 8.6kD 1.2kM 0.1kI 5.8kM
+
+wrong (b): mg-only-unflagged NOD_ShiLtJ mm39 139702366-139744937 (42571 bp), skip on contig cl=136475462 cr=cl+14878; inside 0.73
+    mm39 P-153744..P+255225  contig cl-70446..cl+214878 + div 0.0069  3.8kM 0.1kD 4.2kM 0.1kI 5.6kM 0.3kI 0.4kM 0.9kI 0.9kM 1.1kI 2.8kM 7.5kI 1.9kM 0.1kD 0.3kM 13.0kD 1.9kM 61.0kD 3.3kM 62.2kD 0.9kM 1.5kD 8.1kM 3.3kD 23.1kM 0.2kI 0.1kM 20.3kI 4.9kM 1.1kD 1.8kM 0.1kD 1.4kM 0.5kI 5.7kM 1.5kI 14.2kM 0.2kI 58.7kM 6.7kD 10.4kM 0.5kD 27.5kM 6.4kD 71.0kM
+done

@@ -1,0 +1,37 @@
+both	common can't tell	3
+both	common false	2
+both	common true	25
+both	mine right	15
+both	mine undecidable	15
+first-pick-flagged	common false	3
+first-pick-flagged	common true	2
+first-pick-flagged	mine undecidable	4
+first-pick-flagged	mine wrong	1
+mg-only-unflagged	common can't tell	18
+mg-only-unflagged	common false	13
+mg-only-unflagged	common true	29
+mg-only-unflagged	mine right	10
+mg-only-unflagged	mine undecidable	46
+mg-only-unflagged	mine wrong	4
+mg-unflagged-in-break	common can't tell	11
+mg-unflagged-in-break	common false	15
+mg-unflagged-in-break	common true	6
+mg-unflagged-in-break	mine right	3
+mg-unflagged-in-break	mine undecidable	28
+mg-unflagged-in-break	mine wrong	1
+pilot-only	common can't tell	6
+pilot-only	common false	11
+pilot-only	common true	20
+pilot-only	mine right	8
+pilot-only	mine undecidable	25
+pilot-only	mine wrong	4
+pilot-only	over N, not drawn	23
+direct test drops (common verdict, dropped): {('false', False): 43, ('true', False): 78, ("can't tell", False): 38, ('true', True): 4, ('false', True): 1}
+common true but stretch is between the flanks: pilot-only A_J 170895680 170912616 1.0
+common true but stretch is between the flanks: pilot-only FVB_NJ 46422265 46433374 0.76
+common true but stretch is between the flanks: first-pick-flagged A_J 177885523 177913877 0.63
+common true but stretch is between the flanks: first-pick-flagged C3H_HeJ 63013946 63025479 1.0
+kind a 1 C3H_HeJ 63013946-63025479 contig 60432221-60443738 (first-pick-flagged, common true)
+kind b 4 JF1_MsJ 141102495-141114971 contig 141613706-141624781 (pilot-only, common true); CAST_EiJ_T2T 97342811-97460377 contig 122689006-122928174 (mg-only-unflagged, common false); NOD_ShiLtJ 139702366-139744937 contig 136421420-136472088 (mg-only-unflagged, common true)
+kind c 4 FVB_NJ 173784579-173813296 contig 170128478-170230829 (pilot-only, common false); PWK_PhJ 117873868-117897665 contig 113865103-114069365 (pilot-only, common false); CAST_EiJ_T2T 85509368-85525852 contig 109401104-109762649 (mg-only-unflagged, common false)
+kind d 1 PWK_PhJ 108957146-108969236 contig 105092008-105326870 (pilot-only, common true)

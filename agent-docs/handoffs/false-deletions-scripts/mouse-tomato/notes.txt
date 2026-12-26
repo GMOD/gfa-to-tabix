@@ -1,0 +1,20 @@
+Mouse chr1, Minigraph-Cactus pilot against the minigraph file, 2026-12-25. Every right/wrong count made before
+19:00 ada time was wrong (coverage counted alignment spans, so a D counted as present; and the pilot's GFA still
+steps over runs of N, which its walk file does not draw). Those are withdrawn.
+
+Verdicts by the common test (judgeChanges.py, both_judges.tsv, final.mouse.txt), one carrier a deletion:
+set | n | true | false | can't tell | over N, not drawn
+pilot only | 60 | 20 | 11 | 6 | 23
+minigraph only, unflagged | 60 | 29 | 13 | 18 | 0
+both graphs | 30 | 25 | 2 | 3 | 0
+minigraph only, flagged, earlier picks | 5 | 2 (one is a copy set down beside) | 3 | 0 | 0
+unflagged inside a pilot clip break | 32 | 6 | 15 | 11 | 0
+True of decided: pilot only 20/31 = 65% (about 47-79), minigraph only unflagged 29/42 = 69% (54-81),
+both 25/27 = 93%. No lean between the graphs.
+
+Deletions the reader is drawn (N removed): pilot 199 distinct (not 258), minigraph 319; shared 107,
+pilot only 90 (not 148), minigraph only 212. Copy beside in half of carriers: pilot 31 of 199, minigraph 126 of 319;
+carrier skips 60 of 570 against 455 of 1095.
+The common-test numbers can move by a few once its blind spot is closed (a stretch the walk carries as its own
+sequence, e.g. C3H_HeJ 63013946-63025479). Coordinator's reading: no reason to change mouse's graph; judge
+today's deletions against the assemblies and take out the refuted ones.

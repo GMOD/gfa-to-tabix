@@ -1,0 +1,1 @@
+cd ~/claude-scratch/one-recipe/a/cattle; rm -rf jplant; nice python3 judge/judgeChangesPlants.py --fasta NEL.fa --record 20 --ref v3/d/ref.chr20.fa --ref-record chr20 --work jplant --jobs 6 > jplant.out 2>&1; echo "exit $?" >> jplant.out
