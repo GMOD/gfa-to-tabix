@@ -117,7 +117,7 @@ tomato	MicroTom#1#chr6	22625174	23866620	11937	skipped	23357788	23525771	.	.	168
 tomato	MicroTom#1#chr6	2099321	2987686	8542	skipped	2343875	2405759	.	.	61.9 kb in neorickii LA0735, whose contig turns round at a break
 tomato	MicroTom#1#chr1	21295524	22143237	8151	skipped	21528991	21578616	.	.	49.6 kb in pennellii LA0716, whose contig turns round at a break
 tomato	MicroTom#1#chr9	22564403	22604403	385	not	22598923	22609884	.	.	11 kb over two alignments that touch, in pennellii_LA0716
-human	GRCh38#0#chr1	161500000	161640000	1346	not	161510085	161591409	.	copies told apart by their sequence	FCGR, 81.3 kb in 41 haplotypes. 39 of them do lack 81 kb, by their CAT genes, but the copy with FCGR3B, 81 kb further on: the four aligned have FCGR2A and FCGR3A
+human	GRCh38#0#chr1	161414563	161686931	2618	deleted	161510085	161591409	4	copies told apart by their sequence	FCGR, 81.3 kb. 41 skip it, and by the genes in their own assemblies (jb2hubs pangenome-config/fcgr/haplotypes.tsv) they lack two different things. HG01123#2, HG01433#2, HG02055#1 and HG03710#1 lack HSPA6 and FCGR3A here, and FCGR2A runs into FCGR2C. 36 have those and lack FCGR2C, HSPA7 and FCGR3B further on (HG03540#2: 161,568,888-161,650,718). HG005#2 is split over two contigs, so it is not told
 human	GRCh38#0#chr11	1769956	2169956	3846	skipped	1894044	1915719	.	copies told apart by their sequence	21.7 kb that all 463 have turned round, 24 kb further on: each assembly's own bases have it on the other strand from both sides (scripts/film/count-copies.mjs). It stood as a true deletion that only GRCh38 escapes
 # True, in a coarse tier
 human	GRCh38#0#chr17	.	.	tier	inverted	45573555	46489282	.	.	17q21.31, 916 kb. Stefansson 2005; HGSVC2 chr17-45568281-INV-926875
