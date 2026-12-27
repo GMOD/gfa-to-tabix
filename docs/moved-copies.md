@@ -20,7 +20,9 @@ the haplotypes on it.
 - A haplotype on the line has the stretch near by, or could not be checked. Say
   neither that it lost the stretch nor that it gained the sequence at `copies`
 - A haplotype that skips 1 kb or more and is on no line that holds the skip has
-  lost what it skips, or has it there with its size changed, as the graph shows
+  lost what it skips, or has it there with its size changed, as the graph shows.
+  Look first whether another contig of the same haplotype walks the stretch: the
+  walk file shows that, so the list does not name it
 - A skip under 1 kb was not checked. In a haplotype on no line that holds it, it
   can be a loss or not
 
