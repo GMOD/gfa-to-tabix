@@ -55,9 +55,14 @@ marks, one on either side of the stretch.
 
 A haplotype has lost the stretch when it is short of half a copy or more and has
 under 70% of the words that the reference has in this stretch alone. The second
-count of a large stretch goes by the amount only. A haplotype that could not be
-checked, because its assembly has a gap there or it has no marks, is on the list
-too.
+count of a large stretch goes by the amount only.
+
+A contig can skip several like stretches and have fewer pieces of its own like
+them. Each piece then makes up for one skip, the one it fits best, and the other
+stretches are lost.
+
+A haplotype that could not be checked, because its assembly has a gap there or
+it has no marks, is on the list too.
 
 The program is
 [movedCopies](https://github.com/GMOD/jb2hubs/tree/main/website/pangenome-config/movedCopies)
