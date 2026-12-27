@@ -520,11 +520,10 @@ export function writtenLists(read, alleles = []) {
   }
   const cut = { start: win.start - CUT_CONTEXT_BP, end: win.end + CUT_CONTEXT_BP }
   const drawnPast = h => joinedOf(read.departures.get(h) ?? []).some(r => !touchesWin(r, win) && touchesWin(r, cut) && Math.max(r.ref, r.alt) >= Math.max(floor, FOLD_BP))
-  // one with an empty list and a no call of the floor or more
+  // a haplotype with a no call of the floor or more, of the reference or of its own
   const unknownHere = h => (read.departures.get(h) ?? []).some(d => d.gap && d.refStart <= win.end && d.refEnd >= win.start && Math.max(d.refEnd - d.refStart, d.altLength) >= floor)
-  const unknown = new Set(lists.filter(l => l.items.length === 0 && unknownHere(l.h)).map(l => l.h))
-  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (unknown.has(l.h) || holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
-  const gapped = new Set(kept.map(x => x.h).filter(h => unknown.has(h) || (read.departures.get(h) ?? []).some(d => d.gap && Math.min(d.refEnd, win.end) - Math.max(d.refStart, win.start) >= floor)))
+  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (unknownHere(l.h) || holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
+  const gapped = new Set(kept.map(x => x.h).filter(unknownHere))
   return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, gapped, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
@@ -853,8 +852,9 @@ const SHOWN_ROWS = 7
 // leave a haplotype out. Where
 // no row besides the reference's would be drawn the page draws no map and
 // counts its forms instead, which hold every placed haplotype read whole, less
-// those with no call over the floor or more of the window at a departure with
-// `gap`: no row says so of them, and the page can't say that they are alike
+// those with a no call of the floor or more, of the reference or of their own,
+// at a departure with `gap`: no row says so of them, and the page can't say that
+// they are alike
 const drawnLists = L => {
   const common = L.groups
     .filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers)

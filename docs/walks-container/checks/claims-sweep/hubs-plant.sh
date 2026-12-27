@@ -273,7 +273,7 @@ case $fault in
     return withoutMovedCopies(said, lacks.slice(0, 1))' ;;
   listunread) plant "$p/pangenomeMovedCopies.ts" 'throw opts.signal?.aborted ? e : new MovedCopiesUnread(e)' 'return []' ;;
   listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, region, signal, hooks)' 'readWalks({ walksUrl: dataset.walksUrl }, region, signal, hooks)' ;;
-  unknownalike) plant "$p/pangenomeWalkForms.ts" 'read.filter(h => unknownIn(h))' 'read.filter(() => false)' ;;
+  unknownalike) plant "$p/pangenomeWalkForms.ts" 'hasNoCall({ departures }, window, floorBp) ||' 'false ||' ;;
   movedpastedge) plant "$p/pangenomeMovedCopies.ts" '    const moved = await Promise.all(near.map(movedAt))' '    const moved = near.map(c => new Map(haplotypes.map(h => [h.haplotype, movedPieces(h.departures, c)])))' ;;
   gappedalike) plant "$p/pangenomeAnswer.ts" 'members: f.members.filter(h => !gapped.has(h)),' 'members: f.members,' ;;
   referencegap) plant "$p/pangenomeWalkForms.ts" 'await referenceGapsIn(walks, region.chrom, signal)' '[] as [number, number][]' ;;

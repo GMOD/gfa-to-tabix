@@ -160,8 +160,8 @@ change either no place says "no call" of it. At chr11:1,937,667-1,941,867 all 46
 have 22 kb that the graph has them skip 24 kb before, and 68 have no change
 beside it.
 
-Where a window has no row, a haplotype with such a departure over the floor or
-more of it is in none, so the page says "Changes here are not listed." once
+Where a window has no row, a haplotype with a no call of the floor or more, of
+the reference or of its own, is in none, so the page says "Changes here are not listed." once
 they are a tenth of those aligned (`inRows`). At NPHP1 the graph lacks over 60
 kb of 331 of 457, and the page would otherwise draw one path and say nothing
 (`gappedalike`).
