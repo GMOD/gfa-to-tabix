@@ -5,7 +5,7 @@ metadata:
   repo: jb2hubs, bandage-core, jbrowse-plugin-graphgenomeviewer, gfa-to-tabix
 ---
 
-# No new claims: state on 2026-12-27, 12:00 EST
+# No new claims: state on 2026-12-27, 14:20 EST
 
 A claim is anything the pages or the graph tell a reader about a haplotype: a
 label, a count, a row, a key line, a hover, a sentence. Each one has to be held
@@ -45,14 +45,15 @@ reader-facing word, `src/skippedReference.ts` and `routeLabel` in bandage-core,
 the row names in jb2hubs' `website/src/pangenome`, and
 `scripts/check-deletions*` here.
 
-- Branches `skips-only` in bandage-core, the plugin, jb2hubs and this repo. At
-  12:00 none was on GitHub, and two of the worktrees had uncommitted files
+- Branches `skips-only` in bandage-core, the plugin, jb2hubs and this repo. All
+  four are on GitHub and none is on a main
 - Brief and progress: `BRIEF-SKIPS.md`, `NOTES-SKIPS-G.md` and
   `NOTES-SKIPS-P.md` in
   `~/claude-scratch/false-deletions-2026-12-26/turned-copies/` on the laptop
 - The owner sees before and after pictures before any of it is released
-- The claims gate's own words have to follow. The brief leaves that to a third
-  agent, and I found no branch for it
+- The claims gate's own words follow on this repo's branches `skips-gate` and
+  `skips-gate-plants`, with `NOTES-GATE-SKIPS.md` and `NOTES-GATE-PLANTS.md` in
+  the same folder
 
 **For that session: bandage-core's CI changed today** (d75efcd4). It no longer
 looks for a `core-next` branch. After rebasing `skips-only` onto core's main, name
