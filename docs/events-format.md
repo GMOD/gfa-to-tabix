@@ -340,12 +340,35 @@ up. Smaller ones are there where a fold at `floor` needs them. In full:
     and stops above its lower end, whether or not it skips what the group does.
     For a group that is a point, that run has the point inside it and not at
     either end
+  - it is the group beside a place where a fold can cut its run, which another
+    run of the row on the same strand gives. The place lies inside the run, not at
+    either end, and the group is one of these, in the row's order:
+    - the last that the run reaches before the place where an earlier run stopped
+    - the first that the run leaves after the place where a later run begins
+- **"Beside"** is for every such place and every pair of runs, whether or not they
+  are next to each other in the row, and whether or not another clause keeps that
+  group too. A run on `-` goes down the reference, so "before" is above there. A
+  run reaches a group at the group's end that it comes to first and leaves it at
+  the other. So a group with the place inside it is both, and the second clause
+  keeps it already
 - **Holes** count for nothing in any of these lengths and comparisons, as if
   the reference had been joined where one was
 
 A fold at `floor` bp or more that takes changes under `apart` bp apart as one
 then has the changes that a fold of the walk file has. A reader refuses to fold
 at less than `floor`, or with another `apart`.
+
+**Why the group beside a cut.** Where a row jumps back on one strand, a fold
+passes the reference between the place it jumps to and the place it jumped from
+once. It cuts that part off the later of the two runs, or off the earlier one
+when it reads the row from its end, and the bp cut off count in the jump. A stretch
+that is cut has its `foldedAdded` and `foldedSkipped` in the part that stays,
+since the group beside the cut is kept. The stretches before that group go whole, with
+their own. A fold drops runs shorter than the bp it folds at, so two runs can come to
+be next to each other that are not in the row.
+
+**A fold is of one row at a time.** The rule looks at no other row, so a reader
+folds each as a walk of its own, as it folds each line of the walk file.
 
 **A fold needs the folded-away bp too.** A stretch between two kept changes can
 lie inside one variant of the fold, as a turned stretch does, and the bp folded

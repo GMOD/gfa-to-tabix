@@ -1,19 +1,23 @@
 // node lines-folds.mjs <walks.gz> <events.gz> <seq> <start> <end> <haplotypes> <N,N,...> [node_modules]
 // <haplotypes> is the first's number and how many, 0+60, or their names with commas between.
 // The variants graph-fold draws of a walk file and of the lines in its events file (docs/events-format.md), with
-// the haplotypes that have each and its bp, over one window whose edges split each walk. graph-fold tells variants of
-// one place apart by their bp, so a stretch gets back what was folded away in it, as changes under 1 kb that a fold
-// takes out again. How much of that lies in the window is not known of a stretch that the window cuts, and is
-// taken from the walk file here, so that any other difference in bp is a fault. Then each skip of 1 kb or more and the
-// haplotypes that have it, at its exact place, before any fold. Exits 1 where anything differs
+// the haplotypes that have each and its bp, over one window whose edges split each walk. The fold is given the bp
+// folded away in each stretch of the lines. How much of that lies in the window is not known of a stretch that the
+// window cuts, and is taken from the walk file here, so that any other difference in bp is a fault. Then each skip of
+// 1 kb or more and the haplotypes that have it, at its exact place, before any fold. Exits 1 where anything differs.
+// It needs @gmod/gfa-tabix and a @jbrowse/graph-fold that takes `foldedAway`. GRAPH_FOLD names another
+// file to import that one from, such as a checkout's src/index.ts. lines-folds-fuzz.mjs runs it on random graphs
 import { closeSync, openSync, readSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 
-const [walks, events, seq, start, end, which, folds, modules = 'node_modules'] = process.argv.slice(2)
-const at = name => `${resolve(modules)}/${name}/esm/index.js`
-const { WalkFile } = await import(at('@gmod/gfa-tabix'))
-const { foldRuns } = await import(at('@jbrowse/graph-fold'))
+const flip = strand => (strand === '+' ? '-' : '+')
+const items = column => (column === '.' ? [] : column.split(',').map(Number))
+const under = name => (name.split('#').length > 2 ? name.split('#', 2).join('#') : name.split('#')[0])
+// where a walk comes on to a stretch and where it goes off it
+const on = s => (s.against ? s.start + s.bp : s.start)
+const off = s => (s.against ? s.start : s.start + s.bp)
 
 function bytes(path, position, length) {
   const out = new Uint8Array(length)
@@ -29,13 +33,16 @@ const handle = path => ({
   close: async () => {},
 })
 
-const file = new WalkFile({ walksFilehandle: handle(walks), idxFilehandle: handle(`${walks}.idx`) })
-const [first, count] = which.split('+').map(Number)
-const haplotypes = which.includes('#') ? which.split(',') : (await file.getHeader()).haplotypes.slice(first, first + count)
-const under = name => (name.split('#').length > 2 ? name.split('#', 2).join('#') : name.split('#')[0])
+export async function packages(modules = 'node_modules') {
+  const at = name => pathToFileURL(`${resolve(modules)}/${name}/esm/index.js`)
+  const { WalkFile } = await import(at('@gmod/gfa-tabix'))
+  const fold = process.env.GRAPH_FOLD
+  const { foldRuns } = await import(fold ? pathToFileURL(resolve(fold)) : at('@jbrowse/graph-fold'))
+  return { WalkFile, foldRuns }
+}
 
-async function fromWalks() {
-  const runs = await file.getRunsForRange(seq, Number(start), Number(end), {
+async function fromWalks(file, seq, start, end, haplotypes) {
+  const runs = await file.getRunsForRange(seq, start, end, {
     context: 0,
     contained: true,
     unabridged: 'all',
@@ -44,20 +51,30 @@ async function fromWalks() {
     haplotypes,
   })
   const { reference: r, walks: w, stretches: s } = runs
+  // a fold reads on over a hole in the reference, so each place is moved down by the holes before it
+  const moved = place => runs.holes.reduce((bp, h) => bp - Math.min(Math.max(place - h.start, 0), h.end - h.start), place)
   const tracks = []
   for (let p = 0; p < w.names.length; p++) {
     if (w.names[p] !== seq) {
       const held = []
       for (let k = w.offsets[p]; k < w.offsets[p + 1]; k++) {
-        held.push({ start: s.starts[k], bp: s.bp[k], against: s.against[k], offBefore: k === w.offsets[p] ? 0 : s.offBefore[k] })
+        const start = moved(s.starts[k])
+        const next = { start, bp: moved(s.starts[k] + s.bp[k]) - start, against: s.against[k], offBefore: held.length ? s.offBefore[k] : 0, away: [0, 0] }
+        const last = held.at(-1)
+        if (last && last.against === next.against && !next.offBefore && off(last) === on(next)) {
+          last.start = Math.min(last.start, next.start)
+          last.bp += next.bp
+        } else held.push(next)
       }
-      tracks.push({ name: w.names[p], held })
+      tracks.push({ name: w.names[p], at: w.starts[p], held })
     }
   }
-  return { tracks, lo: r.starts[0], hi: r.starts.at(-1) + r.lengths.at(-1) }
+  // in the contig's order, as the lines are read
+  tracks.sort((a, b) => a.at - b.at)
+  return { tracks, moved, lo: moved(r.starts[0]), hi: moved(r.starts.at(-1) + r.lengths.at(-1)) }
 }
 
-function units() {
+function units(events, seq) {
   const table = readFileSync(`${events}.idx`, 'utf8').split('\n').map(line => line.split('\t')).find(c => c[0] === seq)
   const text = (offset, length) => gunzipSync(bytes(events, Number(offset), Number(length))).toString().split('\n').slice(1, -1).map(line => line.split('\t'))
   const entries = text(table[1], table[2])
@@ -67,26 +84,25 @@ function units() {
   })
 }
 
-const flip = strand => (strand === '+' ? '-' : '+')
-const items = column => (column === '.' ? [] : column.split(',').map(Number))
-
 // Each row's stretches over lo..hi, a track for each time it comes in
-function fromLines(lo, hi) {
-  const [changes, lines] = units()
+function fromLines([changes, lines], haplotypes, moved, lo, hi) {
   let leave = 0
   const places = changes.map(([dLeave, strands, dRejoin, own]) => {
     leave += Number(dLeave)
-    return { leave, ls: strands[0], rejoin: leave + Number(dRejoin), rs: strands[1], own: Number(own) }
+    return { leave: moved(leave), ls: strands[0], rejoin: moved(leave + Number(dRejoin)), rs: strands[1], own: Number(own) }
   })
   const wanted = new Set(haplotypes)
   const tracks = []
   for (const row of lines.filter(row => wanted.has(under(row[0]))).sort((a, b) => a[2] - b[2])) {
     let held = []
+    // the contig from the first of them on, and where the walk is on it
+    let first = 0
+    let at = Number(row[2]) + Number(row[6])
     const close = () => {
-      if (held.length) tracks.push({ name: row[0], held })
+      if (held.length) tracks.push({ name: row[0], held, contig: [first, at] })
       held = []
     }
-    let from = Number(row[8])
+    let from = moved(Number(row[8]))
     let strand = row[9]
     let own = 0
     let number = 0
@@ -96,7 +112,9 @@ function fromLines(lo, hi) {
       const against = strand === '-'
       const [cutBefore, cutAfter] = against ? [b > hi, a < lo] : [a < lo, b > hi]
       if (s >= e || cutBefore) close()
-      if (s < e) held.push({ start: s, bp: e - s, against: Number(against), offBefore: held.length ? own : 0, away, cut: cutBefore || cutAfter })
+      if (!held.length) first = at
+      at += b - a + (away ? away[0] - away[1] : 0)
+      if (s < e) held.push({ start: s, bp: e - s, against: Number(against), offBefore: held.length ? own : 0, away: away ?? [0, 0], cut: cutBefore || cutAfter })
       if (cutAfter) close()
     }
     const folded = new Map()
@@ -112,73 +130,50 @@ function fromLines(lo, hi) {
       from = change.rejoin
       strand = change.rs
       own = change.own
+      at += own
     })
-    read(Number(row[10]), folded.get(taken.length))
+    read(moved(Number(row[10])), folded.get(taken.length))
     close()
   }
   return tracks
 }
 
 const byName = tracks => Map.groupBy(tracks, t => t.name)
-// where a walk comes on to a stretch and where it goes off it
-const on = s => (s.against ? s.start + s.bp : s.start)
-const off = s => (s.against ? s.start : s.start + s.bp)
 
-// What the walk file has folded away in the first or last stretch of a track, as far as it lies in the window
+// The first or last stretch of a track as far as it lies in the window, with what the walk file has folded away in
+// that. Where the window's edge is in a skip that was folded away, the walk begins or stops short of it
 function inWindow(track, k, whole) {
   const { held } = whole
-  const last = k > 0
-  const [bound, step] = last ? [on(track.held[k]), -1] : [off(track.held[k]), 1]
+  const s = track.held[k]
+  const from = k === 0 ? on(held[0]) : on(s)
+  const to = k === track.held.length - 1 ? off(held.at(-1)) : off(s)
+  const first = k === 0 ? 0 : held.findLastIndex(h => on(h) === from)
   let [added, skipped] = [0, 0]
-  for (let i = last ? held.length - 1 : 0; (last ? on : off)(held[i]) !== bound; i += step) {
-    const [a, b] = last ? [held[i - 1], held[i]] : [held[i], held[i + 1]]
-    added += b.offBefore
-    skipped += Math.abs(on(b) - off(a))
+  let i = first
+  for (; off(held[i]) !== to || (k > 0 && i < held.length - 1); i++) {
+    added += held[i + 1].offBefore
+    skipped += Math.abs(on(held[i + 1]) - off(held[i]))
   }
-  return [added, skipped]
+  return { ...s, start: Math.min(from, to), bp: Math.abs(to - from), away: [added, skipped] }
 }
 
-function givenBack(tracks, walks) {
+function withCutSums(tracks, walks) {
   const wholes = byName(walks)
-  return [...byName(tracks)].flatMap(([name, own]) => {
+  return [...byName(tracks)].flatMap(([name, all]) => {
     const whole = wholes.get(name) ?? []
+    // a walk that skips the whole window in something folded away is not in it
+    const own = all.filter(t => whole.some(w => t.contig[0] <= w.at && w.at <= t.contig[1]))
+    if (all.some(t => !own.includes(t) && (t.held.length > 1 || !t.held[0].cut))) throw new Error(`${name} has a walk in the window by the lines alone`)
     if (whole.length !== own.length) throw new Error(`${name} has ${own.length} walks in the window by the lines and ${whole.length} by the walk file`)
-    return own.map((track, t) => {
-      const held = []
-      track.held.forEach((s, k) => {
-        const [added, skipped] = s.cut ? inWindow(track, k, whole[t]) : (s.away ?? [0, 0])
-        const parts = Math.ceil(Math.max(added, skipped) / 999)
-        const step = Math.floor((s.bp - skipped) / (parts + 1))
-        if (parts > 0 && step < 50) throw new Error(`${name}: ${added} and ${skipped} bp have no room in ${s.bp}`)
-        const sign = s.against ? -1 : 1
-        let [from, own] = [on(s), s.offBefore]
-        const add = to => held.push({ start: Math.min(from, to), bp: Math.abs(to - from), against: s.against, offBefore: own })
-        for (let i = 0; i < parts; i++) {
-          const share = n => Math.floor((n * (i + 1)) / parts) - Math.floor((n * i) / parts)
-          add(from + sign * step)
-          from += sign * (step + share(skipped))
-          own = share(added)
-        }
-        add(off(s))
-      })
-      return { name, held }
-    })
+    return own.map((track, t) => ({ name, held: track.held.map((s, k) => (s.cut ? inWindow(track, k, whole[t]) : s)) }))
   })
 }
 
-function folded(tracks, lo, hi, threshold) {
+function folded(foldRuns, seq, tracks, lo, hi, options) {
   const cuts = [...new Set([lo, hi, ...tracks.flatMap(t => t.held.flatMap(s => [s.start, s.start + s.bp]))])].sort((a, b) => a - b)
   const offsets = [0]
-  const stretches = { starts: [], bp: [], against: [], offBefore: [] }
-  for (const { held } of tracks) {
-    for (const s of held) {
-      stretches.starts.push(s.start)
-      stretches.bp.push(s.bp)
-      stretches.against.push(s.against)
-      stretches.offBefore.push(s.offBefore)
-    }
-    offsets.push(stretches.starts.length)
-  }
+  for (const { held } of tracks) offsets.push(offsets.at(-1) + held.length)
+  const all = tracks.flatMap(t => t.held)
   const fold = foldRuns(
     {
       reference: {
@@ -188,11 +183,12 @@ function folded(tracks, lo, hi, threshold) {
       },
       tracks: tracks.map(t => ({ name: t.name, haplotype: under(t.name) })),
       offsets,
-      stretches,
+      stretches: { starts: all.map(s => s.start), bp: all.map(s => s.bp), against: all.map(s => Number(s.against)), offBefore: all.map(s => s.offBefore) },
+      foldedAway: { kind: 'totals', addedBp: all.map(s => s.away[0]), skippedBp: all.map(s => s.away[1]) },
       leadBp: tracks.map(() => 0),
       tailBp: tracks.map(() => 0),
     },
-    { threshold, referenceRevisits: 0 },
+    { referenceRevisits: 0, ...options },
   )
   if (!fold.folded) throw new Error(fold.reason)
   const names = new Map(fold.tracks.map(t => [t.id, t.names]))
@@ -220,25 +216,41 @@ function skips(tracks) {
   return new Map([...out].map(([key, held]) => [`${key} ${held.join(',')}`, held.length]))
 }
 
-const { tracks: whole, lo, hi } = await fromWalks()
-const bare = fromLines(lo, hi)
-const lines = givenBack(bare, whole)
-let differ = 0
-function compare(label, a, b, more = '') {
-  const lost = [...a.keys()].filter(key => !b.has(key))
-  const extra = [...b.keys()].filter(key => !a.has(key))
-  differ += lost.length + extra.length
-  console.log(`  ${label}: ${a.size}, ${lost.length} lost, ${extra.length} extra${more}`)
-  for (const key of [...lost.slice(0, 2).map(k => `    - ${k}`), ...extra.slice(0, 2).map(k => `    + ${k}`)]) console.log(key.slice(0, 200))
+const count = tracks => tracks.reduce((sum, t) => sum + t.held.length, 0)
+
+// What differs over a window, a part for each fold in `folds`, as foldRuns' options, and one for the skips: a
+// name, how many there are, what the lines lack, what they have besides and where the bp differ
+export async function compared({ WalkFile, foldRuns }, { walks, events, seq, start, end, which, folds }) {
+  const file = new WalkFile({ walksFilehandle: handle(walks), idxFilehandle: handle(`${walks}.idx`) })
+  const [first, some] = which.split('+').map(Number)
+  const haplotypes = which.includes('#') ? which.split(',') : (await file.getHeader()).haplotypes.slice(first, first + some)
+  const { tracks: whole, moved, lo, hi } = await fromWalks(file, seq, start, end, haplotypes)
+  // a window inside a hole
+  if (!(hi > lo)) return { haplotypes: haplotypes.length, stretches: [0, 0], parts: [] }
+  const bare = fromLines(units(events, seq), haplotypes, moved, lo, hi)
+  const lines = withCutSums(bare, whole)
+  const part = (name, a, b) => ({
+    name,
+    size: a.size,
+    lost: [...a.keys()].filter(key => !b.has(key)),
+    extra: [...b.keys()].filter(key => !a.has(key)),
+    off: [...a].filter(([key, bp]) => b.has(key) && String(bp) !== String(b.get(key))).map(([key, bp]) => `${key}: ${bp} bp and ${b.get(key)}`),
+  })
+  const parts = folds.map(options =>
+    part(`variants at ${Object.values(options).join(' ')}`, ...[whole, lines].map(tracks => folded(foldRuns, seq, tracks, lo, hi, options))),
+  )
+  parts.push(part('skips of 1 kb or more', skips(whole), skips(bare)))
+  return { haplotypes: haplotypes.length, stretches: [count(whole), count(lines)], parts }
 }
-const held = tracks => tracks.reduce((sum, t) => sum + t.held.length, 0)
-console.log(`${seq}:${start}-${end}, ${haplotypes.length} haplotypes: ${held(whole)} and ${held(lines)} stretches`)
-for (const threshold of folds.split(',').map(Number)) {
-  const [a, b] = [folded(whole, lo, hi, threshold), folded(lines, lo, hi, threshold)]
-  const off = [...a].filter(([key]) => b.has(key)).map(([key, bp]) => Math.max(...bp.map((n, i) => Math.abs(n - b.get(key)[i]))))
-  differ += off.filter(n => n > 0).length
-  compare(`variants at ${threshold}`, a, b, `, bp off in ${off.filter(n => n > 0).length}, by at most ${Math.max(0, ...off)}`)
+
+if (process.argv[1] === import.meta.filename) {
+  const [walks, events, seq, start, end, which, folds, modules] = process.argv.slice(2)
+  const window = { walks, events, seq, start: Number(start), end: Number(end), which, folds: folds.split(',').map(n => ({ threshold: Number(n) })) }
+  const { haplotypes, stretches, parts } = await compared(await packages(modules), window)
+  console.log(`${seq}:${start}-${end}, ${haplotypes} haplotypes: ${stretches.join(' and ')} stretches`)
+  for (const { name, size, lost, extra, off } of parts) {
+    console.log(`  ${name}: ${size}, ${lost.length} lost, ${extra.length} extra, bp off in ${off.length}`)
+    for (const line of [...lost.slice(0, 2).map(k => `    - ${k}`), ...extra.slice(0, 2).map(k => `    + ${k}`), ...off.slice(0, 2).map(k => `    ${k}`)]) console.log(line.slice(0, 200))
+  }
+  process.exit(parts.some(({ lost, extra, off }) => lost.length + extra.length + off.length > 0) ? 1 : 0)
 }
-const [x, y] = [skips(whole), skips(bare)]
-compare(`skips of 1 kb or more`, x, y, `, taken ${[...x.values()].reduce((a, b) => a + b, 0)} times`)
-process.exit(differ ? 1 : 0)

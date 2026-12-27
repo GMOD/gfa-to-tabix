@@ -183,7 +183,13 @@ also looks for false skips in windows no row names.
   the same at each tile and abridging setting, and on the same graphs with random gaps and
   with contigs whose lines take turns on two sequences
 - [scripts/lines-folds.mjs](../scripts/lines-folds.mjs) folds a window of the walk file and
-  of the lines with graph-fold and compares what is drawn. It is run by hand, on real files
+  of the lines with graph-fold and compares what is drawn
+- [scripts/lines-folds-fuzz.mjs](../scripts/lines-folds-fuzz.mjs) does that on random graphs
+  whose haplotypes jump back over and over, at 1 to 100 times the floor. **Run it after any
+  change to the rule of what a line keeps.** `check-lines.py` holds a file to the rule, and
+  twice the rule itself was wrong
+- Both are run by hand until a graph-fold that takes `foldedAway` is on npm. Until then
+  `GRAPH_FOLD` names a checkout's `src/index.ts`
 
 ## Releasing
 

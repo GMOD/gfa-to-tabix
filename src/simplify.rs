@@ -2,8 +2,13 @@
 // ADR 0027): those that a fold at `floor` bp or more can draw, or needs to tell which way
 // the walk goes. A run is as much of a walk as reads one way, each stretch further on
 // than the last. Changes of a run with under APART bp read between them are a group, kept
-// or folded away whole. One is folded away where it is small, lies near no end of a run,
-// and lies inside no other run of its strand.
+// or folded away whole. One is folded away where it is small, lies near no end of a run and
+// inside no other run of its strand, and is not the one beside a place where a fold can cut
+// its run.
+
+use std::collections::BTreeSet;
+use std::ops::Bound::{Excluded, Included};
+use std::ops::Range;
 
 // The bp of reference under which graph-fold joins two changes into one, its
 // APART_BP (broken-changes.ts). Another value there needs another file
@@ -45,90 +50,175 @@ fn follows(a: &Stretch, b: &Stretch) -> bool {
         }
 }
 
-// Where a walk's runs start and end, as bp of the reference
-struct Runs {
-    // each start and end
-    marks: Vec<i64>,
-    // the starts of the runs of each strand, and the ends
-    starts: [Vec<i64>; 2],
-    ends: [Vec<i64>; 2],
+// As much of a walk as reads one way: its place among the walk's stretches, and its two
+// ends as bp of the reference
+struct Run {
+    of: Range<usize>,
+    reverse: bool,
+    start: i64,
+    end: i64,
 }
 
-impl Runs {
-    fn near(&self, left: i64, right: i64) -> bool {
-        let k = self.marks.partition_point(|&m| m <= left - APART);
-        self.marks.get(k).is_some_and(|&m| m < right + APART)
+impl Run {
+    // where the walk comes on to it, and where it goes off it
+    fn begins(&self) -> i64 {
+        if self.reverse { self.end } else { self.start }
     }
 
-    // Whether a run of the strand besides the one it is in lies over some of left..right, or
-    // has it inside where it is a point. What starts before `right` and does not end by `left`
-    // does, and the run itself is one of those. A fold can trim a repeat at any place in it,
-    // and counts the bp on either side
-    fn shared(&self, reverse: bool, left: i64, right: i64) -> bool {
-        let strand = usize::from(reverse);
-        self.starts[strand].partition_point(|&start| start < right)
-            - self.ends[strand].partition_point(|&end| end <= left)
-            > 1
+    fn stops(&self) -> i64 {
+        if self.reverse { self.start } else { self.end }
+    }
+}
+
+fn runs_of(stretches: &[Stretch], offsets: &[i64]) -> Vec<Run> {
+    let bp = |node: u32| offsets[node as usize];
+    let mut runs = Vec::new();
+    let mut from = 0;
+    for k in 1..=stretches.len() {
+        if k == stretches.len() || !follows(&stretches[k - 1], &stretches[k]) {
+            let (first, last) = (&stretches[from], &stretches[k - 1]);
+            runs.push(Run {
+                of: from..k,
+                reverse: first.reverse,
+                start: bp(first.from.min(last.from)),
+                end: bp(first.to.max(last.to)),
+            });
+            from = k;
+        }
+    }
+    runs
+}
+
+// Changes of a run in a row, as the stretches each comes before, the reference they reach
+// over, and whether they are kept
+struct Group {
+    of: Range<usize>,
+    left: i64,
+    right: i64,
+    kept: bool,
+}
+
+// A run's groups in the walk's order, each kept where it adds or skips `floor` or more
+fn groups_of(run: &Run, stretches: &[Stretch], offsets: &[i64], floor: i64) -> Vec<Group> {
+    let bp = |node: u32| offsets[node as usize];
+    let mut groups = Vec::new();
+    let mut first = run.of.start + 1;
+    while first < run.of.end {
+        let (mut own, mut skips) = (0, 0);
+        let (mut left, mut right) = (i64::MAX, i64::MIN);
+        let mut next = first;
+        loop {
+            let (from, to) = skipped(&stretches[next - 1], &stretches[next]);
+            own += stretches[next].own;
+            skips += bp(to) - bp(from);
+            (left, right) = (left.min(bp(from)), right.max(bp(to)));
+            next += 1;
+            if next == run.of.end
+                || bp(stretches[next - 1].to) - bp(stretches[next - 1].from) >= APART
+            {
+                break;
+            }
+        }
+        groups.push(Group {
+            of: first..next,
+            left,
+            right,
+            kept: own >= floor || skips >= floor,
+        });
+        first = next;
+    }
+    groups
+}
+
+// Keeps, of a run's groups, the last one before each of `places` inside it, or with `after`
+// the first one after it, in the walk's order
+fn keep_beside(run: &Run, groups: &mut [Group], places: &BTreeSet<i64>, after: bool) {
+    // the way the run goes, so that a place further on is a greater one
+    let sign = if run.reverse { -1 } else { 1 };
+    let within = |from: i64, to: i64| match sign {
+        1 => places.range(from..to).next().is_some(),
+        _ => places
+            .range((Excluded(-to), Included(-from)))
+            .next()
+            .is_some(),
+    };
+    // where the walk enters each group and leaves it
+    let enters = |g: &Group| if run.reverse { -g.right } else { g.left };
+    let leaves = |g: &Group| if run.reverse { -g.left } else { g.right };
+    for k in 0..groups.len() {
+        let beside = if after {
+            let from = if k == 0 {
+                sign * run.begins() + 1
+            } else {
+                leaves(&groups[k - 1])
+            };
+            within(from, leaves(&groups[k]).max(from + 1))
+        } else {
+            let to = match groups.get(k + 1) {
+                Some(next) => enters(next),
+                None => sign * run.stops() - 1,
+            };
+            within(enters(&groups[k]) + 1, to + 1)
+        };
+        groups[k].kept |= beside;
     }
 }
 
 // For each stretch of a walk whether the change before it is kept, true for the first.
 // `offsets` are the bp before each reference node and after the last
 pub fn kept(stretches: &[Stretch], offsets: &[i64], floor: i64) -> Vec<bool> {
-    let bp = |node: u32| offsets[node as usize];
-    let mut runs = Vec::new();
-    let mut from = 0;
-    for k in 1..=stretches.len() {
-        if k == stretches.len() || !follows(&stretches[k - 1], &stretches[k]) {
-            runs.push(from..k);
-            from = k;
-        }
-    }
-    let mut at = Runs {
-        marks: Vec::with_capacity(2 * runs.len()),
-        starts: [Vec::new(), Vec::new()],
-        ends: [Vec::new(), Vec::new()],
-    };
-    for run in &runs {
-        let (first, last) = (&stretches[run.start], &stretches[run.end - 1]);
-        let (start, end) = if first.reverse {
-            (bp(last.from), bp(first.to))
-        } else {
-            (bp(first.from), bp(last.to))
-        };
-        at.marks.extend([start, end]);
-        at.starts[usize::from(first.reverse)].push(start);
-        at.ends[usize::from(first.reverse)].push(end);
-    }
-    at.marks.sort_unstable();
-    for held in at.starts.iter_mut().chain(&mut at.ends) {
+    let runs = runs_of(stretches, offsets);
+    let sorted = |of: &dyn Fn(&Run) -> bool, at: fn(&Run) -> i64| {
+        let mut held: Vec<i64> = runs.iter().filter(|run| of(run)).map(at).collect();
         held.sort_unstable();
+        held
+    };
+    let mut marks = sorted(&|_| true, |run| run.start);
+    marks.extend(runs.iter().map(|run| run.end));
+    marks.sort_unstable();
+    // whether a run starts or ends less than APART bp from left..right
+    let near = |left: i64, right: i64| {
+        let k = marks.partition_point(|&m| m <= left - APART);
+        marks.get(k).is_some_and(|&m| m < right + APART)
+    };
+    let ends = [false, true].map(|reverse| {
+        let own = move |run: &Run| run.reverse == reverse;
+        [sorted(&own, |run| run.start), sorted(&own, |run| run.end)]
+    });
+    // Whether a run of the strand besides the one it is in lies over some of left..right, or
+    // has it inside where it is a point. What starts before `right` and does not end by `left`
+    // does, and the run itself is one of those. A fold compares what two such runs read
+    let shared = |reverse: bool, left: i64, right: i64| {
+        let [starts, ends] = &ends[usize::from(reverse)];
+        starts.partition_point(|&start| start < right) - ends.partition_point(|&end| end <= left)
+            > 1
+    };
+    let mut groups: Vec<Vec<Group>> = Vec::with_capacity(runs.len());
+    // Where a walk jumps back on one strand, a fold passes the reference between the place it
+    // jumps to and the place it jumped from once. It cuts off that part of the later run, or
+    // of the earlier one where it reads the walk from its end. The runs need not be side by
+    // side, since it drops short ones between. A stretch that is cut has to have nothing folded
+    // away in the part that goes, as its sums are of the whole
+    let mut stops = [BTreeSet::new(), BTreeSet::new()];
+    for run in &runs {
+        let stops = &mut stops[usize::from(run.reverse)];
+        let mut own = groups_of(run, stretches, offsets, floor);
+        for group in &mut own {
+            group.kept |=
+                near(group.left, group.right) || shared(run.reverse, group.left, group.right);
+        }
+        keep_beside(run, &mut own, stops, false);
+        stops.insert(run.stops());
+        groups.push(own);
     }
+    let mut begins = [BTreeSet::new(), BTreeSet::new()];
     let mut kept = vec![true; stretches.len()];
-    for run in runs {
-        let mut first = run.start + 1;
-        while first < run.end {
-            let (mut own, mut skips) = (0, 0);
-            let (mut left, mut right) = (i64::MAX, i64::MIN);
-            let mut next = first;
-            loop {
-                let (from, to) = skipped(&stretches[next - 1], &stretches[next]);
-                own += stretches[next].own;
-                skips += bp(to) - bp(from);
-                (left, right) = (left.min(bp(from)), right.max(bp(to)));
-                next += 1;
-                if next == run.end
-                    || bp(stretches[next - 1].to) - bp(stretches[next - 1].from) >= APART
-                {
-                    break;
-                }
-            }
-            let keep = own >= floor
-                || skips >= floor
-                || at.near(left, right)
-                || at.shared(stretches[first].reverse, left, right);
-            kept[first..next].fill(keep);
-            first = next;
+    for (run, own) in runs.iter().zip(&mut groups).rev() {
+        let begins = &mut begins[usize::from(run.reverse)];
+        keep_beside(run, own, begins, true);
+        begins.insert(run.begins());
+        for group in own {
+            kept[group.of.clone()].fill(group.kept);
         }
     }
     kept
@@ -202,7 +292,30 @@ mod tests {
         assert_eq!(changes("0>9000 +5 9000>20000 5000>15000"), "kk");
         assert_eq!(changes("0>9000 +5 9000>20000 15000<5000"), ".k");
         assert_eq!(changes("0>9000 +5 9000>20000 9050>15000"), ".k");
-        assert_eq!(changes("0>9000 +5 9000>20000 5000>8950"), ".k");
+        assert_eq!(changes("5000>8950 0>9000 +5 9000>20000"), "k.");
+    }
+
+    #[test]
+    fn a_group_beside_a_place_where_a_fold_cuts_is_kept() {
+        // it jumps back past where it began, and a fold cuts the second run at 14400
+        let early = "14000>14400 11000>12000 +900 12000>12600 +900 12600>13200 +900 13200>22000";
+        assert_eq!(changes(early), "k..k");
+        // the same from its end
+        let late = "22000<13200 +900 13200<12600 +900 12600<12000 +900 12000<11000 14400<14000";
+        assert_eq!(changes(late), "k..k");
+        // the first run is cut where the second begins, and has a group after that
+        let long = "0>5000 +9 5000>9000 +9 9000>9900 +9 9900>20000 5100>5400";
+        assert_eq!(changes(long), ".k.k");
+        // past a run between on the other strand, and past two
+        assert_eq!(
+            changes("14000>14400 300<200 11000>12000 +9 12000>13200 +9 13200>22000"),
+            "kk.k"
+        );
+        let two =
+            "15000>15400 14000>14400 11000>12000 +9 12000>14700 +9 14700>14900 +9 14900>22000";
+        assert_eq!(changes(two), "kkk.k");
+        // a run of the other strand cuts nothing
+        assert_eq!(changes("0>5000 +9 5000>9000 9500<8800 9500<9400"), ".kk");
     }
 
     #[test]

@@ -10,8 +10,9 @@
   - `gfa-to-tabix events` writes them unless it is given `--no-paths`. The event and cover rows stay as
     they were
   - which changes are there is ADR 0026's rule: those of 1,000 bp or more, groups under 50 bp apart that come
-    to that, and smaller ones near the end of a run or inside another run of the strand. It is wider than ADR
-    0026's in one thing: a point where a line adds a few bp is kept there too. **No change is made up**
+    to that, and smaller ones near the end of a run, inside another run of the strand or beside a place where a
+    fold can cut a run. It is wider than ADR 0026's in two things: a point where a line adds a few bp inside another run
+    is kept too, and so is the group beside a cut. **No change is made up**
   - what was folded away between two of them is two numbers, the bp it added and the bp it skipped
   - a break between two lines of a contig has the walk file's `missingBp` and `nBp`
   - each sequence has one pair of units, with no bins
@@ -65,6 +66,26 @@ or two digits in each of their rows.
   could even them out. With nothing made up there is none of those. The first trial had both, and 161,082
   distinct changes on chr1 where there are 124,140 now
 
+## Where a fold cuts a run
+
+graph-fold's `chain.ts` passes the reference that a walk jumps back over once. Where a run begins at `t`, behind the
+place `s` where an earlier one of its strand stopped, and the reference from `t` to `s` is under the threshold, it
+cuts that part off the later run. It works on the walk read from its end where that is mostly on `+`, and then it is the
+earlier run that is cut, at `t`. It drops runs under the threshold in turn and joins what is left, so any two runs of
+a strand can come to be neighbours. The bp in the part cut off count in the jump that is drawn.
+
+A stretch that is cut inside has one pair of sums for both parts. So the sums of the part that goes have to be kept
+apart, which one change does: the last before `s` in the later run, or the first after `t` in the earlier one. The
+stretches further from the cut go whole. Before this clause a line that jumped back to before it began, with 900 bp
+added three times on the way up again, lost those from a jump of 6,100 bp, and in HPRC a jump of
+98,631 bp at chr7:144.3 Mb was 2 bp short.
+
+- **Keeping every change between `t` and `s`,** in both runs, is simpler to say. It makes the two units 58% larger on
+  chr1 and 43% on fly, since a contig that ends in a piece from far back keeps everything up to there
+- **A place in the stretch where the sums divide,** with no change there, would do as well. It would be a change that
+  adds and skips nothing, which every reader has to expect
+- **No limit on the reference between `t` and `s`** is right at every threshold, so the clause has none
+
 ## What a walk file without a list of gaps gives
 
 ADR 0026 refused one that states no `nRuns:i:`, since a coarse file that skips over a gap in an assembly says
@@ -83,7 +104,7 @@ line as confirmed, and that a skip is not by itself a loss: the list of
 ## Checks
 
 - [check-lines.py](../../scripts/check-lines.py) works out both units from the walk file and compares every row.
-  It was written from the format page and shares no code with the writer, though one author wrote both. `check-lines-plants.py` plants 38
+  It was written from the format page and shares no code with the writer, though one author wrote both. `check-lines-plants.py` plants 40
   faults, and each fails under its own name. Both run in CI, and the first on random graphs
   with holes in the reference, gaps, and lines on two sequences
 - It agrees with every row of the three files:

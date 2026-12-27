@@ -2485,3 +2485,14 @@ Where the findings have come from so far, and the rule each gives:
   stretches that the window cuts. Fix: such a point is kept. Guard: a planted fault,
   each graph of `events-fuzz.sh`, and `lines-folds.mjs`, which takes what a cut
   stretch has in the window from the walk file and fails on any other bp
+- **2026-12-27, a jump back lost the small changes in the reference a fold cuts
+  off.** Where a walk jumps back on one strand, a fold passes the reference between
+  the two places once, and cuts a run inside a stretch of the lines. That
+  stretch's folded-away bp then stayed with the wrong part. NA19338#1 at
+  chr7:144.3 Mb had 98,629 bp for 98,631. Source: an independent review, with a
+  smallest case. The rule had been held to folds in 192 windows of real
+  data, which have few such jumps, and the random graphs were held to the rule alone.
+  Fix: the group beside each place where a fold can cut is kept
+  ([ADR 0027](adr/0027-lines-in-the-events-file.md#where-a-fold-cuts-a-run)).
+  Guard: `lines-folds-fuzz.mjs`, which folds random graphs with many jumps back. With the old
+  rule 48 of its folds differ on 240 graphs, and with either half of the clause 14 and 34

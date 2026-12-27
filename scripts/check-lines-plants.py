@@ -52,6 +52,10 @@ WALKS = {
     # 40 bp added and 900 skipped where the line reads again later, 900 skipped where it doesn't,
     # and a jump back
     "S": [(0, r(1, 48) + [910] + r(49, 50) + r(52, 90) + r(92, 100) + r(45, 60))],
+    # a jump back to before it began, with 600 bp added three times on the way back up, and the same line
+    # from its end
+    "J": [(0, r(100, 101) + r(20, 30) + [914] + r(31, 40) + [914] + r(41, 50) + [914] + r(51, NODES))],
+    "H": [(0, [-n for n in reversed(r(100, 101) + r(20, 30) + [914] + r(31, 40) + [914] + r(41, 50) + [914] + r(51, NODES))])],
     # two contigs whose lines take turns on the two sequences. Q has 200 bp missing between its
     # third line and its fourth, and T 100 at two breaks, the second of them N
     "Q": [(0, [1]), (0, [999]), (0, [201]), (200, [40]), (0, [204])],
@@ -198,6 +202,19 @@ def folded_shared(e):
     row[12:] = ["1", "0", str(2 * BP)]
 
 
+def folded_beside(contig, k):
+    """The change `k` of the row, 600 bp added beside the place where a fold cuts a run, folded away
+    with the two next to it."""
+
+    def fault(e):
+        row = e.row(contig)
+        held = numbers(row)
+        set_numbers(row, held[:k] + held[k + 1 :])
+        row[12:] = [str(k), "1800", "0"]
+
+    return fault
+
+
 def folded_point(e):
     row = e.row("S")
     set_numbers(row, numbers(row)[1:])
@@ -273,6 +290,8 @@ PLANTS = [
     ("a small change folded away near a line's end", "taken", folded_near_end),
     ("a skip folded away that the line reads elsewhere", "taken", folded_shared),
     ("bp added and folded away where the line reads again elsewhere", "taken", folded_point),
+    ("bp folded away in the part of a later run that a fold cuts off", "taken", folded_beside("J", 1)),
+    ("bp folded away in the part of an earlier run that a fold cuts off", "taken", folded_beside("H", 0)),
     ("a small change that stands alone kept", "taken", kept_small),
     ("a line missing", "line", without("lines", "P")),
     ("a contig's second line missing", "line", without("lines", "M", 1)),

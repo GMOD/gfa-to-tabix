@@ -24,7 +24,8 @@ in each process on the HPRC file. --seqs names those to check, all by default. T
 and the other units are check-events.py's to check. Exits 1 on any disagreement.
 
 A line has far too many small changes to hold here. A process that reads a tile adds up those
-that no rule could keep, and hands on the rest one by one. Which those are depends on where the
+that no rule could keep, and hands on the rest one by one, among them the first and last in it between two
+ends of runs, which can be the one beside a place where a fold cuts. Which those are depends on where the
 line's runs start and end, and for that it takes the events file's word. Every turn is handed on
 from the walk file, so a file that is wrong about its runs has other changes than the walk file,
 and fails."""
@@ -32,7 +33,7 @@ import argparse
 import gzip
 import sys
 from array import array
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left, bisect_right, insort
 from collections import defaultdict
 from multiprocessing import get_context
 
@@ -235,22 +236,48 @@ def piece(c, routes, starts, place):
     # no run starts or ends between these, and whether another run of this strand lies there
     after, before, shared = 1, 0, False
     end = None
+    # the last group left out, where it can yet be the last before a place where a fold cuts, which takes
+    # another run of the strand
+    waiting = None
+
+    def hand_on(changes):
+        nonlocal added, skipped
+        for change in changes:
+            out.extend((added, skipped, *change))
+            added = skipped = 0
+
+    def release(changes=()):
+        nonlocal waiting
+        if waiting:
+            hand_on(waiting[0])
+        waiting = None
+        hand_on(changes)
 
     def close():
-        nonlocal added, skipped, after, before, shared
+        nonlocal added, skipped, after, before, shared, waiting
         if small and adds < floor and skips < floor:
             if not (after <= low - apart and high + apart <= before):
+                release()
                 k = bisect_right(marks, low - apart)
                 after = marks[k - 1] if k else -(1 << 60)
                 before = marks[k] if k < len(marks) else 1 << 60
                 shared = bisect_right(run_starts[back], after) - bisect_right(run_ends[back], after) > 1
             if high + apart <= before and not shared:
-                added += adds
-                skipped += skips
+                if len(run_starts[back]) < 2:
+                    added += adds
+                    skipped += skips
+                elif waiting is None:
+                    waiting = group, 0, 0
+                else:
+                    changes, a, b = waiting
+                    if a or b:
+                        added += a
+                        skipped += b
+                    else:
+                        hand_on(changes)
+                    waiting = group, adds, skips
                 return
-        for change in group:
-            out.extend((added, skipped, *change))
-            added = skipped = 0
+        release(group)
 
     for k in range(begin, len(tokens)):
         token = tokens[k]
@@ -287,6 +314,7 @@ def piece(c, routes, starts, place):
         at = rx
         if not plain:
             close()
+            release()
             group = []
             back = change[3] == 1
             # another strand has other runs
@@ -300,6 +328,7 @@ def piece(c, routes, starts, place):
         # what the next piece reads can be of the same group
         small = small and abs(end[2] - at) >= apart
         close()
+    release()
     out.extend((added, skipped, end[0], tail))
     return out
 
@@ -378,7 +407,10 @@ class Row:
         marks = sorted(place for run in runs for place in run[2:4])
         starts, ends = ([sorted(run[side] for run in runs if run[4] == way) for way in (0, 1)] for side in (2, 3))
         kept = [True] * len(changes)
+        groups = []
         for first, last, _, _, way in runs:
+            held = []
+            groups.append(held)
             k = first
             while k < last:
                 n, adds, skips, places = k, 0, 0, []
@@ -397,7 +429,25 @@ class Row:
                 over = bisect_left(starts[way], high) - bisect_right(ends[way], low)
                 if not (adds >= floor or skips >= floor or near or over > 1):
                     kept[k:n] = [False] * (n - k)
+                # where the run reaches it and where it leaves it, as places that rise the way the run goes
+                held.append((k, n, *((-high, -low) if way else (low, high))))
                 k = n
+        # the group beside each place where a fold can cut the run: the last before one where an earlier
+        # run of the strand stopped, and the first after one where a later one begins
+        for order, later in ((range(len(runs)), False), (range(len(runs) - 1, -1, -1), True)):
+            seen = [[], []]
+            for r in order:
+                _, _, start, stop, way = runs[r]
+                begins, stops = (-stop, -start) if way else (start, stop)
+                held = groups[r]
+                for place in seen[way][bisect_right(seen[way], begins) : bisect_left(seen[way], stops)]:
+                    if later:
+                        k = bisect_right(held, place, key=lambda g: g[3])
+                    else:
+                        k = bisect_left(held, place, key=lambda g: g[2]) - 1
+                    if 0 <= k < len(held):
+                        kept[held[k][0] : held[k][1]] = [True] * (held[k][1] - held[k][0])
+                insort(seen[way], begins if later else stops)
         self.changes, self.folded = [], []
         more = less = 0
 
