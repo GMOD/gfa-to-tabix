@@ -1,12 +1,13 @@
 # ADR 0026: A coarse walk file is a file of its own, and a reader takes folds alone from it
 
-- **Status:** proposed, 2026-12-26; the writer and its checks are written, 2026-12-27.
-  0025 is taken on the branch `straight-turns`
+- **Status:** superseded by [ADR 0027](0027-lines-in-the-events-file.md), 2026-12-27, before any
+  release. Proposed 2026-12-26. The `coarse` subcommand, its format page and its checks, which this
+  record names, are on the branch `coarse-format`. 0025 is taken on the branch `straight-turns`
 - **Decides:**
   - a walk file can have a coarse walk file beside it,
     `<walk file>.coarse.gz` and `<walk file>.coarse.gz.idx`, which holds each line
     with its changes under 1 kb taken out
-    ([Coarse walk files](../coarse-walks-format.md))
+    (`docs/coarse-walks-format.md`)
   - its first line's first word is `#coarse-walks`. It is no walk file of format 8
     and no new number of that format, and `docs/walks-format.md` does not change
   - its header has to state the row format, the floor, the distance within which
@@ -235,7 +236,7 @@ where the walk file gives 380 bp.
 
 ## Checks
 
-[check-coarse.py](../../scripts/check-coarse.py) reads every row of a walk file and its coarse
+`check-coarse.py` reads every row of a walk file and its coarse
 file and shares no code with the writer. `check-coarse-plants.py` plants 30 faults, and each has
 to fail under its own name:
 
@@ -252,7 +253,7 @@ to fail under its own name:
 | contig positions are within three times the floor | a base 3,600 bp off |
 | each departure from line to line, with `missingBp` and `nBp` | `nBp` taken off, bases on a line left out counted as missing, and on a contig whose lines take turns on two sequences, missing bases and N put at another break |
 
-[coarse-fuzz.sh](../../scripts/coarse-fuzz.sh) runs it on random graphs with random lists of gaps, and
+`coarse-fuzz.sh` runs it on random graphs with random lists of gaps, and
 holds four more things there: a walk file's tile size and abridging change no row, the list
 gives the same rows given to `coarse` as to `--walks`, it changes no byte given to both, and the
 events are the walk file's. Three haplotypes of each graph have lines that take turns on two

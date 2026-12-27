@@ -161,27 +161,26 @@ also looks for false deletions in windows no row names.
   each, and checks that the writer and the checker refuse the walk files
   listed under [refusals](events-format.md#refusals-and-later-additions)
 - `scripts/check-walks.sh`, which CI runs, runs the last two, and runs the
-  writer and the checker on every walk fixture it builds that states
+  writer, `check-events.py` and `check-lines.py` on every walk fixture it builds that states
   `revisited:i:0`
 
-## Checks on coarse files
+### The lines in them
 
-- `tests/coarse.rs` reads coarse files back row by row, among them those of a graph
-  with gaps, which come out wrong when a line is simplified before it is ended.
-  The rule is tested in `src/simplify.rs`, on the walks of
-  `tests/data/coarse-rule.tsv`
-- [scripts/check-coarse.py](../scripts/check-coarse.py) reads every row of a walk
-  file and its coarse file and holds the second to
-  [what it promises](coarse-walks-format.md#what-the-file-promises). It shares no code
-  with the writer. chr22 in 463 haplotypes takes 5 minutes
-- [scripts/check-coarse-plants.py](../scripts/check-coarse-plants.py), which CI runs,
-  plants faults in a coarse file one at a time and fails unless `check-coarse.py` fails each
-  under the name it should
-- [scripts/coarse-fuzz.sh](../scripts/coarse-fuzz.sh) runs `check-coarse.py` on random graphs
-  with random gaps, at four tile and abridging settings and with the list given to `coarse`
-  and to `--walks`. `scripts/check-walks.sh` runs it
-- [scripts/coarse-folds.mjs](../scripts/coarse-folds.mjs) folds a window of both files with
-  graph-fold and compares what is drawn. It is run by hand, on real files
+- `src/simplify.rs` tests the rule of which changes are kept, a clause at a time.
+  `tests/events.rs` checks the [example](events-format.md#example-of-the-lines), a line
+  over a hole, one on two sequences and a file written with `--no-paths`
+- [scripts/check-lines.py](../scripts/check-lines.py) works out every row of the `changes`
+  and `lines` units from the walk file and compares the text. It shares no code with the
+  writer. It reads every change of every line, a sequence at a time: chr22 in 463 haplotypes
+  takes about two minutes of CPU. `--seqs` splits a large file
+- [scripts/check-lines-plants.py](../scripts/check-lines-plants.py), which CI runs, plants
+  faults in the two units one at a time and fails unless `check-lines.py` fails each under the
+  name it should
+- `scripts/events-fuzz.sh` runs `check-lines.py` on its random graphs, whose lines have to be
+  the same at each tile and abridging setting, and on the same graphs with random gaps and
+  with contigs whose lines take turns on two sequences
+- [scripts/lines-folds.mjs](../scripts/lines-folds.mjs) folds a window of the walk file and
+  of the lines with graph-fold and compares what is drawn. It is run by hand, on real files
 
 ## Releasing
 
@@ -275,7 +274,9 @@ JBrowse has since dropped them for this tool.
 - [ADR 0023](adr/0023-a-departure-counts-its-n.md): a departure says how many of
   its missing bases are N
 - [ADR 0026](adr/0026-a-coarse-walk-file.md): a coarse walk file beside the walk
-  file holds each line without its changes under 1 kb, for folds alone
+  file, superseded before any release by 0027
+- [ADR 0027](adr/0027-lines-in-the-events-file.md): an events file holds each line of
+  the walk file without its changes under 1 kb, for folds alone
 
 ## Records: agent-docs and the issues log
 

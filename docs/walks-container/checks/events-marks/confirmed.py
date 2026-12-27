@@ -20,6 +20,9 @@ deletion. EVENTS has to come from a walk file with those gaps marked (nRuns:i:),
 OUT_EVENTS holds, in the events file container (docs/events-format.md), the full file's header line, every
 cover row, and the event rows of confirmed marks, each the full file's line as it stands; no other event row,
 so no cut can draw an unconfirmed mark from it. Rows under MIN_BP (60,000) are never drawn and are not kept.
+Units of any other kind are copied as the bytes they are, and the header line keeps its tags: the full file's
+`changes` and `lines` units, which hold every line of the walk file. Nothing here confirms those, and a reader
+never presents a change of a line as confirmed (docs/events-format.md).
 Writes OUT_EVENTS, OUT_EVENTS.idx, OUT_EVENTS.marks.tsv (each mark, confirmed or not, with its counts) and
 prints the manifest line's rule and counts.
 """
@@ -83,10 +86,12 @@ with open(f'{out_path}.marks.tsv', 'w') as f:
                            'yes' if key in confirmed else 'over a gap' if key in over_gaps else 'no',
                            ' '.join(f'{k}={v}' for k, v in sorted(m['verdicts'].items()))]) + '\n')
 
-# the full file's sequences in its order, with their lengths, and its rows by unit
+# the full file's sequences in its order, with their lengths, its cover and event rows by unit, and the bytes
+# of its other units
 order = []
 lengths = {}
 header_line = None
+tables = {}
 for line in open(idx_path):
     x = line.rstrip('\n').split('\t')
     if x[0] == '#events':
@@ -95,23 +100,30 @@ for line in open(idx_path):
         lengths[x[1]] = int(x[2])
     elif not x[0].startswith('#') and len(x) == 3:
         order.append(x[0])
+        tables[x[0]] = int(x[1]), int(x[2])
 cover = defaultdict(list)
 kept = defaultdict(lambda: {'coarse': [], 'fine': []})
-with gzip.open(events_path, 'rt') as f:
-    unit = None
-    for line in f:
-        if line.startswith('#unit'):
-            unit = line.split('\t')[4]
-            continue
-        if line.startswith('#'):
-            continue
-        x = line.rstrip('\n').split('\t')
-        if x[3] == 'cover':
-            cover[x[0]].append(line.rstrip('\n'))
-        elif x[3] == 'event' and (x[0], int(x[4]), int(x[6])) in confirmed:
-            lv, rj, own, miss = int(x[4]), int(x[6]), int(x[8]), int(x[9])
-            if x[5] == '+' and x[7] == '+' and miss == 0 and max(own, rj - lv) >= min_bp:
-                kept[x[0]][unit].append(line.rstrip('\n'))
+others = defaultdict(list)
+with open(events_path, 'rb') as f:
+    def unit(offset, length):
+        f.seek(int(offset))
+        return f.read(int(length))
+
+    for seq in order:
+        for entry in gzip.decompress(unit(*tables[seq])).decode().splitlines()[1:]:
+            _, _, start, end, kind, name, offset, length = entry.split('\t')
+            data = unit(offset, length)
+            if kind not in ('coarse', 'fine'):
+                others[seq].append((start, end, kind, name, data))
+                continue
+            for line in gzip.decompress(data).decode().splitlines()[1:]:
+                x = line.split('\t')
+                if x[3] == 'cover':
+                    cover[seq].append(line)
+                elif x[3] == 'event' and (x[0], int(x[4]), int(x[6])) in confirmed:
+                    lv, rj, own, miss = int(x[4]), int(x[6]), int(x[8]), int(x[9])
+                    if x[5] == '+' and x[7] == '+' and miss == 0 and max(own, rj - lv) >= min_bp:
+                        kept[seq][kind].append(line)
 
 
 # BGZF: gzip members of at most 64 KiB of text, each with its BC extra field; then the EOF block
@@ -144,6 +156,9 @@ for seq in order:
         start = len(blob)
         blob += bgzf('\n'.join([f'#unit\t{seq}\t0\t{n}\t{kind}\t.'] + lines) + '\n')
         entries.append(f'#entry\t{seq}\t0\t{n}\t{kind}\t.\t{start}\t{len(blob) - start}')
+    for start, end, kind, name, data in others[seq]:
+        entries.append(f'#entry\t{seq}\t{start}\t{end}\t{kind}\t{name}\t{len(blob)}\t{len(data)}')
+        blob += data
     counts['rows'] += len(kept[seq]['coarse']) + len(kept[seq]['fine'])
     start = len(blob)
     blob += bgzf('\n'.join([f'#unit\t{seq}\t0\t{n}\ttable\t.'] + entries) + '\n')

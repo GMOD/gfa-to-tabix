@@ -10,8 +10,7 @@ What each subcommand writes:
 | [paths](#paths-one-row-per-bubble-and-sample-from-minigraph-calls) | one row per bubble and sample, from `minigraph --call` |
 | [from-gaf](#from-gaf-a-gfa-with-w-lines-from-each-assemblys-gaf) | a minigraph graph's haplotype walks, from each assembly's GAF |
 | [gaps](#gaps-the-gaps-in-the-assemblies-listed-from-their-graph) | the runs of N in a graph's paths, the list `--gaps` reads |
-| [events](#events-a-walk-files-large-events-and-coverage) | a walk file's events file, from the walk file alone |
-| [coarse](#coarse-a-walk-file-without-its-small-changes) | a walk file's coarse file: its walks without their small, isolated changes |
+| [events](#events-a-walk-files-large-events-coverage-and-simplified-lines) | a walk file's events file, from the walk file alone |
 
 <a id="build"></a>
 
@@ -485,9 +484,9 @@ gfa-to-tabix dog.gfa.gz --walks --refs canFam4 --gaps gaps.bed
 
 <a id="events"></a>
 
-## `events`: a walk file's large events and coverage
+## `events`: a walk file's large events, coverage and simplified lines
 
-`gfa-to-tabix events <walks.gz> [-o <prefix>]` writes `<prefix>.events.gz`
+`gfa-to-tabix events <walks.gz> [--no-paths] [-o <prefix>]` writes `<prefix>.events.gz`
 and its `.idx`, by default beside the walk file as
 `<walks.gz>.events.gz` ([Events files](events-format.md)).
 
@@ -498,36 +497,14 @@ gfa-to-tabix events hprc-v2.1-mc-grch38.GRCh38.walks.gz
 - It reads the walk file and its `.idx` alone, not the GFA
 - It refuses a walk file that does not state `format:i:8` and
   `revisited:i:0`, and one with a path listed under no `#haplotype` line
-- On ada, the hosted HPRC v2.1 MC GRCh38 walk file takes 15 s and 234 MB at
-  24 threads, and gives 3.6 MB, of which chr1's `coarse` unit is 44 KB
-
-<a id="coarse"></a>
-
-## `coarse`: a walk file without its small changes
-
-`gfa-to-tabix coarse <walks.gz> [--gaps <bed>] [--below <bp>] [-o <prefix>]` writes
-`<prefix>.coarse.gz` and its `.idx`, by default beside the walk file as
-`<walks.gz>.coarse.gz` ([Coarse walk files](coarse-walks-format.md)). A reader folds it to draw
-haplotypes over megabases.
-
-```bash
-gfa-to-tabix coarse hprc-v2.1-mc-grch38.GRCh38.walks.gz --gaps hprc.gaps.bed
-```
-
-- **It is not a walk file,** and a reader of walk files refuses it. It has made-up changes under
-  `--below` bp, 1,000 by default, so it can be folded at that or more and at nothing smaller
-- **It has to know the gaps in the assemblies.** A walk file made with `--walks --gaps` by 6.8.0
-  or later has them and needs no `--gaps` here. For one that states no `nRuns:i:`, give the list
-  that [`gaps`](#gaps) writes, or an empty file if there are none. Each line ends at each segment
-  a listed run lies on
-- **Give a walk file made by 6.7.0 its list again.** It states `nRuns:i:`, but its lines run through
-  the gaps inside them, and so would the coarse file's. Do the same where the version is not known:
-  a list that the lines already end at changes nothing. One with another count of runs than
-  `nRuns:i:` is refused
-- With `--gaps`, a line also ends at a listed run on a segment that has bases and no N, as walks made
-  by [`from-gaf`](#from-gaf) can step. `--walks --gaps` goes on there, and a walk file has no bases to
-  tell by. For those graphs, make the walk file with its list and leave out `--gaps` here
-- It refuses a walk file that does not state `format:i:8` and `revisited:i:0`, and one whose
-  reference has holes
-- chr22 of the HPRC v2.1 MC GRCh38 walk file, 463 haplotypes, takes about a minute and 0.6 GB on
-  a busy laptop, and gives 8.0 MB. The whole file gives 407 MB, from 1.58 GB
+- **It writes each line of the walk file too,** without the changes under 1,000 bp that
+  stand alone, so that a reader can draw a few haplotypes over a whole chromosome
+  ([Lines](events-format.md#lines)). `--no-paths` leaves the lines out, and the file is
+  then the same bytes as 6.8.3 wrote
+- **Give `--walks` the list of gaps first** (`--walks --gaps`). A walk file that was built
+  with none has lines that run through the gaps in their assemblies, and so has its events file.
+  The header then states no `nRuns:i:`
+- The hosted HPRC v2.1 MC GRCh38 walk file, 1.6 GB, takes 11 minutes and 1.5 GB on 6 cores of a
+  busy laptop, 16 minutes of CPU, and gives 23.3 MB: 3.6 MB for the events and 19.7 MB for the
+  lines, of which chr1 has 1.4 MB. With `--no-paths` it takes 15 s and 234 MB at 24 threads of a
+  server

@@ -37,7 +37,7 @@ def main():
             if x[3] == 'cover':
                 if x[4] != '.':
                     cover[x[0]].append((int(x[1]), int(x[2])))
-            else:
+            elif x[3] == 'event':
                 rows[x[0]].append(x)
 
     def uncovered(seq, a, b):

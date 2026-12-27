@@ -233,7 +233,8 @@ has none, as every file written before these units were added and as
 
 - **`changes`** lists each distinct change that some row of `lines` takes, once
 - **`lines`** has a row for each line, with the numbers of the changes it
-  takes in the order it takes them
+  takes in the order it takes them. The reference's own lines, which the walk
+  file has as `ref` rows, have none
 - **The two units follow each other** in the file, `changes` first, so one
   request reads both
 - **Neither has bins.** A reader reads a sequence's pair whole. On the HPRC
@@ -302,8 +303,8 @@ path fragStart start end missingBp nBp leadBp tailBp enterPos strand exitPos cha
   the row's `k`th change. Each is stated less the item before it, or less 0
   for the first, so items after the first are 1 or more
 - **`foldedAdded` and `foldedSkipped`** are sums over the changes folded away
-  in that stretch. A single base that differs adds 1 and skips 1. Both are not
-  0 at once
+  in that stretch. A single base that differs adds 1 and skips 1. In each item
+  listed at least one of the two is above 0
 - **Order:** rows are in order of `enterPos`, then `path` in bytes, then
   `start`
 
@@ -345,6 +346,17 @@ A fold at `floor` bp or more that takes changes under `apart` bp apart as one
 then has the changes that a fold of the walk file has. A reader refuses to fold
 at less than `floor`, or with another `apart`.
 
+**A fold needs the folded-away bp too.** A stretch between two kept changes can
+lie inside one variant of the fold, as a turned stretch does, and the bp folded
+away in it count in that variant's. A fold that groups the haplotypes at one
+place by their bp, as graph-fold does, makes wrong groups without them. So a
+reader gives its fold the `foldedAdded` and `foldedSkipped` of each stretch. For
+a fold that takes no such totals, one way is to put them back as made-up
+changes under `floor`, `apart` bp or more from each other and from the stretch's
+ends, which the fold takes out again. A reader doesn't return those as the
+line's changes. Where a window cuts a stretch, how much of the two lies inside
+the window is not known.
+
 ### Breaks between lines
 
 A contig is often in several lines. Where the graph's assemblies have a run of
@@ -366,16 +378,17 @@ line states it:
   them is a gap in the assembly, and its length is often a placeholder
 - **`nRuns:i:`** in the header is the walk file's own. Without it the walk file
   was built with no list of gaps, and a change inside a line can be a gap in
-  the assembly, here as in the walk file
+  the assembly, here as in the walk file. So can one from a walk file of
+  gfa-to-tabix 6.7.0, which stated the tag and ended no line at a gap inside it
 
 ### A line on several sequences
 
 A line can step on two sequences of the reference. Each sequence then has a row
 for each part of the line that steps on it alone, as the walk file's pieces with
 consecutive numbers, and `start end` is that part of the contig. The rows of one
-line have its `fragStart`. Where a line goes to another sequence and comes
-back, the later row's `missingBp` and `nBp` are 0, if the line is the same one, and what
-it read on the other sequence is between the two rows' `end` and `start`.
+line have its `fragStart`. Where a line goes to another sequence and comes back,
+the later row's `missingBp` and `nBp` are 0, and what it read on the other sequence
+is on the contig between the `end` of the one row and the `start` of the other.
 
 ### What a reader may say of the lines
 
@@ -388,13 +401,12 @@ it read on the other sequence is between the two rows' `end` and `start`.
 - **The lines are not confirmed by anything outside the graph,** also in a file
   whose `event` rows are. A hosted file can hold only the events that an outside
   call set confirms, beside the lines of the whole walk file. So a reader never
-  presents a change of a line as confirmed, and doesn't look for its `event` row to
-  say it is
+  presents a change of a line as confirmed
 - **A stretch is not a claim that a haplotype has every base of it.** A reader
-  can say how many bp were folded away in it and not where. Smaller changes are in the walk
-  file
-- **Two changes with one number are the same place and length,** and can differ
-  in every base they add
+  can say how many bp were folded away in it and not where. The small changes are
+  in the walk file
+- **Two haplotypes with one change** leave and rejoin at the same places with as
+  many bp of their own, and can differ in every one of those bases
 - **There are no node ids, bases, counts or forms** here. Those are in the walk
   file
 

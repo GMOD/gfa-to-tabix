@@ -2455,3 +2455,23 @@ Where the findings have come from so far, and the rule each gives:
   format promises the walk file's gaps alone. Guard: a file that 6.7.0 wrote in
   `tests/data`, and the same file from a marked walk file with its list and
   without
+- **2026-12-27, the coarse walk file was a hundred times the size of the
+  events file.** Beside HPRC's 1.58 GB walk file it was 407 MB, one more file
+  to host and to hand to each reader, with made-up changes in it. Source: the
+  owner, before any release. Fix: the same lines as two units of the events file,
+  19.7 MB, each change stored once and none made up
+  ([ADR 0027](adr/0027-lines-in-the-events-file.md)). The `coarse` subcommand and
+  its checks, which the entries above name, are on the branch `coarse-format`.
+  Guard: `check-lines.py`, with its planted faults
+- **2026-12-27, `check-events.py` took a gap in an assembly for an event.**
+  Since 6.8.0 a `departure` record with `nBp:i:` has no event row, and the
+  checker still wanted one. No fixture it ran on had a list of gaps. Source:
+  `events-fuzz.sh` with random gaps. Fix: it leaves those records out. Guard:
+  the same graphs, in CI
+- **2026-12-27, the random graphs had no change that two of the rule's clauses
+  keep.** With the clause on changes under 50 bp apart taken out of
+  `check-lines.py`, or the one on reference that another run reads, all of 8
+  graphs still passed. Source: taking each clause out in turn. Fix: a sequence of short
+  nodes in each graph of `events-fuzz.sh`, with haplotypes that change close
+  together, near the ends of runs and over what they read twice. Each clause taken out
+  now fails at least 8 of 10

@@ -78,7 +78,7 @@ def read_events(path):
             x = line.rstrip('\n').split('\t')
             if x[3] == 'cover':
                 cover[x[0]].append((int(x[1]), int(x[2]), x[4]))
-            else:
+            elif x[3] == 'event':
                 rows[x[0]].append((int(x[4]), x[5], int(x[6]), x[7], int(x[8]), int(x[9]), x[10]))
     for v in rows.values():
         v.sort()
