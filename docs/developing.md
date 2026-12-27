@@ -164,6 +164,25 @@ also looks for false deletions in windows no row names.
   writer and the checker on every walk fixture it builds that states
   `revisited:i:0`
 
+## Checks on coarse files
+
+- `tests/coarse.rs` reads coarse files back row by row, among them those of a graph
+  with gaps, which come out wrong when a line is simplified before it is ended.
+  The rule is tested in `src/simplify.rs`, on the walks of
+  `tests/data/coarse-rule.tsv`
+- [scripts/check-coarse.py](../scripts/check-coarse.py) reads every row of a walk
+  file and its coarse file and holds the second to
+  [what it promises](coarse-walks-format.md#what-the-file-promises). It shares no code
+  with the writer. chr22 in 463 haplotypes takes 5 minutes
+- [scripts/check-coarse-plants.py](../scripts/check-coarse-plants.py), which CI runs,
+  plants faults in a coarse file one at a time and fails unless `check-coarse.py` fails each
+  under the name it should
+- [scripts/coarse-fuzz.sh](../scripts/coarse-fuzz.sh) runs `check-coarse.py` on random graphs
+  with random gaps, at four tile and abridging settings and with the list given to `coarse`
+  and to `--walks`. `scripts/check-walks.sh` runs it
+- [scripts/coarse-folds.mjs](../scripts/coarse-folds.mjs) folds a window of both files with
+  graph-fold and compares what is drawn. It is run by hand, on real files
+
 ## Releasing
 
 Bumping `version` in `Cargo.toml` on main is the whole release
@@ -255,6 +274,8 @@ JBrowse has since dropped them for this tool.
   can hold listed large changes its graph has no link for
 - [ADR 0023](adr/0023-a-departure-counts-its-n.md): a departure says how many of
   its missing bases are N
+- [ADR 0026](adr/0026-a-coarse-walk-file.md): a coarse walk file beside the walk
+  file holds each line without its changes under 1 kb, for folds alone
 
 ## Records: agent-docs and the issues log
 

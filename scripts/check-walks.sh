@@ -12,6 +12,8 @@
 # broken-events.sh, which must see check-events.py fail each planted fault,
 # and events-fuzz.sh over seeds 1 to $EVENTS_SEEDS (100 by default), which
 # compares random GFAs' events files with rows computed from the GFA alone;
+# runs coarse-fuzz.sh over seeds 1 to $COARSE_SEEDS (15 by default), which
+# holds random GFAs' coarse files to their walk files;
 # runs them too on files that use the
 # format's room for additions, a tag on every row and on the #walks line, a
 # unit of an unknown kind, an unknown header line and each legal variant of
@@ -35,6 +37,8 @@ bash "$REPO/scripts/events-fuzz.sh" "$B" 1 "${EVENTS_SEEDS:-100}" > "$dir/events
   { grep -v '^events-fuzz: [0-9]* events files agree' "$dir/events-fuzz.log"; failed=1; }
 bash "$REPO/scripts/broken-events.sh" "$B" > "$dir/broken-events.log" 2>&1 ||
   { grep -v ' fails: \| refuses a ' "$dir/broken-events.log"; failed=1; }
+bash "$REPO/scripts/coarse-fuzz.sh" "$B" 1 "${COARSE_SEEDS:-15}" > "$dir/coarse-fuzz.log" 2>&1 ||
+  { grep -v '^coarse-fuzz: [0-9]* coarse files checked' "$dir/coarse-fuzz.log"; failed=1; }
 bash "$REPO/scripts/check-dialect.sh" "$B" || failed=1
 # runs the six checks on walk file $2, built from the GFA $3, all but
 # walks-truth.py's rebuild where $4 is `norebuild`
