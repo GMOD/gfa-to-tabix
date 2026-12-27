@@ -1,7 +1,7 @@
 // The genes the page may name on its graph's loops, read here apart from the page: a loop off the reference that five
 // or more haplotypes take, the ten most take, and of five of those haplotypes spread over them the coding genes each
-// one's own gene file has there, three quarters or more of the gene. A gene may be named where three of the five have
-// it, its lettered copies (FCGR2A and FCGR2B) as one, since the page joins their names, FCGR2A/B, where the files
+// one's own gene file has there, three quarters or more of the gene. A gene may be named where all five have it, its
+// lettered copies (FCGR2A and FCGR2B) as one, since the page joins their names, FCGR2A/B, where the files
 // differ on which it is.
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
@@ -54,7 +54,7 @@ export async function loopGenes(dir, genesUrl) {
     const heldOn = await Promise.all(read.map(({ carriers }) => Promise.all(Array.from({ length: READ }, (_, i) => familiesOn(carriers[Math.floor(((i + 0.5) * carriers.length) / READ)])))))
     for (const held of heldOn) {
       for (const name of held.flatMap(h => [...h.values()].flatMap(f => [...f.names]))) names.add(name)
-      for (const stem of new Set(held.flatMap(h => [...h.keys()]))) if (held.filter(h => h.has(stem)).length * 2 > READ) agreed.add(stem)
+      for (const stem of new Set(held.flatMap(h => [...h.keys()]))) if (held.every(h => h.has(stem))) agreed.add(stem)
     }
     const known = name => names.has(name) && agreed.has(stemOf(name))
     return text => {

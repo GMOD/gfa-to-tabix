@@ -295,10 +295,11 @@ if [ -n "$hubs" ]; then
   if grep -rqF 'partly in view' "$hubs/node_modules/@jbrowse/bandage-core/dist/labelLayout.js" 2>/dev/null; then
     plant genelength genelength forms off "$cfh" 'forms|page|page:gene-coverage'
   fi
-  # the genes named on loops, where the page names them
+  # the genes named on loops, where the page names them: one that all five haplotypes read have. Each plant stands
+  # where its fault shows by that rule: all five have LINC01150, which codes for nothing, at chr11:1.89 Mb
   if [ -f "$hubs/src/pangenome/pangenomeHaplotypeGenes.ts" ]; then
-    plant looppseudo looppseudo forms off 'GRCh38#0#chr11:3241206-3384710' unlisted
-    plant loopdoubt loopdoubt forms off 'GRCh38#0#chr22:42120000-42140000' unlisted
+    plant looppseudo looppseudo forms off 'GRCh38#0#chr11:1880000-1955000' unlisted
+    plant loopdoubt loopdoubt forms off 'GRCh38#0#chr7:73076774-73126774' unlisted
   fi
   page graphfloor graphfloor "$chr4" floor
   page graphfold graphfold "$chr4" graph-fold
