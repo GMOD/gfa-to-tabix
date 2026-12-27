@@ -1,22 +1,6 @@
 # Stretches that some haplotypes skip and have right beside as sequence of their own, in line with the reference, so that they lack nothing: sample, sequence, start, end, 0-based and half-open.
-# The claims gate goes by them for a dataset whose page has no hosted list of moved copies (moved.mjs). Once a dataset's page has one, its rows here go.
-# Read in the haplotypes' own contigs on 2026-12-25: human's at 3 to 6 haplotypes a place, each skip of dog, fly and Arabidopsis.
-GRCh38	chr1	149058872	149062041
-GRCh38	chr11	3290072	3335844
-GRCh38	chr11	5249027	5253948
-GRCh38	chr12	38803762	38806858
-GRCh38	chr13	66141343	66146619
-GRCh38	chr13	83908297	83913410
-GRCh38	chr15	75268911	75293188
-GRCh38	chr19	39882472	39898724
-GRCh38	chr4	72638467	72639671
-GRCh38	chr6	26897398	26899035
-GRCh38	chr8	6996549	7015653
-GRCh38	chr9	88136294	88139785
-GRCh38	chr9	108505673	108508538
-GRCh38	chr9	114322738	114329510
-GRCh38	chrX	55079936	55093870
-GRCh38	chrX	62470345	62472402
+# The claims gate goes by them for a dataset whose page has no hosted list of moved copies (moved.mjs). Human's has one, so human has no row here: a human page that lost its list is held to every loss that the walks alone show, and fails.
+# Read in the haplotypes' own contigs on 2026-12-25: each skip of dog, fly and Arabidopsis.
 TAIR10	Chr1	9567195	9590520
 TAIR10	Chr1	15297112	15299317
 TAIR10	Chr1	15530075	15531481

@@ -152,9 +152,11 @@ copy beside it (`movedPieces`). Whose copy moved is read at the stretch with its
 own length on either side, since a window can end between the two: 14 of fly's 28
 haplotypes would have an "8.6 kb deletion" at chr3R:2,643,183-2,673,798, with the
 8.6 kb just past it (`movedpastedge`). Every other change near a stretch stands.
-The windows on all 16 places that `moved-copies.tsv` has for human, three wide
-ones that hold one and three at an edge or half of one are in
-`gate-windows.jsonl`.
+
+Human has no rows in that file. A human page that lost the address of its hosted
+list would go by the 16 stretches built into the site, and is red at them:
+`gate-windows.jsonl` has a window on each, three wide ones that hold one and three
+at an edge or half of one.
 
 A haplotype with no change, but with a no call of the floor or more, is not in the
 first row, "No change of 50 bp or more" (`unknownalike`). Where nobody else has a
