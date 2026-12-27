@@ -28,7 +28,7 @@ export function templater(samples, references = []) {
 // as one template each while a new word, or a number its verb disagrees with,
 // stands out. A change mark's own hover keeps its words
 const CHANGE = /(?:skips|adds) ~?\{bp\}(?:–~?\{bp\})?|\{bp\}(?:–\{bp\})? (?:duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?/g
-const listed = t => t.replace(CHANGE, '{change}').replace(/(\{change\}|no call)(?:, \1)+/g, '$1')
+const listed = t => t.replace(CHANGE, '{change}').replace(/(\{change\}|unknown)(?:, \1)+/g, '$1')
 const number = s => Number(s.replaceAll(',', ''))
 
 // a row's name: its items joined by ", ", each a change, a state or a cited
@@ -39,7 +39,7 @@ const ROW_PLACES = new Set(['span.ui-lane-name', 'span.ui-lane-name@title', 'but
 const SIZE = '~?\\{bp\\}(?:–~?\\{bp\\})?'
 const AT = '(?: at (?:\\{bp\\}|\\{n\\}(?:–\\{n\\})?))?'
 const ROW_ITEM = new RegExp(
-  `^(?:~?\\{change\\}|${SIZE} replaced by ${SIZE}|no call|\\{allele\\}|\\{allele change\\})${AT}$`,
+  `^(?:~?\\{change\\}|${SIZE} replaced by ${SIZE}|unknown|\\{allele\\}|\\{allele change\\})${AT}$`,
 )
 const ROW_EDGE = new RegExp(`^(?:starting before this window|ending after this window|starting before and ending after this window)${AT}$`)
 const ROW_TAIL = /, \{hap\} among them$/

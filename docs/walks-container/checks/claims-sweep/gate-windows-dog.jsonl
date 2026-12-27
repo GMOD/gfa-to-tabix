@@ -10,3 +10,4 @@
 {"kind":"window","i":9,"windowKind":"uniform","id":"canFam4#0#chr7:9218000-9248000","wide":"9218000-9248000","belowBp":50,"lit":[],"record":"a gap in GreatDane_Zoey's assembly across 5.5 kb, and no change of its own: not in the first row"}
 {"kind":"window","i":10,"windowKind":"uniform","id":"canFam4#0#chr26:25990000-26040000","wide":"25990000-26040000","belowBp":50,"lit":[],"record":"Sonar#1 has this stretch on a second contig, so no call"}
 {"kind":"window","i":11,"windowKind":"uniform","id":"canFam4#0#chr6:9805000-9943000","wide":"9805000-9943000","belowBp":50,"lit":[],"record":"a copy of 44 kb the graph moved on 6 haplotypes: no call"}
+{"kind":"window","i":12,"windowKind":"uniform","id":"canFam4#0#chr12:58040058-58060057","wide":"58040058-58060057","belowBp":50,"lit":[],"record":"Wolf_GW#1 adds 10.2 kb beside a gap in its assembly, where others skip 210 bp over both: its row tells of it, and is grey over the gap alone"}

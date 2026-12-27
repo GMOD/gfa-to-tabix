@@ -160,30 +160,43 @@ list would go by the 16 stretches built into the site, and is red at them:
 `gate-windows.jsonl` has a window on each, three wide ones that hold one and three
 at an edge or half of one.
 
-A row is dashed over every stretch that its haplotypes have no call over, since 27
-December. `writtenLists` finds these apart from the page, for each haplotype, in
-the walk file, the list and the runs of N:
+A row is grey over every stretch that its haplotypes have no call over, and over
+nothing else, since 27 December. `writtenLists` finds these apart from the page, for
+each haplotype, in the walk file, the list and the runs of N:
 
 - each stretch of the window, of the floor or more, that its walk doesn't cover or
   that lies across a no call, and a no call with the floor or more of its own,
   though the window holds less of it
-- each place, of any size, at which others change and it has no call
+- at each place that others change and it has no call over, what keeps it from one,
+  of any size: a gap of the walk file's that touches the place, a stretch there that
+  its walk doesn't cover, the point where two of its contigs meet, and all of the
+  place that it walks twice. What only the list of moved copies takes for no change
+  counts from the floor on: it can be one base that differs inside a listed stretch
 
-`row-dashed` compares them with the dashes as the map draws them, each end within
-the floor. It is red where a dash is missing over a stretch that nobody changes
-(`dashgone`) or over a place that others change (`placecalled`), and where one lies
-over what its haplotypes have a call at (`dashread`). A stretch makes a row by
-itself, so a haplotype with no change but with one is not in the first row, "No
-change of 50 bp or more" (`unknownalike`): at chr11:1,937,667-1,941,867 all 462 have
-22 kb that the graph has them skip 24 kb before, and 68 have no change beside it.
+`row-uncalled` holds the grey to them base by base, as the map draws it. It is red
+where some is missing, over a stretch that nobody changes (`greygone`) or in a place
+that others change (`placebare`, `seamcalled`, `twicebare`), and where more than the
+floor of a block, or all of one, lies over what its haplotypes have a call at
+(`greyread`, `twicepast`, `listedbase`). At KIR others' changes overlap into one place
+of 112 kb: 37 haplotypes have no call over 15 kb of it, and are read over the other 98
+(`wholeplace`). No row lists a change that such a stretch overlaps, so `row-told` wants
+each change of a haplotype's own in its row's words and among its marks, or grey from
+end to end (`changebare`).
+
+A stretch makes a row by itself, so a haplotype with no change but with one is not in
+the first row, "No change of 50 bp or more" (`unknownalike`): at
+chr11:1,937,667-1,941,867 all 462 have 22 kb that the graph has them skip 24 kb
+before, and 68 have no change beside it.
 Such a row says where, to the bp with both ends (`nocallend`), and stretches that
 start or end further apart than the floor are rows of their own (`nocallspots`).
 
 What is read off the walks says "skips" and "adds". The `removed` check fails on a
 deletion or an insertion in any string but an allele's card, whose words are its
 entry's, and the names of alleles and what the page says of a locus, which cite a
-paper (`oldname`, `oldkey`). Each line of the key says what the marks beside it are,
-and each mark drawn has its line (`row-key`, `keyswap`).
+paper (`oldname`, `oldkey`). It fails on "no call" and "with a call" anywhere, words
+of variant calling: what isn't known of a haplotype is "unknown" (`oldnocall`). Each
+line of the key says what the marks beside it are, and each mark drawn has its line
+(`row-key`, `keyswap`).
 
 The page says that haplotypes' changes run past the window asked for only where a
 change crosses its edge (`region-widened`). The reader also reads on over a stretch

@@ -64,10 +64,18 @@
 #   listunread    a hosted list that can't be read taken for an empty one, so that each loss stands
 #   listunasked   the page asks for its rows without naming its hosted list
 #   unknownalike  a stretch without a call said only where someone has a change: a haplotype with no change of its own is
-#                 in the first row, "No change of 50 bp or more", and one with a change elsewhere has no dashes there
+#                 in the first row, "No change of 50 bp or more", and one with a change elsewhere isn't grey there
 #   placecalled   a haplotype has a call at each place that others change, but over a stretch of the floor or more
-#   dashread      each row dashed over the first tenth of the window too, whatever its haplotypes have there
-#   nocallend     "no call at 88,807,587–88,817,607" with an end a base too far
+#   wholeplace    a haplotype with no call over part of a place that others change grey over all of it: 37 of KIR's over
+#                 112 kb, of which they are read over 98
+#   listedbase    each base that differs inside a stretch of the list of moved copies grey where others have a change, so
+#                 that 309 haplotypes alike at chr19:39.89 Mb make two rows
+#   twicepast     what a haplotype walks twice grey past the place that others change: 30 kb for a change of 60 bp in it
+#   twicebare     what it walks twice left bare in a place that holds all of it and has no call for another reason
+#   changebare    a change that a stretch without a call overlaps, and so no row lists, left bare beside the grey
+#   seamcalled    a call taken to cross the point at which one of a haplotype's contigs ends and the next starts
+#   greyread      each row grey over the first tenth of the window too, whatever its haplotypes have there
+#   nocallend     "unknown at 88,807,587–88,817,607" with an end a base too far
 #   nocallspots   every stretch without a call taken for one place, so that haplotypes with none over different stretches share
 #                 a row
 #   movedpastedge whose copy the graph moved read off the window alone, of a dataset with no hosted list: "skips 8.6 kb"
@@ -128,6 +136,7 @@
 #   cardsalone    allele cards shown beside the message
 #   oldname       a row's name and hovers say "deletion" and "insertion", which nothing read off the walks shows
 #   oldkey        the key says "deletion"
+#   oldnocall     a row says "no call", variant calling's word, for what is unknown of its haplotypes
 #   keyswap       the key says "adds" of the mark for what a haplotype skips
 # and, what stands under rows with no graph beside them, or with none that a row lights:
 #   nolaunchnote  no word that the graph is not drawn where the window has no launch into JBrowse
@@ -302,9 +311,25 @@ case $fault in
     : alt === '"'0 bp'"'
       ? `${ref} deletion`' ;;
   oldkey) plant "$p/pangenomeMapLooks.ts" "{ look: 'deletion', says: 'skips' }" "{ look: 'deletion', says: 'deletion' }" ;;
+  oldnocall) plant "$p/pangenomePanels.ts" "  uncalled: 'unknown'," "  uncalled: 'no call'," ;;
   keyswap) plant "$p/pangenomeMapLooks.ts" "{ look: 'deletion', says: 'skips' }," "{ look: 'deletion', says: 'adds' }," ;;
-  placecalled) plant "$p/pangenomeWalkForms.ts" 'places.filter(p => !calledOver(h, p.start, p.end, window))' '[]' ;;
-  dashread) plant "$p/pangenomePanels.ts" '      marks: r.marks,' "      marks: r.marks.concat({
+  placecalled) plant "$p/pangenomeWalkForms.ts" '
+          .flatMap(p => noCallsAt(h, p, window)),' '
+          .slice(0, 0),' ;;
+  wholeplace) plant "$p/pangenomeWalkForms.ts" '
+          .flatMap(p => noCallsAt(h, p, window)),' ',' ;;
+  listedbase) plant "$p/pangenomeWalkForms.ts" '        gaps.some(at => at >= d.refStart && at <= d.refEnd),' '        true,' ;;
+  twicebare) plant "$p/pangenomeWalkForms.ts" '        .filter(([start, end]) => overlaps({ start, end }, place))' '        .filter(
+          ([start, end]) =>
+            overlaps({ start, end }, place) &&
+            !(start >= place.start && end <= place.end && start > window.start && end < window.end),
+        )' ;;
+  twicepast) plant "$p/pangenomeWalkForms.ts" '          start: Math.max(start, place.start),
+          end: Math.min(end, place.end),' '          start: Math.max(start, window.start),
+          end: Math.min(end, window.end),' ;;
+  changebare) plant "$p/pangenomeWalkForms.ts" '  return bare.length > 0 ? uncalledOver(drawn.concat(bare), changes) : drawn' '  return drawn' ;;
+  seamcalled) plant "$p/pangenomeWalkForms.ts" '            covered.some(([, end]) => end === at),' '            false,' ;;
+  greyread) plant "$p/pangenomePanels.ts" '      marks: r.marks,' "      marks: r.marks.concat({
         kind: 'uncalled' as const,
         site: -1,
         start: window.start,
@@ -363,7 +388,7 @@ case $fault in
         a.spot.end - span.end <= slack,' '        span.start - a.spot.end < STRUCTURAL_BP,' ;;
   jitter50) plant "$p/pangenomeWalkForms.ts" 'const SAME_CHANGE_BP = 500' 'const SAME_CHANGE_BP = 49' ;;
   capcliff) plant "$p/pangenomePanels.ts" 'others.length <= completeSize ? others' 'others.length < completeSize ? others' ;;
-  twicecalled) plant "$p/pangenomeWalkForms.ts" 'places.filter(p => !calledOver(h, p.start, p.end, window))' 'places.filter(p => !h.covered.some(([a, b]) => a <= p.start && b >= p.end))' ;;
+  twicecalled) plant "$p/pangenomeWalkForms.ts" '        .filter(([start, end]) => overlaps({ start, end }, place))' '        .filter(() => false)' ;;
   complexunplaced) plant "$p/pangenomeComplex.ts" 'export const UNPLACED_SHARE = 0.1' 'export const UNPLACED_SHARE = 1.1' ;;
   complexnodes) plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(branches === false || leavesOutMany)' ;;
   complexrefused) plant "$p/pangenomeComplex.ts" "  error instanceof Error && 'regionTooLarge' in error" '  false' ;;

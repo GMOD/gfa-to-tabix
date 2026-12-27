@@ -18,9 +18,13 @@ const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gf
 const change = (refStart, refEnd, altLength) => ({ refStart, refEnd, altLength, invertedBp: 0, repeatedBp: 0 })
 const unloaded = (refStart, refEnd, altLength) => ({ ...change(refStart, refEnd, altLength), loaded: false })
 const unknown = (refStart, refEnd, altLength) => ({ ...unloaded(refStart, refEnd, altLength), gap: true })
-const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) => Array.from({ length: n }, (_, i) => ({ haplotype: `${prefix}${i}#1`, covered, departures }))
+// n haplotypes alike, with the places where their walks stop at a gap as the reader lists them (`gaps`)
+const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) => {
+  const gaps = departures.filter(d => d.gap).flatMap(d => [d.refStart, d.refEnd])
+  return Array.from({ length: n }, (_, i) => ({ haplotype: `${prefix}${i}#1`, covered, departures, ...(gaps.length > 0 ? { gaps } : {}) }))
+}
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
-const STATE_TITLES = { uncalled: 'No call here' }
+const STATE_TITLES = { uncalled: 'Unknown here' }
 
 // a list of moved copies as bgzip writes it: rows of the stretch, the copies and the haplotypes that `many` made
 const listOf = (rows, graph = 'g') => Buffer.concat([gzipSync(`# graph:Z:${graph} reference:Z:GRCh38\n${rows.map(([stretch, copies, names]) => ['c', ...stretch.split('-'), stretch, copies, names.map(h => h.haplotype).join(' ')].join('\t')).join('\n')}\n`), LAST_BLOCK])
@@ -103,6 +107,9 @@ const OWN_FOLD = [['summary', OWN_LANES], ['p.ui-hint', 'Not every match is draw
 const OWN_LINK = { text: 'Multiway synteny ↗', href: 'https://x/?session=spec-{"track":"hprc_amy1_ribbons"}' }
 const WALK_LINK = { text: 'Multiway synteny ↗', href: 'https://x/?session=spec-{"track":"hprc_v2_1_walk_lanes"}' }
 
+// a tandem copy: a point after which the haplotype walks 5 kb again
+const TANDEM = { ...change(45_000, 45_000, 5000), repeatedBp: 5000, copied: [40_000, 45_000] }
+
 // 5 kb that the graph has 40 haplotypes skip, with 5 kb of their own 1 kb on: 20 of them have those 5 kb, and 20 lack them
 // and have others. And 5 kb that all have and the graph took out of line with the reference, among them 5 with no other change
 const SKIP = [change(20_000, 25_000, 0), change(26_000, 26_000, 5000)]
@@ -119,6 +126,8 @@ const LISTED = [
   { name: 'a loss that reaches into a stretch which another skip is named for', window: { start: 0, end: 100_000 }, haplotypes: [...many(300, 'REF'), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(35_000, 45_000, 0)] }))], list: listOf([['20000-40000', '26000-26000', HAVE]]), says: 'skips 10 kb' },
   { name: 'a line that names one who skips nothing in this read', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', [...HAVE, ...many(1, 'REF')]]]), says: 'skips 5 kb, adds 5 kb' },
   { name: 'a list made for another graph', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', HAVE]], 'other') },
+  // the list takes in each base that differs inside a stretch: of one where others have a change nothing is said
+  { name: 'a single base that differs inside a listed stretch, where others have a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(28_000, 29_900, 0)]), ...many(20, 'SITE', [change(60_000, 62_000, 0)]), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(29_000, 29_001, 1)] }))], list: listOf([['20000-30000', '26000-26000', HAVE]]), says: 'unknown at 0.02 Mb' },
   { name: 'a copy that all have, some with no other change', window: { start: 5000, end: 25_000 }, haplotypes: [...ONE, ...OTHER, ...BARE], list: listOf([['1000-2000', '10000-10000', [...ONE, ...OTHER, ...BARE]]]), says: 'skips ~300 bp' },
 ]
 const CASES = [
@@ -176,7 +185,7 @@ const CASES = [
   { name: 'a skip under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
   // chr16:14.93 Mb: 64 haplotypes walk the window twice, a copy 115 kb or more long, and the checker read the one
   // covered span of each as a call at every place, so the page's rows of them were "no list"
-  { name: 'a stretch passed twice over a place others change', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'INS', [change(5000, 5000, 200)]), ...many(30, 'FIRST', [change(1000, 1000, 300)]), ...many(20, 'TWICE').map(h => ({ ...h, passedTwice: [[4000, 30_000]] }))], says: 'no call at' },
+  { name: 'a stretch passed twice over a place others change', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'INS', [change(5000, 5000, 200)]), ...many(30, 'FIRST', [change(1000, 1000, 300)]), ...many(20, 'TWICE').map(h => ({ ...h, passedTwice: [[4000, 30_000]] }))], says: 'unknown at' },
   // chr1:108.38 Mb: the 14 kb that HG00280#1 adds lie in a stretch it has no call over; the page sets it apart for
   // the place it has no call at, and the checker held that count to those with no change at all
   { name: 'a change at a place its haplotype has no call over', window: { start: 0, end: 100_000 }, haplotypes: [...many(460, 'REF'), ...many(1, 'DEL', [change(20_000, 22_880, 0)]), ...many(1, 'REPL', [change(30_000, 31_500, 1400)]), ...many(3, 'GAP', [change(50_000, 50_000, 14_000)], [[-100_000, 40_000], [60_000, 10_000_000]])] },
@@ -188,14 +197,27 @@ const CASES = [
   { name: 'contig the graph lacks beside skips of the same stretch', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(20_000, 30_000, 0), change(50_000, 52_000, 0)]), ...many(10, 'LEFT', [unknown(20_000, 30_000, 10_000), change(50_000, 52_000, 0)])], says: 'skips 10 kb, skips 2 kb' },
   // a stretch without a call, of the floor or more, is in its haplotype's list whoever else changes there: beside a
   // change of its own, and alone, across a gap or past where the contig ends
-  { name: 'stretches without a call where nobody has a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(12, 'BOTH', [unknown(20_000, 25_000, 0), change(50_000, 52_000, 0)]), ...many(10, 'GAP', [unknown(20_000, 25_000, 9000)]), ...many(8, 'ENDS', [], [[-100_000, 80_000]])], says: 'no call at 0.08 Mb' },
+  { name: 'stretches without a call where nobody has a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(12, 'BOTH', [unknown(20_000, 25_000, 0), change(50_000, 52_000, 0)]), ...many(10, 'GAP', [unknown(20_000, 25_000, 9000)]), ...many(8, 'ENDS', [], [[-100_000, 80_000]])], says: 'unknown at 0.08 Mb' },
   // two that start and end within the floor of each other lie at one spot, from the first start to the last end; one
   // that starts further on lies at its own
-  { name: 'stretches without a call that start or end apart', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'ONE', [unknown(20_000, 25_000, 0)]), ...many(10, 'NEAR', [unknown(20_900, 25_800, 0)]), ...many(8, 'FAR', [unknown(22_500, 25_000, 0)])], says: 'no call at 20,001–25,800' },
+  { name: 'stretches without a call that start or end apart', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'ONE', [unknown(20_000, 25_000, 0)]), ...many(10, 'NEAR', [unknown(20_900, 25_800, 0)]), ...many(8, 'FAR', [unknown(22_500, 25_000, 0)])], says: 'unknown at 20,001–25,800' },
   // one of the floor or more of which the window holds less, and one that is over the floor by what the haplotype has
-  { name: 'a stretch without a call cut by the window, and one with more of its own', window: { start: 10_000, end: 60_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'CUT', [unknown(8700, 10_300, 0)]), ...many(10, 'OWN', [unknown(30_000, 30_200, 5000)]), ...many(8, 'SHORT', [unknown(40_000, 40_900, 900)])], says: 'no call at 0.03 Mb' },
-  // under the floor it is in the list at a place where others change, whole
+  { name: 'a stretch without a call cut by the window, and one with more of its own', window: { start: 10_000, end: 60_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'CUT', [unknown(8700, 10_300, 0)]), ...many(10, 'OWN', [unknown(30_000, 30_200, 5000)]), ...many(8, 'SHORT', [unknown(40_000, 40_900, 900)])], says: 'unknown at 0.03 Mb' },
+  // under the floor it is in the list at a place where others change, by itself: the place's other bases have a call
   { name: 'a stretch without a call under the floor where others have a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(12, 'HOLE', [change(70_000, 73_000, 0)], [[-100_000, 50_500], [50_900, 10_000_000]])], says: 'skips 3 kb' },
+  // as at KIR: others' changes make one place of 80 kb, and 12 haplotypes have no call over 15 kb of it and skip the 15 kb
+  // before them. They have a call over the other 65 kb, skip and all
+  { name: "a stretch without a call and a change of its own in others' wide place", window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'WIDE', [change(10_000, 90_000, 0)]), ...many(20, 'DEL', [change(95_000, 97_000, 0)]), ...many(12, 'KIR', [change(20_000, 34_700, 0), unknown(34_715, 49_500, 0)])], says: 'skips 15 kb' },
+  // 60 bp that some skip inside 30 kb that others walk twice: these have no call over the 60 bp
+  { name: 'a small change of others inside a stretch walked twice', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'SMALL', [change(5000, 5060, 0)]), ...many(30, 'FIRST', [change(1000, 1000, 300)]), ...many(20, 'TWICE').map(h => ({ ...h, passedTwice: [[2000, 32_000]] }))], says: 'unknown at' },
+  // 5 kb walked twice inside others' place of 80 kb. Those who only add the copy have a call over all of the place. Those
+  // with a gap there too have none, and nothing says which pass of the 5 kb to compare
+  { name: 'a tandem copy in a place with a call, and in one without', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'WIDE', [change(10_000, 90_000, 0)]), ...many(20, 'DEL', [change(95_000, 97_000, 0)]), ...many(12, 'COPY', [TANDEM]).map(h => ({ ...h, passedTwice: [TANDEM.copied] })), ...many(10, 'GAP', [TANDEM, unknown(60_000, 62_000, 0)]).map(h => ({ ...h, passedTwice: [TANDEM.copied] }))], says: 'adds 5 kb' },
+  // one contig ends where the next starts, inside a place that others change: no call crosses the point
+  { name: "two contigs that meet inside others' place", window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 60_000, 0)]), ...many(20, 'SITE', [change(80_000, 82_000, 0)]), ...many(12, 'MEET', [], [[-100_000, 55_000], [55_000, 10_000_000]])], says: 'unknown at 0.06 Mb' },
+  // a second contig starts inside what the first skips, so both reach the rest of the skip: it is in no list, and all of it
+  // is grey
+  { name: 'a change that a stretch without a call overlaps', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(70_000, 72_000, 0)]), ...many(12, 'BOTH', [change(20_000, 30_000, 0)], [[-100_000, 25_000], [40_000, 10_000_000]])], says: 'unknown at 0.02 Mb' },
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a skip', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
   { name: "a locus' own lanes, where its walks would give rows", window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], named: true, fold: OWN_FOLD, links: [OWN_LINK], says: 'Changes here are not listed.' },

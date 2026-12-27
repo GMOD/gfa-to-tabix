@@ -52,8 +52,9 @@ const skipsStretch = (d, line) => d.refEnd > d.refStart && inside(d, line.stretc
 // or is sequence of the haplotype's own where a copy stands
 const isCopy = (d, line) => d.altLength >= PIECE_BP && line.copies.some(c => inside(d, c))
 // A haplotype's departures, those at a skip or a copy of the lines that name it
-// as no change but a place it has no call at (`gap`)
-export const movedUnknown = (departures, lines) => departures.map(d => (lines.some(l => skipsStretch(d, l) || isCopy(d, l)) ? { ...d, loaded: false, gap: true } : d))
+// as no change but a place it has no call at (`gap`), told from the gaps that
+// the walk file itself shows (`moved`)
+export const movedUnknown = (departures, lines) => departures.map(d => (!d.gap && lines.some(l => skipsStretch(d, l) || isCopy(d, l)) ? { ...d, loaded: false, gap: true, moved: true } : d))
 
 // Whether a haplotype that a line names is not said to lack what the line says it
 // has: its skip, one of the 1 kb or more that the list is made for, lies inside

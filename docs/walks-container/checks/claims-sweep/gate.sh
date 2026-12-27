@@ -283,8 +283,8 @@ if [ -n "$hubs" ]; then
   copyalone=GRCh38#0#chr11:1937667-1941867
   # 8 kb that 122 haplotypes skip and have further on, in the row of a change of theirs: no one has a change there
   copybeside=GRCh38#0#chrX:52112734-52124783
-  # where some have no call over a place at which others change, under the floor by itself
-  copyplace=GRCh38#0#chr9:88131629-88144450
+  # 309 haplotypes that skip 16 kb and have them near by. 126 of them have one more base that differs in the list's stretch
+  copybases=GRCh38#0#chr19:39864408-39916788
   # what runs past this window's start is a stretch without a call alone
   copypast=GRCh38#0#chrX:104010000-104050000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
@@ -357,13 +357,23 @@ if [ -n "$hubs" ]; then
   # row where the graph draws it, 1 kb or more, and only there
   caseplant marginfloor marginfloor row-members
   caseplant nomargin nomargin row-members
-  # a row is dashed over every stretch that its haplotypes have no call over, of the floor or more wherever it lies and of
-  # any size where others change, and over nothing they have a call at. Its name says where the stretch starts and, to the
-  # bp, ends, and those that start or end further apart than the floor are rows of their own
-  page dashread dashread "$chr4" row-dashed
+  # a row is grey over every stretch that its haplotypes have no call over, of the floor or more wherever it lies and of any
+  # size where others change, and over nothing they have a call at. Its name says where the stretch starts and, to the bp,
+  # ends, and those that start or end further apart than the floor are rows of their own
+  page greyread greyread "$chr4" row-uncalled
+  # of a place that others change, only what keeps a haplotype from a call there, and a change of its own that lies across
+  # that is under the grey whole, since no row lists it
+  caseplant placebare placecalled row-uncalled
+  caseplant twicepast twicepast row-uncalled
+  caseplant twicebare twicebare row-uncalled
+  caseplant seamcalled seamcalled row-uncalled
+  caseplant changebare changebare row-told
   if [ -n "${list_of[hprc]:-}" ]; then
-    page dashgone unknownalike "$copybeside" row-dashed
-    page placecalled placecalled "$copyplace" row-dashed
+    page greygone unknownalike "$copybeside" row-uncalled
+    # AMY1, whose haplotypes walk parts of others' places twice: with a call taken there too few are in a row
+    page placecalled placecalled "$amy1" complex
+    page wholeplace wholeplace "$kir" row-uncalled
+    page listedbase listedbase "$copybases" row-uncalled
     # nor do changes run past a window where only such a stretch does
     page pastnocall pastnocall "$copypast" region-widened
   fi
@@ -439,6 +449,8 @@ if [ -n "$hubs" ]; then
   # nor may a deletion or an insertion be read off the walks: the words of a row and of the key are "skips" and "adds"
   page oldname oldname "$chr4" removed
   page oldkey oldkey "$chr4" removed
+  # nor is anything called: what is not known of a haplotype is "unknown"
+  page oldnocall oldnocall "$refn" removed
   page keyswap keyswap "$chr4" row-key
   # rows with no graph beside them say so, and nothing says that nothing draws; no hint to click a row where none lights
   page nolaunchnote nolaunchnote "$defb" graph-refused
@@ -492,10 +504,13 @@ if [ -n "$hubs" ]; then
   # a dog's gap in its assembly: written as a change, and its dog left among those with none
   doggap=canFam4#0#chr31:15625000-15655000
   doggapfirst=canFam4#0#chr7:9218000-9248000
+  # 10.2 kb that Wolf_GW#1 adds beside a gap in its assembly, where others skip 210 bp over both
+  dogbesidegap=canFam4#0#chr12:58040058-58060057
   if grep -q 'run\.gap' "$hubs/src/pangenome/pangenomeWalkForms.ts"; then
     on dog gapchange gapchange "$doggap" row-name
     on dog gapreference gapreference "$doggapfirst" row-members
   fi
+  on dog dogwholeplace wholeplace "$dogbesidegap" row-told
 else
   plain
 fi

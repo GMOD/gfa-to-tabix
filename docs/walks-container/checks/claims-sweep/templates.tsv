@@ -7,10 +7,11 @@
 # for them (bc29-*).
 # What a haplotype's walk does is "skips" and "adds". It can have elsewhere what it skips, so "deletion" and "insertion"
 # stand only in rows that quote an outside source: an allele's card, and an inserted element or a deletion that a paper
-# describes. A stretch that a row's haplotypes have no call over is "no call" ("No call here" on its dashes).
+# describes. A stretch that a row's haplotypes have no call over is "unknown" ("Unknown here" on its grey block), since a
+# call is what variant calling makes.
 # jb2hubs' page (hubsPage.mjs) lists each string as "[place] template", its place the element and attribute it is
 # shown or spoken in (template.mjs pageTemplate). A row's name, its hover and its label read its list as {changes}
-# where each item is a change, "no call", a cited allele or an item's edge words after
+# where each item is a change, "unknown", a cited allele or an item's edge words after
 # it, any of them placed with " at ", and ", and {n} more changes" holds its number to "change" or "changes"; its
 # hover and label end ", {hap} among them". An item or agreement outside this grammar leaves the string as its plain
 # template, unlisted. Its rows have two more
@@ -67,11 +68,11 @@
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
 #                   28.4.0's for under 98%; "{gene} · {n} of {bp}", how much, from bandage-core before 28.4.0
 #   pageAbridged    "{n} haplotypes are drawn in part by length alone" counts the haplotypes the fold lists,
-#                   which the page's own read of the walk file abridged; its hover splits them into those with a
-#                   call here, not read whole and with no call, each held to the walk file
+#                   which the page's own read of the walk file abridged; its hover splits them into those
+#                   read here, with a call, not read whole and unknown, each held to the walk file
 #   pageGraph       the graph's caption: "The graph leaves out changes under {bp}, which the rows count from
 #                   {bp}." its first size the drawing's own fold threshold, its second the read's floor (pageFloor);
-#                   "Drawn from the {n} haplotypes with a call here; with all {n} …" those placed and read whole,
+#                   "Drawn from the {n} haplotypes read here; with all {n} …" those placed and read whole,
 #                   and every haplotype of the read
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
 # template	inventory row	names the drawn window	holds	outside the sweep
@@ -298,7 +299,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li] skips	hubs-legend	no	none	
 [li] adds	hubs-legend	no	none	
 [li] longer sequence here	hubs-legend	yes	none	
-[li] no call	hubs-legend	no	none	
+[li] unknown	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
 [li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
@@ -316,7 +317,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.uncalled@title] No call here	hubs-mark-hover	yes	truth:pageRows	
+[span.ui-mark.uncalled@title] Unknown here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
 [svg text] {n} sites under {bp} folded, {n} carried by most haplotypes	bc-threadfold-key	no	consistency:foldScope	
@@ -585,26 +586,26 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] at GL7 / GW7, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dt] Rows	hubs-method	no	none	
 [dt] Terms	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [dd] minigraph {n}-r606, built by the JBrowse team	hubs-method	no	none	
 [dd] GRCm39	hubs-method	no	none	
 [dd] {n} assemblies of {n} inbred and wild-derived Mouse Genomes Project strains; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] The graph records no paths, so each assembly was mapped back onto it with minigraph --call	hubs-method	no	none	
 [dd] The graph records no paths, so each assembly was mapped back onto it with minigraph --call, and each call was checked against the assembly's own sequence	hubs-method	no	none	
-[dd] A haplotype is one assembly; no call means it does not align across that site	hubs-method	no	none	
-[dd] A haplotype is one assembly; no call means it does not align well across that site, there is a gap in the assembly or in GRCm39 there, or another change lies too close to tell the two apart	hubs-method	no	none	
+[dd] A haplotype is one assembly; unknown means it does not align across that site	hubs-method	no	none	
+[dd] A haplotype is one assembly; unknown means it does not align well across that site, there is a gap in the assembly or in GRCm39 there, or another change lies too close to tell the two apart	hubs-method	no	none	
 [dd] minigraph, built by Leonard et al. {n}	hubs-method	no	none	
 [dd] ARS-UCD1.{n}	hubs-method	no	none	
 [dd] Eight taurine and indicine cattle breeds, yak, bison and gaur; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] Read from vg deconstruct's calls of each assembly's path through the graph	hubs-method	no	none	
 [dd] Read from vg deconstruct's calls of each assembly's path through the graph, each checked against the assembly's own sequence	hubs-method	no	none	
 [dd] TAIR10.{n}, GCF_000001735.{n}	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of TAIR10.{n}, or crosses a gap in the assembly, a gap in TAIR10.{n} or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of TAIR10.{n}, or crosses a gap in the assembly, a gap in TAIR10.{n} or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [dd] {n} {n} Genomes Plus Phase {n} accessions; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] dm6, GCF_000001215.{n}	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of dm6, or crosses a gap in the assembly, a gap in dm6 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of dm6, or crosses a gap in the assembly, a gap in dm6 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [dd] {n} NCBI assemblies: the DSPR founders and Oregon-R, Bloomington marker stocks, three single-fly HiFi strains and Canton S; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] AGIS-{n}, GCF_034140825.{n}	hubs-method	no	none	
 [dd] {n} NCBI assemblies: cultivated indica, japonica and aus, weedy and wild rice; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
@@ -614,18 +615,18 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] canFam4	hubs-method	no	none	
 [dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
 [dd] the Greenland wolf mCanLor1, the same wolf as {sample}; at AMY2B, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of canFam4	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [summary] {n} haplotype is drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
 [summary] {n} haplotypes are drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
-[summary@title] {n} with a call here, {n} not read whole here and {n} with no call here	hubs-graph	yes	consistency:pageAbridged	
+[summary@title] {n} read here, {n} not read whole here and {n} unknown here	hubs-graph	yes	consistency:pageAbridged	
 [figcaption.ui-hint] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
-[figcaption.ui-hint] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
-[figcaption.ui-hint] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[figcaption.ui-hint] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[figcaption.ui-hint] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [img@alt] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
-[img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
-[img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[img@alt] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[img@alt] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [p.ui-error] This stretch of the graph is too large to draw.	hubs-answer	no	none	
 [button.ui-lane@aria-label] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
