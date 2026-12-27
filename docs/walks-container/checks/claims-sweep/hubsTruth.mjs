@@ -882,7 +882,10 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
   const unjudged = fold?.unknown !== undefined
   const refused = !unjudged && fold?.refused === true
   const nodes = unjudged ? 0 : (fold?.nodes ?? 0)
-  const rowsRefused = aligned.length > 0 && present >= aligned.length * UNPLACED_SHARE
+  // a locus opened by its name shows lanes of its own and lists no change,
+  // whatever its walks would give: the page doesn't read them
+  const own = ownLanes(shown.strings ?? [])
+  const rowsRefused = own || (aligned.length > 0 && present >= aligned.length * UNPLACED_SHARE)
   // beside rows only a refused fold withholds the graph
   const graphRefused = refused
   const tooManyNodes = nodes > READABLE_NODES
@@ -896,7 +899,7 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
   const leavesOut = aligned.length - drawn >= aligned.length * UNPLACED_SHARE
   const withheld = rowsRefused && (tooManyNodes || onePath || leavesOut)
   const why = [
-    ...(rowsRefused ? [`${present} of ${aligned.length} aligned here in no row the page would show`] : []),
+    ...(rowsRefused ? [own ? 'the locus has lanes of its own' : `${present} of ${aligned.length} aligned here in no row the page would show`] : []),
     ...(refused ? [`the graph refused: ${fold.reason}`] : []),
     ...(rowsRefused && tooManyNodes ? [`the fold has ${nodes} nodes`] : []),
     ...(rowsRefused && onePath ? [`the fold of ${nodes} nodes offers no haplotype a choice`] : []),
@@ -1006,7 +1009,7 @@ export function pageTruth(strings, read, shown = {}) {
   // graph with its sentence only where the fold is drawable. With the rows
   // sound, GRAPH_REFUSED exactly where the graph is refused, and no graph
   const L = writtenLists(read, shown.alleles ?? [])
-  const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, shown, L)
+  const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
   const notes = strings.filter(s => s.place === NOTE)
   const told = notes.filter(s => s.text === COMPLEX)
   const graphed = strings.filter(s => GRAPH.test(s.place))

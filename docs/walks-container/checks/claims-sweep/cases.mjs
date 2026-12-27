@@ -25,7 +25,7 @@ const STATE_TITLES = { uncalled: 'No call here' }
 // a list of moved copies as bgzip writes it: rows of the stretch, the copies and the haplotypes that `many` made
 const listOf = (rows, graph = 'g') => Buffer.concat([gzipSync(`# graph:Z:${graph} reference:Z:GRCh38\n${rows.map(([stretch, copies, names]) => ['c', ...stretch.split('-'), stretch, copies, names.map(h => h.haplotype).join(' ')].join('\t')).join('\n')}\n`), LAST_BLOCK])
 
-async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, alleles = [], fold = [], links = [] }) {
+async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, named = false, alleles = [], fold = [], links = [] }) {
   const header = { graph: 'g', references: ['GRCh38'], haplotypes: raw.map(h => h.haplotype) }
   const walks = {
     getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes: raw }),
@@ -46,7 +46,8 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, all
   const forms = await askForms(wf.walkFileForms, walks, pageList, { chrom: 'c', ...window }).catch(e => (listUnread ? undefined : Promise.reject(e)))
   if (!forms) return { strings: [] }
   const structural = panels.structuralPanel(forms, { windowBp: window.end - window.start, alleles })
-  const complex = tooManyUnplaced(forms.aligned, structural?.rows ?? forms.forms)
+  // `named`: opened by the name of a locus with lanes of its own, where the page reads no walks and lists nothing
+  const complex = named || tooManyUnplaced(forms.aligned, structural?.rows ?? forms.forms)
   const panel = complex ? undefined : structural
   const out = []
   const say = (place, text) => text && out.push({ place, text: String(text), raw: String(text) })
@@ -181,6 +182,7 @@ const CASES = [
   { name: 'contig the graph lacks beside a deletion of the same stretch', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(20_000, 30_000, 0), change(50_000, 52_000, 0)]), ...many(10, 'LEFT', [unknown(20_000, 30_000, 10_000), change(50_000, 52_000, 0)])], says: '10 kb deletion, 2 kb deletion' },
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a deletion', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
+  { name: "a locus' own lanes, where its walks would give rows", window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], named: true, fold: OWN_FOLD, links: [OWN_LINK], says: 'Changes here are not listed.' },
   // a window whose changes the page does not list, here 30 haplotypes with a change each alone has, and lanes of its
   // own, as at AMY1: those lanes and their link stand beside the message; a link to any other lanes, or a sentence of theirs no one has listed, fails
   ...[
