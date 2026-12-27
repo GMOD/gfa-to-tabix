@@ -204,7 +204,8 @@ where the walk file gives 380 bp.
 - **Scope:** measured on chr22 of the hosted file. The other chromosomes are owed
   before hosting, chr1 and chr9 first
 - **Cost to make:** chr22 in 463 haplotypes takes a minute and 0.6 GB on a busy laptop, and
-  gives 8.0 MB
+  gives 8.0 MB. The whole HPRC v2.1 file, 1.58 GB, gives 412 MB. It took an hour, 31 minutes of
+  CPU, on a laptop that was swapping, with 1.8 GB resident at most and more swapped out
 - **Burden:** all of chr22 in 4 haplotypes takes 2.9 to 3.5 s from the trial's 7.6 MB file. The
   time from the walk file after the two reader fixes has not been measured at that width and is
   owed
@@ -255,7 +256,9 @@ the file's list. Those are of the file made with an empty list.
 
 **Still owed:**
 
-- the hosted coarse files, whole genomes among them
+- `check-coarse.py` on the whole HPRC file, a chromosome at a time, chr1 and chr9 first. Its
+  coarse file has been made, and only chr22 of it compared: nodes, walks and departures are those
+  of chr22 made alone
 
 ## Alternatives rejected
 

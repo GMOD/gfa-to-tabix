@@ -526,4 +526,4 @@ gfa-to-tabix coarse hprc-v2.1-mc-grch38.GRCh38.walks.gz --gaps hprc.gaps.bed
 - It refuses a walk file that does not state `format:i:8` and `revisited:i:0`, and one whose
   reference has holes
 - chr22 of the HPRC v2.1 MC GRCh38 walk file, 463 haplotypes, takes about a minute and 0.6 GB on
-  a busy laptop, and gives 8.0 MB
+  a busy laptop, and gives 8.0 MB. The whole file gives 412 MB, from 1.58 GB
