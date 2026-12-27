@@ -7,8 +7,8 @@ metadata:
 
 # An overview tier for walk files
 
-[coarse-walk-file.md](coarse-walk-file.md) proposes the few-haplotype half of this
-as a walk file of simplified walks.
+The few-haplotype half of this landed as coarse walk files,
+[ADR 0026](../../../docs/adr/0026-a-coarse-walk-file.md).
 
 Few-haplotype views at 1–10 Mb reach 26,000–440,000 nodes
 (`docs/node-cap-study.md`), so readers refuse them; the index has a coarse
