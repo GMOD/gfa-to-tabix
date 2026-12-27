@@ -13,7 +13,8 @@
     changes were taken as one, the count of gaps, and the walk directory's hash. A
     reader refuses a file without one of them
   - `gfa-to-tabix coarse` refuses a walk file with no `nRuns:i:` unless it is given
-    the list of gaps with `--gaps`. So every coarse file has its gaps marked
+    the list of gaps with `--gaps`. So a coarse file has the gaps its walk file has, or
+    those of the list
   - it has no abridged rows, merges the walk file's reference nodes up to 8,192 bp,
     and numbers its nodes above the walk file's
   - positions on a contig are off between marks, by less than three times the floor. The
@@ -87,19 +88,32 @@ and `nBp` as the walk file's, and the folds of the two are equal. So:
 - **`coarse` ends the lines first,** by ADR 0024's rule, and then simplifies. The
   other way round, a gap's place on the contig is off by up to 1 kb and the wrong
   segment is left out
-- **It refuses a walk file with no `nRuns:i:` and no `--gaps`,** and one with both.
-  The hosted HPRC file has no `nRuns:i:`. Its list exists
-  (`scripts/hosted-graphs.tsv`), so its coarse file can be built without a new walk file
+- **It refuses a walk file with no `nRuns:i:` and no `--gaps`.** The HPRC file hosted before
+  its gaps were marked has no `nRuns:i:`. Its list exists (`scripts/hosted-graphs.tsv`), so its
+  coarse file can be built without a new walk file
+- **It takes `--gaps` with `nRuns:i:` where the two counts agree.** 6.7.0 stated the tag and
+  ended no line at a gap inside it, and 6.8.0 does ([ADR 0024](0024-a-line-ends-at-a-run-of-n.md)).
+  The header can't tell them apart. Give the list for a walk file of 6.7.0, or one of an
+  unknown version. On one whose lines end there already it changes no byte. The count is a check
+  on the list and no proof: another list of as many runs is refused only where a departure
+  has more N than it lists
+- **It carries `missingBp` and `nBp` over from the walk file's departures,** and works them out
+  only where a list ends a line. A departure between two of the walk file's lines has the same
+  ends in both, since they are marks. The first version shared each departure's missing bases out
+  between the breaks it is over and added them up again. The breaks can't be told apart where
+  a contig's lines take turns on two sequences, so it put bases at the wrong one
 - **The coarse file is then right where the walk file is wrong.** Zoomed out, a gap
-  is a gap, and zoomed in, the hosted walk file still draws a deletion. A rebuilt walk file
+  is a gap, and zoomed in, a walk file with no list still draws a deletion. A rebuilt walk file
   ends that
 - **A walk file has no bases to compare,** so `coarse --gaps` leaves out every
   segment that a listed run lies on. In a Minigraph-Cactus graph such a segment has
   N. In walks made from alignments it can have bases alone, which `--walks --gaps`
-  keeps. For those graphs, rebuild the walk file with its list
+  keeps, by ADR 0024's exception. A coarse file of such a walk file made without `--gaps` goes on
+  there too and says what the walk file says. For those graphs, rebuild the walk file with its
+  list and leave out `--gaps`
 - **A run can lie on a line that the walk file left out.** Such a line has no step on the
   reference and no row, so nothing says which bases it had. `missingBp` across it is then the
-  walk file's, or the run's N where those are more
+  walk file's, or the N listed there where those are more, for each departure by itself
 - **An empty list is a statement** that the assemblies have no gaps, and the header
   then states `nRuns:i:0`
 
@@ -204,8 +218,8 @@ where the walk file gives 380 bp.
 - **Scope:** measured on chr22 of the hosted file. The other chromosomes are owed
   before hosting, chr1 and chr9 first
 - **Cost to make:** chr22 in 463 haplotypes takes a minute and 0.6 GB on a busy laptop, and
-  gives 8.0 MB. The whole HPRC v2.1 file, 1.58 GB, gives 412 MB. It took an hour, 31 minutes of
-  CPU, on a laptop that was swapping, with 1.8 GB resident at most and more swapped out
+  gives 8.0 MB. The whole HPRC v2.1 file, 1.58 GB, gives 412 MB. It took 39 minutes, 31
+  of CPU, and 2.6 GB on 8 cores of a busy laptop
 - **Burden:** all of chr22 in 4 haplotypes takes 2.9 to 3.5 s from the trial's 7.6 MB file. The
   time from the walk file after the two reader fixes has not been measured at that width and is
   owed
@@ -216,13 +230,13 @@ where the walk file gives 380 bp.
 ## Checks
 
 [check-coarse.py](../../scripts/check-coarse.py) reads every row of a walk file and its coarse
-file and shares no code with the writer. `check-coarse-plants.py` plants 27 faults, and each has
+file and shares no code with the writer. `check-coarse-plants.py` plants 30 faults, and each has
 to fail under its own name:
 
 | Check | Planted |
 |---|---|
 | the container and row rules, by `verify7.py` told of the first word | a table with a tile's end off by 1 |
-| each header tag is there and right, the hash among them, and the other lines are the walk file's | each of the eight tags left out, another hash, another count of gaps, another `leftout:i:`, a haplotype's name left out |
+| each header tag is there and right, the hash among them, and the other lines are the walk file's | each of the eight tags left out, another hash, another count of gaps, a walk file that states another count than the list has, another `leftout:i:`, a haplotype's name left out |
 | no abridged row and no bases | one of each |
 | each reference node starts and ends where one of the walk file's does, and is no longer than 8,192 bp unless it is one of those | a node cut 1 bp off, one of over 8,192 bp |
 | no id is the walk file's | the walk file with its ids 100,000 higher |
@@ -230,11 +244,13 @@ to fail under its own name:
 | each mark is at one place in both | an inversion that turns a node early |
 | each change of the floor or more is in both | an insertion 1 bp short and made up for elsewhere, a made-up change of 1,000 bp |
 | contig positions are within three times the floor | a base 3,600 bp off |
-| each departure from line to line, with `missingBp` and `nBp` | `nBp` taken off, bases on a line left out counted as missing |
+| each departure from line to line, with `missingBp` and `nBp` | `nBp` taken off, bases on a line left out counted as missing, and on a contig whose lines take turns on two sequences, missing bases and N put at another break |
 
 [coarse-fuzz.sh](../../scripts/coarse-fuzz.sh) runs it on random graphs with random lists of gaps, and
-holds three more things there: a walk file's tile size and abridging change no row, the list
-gives the same rows given to `coarse` as to `--walks`, and the events are the walk file's.
+holds four more things there: a walk file's tile size and abridging change no row, the list
+gives the same rows given to `coarse` as to `--walks`, it changes no byte given to both, and the
+events are the walk file's. Three haplotypes of each graph have lines that take turns on two
+sequences.
 `scripts/check-walks.sh` runs it in CI.
 
 **On chr22 of the HPRC v2.1 file, 463 haplotypes, a list given late makes the same file.**

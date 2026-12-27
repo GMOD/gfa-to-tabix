@@ -355,18 +355,187 @@ fn a_coarse_file_states_its_gaps_or_is_refused() {
         assert!(!output.status.success() && error.contains(why), "{error}");
         assert!(!Path::new(&format!("{}.coarse.gz", args[0])).exists());
     };
-    // no list anywhere, one that names none of its contigs, and two
+    // no list anywhere, one that names none of its contigs, and one that is not the list the
+    // walk file was built with
     let walks = dir.join("w.REF.walks.gz").to_str().unwrap().to_string();
     refused(&[&walks], "Give the list with --gaps");
     let other = dir.join("other.bed").to_str().unwrap().to_string();
     fs::write(&other, "chr1\t10\t20\n").unwrap();
     refused(&[&walks, "--gaps", &other], "names no contig");
     let built = walk_file(&scratch(), &gapped().0, &["--gaps", &bed]);
-    refused(&[&built, "--gaps", &bed], "Leave out --gaps");
+    refused(&[&built, "--gaps", &other], "states nRuns:i:2, and ");
+    let empty = dir.join("empty.bed").to_str().unwrap().to_string();
+    fs::write(&empty, "").unwrap();
+    refused(&[&built, "--gaps", &empty], "has 0 runs of N");
     // an empty list says there are none
     let text = written(&walks);
     assert!(text.lines().next().unwrap().contains("\tnRuns:i:0\t"));
     assert_eq!(own(&text), [40, 100, 350]);
+}
+
+fn bytes(path: &str) -> [Vec<u8>; 2] {
+    ["", ".idx"].map(|s| fs::read(format!("{path}{s}")).unwrap())
+}
+
+// The list a walk file was built with ends none of its lines that the walk file did not
+#[test]
+fn a_marked_walk_files_own_list_changes_nothing() {
+    let dir = scratch();
+    let (_, bed) = listed(&dir);
+    let walks = walk_file(&scratch(), &gapped().0, &["--gaps", &bed]);
+    for (name, args) in [("without", &[][..]), ("with", &["--gaps", &bed][..])] {
+        let output = tool()
+            .args(["coarse", &walks, "-o"])
+            .arg(dir.join(name))
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+    }
+    let [without, with] = ["without", "with"]
+        .map(|name| bytes(dir.join(format!("{name}.coarse.gz")).to_str().unwrap()));
+    assert_eq!(without, with);
+}
+
+// 6.7.0 stated nRuns:i: and ended no line at a gap inside it. The file is what it wrote, with
+// the list `A#1#a 10000 10100`, of a reference of 10, 20 and 10 kb and A's walk >1>90>3, 90 a
+// gap of 100 bp. Its coarse file has a deletion there, as it has, or a gap where the list is given
+#[test]
+fn a_marked_walk_file_can_lack_the_gaps_inside_its_lines() {
+    let dir = scratch();
+    let walks = dir.join("w.walks.gz").to_str().unwrap().to_string();
+    for s in ["", ".idx"] {
+        fs::copy(
+            format!("tests/data/gaps-marked-6.7.0.REF.walks.gz{s}"),
+            format!("{walks}{s}"),
+        )
+        .unwrap();
+    }
+    let bed = dir.join("n.bed");
+    fs::write(&bed, "A#1#a\t10000\t10100\n").unwrap();
+    let made = |args: &[&str]| {
+        let output = tool().args(["coarse", &walks]).args(args).output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        text(&format!("{walks}.coarse.gz"))
+    };
+    let without = made(&[]);
+    assert!(without.contains("\tnRuns:i:1\t") && !without.contains("\tdeparture\t"));
+    assert_eq!(own(&without), [100]);
+    let with = made(&["--gaps", bed.to_str().unwrap()]);
+    assert!(with.contains("\tnRuns:i:1\t"));
+    assert_eq!(
+        crossings(&with),
+        ["REF#0#c A#1#a 10000 100 100 10000 + 30000 + nBp:i:100"]
+    );
+}
+
+// Each departure row's sequence, path, start, own, missing, leave, rejoin and nBp
+fn crossings(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = rows(text)
+        .iter()
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|c| c.get(3) == Some(&"departure"))
+        .map(|c| {
+            [&c[..1], &c[4..10], &c[11..13], &c[15..]]
+                .concat()
+                .join(" ")
+        })
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+// A contig whose lines take turns on two sequences has a departure on each over breaks of
+// both, and no other row says how many bases are missing at one break. Each departure's are
+// the walk file's
+#[test]
+fn departures_over_each_other_keep_their_missing_bases() {
+    let steps = |ids: [u32; 5]| -> String { ids.iter().map(|id| format!(">{id}")).collect() };
+    let mut second = String::new();
+    for id in 11..=15 {
+        second.push_str(&format!("S\t{id}\t*\tLN:i:5000\n"));
+    }
+    second.push_str(&format!(
+        "W\tREF\t0\td\t0\t25000\t{}",
+        steps([11, 12, 13, 14, 15])
+    ));
+    let c_of = |sequence: &str, rest: &str| format!("REF#0#{sequence} A#1#a {rest}");
+    for (lines, list, wanted) in [
+        // c, a line on no reference, d, a gap, c, d: the gap is between the second and the
+        // third, and the left-out line's bases are at the first break
+        (
+            &[
+                "S 90 * LN:i:100",
+                "W A 1 a 0 5000 >1",
+                "W A 1 a 5000 5100 >90",
+                "W A 1 a 5100 10100 >11",
+                "W A 1 a 10200 15200 >4",
+                "W A 1 a 15200 20200 >14",
+            ][..],
+            "A#1#a\t10100\t10200\n",
+            [
+                c_of("c", "5000 5200 100 5000 + 15000 + nBp:i:100"),
+                c_of("d", "10100 5100 100 5000 + 15000 + nBp:i:100"),
+            ],
+        ),
+        // d, c, c, d, c: 100 bp missing at two breaks, and only the second has N
+        (
+            &[
+                "W A 1 a 0 5000 >11",
+                "W A 1 a 5000 10000 >1",
+                "W A 1 a 10000 15000 >2",
+                "W A 1 a 15100 20100 >14",
+                "W A 1 a 20200 25200 >5",
+            ][..],
+            "A#1#a\t20100\t20200\n",
+            [
+                c_of("c", "15000 5200 200 10000 + 20000 + nBp:i:100"),
+                c_of("d", "5000 10100 100 5000 + 15000 +"),
+            ],
+        ),
+    ] {
+        let gfa = graph(lines) + &second;
+        let dir = scratch();
+        let bed = dir.join("n.bed").to_str().unwrap().to_string();
+        fs::write(&bed, list).unwrap();
+        // the list given late, given to --walks, and none
+        let late = walk_file(&dir, &gfa, &[]);
+        let built = walk_file(&scratch(), &gfa, &["--gaps", &bed]);
+        for (walks, args) in [(&late, &["--gaps", &bed][..]), (&built, &[][..])] {
+            let output = tool().args(["coarse", walks]).args(args).output().unwrap();
+            assert!(output.status.success(), "{output:?}");
+            assert_eq!(crossings(&text(&format!("{walks}.coarse.gz"))), wanted);
+        }
+        let unmarked = wanted.map(|row| row.replace(" nBp:i:100", ""));
+        assert_eq!(crossings(&written(&late)), unmarked);
+    }
+}
+
+// A small change stays where it was beside a node that the walk comes back to. No other
+// check sees it move: the marks and the changes of 1 kb are the same either way
+#[test]
+fn a_small_insertion_beside_a_revisited_node_stays() {
+    let graph = |walk: &str| {
+        let mut gfa = String::new();
+        for (id, bp) in [(1, 5000), (2, 600), (3, 20), (4, 5000), (5, 5000), (9, 500)] {
+            gfa.push_str(&format!("S\t{id}\t*\tLN:i:{bp}\n"));
+        }
+        gfa + &format!("W\tREF\t0\tc\t0\t15620\t>1>2>3>4>5\nW\tA\t1\ta\t0\t16720\t{walk}\n")
+    };
+    // before 4, within 50 bp of where the walk turned back, and before 5
+    for (walk, route) in [
+        (">1>2>2>3>9>4>5", "route\t2\t6\t-4"),
+        (">1>2>2>3>4>9>5", "route\t2\t4\t-2"),
+    ] {
+        let text = written(&walk_file(&scratch(), &graph(walk), &[]));
+        assert_eq!(own(&text), [500]);
+        let last = rows(&text)
+            .into_iter()
+            .rfind(|l| l.split('\t').nth(3) == Some("route"))
+            .unwrap();
+        assert!(last.ends_with(route), "{walk}: {text}");
+    }
 }
 
 // The bases between two of a contig's lines that are on a line which reaches no reference

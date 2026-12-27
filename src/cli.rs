@@ -204,7 +204,8 @@ It is not a walk file. Between two ends of a run a position on a haplotype is of
 three times --below, and it holds made-up changes under --below that keep the ends true.
 
 It has to know where the assemblies have gaps. A walk file written with --gaps says so, and any
-other needs the list here.";
+other needs the list here. One that 6.7.0 wrote says so and still has lines that run through a gap,
+so give it the same list again.";
 
 const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
 (docs/events-format.md): for each reference sequence, which haplotypes step \
@@ -301,9 +302,9 @@ pub enum Command {
     Coarse {
         /// The walk file, its .idx beside it
         walks: String,
-        /// The runs of N in the assemblies, for a walk file written without them: a BED file as
-        /// `gaps` writes, or an empty one if they have none. A line ends at each segment one
-        /// lies on, before any change is taken out
+        /// The runs of N in the assemblies: a BED file as `gaps` writes, or an empty one if they
+        /// have none. A line ends at each segment one lies on, before any change is taken out.
+        /// For a walk file that states nRuns:i:, the list it was written with
         #[arg(long, value_name = "BED")]
         gaps: Option<String>,
         /// Take out changes under BP that stand alone. A reader can fold the file at BP or more

@@ -516,13 +516,17 @@ gfa-to-tabix coarse hprc-v2.1-mc-grch38.GRCh38.walks.gz --gaps hprc.gaps.bed
 
 - **It is not a walk file,** and a reader of walk files refuses it. It has made-up changes under
   `--below` bp, 1,000 by default, so it can be folded at that or more and at nothing smaller
-- **It has to know the gaps in the assemblies.** A walk file made with `--walks --gaps` has
-  them, and takes no `--gaps` here. For any other, give the list that
-  [`gaps`](#gaps) writes, or an empty file if there are none. Each line ends at each segment a
-  listed run lies on
-- A walk file has no bases, so it can't tell a segment that has no N under a listed run, as walks
-  made by [`from-gaf`](#from-gaf) can step. For those graphs, make the walk file again with its
-  list
+- **It has to know the gaps in the assemblies.** A walk file made with `--walks --gaps` by 6.8.0
+  or later has them and needs no `--gaps` here. For one that states no `nRuns:i:`, give the list
+  that [`gaps`](#gaps) writes, or an empty file if there are none. Each line ends at each segment
+  a listed run lies on
+- **Give a walk file made by 6.7.0 its list again.** It states `nRuns:i:`, but its lines run through
+  the gaps inside them, and so would the coarse file's. Do the same where the version is not known:
+  a list that the lines already end at changes nothing. One with another count of runs than
+  `nRuns:i:` is refused
+- With `--gaps`, a line also ends at a listed run on a segment that has bases and no N, as walks made
+  by [`from-gaf`](#from-gaf) can step. `--walks --gaps` goes on there, and a walk file has no bases to
+  tell by. For those graphs, make the walk file with its list and leave out `--gaps` here
 - It refuses a walk file that does not state `format:i:8` and `revisited:i:0`, and one whose
   reference has holes
 - chr22 of the HPRC v2.1 MC GRCh38 walk file, 463 haplotypes, takes about a minute and 0.6 GB on

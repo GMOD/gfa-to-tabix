@@ -355,15 +355,13 @@ def one_contig(path):
     x, y = SHARED["departures"]
     spans = [(line[0], line[1]) for line in coarse]
     given = crossing(spans, y.get(path, ()))
-    if not SHARED["listed"]:
-        wanted, unsure = crossing([(line[0], line[1]) for line in placed], x.get(path, ())), 0
+    if listed:
+        wanted = expected(fine, x.get(path, ()), listed)
     else:
-        wanted, unsure = expected(fine, x.get(path, ()), listed)
-        given = {d if d[:4] + d[6:] not in unsure else d[:4] + (None, None) + d[6:] for d in given}
-        unsure = len(unsure)
+        wanted = crossing([(line[0], line[1]) for line in placed], x.get(path, ()))
     faults += [("departures", f"{path}: {d} is wanted and is not in the coarse file") for d in sorted(wanted - given, key=str)]
     faults += [("departures", f"{path}: {d} is in the coarse file and is not wanted") for d in sorted(given - wanted, key=str)]
-    return faults, len(coarse), changes, most, len(given), unsure
+    return faults, len(coarse), changes, most, len(given)
 
 
 # Departures: (sequence, start on the contig, own bp, leaves at and which way, missing bp, N,
@@ -377,53 +375,35 @@ def crossing(spans, departures):
 
 
 def expected(fine, departures, listed):
-    """The departures the walk file would have if built with the list, from its lines ended at
-    the list's runs, and those whose missing bp can't be told. Between two lines of the walk
-    file, no row says whether a run is on a line it left out, so its N count as missing where
-    they are more than what it says is."""
-    # between two of the walk file's own lines, the bases it says no path has
-    own_lines = {}
-    for line in fine:
-        span = own_lines.setdefault(line[4], [line[0], line[1]])
-        span[1] = line[1]
-    spans = sorted(own_lines.values())
-    last = [end for _, end in spans]
-    held = {}
-    for d in departures:
-        i, j = bisect_left(last, d[1]), bisect_right(last, d[1] + d[2])
-        if d[2] and j == i + 1:
-            held[i] = d[4]
-    out, unsure = set(), set()
-    on = defaultdict(list)
+    """The departures of a contig from its lines ended at the list's runs. Of the bases one is
+    over, those that the walk file's own departures there say no path has are missing, and so is
+    each segment a line is ended at. No row says whether a run between two of the walk file's
+    lines is on a line it left out, so its N are missing where they are more than it says."""
+    way = lambda s: "+" if s[3] > s[2] else "-"
+    # the last stretch on each sequence so far, where it ends on the contig, and the bases of
+    # the segments left out since, with their N
+    last, out = {}, set()
     for n, line in enumerate(fine):
-        for k in {s[0] for s in line[2]}:
-            on[k].append(n)
-    for k, held_on in on.items():
-        for n, m in zip(held_on, held_on[1:]):
-            a = [s for s in fine[n][2] if s[0] == k][-1]
-            b = next(s for s in fine[m][2] if s[0] == k)
-            start = a[4] + abs(a[3] - a[2])
-            bp = b[4] - start
-            way = lambda s: "+" if s[3] > s[2] else "-"
-            if bp == 0 and way(a) == way(b) and a[3] == b[2]:
+        if n and fine[n - 1][4] == line[4]:
+            segment = (fine[n - 1][1], line[0])
+            for held in last.values():
+                held[2] += segment[1] - segment[0]
+                held[3] += within(listed, *segment)
+        first = {}
+        for s in line[2]:
+            first.setdefault(s[0], s)
+        for k, b in first.items():
+            if k not in last:
                 continue
-            missing, known = 0, True
-            for p in range(n, m):
-                here, there = fine[p], fine[p + 1]
-                gap = there[0] - here[1]
-                if here[4] == there[4]:
-                    missing += gap
-                elif gap:
-                    i = bisect_left(last, here[1])
-                    known = known and i in held
-                    missing += max(held.get(i, 0), within(listed, here[1], there[0]))
-            n_bp = within(listed, fine[n][1], fine[m][0])
-            d = (k, start, bp, (a[3], way(a)), missing, n_bp, (b[2], way(b)))
-            if not known:
-                unsure.add(d[:4] + d[6:])
-                d = d[:4] + (None, None) + d[6:]
-            out.add(d)
-    return {d for d in out if d[2]}, unsure
+            a, start, left_out, n_there = last[k]
+            bp = b[4] - start
+            if bp:
+                said = sum(d[4] for d in departures if d[0] == k and start <= d[1] and d[1] + d[2] <= b[4])
+                runs = within(listed, start, b[4])
+                out.add((k, start, bp, (a[3], way(a)), max(said, runs - n_there) + left_out, runs, (b[2], way(b))))
+        for s in line[2]:
+            last[s[0]] = [s, s[4] + abs(s[3] - s[2]), 0, 0]
+    return out
 
 
 def read_departures(task):
@@ -499,8 +479,8 @@ def main():
     for tag, value in wanted.items():
         if tags.get(tag) != value:
             fail("header", f"{tag}: is {tags.get(tag)}, not {value}")
-    if options.gaps is not None and "nRuns" in fine.tags:
-        fail("header", "the walk file states nRuns:i: and a list was given too")
+    if options.gaps is not None and fine.tags.get("nRuns", wanted["nRuns"]) != wanted["nRuns"]:
+        fail("header", f"the walk file was built with another list, of {fine.tags['nRuns'][2:]} runs")
     if extra := set(tags) - set(wanted) - {"floor"}:
         fail("header", f"tags that docs/coarse-walks-format.md does not list: {sorted(extra)}")
     if not coarse.header[0].startswith("#coarse-walks\t") or not tags.get("floor", "").startswith("i:"):
@@ -518,7 +498,7 @@ def main():
         nodes, ids, SHARED["fine"], one, _ = read(pool, "fine", runs)
         merged, new_ids, SHARED["coarse"], two, odd = read(pool, "coarse", {})
         units = [(*unit[2:], unit[1]) for unit in coarse.units]
-    SHARED.update(floor=floor, runs=runs, listed=options.gaps is not None, departures=(one, two))
+    SHARED.update(floor=floor, runs=runs, departures=(one, two))
 
     # with a list, a haplotype can be left with no line on the reference
     held = sorted({listed_under(path) for path in SHARED["coarse"]}, key=str.encode)
@@ -550,17 +530,17 @@ def main():
     totals, most = Counter(), 0
     paths = sorted(set(SHARED["fine"]) | set(SHARED["coarse"]), key=lambda p: -sum(len(x[-1]) for x in SHARED["fine"].get(p, ())))
     with Pool(options.procs) as pool:
-        for found, lines, changes, off, departures, unsure in pool.imap_unordered(one_contig, paths):
+        for found, lines, changes, off, departures in pool.imap_unordered(one_contig, paths):
             for name, words in found:
                 fail(name, words)
-            totals.update(lines=lines, changes=changes, departures=departures, unsure=unsure)
+            totals.update(lines=lines, changes=changes, departures=departures)
             most = max(most, off)
     for name, words in faults.items():
         print(f"FAIL {name}: {len(words)}")
         for line in words[: options.show]:
             print(f"  {line}")
     print(f"check-coarse: {totals['lines']} lines, {totals['changes']} changes of {floor} bp or more, {totals['departures']} departures "
-          f"between lines, {totals['unsure']} of them with missing bp that can't be told, a base at most {most} bp off")
+          f"between lines, a base at most {most} bp off")
     sys.exit(1 if faults else 0)
 
 

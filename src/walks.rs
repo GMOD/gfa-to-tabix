@@ -533,6 +533,20 @@ pub type Each<'a> = dyn FnMut(u64, &[u8]) -> Result<(), String> + 'a;
 pub trait Lines {
     fn name(&self) -> &str;
     fn each(&self, each: &mut Each) -> Result<(), String>;
+
+    // Of a departure's `own` bp from `start` on the contig `path`, from one of its lines to
+    // another over the reference `sequence`: how many are missing and how many of those are
+    // N, where that is known of the lines. A GFA leaves it to be counted: what no line has,
+    // and what of that the list of runs has
+    fn missing(
+        &self,
+        _path: &[u8],
+        _sequence: &[u8],
+        _start: u64,
+        _own: u64,
+    ) -> Result<Option<(u64, u64)>, String> {
+        Ok(None)
+    }
 }
 
 struct GfaFile<'a>(&'a str);
@@ -1488,7 +1502,7 @@ impl Builder<'_> {
 
     // Files the departures across each contig's records, from a record's last
     // step on a reference sequence to the next record's first step there.
-    fn record_contig_departures(&mut self) -> Result<(), String> {
+    fn record_contig_departures(&mut self, lines: &dyn Lines) -> Result<(), String> {
         let records = &self.records;
         let links = &link_records(records, &self.names)?;
         for r in 0..self.references.len() {
@@ -1502,7 +1516,13 @@ impl Builder<'_> {
                     contig_after(records, links, k, runs, |j| ends.contains_key(&(j, s)));
                 if next != NONE {
                     let there = &ends[&(next, s)];
-                    let own = here.tail + between + there.lead;
+                    let hap_start = record.end - here.tail.bp;
+                    let mut own = here.tail + between + there.lead;
+                    let seq = self.names[s as usize].as_slice();
+                    if let Some((missing, n)) = lines.missing(name, seq, hap_start, own.bp)? {
+                        (own.missing, own.n) = (missing, n);
+                    }
+
                     if !self.references[r].holes[&s].adjacent(own.bp, &here.last, &there.first) {
                         let mut own_tiles = here.tail_tiles.clone();
                         own_tiles.extend(
@@ -1513,7 +1533,7 @@ impl Builder<'_> {
                         );
                         let departure = Departure {
                             path: &self.names[record.name as usize],
-                            hap_start: record.end - here.tail.bp,
+                            hap_start,
                             own,
                             leave: here.last,
                             rejoin: there.first,
@@ -2073,11 +2093,10 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     write(&GfaFile(gfa), &gaps, prefix, options)
 }
 
-// The coarse file `path` of the graph `lines`, whose assemblies' runs of N, `gaps`, lie
-// between its lines. It has no abridged rows: every walk is short enough to read
+// The coarse file `path` of the graph `lines`. It has no abridged rows: every walk is
+// short enough to read
 pub fn write_coarse(
     lines: &dyn Lines,
-    gaps: &Gaps,
     reference: &str,
     path: &str,
     states: &str,
@@ -2088,7 +2107,7 @@ pub fn write_coarse(
         coarse: Some((path.to_string(), states.to_string())),
         ..Options::new(vec![reference.to_string()])
     };
-    write(lines, gaps, path, &options)
+    write(lines, &Gaps::new(), path, &options)
 }
 
 // The walk files of a graph read from `gfa`, whose assemblies' runs of N are `gaps`
@@ -2177,7 +2196,7 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
         },
         _ => Ok(()),
     })?;
-    builder.record_contig_departures()?;
+    builder.record_contig_departures(gfa)?;
     eprintln!(
         "{} {} paths, {} steps",
         elapsed(),

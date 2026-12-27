@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # For each seed from FROM to TO, a random GFA from events-from-gfa.py gen, its reference
-# made whole, and a random list of runs of N in its haplotypes. Its coarse files, with a
+# made whole, three more haplotypes whose lines take turns on two sequences, two of them with
+# lines on no reference between, and a random list of runs of N. Its coarse files, with a
 # floor of 1,000 and of 100 bp, have to
 #   - pass check-coarse.py, made with an empty list, with that one, and from the walk file
 #     that was built with it
 #   - have the same rows from the walk files of four tile and abridging settings
-#   - have the same rows from the list given to `coarse` as from the walk file built with it
+#   - have the same rows from the list given to `coarse` as from the walk file built with it,
+#     and from a walk file that states the list's count and ended no line, as 6.7.0 wrote
+#   - be the same bytes from the walk file built with the list, given it again
 #   - have the events of their walk files, row for row
 # With files after TO, those GFAs too, as they are. Prints what differs and exits 1 on any
 # difference. CI runs it in scripts/check-walks.sh.
@@ -20,7 +23,8 @@ failed=0; agree=0; refused=0
 : > "$dir/none.bed"
 cat > "$dir/gapped.py" <<'EOF'
 # gapped.py SEED G.gfa OUT.gfa OUT.bed: G.gfa with each reference sequence in one line from
-# 0, and runs of N on some steps of its other lines and between them. A node with the
+# 0, haplotypes ALT0 to ALT2 on them and one more sequence by turns, and runs of N on some
+# steps of its other lines and between them. A node with the
 # greatest id is on a line of its own, since a coarse file's ids start past the greatest its
 # walk file has, and one built with a list may lack a node that has a run
 import random, re, sys
@@ -35,9 +39,36 @@ for c in rows:
         reference.setdefault(c[3], []).extend(steps(c))
     elif c[0] == 'W':
         others.append(c)
+rows = [c for c in rows if c[0] != 'W']
+most = max(map(int, bp))
+off = [n for n in bp if n not in {n for held in reference.values() for n in held}]
+def node(length):
+    global most
+    most += 1
+    bp[str(most)] = length
+    rows.append(['S', str(most), '*', f'LN:i:{length}'])
+    return str(most)
+reference['alt'] = [node(rnd.choice([40, 300, 700, 1500, 6000])) for _ in range(10)]
+for h in range(3):
+    at, on_now = rnd.choice([0, 500]), rnd.choice(list(reference))
+    for _ in range(rnd.randint(4, 9)):
+        held = reference[on_now]
+        first = rnd.randrange(len(held))
+        taken = held[first:first + rnd.randint(1, 3)]
+        if rnd.random() < 0.3:
+            taken = [rnd.choice(off)] + taken
+        way = '>' if rnd.random() < 0.8 else '<'
+        end = at + sum(bp[n] for n in taken)
+        others.append(['W', f'ALT{h}', '1', 'x', str(at), str(end), ''.join(way + n for n in taken)])
+        at = end + rnd.choice([0, 0, 100, 700])
+        if h and rnd.random() < 0.4:
+            n = rnd.choice(off)
+            others.append(['W', f'ALT{h}', '1', 'x', str(at), str(at + bp[n]), '>' + n])
+            at += bp[n] + rnd.choice([0, 0, 1200])
+        if rnd.random() < 0.7:
+            on_now = rnd.choice([name for name in reference if name != on_now])
 on = {n for held in reference.values() for n in held}
-most = max(map(int, bp)) + 1
-rows = [c for c in rows if c[0] != 'W'] + [['S', str(most), '*', 'LN:i:5']]
+most = int(node(5))
 for contig, held in reference.items():
     rows.append(['W', 'REF', '0', contig, '0', str(sum(bp[n] for n in held)), ''.join('>' + n for n in held)])
 first = next(iter(on))
@@ -107,7 +138,22 @@ check() { # <label> <gfa> <reference sample> <--below> [BED]
   held "$label built with gaps" "$dir/built.$3.walks.gz" "$dir/early.coarse.gz"
   diff <(rows "$dir/late.coarse.gz") <(rows "$dir/early.coarse.gz") > "$dir/diff" ||
     { say "$label: the list makes other rows given to coarse than to --walks"; head -6 "$dir/diff" | cut -c1-300; }
-  agree=$((agree + 2))
+  if ! "$B" coarse "$dir/built.$3.walks.gz" --gaps "$bed" --below "$below" -o "$dir/again" > "$dir/log" 2>&1; then
+    say "$label given its list again: $(tail -1 "$dir/log")"
+  elif ! cmp -s "$dir/again.coarse.gz" "$dir/early.coarse.gz" || ! cmp -s "$dir/again.coarse.gz.idx" "$dir/early.coarse.gz.idx"; then
+    say "$label: the walk file's own list changes its coarse file"
+  fi
+  local left runs
+  left=$(gunzip -c "$w" | head -1 | grep -o $'\tleftout:i:[0-9]*')
+  runs=$(gunzip -c "$dir/built.$3.walks.gz" | head -1 | grep -o $'\tnRuns:i:[0-9]*')
+  if ! python3 -I "$REPO/docs/departures/scripts/broken/corrupt.py" "$w" "$dir/stated.walks.gz" "$left" "$left$runs" 2> "$dir/log" ||
+     ! "$B" coarse "$dir/stated.walks.gz" --gaps "$bed" --below "$below" -o "$dir/stated" > "$dir/log" 2>&1; then
+    say "$label with gaps stated: $(tail -1 "$dir/log")"
+  else
+    held "$label with gaps stated" "$dir/stated.walks.gz" "$dir/stated.coarse.gz" --gaps "$bed"
+    cmp -s <(rows "$dir/stated.coarse.gz") <(rows "$dir/late.coarse.gz") || say "$label: stated gaps make other rows"
+  fi
+  agree=$((agree + 4))
 }
 for seed in $(seq "$from" "$to"); do
   python3 -I "$REPO/scripts/events-from-gfa.py" gen "$seed" "$dir/g.gfa"

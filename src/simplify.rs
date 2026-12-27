@@ -380,4 +380,20 @@ mod tests {
         // the file holds walks enough that each step of the rule does something
         assert!(rows > 300 && pads > 100 && changed > 100);
     }
+
+    // Two skips of 500 and 460 bp with 40 read between them. To take out 960 bp, a made-up
+    // change has to skip to the end of the second, 1,000 bp on, and one of that many could be
+    // drawn. A node of 459 there leaves it 999, and it is made
+    #[test]
+    fn a_made_up_change_skips_less_than_the_floor() {
+        let given = walk("0;0>1:0 2>3:0 4>5:0;0");
+        for (last, wanted) in [(460, "0;0>1:0 2>3:0 4>5:0;0"), (459, "0;0>1:0 4>5:40;0")] {
+            let mut offsets = vec![0];
+            for length in [5000, 500, 40, last, 5000] {
+                offsets.push(offsets.last().unwrap() + length);
+            }
+            let out = simplify(&given, &offsets, 1000, &mut Counts::default());
+            assert_eq!(out, walk(wanted), "{last}");
+        }
+    }
 }

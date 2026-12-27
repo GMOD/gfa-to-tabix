@@ -2428,9 +2428,30 @@ Where the findings have come from so far, and the rule each gives:
   `tests/coarse.rs`, and three plants in `check-coarse-plants.py`
 - **2026-12-27, a coarse file's places were promised to within twice the
   floor, and are not.** The draft of the format took it from chr22, where
-  the most is 1,850 bp. Fly has 2,026 bp, and a made-up walk 2,600. Three
+  the most is 1,850 bp. Fly has 2,026 bp, and a made-up walk 2,997. Three
   amounts add up, each under the floor: the changes taken out before a
   place, the made-up change that evens them out, and the part of a group
   read so far. Source: `check-coarse.py` on fly's hosted walk file. Fix: the
   format says three times; the rule and the rows stay. Guard: the checker
   on every base that both lines read, with a base 3,600 bp off planted
+- **2026-12-27, a coarse file put missing bases at the wrong break.** Where a
+  contig's lines take turns on two reference sequences, a departure is over
+  breaks that another is over too. `coarse` shared each one's `missingBp` and
+  `nBp` out between its breaks, the earliest first, and added them up again.
+  One departure lost its 100 missing bases and their N, and another gained N.
+  In some the sums could not be met, which was a message and exit 0.
+  `check-coarse.py` passed the first: it counted what it could not add up as
+  "can't be told". It was 10 of 292 random graphs. Source: a
+  review of the branch. Fix: a departure keeps what the walk file's own says,
+  and one that is not in the walk file is an error. Guard: both contigs in
+  `tests/coarse.rs`, three haplotypes of that shape in each graph of
+  `coarse-fuzz.sh`, and plants for both, with nothing left that can't be told. The coarse files of
+  HPRC v2.1, Arabidopsis and fly are the same bytes made again
+- **2026-12-27, `coarse` took `nRuns:i:` to mean that lines end at every gap.**
+  6.7.0 wrote the tag and ended no line at a gap inside it, so the coarse file of
+  such a walk file has a deletion there, as it has, while the format said
+  that a departure without `nBp` is no gap the list has. `--gaps` was refused.
+  Source: the same review. Fix: `--gaps` is taken where the counts agree, and the
+  format promises the walk file's gaps alone. Guard: a file that 6.7.0 wrote in
+  `tests/data`, and the same file from a marked walk file with its list and
+  without

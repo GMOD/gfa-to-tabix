@@ -20,7 +20,8 @@ gfa-to-tabix coarse hprc-v2.1-mc-grch38.GRCh38.walks.gz --gaps hprc.gaps.bed
 ```
 
 Without `--gaps` it refuses a walk file that has no `nRuns:i:`, and with it one that
-has. An empty list says that the assemblies have no gaps. It also refuses a walk file whose
+states another count than the list has. An empty list says that the assemblies have no gaps
+([Gaps in an assembly](#gaps-in-an-assembly)). It also refuses a walk file whose
 reference has holes, so a coarse file has no `#hole` line, and one with
 `revisited:i:` above 0.
 
@@ -44,7 +45,7 @@ The header unit's first line, and the directory's first line, which adds
 | `revisited:i:0` | The reference passes no node twice, as in the walk file | a file without it, or with another number |
 | `floor:i:` | Changes under this many bp were taken out, and changes under it may be made up | a file without it, and any fold below it |
 | `apart:i:` | The writer took changes with fewer than this many bp of reference read between them as one | a file without it, or with a number other than the one the reader's fold joins changes by |
-| `nRuns:i:` | How many runs of N the lines were ended at, from the walk file's own `nRuns:i:` or from the list given to `coarse` | a file without it |
+| `nRuns:i:` | How many runs of N the walk file was built with, by its own `nRuns:i:`, or are in the list given to `coarse`, those that overlap or touch counted as one | a file without it |
 | `walks:Z:` | The walk file, as [an events file names it](events-format.md#header): FNV-1a 64 over the walk file's directory as stored | a file without it, or whose value is not the hash of the walk directory the reader holds |
 | `leftout:i:` | The walk file's own, copied where it states one | nothing |
 
@@ -109,20 +110,36 @@ and so are the columns, order and limits of its rows, with these differences:
 5. **Reference positions** are true everywhere
 6. **Contig positions between marks** are off by less than three times `floor`, or
    3 kb. The most found is 1,850 bp over every line of chr22 in the HPRC v2.1 file,
-   2,026 bp in fly and 2,600 bp in a walk made up to reach it. The changes taken out before a place come to under `floor`, so do
-   the made-up ones, and so does the part of a group of changes that ends there
+   2,026 bp in fly and 2,997 bp in a walk made up to reach it. The changes taken out before
+   a place come to under `floor`, so do the made-up ones, and so does the part of a group
+   of changes that ends there
 
 [scripts/check-coarse.py](../scripts/check-coarse.py) tests promises 1, 2, 3, 5 and 6 on
 every line of a file, and
 [scripts/coarse-folds.mjs](../scripts/coarse-folds.mjs) tests promise 4 on a window,
 at the folds it is given.
 
-**A list given late can leave `missingBp` short.** Between two lines of a contig there can
-be bases of a line with no step on the reference, which the walk file has no row of. Where
-the list has a run between the two as well, nothing says whether that line had it. `coarse`
-then keeps the walk file's `missingBp`, or the run's N where those are more. A walk file
-built with the list ends that line at the run and counts the whole segment. `ownBp` and
-`nBp` are the same in both.
+## Gaps in an assembly
+
+A coarse file has the gaps that its walk file has. A departure from one of the walk file's
+lines to another keeps its `missingBp` and `nBp`, and a line that runs through a gap in the
+walk file runs through it here.
+
+- **A walk file with `nRuns:i:` can still have a gap inside a line.** gfa-to-tabix 6.7.0
+  stated the tag and marked the runs between two lines alone. Since 6.8.0 a line also ends at a
+  run inside it. The header is the same in both
+- **It can also spare one.** `--walks --gaps` goes on where a segment under a listed run
+  has bases and no N ([N in an assembly](walks-format.md#n-in-an-assembly))
+- **`coarse --gaps` ends a line at every segment that a listed run lies on.** A walk file has no
+  bases to tell those segments apart by. For a walk file with `nRuns:i:` the list has to have as
+  many runs as it states. Where its lines end at all of them, the coarse file is the same
+  bytes as without `--gaps`
+- **`missingBp` with a list given late** is what the walk file's departures there say, with the
+  bp of each segment a line is ended at. A run can also lie between two lines of the walk file
+  where some of the bases are on a line it left out for having no step on the reference.
+  Nothing says whether the run was on that line. So for each departure `missingBp` is at least the
+  N listed over it, and can be short of what a walk file built with the list says, which counts
+  the whole segment. `ownBp` and `nBp` are the same in both
 
 ## Windows
 
@@ -152,7 +169,7 @@ built with the list ends that line at the run and counts the whole segment. `own
 | What are the bases? | No |
 | Where on the contig is this base? | To within three times `floor`, and exactly at a mark |
 | Is this node the GFA's node? | No |
-| Is a jump a deletion or a gap in the assembly? | A departure with `nBp:i:` is a gap. One without is no gap that the list has |
+| Is a jump a deletion or a gap in the assembly? | A departure with `nBp:i:` is a gap. One without can be either, and so can a change inside a line: the walk file says no more ([Gaps in an assembly](#gaps-in-an-assembly)) |
 
 **A reader never draws the rows as they are.** Where its fold refuses a window,
 it reports that and draws nothing from this file.
@@ -171,8 +188,9 @@ one.
 | Rows changed and every unit's length kept | the same, so a reader can't tell | a hosted name keeps its bytes |
 
 `coarse --gaps` on a walk file with no list has the rows of `coarse` on the walk file
-built with that list, but for two things: the `missingBp` above, and the node ids where the
-greatest id in the walk file is of a segment at a gap.
+built with that list, but for three things: `missingBp` as [above](#gaps-in-an-assembly), a line
+that the walk file's writer let go on over bases, and the node ids where the greatest id in the
+walk file is of a segment at a gap.
 
 A rebuilt coarse file is hosted under a new name, as an events file is.
 
