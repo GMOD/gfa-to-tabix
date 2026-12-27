@@ -59,9 +59,19 @@ export function placeOf(text) {
 
 const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 
+// Stretches in order, joined where they touch
+const merged = spans =>
+  spans
+    .toSorted((a, b) => a.start - b.start)
+    .reduce((out, { start, end }) => {
+      const last = out.at(-1)
+      return last && start <= last.end ? [...out.slice(0, -1), { start: last.start, end: Math.max(last.end, end) }] : [...out, { start, end }]
+    }, [])
+
 // Each haplotype's walks over a window: the reference that each of its pieces has, and each step from one stretch of it
 // to the next that leaves some between, or none, going on the way it went or turning. A step with contig the graph lacks
-// shows nothing of what the haplotype has there
+// shows nothing of what the haplotype has there. Beside a block that a piece reads turned round, what it leaves out lies
+// between two stretches that it doesn't read one after the other: it has the reference up to each side and none between
 export function walksOf({ refName, walks: w, stretches: s }, END_KINDS) {
   const by = new Map()
   const stretch = k => ({ start: s.starts[k], end: s.starts[k] + s.bp[k], against: s.against[k] === 1 })
@@ -84,8 +94,13 @@ export function walksOf({ refName, walks: w, stretches: s }, END_KINDS) {
         ...spans.slice(1).flatMap((b, i) => step(spans[i], b, s.offBefore[first + i + 1])),
         ...past(w.after, spans.at(-1)).flatMap(at => step(spans.at(-1), at, w.after.ownBp[p])),
       ]
+      const turns = spans.some(x => x.against !== spans[0].against)
+      const besideTurn = merged(turns ? spans : []).flatMap(({ start: high }, i, read) => {
+        const low = read[i - 1]?.end
+        return i > 0 && !steps.some(x => x.low === low && x.high === high) ? [{ low, high, own: 0 }] : []
+      })
       const held = by.get(haplotypeOf(contig)) ?? { steps: [], pieces: [] }
-      by.set(haplotypeOf(contig), { steps: [...held.steps, ...steps], pieces: [...held.pieces, spans] })
+      by.set(haplotypeOf(contig), { steps: [...held.steps, ...steps, ...besideTurn], pieces: [...held.pieces, spans] })
     }
   }
   return by
@@ -94,7 +109,7 @@ export function walksOf({ refName, walks: w, stretches: s }, END_KINDS) {
 // What of a label isn't so at a place of the reference, by the walks that a fold under `belowBp` draws: a skip with less
 // than that of its own, or as much or more added
 function wrongs(said, [start, end], { walks, lines, belowBp, names = [] }) {
-  const made = [...walks].flatMap(([h, { steps }]) => steps.filter(x => x.low === start && x.high === end && x.own >= belowBp === !!said.adds).map(x => ({ h, own: x.own })))
+  const made = [...walks].flatMap(([h, { steps }]) => steps.filter(x => x.low === start && x.high === end && (x.own >= belowBp) === !!said.adds).map(x => ({ h, own: x.own })))
   const who = new Set(made.map(m => m.h))
   if (who.size === 0) return [['place', `no walk leaves the reference at ${start} and comes back on it at ${end}`]]
   const own = made.map(m => m.own).sort((a, b) => a - b)
@@ -119,7 +134,8 @@ export function heldLabels({ hovers, events, haplotypeName, ...drawn }) {
     const of = part => lines.filter(l => l.part === part).map(l => l.text)
     const labels = of('event')
     const [place] = [...of('title'), ...of('where'), ...of('span')]
-    const names = of('names').filter(text => !/^and [\d,]+ more /.test(text)).flatMap(text => text.split(', '))
+    // of a node of these haplotypes' own, and not of the reference or for several branches, those that its hover names
+    const names = of('title').length > 0 && labels.length === 1 ? of('names').filter(text => !/^and [\d,]+ more /.test(text)).flatMap(text => text.split(', ')) : []
     for (const { text } of lines.filter(l => CALLED.test(l.text))) out.push({ text, wrong: [['words', 'only an outside source can say so']] })
     for (const line of labels) {
       const text = line.replace(/^breakpoint: /, '')
@@ -128,8 +144,7 @@ export function heldLabels({ hovers, events, haplotypeName, ...drawn }) {
         const at = place && placeOf(place)
         const ends = events.filter(e => e.label === text && (line === text || ids.includes(e.from) || ids.includes(e.to))).map(e => [Math.min(e.refStart, e.beyond ?? e.refStart), Math.max(e.refEnd, e.beyond ?? e.refEnd)])
         const spot = line === text ? at : ends.find(([a, b]) => at && (at[1] === a || at[0] === b))
-        const alone = labels.length === 1 ? names : []
-        const shown = alone.map(name => [...drawn.walks.keys()].find(h => haplotypeName(h) === name) ?? name)
+        const shown = names.map(name => [...drawn.walks.keys()].find(h => haplotypeName(h) === name) ?? name)
         said.add(text)
         out.push({ text: line, place: spot, wrong: spot ? wrongs(label, spot, { ...drawn, names: shown }) : [['place', `the hover names ${place ?? 'none'}, no end of it`]] })
       } else if (!OTHER.test(text)) out.push({ text: line, wrong: [['unread', 'no label that this check reads']] })

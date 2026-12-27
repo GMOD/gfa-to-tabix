@@ -3,7 +3,7 @@
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
 # Plain: the plugin's two fold routes and panbandage's, and what their hovers say of a skip and of added sequence at the
-# windows of every species (labels.mjs). WALKS_DIR is a folder to read those walk files from by their names. --hubs: jb2hubs' rows and graph, read from that checkout
+# windows of every species (labels.mjs), read from WALKS_DIR (default WALKS' own folder) or where they are hosted. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>, one
@@ -186,6 +186,8 @@ plain() {
 # that names the place 100 bp off, one that has one more span it, and one that counts who stands on any line of the list
 labels() {
   local p chr1=GRCh38#0#chr1:146949994-146999994
+  # the other species' walk files stand beside human's, or are read where they are hosted
+  [ ! -f "${WALKS:-}" ] || export WALKS_DIR=${WALKS_DIR:-$(dirname "$WALKS")}
   for p in 0 1 2 3; do node --max-old-space-size=3000 "$here/labels.mjs" "$work" "$p/4" > "$work/labels.$p.log" 2>&1 & done
   wait
   for p in 0 1 2 3; do grep -v '^ok ' "$work/labels.$p.log" | sed 's/^/labels: /'; done
