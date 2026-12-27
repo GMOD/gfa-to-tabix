@@ -138,9 +138,11 @@ The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
   say that it could not read the window. A row it shows all the same is red
   (`list-unread`), and the gate doesn't pass without a list it can read
   (`nolist`)
-- A haplotype that a line names has to skip 1 kb or more inside the stretch, as
-  the list is made for such skips. Where the stretch is a base too narrow, page and
-  check would both state a loss of what the list says is there (`list-holds`)
+- A haplotype that a line names must not be said to lack what the line says it
+  has. Where the stretch is a base too narrow for its skip, page and check would
+  both say so (`list-holds`). Two things are no fault: another loss that reaches
+  into a wide stretch, as at SMN, and a skip in one pass of a walk that passes the
+  place twice, as at amylase, which the reader doesn't show
 - **It can't see a haplotype that the list itself has wrong**, since page and
   check read the same list. jb2hubs' `known-places.tsv` and
   `scripts/check-deletions/known-variants.tsv` hold known places to exact counts

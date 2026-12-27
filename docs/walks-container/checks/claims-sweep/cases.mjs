@@ -108,7 +108,9 @@ const LISTED = [
   // to be it
   { name: 'gains of haplotypes that the list names, beside their copy', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'CUT', [change(40_000, 42_000, 0)]), ...HAVE.map((h, i) => ({ ...h, departures: [...SKIP, ...(i % 2 ? [change(40_050, 40_050, 40)] : []), change(60_000, 60_000, 3000)] }))], list: listOf([['20000-25000', '26000-26000 40000-40100', HAVE]]), says: '3 kb insertion' },
   { name: 'a stretch a base too narrow for the skip, with a small one inside', window: { start: 0, end: 100_000 }, haplotypes: [...many(300, 'REF'), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(28_000, 28_040, 0)] }))], list: listOf([['20001-30000', '26000-26000', HAVE]]), red: 'list-holds' },
-  { name: 'a line that names one who skips nothing there', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', [...HAVE, ...many(1, 'REF')]]]), red: 'list-holds' },
+  // named for the 5 kb, and lacking 10 kb that reach into the same stretch, which is as wide as others' skips
+  { name: 'a loss that reaches into a stretch which another skip is named for', window: { start: 0, end: 100_000 }, haplotypes: [...many(300, 'REF'), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(35_000, 45_000, 0)] }))], list: listOf([['20000-40000', '26000-26000', HAVE]]), says: '10 kb deletion' },
+  { name: 'a line that names one who skips nothing in this read', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', [...HAVE, ...many(1, 'REF')]]]), says: '5 kb deletion, 5 kb insertion' },
   { name: 'a list made for another graph', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', HAVE]], 'other') },
   { name: 'a copy that all have, some with no other change', window: { start: 5000, end: 25_000 }, haplotypes: [...ONE, ...OTHER, ...BARE], list: listOf([['1000-2000', '10000-10000', [...ONE, ...OTHER, ...BARE]]]), says: '~300 bp deletion' },
 ]
