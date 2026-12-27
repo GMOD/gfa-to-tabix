@@ -28,7 +28,8 @@
 // members, as the page's own data gives them (hubsPage.mjs), are one group of
 // haplotypes whose lists, written here by writtenLists from the walk file,
 // are identical, and its name is that list; the reference row is the empty
-// list less those left out; a list holding an inversion is a row like any
+// list less those left out, first where anyone is in it and not drawn where
+// nobody is; a list holding an inversion is a row like any
 // other. The page states no count or share of haplotypes, no headline or
 // reading sentence and no allele carriers (removedClaims fails on any). Where
 // it cannot list a window's changes (complexOf: a tenth or more of the
@@ -628,13 +629,17 @@ const tokenOf = token => {
 // a name's tokens: its changes, comma-separated, a change running past the
 // window keeping its own ", starting before this window", and ", and N more
 // changes" counting the rest, then "unknown at" once for all the places that
-// its haplotypes are unknown at, "A, B and C Mb", a token each
+// its haplotypes are unknown at, "A, B and C Mb", a token each. An allele's own
+// name is one token whatever commas it holds ("qSW5, no deletion"): `alleles`
+// are those the row's list names
+const HELD_COMMA = '\u0001'
 const UNKNOWN_AT = `${NO_CALL} at `
 const placesIn = text => {
   const [, places, unit = ''] = /^(.*?)( Mb)?$/.exec(text)
   return /^(?:\S+(?:, \S+)* and )?\S+$/.test(places) ? places.split(/, | and /).map(p => `${UNKNOWN_AT}${p}${unit}`) : [`${UNKNOWN_AT}${text}`]
 }
-const tokensOf = name => {
+const tokensOf = (said, alleles = []) => {
+  const name = alleles.reduce((n, a) => n.replaceAll(a, a.replaceAll(', ', HELD_COMMA)), said)
   const more = /^(.*), and (\d+) more changes?$/.exec(name)
   const unknown = name.indexOf(UNKNOWN_AT)
   if (unknown >= 0) {
@@ -642,8 +647,9 @@ const tokensOf = name => {
     return { listed: [...(before === '' ? [] : tokensOf(before).listed), ...placesIn(name.slice(unknown + UNKNOWN_AT.length)).map(tokenOf)], more: 0 }
   }
   const pieces = (more ? more[1] : name).split(', ').reduce((out, p) => (/^(?:starting before|ending after)\b/.test(p) && out.length > 0 ? [...out.slice(0, -1), `${out.at(-1)}, ${p}`] : [...out, p]), [])
-  return { listed: pieces.map(tokenOf), more: more ? Number(more[2]) : 0 }
+  return { listed: pieces.map(p => tokenOf(p.replaceAll(HELD_COMMA, ', '))), more: more ? Number(more[2]) : 0 }
 }
+const allelesOf = group => group.items.filter(x => x.allele).map(x => x.words)
 
 // the members' own items at a group's item
 const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
@@ -655,7 +661,7 @@ const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
 // over does, to the bp with its last base too. A name that says of one such
 // stretch where it is says so of each, and that of a row with no change does
 function nameHolds(name, group, win, digits) {
-  const { listed, more } = tokensOf(name)
+  const { listed, more } = tokensOf(name, allelesOf(group))
   const fine = new Set(listed.filter(t => t.at).map(t => t.digits))
   if (fine.size > 1 || [...fine].some(n => n !== undefined && n !== digits && n !== digits + 1)) return false
   const used = new Set()
@@ -742,9 +748,13 @@ const KEY_WORDS = { deletion: 'skips', insertion: 'adds', inversion: 'inversion'
 // two sides are written alike the outline
 const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : twoFigures(c.ref) === twoFigures(c.alt) ? 'replacement.even' : 'replacement')
 
+// the row of those with no change, by what the page calls it
+const isReference = r => /^No change of /.test(r.name ?? '')
+
 // every row of a drawn map held to the walk file's lists exactly: each row
 // is one group, member for member, named by its words; the reference row the
-// empty list less those left out; no group not
+// empty list less those left out, drawn first if anyone is in it and only
+// then; no group not
 // drawn larger than a row drawn, and every one drawn where there are at most
 // COMPLETE_ROWS; no two rows of one name; no haplotype of the reference row
 // with a mark gfa-tabix's haplotypeMarks finds at the floor; each mark drawn
@@ -797,13 +807,15 @@ function rowsTruth(model, shown, read, check, L) {
     check('row-told', r.about, name, untold.length === 0 && (!group || marks === items), [`${marks} changes drawn of the ${items} in its list; ${untold.length} of its ${members.length} haplotypes' own in no word${untold.length ? `: ${untold.slice(0, 3).join('; ')}` : ''}`], undefined, r.src)
   }
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
+  const firsts = model.rows.filter(isReference)
+  check('first-row', firsts[0]?.about ?? 'no row of those with no change', 'reference', firsts.length === Math.min(reference.length, 1) && firsts.every(r => r === model.rows[0]), [`${reference.length} with no change at the floor, a call throughout and not left out; ${firsts.length} rows of none drawn${firsts.length > 0 && firsts[0] !== model.rows[0] ? ', not first' : ''}`], undefined, firsts.flatMap(r => r.src))
   model.rows.forEach((r, i) => {
     const data = rows[i]
     const members = (data?.members ?? []).toSorted()
     const src = r.src
     const among = /, (\S+) among them$/.exec(r.about ?? '')?.[1]
     const name = r.name ?? ''
-    if (i === 0) {
+    if (isReference(r)) {
       const same = members.length === reference.length && members.every((h, k) => h === reference.toSorted()[k])
       check('row-members', r.about, 'reference', same, [`${reference.length} with no change at the floor and not left out; the page's row holds ${members.length}${same ? '' : `: ${members.filter(h => !reference.includes(h)).slice(0, 3).join(', ')} not among them, ${reference.filter(h => !members.includes(h)).slice(0, 3).join(', ')} left out`}`], undefined, src)
       // the first row: each member placed, read whole, with a call throughout
@@ -863,24 +875,25 @@ function rowsTruth(model, shown, read, check, L) {
     const bare = [...new Set(model.rows.flatMap(r => r.marks.map(m => m.look)))].filter(look => !looks.has(look))
     check('row-key', `${looks.size} looks in the key`, 'key', bare.length === 0, [`drawn with no line in the key: ${bare.join(', ') || 'none'}`])
   }
-  const names = model.rows.slice(1).map(r => r.nameRaw)
-  for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
+  const others = model.rows.filter(r => !isReference(r))
+  const names = others.map(r => r.nameRaw)
+  for (const r of others) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
   // a name's places no finer than it takes: one figure more than the ruler's, or to the bp, only beside another row that
   // the coarser places leave alike
   const groupsOf = model.rows.map((_, i) => bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
-  model.rows.slice(1).forEach((r, k) => {
-    const g = groupsOf[k + 1]
-    const said = tokensOf(r.nameRaw ?? r.name ?? '').listed.filter(t => t.at)
-    if (!g || said.length === 0) return
+  model.rows.forEach((r, k) => {
+    const g = groupsOf[k]
+    const said = g && !isReference(r) ? tokensOf(r.nameRaw ?? r.name ?? '', allelesOf(g)).listed.filter(t => t.at) : []
+    if (said.length === 0) return
     const coarser = [digits, digits + 1].filter(n => said.some(t => t.digits === undefined || t.digits > n))
-    const alone = coarser.filter(n => !groupsOf.some((o, i) => i > 0 && o && o !== g && placedAt(o, n) === placedAt(g, n)))
+    const alone = coarser.filter(n => !groupsOf.some(o => o && o !== g && placedAt(o, n) === placedAt(g, n)))
     check('row-finer', r.name, r.name, alone.length === 0, [alone.length === 0 ? `its places as coarse as they can be` : `at ${alone.join(' and ')} decimals of a megabase no other row has its places`], undefined, r.src)
   })
   const rowable = groups.filter(g => g.key !== '')
   const smallest = drawnGroups.reduce((n, g) => Math.min(n, g.haplotypes.length), Infinity)
   const larger = rowable.filter(g => !drawnGroups.includes(g) && g.haplotypes.length > smallest)
   const common = rowable.filter(g => g.haplotypes.length >= L.minCarriers).length
-  check('rows-drawn', `${model.rows.length - 1} rows drawn`, 'rows', larger.length === 0 && model.rows.length - 1 >= (common <= COMPLETE_ROWS ? common : 7), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${common} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
+  check('rows-drawn', `${others.length} rows drawn`, 'rows', larger.length === 0 && others.length >= (common <= COMPLETE_ROWS ? common : 7), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${common} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
 }
 
 // the allele card's words are the allele's own entry: its name, what it is,
@@ -963,6 +976,8 @@ const ownLanes = strings => strings.some(s => s.place === 'summary' && s.text ==
 const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_TRACK)
 // the fold of lanes read off the walks, by its title
 const WALK_LANES = 'One haplotype of each row'
+// at most this many of them are opened at once
+const MOST_LANES = 10
 // Where the walks pair near-identical gene copies wrongly, so that such lanes
 // join one gene to another: AMY1, and each locus that the page says it of
 // (`shown.lanesWrong`). A window over one opens none, beside rows or not
@@ -1143,9 +1158,10 @@ export function pageTruth(strings, read, shown = {}) {
     const not = [...l.haplotypes].filter(h => read.departures.has(h) && !holdsSkip(read.departures.get(h), l))
     check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names still said to lack 1 kb or more that reaches into it${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
   }
-  if (read.listUnread) for (const r of model.rows.slice(1)) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
+  if (read.listUnread) for (const r of model.rows.filter(r => !isReference(r))) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
   // no lanes read off the walks where these pair the wrong gene copies
-  if (shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)) {
+  const wrongCopies = !!shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)
+  if (wrongCopies) {
     const opened = [...strings.filter(s => s.place === 'summary' && s.text === WALK_LANES), ...(shown.links ?? []).filter(l => l.text.startsWith(SYNTENY_LINK) && !opensOwnTrack(l))].map(x => x.text)
     check('lanes-wrong', opened[0] ?? 'no lanes', 'lanes', opened.length === 0, [`the walks pair the wrong gene copies here; opened: ${opened.join(', ') || 'none'}`])
   }
@@ -1228,6 +1244,21 @@ export function pageTruth(strings, read, shown = {}) {
   const unreadWhole = new Set([...L.notWhole, ...(read.reader.pastEdge ?? [])])
   // where a map is drawn: each row held exactly to the walk file's lists
   if (model.rows.length > 0) rowsTruth(model, shown, read, check, L)
+  // the lanes the page opens off the walks, in its fold and behind its link into JBrowse, each of one haplotype of a row.
+  // None is of one with no call up to the window's first or last base: such a lane ends short of it, as NPHP1's of
+  // HG00097#1 after 15 of 130 kb, or is another copy, as DEFB's of HG00097#2, 4 Mb away. Each row whose haplotypes all have
+  // a call at both bases has its lane, up to MOST_LANES of them
+  const unknownToEdge = h => (L.noCalls.get(h) ?? [[window.start, window.end]]).filter(([a, b]) => a <= window.start || b >= window.end)
+  const walkLanes = (shown.lanes ?? []).filter(l => l.track === shown.walkLanes)
+  const laned = (shown.rows ?? []).filter(r => r.members.every(h => unknownToEdge(h).length === 0))
+  for (const { where, lanes } of walkLanes) {
+    const short = lanes.filter(h => unknownToEdge(h).length > 0)
+    check('lanes-edge', where, 'lanes', short.length === 0, [`${short.length} of its ${lanes.length} of a haplotype unknown up to an edge of ${window.start}-${window.end}${short.length ? `: ${short.slice(0, 3).map(h => `${h} over ${unknownToEdge(h).map(s => s.join('-')).join(', ')}`).join('; ')}` : ''}`])
+    const bare = laned.filter(r => lanes.filter(h => r.members.includes(h)).length !== 1)
+    check('lanes-rows', where, 'lanes', lanes.length === Math.min(laned.length, MOST_LANES) && (bare.length === 0 || laned.length > MOST_LANES), [`${lanes.length} lanes for the ${laned.length} rows whose haplotypes are known at both edges${bare.length ? `; not one each of ${bare.slice(0, 3).map(r => r.label || 'those with no change').join(', ')}` : ''}`])
+  }
+  // and where such a row is drawn there is the fold, unless the walks pair the wrong copies
+  if (shown.walkLanes && model.rows.length > 0) check('lanes-rows', WALK_LANES, 'lanes', walkLanes.some(l => l.where === WALK_LANES) === (laned.length > 0 && !wrongCopies), [`${laned.length} rows whose haplotypes are known at both edges${wrongCopies ? ', where the walks pair the wrong copies' : ''}; the fold ${walkLanes.some(l => l.where === WALK_LANES) ? 'shown' : 'not shown'}`])
   allelesText(strings, shown, check)
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures

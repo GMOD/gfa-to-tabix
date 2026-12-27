@@ -54,11 +54,6 @@ uncovered claim and no unlisted template
   inversion's size × 1.1, a `readingSentence` count +1
 - Plants sit on chr4 and half-width windows, not where bounds are loose: an
   `other` count off by one would pass at chr1
-- A row's name with a comma of its own is taken apart at it: rice qSW5
-  (chr5:5,374,001-5,390,000) names a row "qSW5, no deletion", and `row-name` is
-  red there though the name is right. No gate window has such a name, and
-  `templates.tsv` lacks that card's sentences and papers. The other 54 examples
-  and loci outside the gate's windows pass, text alone (27 December)
 
 ## Checks that pass almost anything (9 December review of hubsTruth.mjs)
 

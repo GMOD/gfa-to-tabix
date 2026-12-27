@@ -223,6 +223,10 @@ A stretch makes a row by itself, so a haplotype with no change but with one is n
 the first row, "No change of 50 bp or more" (`unknownalike`): at
 chr11:1,937,667-1,941,867 all 462 have 22 kb that the graph has them skip 24 kb
 before, and 68 have no change beside it.
+The first row is drawn if anyone is in it, by the check's own count, and only then:
+`first-row` is red on one with nobody in it (`emptyfirst`, at that window, where all
+462 have a change or a stretch without a call) and on one left out (`firstgone`).
+Ten of the gate's human windows have nobody for it.
 Such a row says where, "unknown at 103.62, 103.68 and 103.72 Mb", each place held
 (`wrongplace`), to the bp with both ends (`nocallend`). Stretches that start or end
 further apart than the floor are rows of their own (`nocallspots`). A name's places
@@ -245,6 +249,13 @@ without a call, as at chrX:104,010,001-104,050,000 (`pastnocall`).
 A window over AMY1 opens no lanes read off the walks, beside rows or not, nor does
 one over any locus that the page says it of (`walkLanesWrong`): the walks pair the
 wrong gene copies there, so such lanes join one gene to another (`laneswrong`).
+Elsewhere the page opens a lane of one haplotype of each row, in its fold "One
+haplotype of each row" and behind its Multiway synteny link. `hubsPage.mjs` reads
+which off the address that the fold frames and off the link's own, and `lanes-edge`
+is red on one of a haplotype with no call up to the window's first or last base
+(`edgelane`): at NPHP1 such a lane ended after 15 of 130 kb, and at DEFB it was the
+haplotype's other copy, 4 Mb away. Each other row has its lane, up to ten
+(`lanes-rows`, `lanegone`).
 
 Where too few share a stretch without a call for a row, and no row shows, each is in
 none, so the page says "Changes here are not listed." once they are a tenth of

@@ -85,6 +85,12 @@
 #                 of 14 of fly's 28 at chr3R:2.64-2.67 Mb, which have those 8.6 kb just past the window
 #   gappedalike   a window with no row counted as if its haplotypes with a gap were alike: chr8:85.76 Mb, where each of the 13
 #                 aligned has a stretch of its own that the graph lacks, drawn with nothing said
+# and, a first row that says something of no one, or that is not there though someone is in it:
+#   emptyfirst    the row of those with no change drawn with nobody in it, as before 27 December
+#   firstgone     no such row, though a few haplotypes have no change
+# and, a lane in the page's fold and in JBrowse that isn't one of a row's haplotypes over the whole window:
+#   edgelane      a lane for a row that is unknown up to an edge of the window, where the lane ends or is another copy
+#   lanegone      no lane for the first of the other rows
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -214,6 +220,13 @@ case $fault in
   return cited?.drawn[0] && owners.length > 0
     ? { allele: cited, drawn: cited.drawn[0] }
     : undefined' ;;
+  emptyfirst) plant "$p/pangenomePanels.ts" '    ...rows.filter(unchanged).map(({ haplotype, members }) => ({' "    ...(rows.some(unchanged)
+      ? rows.filter(unchanged)
+      : [{ haplotype: '', members: [] as string[] }]
+    ).map(({ haplotype, members }) => ({" ;;
+  firstgone) plant "$p/pangenomePanels.ts" '    ...rows.filter(unchanged).map(({ haplotype, members }) => ({' '    ...rows.slice(0, 0).map(({ haplotype, members }) => ({' ;;
+  edgelane) plant "$p/pangenomeAnswer.ts" '          (m.start <= region.start || m.end >= region.end),' '          false,' ;;
+  lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
   noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
@@ -488,8 +501,8 @@ case $fault in
       </span>
       <span className="ui-lane-share">{row.members.length}%</span>
     </>' ;;
-  rowcount) plant "$p/PangenomeMap.tsx" '    ...(row.haplotype ? [`${row.haplotype} among them`] : []),' '    `${row.members.length} of ${row.members.length} haplotypes`,
-    ...(row.haplotype ? [`${row.haplotype} among them`] : []),' ;;
+  rowcount) plant "$p/PangenomeMap.tsx" '    `${row.haplotype} among them`,' '    `${row.members.length} of ${row.members.length} haplotypes`,
+    `${row.haplotype} among them`,' ;;
   headline) plant "$p/pangenomeProse.ts" "const said = formsError ? formsErrorNote(formsError) : ''" "const said = formsError ? formsErrorNote(formsError) : '50% of haplotypes here have no change of 1 kb or more.'" ;;
   allelecard) plant "$p/PangenomeRegionBox.tsx" "<strong>{a.name}.</strong> {a.about}{' '}" "<strong>{a.name}.</strong> {a.about} Here, {a.name}: 1 of the 2 haplotypes (50%).{' '}" ;;
   stepgone) plant "$p/pangenomeGraphLayout.worker.ts" "reversed: 'step'" "reversed: 'heads'" ;;
