@@ -75,7 +75,7 @@ elif fault == 'cover-dropped':
 elif fault == 'cover-merged':
     cov[0][2] = cov[1][2]; coarse.remove(cov[1])
 elif fault == 'wrong-hash':
-    h = header.rstrip('\n').rsplit(':', 1)[1]
+    h = header.split('\twalks:Z:')[1][:16]
     header = header.replace(h, '%016x' % (int(h, 16) ^ 1))
 elif fault == 'out-of-order':
     i, j = fine.index(ev[-2][1]), fine.index(ev[-1][1]); fine[i], fine[j] = fine[j], fine[i]
