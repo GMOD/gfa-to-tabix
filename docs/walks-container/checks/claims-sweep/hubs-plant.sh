@@ -239,7 +239,11 @@ case $fault in
 ' ''
     plant "$p/pangenomeWalkForms.ts" 'run.parts.some(d => d.loaded === false)' 'run.parts.some(d => d.loaded === false && !d.gap)'
     ;;
-  gapreference) plant "$p/pangenomeComplex.ts" '    .filter(d => d.gap)' '    .filter(() => false)' ;;
+  gapreference)
+    plant "$p/pangenomeComplex.ts" '    .filter(d => d.gap)' '    .filter(() => false)'
+    # a page that also leaves out whoever has a no call of the floor or more
+    ! grep -qF 'hasNoCall({ departures }, window, floorBp) ||' "$p/pangenomeWalkForms.ts" ||
+      plant "$p/pangenomeWalkForms.ts" 'hasNoCall({ departures }, window, floorBp) ||' 'false ||' ;;
   leftoutchange) plant "$p/pangenomeWalkForms.ts" '  const result = placing(haplotypes, window)
   const placed = placedBy(result)
 ' '  for (const d of haplotypes.flatMap(h => h.departures)) {
