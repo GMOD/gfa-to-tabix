@@ -76,8 +76,8 @@
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
 # The label of a branch of a fold (bandage-core 42) reads one size, or the least and most of a cluster, as {bp}, its
 # haplotypes, alone or of those spanning it, as {haplotypes}, and those the list of moved copies names as {some}. Every
-# number of a skip's and of added sequence's is held to the walk file by labels.mjs. An inversion's, a repeat's and a
-# junction's are held by nothing (inversions.mjs holds the inversions of a figure).
+# number of a skip's and of added sequence's is held to the walk file by labels.mjs. An inversion's, a repeat's, a
+# junction's and an out-of-order stretch's are held by nothing (inversions.mjs holds the inversions of a figure).
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -106,6 +106,8 @@ breakpoint: skips {bp}, {haplotypes}; {some} may have it near by	bc42-label	no
 breakpoint: adds {bp}, {haplotypes}	bc42-label	no
 breakpoint: skips {bp}, adds {bp}, {haplotypes}	bc42-label	no
 inversion {bp}, {haplotypes}	bc42-label	no
+inversion {bp}, continues past the window, {haplotypes}	bc42-label	yes
+out-of-order {bp}, {haplotypes}	bc42-label	no
 repeat {bp}, {haplotypes}	bc42-label	no
 junction {bp}, {haplotypes}	bc42-label	no
 depth {n}	host-hover-node,bc-width-keys	no
