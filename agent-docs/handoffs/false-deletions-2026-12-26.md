@@ -25,8 +25,14 @@ haplotypes skip DNA that they have near by, 67,188 times at 3,110 stretches. A
 hosted list names them, and page and graph call none of it lost.
 
 - What the list is and who is on it: [docs/moved-copies.md](../../docs/moved-copies.md)
-- What it still leaves: `todo/moved-copies-list-second-version.md`, and jb2hubs'
-  `agent-docs/todo/no-call-stretches-in-rows.md`
+- **The owner's rule since then: "if we cant confidently say deletion we shouldnt and
+  just say skip", for every species, human too.** What is read off the walks says
+  "skips" and "adds". "Deletion" is left to an outside call
+  (`ideas/ready/label-bubbles-with-an-outside-vcf.md`). Branches `skips-only` in
+  bandage-core, the plugin and jb2hubs; the brief is
+  `~/claude-scratch/false-deletions-2026-12-26/turned-copies/BRIEF-SKIPS.md`. So
+  the few thousand false losses that the first list leaves need no second one
+- Open on the pages: jb2hubs' `agent-docs/todo/no-call-stretches-in-rows.md`
 - Released with it: gfa-tabix 14.7.0, bandage-core 41.0.0, plugin 15.0.0. jb2hubs
   is on 40.4.0; its branch `core-41` and this repo's `core-41` go to main
   together, with the next site
@@ -168,16 +174,11 @@ In the order I'd do them:
    `frequency/match.py` matches 73 to 98% of a tier's marks. A count is too low
    where ends differ by over 1 kb. Pictures before it goes live. Tell "C4 tube map
    key placement" before touching the thickness rows of graphKey.ts
-3. **The word "deletion" in the tube map.** Waits for the owner's wording. It reads only
-   the view, so a deletion over a third of it says "skips"
+3. **The word "deletion" in the tube map** goes with the rule above
 4. **Dog chr15:17.12 Mb:** the inversion's arrow covers 25.5 kb, of which 15.8 kb
    are reversed (`pictures/dog15.mjs`). The label is right, the arrow is not
 5. bandage-core 41.0.0 in panbandage and ggbandage, which are on 40.3.0 or older
-6. An ADR for what "deletion" means: reference that a haplotype lacks at this
-   place. Anything else, or not known, is "skips"
-7. **Copies told apart by their sequence, in the other species.** Human has its
-   list. Rows of fly in known-variants.tsv still wait for one, and human's for the
-   reference turned round at chr11:50.15 Mb
+6. An ADR for the rule above, once it is live
 
 ## Where things are
 
