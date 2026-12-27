@@ -3,7 +3,7 @@
 // the walk goes. A run is as much of a walk as reads one way, each stretch further on
 // than the last. Changes of a run with under APART bp read between them are a group, kept
 // or folded away whole. One is folded away where it is small, lies near no end of a run,
-// and skips no reference that another run of its strand reads.
+// and lies inside no other run of its strand.
 
 // The bp of reference under which graph-fold joins two changes into one, its
 // APART_BP (broken-changes.ts). Another value there needs another file
@@ -60,16 +60,15 @@ impl Runs {
         self.marks.get(k).is_some_and(|&m| m < right + APART)
     }
 
-    // Whether a run of the strand besides the one that skips it lies over left..right.
-    // What starts before `right` and does not end by `left` does, and the run itself is
-    // one of those
+    // Whether a run of the strand besides the one it is in lies over some of left..right, or
+    // has it inside where it is a point. What starts before `right` and does not end by `left`
+    // does, and the run itself is one of those. A fold can trim a repeat at any place in it,
+    // and counts the bp on either side
     fn shared(&self, reverse: bool, left: i64, right: i64) -> bool {
         let strand = usize::from(reverse);
-        let over = || {
-            self.starts[strand].partition_point(|&start| start < right)
-                - self.ends[strand].partition_point(|&end| end <= left)
-        };
-        left < right && over() > 1
+        self.starts[strand].partition_point(|&start| start < right)
+            - self.ends[strand].partition_point(|&end| end <= left)
+            > 1
     }
 }
 
@@ -196,11 +195,14 @@ mod tests {
     }
 
     #[test]
-    fn a_change_that_skips_what_another_run_of_its_strand_reads_is_kept() {
+    fn a_change_inside_another_run_of_its_strand_is_kept() {
         assert_eq!(changes("0>9000 9100>20000 5000>15000"), "kk");
         assert_eq!(changes("0>9000 9100>20000 15000<5000"), ".k");
-        // 5 bp added skip nothing
-        assert_eq!(changes("0>9000 +5 9000>20000 5000>15000"), ".k");
+        // a point, inside the other run and not
+        assert_eq!(changes("0>9000 +5 9000>20000 5000>15000"), "kk");
+        assert_eq!(changes("0>9000 +5 9000>20000 15000<5000"), ".k");
+        assert_eq!(changes("0>9000 +5 9000>20000 9050>15000"), ".k");
+        assert_eq!(changes("0>9000 +5 9000>20000 5000>8950"), ".k");
     }
 
     #[test]

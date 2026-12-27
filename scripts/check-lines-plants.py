@@ -49,8 +49,9 @@ WALKS = {
     # 40 bp added 30 bp from where the line ends
     "N": [(0, r(1, NODES) + [910, 161])],
     "P": [(0, r(1, NODES))],
-    # 900 bp skipped that the line reads later, 900 that it doesn't, and a jump back
-    "S": [(0, r(1, 50) + r(52, 90) + r(92, 100) + r(45, 60))],
+    # 40 bp added and 900 skipped where the line reads again later, 900 skipped where it doesn't,
+    # and a jump back
+    "S": [(0, r(1, 48) + [910] + r(49, 50) + r(52, 90) + r(92, 100) + r(45, 60))],
     # two contigs whose lines take turns on the two sequences. Q has 200 bp missing between its
     # third line and its fourth, and T 100 at two breaks, the second of them N
     "Q": [(0, [1]), (0, [999]), (0, [201]), (200, [40]), (0, [204])],
@@ -193,8 +194,14 @@ def folded_near_end(e):
 def folded_shared(e):
     row = e.row("S")
     held = numbers(row)
-    set_numbers(row, held[1:])
-    row[12:] = ["0", "0", str(2 * BP)]
+    set_numbers(row, held[:1] + held[2:])
+    row[12:] = ["1", "0", str(2 * BP)]
+
+
+def folded_point(e):
+    row = e.row("S")
+    set_numbers(row, numbers(row)[1:])
+    row[12:] = ["0,1", "40,0", f"0,{BP}"]
 
 
 def kept_small(e):
@@ -265,6 +272,7 @@ PLANTS = [
     ("bp folded away in the stretch after", "folded", column("K", 12, 1)),
     ("a small change folded away near a line's end", "taken", folded_near_end),
     ("a skip folded away that the line reads elsewhere", "taken", folded_shared),
+    ("bp added and folded away where the line reads again elsewhere", "taken", folded_point),
     ("a small change that stands alone kept", "taken", kept_small),
     ("a line missing", "line", without("lines", "P")),
     ("a contig's second line missing", "line", without("lines", "M", 1)),

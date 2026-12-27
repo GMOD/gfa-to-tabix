@@ -244,7 +244,7 @@ def piece(c, routes, starts, place):
                 after = marks[k - 1] if k else -(1 << 60)
                 before = marks[k] if k < len(marks) else 1 << 60
                 shared = bisect_right(run_starts[back], after) - bisect_right(run_ends[back], after) > 1
-            if high + apart <= before and not (shared and low < high):
+            if high + apart <= before and not shared:
                 added += adds
                 skipped += skips
                 return
@@ -393,9 +393,9 @@ class Row:
                         break
                 low, high = min(places), max(places)
                 near = bisect_left(marks, high + apart) > bisect_right(marks, low - apart)
-                # the run itself is one of those over the group
+                # runs that start below its upper end and stop above its lower: the run itself is one
                 over = bisect_left(starts[way], high) - bisect_right(ends[way], low)
-                if not (adds >= floor or skips >= floor or near or low < high and over > 1):
+                if not (adds >= floor or skips >= floor or near or over > 1):
                     kept[k:n] = [False] * (n - k)
                 k = n
         self.changes, self.folded = [], []

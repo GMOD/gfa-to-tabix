@@ -336,9 +336,10 @@ up. Smaller ones are there where a fold at `floor` needs them. In full:
     last rejoins it, and is a point for one change that skips nothing. So that
     start or end is above the group's lower end less `apart`, and below its upper
     end plus `apart`
-  - another run of the row on the same strand lies over some base between the
-    group's two ends, whether or not that run skips it. A group that is a point
-    has none
+  - another run of the row on the same strand starts below the group's upper end
+    and stops above its lower end, whether or not it skips what the group does.
+    For a group that is a point, that run has the point inside it and not at
+    either end
 - **Holes** count for nothing in any of these lengths and comparisons, as if
   the reference had been joined where one was
 

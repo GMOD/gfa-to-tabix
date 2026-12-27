@@ -2475,3 +2475,13 @@ Where the findings have come from so far, and the rule each gives:
   nodes in each graph of `events-fuzz.sh`, with haplotypes that change close
   together, near the ends of runs and over what they read twice. Each clause taken out
   now fails at least 8 of 10
+- **2026-12-27, two variants at amylase were 4 and 8 bp short in a fold of the
+  lines.** A few bp added at one point were folded away where the haplotype reads the
+  same reference again, on the same strand. The rule kept a change there when it skipped
+  something. A fold of 50 kb then trimmed the repeat at a place
+  inside it and could not tell on which side the bp lie. It was HG01358#2 and
+  HG01975#1 at chr1:103.7 Mb. Source: the folds of the reader built against the page.
+  `lines-folds.mjs` had printed the difference, and it was put down to
+  stretches that the window cuts. Fix: such a point is kept. Guard: a planted fault,
+  each graph of `events-fuzz.sh`, and `lines-folds.mjs`, which takes what a cut
+  stretch has in the window from the walk file and fails on any other bp
