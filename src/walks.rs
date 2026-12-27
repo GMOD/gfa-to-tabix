@@ -43,6 +43,8 @@ pub struct Options {
     pub budget: routes::Budget,
     // the BED file of the assemblies' runs of N
     pub gaps: Option<GapList>,
+    // for a coarse file (coarse.rs): its path, and what its first line states
+    pub coarse: Option<(String, String)>,
 }
 
 impl Options {
@@ -58,6 +60,7 @@ impl Options {
                 bytes: 3_000_000,
             },
             gaps: None,
+            coarse: None,
         }
     }
 }
@@ -2070,6 +2073,25 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     write(&GfaFile(gfa), &gaps, prefix, options)
 }
 
+// The coarse file `path` of the graph `lines`. It has no abridged rows: every walk is
+// short enough to read
+pub fn write_coarse(
+    lines: &dyn Lines,
+    reference: &str,
+    tile: u64,
+    path: &str,
+    states: &str,
+) -> Result<(), String> {
+    let options = Options {
+        tile,
+        stay: 0,
+        budget: routes::Budget { cost: 0, bytes: 0 },
+        coarse: Some((path.to_string(), states.to_string())),
+        ..Options::new(vec![reference.to_string()])
+    };
+    write(lines, &Gaps::new(), path, &options)
+}
+
 // The walk files of a graph read from `gfa`, whose assemblies' runs of N are `gaps`
 fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Result<(), String> {
     let clock = Instant::now();
@@ -2199,19 +2221,29 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
     };
     let mut outputs = Vec::with_capacity(references.len());
     for reference in &references {
-        let path = format!("{prefix}.{}.walks.gz", text(&reference.sample));
-        let mut header = format!(
-            "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}{runs_read}\n#reference\t{}\n",
-            chunks.size,
-            reference.visits_of.len(),
-            options.stay,
-            options.budget.cost,
-            options.budget.bytes,
-            graph.hash,
-            reference.unplaced,
-            text(&reference.sample)
-        )
-        .into_bytes();
+        let first = match &options.coarse {
+            Some((_, states)) => format!(
+                "#coarse-walks\trows:i:8\ttile:i:{}\trevisited:i:{}\t{states}\tleftout:i:{}",
+                chunks.size,
+                reference.visits_of.len(),
+                reference.unplaced
+            ),
+            None => format!(
+                "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}{runs_read}",
+                chunks.size,
+                reference.visits_of.len(),
+                options.stay,
+                options.budget.cost,
+                options.budget.bytes,
+                graph.hash,
+                reference.unplaced
+            ),
+        };
+        let path = match &options.coarse {
+            Some((path, _)) => path.clone(),
+            None => format!("{prefix}.{}.walks.gz", text(&reference.sample)),
+        };
+        let mut header = format!("{first}\n#reference\t{}\n", text(&reference.sample)).into_bytes();
         for name in &reference.haplotypes {
             header.extend_from_slice(b"#haplotype\t");
             header.extend_from_slice(name);

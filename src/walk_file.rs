@@ -24,6 +24,10 @@ pub struct WalkFile {
     pub haplotypes: HashMap<Vec<u8>, u32>,
     // each sequence's #hole lines
     pub holes: HashMap<String, Vec<(u64, u64)>>,
+    // the reference's sample, the tile size, and whether it states its assemblies' gaps
+    pub reference: String,
+    pub tile: u64,
+    pub runs_of_n: bool,
 }
 
 pub fn read_unit(file: &mut File, path: &str, offset: u64, length: u64) -> Result<Vec<u8>, String> {
@@ -113,11 +117,17 @@ impl WalkFile {
             header.lines().next().unwrap_or_default(),
             why,
         )?;
+        let first = header.lines().next().unwrap_or_default();
+        let tile = tags(first, "tile:i:").unwrap_or_default();
+        let tile = number(tile.as_bytes(), path)?;
+        let runs_of_n = tags(first, "nRuns:i:").is_some();
+        let mut reference = String::new();
         let mut haplotypes = HashMap::new();
         let mut holes: HashMap<String, Vec<(u64, u64)>> = HashMap::new();
         for line in header.lines() {
             let fields: Vec<&str> = line.split('\t').collect();
             match fields[0] {
+                "#reference" => reference = fields[1].to_string(),
                 "#haplotype" => {
                     let next = haplotypes.len() as u32;
                     haplotypes.insert(fields[1].as_bytes().to_vec(), next);
@@ -135,6 +145,9 @@ impl WalkFile {
             sequences,
             haplotypes,
             holes,
+            reference,
+            tile,
+            runs_of_n,
         })
     }
 
@@ -297,6 +310,8 @@ pub struct Route {
     pub entry: Option<Place>,
     pub exit: Option<Place>,
     pub own: u64,
+    // how many steps that is
+    pub steps: u64,
 }
 
 // R, a tile's stretch of the reference: each position's handle, length and offset
@@ -381,6 +396,7 @@ impl Reference {
                 routes.push(Route {
                     entry: end(&entry)?,
                     exit: end(&exit)?,
+                    steps: interior.len() as u64,
                     own: interior
                         .iter()
                         .map(|h| {

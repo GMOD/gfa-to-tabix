@@ -194,6 +194,15 @@ const GAPS_ABOUT: &str =
 pggb keep as sequence. A clipped graph lacks the runs in what was clipped, so for
 Minigraph-Cactus give the unclipped graph, .full.gfa.gz.";
 
+const COARSE_ABOUT: &str = "\
+Write a walk file's coarse file, WALKS.coarse.gz and its .idx, from the walk file alone: each
+haplotype's walk without the changes under --below bp that stand alone, and the reference's nodes
+merged between the places where a walk still leaves it. Folded at --below or more, it gives the
+variants the walk file gives, from a small part of the bytes.
+
+It is not a walk file. Between two ends of a run a position on a haplotype is off by up to about
+twice --below, and it holds made-up changes under --below that keep the ends true.";
+
 const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
 (docs/events-format.md): for each reference sequence, which haplotypes step \
 the reference tile by tile, and each place a path leaves the sequence and \
@@ -284,6 +293,14 @@ pub enum Command {
         /// Output prefix. Default: the walk file, so WALKS.events.gz
         #[arg(short, long = "out", value_name = "PREFIX")]
         out: Option<String>,
+    },
+    #[command(about = "Write a walk file's coarse file: its walks without their small, isolated changes", long_about = COARSE_ABOUT, args_override_self = true)]
+    Coarse {
+        /// The walk file, its .idx beside it. The coarse file is WALKS.coarse.gz
+        walks: String,
+        /// Take out changes under BP that stand alone. A reader can fold the file at BP or more
+        #[arg(long, value_name = "BP", default_value_t = 1000, value_parser = value_parser!(u64).range(100..))]
+        below: u64,
     },
     #[command(about = "Write the coarse tier: the graph with small variants folded", long_about = FOLD_ABOUT, args_override_self = true)]
     Fold {
