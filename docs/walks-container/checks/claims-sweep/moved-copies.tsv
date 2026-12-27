@@ -1,4 +1,5 @@
 # Stretches that some haplotypes skip and have right beside as sequence of their own, in line with the reference, so that they lack nothing: sample, sequence, start, end, 0-based and half-open.
+# The claims gate goes by them for a dataset whose page has no hosted list of moved copies (moved.mjs). Once a dataset's page has one, its rows here go.
 # Read in the haplotypes' own contigs on 2026-12-25: human's at 3 to 6 haplotypes a place, each skip of dog, fly and Arabidopsis.
 GRCh38	chr1	149058872	149062041
 GRCh38	chr11	3290072	3335844

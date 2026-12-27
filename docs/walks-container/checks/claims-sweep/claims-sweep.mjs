@@ -32,6 +32,8 @@
 //              and graph routes (hubs.mjs)
 //   HUBS_DATASET the page's dataset by its id, with JB2HUBS (default hprc);
 //              WALKS is its walk file
+//   LISTS      a folder of hosted lists of moved copies, each by its file's
+//              name, to go by in place of those at the dataset's movedCopiesUrl
 //   BOUNDS     on: each page truth claim's bounds as a row of its own
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'

@@ -63,6 +63,18 @@ if [ -n "$hubs" ]; then
 fi
 declare -A swept=()
 work=$(mktemp -d "${TMPDIR:-/tmp}/claims-gate.XXXXXX")
+# the hosted list of moved copies of each dataset that has one (movedCopiesUrl), fetched once for every read below. One
+# that can't be fetched fails the gate, since its page then reads no window. LISTS: a folder with lists to go by instead
+declare -A list_of=()
+if [ -n "$hubs" ]; then
+  hosted=$(cd "$hubs" && node -e "import('./src/pangenome/pangenomeDataset.ts').then(m => { for (const d of m.PANGENOME_DATASETS) if (d.movedCopiesUrl) console.log(d.id, d.movedCopiesUrl) })")
+  while read -r id url; do [ -z "$id" ] || list_of[$id]=$url; done <<< "$hosted"
+  if [ -z "${LISTS:-}" ]; then
+    export LISTS=$work/lists
+    mkdir "$LISTS"
+    for url in "${list_of[@]}"; do curl -fsS --retry 3 -o "$LISTS/${url##*/}" "$url" || true; done
+  fi
+fi
 cat > "$work/package.json" <<EOF
 {
   "private": true,
@@ -231,7 +243,6 @@ if [ -n "$hubs" ]; then
   cfh=GRCh38#0#chr1:196740000-196850000
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
-  gstm1=GRCh38#0#chr1:109680000-109715000
   # GSTM1 read from a window whose end cuts its deletion
   gstm1end=GRCh38#0#chr1:109550000-109695000
   # chr2:242.0 Mb shifted right: HG01943#2's 92 kb deletion and seven haplotypes' 180 kb change run past the window's
@@ -243,9 +254,10 @@ if [ -n "$hubs" ]; then
   pieces=GRCh38#0#chr5:145584982-145604982
   # chr2:242.03 Mb: 8 haplotypes replace 1 kb by 58 bp in pieces each under 1 kb
   chr2pieces=GRCh38#0#chr2:242033877-242133877
-  # rows withheld: half chr16:14.93 Mb's haplotypes are aligned in no row, a third of AMY1's (its graph refused), and
-  # a sixth of chr8:0.2 Mb's, in forms under minCarriers or left out of the reference row, beside a graph of 16 nodes;
-  # KIR has rows and a graph of over 25 nodes beside them
+  # rows withheld: half chr16:14.93 Mb's haplotypes are aligned in no row, and a sixth of chr8:0.2 Mb's, in forms under
+  # minCarriers or left out of the reference row, beside a graph of 16 nodes; KIR has rows and a graph of over 25 nodes
+  # beside them. AMY1's graph is refused. A third of its haplotypes are in no row; by the hosted list of moved copies
+  # fewer than a tenth are, and its rows stand with no graph
   chr16=GRCh38#0#chr16:14932805-14952805
   kir=GRCh38#0#chr19:54750000-54840000
   amy1=GRCh38#0#chr1:103610000-103760000
@@ -261,8 +273,10 @@ if [ -n "$hubs" ]; then
   refn=GRCh38#0#chr2:97430000-97500000
   # HBG1 and HBG2, one of which the graph has 342 haplotypes skip and hold beside
   hbg=GRCh38#0#chr11:5242862-5260114
-  # one that starts past the copy of 16 haplotypes and holds the 24 kb that they skip
-  pastcopy=GRCh38#0#chr15:75264811-75337642
+  # 1.9 kb, an SVA, that 215 haplotypes lack, each with another of its family 1.7 kb on: a loss
+  sva=GRCh38#0#chr6:33050000-33070000
+  # where every haplotype has the 22 kb that the graph has it skip 24 kb before this window: 68 have no other change
+  copyalone=GRCh38#0#chr11:1937667-1941867
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -270,7 +284,7 @@ if [ -n "$hubs" ]; then
   page ref98row ref98row "$chr2right" row-members
   page rowmember rowmember "$chr4" row-member
   page rowsizes rowsizes "$chr4" row-sizes
-  page rowmore rowmore "$fcgr" row-name
+  page rowmore rowmore "$cyp2d6" row-name
   page floor floor "$chr4" floor
   page ruler ruler "$chr4" ruler
   page widenedfrom widenedfrom "$chr5wide" region-widened
@@ -322,7 +336,7 @@ if [ -n "$hubs" ]; then
   # a joined run is one change of its summed sides, drawn as the outline where its two written sizes are equal, and
   # alike changes at one place are apart where 50 bp or more lies between them, each drawn where its members make it
   page evenlook evenlook "$chr2right" row-look
-  page swapmember swapmember "$gstm1" row-members
+  page swapmember swapmember "$chr2pieces" row-members
   page keyalways keyalways "$chr4" row-key-outline
   caseplant zeroname zeroname row-name
   page oneplace oneplace "$cyp2d6" row-place
@@ -334,8 +348,20 @@ if [ -n "$hubs" ]; then
   caseplant nomargin nomargin row-members
   # contig the graph lacks, or N in the reference, states no change
   page leftoutchange leftoutchange "$leftout" row-members
+  # a copy the graph moved is no loss: by the dataset's hosted list, which names the haplotypes, or by the stretches of
+  # moved-copies.tsv where it has none (movedpastedge, below)
   page movedcopy movedcopy "$hbg" row-members
-  page movedpastedge movedpastedge "$pastcopy" row-members
+  if [ -n "${list_of[hprc]:-}" ]; then
+    page listnameout listnameout "$hbg" row-members
+    page listnamein listnamein "$sva" row-members
+    page unknownalike unknownalike "$copyalone" complex
+    caseplant unknownrow unknownalike first-row
+    # the page may not go by a list it can't read, nor may the gate pass without one, nor the page forget to name it
+    mkdir "$work/nolists"
+    LISTS=$work/nolists page listunread listunread "$hbg" list-unread
+    LISTS=$work/nolists plant nolist none forms off "$hbg" 'forms|window|read:lost'
+    plant listunasked listunasked forms off "$hbg" 'forms|page|read:lost'
+  fi
   page referencegap referencegap "$refn" complex-rows
   # nor is a window with no row one where they are alike
   page gappedalike gappedalike "$nphp1" complex
@@ -346,13 +372,12 @@ if [ -n "$hubs" ]; then
   # rows and graph withheld apart (complexOf). Rows refused where a tenth are in no row shown: the message missing at
   # UGT2B17 shifted left and at chr8:0.2 Mb, where only haplotypes its forms hold but its rows do not trip it, shown
   # at chr4, and rows beside it at chr16. Beside rows the graph is drawn unless refused, over 25 nodes or not (KIR):
-  # rows withheld for its nodes, or the graph withheld. With rows refused, no graph the page asks for and must not
-  # draw, refused (AMY1) or of 42 nodes (chr1:146.95 Mb), no row lit and no caption of lit threads (chr8:0.2 Mb), no
-  # graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
+  # rows withheld for its nodes, or the graph withheld. A refused graph taken for one that failed (AMY1). With rows
+  # refused, no graph the page asks for and must not draw, of 42 nodes (chr1:146.95 Mb), no row lit and no caption of
+  # lit threads (chr8:0.2 Mb), no graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
   # under nine tenths of those aligned (SMN), and no Multiway synteny link, pointer or allele card. The two gate
   # windows that draw a graph beside the message (chr8:0.2 Mb, chr22:50.79 Mb at half width) have every haplotype
-  # read whole, so a graph drawing one not read whole (complexcut) is unplanted, and no gate window with rows is
-  # refused by the graph, so the rows-with-no-graph case is unplanted
+  # read whole, so a graph drawing one not read whole (complexcut) is unplanted
   page complexunplaced complexunplaced "$ugt2b17left" complex
   page complexforms complexforms "$chr8" complex
   page complexrare complexrare "$chr8" complex
@@ -360,16 +385,19 @@ if [ -n "$hubs" ]; then
   page complexwithrows complexwithrows "$chr16" complex-rows
   page rowsnodes rowsnodes "$kir" rows-shown
   page rowsgraphnodes rowsgraphnodes "$kir" graph-refused
-  page complexgraph complexgraph "$amy1" complex-graph
-  page complexrefused complexrefused "$amy1" complex-graph
+  page complexgraph complexgraph "$chr1" complex-graph
+  plant complexrefused complexrefused forms off "$amy1" 'forms|page|page:complex-graph' 'forms|page|page:graph-refused'
   page complexnodes complexnodes "$chr1" complex-graph
   page complexlit complexlit "$chr8" complex-lit
   page complexthreads complexthreads "$chr8" complex-alone
-  page syntenylink syntenylink "$amy1" complex-link
+  page syntenylink syntenylink "$chr16" complex-link
   # AMY1 opened by name, where the page has lanes of its own there: a sentence of their caption changed
   ! grep -q 'Blue does not prove an inversion' "$hubs/src/pangenome/pangenomeLoci.ts" ||
     ASKED=AMY1 page ownwords ownwords "$amy1" complex-alone
-  page pointer pointer "$amy1" removed
+  # and by region, where its rows stand: lanes read off the walks, which the page closes there
+  ! grep -q 'walkLanesWrong' "$hubs/src/pangenome/pangenomeLinks.ts" ||
+    page laneswrong laneswrong "$amy1" lanes-wrong
+  page pointer pointer "$chr16" removed
   page onepath onepath "$nphp1" complex-graph
   page leavesout leavesout "$smn" complex-graph
   # an inversion's row held as any other
@@ -405,11 +433,14 @@ if [ -n "$hubs" ]; then
   flygarnet=dm6#0#chrX:13720000-13745000
   flycyp6g1wide=dm6#0#chr2R:12172500-12202500
   flybesidegap=dm6#0#chr2L:2220000-2236000
+  # one that ends short of the 8.6 kb that it has haplotypes skip
+  flypastcopy=dm6#0#chr3R:2643183-2673798
   on fly flyalleletext alleletext "$flygarnet" allele-text
   on fly citationyear citationyear "$flygarnet" allele-text
   on fly genedouble genedouble "$flycyp6g1wide" gene-named
   on fly allelemoved allelemoved "$flygarnet" row-place
   on fly besidegap besidegap "$flybesidegap" row-members
+  [ -n "${list_of[fly]:-}" ] || on fly movedpastedge movedpastedge "$flypastcopy" row-members
   # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to
   # their entries. No row there names its allele (the walks make rpm1-null and the RPS5 deletion replacements, and a
   # walk page names only a pure loss), so allelemoved has no row to move
