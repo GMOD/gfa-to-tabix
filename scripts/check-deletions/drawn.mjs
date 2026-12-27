@@ -75,7 +75,6 @@ export function among(names, name) {
 // Reference mostly N says nothing of what is missing
 export const mostlyN = (n, bp) => n > 0 && 2 * n >= bp
 
-const tabix = url => new TabixIndexedFile({ filehandle: handle(url), tbiFilehandle: handle(`${url}.tbi`) })
 const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 const contigOf = name => name.replace(/ piece \d+$/, '').replace(/:\d+-\d+$/, '')
 
@@ -86,7 +85,7 @@ export class Walks {
     this.passed = passed
     this.data = handle(url)
     this.file = new WalkFile({ walksFilehandle: this.data, idxFilehandle: handle(`${url}.idx`) })
-    this.moved = moved && new reader.MovedCopiesFile({ list: tabix(moved), walks: this.file })
+    this.moved = moved && new reader.MovedCopiesFile({ file: handle(moved), walks: this.file })
     this.gaps = gaps
     this.tiles = new Map()
     this.spans = new Map()
@@ -164,7 +163,7 @@ export class Walks {
     const jumps = await this.jumps(runs, ref, start, end)
     const known = {
       ...(this.passed ? { referenceGaps: this.gaps.get(ref) ?? [] } : {}),
-      ...(this.moved ? { movedCopies: await this.moved.getMovedCopiesForRange(ref, Math.max(0, start - 1000), end + 1000) } : {}),
+      ...(this.moved ? { movedCopies: await this.moved.getMovedCopies(ref) } : {}),
     }
     const drawn = []
     for (const fold of folds) {
@@ -445,7 +444,7 @@ function waysOf(graph, ref) {
 
 export class Bubbles {
   constructor(url) {
-    this.file = tabix(url)
+    this.file = new TabixIndexedFile({ filehandle: handle(url), tbiFilehandle: handle(`${url}.tbi`) })
   }
 
   // The rows that touch a span, as [start, end]. The file has chr11 for canFam4#0#chr11
