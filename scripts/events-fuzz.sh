@@ -5,8 +5,9 @@
 # and the rows against those events-from-gfa.py computes from the GFA alone. The
 # four have to have the same rows in their changes and lines units. Then the
 # same graph with its reference whole, three more haplotypes whose lines take
-# turns on two sequences and a random list of runs of N, whose walk file is built
-# with that list, and both checks on its events file. Prints what
+# turns on two sequences, four with small changes close together and a random list
+# of runs of N, whose walk file is built with that list, and both checks on its
+# events file. Prints what
 # differs and exits 1 on any difference or failed build.
 # Usage: scripts/events-fuzz.sh target/release/gfa-to-tabix FROM TO
 set -u
@@ -18,7 +19,7 @@ failed=0; agree=0; lines=0
 cat > "$dir/gapped.py" <<'EOF'
 # gapped.py SEED G.gfa OUT.gfa OUT.bed: G.gfa with each reference sequence in one line from
 # 0, haplotypes ALT0 to ALT2 on them and one more sequence by turns, and runs of N on some
-# steps of its other lines and between them
+# steps of its other lines and between them, and one sequence more of short nodes
 import random, re, sys
 seed, source, out, bed = sys.argv[1:]
 rnd = random.Random(int(seed))
@@ -59,6 +60,30 @@ for h in range(3):
             at += bp[n] + rnd.choice([0, 0, 1200])
         if rnd.random() < 0.7:
             on_now = rnd.choice([name for name in reference if name != on_now])
+# a sequence of short nodes, and haplotypes with small changes close to each other, near the ends of
+# runs and over what another run reads, for each clause of which changes a line keeps
+short = reference['short'] = [node(rnd.choice([1, 20, 40, 49, 50, 51, 300, 600, 700])) for _ in range(80)]
+own = [node(rnd.choice([1, 40, 300, 600, 999])) for _ in range(12)]
+for h in range(4):
+    k, back, path = 0, False, ''
+    for _ in range(rnd.randint(40, 120)):
+        if not 0 <= k < len(short):
+            break
+        path += '<>'[not back] + short[k]
+        way = -1 if back else 1
+        r = rnd.random()
+        k += way
+        if r < 0.15:
+            k += way * rnd.choice([1, 1, 2])
+        elif r < 0.25:
+            path += '>' + rnd.choice(own)
+        elif r < 0.28:
+            k -= way * rnd.randint(5, 30)
+        elif r < 0.31:
+            back = not back
+        k = max(k, 0)
+    end = sum(bp[n] for n in re.findall(r'\d+', path))
+    others.append(['W', f'SHORT{h}', '1', 's', '0', str(end), path])
 on = {n for held in reference.values() for n in held}
 for contig, held in reference.items():
     rows.append(['W', 'REF', '0', contig, '0', str(sum(bp[n] for n in held)), ''.join('>' + n for n in held)])
@@ -115,8 +140,8 @@ for seed in $(seq "${2:?FROM}" "${3:?TO}"); do
     rm -f "$p".*
   done
   python3 -I "$dir/gapped.py" "$seed" "$dir/g.gfa" "$dir/w.gfa" "$dir/n.bed"
-  [ -s "$dir/n.bed" ] || continue
-  if ! "$B" "$dir/w.gfa" --walks --refs REF --tile 7000 --gaps "$dir/n.bed" -o "$dir/n" > "$dir/log" 2>&1 ||
+  gaps=(); [ -s "$dir/n.bed" ] && gaps=(--gaps "$dir/n.bed")
+  if ! "$B" "$dir/w.gfa" --walks --refs REF --tile 7000 "${gaps[@]}" -o "$dir/n" > "$dir/log" 2>&1 ||
      ! "$B" events "$dir/n.REF.walks.gz" -o "$dir/n" > "$dir/log" 2>&1; then
     echo "events-fuzz: seed $seed with gaps: $(tail -1 "$dir/log")"; failed=1
   else
