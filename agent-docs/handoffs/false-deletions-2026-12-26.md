@@ -33,13 +33,15 @@ hosted list names them, and page and graph call none of it lost.
   decision. So the few thousand false losses that the first list leaves need no
   second one
 - What is left on the pages: jb2hubs' `agent-docs/todo/gap-rules-left-on-the-pages.md`
-- **Still false on the site, mended on branches of jb2hubs that go out with the next
-  deploy:** `page-next` (mouse, tomato and cattle rows leave out what every assembly
-  has; a first row with nobody in it; a gene lane for a haplotype that is unknown up
-  to the window's edge) and `tables-list` (the human variant table calls GSTM1 lost in
-  390 haplotypes, 307 lack it, and six more places). Briefs `BRIEF-PAGE-NEXT.md` and
-  `BRIEF-TABLES.md`, with notes beside them, in the folder below. The gate's half is
-  on this repo's `page-next-gate`
+- **On jb2hubs main, waiting for the next site deploy:** mouse, tomato and cattle rows
+  say what every assembly has, no first row with nobody in it, no gene lane for a
+  haplotype that is unknown up to the window's edge
+- **Still false:** the human variant table calls GSTM1 lost in 390 haplotypes, and 306
+  lack it. A corrected table was stopped, since it needed rules of its own. jb2hubs'
+  branch `tables-list` is not for merging
+- **Proposed next, waiting for the owner:** a row is the haplotypes that take one route
+  through the graph, with no cut-off for "the same change". The proposal, its numbers
+  and all loose ends are on the laptop in `~/todos/pangenome-rows-are-routes.md`
 - Released: gfa-tabix 14.7.0, bandage-core 42.0.0, plugin 16.0.0, and the site on
   that core
 - **Still false in JBrowse, not new:** three inversion labels at amylase, one

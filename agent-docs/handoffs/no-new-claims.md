@@ -61,6 +61,11 @@ My reading, for the owner to correct:
 
 ## Next, in this order
 
+The owner said on 27 December that "these labels, counts, notes have been SO
+TROUBLESOME" and asked for a structural answer. The proposal made then would settle
+this one too: `~/todos/pangenome-rows-are-routes.md` on the laptop. Ask about that one
+first.
+
 1. Ask the owner the one open question: stop adding claims, and show the site to
    a few people? Leave the wording out of it
 2. If yes: pick two or three first views, look at each one live, and draft a short
