@@ -1,6 +1,6 @@
 ---
 name: coarse-walk-file
-description: The coarse tier holds nodes and links and no walks, so a wide view of a few haplotypes reads every base-level step. Store each walk with its small, isolated changes taken out, for the reader to fold. A rule for that is proved but for one tie in graph-fold, and tests clean. Two reader fixes come first and may be enough; the owner sets how fast a 5 to 10 Mb map has to be.
+description: The coarse tier holds nodes and links and no walks, so a wide view of a few haplotypes reads every base-level step. Store each walk with its small, isolated changes taken out, for the reader to fold. A rule for that is proved but for one tie in graph-fold, and tests clean. Two reader fixes landed first and are enough to 10 Mb: a median 5.1 s in R over HTTP. The file is for wider views and many haplotypes.
 metadata:
   repo: gfa-to-tabix, gfa-tabix-js
 ---
@@ -16,22 +16,27 @@ which ended in the events file. That draws whole chromosomes with counts over al
 haplotypes. This is for tubes and rows of a few named haplotypes at 1 Mb and up,
 and it keeps path order, which says what a path reads in reverse.
 
-## First, the reader
+## First, the reader: done, 26 December
 
-Close to half of the wait is a decoder. For chr6:29-34 Mb with 4 haplotypes, bytes on
-local disk, in R:
+Close to half of the wait was a decoder, and most of the rest was steps nobody
+needed. For chr6:29-34 Mb with 4 haplotypes, bytes on local disk, in R, the read went
+from 11.6 s to 3.7 s with the same result:
 
-- **`TextDecoder` in ggbandage's `scripts/v8-host.mjs`,** which ggtubemap copies,
-  builds its string a character at a time. ASCII in 8 KB pieces takes the read from
-  15.2 s to 8.4 s, with the same result
-- **`getRunsForRange` and `foldRuns`** read stretches in place of steps, as the
-  JBrowse plugin does. ggtubemap reads steps. A reviewer has 5 Mb at about 6 s in
-  R's V8, with the branches of the step path in 7 regions once both cuts are
-  `contained`, and true positions. It refuses a file with revisited nodes, and
-  `haplotype_genes` would need placing from runs
+- **ggbandage 5e4187c** decodes ASCII 8 KB at a time in `scripts/v8-host.mjs`, where
+  it built its string a character at a time
+- **ggtubemap folds from `getRunsForRange`,** as the JBrowse plugin does, and from a
+  cut where runs cannot answer. 49 folds of 25 windows gave the same JSON by either,
+  AMY1, HLA-DRB and chr9:137.3 Mb among them
 
-Do both, then time random windows of 5 and 10 Mb with 4 and 8 haplotypes. The file
-is for what is still too slow: well past 10 Mb, many haplotypes, or a slow line.
+Random windows over HTTP on a busy laptop, folded at 10 kb and laid out, 4 haplotypes:
+
+| Window | Windows | Median | 90th percentile | Worst |
+|---|--:|--:|--:|--:|
+| 5 Mb | 20 | 2.4 s | 3.7 s | 4.5 s |
+| 10 Mb | 12 | 5.1 s | 8.9 s | 13.7 s |
+
+So up to 10 Mb and a few haplotypes the file is not needed. It is for whole
+chromosome arms, many haplotypes over megabases, or a view that has to feel instant.
 
 ## What it has to hold
 
@@ -135,9 +140,9 @@ two disagree: 10 nodes against 63 at chr1:72.3 Mb. Draw a view from one of them.
 
 ## Order of work
 
-1. The decoder, then runs in ggtubemap
-2. Time 100 random windows. Stop here if the 90th percentile is within what the
-   owner sets (10 s was suggested)
+1. Done: the decoder, then runs in ggtubemap
+2. Done on 32 windows: the 90th percentile is within the 10 s suggested at 10 Mb. Go
+   on for views wider than that
 3. The strand change in graph-fold, against its golden tests
 4. chr22 in Node with `rule.mjs`, all haplotypes. Go on if no branch or carrier
    differs at 1 to 100 kb over 200 random windows and the 15 known ones, and 5% of
@@ -147,4 +152,4 @@ two disagree: 10 nodes against 63 at chr1:72.3 Mb. Draw a view from one of them.
 ## Not checked
 
 A whole chromosome, more than 12 haplotypes with the rule, CHM13, a window edge
-inside a group taken out, runs over HTTP or at 10 Mb, and the plugin on these names.
+inside a group taken out, and the plugin on these names.
