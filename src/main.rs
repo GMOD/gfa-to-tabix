@@ -21,6 +21,7 @@ mod place;
 mod routes;
 mod sorter;
 mod units;
+mod walk_file;
 mod walks;
 
 use std::collections::HashSet;
