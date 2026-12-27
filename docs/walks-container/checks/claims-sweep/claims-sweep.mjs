@@ -762,7 +762,9 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
         listStrings(route, id, claims)
         const hollow = hollowOf(a.abridged)
         const again = (win, context, unabridged) => attempt(read(win, context, unabridged))
-        const [b, d] = [await again(wide, gt.CUT_PRESETS.browser.context, new Set()), await again(w, deepContext, hollow)]
+        // a gate window has no wider read of its own: its zoomed reads are
+        const b = wide.start === w.start && wide.end === w.end ? a : await again(wide, gt.CUT_PRESETS.browser.context, new Set())
+        const d = await again(w, deepContext, hollow)
         const f = hollow.size > 0 ? await again(w, gt.CUT_PRESETS.browser.context, hollow) : undefined
         const bare = hollow.size > 0 ? await again(w, 0, new Set()) : undefined
         if (f) t.hollowReads++
