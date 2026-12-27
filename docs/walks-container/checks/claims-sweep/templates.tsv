@@ -353,6 +353,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.duplication@title] {bp} duplication	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.duplication@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.inversion@title] {bp} inversion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.inversion@title] {bp} inversion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.inversion@title] {bp} inversion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.inversion@title] {bp} inversion, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [li] duplicated stretch	hubs-legend	no	none	
 [li] inversion	hubs-legend	no	none	
 [li] realigned: the sequence aligns elsewhere	hubs-legend	no	none	
