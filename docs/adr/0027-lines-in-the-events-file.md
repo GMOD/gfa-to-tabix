@@ -111,16 +111,19 @@ line as confirmed, and that a skip is not by itself a loss: the list of
 
   | | Rows | Distinct changes | Taken | Breaks |
   |---|--:|--:|--:|--:|
-  | HPRC v2.1, 463 haplotypes | 53,649 | 1,871,594 | 16,768,274 | 36,003 |
+  | HPRC v2.1, 463 haplotypes | 53,649 | 1,871,594 | 16,768,285 | 36,003 |
   | Arabidopsis | 588 | 385,116 | 1,342,300 | 456 |
   | fly | 1,348 | 85,900 | 198,447 | 1,158 |
 - **Folds.** [lines-folds.mjs](../../scripts/lines-folds.mjs) folds the walk file and the lines over a window with
-  graph-fold and compares the variants by kind, place, haplotypes and bp. In 192 windows of the HPRC file,
+  graph-fold and compares the variants by kind, place, haplotypes and bp. In 194 windows of the HPRC file,
   folded at 1, 3, 10 and 50 kb, none differs. Among them are the places where the coarse file or its trials went wrong:
   *SMN* at chr5:69.7 Mb in all 463 haplotypes, chr2:91.2 Mb and chr1:143.1 Mb in 100, and chr16:14.9 Mb in 463. Two
   are 10 Mb of chr1 in 4 haplotypes and 6 Mb of the MHC in 8. Every skip of 1 kb or more is at the walk file's exact
   place in the same haplotypes, which the list of moved copies is matched by, also at chr14:23.97 Mb and at amylase,
   chr1:103.6 Mb
+- **Folds of random graphs.** [lines-folds-fuzz.mjs](../../scripts/lines-folds-fuzz.mjs) compares the same on random
+  graphs whose haplotypes jump back, turn and go to a second sequence, on either strand, folded at 1, 2, 5, 20
+  and 100 times the floor. In 8,000 windows of 2,000 graphs none differs
 - **The fold needs the two sums.** At amylase a fold of all 463 haplotypes at 50 kb had 35 variants lost and 21
   extra from the changes alone, since graph-fold groups haplotypes by their bp. With what was folded away in each
   stretch it has none
