@@ -10,8 +10,8 @@
   - `gfa-to-tabix events` writes them unless it is given `--no-paths`. The event and cover rows stay as
     they were
   - which changes are there is ADR 0026's rule: those of 1,000 bp or more, groups under 50 bp apart that come
-    to that, and smaller ones near the end of a run or over reference that another run of the strand reads.
-    **No change is made up**
+    to that, and smaller ones near the end of a run or inside another run of the strand. It is wider than ADR
+    0026's in one thing: a point where a line adds a few bp is kept there too. **No change is made up**
   - what was folded away between two of them is two numbers, the bp it added and the bp it skipped
   - a break between two lines of a contig has the walk file's `missingBp` and `nBp`
   - each sequence has one pair of units, with no bins
@@ -57,9 +57,13 @@ or two digits in each of their rows.
   file the two units are 13% larger with both numbers than with the net, and on fly 20%. The owner's limit was 30%
 - **Made-up changes for what was folded away,** as in the coarse file. The two numbers say the same, and a
   reader can't take them for changes of the haplotype
+- **Folding away bp added at a point that another run passes over,** as ADR 0026's rule did since nothing is
+  skipped there. A fold can trim a repeat at any place in it, and then has to know on which side of that the bp lie.
+  At amylase two haplotypes had a variant of 188 kb that was 4 and 8 bp short. Keeping such points made the
+  two units 0.1% smaller on HPRC
 - **A change stated for each way round,** and the small changes that ADR 0026's rule kept because no made-up one
   could even them out. With nothing made up there is none of those. The first trial had both, and 161,082
-  distinct changes on chr1 where there are 123,950 now
+  distinct changes on chr1 where there are 124,140 now
 
 ## What a walk file without a list of gaps gives
 
@@ -79,19 +83,19 @@ line as confirmed, and that a skip is not by itself a loss: the list of
 ## Checks
 
 - [check-lines.py](../../scripts/check-lines.py) works out both units from the walk file and compares every row.
-  It was written from the format page and shares no code with the writer, though one author wrote both. `check-lines-plants.py` plants 37
+  It was written from the format page and shares no code with the writer, though one author wrote both. `check-lines-plants.py` plants 38
   faults, and each fails under its own name. Both run in CI, and the first on random graphs
   with holes in the reference, gaps, and lines on two sequences
 - It agrees with every row of the three files:
 
   | | Rows | Distinct changes | Taken | Breaks |
   |---|--:|--:|--:|--:|
-  | HPRC v2.1, 463 haplotypes | 53,649 | 1,864,914 | 16,722,280 | 36,003 |
-  | Arabidopsis | 588 | 384,762 | 1,341,050 | 456 |
-  | fly | 1,348 | 85,842 | 198,371 | 1,158 |
+  | HPRC v2.1, 463 haplotypes | 53,649 | 1,871,594 | 16,768,274 | 36,003 |
+  | Arabidopsis | 588 | 385,116 | 1,342,300 | 456 |
+  | fly | 1,348 | 85,900 | 198,447 | 1,158 |
 - **Folds.** [lines-folds.mjs](../../scripts/lines-folds.mjs) folds the walk file and the lines over a window with
-  graph-fold and compares the variants by kind, place and haplotypes. In 190 windows of the HPRC file, folded
-  at 1, 3, 10 and 50 kb, none differs. Among them are the places where the coarse file or its trials went wrong:
+  graph-fold and compares the variants by kind, place, haplotypes and bp. In 192 windows of the HPRC file,
+  folded at 1, 3, 10 and 50 kb, none differs. Among them are the places where the coarse file or its trials went wrong:
   *SMN* at chr5:69.7 Mb in all 463 haplotypes, chr2:91.2 Mb and chr1:143.1 Mb in 100, and chr16:14.9 Mb in 463. Two
   are 10 Mb of chr1 in 4 haplotypes and 6 Mb of the MHC in 8. Every skip of 1 kb or more is at the walk file's exact
   place in the same haplotypes, which the list of moved copies is matched by, also at chr14:23.97 Mb and at amylase,
@@ -99,5 +103,7 @@ line as confirmed, and that a skip is not by itself a loss: the list of
 - **The fold needs the two sums.** At amylase a fold of all 463 haplotypes at 50 kb had 35 variants lost and 21
   extra from the changes alone, since graph-fold groups haplotypes by their bp. With what was folded away in each
   stretch it has none
-- The bp of a variant can differ where the window cuts a stretch, since the two sums are of the whole stretch
+- A reader that has the lines alone can be off in the bp of a variant where the window cuts a stretch, since the two
+  sums are of the whole stretch. `lines-folds.mjs` takes the part in the window from the walk file, so that it
+  fails on every other difference
 - @gmod/gfa-tabix 14.4.1 and 14.7.0 read the same events from the three files as from files without the units
