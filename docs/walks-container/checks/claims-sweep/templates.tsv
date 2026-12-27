@@ -5,21 +5,20 @@
 # key headings "Node thickness" and "Link thickness" are listed under the width keys they head. Rows from bandage-core
 # 26.0.3 and @gmod/gfa-tabix 13.2.2 name rows of inventory-26.tsv (bc26-*, gt13-*), as do bandage-core 29.0.0's words
 # for them (bc29-*).
-# jb2hubs' word for a place a row's haplotypes have no call at is "no call" ("No call here" on its mark); the rows
-# with "not aligned" ("Not aligned here"), its word before, stay until the page on genomes.jbrowse.org and jb2hubs'
-# main both say "no call". So too its words for a haplotype left out for such a place: "no call at part of this
-# window" ("3 have no call at part of this window"), where it said "aligned to only part of this window".
+# What a haplotype's walk does is "skips" and "adds". It can have elsewhere what it skips, so "deletion" and "insertion"
+# stand only in rows that quote an outside source: an allele's card, and an inserted element or a deletion that a paper
+# describes. A stretch that a row's haplotypes have no call over is "no call" ("No call here" on its dashes).
 # jb2hubs' page (hubsPage.mjs) lists each string as "[place] template", its place the element and attribute it is
 # shown or spoken in (template.mjs pageTemplate). A row's name, its hover and its label read its list as {changes}
-# where each item is a change, a state ("no call", "another route"), a cited allele or an item's edge words after
-# it, any of them placed with " at ", and "and {n} more changes" holds its number to "change" or "changes"; its
+# where each item is a change, "no call", a cited allele or an item's edge words after
+# it, any of them placed with " at ", and ", and {n} more changes" holds its number to "change" or "changes"; its
 # hover and label end ", {hap} among them". An item or agreement outside this grammar leaves the string as its plain
 # template, unlisted. Its rows have two more
 # columns. "holds": truth:<checks>, where each check named compares every number in the template to the walk file's
 # own per-haplotype data; consistency:<checks>, where they only compare it to the page's other strings, to the same
 # claim in another read or to the page's own settings; or none. A template takes the weakest of its numbers'.
 # "outside the sweep": jb2hubs' scripts/checkPangenomeGraphs.mjs, run by hand in a browser on HPRC's examples,
-# holds each row's members to the walk file, the sizes and deletion/insertion words of row names and the reference
+# holds each row's members to the walk file, the sizes and "skips" and "adds" of row names and the reference
 # row's route, and fails on any count beside a row. The plugin's and panbandage's rows have no holds column yet: the sweep counts them as
 # unassessed.
 # The page states no count or share of haplotypes, no headline or reading sentence and no allele card carriers
@@ -286,7 +285,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a@title] One lane per row's haplotype against the reference, the picked row's on top	hubs-answer	no	none	
 [a@title] The same rows in JBrowse	hubs-answer	no	none	
 [span.ui-lane-name] {changes}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name] {changes} and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {changes}, and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
 [figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
 [figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
@@ -296,10 +295,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [img@alt] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
 [img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	truth:pageRegion	
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
-[li] deletion	hubs-legend	no	none	
-[li] insertion	hubs-legend	no	none	
+[li] skips	hubs-legend	no	none	
+[li] adds	hubs-legend	no	none	
 [li] longer sequence here	hubs-legend	yes	none	
-[li] not aligned, or another route	hubs-legend	no	none	
 [li] no call	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
 [li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
@@ -310,15 +308,14 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-gene] {gene}	hubs-genes	no	none	
 [span.ui-lane-name] No change of {bp} or more	hubs-row-name	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] Genes	hubs-genes	no	none	
-[span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] adds {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.uncalled@title] Not aligned here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-mark.uncalled@title] No call here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
@@ -344,12 +341,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {loop gene}	hubs-loop-genes	no	consistency:pageGenes	
 [svg text] {gene} +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} (partly in view) +{n}	hubs-graph-genes	no	consistency:pageGenes	
-[span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] adds {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] adds {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] skips {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.duplication@title] {bp} duplication	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.duplication@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.inversion@title] {bp} inversion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -358,7 +355,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.inversion@title] {bp} inversion, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [li] duplicated stretch	hubs-legend	no	none	
 [li] inversion	hubs-legend	no	none	
-[li] realigned: the sequence aligns elsewhere	hubs-legend	no	none	
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
 [summary] One haplotype of each row	hubs-graph	no	none	
@@ -383,16 +379,16 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-sub] {example about}	hubs-answer	no	none	
 [h2] {title}	hubs-answer	no	none	
 [span.ui-gene-label] {gene}	hubs-answer	no	none	
-[span.ui-mark.deletion@title] {allele} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {allele} (skips {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {allele} ({bp} replaced by {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {allele} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {allele change} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {allele} (adds {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {allele change} (skips {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {allele change} ({bp} replaced by {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [p[aria-live]] {gene}.	hubs-answer	no	none	
 [h2] {gene}	hubs-answer	no	none	
 [span.ui-sub] {example about}, {range}	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes at {gene} run past {range} so the map reads on to where they end.	hubs-answer	yes	truth:pageRegion	
-[span.ui-mark.insertion@title] {allele change} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {allele change} (adds {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [a] Hughes et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Genet	hubs-allele	no	consistency:pageAlleles	
@@ -405,7 +401,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Maeda et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nature	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Haptoglobin's Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38 is Hp2, so a haplotype drawn with a {change} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38 is Hp2, so a haplotype that skips {bp} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype that has the gene adds it here, in the rows named {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Dogs with a black saddle lack the first exon the gene uses during hair growth, and so does canFam4, a German Shepherd, so a haplotype that has the exon adds it here.	hubs-allele	no	consistency:pageAlleles	
 [a] Gaedigk et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Am J Hum Genet	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of the entire {gene} gene.	hubs-allele	no	consistency:pageAlleles	
@@ -425,8 +423,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] {n}, Pharmacogenetics	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A {change} of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have no glutathione transferase theta activity.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so the gene is drawn here as an insertion, in the rows named {allele change}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [span] ·	hubs-allele	no	none	
 [a] Parker et al.	hubs-allele	no	consistency:pageAlleles	
@@ -484,7 +480,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Bannasch et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Ecol Evol	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {gene} sets where a dog's coat is yellow and where it is black.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Dogs with a black saddle lack the first exon the gene uses during hair growth, and so does canFam4, a German Shepherd, so a haplotype with the exon is drawn as an insertion.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Yellow dogs and white Arctic wolves share a form with the exon that probably came from an extinct canid.	hubs-allele	no	consistency:pageAlleles	
 [a] Samano et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Genome Res	hubs-allele	no	consistency:pageAlleles	
@@ -544,8 +539,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] The Italian cultivar {sample} carries it, and so does every erect- or semi-erect-panicle japonica among the Chinese varieties resequenced.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] AGIS-{n} has the non-erect allele.	hubs-allele	no	consistency:pageAlleles	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [p.ui-error] Even with differences under {bp} left out, this window's graph has {n} nodes, too tangled to read; the page draws at most {n}.	hubs-answer	yes	none	
 [p.ui-error] The map above lists its haplotypes' changes.	hubs-answer	no	none	
 [svg text] a thread per pass through a node	bc-thread-lane-key	no	none	
@@ -633,8 +629,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-error] This stretch of the graph is too large to draw.	hubs-answer	no	none	
 [button.ui-lane@aria-label] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] {changes} and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {changes} and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs

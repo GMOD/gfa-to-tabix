@@ -44,7 +44,7 @@ const STRUCTURAL_BP = 50
 // one change's breakpoints jitter between assemblies: truvari bench matches
 // calls whose starts and ends lie within its default refdist, 500 bp
 const SAME_CHANGE_BP = 500
-// jb2hubs' word for a place a haplotype has no call at
+// jb2hubs' word for a stretch a haplotype has no call over
 const NO_CALL = 'no call'
 // its words for one left out for such a place, "no call at part of this
 // window", and its words before them, "aligned to only part of this window"
@@ -76,13 +76,14 @@ const rangeOf = text => {
 const within = (n, range) => !!range && written(n) >= range[0] && written(n) <= range[1]
 
 // a change as a hover or a row's name states it: "2.61 kb replaced by 2.61
-// kb", "264 bp deletion", "3.81–4.27 kb insertion", "12 kb inversion", "94.1
-// kb duplication", a cited allele's "−α3.7 (3.81 kb deletion)"
+// kb", "skips 264 bp", "adds 3.81–4.27 kb", "12 kb inversion", "94.1 kb
+// duplication", a cited allele's "−α3.7 (skips 3.81 kb)"
 export const changeSaid = text => {
   const words = /^.* \(([^()]*)\)$/.exec(text)?.[1] ?? text
   const replaced = /^(.+) replaced by (.+)$/.exec(words)
-  const named = /^(.+) (deletion|insertion|duplication|inversion)$/.exec(words)
-  const said = replaced ? { kind: 'replaced', ref: rangeOf(replaced[1]), alt: rangeOf(replaced[2]) } : named ? { kind: named[2], size: rangeOf(named[1]) } : undefined
+  const route = /^(skips|adds) (.+)$/.exec(words)
+  const named = /^(.+) (duplication|inversion)$/.exec(words)
+  const said = replaced ? { kind: 'replaced', ref: rangeOf(replaced[1]), alt: rangeOf(replaced[2]) } : route ? { kind: route[1], size: rangeOf(route[2]) } : named ? { kind: named[2], size: rangeOf(named[1]) } : undefined
   return said && (said.kind === 'replaced' ? said.ref && said.alt : said.size) ? said : undefined
 }
 
@@ -303,29 +304,36 @@ export function haplotypeFacts(read) {
 //                graph lacks (`gap`, unknownMarked) is not loaded either, and
 //                no run: it is no call
 //   written      sizes to two significant figures ("54 kb", "2.6 kb"), a
-//                rounded three-digit bp size marked "~" ("~570 bp"); a
-//                deletion or an insertion only where one side is 0 bp, else "A
+//                rounded three-digit bp size marked "~" ("~570 bp"); "skips"
+//                or "adds" only where the other side is 0 bp, else "A
 //                replaced by B"; a run turning the floor with a net under it
 //                its stretch's "inversion"; a run past an edge adds ", starting
 //                before this window", ", ending after this window" or both
 //   places       each change's stretch within the window, a point taking 1 bp
 //                (one at the window's end its last base), overlapping ones of
 //                every placed haplotype merged
-//   no call      a place the haplotype's covered spans do not span whole
-//                (no path of it covers the place, or two do: gfa-tabix's
-//                `covered` leaves both out), or one a stretch it passes twice
+//   no call      over each stretch of the window, of the floor or more, that
+//                the haplotype's covered spans leave out (no path of it covers
+//                it, or two do: gfa-tabix's `covered` leaves both out) or that
+//                a departure with `gap` leaves out, and at such a departure
+//                with the floor or more of the haplotype's own, a point taking
+//                1 bp. And at each place, of whatever size, that its covered
+//                spans do not span whole, or that a stretch it passes twice
 //                touches (`passedTwice`: a tandem copy, the walk file's own
 //                count of its passes), unless the place holds that whole
 //                stretch clear of the window's edges: the graph has two
 //                answers for it there, not one. Or one a departure with `gap`
-//                touches
+//                touches. Those that touch are one stretch, and no change that
+//                overlaps one is in the list
 //   a spot       of the changes of every placed haplotype at one place
 //                written alike, those whose starts and whose ends all lie
 //                within SAME_CHANGE_BP, the stretch of the first of them by
-//                start
+//                start. Of the stretches with no call, those whose starts and
+//                whose ends all lie within the floor, from the first start to
+//                the last end
 //   a list       its changes at each place in place order, words then spot
-//                sorted within a place, two alike at different spots apart; a
-//                place it does not cover is "no call" there
+//                sorted within a place, two alike at different spots apart; then
+//                "no call" at the spot of each stretch it has none over
 //   an allele    a change inside the window whose every member's own change is
 //                of the allele's kind (a gain only an insertion, a loss only a
 //                deletion), within 1 kb of it and of its size within a tenth,
@@ -337,17 +345,14 @@ export function haplotypeFacts(read) {
 //                not, or more than half of those read whole; or one with a
 //                run wholly past an edge, in the 1 kb the graph is cut past
 //                it, with a side of the floor and 1 kb or more, which the
-//                graph draws on the thread its row would light (a deletion
-//                ending where the window starts among them); or one with a
-//                departure with `gap` touching the window, of the floor or more
-//                of the reference or of its own: whether it has a change there
-//                is not known, and where nobody else has one no place says so
+//                graph draws on the thread its row would light (a skip that
+//                ends where the window starts among them)
 const twoFigures = n => {
   const r = Number(n.toPrecision(2))
   return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : r >= 100 ? `~${r} bp` : `${r} bp`
 }
 const edgeWords = c => (c.before && c.after ? ', starting before and ending after this window' : c.before ? ', starting before this window' : c.after ? ', ending after this window' : '')
-const wordsOf = c => `${c.inv ? `${twoFigures(c.refEnd - c.refStart)} inversion` : c.ref === 0 ? `${twoFigures(c.alt)} insertion` : c.alt === 0 ? `${twoFigures(c.ref)} deletion` : `${twoFigures(c.ref)} replaced by ${twoFigures(c.alt)}`}${edgeWords(c)}`
+const wordsOf = c => `${c.inv ? `${twoFigures(c.refEnd - c.refStart)} inversion` : c.ref === 0 ? `adds ${twoFigures(c.alt)}` : c.alt === 0 ? `skips ${twoFigures(c.ref)}` : `${twoFigures(c.ref)} replaced by ${twoFigures(c.alt)}`}${edgeWords(c)}`
 
 // joined as gfa-tabix documents it: small with small, the rest with the rest
 const changing = d => d.altLength !== d.refEnd - d.refStart || d.invertedBp > 0 || d.repeatedBp > 0
@@ -476,13 +481,44 @@ export function writtenLists(read, alleles = []) {
       spots.set(c, (near ?? held.at(-1)).spot)
     }
   }
+  // the stretches of the window that `covered` leaves out
+  const holes = covered => {
+    const gaps = []
+    let at = win.start
+    for (const [a, b] of covered.toSorted((x, y) => x[0] - y[0])) {
+      if (a > at && at < win.end) gaps.push([at, Math.min(a, win.end)])
+      at = Math.max(at, b)
+    }
+    return at < win.end ? [...gaps, [at, win.end]] : gaps
+  }
+  // the stretches each haplotype has no call over
+  const noCalls = new Map(
+    own.map(x => [
+      x.h,
+      merged([
+        ...holes(walkedOf(read, x.h)).filter(([a, b]) => b - a >= floor),
+        ...x.departures.filter(d => d.gap && touchesWin(d, win) && d.altLength >= floor).map(clip),
+        ...places.filter(place => !calledAt(x.covered, x.twice, place, win, x.departures)).map(place => [...place]),
+      ]),
+    ]),
+  )
+  const noCallSpots = new Map()
+  const held = []
+  for (const none of kept.flatMap(x => noCalls.get(x.h)).sort((p, q) => p[0] - q[0] || p[1] - q[1])) {
+    const [a, b] = none
+    const near = held.find(h => a - h.spot[0] <= floor && b - h.least <= floor && h.spot[1] - b <= floor)
+    if (near) [near.least, near.spot[1]] = [Math.min(near.least, b), Math.max(near.spot[1], b)]
+    else held.push({ spot: [a, b], least: b })
+    noCallSpots.set(none, (near ?? held.at(-1)).spot)
+  }
   const bySpot = (p, q) => p.spot[0] - q.spot[0] || p.spot[1] - q.spot[1]
   const lists = kept.map(x => {
-    const items = places.flatMap(([a, b], site) => {
-      const walks = calledAt(x.covered, x.twice, [a, b], win, x.departures)
-      const here = x.changes.filter(c => siteOf(c) === site)
-      return walks ? here.map(c => ({ site, words: wordsOf(c), spot: spots.get(c), change: c })).sort((p, q) => p.words.localeCompare(q.words) || bySpot(p, q)) : [{ site, words: NO_CALL, spot: [a, b] }]
-    })
+    const none = noCalls.get(x.h)
+    const items = x.changes
+      .filter(c => !none.some(([a, b]) => clip(c)[0] < b && a < clip(c)[1]))
+      .map(c => ({ site: siteOf(c), words: wordsOf(c), spot: spots.get(c), change: c }))
+      .concat([...new Set(none.map(n => noCallSpots.get(n)))].map(spot => ({ site: places.length, words: NO_CALL, spot })))
+      .sort((p, q) => p.site - q.site || p.words.localeCompare(q.words) || bySpot(p, q))
     return { h: x.h, items, covered: walkedOf(read, x.h) }
   })
   const byWords = new Map()
@@ -509,22 +545,13 @@ export function writtenLists(read, alleles = []) {
   // the stretches most placed haplotypes walk, read whole or not, and those
   // most of the ones read whole walk
   const most = [[...read.reader.placed].map(h => walkedOf(read, h)), lists.map(l => l.covered)].flatMap(walks => mostWalk(walks, win))
-  const holes = covered => {
-    const gaps = []
-    let at = win.start
-    for (const [a, b] of covered.toSorted((x, y) => x[0] - y[0])) {
-      if (a > at && at < win.end) gaps.push([at, Math.min(a, win.end)])
-      at = Math.max(at, b)
-    }
-    return at < win.end ? [...gaps, [at, win.end]] : gaps
-  }
   const cut = { start: win.start - CUT_CONTEXT_BP, end: win.end + CUT_CONTEXT_BP }
   const drawnPast = h => joinedOf(read.departures.get(h) ?? []).some(r => !touchesWin(r, win) && touchesWin(r, cut) && Math.max(r.ref, r.alt) >= Math.max(floor, FOLD_BP))
   // a haplotype with a no call of the floor or more, of the reference or of its own
   const unknownHere = h => (read.departures.get(h) ?? []).some(d => d.gap && d.refStart <= win.end && d.refEnd >= win.start && Math.max(d.refEnd - d.refStart, d.altLength) >= floor)
-  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (unknownHere(l.h) || holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
+  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
   const gapped = new Set(kept.map(x => x.h).filter(unknownHere))
-  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, gapped, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
+  return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, gapped, noCalls, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
 // the page as rows: each row of the map with its hovers and marks, and the
@@ -571,20 +598,18 @@ const TICK_STEPS = [1000, 2000, 5000, 10_000, 20_000, 50_000, 100_000, 200_000, 
 const rulerDigits = span => ((TICK_STEPS.find(s => span / s <= 6) ?? 1_000_000) >= 10_000 ? 2 : 3)
 
 // a token of a row's name: the change's words, and where it lies where the
-// name says so: "82 kb insertion at 161.61 Mb", "at 161.51–161.59 Mb", "~200
-// bp insertion at 5,000", "no call at 50.80 Mb"; the page's word before
-// "no call", "not aligned", read as it
+// name says so: "adds 82 kb at 161.61 Mb", "at 161.51–161.59 Mb", "adds ~200
+// bp at 5,000", "no call at 50.80 Mb", "no call at 5,001–6,200"
 const tokenOf = token => {
   const mb = /^(.*) at ([\d.]+)(?:–([\d.]+))? Mb$/.exec(token)
   const bp = /^(.*) at ([\d,]+)(?:–([\d,]+))?$/.exec(token)
-  const said = words => (words === 'not aligned' ? NO_CALL : words)
-  return mb ? { words: said(mb[1]), at: [Number(mb[2]), Number(mb[3] ?? mb[2])], unit: 'Mb' } : bp ? { words: said(bp[1]), at: [number(bp[2]), number(bp[3] ?? bp[2])], unit: 'bp' } : { words: said(token) }
+  return mb ? { words: mb[1], at: [Number(mb[2]), Number(mb[3] ?? mb[2])], unit: 'Mb' } : bp ? { words: bp[1], at: [number(bp[2]), number(bp[3] ?? bp[2])], unit: 'bp' } : { words: token }
 }
 // a name's tokens: its changes, comma-separated, a change running past the
-// window keeping its own ", starting before this window", and "and N more
+// window keeping its own ", starting before this window", and ", and N more
 // changes" counting the rest
 const tokensOf = name => {
-  const more = /^(.*) and (\d+) more changes?$/.exec(name)
+  const more = /^(.*), and (\d+) more changes?$/.exec(name)
   const pieces = (more ? more[1] : name).split(', ').reduce((out, p) => (/^(?:starting before|ending after)\b/.test(p) && out.length > 0 ? [...out.slice(0, -1), `${out.at(-1)}, ${p}`] : [...out, p]), [])
   return { listed: pieces.map(tokenOf), more: more ? Number(more[2]) : 0 }
 }
@@ -594,8 +619,9 @@ const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
 
 // a name is a group's words: each listed token a distinct item's, "and N more
 // changes" the rest of its changes, "no call" only where it says where;
-// where a token says where, each member's own change starts there (or the
-// place it has no call at does), to the ruler's precision or the bp
+// where a token says where, each member's own change starts there, to the
+// ruler's precision or the bp, or the stretch it has no call over does, to the
+// bp with its last base too. A row with no change says where each such stretch is
 function nameHolds(name, group, win, digits) {
   const { listed, more } = tokensOf(name)
   const used = new Set()
@@ -606,14 +632,20 @@ function nameHolds(name, group, win, digits) {
   })
   const changes = group.items.filter(x => x.change).length
   const listedChanges = [...used].filter(i => group.items[i].change).length
-  return fits && (changes === 0 ? listed.length > 0 : listedChanges + more === changes)
+  const told = i => listed.some(t => t.words === NO_CALL && placeHolds(t, group, i, win, digits))
+  return fits && (changes === 0 ? listed.length > 0 && group.items.every((_, i) => told(i)) : listedChanges + more === changes)
 }
 // a place as the page writes regions, 1-based: a stretch by its first base, an
 // insertion by the base it follows
 const firstBase = (s, e) => (s === e ? s : s + 1)
 function placeHolds(t, group, k, win, digits) {
-  const starts = ownAt(group, k).map(i => (i.change ? firstBase(i.change.refStart, i.change.refEnd) : firstBase(group.places[i.site][0], group.places[i.site][1])))
   const said = x => (t.unit === 'Mb' ? Number((x / 1e6).toFixed(digits)) : x)
+  const { change, spot } = group.items[k]
+  if (t.at && !change) {
+    const first = said(firstBase(...spot))
+    return t.at[0] === first && t.at[1] === (t.unit === 'Mb' ? first : spot[1])
+  }
+  const starts = ownAt(group, k).map(i => i.change && firstBase(i.change.refStart, i.change.refEnd))
   return !t.at || starts.every(x => said(x) >= t.at[0] && said(x) <= t.at[1])
 }
 
@@ -646,9 +678,9 @@ function hoverHolds(title, own) {
     edges &&
     (said.kind === 'replaced'
       ? same(said.ref, sides.map(c => c.ref)) && same(said.alt, sides.map(c => c.alt))
-      : said.kind === 'deletion'
+      : said.kind === 'skips'
         ? sides.every(c => c.alt === 0) && same(said.size, sides.map(c => c.ref))
-        : said.kind === 'insertion'
+        : said.kind === 'adds'
           ? sides.every(c => c.ref === 0) && same(said.size, sides.map(c => c.alt))
           : said.kind === 'inversion'
             ? same(said.size, sides.map(c => c.refEnd - c.refStart))
@@ -668,7 +700,9 @@ const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt ===
 // COMPLETE_ROWS; no two rows of one name; no haplotype of the reference row
 // with a mark gfa-tabix's haplotypeMarks finds at the floor; each mark drawn
 // with its start and end within SAME_CHANGE_BP of those of each member's own
-// change written as it
+// change written as it; and dashes over each stretch a member has no call over,
+// and over nothing else, by where the page draws them, their two ends within the
+// floor of its own
 const nearBp = (c, m) => Math.abs(c.refStart - m.start) <= SAME_CHANGE_BP && Math.abs(c.refEnd - m.end) <= SAME_CHANGE_BP
 function rowsTruth(model, shown, read, check, L) {
   const rows = shown.rows ?? []
@@ -683,8 +717,7 @@ function rowsTruth(model, shown, read, check, L) {
   // a haplotype's own changes of the floor or more touching the window, read
   // off its departures: each joined run, as a second read holds it whole past
   // an edge, and each departure of the reference's length, with a side at the
-  // floor; and whether its walk covers every place a change lies and each
-  // stretch most placed haplotypes walk
+  // floor
   const floor = read.floorBp
   const reaching = h => {
     const departures = read.departures.get(h) ?? []
@@ -693,7 +726,15 @@ function rowsTruth(model, shown, read, check, L) {
       .map(r => (r.refStart < win.start || r.refEnd > win.end ? (wholeRun(read, h, r)?.run ?? r) : r))
     return [...runs, ...sameLength(departures).filter(r => touchesWin(r, win))].filter(r => reaches(r, floor))
   }
-  const walksPlaces = h => L.places.every(place => calledAt(read.covered.get(h) ?? [], read.passedTwice?.get(h) ?? [], place, win, read.departures.get(h) ?? []))
+  const noCalls = h => L.noCalls.get(h) ?? []
+  const alike = ([a, b], [c, d]) => Math.abs(a - c) <= floor + 1 && Math.abs(b - d) <= floor + 1
+  const dashed = (r, members, name) => {
+    const drawn = r.marks.filter(m => m.look === 'uncalled').map(m => spanOf(m, win)?.map(Math.round) ?? [])
+    const bare = members.flatMap(h => noCalls(h).filter(own => !drawn.some(d => alike(d, own))).map(own => `${h} has no call over ${own.join('-')}, with no dashes`))
+    const over = drawn.flatMap(d => members.filter(h => !noCalls(h).some(own => alike(d, own))).map(h => `dashes over ${d.join('-')}, where ${h} has a call`))
+    const wrong = [...bare, ...over]
+    check('row-dashed', r.about, name, wrong.length === 0, [`${drawn.length} dashed stretches, ${members.reduce((n, h) => n + noCalls(h).length, 0)} own ones of its ${members.length}; ${wrong.length} wrong${wrong.length ? `: ${wrong.slice(0, 3).join('; ')}` : ''}`], undefined, r.src)
+  }
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
   model.rows.forEach((r, i) => {
     const data = rows[i]
@@ -706,15 +747,17 @@ function rowsTruth(model, shown, read, check, L) {
       check('row-members', r.about, 'reference', same, [`${reference.length} with no change at the floor and not left out; the page's row holds ${members.length}${same ? '' : `: ${members.filter(h => !reference.includes(h)).slice(0, 3).join(', ')} not among them, ${reference.filter(h => !members.includes(h)).slice(0, 3).join(', ')} left out`}`], undefined, src)
       // the first row: each member placed, read whole, with a call throughout
       // and with no change of the floor or more
-      const wrong = members.filter(h => !read.reader.placed.has(h) || L.notWhole.includes(h) || L.leftOut.has(h) || !walksPlaces(h) || reaching(h).length > 0)
+      const wrong = members.filter(h => !read.reader.placed.has(h) || L.notWhole.includes(h) || L.leftOut.has(h) || noCalls(h).length > 0 || reaching(h).length > 0)
       check('first-row', r.about, 'reference', wrong.length === 0, [`${wrong.length} of its ${members.length} not placed, not read whole, left out, with no call somewhere or with a change of ${floor} bp or more${wrong.length ? `: ${wrong.slice(0, 3).map(h => `${h} ${reaching(h).slice(0, 1).map(c => `${c.ref} bp replaced by ${c.alt} bp at ${c.refStart}`).join('') || (L.leftOut.has(h) ? 'left out' : 'no call somewhere')}`).join(', ')}` : ''}`], undefined, src)
       const marked = members.filter(h => read.reader.marked?.has(h))
+      dashed(r, members, 'reference')
       check('row-reference-marks', r.about, 'reference', marked.length === 0, [`${marked.length} with a mark of gfa-tabix's haplotypeMarks at the floor${marked.length ? `: ${marked.slice(0, 3).join(', ')}` : ''}`], undefined, src)
     } else {
-      // a drawn row's every member has a change of the floor or more, or is not
-      // aligned at some place
-      const bare = members.filter(h => reaching(h).length === 0 && walksPlaces(h))
-      check('row-change', r.about, name, bare.length === 0, [`${bare.length} of its ${members.length} with no change of ${floor} bp or more, aligned at every place${bare.length ? `: ${bare.slice(0, 3).join(', ')}` : ''}`], undefined, src)
+      // a drawn row's every member has a change of the floor or more, or no call
+      // over some stretch
+      const bare = members.filter(h => reaching(h).length === 0 && noCalls(h).length === 0)
+      check('row-change', r.about, name, bare.length === 0, [`${bare.length} of its ${members.length} with no change of ${floor} bp or more and a call throughout${bare.length ? `: ${bare.slice(0, 3).join(', ')}` : ''}`], undefined, src)
+      dashed(r, members, name)
       const g = bySet.get(members.join(','))
       if (g) drawnGroups.push(g)
       const near = g ? undefined : groups.map(x => ({ x, both: x.haplotypes.filter(h => members.includes(h)).length })).sort((a, b) => b.both - a.both)[0]?.x
@@ -940,10 +983,16 @@ const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allel
 const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|with a call|not read whole|with no call|sites?|variants?|carried)\b|^Each thread is one route through the graph/
 const counts = s => ROW_OR_COUNT.test(s.text)
 
-// a claim the page no longer makes, by where it is shown and what it says:
+// what only an outside source can say of a haplotype, which can have elsewhere
+// what its walk skips. The names of alleles that a cited paper describes, and
+// what the page says of a locus, are named by hubsPage.mjs before this reads
+// them, and the words of an allele's card are held to its entry
+const CALLED = /\b(?:deletions?|insertions?|deleted|inserted)\b/i
+
+// a claim the page does not make, by where it is shown and what it says:
 // any share or count of haplotypes, the headline and reading sentences, a
-// count row, an allele card's carriers and a cause of a failed drawing the
-// page does not know
+// count row, an allele card's carriers, a cause of a failed drawing the page
+// does not know and a deletion or an insertion read off the walks
 const REMOVED = [
   ['share', s => !s.place.startsWith('svg') && s.place !== 'p.ui-allele' && /(?:^|[\s(<])(?:<1%|[Uu]nder 1%|\d+%)/.test(s.text)],
   ['fewer than 1%', s => /fewer than (?:1|\{p\})%|\(1%\)/.test(s.text)],
@@ -956,6 +1005,7 @@ const REMOVED = [
   ['pointer to the alignment view', s => s.place === NOTE && s.text.includes(SYNTENY_LINK)],
   ['count of folded sites', s => s.place === 'svg text' && /\b(?:sites?|variants?) under \S+ (?:\S+ )?(?:folded|hidden)\b/.test(s.text)],
   ['a cause of a failed drawing the page does not know', s => s.text === 'The graph could not be cut here.'],
+  ['a deletion or insertion that no outside source calls', s => s.place !== 'p.ui-allele' && CALLED.test(s.text)],
 ]
 export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, is]) => is(s)).map(([what]) => ({ s, what })))
 

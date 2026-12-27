@@ -27,32 +27,32 @@ export function templater(samples, references = []) {
 // jb2hubs' page as a small grammar, so its lists of any length and order read
 // as one template each while a new word, or a number its verb disagrees with,
 // stands out. A change mark's own hover keeps its words
-const CHANGE = /\{bp\}(?:–\{bp\})? (?:deletion|insertion|duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?|\{bp\}(?:–\{bp\})? realigned(?:, \{bp\} (?:shorter|longer))?/g
-const listed = t => t.replace(CHANGE, '{change}').replace(/(\{change\}|no call|not aligned|rarer change|another route)(?:, \1)+/g, '$1')
+const CHANGE = /(?:skips|adds) ~?\{bp\}(?:–~?\{bp\})?|\{bp\}(?:–\{bp\})? (?:duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?/g
+const listed = t => t.replace(CHANGE, '{change}').replace(/(\{change\}|no call)(?:, \1)+/g, '$1')
 const number = s => Number(s.replaceAll(',', ''))
 
 // a row's name: its items joined by ", ", each a change, a state or a cited
 // allele, an item's edge words after it, any of them placed with " at ";
-// "and N more changes" after the first, and in its hover and label the
+// ", and N more changes" after the first, and in its hover and label the
 // haplotype among its members
 const ROW_PLACES = new Set(['span.ui-lane-name', 'span.ui-lane-name@title', 'button.ui-lane@aria-label'])
 const SIZE = '~?\\{bp\\}(?:–~?\\{bp\\})?'
 const AT = '(?: at (?:\\{bp\\}|\\{n\\}(?:–\\{n\\})?))?'
 const ROW_ITEM = new RegExp(
-  `^(?:~?\\{change\\}|${SIZE} replaced by ${SIZE}|no call|not aligned|another change|rarer change|another route|change running past the window's (?:start|end)|\\{allele\\}|\\{allele change\\})${AT}$`,
+  `^(?:~?\\{change\\}|${SIZE} replaced by ${SIZE}|no call|\\{allele\\}|\\{allele change\\})${AT}$`,
 )
 const ROW_EDGE = new RegExp(`^(?:starting before this window|ending after this window|starting before and ending after this window)${AT}$`)
 const ROW_TAIL = /, \{hap\} among them$/
-const MORE = / and ([\d,]+) more (changes?)(?=, \S+ among them$|$)/
+const MORE = /, and ([\d,]+) more (changes?)(?=, \S+ among them$|$)/
 function rowName(text, t) {
   const among = ROW_TAIL.exec(t)?.[0] ?? ''
   const name = listed(t.slice(0, t.length - among.length))
   const more = MORE.exec(text)
-  const tail = / and \{n\} more changes?$/.exec(name)?.[0] ?? ''
+  const tail = /, and \{n\} more changes?$/.exec(name)?.[0] ?? ''
   const items = name.slice(0, name.length - tail.length).split(', ')
   const agrees = !tail || (!!more && (number(more[1]) === 1) === (more[2] === 'change'))
   const parsed = items.every((item, i) => ROW_ITEM.test(item) || (i > 0 && ROW_EDGE.test(item) && !ROW_EDGE.test(items[i - 1])))
-  return agrees && parsed ? `{changes}${tail ? ' and {n} more changes' : ''}${among}` : undefined
+  return agrees && parsed ? `{changes}${tail ? ', and {n} more changes' : ''}${among}` : undefined
 }
 
 export const pageTemplate = (place, text, template) => {
