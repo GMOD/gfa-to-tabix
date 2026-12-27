@@ -56,10 +56,16 @@
 #   referencegap  a run of N in the reference written as lost: "50 kb replaced by 1 kb" on 459 at chr2:97.44 Mb
 #   besidegap     a jump 1 bp from contig the graph lacks written as a deletion: "4.6 kb deletion" on fly's GUM_HiFi,
 #                 whose contig has the 4.6 kb in the 457 kb before it
-#   movedcopy     a copy the graph moved written as lost: "4.9 kb deletion, 4.9 kb insertion" of 217 haplotypes at HBG1
-#                 and HBG2, whose contigs have both genes in line with GRCh38
-#   movedpastedge whose copy the graph moved read off the window alone: "24 kb deletion" of 107 haplotypes at
-#                 chr15:75.26-75.34 Mb, 16 of which have those 24 kb just before the window
+#   movedcopy     a copy the graph moved written as lost, the list of them ignored: "4.9 kb deletion, 4.9 kb insertion" of
+#                 217 haplotypes at HBG1 and HBG2, whose contigs have both genes in line with GRCh38
+#   listnameout   one haplotype that the hosted list of moved copies names forgotten, so said to have lost what it has
+#   listnamein    one that lacks 1 kb or more, and that no line names, taken for one that a line names
+#   listunread    a hosted list that can't be read taken for an empty one, so that each loss stands
+#   listunasked   the page asks for its rows without naming its hosted list
+#   unknownalike  a haplotype with the floor or more where it has no call, and with no change, in the first row, "No change
+#                 of 50 bp or more"
+#   movedpastedge whose copy the graph moved read off the window alone, of a dataset with no hosted list: "8.6 kb
+#                 deletion" of 14 of fly's 28 at chr3R:2.64-2.67 Mb, which have those 8.6 kb just past the window
 #   gappedalike   a window with no row counted as if its haplotypes with a gap were alike: NPHP1, where the graph
 #                 lacks over 60 kb of 331 of 457, drawn as one path with nothing said
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
@@ -257,6 +263,17 @@ case $fault in
   const placed = placedBy(result)
 ' ;;
   movedcopy) plant "$p/pangenomeWalkForms.ts" 'await withoutMovedCopies(read.haplotypes, window).catch(' 'await Promise.resolve(read.haplotypes).catch(' ;;
+  listnameout) plant "$p/pangenomeMovedCopies.ts" 'return withoutMovedCopies(haplotypes, listed)' 'const said = withoutMovedCopies(haplotypes, listed)
+    const one = said.findIndex((h, i) => !h.haplotype.startsWith("CHM13") && h.departures.some((d, k) => d.gap && !haplotypes[i].departures[k].gap))
+    return said.map((h, i) => (i === one ? haplotypes[i] : h))' ;;
+  listnamein) plant "$p/pangenomeMovedCopies.ts" 'return withoutMovedCopies(haplotypes, listed)' 'const said = withoutMovedCopies(haplotypes, listed)
+    const lacks = said
+      .filter(h => !h.haplotype.startsWith("CHM13"))
+      .flatMap(h => h.departures.filter(d => !d.gap && d.altLength === 0 && d.refEnd - d.refStart >= 1000).map(d => ({ start: d.refStart, end: d.refEnd, copies: [], haplotypes: [h.haplotype] })))
+    return withoutMovedCopies(said, lacks.slice(0, 1))' ;;
+  listunread) plant "$p/pangenomeMovedCopies.ts" 'throw opts.signal?.aborted ? e : new MovedCopiesUnread(e)' 'return []' ;;
+  listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, region, signal, hooks)' 'readWalks({ walksUrl: dataset.walksUrl }, region, signal, hooks)' ;;
+  unknownalike) plant "$p/pangenomeWalkForms.ts" 'read.filter(h => unknownIn(h))' 'read.filter(() => false)' ;;
   movedpastedge) plant "$p/pangenomeMovedCopies.ts" '    const moved = await Promise.all(near.map(movedAt))' '    const moved = near.map(c => new Map(haplotypes.map(h => [h.haplotype, movedPieces(h.departures, c)])))' ;;
   gappedalike) plant "$p/pangenomeAnswer.ts" 'members: f.members.filter(h => !gapped.has(h)),' 'members: f.members,' ;;
   referencegap) plant "$p/pangenomeWalkForms.ts" 'await referenceGapsIn(walks, region.chrom, signal)' '[] as [number, number][]' ;;

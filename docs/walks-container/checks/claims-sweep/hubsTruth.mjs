@@ -37,6 +37,8 @@
 // alone. AMY1 has lanes of its own, whose bands are alignments held to the
 // sequences in jb2hubs' build, and their link may stand there (ownLanes).
 
+import { holdsSkip } from './moved.mjs'
+
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
 // one change's breakpoints jitter between assemblies: truvari bench matches
@@ -336,7 +338,10 @@ export function haplotypeFacts(read) {
 //                run wholly past an edge, in the 1 kb the graph is cut past
 //                it, with a side of the floor and 1 kb or more, which the
 //                graph draws on the thread its row would light (a deletion
-//                ending where the window starts among them)
+//                ending where the window starts among them); or one with a
+//                departure with `gap` touching the window, of the floor or more
+//                of the reference or of its own: whether it has a change there
+//                is not known, and where nobody else has one no place says so
 const twoFigures = n => {
   const r = Number(n.toPrecision(2))
   return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : r >= 100 ? `~${r} bp` : `${r} bp`
@@ -515,8 +520,11 @@ export function writtenLists(read, alleles = []) {
   }
   const cut = { start: win.start - CUT_CONTEXT_BP, end: win.end + CUT_CONTEXT_BP }
   const drawnPast = h => joinedOf(read.departures.get(h) ?? []).some(r => !touchesWin(r, win) && touchesWin(r, cut) && Math.max(r.ref, r.alt) >= Math.max(floor, FOLD_BP))
-  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
-  const gapped = new Set(kept.map(x => x.h).filter(h => (read.departures.get(h) ?? []).some(d => d.gap && Math.min(d.refEnd, win.end) - Math.max(d.refStart, win.start) >= floor)))
+  // one with an empty list and a no call of the floor or more
+  const unknownHere = h => (read.departures.get(h) ?? []).some(d => d.gap && d.refStart <= win.end && d.refEnd >= win.start && Math.max(d.refEnd - d.refStart, d.altLength) >= floor)
+  const unknown = new Set(lists.filter(l => l.items.length === 0 && unknownHere(l.h)).map(l => l.h))
+  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (unknown.has(l.h) || holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
+  const gapped = new Set(kept.map(x => x.h).filter(h => unknown.has(h) || (read.departures.get(h) ?? []).some(d => d.gap && Math.min(d.refEnd, win.end) - Math.max(d.refStart, win.start) >= floor)))
   return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, gapped, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
@@ -985,6 +993,15 @@ export function pageTruth(strings, read, shown = {}) {
   const check = (part, text, h, ok, there, bounds, on = []) =>
     out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, family: familyOfPart(part), on: [...strings.filter(s => s.text === text), ...on], ...(bounds ? { bounds } : {}) })
   for (const { s, what } of removedClaims(strings)) check('removed', s.text, what, false, [`the page no longer states ${what}`], undefined, [s])
+  // the hosted list of moved copies, by the lines whose stretch the read holds
+  // whole: the stretch holds what each haplotype it names skips, else the page
+  // and this check both take that for a loss. And where the list can't be read
+  // any change may be false, so no row states one
+  for (const l of (read.listed ?? []).filter(l => l.stretch[0] >= window.start && l.stretch[1] <= window.end)) {
+    const not = [...l.haplotypes].filter(h => read.departures.has(h) && !holdsSkip(read.departures.get(h), l))
+    check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names skip nothing inside it, or 1 kb or more past its edge${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
+  }
+  if (read.listUnread) for (const r of model.rows.slice(1)) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
   // the message exactly where the rows are refused; there no row, and the
   // graph with its sentence only where the fold is drawable. With the rows
   // sound, GRAPH_REFUSED exactly where the graph is refused, and no graph

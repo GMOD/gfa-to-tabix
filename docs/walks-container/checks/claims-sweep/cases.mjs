@@ -3,8 +3,11 @@
 // strings are rebuilt from its own modules (pangenomeWalkForms, pangenomePanels, pangenomeProse, pangenomeComplex) as
 // PangenomeMap.tsx and PangenomeRegionBox.tsx lay them out, the page reading a case as a walk file whose window read
 // is `haplotypes` and whose every other read is `wide` (else the same), which the checker takes as its own wider
-// read; no case draws a graph. A case with `red` is a false page, red on that check alone. Exits 1 where any case has a red, and prints each red as "  red <check> ...".
+// read; no case draws a graph. A case with `list` reads a hosted list of moved copies too, made here as bgzip writes it;
+// those run where the page reads hosted lists. A case with `red` is a false page, red on that check alone. Exits 1 where any case has a red, and prints each red as "  red <check> ...".
+import { gzipSync } from 'node:zlib'
 import { OWN_LANES, pageTruth } from './hubsTruth.mjs'
+import { LAST_BLOCK, askForms, movedLines, movedUnknown } from './moved.mjs'
 
 const dir = process.argv[2]
 const src = f => import(`${dir}/src/pangenome/${f}.ts`)
@@ -19,13 +22,29 @@ const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) =>
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
 const STATE_TITLES = { uncalled: 'No call here' }
 
-async function strings({ haplotypes, window, wide = haplotypes, alleles = [], fold = [], links = [] }) {
+// a list of moved copies as bgzip writes it: rows of the stretch, the copies and the haplotypes that `many` made
+const listOf = (rows, graph = 'g') => Buffer.concat([gzipSync(`# graph:Z:${graph} reference:Z:GRCh38\n${rows.map(([stretch, copies, names]) => ['c', ...stretch.split('-'), stretch, copies, names.map(h => h.haplotype).join(' ')].join('\t')).join('\n')}\n`), LAST_BLOCK])
+
+async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, alleles = [], fold = [], links = [] }) {
+  const header = { graph: 'g', references: ['GRCh38'], haplotypes: raw.map(h => h.haplotype) }
   const walks = {
-    getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes }),
-    getFormsForRange: async () => wide,
-    getHeader: async () => ({ references: ['GRCh38'], haplotypes: haplotypes.map(h => h.haplotype) }),
+    getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes: raw }),
+    getFormsForRange: async () => rawWide,
+    getHeader: async () => header,
+    getReferenceSequences: async () => ['GRCh38#0#c'],
   }
-  const forms = await wf.walkFileForms(walks, { chrom: 'c', ...window })
+  let listed = []
+  let listUnread
+  try {
+    listed = list ? (movedLines(list, { graph: 'g', reference: 'GRCh38', sequences: new Set(['c']), haplotypes: new Set(header.haplotypes) }).get('c') ?? []) : []
+  } catch (e) {
+    listUnread = e.message
+  }
+  const marked = hs => hs.map(h => ({ ...h, departures: movedUnknown(h.departures, listed.filter(l => l.haplotypes.has(h.haplotype))) }))
+  const [haplotypes, wide] = [marked(raw), marked(rawWide)]
+  const pageList = list && new gt.MovedCopiesFile({ file: { readFile: async () => list }, walks })
+  const forms = await askForms(wf.walkFileForms, walks, pageList, { chrom: 'c', ...window }).catch(e => (listUnread ? undefined : Promise.reject(e)))
+  if (!forms) return { strings: [] }
   const structural = panels.structuralPanel(forms, { windowBp: window.end - window.start, alleles })
   const complex = tooManyUnplaced(forms.aligned, structural?.rows ?? forms.forms)
   const panel = complex ? undefined : structural
@@ -51,6 +70,8 @@ async function strings({ haplotypes, window, wide = haplotypes, alleles = [], fo
     window,
     asked: window,
     floorBp,
+    listed,
+    listUnread,
     walkForms: forms,
     reader: { placed: placedSet, pastEdge: placing.pastEdge, minCarriers: placing.minCarriers, marked: new Set([...placedSet].filter(h => haplotypeMarks(haplotypes.find(x => x.haplotype === h).departures, { floorBp, window }).length > 0)) },
     departures: new Map(haplotypes.map(h => [h.haplotype, h.departures])),
@@ -75,6 +96,22 @@ const OWN_FOLD = [['summary', OWN_LANES], ['p.ui-hint', 'Not every match is draw
 const OWN_LINK = { text: 'Multiway synteny ↗', href: 'https://x/?session=spec-{"track":"hprc_amy1_ribbons"}' }
 const WALK_LINK = { text: 'Multiway synteny ↗', href: 'https://x/?session=spec-{"track":"hprc_v2_1_walk_lanes"}' }
 
+// 5 kb that the graph has 40 haplotypes skip, with 5 kb of their own 1 kb on: 20 of them have those 5 kb, and 20 lack them
+// and have others. And 5 kb that all have and the graph took out of line with the reference, among them 5 with no other change
+const SKIP = [change(20_000, 25_000, 0), change(26_000, 26_000, 5000)]
+const [HAVE, LACK] = ['HAVE', 'LACK'].map(name => many(20, name, SKIP))
+const SKIPPING = { window: { start: 0, end: 100_000 }, haplotypes: [...many(300, 'REF'), ...HAVE, ...LACK] }
+const [ONE, OTHER, BARE] = [[120, 'ONE', [change(6000, 6300, 0)]], [75, 'OTHER', [change(15_000, 15_400, 0)]], [5, 'BARE', []]].map(([n, name, more]) => many(n, name, [change(10_000, 10_000, 5000), ...more]))
+const LISTED = [
+  { name: 'a skip and a copy of haplotypes that the list names, and of others', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', HAVE]]), says: '5 kb deletion, 5 kb insertion' },
+  // the haplotypes named have 3 kb more where no copy stands, a gain, and every other one 40 bp where one does, too short
+  // to be it
+  { name: 'gains of haplotypes that the list names, beside their copy', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'CUT', [change(40_000, 42_000, 0)]), ...HAVE.map((h, i) => ({ ...h, departures: [...SKIP, ...(i % 2 ? [change(40_050, 40_050, 40)] : []), change(60_000, 60_000, 3000)] }))], list: listOf([['20000-25000', '26000-26000 40000-40100', HAVE]]), says: '3 kb insertion' },
+  { name: 'a stretch a base too narrow for the skip, with a small one inside', window: { start: 0, end: 100_000 }, haplotypes: [...many(300, 'REF'), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(28_000, 28_040, 0)] }))], list: listOf([['20001-30000', '26000-26000', HAVE]]), red: 'list-holds' },
+  { name: 'a line that names one who skips nothing there', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', [...HAVE, ...many(1, 'REF')]]]), red: 'list-holds' },
+  { name: 'a list made for another graph', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', HAVE]], 'other') },
+  { name: 'a copy that all have, some with no other change', window: { start: 5000, end: 25_000 }, haplotypes: [...ONE, ...OTHER, ...BARE], list: listOf([['1000-2000', '10000-10000', [...ONE, ...OTHER, ...BARE]]]), says: '~300 bp deletion' },
+]
 const CASES = [
   // a 5 bp deletion across the start, its second read also holding a 300 bp insertion joined to the 2 kb deletion after
   // it: the page took that larger run, of the other size class, for the 5 bp one and stated the 2 kb deletion twice
@@ -152,9 +189,10 @@ const CASES = [
   ].map(c => ({ window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...Array.from({ length: 30 }, (_, k) => many(1, `ALONE${k}_`, [change(500 + 600 * k, 500 + 600 * k, 1000)])).flat()], fold: OWN_FOLD, says: 'Changes here are not listed.', ...c })),
 ]
 let reds = 0
-for (const c of CASES) {
+const hosted = wf.walkFileForms.length > 4
+for (const c of [...CASES, ...(hosted ? LISTED : [])]) {
   const { strings: said, read, shown } = await strings(c)
-  const held = pageTruth(said, read, shown)
+  const held = read ? pageTruth(said, read, shown) : []
   const differing = held.filter(h => h.verdict !== 'same')
   // a case with `red` must fail that check and no other
   const red = c.red === undefined ? differing : differing.length > 0 && differing.every(h => h.c.part === c.red) ? [] : [...differing, { c: { part: 'case', text: c.name }, there: `expected only ${c.red} red` }]
@@ -162,5 +200,37 @@ for (const c of CASES) {
   console.log(`case ${c.name}: ${held.length} verdicts, ${red.length} red${found ? '' : `, never says "${c.says}"`}`)
   for (const r of red) console.log(`  red ${r.c.part} ${JSON.stringify(r.c.text).slice(0, 120)} :: ${JSON.stringify(r.there).slice(0, 200)}`)
   reds += red.length + (found ? 0 : 1)
+}
+// lists that nobody may go by: this check refuses each, and so does the page's reader
+if (hosted) {
+  const text = '# graph:Z:g reference:Z:GRCh38\nc\t10\t30\t10-20\t30-30\tA#1 B#1\n'
+  const zipped = (from, to) => Buffer.concat([gzipSync(text.replace(from, to)), LAST_BLOCK])
+  const header = { graph: 'g', references: ['GRCh38'], haplotypes: ['A#1', 'B#1'] }
+  const walks = { getHeader: async () => header, getReferenceSequences: async () => ['GRCh38#0#c'] }
+  const LISTS = [
+    ['whole and of this graph', zipped('', ''), true],
+    ['of another graph', zipped('Z:g', 'Z:h')],
+    ['on another reference', zipped('Z:GRCh38', 'Z:CHM13')],
+    ['with no header', zipped(/^#.*\n/, '')],
+    ['on a sequence the walk file lacks', zipped('\nc\t', '\nd\t')],
+    ['of a haplotype the walk file lacks', zipped('B#1', 'C#1')],
+    ['of no haplotype', zipped('A#1 B#1', '')],
+    ['with a stretch that ends where it starts', zipped('10-20', '10-10')],
+    ['with a copy that ends before it starts', zipped('30-30', '30-29')],
+    ['with a column missing', zipped('\t30-30', '')],
+    ['with a column too many', zipped('B#1', 'B#1\tx')],
+    ['ending within a line', zipped(/\n$/, '')],
+    ['without its last block', gzipSync(text)],
+    ['cut within a block', zipped('', '').subarray(0, 40)],
+  ]
+  for (const [what, bytes, good] of LISTS) {
+    const own = async () => movedLines(bytes, { graph: 'g', reference: 'GRCh38', sequences: new Set(['c']), haplotypes: new Set(header.haplotypes) })
+    const pages = async () => new gt.MovedCopiesFile({ file: { readFile: async () => bytes }, walks }).getMovedCopies('c')
+    const [ownReads, pageReads] = await Promise.all([own, pages].map(f => f().then(() => true, () => false)))
+    const wrong = [ownReads !== !!good && 'this check', pageReads !== !!good && "the page's reader"].filter(Boolean)
+    console.log(`case a list ${what}: ${good ? 'read' : 'refused'}${wrong.length > 0 ? `, not by ${wrong.join(' and ')}` : ''}`)
+    if (wrong.length > 0) console.log(`  red list-refused ${what} :: ${wrong.join(' and ')}`)
+    reds += wrong.length
+  }
 }
 process.exit(reds > 0 ? 1 : 0)

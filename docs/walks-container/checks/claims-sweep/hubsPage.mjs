@@ -286,7 +286,8 @@ export async function hubsPage(dir, walksPath) {
     let drawing = { data: undefined, error: undefined }
     const state = {
       asked,
-      walkForms: async ({ region }) => {
+      walkForms: async ({ region, movedCopiesUrl }) => {
+        if (movedCopiesUrl !== dataset.movedCopiesUrl) throw new Error(`the page asked for its rows with ${movedCopiesUrl ?? 'no'} list of moved copies, not ${dataset.movedCopiesUrl}`)
         if (!forms || region.start !== w.start || region.end !== w.end) throw new Error(`the page asked ${region.chrom}:${region.start}-${region.end}, not the read's window`)
         return forms
       },

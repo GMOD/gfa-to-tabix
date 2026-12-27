@@ -63,6 +63,18 @@ if [ -n "$hubs" ]; then
 fi
 declare -A swept=()
 work=$(mktemp -d "${TMPDIR:-/tmp}/claims-gate.XXXXXX")
+# the hosted list of moved copies of each dataset that has one (movedCopiesUrl), fetched once for every read below. One
+# that can't be fetched fails the gate, since its page then reads no window. LISTS: a folder with lists to go by instead
+declare -A list_of=()
+if [ -n "$hubs" ]; then
+  hosted=$(cd "$hubs" && node -e "import('./src/pangenome/pangenomeDataset.ts').then(m => { for (const d of m.PANGENOME_DATASETS) if (d.movedCopiesUrl) console.log(d.id, d.movedCopiesUrl) })")
+  while read -r id url; do [ -z "$id" ] || list_of[$id]=$url; done <<< "$hosted"
+  if [ -z "${LISTS:-}" ]; then
+    export LISTS=$work/lists
+    mkdir "$LISTS"
+    for url in "${list_of[@]}"; do curl -fsS --retry 3 -o "$LISTS/${url##*/}" "$url" || true; done
+  fi
+fi
 cat > "$work/package.json" <<EOF
 {
   "private": true,
@@ -261,8 +273,10 @@ if [ -n "$hubs" ]; then
   refn=GRCh38#0#chr2:97430000-97500000
   # HBG1 and HBG2, one of which the graph has 342 haplotypes skip and hold beside
   hbg=GRCh38#0#chr11:5242862-5260114
-  # one that starts past the copy of 16 haplotypes and holds the 24 kb that they skip
-  pastcopy=GRCh38#0#chr15:75264811-75337642
+  # 1.9 kb, an SVA, that 215 haplotypes lack, each with another of its family 1.7 kb on: a loss
+  sva=GRCh38#0#chr6:33050000-33070000
+  # where every haplotype has the 22 kb that the graph has it skip 24 kb before this window: 68 have no other change
+  copyalone=GRCh38#0#chr11:1937667-1941867
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -334,8 +348,20 @@ if [ -n "$hubs" ]; then
   caseplant nomargin nomargin row-members
   # contig the graph lacks, or N in the reference, states no change
   page leftoutchange leftoutchange "$leftout" row-members
+  # a copy the graph moved is no loss: by the dataset's hosted list, which names the haplotypes, or by the stretches of
+  # moved-copies.tsv where it has none (movedpastedge, below)
   page movedcopy movedcopy "$hbg" row-members
-  page movedpastedge movedpastedge "$pastcopy" row-members
+  if [ -n "${list_of[hprc]:-}" ]; then
+    page listnameout listnameout "$hbg" row-members
+    page listnamein listnamein "$sva" row-members
+    page unknownalike unknownalike "$copyalone" complex
+    caseplant unknownrow unknownalike first-row
+    # the page may not go by a list it can't read, nor may the gate pass without one, nor the page forget to name it
+    mkdir "$work/nolists"
+    LISTS=$work/nolists page listunread listunread "$hbg" list-unread
+    LISTS=$work/nolists plant nolist none forms off "$hbg" 'forms|window|read:lost'
+    plant listunasked listunasked forms off "$hbg" 'forms|page|read:lost'
+  fi
   page referencegap referencegap "$refn" complex-rows
   # nor is a window with no row one where they are alike
   page gappedalike gappedalike "$nphp1" complex
@@ -405,11 +431,14 @@ if [ -n "$hubs" ]; then
   flygarnet=dm6#0#chrX:13720000-13745000
   flycyp6g1wide=dm6#0#chr2R:12172500-12202500
   flybesidegap=dm6#0#chr2L:2220000-2236000
+  # one that ends short of the 8.6 kb that it has haplotypes skip
+  flypastcopy=dm6#0#chr3R:2643183-2673798
   on fly flyalleletext alleletext "$flygarnet" allele-text
   on fly citationyear citationyear "$flygarnet" allele-text
   on fly genedouble genedouble "$flycyp6g1wide" gene-named
   on fly allelemoved allelemoved "$flygarnet" row-place
   on fly besidegap besidegap "$flybesidegap" row-members
+  [ -n "${list_of[fly]:-}" ] || on fly movedpastedge movedpastedge "$flypastcopy" row-members
   # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to
   # their entries. No row there names its allele (the walks make rpm1-null and the RPS5 deletion replacements, and a
   # walk page names only a pure loss), so allelemoved has no row to move
