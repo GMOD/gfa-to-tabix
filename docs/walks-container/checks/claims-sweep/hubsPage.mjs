@@ -25,6 +25,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+import { loopGenes } from './loopGenes.mjs'
+
 const STUBS = {
   swr: `export const LIVE_QUERY = {}
 export function useSWRImmutable(key) { return globalThis.claimsPage.swr(key) }`,
@@ -239,7 +241,7 @@ async function folder(dir, walksUrl) {
       const full = plain.tables && cut.abridgedWalks(plain.tables).some(w => w.haplotype === haplotype) ? await cut.readWindow(file, region, [haplotype], haplotypes) : plain
       const fold = full.tables ? foldThreads(loadGraph(full.tables, name), FOLD_BELOW_BP) : foldThreadRuns(full.runs, FOLD_BELOW_BP, { name })
       const nodes = fold.graph?.nodes.length
-      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes, branches: branches(fold.graph.edges), held: heldBy(fold.graph.paths ?? []) }
+      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes, branches: branches(fold.graph.edges), held: heldBy(fold.graph.paths ?? []), loops: fold.graph.nodes.filter(n => n.carriers?.length).map(n => ({ length: n.length, carriers: n.carriers })) }
     } catch (e) {
       return e?.regionTooLarge ? { refused: true, reason: String(e.message).slice(0, 120) } : { refused: false, error: String(e?.message ?? e).slice(0, 120) }
     }
@@ -263,6 +265,9 @@ export async function hubsPage(dir, walksPath) {
   // there. `misread` haplotypes, left out at CFHR, HP and others for the same fault, are read here too, and so is a
   // locus whose page reads no walks, its own lanes in their place, with a figure (dog AMY2B) or alone (SMN)
   const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined, misread: undefined, lanes: l.lanes?.figure || l.lanes?.alone ? undefined : l.lanes })) }
+  // the names a loop of the drawing may have, where the dataset has gene files for its haplotypes
+  const { haplotypeGenesUrl } = dataset.graphBrowser ?? {}
+  const loopNames = haplotypeGenesUrl ? await loopGenes(dir, haplotypeGenesUrl) : undefined
   // the page's name for its reference, and the walk file's, which the graph's words use
   const references = [dataset.reference.label, ...(await m.walkFile(walksUrl).getHeader()).references]
   const examples = m.pangenomeExamples(dataset)
@@ -299,7 +304,9 @@ export async function hubsPage(dir, walksPath) {
     // a drawing that failed but was not refused, a timeout or a lost fetch,
     // leaves the page its rows and an error, and the fold unjudged
     const unrefused = drawing.error !== undefined && !drawing.error.regionTooLarge
-    const fold = request && (unrefused ? { unknown: String(drawing.error.message).slice(0, 200) } : await foldOf(request))
+    const { loops = [], ...fold } = (request && (unrefused ? { unknown: String(drawing.error.message).slice(0, 200) } : await foldOf(request))) ?? {}
+    const onLoop = loopNames && drawing.data ? await loopNames(loops) : () => false
+    const pageGenes = new Set((answer.genes ?? []).map(g => g.symbol))
     const markup = render(state)
     // the page's links as rendered
     const links = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)/g)].map(([, href, text]) => ({ href: decode(href), text: decode(text).trim() }))
@@ -313,14 +320,14 @@ export async function hubsPage(dir, walksPath) {
       rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })),
       alleles: answer.alleles ?? [],
       drawn: !!drawing.data,
-      fold,
+      fold: request && fold,
       request: request && { haplotype: request.haplotype, haplotypes: request.haplotypes ?? [], placed: request.placed ?? [], lit: request.lit ?? [] },
       swatches: drawing.data?.lit ?? [],
       links: links(markup),
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,
-      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: named(text, s.place) }))),
+      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))),
     }
   }
 }

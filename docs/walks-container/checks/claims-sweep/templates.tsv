@@ -61,6 +61,8 @@
 #                   another view. Where the rows are sound the graph is drawn wherever its fold is not refused (the
 #                   worker's 100 nodes), and where it is refused the rows stand and "The graph is not drawn here."
 #                   takes the graph's place
+#   {loop gene}     a gene on a loop off the reference, which the page does not know from the reference: a name
+#                   loopGenes.mjs reads for itself in the gene files of the haplotypes on that loop, else unlisted
 #   pageGenes       "{gene} (partly in view)" and "{gene}", bandage-core 29.0.0's label of a gene the drawing holds
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
@@ -339,6 +341,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} …	hubs-graph-genes	no	none	
+[svg text] {loop gene}	hubs-loop-genes	no	consistency:pageGenes	
 [svg text] {gene} +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} (partly in view) +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
