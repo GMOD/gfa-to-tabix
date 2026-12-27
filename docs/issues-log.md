@@ -2402,3 +2402,27 @@ Where the findings have come from so far, and the rule each gives:
   the centromere as a knot (`ada:~/work/chrom-render-1218/`). Fix: open,
   a precomputed events level under ADR 0011
   (`agent-docs/ideas/waiting-on-a-call/walk-file-overview-tier.md`)
+- **2026-12-26, no wide view of a few named haplotypes.** The user asked for
+  tubes and rows of named haplotypes at 1 Mb and up from the hosted HPRC
+  v2.1 MC GRCh38 walk file. The graph tier has no walks and the events file
+  no path order, so `read_gfa(fold = )` read every step of each haplotype:
+  5 Mb of the MHC in four haplotypes took 11.6 s. Source: the user, on the
+  hosted file. Two reader fixes came first (ggbandage 5e4187c, ggtubemap
+  3bdd210): a median 2.4 s at 5 Mb and 5.1 s at 10 Mb, 13.7 s at worst. A
+  chromosome of 463 haplotypes is still out of reach. Fix: a coarse walk
+  file ([ADR 0026](adr/0026-a-coarse-walk-file.md)); the walk file, format 8
+  and the hosted bytes stay. The trial's file, opened as format 8, drew
+  made-up insertions, counted 464 haplotypes on a base that 1 has and drew
+  2.5 Mb for 200 kb, while both format checkers passed it. Guard: a first
+  word that released readers refuse, a header a reader has to check, and
+  `check-coarse.py` with its planted faults
+- **2026-12-27, the first `coarse` had the gaps the wrong way round.** It
+  refused a walk file that states `nRuns:i:` and took one that does not, so
+  the files it wrote could draw a gap as a deletion and none said so. It
+  also stated the lines left out of its own graph as `leftout:i:`, and took
+  the walk file's tile size where the format fixes it. Source: reading
+  the code against the draft of ADR 0026. Fix: `coarse --gaps`, which ends
+  each line at the listed runs before it is simplified, or the walk file's
+  own gaps carried over, and a refusal where there is neither. Guard: the
+  four cases and a graph that fails when simplified first, in
+  `tests/coarse.rs`, and three plants in `check-coarse-plants.py`

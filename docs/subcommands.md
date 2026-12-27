@@ -11,6 +11,7 @@ What each subcommand writes:
 | [from-gaf](#from-gaf-a-gfa-with-w-lines-from-each-assemblys-gaf) | a minigraph graph's haplotype walks, from each assembly's GAF |
 | [gaps](#gaps-the-gaps-in-the-assemblies-listed-from-their-graph) | the runs of N in a graph's paths, the list `--gaps` reads |
 | [events](#events-a-walk-files-large-events-and-coverage) | a walk file's events file, from the walk file alone |
+| [coarse](#coarse-a-walk-file-without-its-small-changes) | a walk file's coarse file: its walks without their small, isolated changes |
 
 <a id="build"></a>
 
@@ -499,3 +500,30 @@ gfa-to-tabix events hprc-v2.1-mc-grch38.GRCh38.walks.gz
   `revisited:i:0`, and one with a path listed under no `#haplotype` line
 - On ada, the hosted HPRC v2.1 MC GRCh38 walk file takes 15 s and 234 MB at
   24 threads, and gives 3.6 MB, of which chr1's `coarse` unit is 44 KB
+
+<a id="coarse"></a>
+
+## `coarse`: a walk file without its small changes
+
+`gfa-to-tabix coarse <walks.gz> [--gaps <bed>] [--below <bp>] [-o <prefix>]` writes
+`<prefix>.coarse.gz` and its `.idx`, by default beside the walk file as
+`<walks.gz>.coarse.gz` ([Coarse walk files](coarse-walks-format.md)). A reader folds it to draw
+haplotypes over megabases.
+
+```bash
+gfa-to-tabix coarse hprc-v2.1-mc-grch38.GRCh38.walks.gz --gaps hprc.gaps.bed
+```
+
+- **It is not a walk file,** and a reader of walk files refuses it. It has made-up changes under
+  `--below` bp, 1,000 by default, so it can be folded at that or more and at nothing smaller
+- **It has to know the gaps in the assemblies.** A walk file made with `--walks --gaps` has
+  them, and takes no `--gaps` here. For any other, give the list that
+  [`gaps`](#gaps) writes, or an empty file if there are none. Each line ends at each segment a
+  listed run lies on
+- A walk file has no bases, so it can't tell a segment that has no N under a listed run, as walks
+  made by [`from-gaf`](#from-gaf) can step. For those graphs, make the walk file again with its
+  list
+- It refuses a walk file that does not state `format:i:8` and `revisited:i:0`, and one whose
+  reference has holes
+- chr22 of the HPRC v2.1 MC GRCh38 walk file, 463 haplotypes, takes about a minute and 0.6 GB on
+  a busy laptop, and gives 8.0 MB
