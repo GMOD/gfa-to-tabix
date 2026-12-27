@@ -628,13 +628,17 @@ const tokenOf = token => {
 // a name's tokens: its changes, comma-separated, a change running past the
 // window keeping its own ", starting before this window", and ", and N more
 // changes" counting the rest, then "unknown at" once for all the places that
-// its haplotypes are unknown at, "A, B and C Mb", a token each
+// its haplotypes are unknown at, "A, B and C Mb", a token each. An allele's own
+// name is one token whatever commas it holds ("qSW5, no deletion"): `alleles`
+// are those the row's list names
+const HELD_COMMA = '\u0001'
 const UNKNOWN_AT = `${NO_CALL} at `
 const placesIn = text => {
   const [, places, unit = ''] = /^(.*?)( Mb)?$/.exec(text)
   return /^(?:\S+(?:, \S+)* and )?\S+$/.test(places) ? places.split(/, | and /).map(p => `${UNKNOWN_AT}${p}${unit}`) : [`${UNKNOWN_AT}${text}`]
 }
-const tokensOf = name => {
+const tokensOf = (said, alleles = []) => {
+  const name = alleles.reduce((n, a) => n.replaceAll(a, a.replaceAll(', ', HELD_COMMA)), said)
   const more = /^(.*), and (\d+) more changes?$/.exec(name)
   const unknown = name.indexOf(UNKNOWN_AT)
   if (unknown >= 0) {
@@ -642,8 +646,9 @@ const tokensOf = name => {
     return { listed: [...(before === '' ? [] : tokensOf(before).listed), ...placesIn(name.slice(unknown + UNKNOWN_AT.length)).map(tokenOf)], more: 0 }
   }
   const pieces = (more ? more[1] : name).split(', ').reduce((out, p) => (/^(?:starting before|ending after)\b/.test(p) && out.length > 0 ? [...out.slice(0, -1), `${out.at(-1)}, ${p}`] : [...out, p]), [])
-  return { listed: pieces.map(tokenOf), more: more ? Number(more[2]) : 0 }
+  return { listed: pieces.map(p => tokenOf(p.replaceAll(HELD_COMMA, ', '))), more: more ? Number(more[2]) : 0 }
 }
+const allelesOf = group => group.items.filter(x => x.allele).map(x => x.words)
 
 // the members' own items at a group's item
 const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
@@ -655,7 +660,7 @@ const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
 // over does, to the bp with its last base too. A name that says of one such
 // stretch where it is says so of each, and that of a row with no change does
 function nameHolds(name, group, win, digits) {
-  const { listed, more } = tokensOf(name)
+  const { listed, more } = tokensOf(name, allelesOf(group))
   const fine = new Set(listed.filter(t => t.at).map(t => t.digits))
   if (fine.size > 1 || [...fine].some(n => n !== undefined && n !== digits && n !== digits + 1)) return false
   const used = new Set()
@@ -870,7 +875,7 @@ function rowsTruth(model, shown, read, check, L) {
   const groupsOf = model.rows.map((_, i) => bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
   model.rows.slice(1).forEach((r, k) => {
     const g = groupsOf[k + 1]
-    const said = tokensOf(r.nameRaw ?? r.name ?? '').listed.filter(t => t.at)
+    const said = tokensOf(r.nameRaw ?? r.name ?? '', g ? allelesOf(g) : []).listed.filter(t => t.at)
     if (!g || said.length === 0) return
     const coarser = [digits, digits + 1].filter(n => said.some(t => t.digits === undefined || t.digits > n))
     const alone = coarser.filter(n => !groupsOf.some((o, i) => i > 0 && o && o !== g && placedAt(o, n) === placedAt(g, n)))

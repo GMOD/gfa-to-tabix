@@ -540,6 +540,13 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] The erect-panicle {allele change} allele, common to many Chinese high-yielding varieties, truncates its protein: a {bp} stretch of the fifth exon is replaced by {bp}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The Italian cultivar {sample} carries it, and so does every erect- or semi-erect-panicle japonica among the Chinese varieties resequenced.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] AGIS-{n} has the non-erect allele.	hubs-allele	no	consistency:pageAlleles	
+[a] Shomura et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Lee et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Duan et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Mol Plant	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A deletion upstream of the grain-width gene qSW5/GW5 lowers its expression and widens the grain.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] It has three alleles: {sample}'s, with no deletion, an indica allele with a {bp} deletion, and Nipponbare's {bp} deletion.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AGIS-{n} is a Nipponbare, so the map draws the other two as gains.	hubs-allele	no	consistency:pageAlleles	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] skips {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] skips {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
