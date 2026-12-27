@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 
 const read = name => JSON.parse(readFileSync(`${process.argv[2]}/data/${name}.json`, 'utf8'))
-const [copies, claims, board, table, timing] = ['copies', 'claims', 'board', 'table', 'timing-claims'].map(read)
+const [copies, claims, board, table, fcgr, timing] = ['copies', 'claims', 'board', 'table', 'fcgr', 'timing-claims'].map(read)
 const said = Object.fromEntries(timing.cues.map(c => [c.id, c.text]))
 const people = c => c.name !== 'CHM13#0'
 const jump = name => copies[name].chromosomes.filter(c => people(c) && c.jumps)
@@ -23,6 +23,10 @@ const gained = board.rows.filter((_, i) => board.runs[0].state[i] !== 'right' &&
 
 const wrongRow = table.find(l => l.lost === 0)
 const globin = board.rows.findIndex(r => r.start === '5249062')
+// the two genes, among those that jump and that no break in the assembly hides
+const told = fcgr.chromosomes.filter(c => !c.split)
+const with3 = (a, b) => told.filter(c => c.genes.includes('FCGR3A') === a && c.genes.includes('FCGR3B') === b).length
+const inJump = name => fcgr.genes.filter(g => g.name === name).every(g => g.start > fcgr.start && g.end < fcgr.end)
 const facts = [
   ['ask', '462 of them', places.every(p => copies[p].chromosomes.filter(people).length === 462)],
   ['ugt', '229 jump, and none of them has it', jump('UGT2B17').length === 229 && jump('UGT2B17').every(c => c.copies === 0)],
@@ -31,6 +35,11 @@ const facts = [
   ['globin', '342 of them still have two copies or more', jump('HBG').filter(c => c.copies >= 2).length === 342],
   ['globin', 'Only four', lost('HBG').length === 4],
   ['beside', 'a few dozen letters later', claims.beside.filter(c => c.own).every(c => c.after > 23 && c.after < 61)],
+  ['fcgr', '41 chromosomes make the same jump', fcgr.chromosomes.length === 41 && fcgr.chromosomes.every(people)],
+  ['fcgr', 'drawn over FCGR3A', inJump('FCGR3A') && !inJump('FCGR3B')],
+  ['named', '36 of the 41 have FCGR3A, and lack FCGR3B', with3(true, false) === 36],
+  ['named', 'Four do lack FCGR3A', with3(false, true) === 4],
+  ['named', 'The last is in two pieces', fcgr.chromosomes.length - told.length === 1 && with3(true, true) + with3(false, false) === 0],
   ['gap', '3.6 million', ((claims.gap.end - claims.gap.start) / 1e6).toFixed(1) === '3.6' && claims.gap.n * 2 > claims.gap.own],
   ['break', 'over 90 million', Math.floor((claims.break.end - claims.break.start) / 1e6) === 90],
   ['break', 'more than half of its X', (claims.break.end - claims.break.start) * 2 > claims.break.chromBp],

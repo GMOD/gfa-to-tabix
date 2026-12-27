@@ -18,5 +18,5 @@ json.dump([dict(name=r['name2'], start=r['txStart'], end=r['txEnd'], exons=spans
 PY
 
 # the second film
-[ ! -d "$work/voice-claims" ] || { cp "$work"/{copies,claims,board,table}.json "$work/web/data/"; cp "$work/voice-claims/timing.json" "$work/web/data/timing-claims.json"; node "$here/check-claims.mjs" "$work/web"; }
+[ ! -d "$work/voice-claims" ] || { cp "$work"/{copies,claims,board,table,fcgr}.json "$work/web/data/"; cp "$work/voice-claims/timing.json" "$work/web/data/timing-claims.json"; node "$here/check-claims.mjs" "$work/web"; }
 node "$here/check-words.mjs" "$work/web"

@@ -7,7 +7,9 @@
     "EMD": "E M D",
     "CTRB1": "C T R B 1",
     "C4": "C four",
-    "CHM13": "C H M 13"
+    "CHM13": "C H M 13",
+    "FCGR3A": "F C G R 3 A",
+    "FCGR3B": "F C G R 3 B"
   },
   "lines": [
     {
@@ -39,6 +41,21 @@
       "id": "beside",
       "after": 0.9,
       "text": "Here is why. The route skips the reference's copy, then sets down one of its own, a few dozen letters later."
+    },
+    {
+      "id": "fcgr",
+      "after": 0.8,
+      "text": "A real loss can also be marked in the wrong place. The genes FCGR3A and FCGR3B are close copies. Here 41 chromosomes make the same jump, drawn over FCGR3A."
+    },
+    {
+      "id": "named",
+      "after": 0.9,
+      "text": "So we name the genes in each one by its own letters. 36 of the 41 have FCGR3A, and lack FCGR3B. Four do lack FCGR3A. The last is in two pieces here, so we can't say."
+    },
+    {
+      "id": "rows",
+      "after": 1.0,
+      "text": "That is one picture for two different losses. So the page for these genes shows no graph. It draws each chromosome's own genes in rows."
     },
     {
       "id": "gap",

@@ -19,6 +19,8 @@ export const JUMPS = [
   { name: 'C4', chrom: 'chr6', start: 31_996_629, end: 32_029_366, copies: 2, near: 60_000 },
   { name: 'GSTM1', chrom: 'chr1', start: 109_683_912, end: 109_702_357, copies: 1, near: 30_000 },
 ]
+// One jump that stands for two different losses. FCGR3A and FCGR3B lie in two close copies of the same stretch
+export const FCGR = { chrom: 'chr1', start: 161_510_085, end: 161_591_409 }
 // A jump over a hole in an assembly, and one between two alignments that nothing crosses
 export const GAP = { chrom: 'chr16', start: 30_311_847, end: 33_912_805, name: 'NA18879#1' }
 export const BREAK = {

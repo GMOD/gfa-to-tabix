@@ -7,8 +7,8 @@ import {
 } from './kit.js'
 
 const load = name => fetch(`data/${name}.json`).then(r => r.json())
-const [copies, claims, board, table, timing] = await Promise.all(
-  ['copies', 'claims', 'board', 'table', 'timing-claims'].map(load),
+const [copies, claims, board, table, fcgr, timing] = await Promise.all(
+  ['copies', 'claims', 'board', 'table', 'fcgr', 'timing-claims'].map(load),
 )
 await document.fonts.load('500 20px Film')
 const cue = Object.fromEntries(timing.cues.map(c => [c.id, c]))
@@ -155,7 +155,7 @@ function stamp(word, x, y, color) {
 // ---------------------------------------------------------------- why the globin jump loses nothing
 
 function beside(t) {
-  faded(during(t, from('beside') + 0.1, from('gap') + 0.2, 0.5), () => {
+  faded(during(t, from('beside') + 0.1, from('fcgr') + 0.2, 0.5), () => {
     const [a, b] = [5_249_062, 5_253_982]
     const eg = claims.beside.find(c => c.own)
     const x = span(5_243_500, 5_262_000)
@@ -184,6 +184,63 @@ function beside(t) {
       }
       faded(prog(t, at('beside', 0.42) + 0.8, 0.5), () => text(`sets down ${count(eg.own)} of its own`, (l + r) / 2, oy + 58, { size: 30, weight: 650, color: C.own, align: 'center' }))
     }
+  })
+}
+
+// ---------------------------------------------------------------- one jump, two different losses
+
+// the page's own colors for the two
+const GENE = { FCGR3A: '#e8590c', FCGR3B: '#12306b' }
+const has = (c, gene) => c.genes.includes(gene)
+const whole = fcgr.chromosomes.filter(c => !c.split)
+const LACKS = [
+  { gene: 'FCGR3B', of: whole.filter(c => has(c, 'FCGR3A') && !has(c, 'FCGR3B')), says: '36 of the 41' },
+  { gene: 'FCGR3A', of: whole.filter(c => !has(c, 'FCGR3A') && has(c, 'FCGR3B')), says: 'Four do lack' },
+]
+// what the first lack, by HG03540#2's contig, one of them (jb2hubs known-places.tsv), and what the second lack, the jump
+const GONE = { FCGR3B: [161_568_888, 161_650_718], FCGR3A: [fcgr.start, fcgr.end] }
+function wrongPlace(t) {
+  faded(during(t, from('fcgr') + 0.1, from('gap') + 0.2, 0.5), () => {
+    const x = span(161_497_000, 161_687_000)
+    const [a, b] = [fcgr.start, fcgr.end].map(x)
+    const y = 370
+    const strip = (y0, tall, gone) => {
+      const parts = gone ? [[X0, x(gone[0])], [x(gone[1]), X1]] : [[X0, X1]]
+      for (const [p, q] of parts) line([[p, y0], [q, y0]], C.pieceEdge, 10, { cap: 'butt' })
+      for (const g of fcgr.genes) {
+        // a gene the loss runs into is drawn as far as it is left
+        const [s, e] = gone && g.end > gone[0] && g.start < gone[1] ? (g.start < gone[0] ? [g.start, gone[0]] : g.end > gone[1] ? [gone[1], g.end] : []) : [g.start, g.end]
+        if (s) box(x(s), y0 - tall / 2, x(e) - x(s), tall, 4, { fill: GENE[g.name] ?? '#c3cad2' })
+      }
+    }
+    text('reference', X0 - 24, y, { size: 26, weight: 650, color: C.soft, align: 'right' })
+    strip(y, 56)
+    faded(prog(t, when('fcgr', 'The genes'), 0.5), () => {
+      for (const g of fcgr.genes) if (GENE[g.name]) text(g.name, (x(g.start) + x(g.end)) / 2, y + 62, { size: 34, weight: 700, color: GENE[g.name], align: 'center' })
+      text('gray: other genes', X1, y + 62, { size: 26, color: C.soft, align: 'right' })
+    })
+    // the page has no graph here, so the jump goes when the narrator says so
+    faded(1 - prog(t, when('rows', 'So the page'), 0.9), () => {
+      line(upTo(arch(a, b, y - 42, 150), prog(t, when('fcgr', 'Here 41'), 1.6)), C.red, 8)
+      faded(prog(t, when('fcgr', 'Here 41') + 1, 0.5), () => text(`${count(fcgr.chromosomes.length)} make this jump`, (a + b) / 2, y - 232, { size: 40, weight: 700, color: C.red, align: 'center' }))
+    })
+    LACKS.forEach(({ gene, of, says }, i) => {
+      const oy = 590 + i * 150
+      faded(prog(t, when('named', says), 0.6), () => {
+        text(count(of.length), X0 - 24, oy - 16, { size: 54, weight: 700, align: 'right' })
+        text(`lack ${gene}`, X0 - 24, oy + 30, { size: 26, weight: 700, color: GENE[gene], align: 'right' })
+        strip(oy, 56, GONE[gene])
+        const [p, q] = GONE[gene].map(x)
+        ctx.setLineDash([12, 10])
+        box(p + 4, oy - 36, q - p - 8, 72, 8, { stroke: C.red, width: 3 })
+        ctx.setLineDash([])
+        text('gone', (p + q) / 2, oy, { size: 32, weight: 700, color: C.red, align: 'center' })
+      })
+    })
+    const split = fcgr.chromosomes.length - whole.length
+    faded(prog(t, when('named', 'The last'), 0.6), () => {
+      text(`and ${split} in two pieces: can’t say`, X0, 862, { size: 30, weight: 600, color: C.soft })
+    })
   })
 }
 
@@ -690,4 +747,4 @@ function close(t) {
   })
 }
 
-play(timing, [jump, chromosomes, beside, hole, breaks, rule, turned, sides, odd, ends, circular, five, everyone22, moved, tableScene, cost, close, title, captioner(timing)])
+play(timing, [jump, chromosomes, beside, wrongPlace, hole, breaks, rule, turned, sides, odd, ends, circular, five, everyone22, moved, tableScene, cost, close, title, captioner(timing)])

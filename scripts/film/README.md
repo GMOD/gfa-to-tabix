@@ -21,6 +21,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `trace-tier.mjs` | reads the coarse tier around RHD |
 | `trace-c4.mjs` | lays out C4's loop, and finds each path in its assembly by its bases |
 | `trace-claims.mjs` | reads a jump over a gap, one that no match spans, and which way chromosomes run through two inversions |
+| `trace-fcgr.mjs` | finds who jumps over FCGR3A, and takes each one's genes from jb2hubs' table, which names them by the assembly's own bases |
 | `count-copies.mjs` | counts copies of jumped DNA, and an inversion's strand, in each chromosome's own assembly |
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
@@ -45,7 +46,8 @@ python narrate.py narration.json ../tts ../voice
 node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 ```
 
-- For the second film, run `trace-claims.mjs ../claims.json`, `count-copies.mjs ../copies-cache ../copies.json`,
+- For the second film, run `trace-claims.mjs ../claims.json`,
+  `trace-fcgr.mjs <jb2hubs>/website/pangenome-config ../fcgr.json`, `count-copies.mjs ../copies-cache ../copies.json`,
   `check-deletions.sh --known` with `CORE` set to 40.0.1, 40.1.6 and 40.3.0 and its output in `out-<version>.txt`,
   `board.py` with `40.0.1="24 December" 40.1.6="25 December" 40.3.0="26 December"`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`.
