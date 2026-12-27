@@ -61,6 +61,8 @@
 #                   another view. Where the rows are sound the graph is drawn wherever its fold is not refused (the
 #                   worker's 100 nodes), and where it is refused the rows stand and "The graph is not drawn here."
 #                   takes the graph's place
+#   {loop gene}     a gene on a loop off the reference, which the page does not know from the reference: a name
+#                   loopGenes.mjs reads for itself in the gene files of the haplotypes on that loop, else unlisted
 #   pageGenes       "{gene} (partly in view)" and "{gene}", bandage-core 29.0.0's label of a gene the drawing holds
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
@@ -339,6 +341,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} …	hubs-graph-genes	no	none	
+[svg text] {loop gene}	hubs-loop-genes	no	consistency:pageGenes	
 [svg text] {gene} +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} (partly in view) +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -445,6 +448,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] C4 makes a protein of the immune system, in two types, {gene} and {gene}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Among {n} European Americans, people had two to six copies in all, most often four, and having only two went with a higher risk of lupus.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] In a separate study, forms of C4 that make more {gene} in the brain went with a higher risk of schizophrenia.	hubs-allele	no	consistency:pageAlleles	
+[a] Fanciulli et al.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {gene} makes a receptor on neutrophils, a white blood cell, that binds antibodies.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] In people from the UK, having fewer than two copies, counting both chromosomes, went with a higher risk of lupus.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {gene}, a near copy of it, is a gene of its own.	hubs-allele	no	consistency:pageAlleles	
 [a] Taggart et al.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] PGA genes make pepsinogen, which the stomach turns into pepsin, an enzyme that digests protein.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Chromosomes carry different numbers of these genes side by side, which changes how much of each form of pepsinogen a person makes.	hubs-allele	no	consistency:pageAlleles	

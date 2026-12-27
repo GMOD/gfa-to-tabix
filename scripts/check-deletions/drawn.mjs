@@ -78,6 +78,8 @@ export const mostlyN = (n, bp) => n > 0 && 2 * n >= bp
 const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 const contigOf = name => name.replace(/ piece \d+$/, '').replace(/:\d+-\d+$/, '')
 
+const ELSEWHERE = 'the haplotype has it elsewhere'
+
 export class Walks {
   // `passed` where the plugin hands the fold the reference's own runs of N, and `moved` its
   // list of moved copies, where it has one. A list that can't be read fails the check
@@ -296,7 +298,13 @@ export class Walks {
         if (cause) causes.set(contig, cause)
         else if (what === 'moved') {
           if (2 * had < end - start) causes.set(contig, 'the haplotype has it nowhere else')
-        } else if (what !== 'skipped' && 2 * had >= end - start) causes.set(contig, 'the haplotype has it elsewhere')
+        } else if (what !== 'skipped' && 2 * had >= end - start) causes.set(contig, ELSEWHERE)
+      }
+      // The label counts those apart who skip the stretch and don't lack it, "3 haplotypes; 38
+      // more skip it", so no more than that many may have it elsewhere
+      const elsewhere = [...causes].filter(([, cause]) => cause === ELSEWHERE)
+      if (elsewhere.length <= haplotypes.size - (event.lacking ?? haplotypes.size)) {
+        for (const [contig] of elsewhere) causes.delete(contig)
       }
       const why = mostlyN(n, end - start) || end - start - n < fold ? 'a gap in the reference' : undefined
       stated.push({ ref, start, end, what, label: event.label, haplotypes: event.lacking ?? haplotypes.size, why, causes: [...causes] })

@@ -281,6 +281,11 @@ if [ -n "$hubs" ]; then
   if grep -rqF 'partly in view' "$hubs/node_modules/@jbrowse/bandage-core/dist/labelLayout.js" 2>/dev/null; then
     plant genelength genelength forms off "$cfh" 'forms|page|page:gene-coverage'
   fi
+  # the genes named on loops, where the page names them
+  if [ -f "$hubs/src/pangenome/pangenomeHaplotypeGenes.ts" ]; then
+    plant looppseudo looppseudo forms off 'GRCh38#0#chr11:3241206-3384710' unlisted
+    plant loopdoubt loopdoubt forms off 'GRCh38#0#chr22:42120000-42140000' unlisted
+  fi
   page graphfloor graphfloor "$chr4" floor
   page graphfold graphfold "$chr4" graph-fold
   page rowsonly rowsonly "$chr7" graph-rows-only
