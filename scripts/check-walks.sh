@@ -8,12 +8,10 @@
 # blocks rows expanded against their tiles' ref rows (expand7.py), the
 # reader written from the spec alone (spec8.py), walks-truth.py's rebuild
 # of every line against the GFA and, on a file that states revisited:i:0,
-# the events writer and check-events.py's recomputation of its rows; runs
+# the events writer and the recomputation of its rows by check-events.py and check-lines.py; runs
 # broken-events.sh, which must see check-events.py fail each planted fault,
 # and events-fuzz.sh over seeds 1 to $EVENTS_SEEDS (100 by default), which
 # compares random GFAs' events files with rows computed from the GFA alone;
-# runs coarse-fuzz.sh over seeds 1 to $COARSE_SEEDS (15 by default), which
-# holds random GFAs' coarse files to their walk files;
 # runs them too on files that use the
 # format's room for additions, a tag on every row and on the #walks line, a
 # unit of an unknown kind, an unknown header line and each legal variant of
@@ -34,11 +32,9 @@ trap 'rm -rf "$dir"' EXIT
 failed=0
 bash "$S/broken.sh" || failed=1
 bash "$REPO/scripts/events-fuzz.sh" "$B" 1 "${EVENTS_SEEDS:-100}" > "$dir/events-fuzz.log" 2>&1 ||
-  { grep -v '^events-fuzz: [0-9]* events files agree' "$dir/events-fuzz.log"; failed=1; }
+  { grep -v '^events-fuzz: [0-9]* \(events files agree\|more files\)' "$dir/events-fuzz.log"; failed=1; }
 bash "$REPO/scripts/broken-events.sh" "$B" > "$dir/broken-events.log" 2>&1 ||
   { grep -v ' fails: \| refuses a ' "$dir/broken-events.log"; failed=1; }
-bash "$REPO/scripts/coarse-fuzz.sh" "$B" 1 "${COARSE_SEEDS:-15}" > "$dir/coarse-fuzz.log" 2>&1 ||
-  { grep -v '^coarse-fuzz: [0-9]* coarse files checked' "$dir/coarse-fuzz.log"; failed=1; }
 bash "$REPO/scripts/check-dialect.sh" "$B" || failed=1
 # runs the six checks on walk file $2, built from the GFA $3, all but
 # walks-truth.py's rebuild where $4 is `norebuild`
@@ -60,8 +56,10 @@ checks() {
     out=$(python3 -I "$REPO/scripts/walks-truth.py" rebuild "$f" "$gfa" 2>&1) || { echo "$label: $out"; failed=1; }
   if gzip -dc "$f" | head -1 | grep -q $'\trevisited:i:0\(\t\|$\)'; then
     if out=$("$B" events "$f" -o "$dir/events" 2>&1); then
-      out=$(python3 -I "$REPO/scripts/check-events.py" "$f" "$dir/events.events.gz" --procs 2 2>&1) ||
-        { echo "$label: check-events:"; echo "$out"; failed=1; }
+      for check in check-events check-lines; do
+        out=$(python3 -I "$REPO/scripts/$check.py" "$f" "$dir/events.events.gz" --procs 2 2>&1) ||
+          { echo "$label: $check:"; echo "$out"; failed=1; }
+      done
     else
       echo "$label: events: $out"; failed=1
     fi

@@ -15,10 +15,14 @@
 # - per sequence a coarse unit, of its cover rows and its event rows of
 #   100 kb or more, then a fine unit of its other event rows where it has
 #   any, which its table lists in that order: each unit's #unit line and
-#   rows, row by row, and the order of its event rows (start, end, bytes).
+#   rows, row by row, and the order of its event rows (start, end, bytes);
+# - after those, in a file whose header states floor:i:, a changes and a lines
+#   unit per sequence: that the table lists them and where they are. Their
+#   rows are check-lines.py's to check.
 # A route's leave and rejoin come from the tile's ref rows, a walk row takes
 # a route once per choice that names it, and a departure record counts once
-# per path, hapStart, leavePos and rejoinPos, whatever bins repeat it.
+# per path, hapStart, leavePos and rejoinPos, whatever bins repeat it, and
+# not at all where it has nBp:i:.
 # Refuses a walk file whose directory's first line or header unit's #walks
 # line does not state format:i:8 and revisited:i:0.
 # Prints what disagreed, at most --show of each kind, and exits 1 on any
@@ -201,7 +205,8 @@ def one_bin(task):
     seq, entry = task
     out = []
     for r in unit_rows(seq, entry):
-        if r[3] == 'departure':
+        # one with nBp:i: is over a gap in the assembly, and no event
+        if r[3] == 'departure' and not any(tag.startswith('nBp:i:') for tag in r[15:]):
             hap_of(r[4], f'{seq} departures {entry[2]}')
             out.append((r[4], int(r[5]), int(r[6]), int(r[7]), int(r[8]), r[9], int(r[11]), r[12]))
     return 'bin', seq, None, out
@@ -317,6 +322,10 @@ def main():
     if problem:
         disagree('BGZF', problem)
     idx = [l.split('\t') for l in open(events + '.idx').read().split('\n')[:-1]]
+    # the tags of a file with lines, whose values are check-lines.py's to check
+    lined = any(t.startswith('floor:i:') for t in idx[0])
+    if lined:
+        header += ''.join('\t' + t for t in idx[0] if t.split(':')[0] in ('floor', 'apart', 'nRuns'))
     if idx[0] != header.split('\t') + [f'bytes:i:{len(data)}']:
         disagree('directory line 1', f'{idx[0]} != {header} bytes:i:{len(data)}')
     if idx[1][0] != '#header' or idx[1][1] != '0':
@@ -337,6 +346,7 @@ def main():
         toff, tlen = int(line[1]), int(line[2])
         table = gzip.decompress(data[toff:toff + tlen]).decode().split('\n')
         entries = [e.split('\t') for e in table[1:-1]]
+        units = units + [(k, None) for k in ('changes', 'lines') if lined]
         kinds = [k for k, _ in units]
         if (table[0] != f'#unit\t{seq}\t0\t{n}\ttable\t.' or table[-1] != ''
                 or [e[:6] for e in entries] != [['#entry', seq, '0', str(n), k, '.'] for k in kinds]):
@@ -356,6 +366,8 @@ def main():
             if got[0] != f'#unit\t{seq}\t0\t{n}\t{kind}\t.' or got[-1] != '':
                 disagree('unit', f'{seq}: #unit line {got[0]!r}')
             got = got[1:-1]
+            if rows is None:
+                continue
             ev = [r.split('\t') for r in got if r.split('\t')[3:4] == ['event']]
             order = [(int(r[1]), int(r[2]), '\t'.join(r).encode()) for r in ev]
             if order != sorted(order):
@@ -380,7 +392,7 @@ def main():
             for r in rows:
                 count[kind, r.split('\t')[3]] += 1
     print(f'{len(want)} sequences, {count["coarse", "cover"]} cover rows, {count["coarse", "event"]} event rows '
-          f'in coarse units and {count["fine", "event"]} in fine units expected; walks:Z:{header.rsplit(":", 1)[1]}')
+          f'in coarse units and {count["fine", "event"]} in fine units expected; {header.split(chr(9))[1]}')
     if not bad:
         print('agreed: every row, the order, the header, the hash, the tables and the directory')
         return 0
