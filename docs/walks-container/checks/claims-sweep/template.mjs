@@ -4,6 +4,19 @@
 
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+// The label of a branch of a fold, as a hover states it: one size or the least and most of a cluster read as {bp}, its
+// haplotypes, alone or of those spanning it, as {haplotypes}, and whom of them the list names as {some}
+const SIZES = /(?:about )?\{bp\}(?: to \{bp\})?/g
+const CARRIERS = /, \{n\}(?: of \{n\} spanning)? haplotypes?(?=;|$)/
+const eventLine = t =>
+  /^(?:breakpoint: )?(?:skips|adds|inversion|repeat|out-of-order|junction|overhang|length only|walk end)\b/.test(t) && CARRIERS.test(t)
+    ? t
+        .replace(CARRIERS, ', {haplotypes}')
+        .replace(SIZES, '{bp}')
+        .replace(' (cluster of {n} alleles)', '')
+        .replace(/; (?:all of them|it|\{n\} of them) may have it near by$/, '; {some} may have it near by')
+    : t
+
 export function templater(samples, references = []) {
   const refWord = new RegExp(`\\b(?:${['GRCh38', 'CHM13', 'hg38', 'T2T-CHM13', ...references].map(escape).join('|')}) (?:[Cc]hr[\\w]+)`, 'g')
   const sampleWord = samples.length > 0 ? new RegExp(`\\b(?:${samples.map(escape).join('|')})\\b`, 'g') : undefined
@@ -16,11 +29,13 @@ export function templater(samples, references = []) {
       .replace(/\boff:\d+:\d+/g, '{node}')
       .replace(refWord, '{ref}')
     const plain = sampleWord ? named.replace(sampleWord, '{sample}') : named
-    return plain
-      .replace(/[<>]?\d[\d,]*(?:\.\d+)?%/g, '{p}%')
-      .replace(/\d[\d,]*(?:\.\d+)?(?:–\d[\d,]*(?:\.\d+)?)? ?(?:bp|kb|Mb)\b/g, '{bp}')
-      .replace(/\b\d[\d,]*(?:\.\d+)?\b/g, '{n}')
-      .replace(/(\{(?:walk|hap|sample|node)\})(?:, \1)+/g, '$1')
+    return eventLine(
+      plain
+        .replace(/[<>]?\d[\d,]*(?:\.\d+)?%/g, '{p}%')
+        .replace(/\d[\d,]*(?:\.\d+)?(?:–\d[\d,]*(?:\.\d+)?)? ?(?:bp|kb|Mb)\b/g, '{bp}')
+        .replace(/\b\d[\d,]*(?:\.\d+)?\b/g, '{n}')
+        .replace(/(\{(?:walk|hap|sample|node)\})(?:, \1)+/g, '$1'),
+    )
   }
 }
 
