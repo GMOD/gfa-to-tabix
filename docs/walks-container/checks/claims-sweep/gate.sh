@@ -243,7 +243,6 @@ if [ -n "$hubs" ]; then
   cfh=GRCh38#0#chr1:196740000-196850000
   cyp2d6=GRCh38#0#chr22:42120000-42140000
   fcgr=GRCh38#0#chr1:161495000-161640000
-  gstm1=GRCh38#0#chr1:109680000-109715000
   # GSTM1 read from a window whose end cuts its deletion
   gstm1end=GRCh38#0#chr1:109550000-109695000
   # chr2:242.0 Mb shifted right: HG01943#2's 92 kb deletion and seven haplotypes' 180 kb change run past the window's
@@ -255,9 +254,10 @@ if [ -n "$hubs" ]; then
   pieces=GRCh38#0#chr5:145584982-145604982
   # chr2:242.03 Mb: 8 haplotypes replace 1 kb by 58 bp in pieces each under 1 kb
   chr2pieces=GRCh38#0#chr2:242033877-242133877
-  # rows withheld: half chr16:14.93 Mb's haplotypes are aligned in no row, a third of AMY1's (its graph refused), and
-  # a sixth of chr8:0.2 Mb's, in forms under minCarriers or left out of the reference row, beside a graph of 16 nodes;
-  # KIR has rows and a graph of over 25 nodes beside them
+  # rows withheld: half chr16:14.93 Mb's haplotypes are aligned in no row, and a sixth of chr8:0.2 Mb's, in forms under
+  # minCarriers or left out of the reference row, beside a graph of 16 nodes; KIR has rows and a graph of over 25 nodes
+  # beside them. AMY1's graph is refused. A third of its haplotypes are in no row; by the hosted list of moved copies
+  # fewer than a tenth are, and its rows stand with no graph
   chr16=GRCh38#0#chr16:14932805-14952805
   kir=GRCh38#0#chr19:54750000-54840000
   amy1=GRCh38#0#chr1:103610000-103760000
@@ -336,7 +336,7 @@ if [ -n "$hubs" ]; then
   # a joined run is one change of its summed sides, drawn as the outline where its two written sizes are equal, and
   # alike changes at one place are apart where 50 bp or more lies between them, each drawn where its members make it
   page evenlook evenlook "$chr2right" row-look
-  page swapmember swapmember "$gstm1" row-members
+  page swapmember swapmember "$chr2pieces" row-members
   page keyalways keyalways "$chr4" row-key-outline
   caseplant zeroname zeroname row-name
   page oneplace oneplace "$cyp2d6" row-place
@@ -372,13 +372,12 @@ if [ -n "$hubs" ]; then
   # rows and graph withheld apart (complexOf). Rows refused where a tenth are in no row shown: the message missing at
   # UGT2B17 shifted left and at chr8:0.2 Mb, where only haplotypes its forms hold but its rows do not trip it, shown
   # at chr4, and rows beside it at chr16. Beside rows the graph is drawn unless refused, over 25 nodes or not (KIR):
-  # rows withheld for its nodes, or the graph withheld. With rows refused, no graph the page asks for and must not
-  # draw, refused (AMY1) or of 42 nodes (chr1:146.95 Mb), no row lit and no caption of lit threads (chr8:0.2 Mb), no
-  # graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
+  # rows withheld for its nodes, or the graph withheld. A refused graph taken for one that failed (AMY1). With rows
+  # refused, no graph the page asks for and must not draw, of 42 nodes (chr1:146.95 Mb), no row lit and no caption of
+  # lit threads (chr8:0.2 Mb), no graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
   # under nine tenths of those aligned (SMN), and no Multiway synteny link, pointer or allele card. The two gate
   # windows that draw a graph beside the message (chr8:0.2 Mb, chr22:50.79 Mb at half width) have every haplotype
-  # read whole, so a graph drawing one not read whole (complexcut) is unplanted, and no gate window with rows is
-  # refused by the graph, so the rows-with-no-graph case is unplanted
+  # read whole, so a graph drawing one not read whole (complexcut) is unplanted
   page complexunplaced complexunplaced "$ugt2b17left" complex
   page complexforms complexforms "$chr8" complex
   page complexrare complexrare "$chr8" complex
@@ -386,16 +385,16 @@ if [ -n "$hubs" ]; then
   page complexwithrows complexwithrows "$chr16" complex-rows
   page rowsnodes rowsnodes "$kir" rows-shown
   page rowsgraphnodes rowsgraphnodes "$kir" graph-refused
-  page complexgraph complexgraph "$amy1" complex-graph
-  page complexrefused complexrefused "$amy1" complex-graph
+  page complexgraph complexgraph "$chr1" complex-graph
+  plant complexrefused complexrefused forms off "$amy1" 'forms|page|page:complex-graph' 'forms|page|page:graph-refused'
   page complexnodes complexnodes "$chr1" complex-graph
   page complexlit complexlit "$chr8" complex-lit
   page complexthreads complexthreads "$chr8" complex-alone
-  page syntenylink syntenylink "$amy1" complex-link
+  page syntenylink syntenylink "$chr16" complex-link
   # AMY1 opened by name, where the page has lanes of its own there: a sentence of their caption changed
   ! grep -q 'Blue does not prove an inversion' "$hubs/src/pangenome/pangenomeLoci.ts" ||
     ASKED=AMY1 page ownwords ownwords "$amy1" complex-alone
-  page pointer pointer "$amy1" removed
+  page pointer pointer "$chr16" removed
   page onepath onepath "$nphp1" complex-graph
   page leavesout leavesout "$smn" complex-graph
   # an inversion's row held as any other

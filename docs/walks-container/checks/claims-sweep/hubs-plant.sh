@@ -75,8 +75,8 @@
 #   halffloor     a run listed where a side of it reaches half the floor: a row of 600 bp deletions at a 1 kb floor
 # and, a joined run one change of its summed sides, alike changes at one place apart where 50 bp or more lies between:
 #   evenlook      every replacement drawn as the outline, its two written sizes equal or not
-#   swapmember    the first member of each row whose change joins several departures swapped for HG01346#1, whose own
-#                 change at GSTM1 is the insertion alone
+#   swapmember    the first member of each row whose change joins several departures swapped for HG01346#1, which has no
+#                 such change at chr2:242.03 Mb
 #   keyalways     the outline's key line on every map, an outline drawn or not
 #   zeroname      a stretch in a row's name placed by its 0-based start
 #   jitter50      alike changes at one place one item only where starts and ends lie under 50 bp apart: chr7:73.05 Mb's
