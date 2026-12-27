@@ -1,6 +1,6 @@
 ---
 name: false-deletions-2026-12-26
-description: State of the false-deletion work and the one-recipe rebuild of the pangenome pages, written when ada ran out of memory. What is live, what waits, what exists only on ada or lambda, and the commands to go on. Read before touching the tiers, cattle's walk file or the mouse and tomato graphs.
+description: State of the false-deletion work and the one-recipe rebuild of the pangenome pages, written when ada ran out of memory and brought up to date on 27 December, when human's list of moved copies went live. What is live, what waits, what exists only on ada or lambda, and the commands to go on. Read before touching the tiers, cattle's walk file or the mouse and tomato graphs.
 ---
 
 # False deletions and one recipe: state on 2026-12-26, 00:20 EST
@@ -19,6 +19,21 @@ much as showing a false one.
   (969117c) fit that release. jb2hubs' `known-variants.yml` passed on the live
   graphs and pages at 00:14
 - Nothing live depends on ada
+
+**Live since 2026-12-27, 07:03 EST: human's moved copies.** The graph has
+haplotypes skip DNA that they have near by, 67,188 times at 3,110 stretches. A
+hosted list names them, and page and graph call none of it lost.
+
+- What the list is and who is on it: [docs/moved-copies.md](../../docs/moved-copies.md)
+- What it still leaves: `todo/moved-copies-list-second-version.md`, and jb2hubs'
+  `agent-docs/todo/no-call-stretches-in-rows.md`
+- Released with it: gfa-tabix 14.7.0, bandage-core 41.0.0, plugin 15.0.0. jb2hubs
+  is on 40.4.0; its branch `core-41` and this repo's `core-41` go to main
+  together, with the next site
+- How the site goes out from the laptop, step by step:
+  `~/claude-scratch/false-deletions-2026-12-26/turned-copies/BRIEF-DEPLOY.md`,
+  `NOTES-DEPLOY.md` and `deploy/` there. The lead's log of both days is
+  `NOTES.md` one folder up
 
 **Not done:** the zoomed-out graphs (tiers), cattle, mouse and tomato. Their
 pages still draw the old false deletions.
@@ -131,14 +146,11 @@ from before 22:10 EST on 25 December came from a broken test.
 
 ## 4. Needs no server
 
-**Calling stays where it is, for now.** On 2026-12-26 a file of outside calls
-(PAV) and loops painted with the reference they match were both tried and
-dropped: `false-deletions-site-tables-lanes-2026-12-26.md` says why. The rules
-and words of core 40.3.0 stay until the owner picks others. So:
-
-- add no calling rule to bandage-core, and leave `skippedReference.ts` as it is
-- don't cut refuted places out of cattle's walks (section 2, `finish.sh`). The
-  verdicts in `judged.tsv` are worth having either way
+**Who decides what is a loss.** On 2026-12-26 a file of outside calls (PAV) and
+loops painted with the reference they match were both tried and dropped:
+`false-deletions-site-tables-lanes-2026-12-26.md` says why. The list of moved
+copies took their place for human. Don't cut refuted places out of cattle's walks
+(section 2, `finish.sh`); a list for cattle can say the same.
 
 In the order I'd do them:
 
@@ -160,24 +172,11 @@ In the order I'd do them:
    the view, so a deletion over a third of it says "skips"
 4. **Dog chr15:17.12 Mb:** the inversion's arrow covers 25.5 kb, of which 15.8 kb
    are reversed (`pictures/dog15.mjs`). The label is right, the arrow is not
-5. **"Skips" in every wide view: mended, not live.** With plugin 14.8.0 a view of
-   about 350 kb or more calls no skip a deletion: UGT2B17 reads "skips 117 kb" at
-   600 kb and "deletion 117 kb" at 195 kb. The plugin took the reference's gaps as
-   unknown past 1 Mb of read. It now reads them off the .2bit's own list, 70 kB
-   (`twoBitRunsOfN.ts`, on the plugin's main). Release it once `turned-copies` has
-   measured how often the graph's "deletion" is false where the copy stands further
-   off or turned round, and look at that place on the live page at both widths:
-   check-deletions.sh hands the gaps to the core itself, so it can't see this.
-   HLA-DRB is not slower with 14.8.0, by one round of timings
-6. bandage-core 40.3.0 in panbandage, ggbandage and jb2hubs. jb2hubs only after
-   the deploy. The session that had this is closed
-7. An ADR for what "deletion" means: reference that a haplotype lacks at this
+5. bandage-core 41.0.0 in panbandage and ggbandage, which are on 40.3.0 or older
+6. An ADR for what "deletion" means: reference that a haplotype lacks at this
    place. Anything else, or not known, is "skips"
-8. **Copies told apart by their sequence.** 10 rows of the table wait for it. The
-   list of moved copies that jb2hubs' branch `turned-copies` makes from people's
-   contigs could tell the graph, if the walk file carried it. Not proposed yet.
-   Worst are human chr13:66.14 Mb (255 for 23) and chrX:55.08 Mb (44 for 2). Size
-   alone can't decide it further off than one length of the skip. Then the
+7. **Copies told apart by their sequence, in the other species.** Human has its
+   list. Rows of fly in known-variants.tsv still wait for one, and human's for the
    reference turned round at chr11:50.15 Mb
 
 ## Where things are
