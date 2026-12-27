@@ -621,15 +621,26 @@ const rulerDigits = span => ((TICK_STEPS.find(s => span / s <= 6) ?? 1_000_000) 
 // name says so: "adds 82 kb at 161.61 Mb", "at 161.51–161.59 Mb", "adds ~200
 // bp at 5,000", "unknown at 50.80 Mb", "unknown at 5,001–6,200"
 const tokenOf = token => {
-  const mb = /^(.*) at ([\d.]+)(?:–([\d.]+))? Mb$/.exec(token)
+  const mb = /^(.*) at (\d+\.(\d+))(?:–(\d+\.\d+))? Mb$/.exec(token)
   const bp = /^(.*) at ([\d,]+)(?:–([\d,]+))?$/.exec(token)
-  return mb ? { words: mb[1], at: [Number(mb[2]), Number(mb[3] ?? mb[2])], unit: 'Mb' } : bp ? { words: bp[1], at: [number(bp[2]), number(bp[3] ?? bp[2])], unit: 'bp' } : { words: token }
+  return mb ? { words: mb[1], at: [Number(mb[2]), Number(mb[4] ?? mb[2])], unit: 'Mb', digits: mb[3].length } : bp ? { words: bp[1], at: [number(bp[2]), number(bp[3] ?? bp[2])], unit: 'bp' } : { words: token }
 }
 // a name's tokens: its changes, comma-separated, a change running past the
 // window keeping its own ", starting before this window", and ", and N more
-// changes" counting the rest
+// changes" counting the rest, then "unknown at" once for all the places that
+// its haplotypes are unknown at, "A, B and C Mb", a token each
+const UNKNOWN_AT = `${NO_CALL} at `
+const placesIn = text => {
+  const [, places, unit = ''] = /^(.*?)( Mb)?$/.exec(text)
+  return /^(?:\S+(?:, \S+)* and )?\S+$/.test(places) ? places.split(/, | and /).map(p => `${UNKNOWN_AT}${p}${unit}`) : [`${UNKNOWN_AT}${text}`]
+}
 const tokensOf = name => {
   const more = /^(.*), and (\d+) more changes?$/.exec(name)
+  const unknown = name.indexOf(UNKNOWN_AT)
+  if (unknown >= 0) {
+    const before = name.slice(0, unknown).replace(/, $/, '')
+    return { listed: [...(before === '' ? [] : tokensOf(before).listed), ...placesIn(name.slice(unknown + UNKNOWN_AT.length)).map(tokenOf)], more: 0 }
+  }
   const pieces = (more ? more[1] : name).split(', ').reduce((out, p) => (/^(?:starting before|ending after)\b/.test(p) && out.length > 0 ? [...out.slice(0, -1), `${out.at(-1)}, ${p}`] : [...out, p]), [])
   return { listed: pieces.map(tokenOf), more: more ? Number(more[2]) : 0 }
 }
@@ -640,26 +651,30 @@ const ownAt = (group, k) => group.members.map(({ l, at }) => l.items[at[k]])
 // a name is a group's words: each listed token a distinct item's, "and N more
 // changes" the rest of its changes, "unknown" only where it says where;
 // where a token says where, each member's own change starts there, to the
-// ruler's precision or the bp, or the stretch it has no call over does, to the
-// bp with its last base too. A row with no change says where each such stretch is
+// ruler's precision, one figure more or the bp, or the stretch it has no call
+// over does, to the bp with its last base too. A name that says of one such
+// stretch where it is says so of each, and that of a row with no change does
 function nameHolds(name, group, win, digits) {
   const { listed, more } = tokensOf(name)
+  const fine = new Set(listed.filter(t => t.at).map(t => t.digits))
+  if (fine.size > 1 || [...fine].some(n => n !== undefined && n !== digits && n !== digits + 1)) return false
   const used = new Set()
   const fits = listed.every(t => {
-    const k = group.items.findIndex((item, i) => !used.has(i) && item.words === t.words && placeHolds(t, group, i, win, digits))
+    const k = group.items.findIndex((item, i) => !used.has(i) && item.words === t.words && placeHolds(t, group, i))
     if (k >= 0) used.add(k)
     return k >= 0 && (t.words !== NO_CALL || !!t.at || !group.items.some(x => x.change))
   })
   const changes = group.items.filter(x => x.change).length
   const listedChanges = [...used].filter(i => group.items[i].change).length
-  const told = i => listed.some(t => t.words === NO_CALL && placeHolds(t, group, i, win, digits))
-  return fits && (changes === 0 ? listed.length > 0 && group.items.every((_, i) => told(i)) : listedChanges + more === changes)
+  const told = i => listed.some(t => t.words === NO_CALL && placeHolds(t, group, i))
+  const unknown = changes === 0 || listed.some(t => t.words === NO_CALL)
+  return fits && listed.length > 0 && listedChanges + more === changes && (!unknown || group.items.every((x, i) => x.change || told(i)))
 }
 // a place as the page writes regions, 1-based: a stretch by its first base, an
 // insertion by the base it follows
 const firstBase = (s, e) => (s === e ? s : s + 1)
-function placeHolds(t, group, k, win, digits) {
-  const said = x => (t.unit === 'Mb' ? Number((x / 1e6).toFixed(digits)) : x)
+function placeHolds(t, group, k) {
+  const said = x => (t.unit === 'Mb' ? Number((x / 1e6).toFixed(t.digits)) : x)
   const { change, spot } = group.items[k]
   if (t.at && !change) {
     const first = said(firstBase(...spot))
@@ -667,6 +682,18 @@ function placeHolds(t, group, k, win, digits) {
   }
   const starts = ownAt(group, k).map(i => i.change && firstBase(i.change.refStart, i.change.refEnd))
   return !t.at || starts.every(x => said(x) >= t.at[0] && said(x) <= t.at[1])
+}
+
+// a list's changes and stretches without a call with their places at these
+// digits of a megabase: where two rows' are the same, no name at them tells the
+// two apart
+const placedAt = (group, digits) => {
+  const at = x => (x / 1e6).toFixed(digits)
+  const items = group.items.map((item, k) => {
+    const starts = item.change ? ownAt(group, k).map(i => firstBase(i.change.refStart, i.change.refEnd)) : [firstBase(...item.spot)]
+    return `${item.words} ${at(starts.reduce((a, b) => Math.min(a, b), Infinity))} ${at(starts.reduce((a, b) => Math.max(a, b), -Infinity))}`
+  })
+  return [...items.filter((_, k) => group.items[k].change), ...new Set(items.filter((_, k) => !group.items[k].change))].toSorted().join('|')
 }
 
 // an outline's hover: its members' own sizes to the bp on both sides, one
@@ -838,6 +865,17 @@ function rowsTruth(model, shown, read, check, L) {
   }
   const names = model.rows.slice(1).map(r => r.nameRaw)
   for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
+  // a name's places no finer than it takes: one figure more than the ruler's, or to the bp, only beside another row that
+  // the coarser places leave alike
+  const groupsOf = model.rows.map((_, i) => bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
+  model.rows.slice(1).forEach((r, k) => {
+    const g = groupsOf[k + 1]
+    const said = tokensOf(r.nameRaw ?? r.name ?? '').listed.filter(t => t.at)
+    if (!g || said.length === 0) return
+    const coarser = [digits, digits + 1].filter(n => said.some(t => t.digits === undefined || t.digits > n))
+    const alone = coarser.filter(n => !groupsOf.some((o, i) => i > 0 && o && o !== g && placedAt(o, n) === placedAt(g, n)))
+    check('row-finer', r.name, r.name, alone.length === 0, [alone.length === 0 ? `its places as coarse as they can be` : `at ${alone.join(' and ')} decimals of a megabase no other row has its places`], undefined, r.src)
+  })
   const rowable = groups.filter(g => g.key !== '')
   const smallest = drawnGroups.reduce((n, g) => Math.min(n, g.haplotypes.length), Infinity)
   const larger = rowable.filter(g => !drawnGroups.includes(g) && g.haplotypes.length > smallest)

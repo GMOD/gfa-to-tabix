@@ -187,8 +187,12 @@ A stretch makes a row by itself, so a haplotype with no change but with one is n
 the first row, "No change of 50 bp or more" (`unknownalike`): at
 chr11:1,937,667-1,941,867 all 462 have 22 kb that the graph has them skip 24 kb
 before, and 68 have no change beside it.
-Such a row says where, to the bp with both ends (`nocallend`), and stretches that
-start or end further apart than the floor are rows of their own (`nocallspots`).
+Such a row says where, "unknown at 103.62, 103.68 and 103.72 Mb", each place held
+(`wrongplace`), to the bp with both ends (`nocallend`). Stretches that start or end
+further apart than the floor are rows of their own (`nocallspots`). A name's places
+have the ruler's figures, one more where these leave another row alike, and go to the
+bp where that does too: `row-finer` is red on a name finer than it takes (`tobase`,
+`finealways`).
 
 What is read off the walks says "skips" and "adds". The `removed` check fails on a
 deletion or an insertion in any string but an allele's card, whose words are its

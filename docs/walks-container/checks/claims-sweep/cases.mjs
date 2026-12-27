@@ -127,7 +127,7 @@ const LISTED = [
   { name: 'a line that names one who skips nothing in this read', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', [...HAVE, ...many(1, 'REF')]]]), says: 'skips 5 kb, adds 5 kb' },
   { name: 'a list made for another graph', ...SKIPPING, list: listOf([['20000-25000', '26000-26000', HAVE]], 'other') },
   // the list takes in each base that differs inside a stretch: of one where others have a change nothing is said
-  { name: 'a single base that differs inside a listed stretch, where others have a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(28_000, 29_900, 0)]), ...many(20, 'SITE', [change(60_000, 62_000, 0)]), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(29_000, 29_001, 1)] }))], list: listOf([['20000-30000', '26000-26000', HAVE]]), says: 'unknown at 0.02 Mb' },
+  { name: 'a single base that differs inside a listed stretch, where others have a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(28_000, 29_900, 0)]), ...many(20, 'SITE', [change(60_000, 62_000, 0)]), ...HAVE.map(h => ({ ...h, departures: [...SKIP, change(29_000, 29_001, 1)] }))], list: listOf([['20000-30000', '26000-26000', HAVE]]), says: 'unknown at 0.02 and 0.03 Mb' },
   { name: 'a copy that all have, some with no other change', window: { start: 5000, end: 25_000 }, haplotypes: [...ONE, ...OTHER, ...BARE], list: listOf([['1000-2000', '10000-10000', [...ONE, ...OTHER, ...BARE]]]), says: 'skips ~300 bp' },
 ]
 const CASES = [
@@ -148,7 +148,7 @@ const CASES = [
   // 462 among those not read whole; a second read over it holds it whole, and sizes it as it joins there
   { name: 'a skip of 28 kb starting before the window, read whole by a second read, 20 joined to 1 kb more there', window: { start: 10_000, end: 60_000 }, haplotypes: [...many(100, 'REF', [], NEAR), ...many(30, 'PAST', [EDGE_DELETION], NEAR), ...many(20, 'MORE', [EDGE_DELETION], NEAR)], wide: [...many(100, 'REF', [], WIDE), ...many(30, 'PAST', [EDGE_DELETION], WIDE), ...many(20, 'MORE', [change(7600, 8520, 0), EDGE_DELETION], WIDE)], says: 'skips 29 kb, starting before this window' },
   // the page once dropped every row here for a name the ruler could not tell apart, and called the rest GRCh38's
-  { name: '200 bp added at two places 300 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5000, 200)]), ...many(40, 'B', [change(5300, 5300, 200)]), ...many(1, 'S', [change(9000, 9300, 0)])], says: 'adds ~200 bp at 5,300' },
+  { name: '200 bp added at two places 300 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5000, 200)]), ...many(40, 'B', [change(5300, 5300, 200)]), ...many(1, 'S', [change(9000, 9300, 0)])], says: 'adds ~200 bp at 0.0053 Mb' },
   // a stretch replaced by one as long, 1.2 kb for 1.2 kb: the page once listed none, and named a row of them "No
   // change of 1 kb or more"
   { name: 'a stretch replaced by one as long', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(6, 'SWAP', [change(5000, 6200, 1200)]), ...many(5, 'SHORT', [change(7000, 7900, 900)]), ...many(20, 'DEL', [change(20_000, 22_000, 0)])], says: '1.2 kb replaced by 1.2 kb' },
@@ -179,8 +179,8 @@ const CASES = [
   { name: 'one skip with jittering breakpoints', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'HERE', [change(1000, 20_000, 0)]), ...many(20, 'JITTER', [change(1190, 20_190, 0)])], says: 'skips 19 kb' },
   // ten rows besides the reference's, few enough to draw them all: PGA's ten once drew 7
   { name: 'ten rows, all drawn', window: { start: 0, end: 20_000 }, haplotypes: [...many(100, 'REF'), ...Array.from({ length: 10 }, (_, k) => many(5 + k, `R${k}_`, [change(1000 + 1500 * k, 1000 + 1500 * k, 1000)])).flat()], says: 'adds 1 kb at 0.001 Mb' },
-  // two that the ruler cannot tell apart, named to the bp by their first bases
-  { name: 'two skips of ~300 bp 50 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5300, 0)]), ...many(40, 'B', [change(5350, 5650, 0)])], says: 'skips ~300 bp at 5,001' },
+  // two that the ruler cannot tell apart, named by their first bases to one figure more
+  { name: 'two skips of ~300 bp 50 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5300, 0)]), ...many(40, 'B', [change(5350, 5650, 0)])], says: 'skips ~300 bp at 0.0050 Mb' },
   // 600 bp, under the floor: in the first row, no row of their own
   { name: 'a skip under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
   // chr16:14.93 Mb: 64 haplotypes walk the window twice, a copy 115 kb or more long, and the checker read the one
@@ -199,8 +199,9 @@ const CASES = [
   // change of its own, and alone, across a gap or past where the contig ends
   { name: 'stretches without a call where nobody has a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(12, 'BOTH', [unknown(20_000, 25_000, 0), change(50_000, 52_000, 0)]), ...many(10, 'GAP', [unknown(20_000, 25_000, 9000)]), ...many(8, 'ENDS', [], [[-100_000, 80_000]])], says: 'unknown at 0.08 Mb' },
   // two that start and end within the floor of each other lie at one spot, from the first start to the last end; one
-  // that starts further on lies at its own
-  { name: 'stretches without a call that start or end apart', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'ONE', [unknown(20_000, 25_000, 0)]), ...many(10, 'NEAR', [unknown(20_900, 25_800, 0)]), ...many(8, 'FAR', [unknown(22_500, 25_000, 0)])], says: 'unknown at 20,001–25,800' },
+  // that starts further on lies at its own, as one more figure than the ruler's tells, and one from there to further on is
+  // told from it to the bp
+  { name: 'stretches without a call that start or end apart', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'ONE', [unknown(20_000, 25_000, 0)]), ...many(10, 'NEAR', [unknown(20_900, 25_800, 0)]), ...many(8, 'FAR', [unknown(22_500, 25_000, 0)]), ...many(6, 'LONG', [unknown(22_500, 28_000, 0)])], says: 'unknown at 22,501–28,000' },
   // one of the floor or more of which the window holds less, and one that is over the floor by what the haplotype has
   { name: 'a stretch without a call cut by the window, and one with more of its own', window: { start: 10_000, end: 60_000 }, haplotypes: [...many(250, 'REF'), ...many(12, 'CUT', [unknown(8700, 10_300, 0)]), ...many(10, 'OWN', [unknown(30_000, 30_200, 5000)]), ...many(8, 'SHORT', [unknown(40_000, 40_900, 900)])], says: 'unknown at 0.03 Mb' },
   // under the floor it is in the list at a place where others change, by itself: the place's other bases have a call

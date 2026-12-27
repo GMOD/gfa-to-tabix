@@ -12,7 +12,8 @@
 # jb2hubs' page (hubsPage.mjs) lists each string as "[place] template", its place the element and attribute it is
 # shown or spoken in (template.mjs pageTemplate). A row's name, its hover and its label read its list as {changes}
 # where each item is a change, "unknown", a cited allele or an item's edge words after
-# it, any of them placed with " at ", and ", and {n} more changes" holds its number to "change" or "changes"; its
+# it, any of them placed with " at ", "unknown at" once for all its places, and ", and {n} more changes" holds its number
+# to "change" or "changes"; its
 # hover and label end ", {hap} among them". An item or agreement outside this grammar leaves the string as its plain
 # template, unlisted. Its rows have two more
 # columns. "holds": truth:<checks>, where each check named compares every number in the template to the walk file's

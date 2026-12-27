@@ -76,6 +76,9 @@
 #   seamcalled    a call taken to cross the point at which one of a haplotype's contigs ends and the next starts
 #   greyread      each row grey over the first tenth of the window too, whatever its haplotypes have there
 #   nocallend     "unknown at 88,807,587–88,817,607" with an end a base too far
+#   wrongplace    the second of the places that "unknown at" names 20 kb further on
+#   tobase        a name goes from the ruler's places to the bp, though one figure more tells its row from the others
+#   finealways    a name's places to one figure more than the ruler's where the ruler's tell its row from the others
 #   nocallspots   every stretch without a call taken for one place, so that haplotypes with none over different stretches share
 #                 a row
 #   movedpastedge whose copy the graph moved read off the window alone, of a dataset with no hosted list: "skips 8.6 kb"
@@ -211,7 +214,7 @@ case $fault in
   return cited?.drawn[0] && owners.length > 0
     ? { allele: cited, drawn: cited.drawn[0] }
     : undefined' ;;
-  noplace) plant "$p/pangenomePanels.ts" "        return r && repeated(held)(name) ? stage(r).join(', ') : name" '        return r && repeated(held)(name) ? name : name' ;;
+  noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
     others.length <= completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
@@ -335,6 +338,10 @@ case $fault in
         start: window.start,
         end: window.start + Math.round((window.end - window.start) / 10),
       })," ;;
+  wrongplace) plant "$p/pangenomePanels.ts" 'new Set(marks.map(m => placeOf(m, at)))' 'new Set(marks.map((m, i) => placeOf(i === 1 ? { ...m, start: m.start + 20_000, end: m.end + 20_000 } : m, at)))' ;;
+  tobase) plant "$p/pangenomePanels.ts" '
+    placed(megabases(digits + 1)),' '' ;;
+  finealways) plant "$p/pangenomePanels.ts" 'const onRuler = placed(megabases(digits))' 'const onRuler = placed(megabases(digits + 1))' ;;
   nocallend) plant "$p/pangenomePanels.ts" '...(at === basePairs ? [m.end] : [])' '...(at === basePairs ? [m.end + 1] : [])' ;;
   nocallspots) plant "$p/pangenomeWalkForms.ts" 'uncalled.flat().map(u => ({ of: u, span: u, key: NO_CALL })),
     floorBp,' 'uncalled.flat().map(u => ({ of: u, span: u, key: NO_CALL })),

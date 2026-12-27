@@ -285,6 +285,8 @@ if [ -n "$hubs" ]; then
   copybeside=GRCh38#0#chrX:52112734-52124783
   # 309 haplotypes that skip 16 kb and have them near by. 126 of them have one more base that differs in the list's stretch
   copybases=GRCh38#0#chr19:39864408-39916788
+  # 445 haplotypes unknown at two places
+  twoplaces=GRCh38#0#chr14:23970445-24018044
   # what runs past this window's start is a stretch without a call alone
   copypast=GRCh38#0#chrX:104010000-104050000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
@@ -374,10 +376,15 @@ if [ -n "$hubs" ]; then
     page placecalled placecalled "$amy1" complex
     page wholeplace wholeplace "$kir" row-uncalled
     page listedbase listedbase "$copybases" row-uncalled
+    # nor a name to the bp where one figure more than the ruler's tells it from the others
+    page tobase tobase "$amy1" row-finer
     # nor do changes run past a window where only such a stretch does
     page pastnocall pastnocall "$copypast" region-widened
   fi
   page nocallend nocallend "$leftout" row-name
+  # each of the places that a row says it is unknown at, and none of them finer than tells the row from the others
+  page wrongplace wrongplace "$twoplaces" row-name
+  page finealways finealways "$twoplaces" row-finer
   page nocallspots nocallspots "$leftout" row-members
   # contig the graph lacks, or N in the reference, states no change
   page leftoutchange leftoutchange "$leftout" row-members

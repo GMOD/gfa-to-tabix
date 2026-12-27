@@ -43,10 +43,13 @@ const ROW_ITEM = new RegExp(
 )
 const ROW_EDGE = new RegExp(`^(?:starting before this window|ending after this window|starting before and ending after this window)${AT}$`)
 const ROW_TAIL = /, \{hap\} among them$/
+// "unknown at" stands once for all its places, "A, B and C Mb", which read as one
+const PLACE = '\\{n\\}(?:–\\{n\\})?'
+const PLACES = new RegExp(`(?<=unknown at )(?:${PLACE}, )*${PLACE} and (?=(?:\\{bp\\}|${PLACE})$)`)
 const MORE = /, and ([\d,]+) more (changes?)(?=, \S+ among them$|$)/
 function rowName(text, t) {
   const among = ROW_TAIL.exec(t)?.[0] ?? ''
-  const name = listed(t.slice(0, t.length - among.length))
+  const name = listed(t.slice(0, t.length - among.length).replace(PLACES, ''))
   const more = MORE.exec(text)
   const tail = /, and \{n\} more changes?$/.exec(name)?.[0] ?? ''
   const items = name.slice(0, name.length - tail.length).split(', ')
