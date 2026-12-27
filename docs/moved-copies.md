@@ -4,7 +4,7 @@
 # Stretches of the reference that this graph has some haplotypes skip although their own contigs have them near by, turned round or further on. A haplotype named here has not lost the stretch.
 # graph:Z:c9aa0d5f6907f27c reference:Z:GRCh38
 #chrom  start    end      stretch          copies           haplotypes
-chr11   5249062  5254035  5249062-5253982  5254009-5254035  HG00097#1 HG00097#2 HG00099#1 ...
+chr11   5249062  5254036  5249062-5253982  5254009-5254036  CHM13#0 HG00097#1 HG00097#2 ...
 ```
 
 GRCh38 has two hemoglobin genes side by side here, *HBG1* and *HBG2*, which are
