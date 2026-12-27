@@ -2426,3 +2426,11 @@ Where the findings have come from so far, and the rule each gives:
   own gaps carried over, and a refusal where there is neither. Guard: the
   four cases and a graph that fails when simplified first, in
   `tests/coarse.rs`, and three plants in `check-coarse-plants.py`
+- **2026-12-27, a coarse file's places were promised to within twice the
+  floor, and are not.** The draft of the format took it from chr22, where
+  the most is 1,850 bp. Fly has 2,026 bp, and a made-up walk 2,600. Three
+  amounts add up, each under the floor: the changes taken out before a
+  place, the made-up change that evens them out, and the part of a group
+  read so far. Source: `check-coarse.py` on fly's hosted walk file. Fix: the
+  format says three times; the rule and the rows stay. Guard: the checker
+  on every base that both lines read, with a base 3,600 bp off planted

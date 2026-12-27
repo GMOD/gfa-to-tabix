@@ -107,8 +107,10 @@ and so are the columns, order and limits of its rows, with these differences:
    each way can turn: at chr22:17,932,000-18,632,000 an inversion of NA20503#1 came out on
    the other side of the walk
 5. **Reference positions** are true everywhere
-6. **Contig positions between marks** are off by less than twice `floor`, which is
-   about 2 kb. Over every line of chr22 in the HPRC v2.1 file the most is 1,850 bp
+6. **Contig positions between marks** are off by less than three times `floor`, or
+   3 kb. The most found is 1,850 bp over every line of chr22 in the HPRC v2.1 file,
+   2,026 bp in fly and 2,600 bp in a walk made up to reach it. The changes taken out before a place come to under `floor`, so do
+   the made-up ones, and so does the part of a group of changes that ends there
 
 [scripts/check-coarse.py](../scripts/check-coarse.py) tests promises 1, 2, 3, 5 and 6 on
 every line of a file, and
@@ -148,7 +150,7 @@ built with the list ends that line at the run and counts the whole segment. `own
 | How many haplotypes step this base? | No. At chr22:35,001,633 the walk file has 1 and the trial's file 464 |
 | Do two haplotypes have the same own sequence? | No. The node gives the length alone |
 | What are the bases? | No |
-| Where on the contig is this base? | To within twice `floor`, and exactly at a mark |
+| Where on the contig is this base? | To within three times `floor`, and exactly at a mark |
 | Is this node the GFA's node? | No |
 | Is a jump a deletion or a gap in the assembly? | A departure with `nBp:i:` is a gap. One without is no gap that the list has |
 

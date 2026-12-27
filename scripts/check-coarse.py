@@ -20,7 +20,7 @@ What it holds the coarse file to, by the name a fault is printed under:
                the reference, the strand and the place on the contig
   changes      each of the floor or more, and each group with under `apart` bp read between
                them that comes to that: places, strands and bp, with none made up
-  places       a base of the reference both read is within twice the floor on the contig
+  places       a base of the reference both read is within three times the floor on the contig
   departures   each from one of a contig's lines to another: places, strands, ownBp,
                missingBp and nBp
 
@@ -350,7 +350,7 @@ def one_contig(path):
         faults += [("changes", f"{what}: {c} is in the coarse file alone") for c in y - x]
         off = furthest(a[key], b[key])
         most = max(most, off)
-        if off >= 2 * floor:
+        if off >= 3 * floor:
             faults.append(("places", f"{what}: a base is {off} bp off on the contig"))
     x, y = SHARED["departures"]
     spans = [(line[0], line[1]) for line in coarse]

@@ -20,7 +20,7 @@ CORRUPT = HERE / "../docs/departures/scripts/broken/corrupt.py"
 NODES = 160
 BP = 900
 # off the reference: gaps, then insertions by their bp
-OWN = {900: 100, 901: 100, 910: 40, 911: 250, 912: 3000, 913: 300, 914: 600, 915: 2999, 916: 301, 917: 1000, 918: 900, 919: 900, 920: 900, 999: 700}
+OWN = {900: 100, 901: 100, 910: 40, 911: 250, 912: 3000, 913: 300, 914: 600, 915: 2999, 916: 301, 917: 1000, 918: 900, 919: 900, 920: 900, 921: 900, 999: 700}
 
 
 def r(a, b):
@@ -162,8 +162,8 @@ def main():
          other("short", K=[(0, r(1, 60) + [915] + r(61, 100) + [916] + r(101, 110) + [914] + r(111, NODES))])),
         ("a made-up change of the floor", "changes",
          other("made-up", 100, P=[(0, r(1, 60) + [917] + r(61, 80) + [914] + r(81, 90) + [901] + r(91, 100) + [901] + r(101, 110) + r(112, 130) + r(132, NODES))])),
-        ("a base 2,700 bp off", "places",
-         other("off", 100, P=[(0, r(1, 30) + [918] + r(31, 50) + [919] + r(51, 70) + [920] + r(71, 90) + r(92, 110) + r(112, 130) + r(132, NODES))])),
+        ("a base 3,600 bp off", "places",
+         other("off", 100, P=[(0, r(1, 30) + [918] + r(31, 50) + [919] + r(51, 70) + [920] + r(71, 90) + [921] + r(91, 100) + r(102, 110) + r(112, 120) + r(122, 130) + r(132, NODES))])),
         ("a gap that is not said to be N", "departures", edited("n", good, "--all", departure, re.sub("\tnBp:i:\\d+", "", departure))),
         ("bases on a line left out read as missing", "departures", edited("missing", good, "--all", departure, departure.replace("\t1200\t500\t", "\t1200\t1200\t"))),
     ]

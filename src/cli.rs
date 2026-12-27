@@ -201,7 +201,7 @@ and the reference's nodes merged between the places where a walk still leaves it
 or more, it gives the variants the walk file gives, from a small part of the bytes.
 
 It is not a walk file. Between two ends of a run a position on a haplotype is off by less than
-twice --below, and it holds made-up changes under --below that keep the ends true.
+three times --below, and it holds made-up changes under --below that keep the ends true.
 
 It has to know where the assemblies have gaps. A walk file written with --gaps says so, and any
 other needs the list here.";
