@@ -37,6 +37,8 @@
 // alone. AMY1 has lanes of its own, whose bands are alignments held to the
 // sequences in jb2hubs' build, and their link may stand there (ownLanes).
 
+import { holdsSkip } from './moved.mjs'
+
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
 // one change's breakpoints jitter between assemblies: truvari bench matches
@@ -336,7 +338,10 @@ export function haplotypeFacts(read) {
 //                run wholly past an edge, in the 1 kb the graph is cut past
 //                it, with a side of the floor and 1 kb or more, which the
 //                graph draws on the thread its row would light (a deletion
-//                ending where the window starts among them)
+//                ending where the window starts among them); or one with a
+//                departure with `gap` touching the window, of the floor or more
+//                of the reference or of its own: whether it has a change there
+//                is not known, and where nobody else has one no place says so
 const twoFigures = n => {
   const r = Number(n.toPrecision(2))
   return r >= 1e6 ? `${Number((r / 1e6).toPrecision(2))} Mb` : r >= 1000 ? `${Number((r / 1e3).toPrecision(2))} kb` : r >= 100 ? `~${r} bp` : `${r} bp`
@@ -515,8 +520,10 @@ export function writtenLists(read, alleles = []) {
   }
   const cut = { start: win.start - CUT_CONTEXT_BP, end: win.end + CUT_CONTEXT_BP }
   const drawnPast = h => joinedOf(read.departures.get(h) ?? []).some(r => !touchesWin(r, win) && touchesWin(r, cut) && Math.max(r.ref, r.alt) >= Math.max(floor, FOLD_BP))
-  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
-  const gapped = new Set(kept.map(x => x.h).filter(h => (read.departures.get(h) ?? []).some(d => d.gap && Math.min(d.refEnd, win.end) - Math.max(d.refStart, win.start) >= floor)))
+  // a haplotype with a no call of the floor or more, of the reference or of its own
+  const unknownHere = h => (read.departures.get(h) ?? []).some(d => d.gap && d.refStart <= win.end && d.refEnd >= win.start && Math.max(d.refEnd - d.refStart, d.altLength) >= floor)
+  const leftOut = new Set(lists.filter(l => l.items.length === 0 && (unknownHere(l.h) || holes(l.covered).some(([a, b]) => most.some(([s, e]) => a < e && s < b)) || drawnPast(l.h))).map(l => l.h))
+  const gapped = new Set(kept.map(x => x.h).filter(unknownHere))
   return { places, lists, groups: [...groups.values()].map(g => ({ ...g, haplotypes: g.members.map(m => m.l.h).sort() })), leftOut, notWhole, gapped, placed: kept.map(x => x.h), minCarriers: read.reader.minCarriers }
 }
 
@@ -832,6 +839,12 @@ export const OWN_LANES = 'One haplotype of each common arrangement'
 const OWN_TRACK = 'hprc_amy1_ribbons'
 const ownLanes = strings => strings.some(s => s.place === 'summary' && s.text === OWN_LANES)
 const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_TRACK)
+// the fold of lanes read off the walks, by its title
+const WALK_LANES = 'One haplotype of each row'
+// Where the walks pair near-identical gene copies wrongly, so that such lanes
+// join one gene to another: AMY1, and each locus that the page says it of
+// (`shown.lanesWrong`). A window over one opens none, beside rows or not
+const LANES_WRONG = [{ refName: 'GRCh38#0#chr1', start: 103_610_000, end: 103_760_000 }]
 const UNPLACED_SHARE = 0.1
 const REFUSED_NODES = 100
 const READABLE_NODES = 25
@@ -845,8 +858,9 @@ const SHOWN_ROWS = 7
 // leave a haplotype out. Where
 // no row besides the reference's would be drawn the page draws no map and
 // counts its forms instead, which hold every placed haplotype read whole, less
-// those with no call over the floor or more of the window at a departure with
-// `gap`: no row says so of them, and the page can't say that they are alike
+// those with a no call of the floor or more, of the reference or of their own,
+// at a departure with `gap`: no row says so of them, and the page can't say that
+// they are alike
 const drawnLists = L => {
   const common = L.groups
     .filter(g => g.key !== '' && g.haplotypes.length >= L.minCarriers)
@@ -874,7 +888,10 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
   const unjudged = fold?.unknown !== undefined
   const refused = !unjudged && fold?.refused === true
   const nodes = unjudged ? 0 : (fold?.nodes ?? 0)
-  const rowsRefused = aligned.length > 0 && present >= aligned.length * UNPLACED_SHARE
+  // a locus opened by its name shows lanes of its own and lists no change,
+  // whatever its walks would give: the page doesn't read them
+  const own = ownLanes(shown.strings ?? [])
+  const rowsRefused = own || (aligned.length > 0 && present >= aligned.length * UNPLACED_SHARE)
   // beside rows only a refused fold withholds the graph
   const graphRefused = refused
   const tooManyNodes = nodes > READABLE_NODES
@@ -888,7 +905,7 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
   const leavesOut = aligned.length - drawn >= aligned.length * UNPLACED_SHARE
   const withheld = rowsRefused && (tooManyNodes || onePath || leavesOut)
   const why = [
-    ...(rowsRefused ? [`${present} of ${aligned.length} aligned here in no row the page would show`] : []),
+    ...(rowsRefused ? [own ? 'the locus has lanes of its own' : `${present} of ${aligned.length} aligned here in no row the page would show`] : []),
     ...(refused ? [`the graph refused: ${fold.reason}`] : []),
     ...(rowsRefused && tooManyNodes ? [`the fold has ${nodes} nodes`] : []),
     ...(rowsRefused && onePath ? [`the fold of ${nodes} nodes offers no haplotype a choice`] : []),
@@ -985,11 +1002,25 @@ export function pageTruth(strings, read, shown = {}) {
   const check = (part, text, h, ok, there, bounds, on = []) =>
     out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, family: familyOfPart(part), on: [...strings.filter(s => s.text === text), ...on], ...(bounds ? { bounds } : {}) })
   for (const { s, what } of removedClaims(strings)) check('removed', s.text, what, false, [`the page no longer states ${what}`], undefined, [s])
+  // the hosted list of moved copies, by the lines whose stretch the read holds
+  // whole: the stretch holds what each haplotype it names skips, else the page
+  // and this check both take that for a loss. And where the list can't be read
+  // any change may be false, so no row states one
+  for (const l of (read.listed ?? []).filter(l => l.stretch[0] >= window.start && l.stretch[1] <= window.end)) {
+    const not = [...l.haplotypes].filter(h => read.departures.has(h) && !holdsSkip(read.departures.get(h), l))
+    check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names still said to lack 1 kb or more that reaches into it${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
+  }
+  if (read.listUnread) for (const r of model.rows.slice(1)) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
+  // no lanes read off the walks where these pair the wrong gene copies
+  if (shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)) {
+    const opened = [...strings.filter(s => s.place === 'summary' && s.text === WALK_LANES), ...(shown.links ?? []).filter(l => l.text.startsWith(SYNTENY_LINK) && !opensOwnTrack(l))].map(x => x.text)
+    check('lanes-wrong', opened[0] ?? 'no lanes', 'lanes', opened.length === 0, [`the walks pair the wrong gene copies here; opened: ${opened.join(', ') || 'none'}`])
+  }
   // the message exactly where the rows are refused; there no row, and the
   // graph with its sentence only where the fold is drawable. With the rows
   // sound, GRAPH_REFUSED exactly where the graph is refused, and no graph
   const L = writtenLists(read, shown.alleles ?? [])
-  const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, shown, L)
+  const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
   const notes = strings.filter(s => s.place === NOTE)
   const told = notes.filter(s => s.text === COMPLEX)
   const graphed = strings.filter(s => GRAPH.test(s.place))
