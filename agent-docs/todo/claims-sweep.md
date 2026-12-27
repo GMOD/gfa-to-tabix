@@ -1,6 +1,6 @@
 ---
 name: claims-sweep
-description: What is still open in the claims sweep (docs/walks-container/checks/claims-sweep/): what the full run's summary and templates leave open, gate windows and plants, checks that pass almost anything, the fold key line as scope, the gate's old no-call words, page states and datasets it never renders, and fold claims never traced. What the sweep is and what it found is in ../reference/claims-sweep.md.
+description: What is still open in the claims sweep (docs/walks-container/checks/claims-sweep/): what the full run's summary and templates leave open, gate windows and plants, checks that pass almost anything, the fold key line as scope, page states and datasets it never renders, and fold claims never traced. What the sweep is and what it found is in ../reference/claims-sweep.md.
 metadata:
   repo: gfa-to-tabix, jb2hubs, graph-fold, bandage-core
 ---
@@ -54,6 +54,11 @@ uncovered claim and no unlisted template
   inversion's size × 1.1, a `readingSentence` count +1
 - Plants sit on chr4 and half-width windows, not where bounds are loose: an
   `other` count off by one would pass at chr1
+- A row's name with a comma of its own is taken apart at it: rice qSW5
+  (chr5:5,374,001-5,390,000) names a row "qSW5, no deletion", and `row-name` is
+  red there though the name is right. No gate window has such a name, and
+  `templates.tsv` lacks that card's sentences and papers. The other 54 examples
+  and loci outside the gate's windows pass, text alone (27 December)
 
 ## Checks that pass almost anything (9 December review of hubsTruth.mjs)
 
@@ -90,22 +95,12 @@ uncovered claim and no unlisted template
   two stated thresholds or more, drop the expected-red row, and prove the
   route red on a planted fold that hides a site over its stated threshold
 
-## The gate's old words for no call
-
-- `templates.tsv` keeps rows with "not aligned" and "aligned to only part of
-  this window", jb2hubs' words before 2026-12-11, beside the new ones (its
-  header comment names them), and `hubsTruth.mjs` reads the old as the new
-  (`said`, `NO_CALL_PART`). A page that went back to them would pass
-- Remove them once the deployed page has the new words, then run `gate.sh`
-  on ada
-
 ## Page states and data the sweep never renders
 
 - Named alleles: the cited-allele box and `carriersHere` are in no gate
   window, and they are the numbers most likely to be quoted
-- Words and marks: "deletion", "not aligned" and the key are unheld, as are
-  bar colours; `templates.tsv` lists `span.ui-mark.replacement` titled "{bp}
-  deletion" and "{bp} insertion"
+- Marks: bar colours are unheld; `templates.tsv` lists
+  `span.ui-mark.replacement` titled "skips {bp}" and "adds {bp}"
 - States: the callset source, a clicked row, the loading lines, the box's
   error line and a drawing's timeout; the sweep reads a server render with
   stubs, not the deployed bundle
