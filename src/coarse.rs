@@ -272,32 +272,38 @@ impl Lines for Coarse {
     }
 }
 
-// A departure over bases the walk file has no line for: its path, where on the contig
-// it starts, and how many of them no path of the source's graph has
-type Missing = (Vec<u8>, u64, u64);
+// The departures over bases the walk file has no line for: by path and where on the
+// contig each starts, how many of them no path of the source's graph has, the most
+// where several start there
+type Missing = HashMap<Vec<u8>, HashMap<u64, u64>>;
 
-fn missing(walks: &WalkFile, name: &str, table: &Table) -> Result<HashSet<Missing>, String> {
-    let bins = table.of_kind("departures");
+fn missing(
+    walks: &WalkFile,
+    name: &str,
+    table: &Table,
+    missing: &mut Missing,
+) -> Result<(), String> {
     let mut file = File::open(&walks.path).map_err(|e| format!("{}: {e}", walks.path))?;
-    let mut out = HashSet::new();
-    for bin in bins {
+    for bin in table.of_kind("departures") {
         let what = format!("{}: {name} departures {}", walks.path, bin.start);
         for line in walks.unit(&mut file, name, bin)?.split(|&b| b == b'\n') {
             let c = cols(line);
             if c.len() > 12 && c[3] == b"departure" {
                 let bp = number(c[7], &what)?;
                 if bp > 0 {
-                    out.insert((c[4].to_vec(), number(c[5], &what)?, bp));
+                    let starts = missing.entry(c[4].to_vec()).or_default();
+                    let held = starts.entry(number(c[5], &what)?).or_default();
+                    *held = bp.max(*held);
                 }
             }
         }
     }
-    Ok(out)
+    Ok(())
 }
 
 // A line for the bases between two of a contig's lines that are on lines the source
 // left out for reaching no reference, so that they do not read as missing here
-fn filled(lines: &[Line], missing: &HashSet<Missing>) -> Vec<(Vec<u8>, u64, u64)> {
+fn filled(lines: &[Line], missing: &Missing) -> Vec<(Vec<u8>, u64, u64)> {
     let mut by_path: BTreeMap<&[u8], Vec<&Line>> = BTreeMap::new();
     for line in lines {
         by_path.entry(&line.path).or_default().push(line);
@@ -305,18 +311,15 @@ fn filled(lines: &[Line], missing: &HashSet<Missing>) -> Vec<(Vec<u8>, u64, u64)
     let mut out = Vec::new();
     for (path, mut held) in by_path {
         held.sort_unstable_by_key(|l| l.start);
+        let starts = missing.get(path);
         for pair in held.windows(2) {
             let tail = pair[0].parts.last().map_or(0, |(_, walk)| walk.tail) as u64;
             let from = pair[0].end - tail;
             let between = pair[1].start.saturating_sub(pair[0].end);
-            let no_path: Option<u64> = missing
-                .iter()
-                .filter(|(name, start, _)| name == path && *start == from)
-                .map(|&(_, _, bp)| bp)
-                .max();
             // with no departure over them, every base between is on a line left out
-            let bp = between - no_path.unwrap_or(0).min(between);
-            if bp > 0 && (no_path.is_some() || between > 0) {
+            let no_path = starts.and_then(|s| s.get(&from)).copied().unwrap_or(0);
+            let bp = between - no_path.min(between);
+            if bp > 0 {
                 out.push((path.to_vec(), pair[0].end, pair[0].end + bp));
             }
         }
@@ -357,7 +360,7 @@ pub fn run(path: &str, options: &Options) -> Result<(), String> {
     let mut counts = Counts::default();
     let mut held: Held = BTreeMap::new();
     let mut sequences = Vec::new();
-    let mut gaps = HashSet::new();
+    let mut gaps = Missing::new();
     let mut greatest = 0;
     let references: HashSet<&[u8]> = walks.sequences.iter().map(|s| s.0.as_bytes()).collect();
     for (k, (name, _, _)) in walks.sequences.iter().enumerate() {
@@ -389,7 +392,7 @@ pub fn run(path: &str, options: &Options) -> Result<(), String> {
             counts.pads += one.pads;
             parts.push(part);
         }
-        gaps.extend(missing(&walks, name, &table)?);
+        missing(&walks, name, &table, &mut gaps)?;
         greatest = greatest.max(sequence.greatest);
         sequences.push(Merged::new(name, sequence.offsets, &parts));
         for part in parts {
