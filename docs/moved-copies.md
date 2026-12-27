@@ -20,7 +20,7 @@ the haplotypes on it.
 - A haplotype on the line has the stretch near by, or could not be checked. Say
   neither that it lost the stretch nor that it gained the sequence at `copies`
 - A haplotype that skips 1 kb or more and is on no line that holds the skip has
-  lost what it skips
+  lost what it skips, or has it there with its size changed, as the graph shows
 - A skip under 1 kb was not checked. In a haplotype on no line that holds it, it
   can be a loss or not
 
@@ -38,9 +38,34 @@ own that stands inside one of the `copies`.
 Positions are 0-based and half open, as in BED. A copy can be the point between
 two bases, `10000-10000`.
 
+## Who is on the list
+
+A program asks each haplotype's own contig, in two steps. It names a haplotype
+when sequence of its own near by holds 80% of the stretch and it has as many
+copies of that as the reference. For all others it counts how much of the
+stretch the contig has and how much the reference has, both between the same two
+marks, one on either side of the stretch.
+
+- A mark is a word of 31 bases that the reference and the contig each have once
+  near by, at a base where the graph has the contig walk the reference
+- Marks are looked for up to 100 kb outside of the stretch, and up to 500 kb
+  where there are none
+- A stretch of 20 kb or more that seems lost is counted once more between marks
+  up to 500 kb outside, because large ones are moved further
+
+A haplotype has lost the stretch when it is short of half a copy or more and has
+under 70% of the words that the reference has in this stretch alone. The second
+count of a large stretch goes by the amount only. A haplotype that could not be
+checked, because its assembly has a gap there or it has no marks, is on the list
+too.
+
+The program is
+[movedCopies](https://github.com/GMOD/jb2hubs/tree/main/website/pangenome-config/movedCopies)
+in jb2hubs.
+
 ## The file
 
-The list is a BED file compressed with `bgzip`, about 100 kB for the human graph,
+The list is a BED file compressed with `bgzip`, about 200 kB for the human graph,
 beside the walk file it was made for. A program reads it whole, so it has no
 index.
 
