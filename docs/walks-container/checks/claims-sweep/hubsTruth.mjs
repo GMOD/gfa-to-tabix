@@ -316,9 +316,10 @@ export function haplotypeFacts(read) {
 //                the haplotype's covered spans leave out (no path of it covers
 //                it, or two do: gfa-tabix's `covered` leaves both out) or that
 //                a departure with `gap` leaves out, and at such a departure
-//                with the floor or more of the haplotype's own, a point taking
-//                1 bp. And at each place, of whatever size, that its covered
-//                spans do not span whole, or that a stretch it passes twice
+//                with the floor or more on either side, though the window
+//                holds less of it, a point taking 1 bp. And at each place, of
+//                whatever size, that its covered spans do not span whole, or
+//                that a stretch it passes twice
 //                touches (`passedTwice`: a tandem copy, the walk file's own
 //                count of its passes), unless the place holds that whole
 //                stretch clear of the window's edges: the graph has two
@@ -497,7 +498,7 @@ export function writtenLists(read, alleles = []) {
       x.h,
       merged([
         ...holes(walkedOf(read, x.h)).filter(([a, b]) => b - a >= floor),
-        ...x.departures.filter(d => d.gap && touchesWin(d, win) && d.altLength >= floor).map(clip),
+        ...x.departures.filter(d => d.gap && touchesWin(d, win) && Math.max(d.refEnd - d.refStart, d.altLength) >= floor).map(clip),
         ...places.filter(place => !calledAt(x.covered, x.twice, place, win, x.departures)).map(place => [...place]),
       ]),
     ]),
@@ -586,6 +587,7 @@ export function pageModel(strings) {
     live: said('p[aria-live]'),
     hints: said('p.ui-hint'),
     legend: said('li'),
+    key: strings.filter(s => s.place === 'li' && s.looks),
     ticks: strings.filter(s => s.place === 'span.ui-tick'),
   }
 }
@@ -689,6 +691,8 @@ function hoverHolds(title, own) {
 }
 
 const OUTLINE_KEY = 'about the same length here, sequence not compared'
+// what the key says of a mark, by its look
+const KEY_WORDS = { deletion: 'skips', insertion: 'adds', inversion: 'inversion', 'replacement loss': 'shorter sequence here', 'replacement loss point': 'shorter sequence here', 'replacement gain': 'longer sequence here', 'replacement gain point': 'longer sequence here', 'replacement even': OUTLINE_KEY, uncalled: 'no call' }
 // the look a change is drawn with: its kind by its sides, a replacement whose
 // two sides are written alike the outline
 const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : twoFigures(c.ref) === twoFigures(c.alt) ? 'replacement.even' : 'replacement')
@@ -795,6 +799,13 @@ function rowsTruth(model, shown, read, check, L) {
   const outlined = model.rows.some(r => r.marks.some(m => m.look === 'replacement.even'))
   const keyed = model.legend.includes(OUTLINE_KEY)
   if (outlined || keyed) check('row-key-outline', OUTLINE_KEY, 'key', outlined === keyed, [`${outlined ? 'an' : 'no'} outline drawn, its key line ${keyed ? 'shown' : 'not shown'}`])
+  // each key line says what the marks of its swatches are, and each mark drawn has its line
+  for (const s of model.key) check('row-key', s.text, 'key', s.looks.every(look => KEY_WORDS[look] === s.text), [`beside ${s.looks.join(', ')}`], undefined, [s])
+  if (model.key.length > 0) {
+    const looks = new Set(model.key.flatMap(s => s.looks.map(look => look.replace(/ (?:loss|gain)(?: point)?$/, '').replace(' ', '.'))))
+    const bare = [...new Set(model.rows.flatMap(r => r.marks.map(m => m.look)))].filter(look => !looks.has(look))
+    check('row-key', `${looks.size} looks in the key`, 'key', bare.length === 0, [`drawn with no line in the key: ${bare.join(', ') || 'none'}`])
+  }
   const names = model.rows.slice(1).map(r => r.nameRaw)
   for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
   const rowable = groups.filter(g => g.key !== '')
@@ -864,8 +875,8 @@ export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 // aligned in the window. Where it is drawn, the message's second sentence says
 // the graph shows the paths, and the graph lights no row, draws only
 // haplotypes read whole and opens on the first of them by name. With the rows
-// sound and the graph refused, the rows stand, plain, and GRAPH_REFUSED is
-// said instead
+// sound and the graph refused, or not asked for, the rows stand, plain, and
+// GRAPH_REFUSED is said instead
 export const COMPLEX = 'Changes here are not listed.'
 const COMPLEX_GRAPH = 'The graph shows the paths haplotypes take here.'
 const GRAPH_REFUSED = 'The graph is not drawn here.'
@@ -1068,7 +1079,7 @@ export function pageTruth(strings, read, shown = {}) {
   }
   // the message exactly where the rows are refused; there no row, and the
   // graph with its sentence only where the fold is drawable. With the rows
-  // sound, GRAPH_REFUSED exactly where the graph is refused, and no graph
+  // sound, GRAPH_REFUSED exactly where no graph is drawn beside them
   const L = writtenLists(read, shown.alleles ?? [])
   const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
   const notes = strings.filter(s => s.place === NOTE)
@@ -1077,8 +1088,10 @@ export function pageTruth(strings, read, shown = {}) {
   const foldSaid = shown.fold?.unknown ? `unjudged: the page's drawing failed, ${shown.fold.unknown}` : shown.fold ? `has ${nodes} nodes${shown.fold.refused ? `, refused: ${shown.fold.reason}` : ''}` : 'not drawn'
   const there = rowsRefused ? why : [`${present} of ${aligned} aligned here in no row the page would show; the fold ${foldSaid}`]
   check('complex', COMPLEX, 'region', told.length === (rowsRefused ? 1 : 0), there, undefined, told)
+  // the rows stand with no graph beside them: it is refused, or the page asks for none, as where the window has no launch
+  const undrawn = !rowsRefused && (graphRefused || (shown.fold === undefined && model.rows.length > 0))
   // each note's sentences only those of its window's case
-  const said = rowsRefused ? [COMPLEX, COMPLEX_GRAPH] : graphRefused ? [GRAPH_REFUSED] : []
+  const said = rowsRefused ? [COMPLEX, COMPLEX_GRAPH] : undrawn ? [GRAPH_REFUSED] : []
   for (const s of notes.filter(x => !said.includes(x.text))) check('note-words', s.text, 'region', false, [...why, `"${s.text}" is no sentence of this window's note`], undefined, [s])
   if (rowsRefused) {
     const graphSaid = notes.some(s => s.text === COMPLEX_GRAPH)
@@ -1121,13 +1134,18 @@ export function pageTruth(strings, read, shown = {}) {
   const drawnGraph = strings.some(s => s.place === 'img@alt')
   const lighting = drawnGraph ? [] : strings.filter(x => /^button\.ui-lane|^li\.ui-legend-hint$/.test(x.place))
   for (const s of lighting) check('graph-unlit', s.text, 'rows', false, [`the fold ${foldSaid}; no graph drawn`, `"${s.text}" lights a graph not drawn`], undefined, [s])
+  // nor does the hint show where no row can be clicked: each holds no haplotype the graph draws, or no call and no change
+  const lights = r => (r.members ?? []).some(h => !shown.fold?.held || shown.fold.held.includes(h)) && (r.marks.length === 0 || r.marks.some(m => m.kind !== 'uncalled'))
+  if (drawnGraph && !(shown.rows ?? []).some(lights)) for (const s of strings.filter(x => x.place === 'li.ui-legend-hint')) check('graph-unlit', s.text, 'rows', false, ['no row here lights a thread of the graph'], undefined, [s])
+  // rows are drawn, so something is
+  if (model.rows.length > 0) for (const s of strings.filter(x => x.text === NO_LAUNCH)) check('rows-shown', s.text, 'rows', false, [`${model.rows.length} rows drawn beside it`], undefined, [s])
   // the graph's own rule, unjudged where the page's drawing failed unrefused
   if (!shown.fold?.unknown) {
     const refusedSaid = notes.filter(s => s.text === GRAPH_REFUSED)
     // the graph drawn wherever the page asked for one and its fold is not
-    // refused, however many nodes it has
+    // refused, however many nodes it has; under rows without one the page says so
     const asked = shown.fold !== undefined
-    check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (graphRefused ? 1 : 0) && (graphRefused ? graphed.length === 0 : !asked || graphed.length > 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
+    check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (undrawn ? 1 : 0) && (undrawn ? graphed.length === 0 : !asked || graphed.length > 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
   }
   // an allele card or the widened note only beside rows: their words speak
   // of what the map and graph draw

@@ -64,12 +64,14 @@ The plan and its 67-row inventory are in
   by name. Beside rows the graph is drawn wherever its fold is not refused
   (the page's worker refuses over 100 nodes), so KIR's 43-node fold is
   drawn beside its nine rows; `graph-refused` fails where the page withholds
-  it there, and where the fold is refused the rows stand, lighting nothing,
-  and "The graph is not drawn here." takes the graph's place. Rows do not
+  it there, and where the fold is refused, or the window has no launch into
+  JBrowse and so no graph (DEFB), the rows stand, lighting nothing, and "The
+  graph is not drawn here." takes the graph's place (`nolaunchnote`). Rows do not
   wait for the drawing: beside a drawing that failed unrefused (a timeout,
   a lost fetch) they are held as any rows (`rows-shown` fails where they
   are withheld), the graph's own rule is unjudged, and `graph-unlit` fails
-  on a row button or the light-it hint wherever no graph is drawn. The
+  on a row button or the light-it hint wherever no graph is drawn, and on the
+  hint where each row has no call and no change (`hintalways`). The
   graph's error for a failure other than a timeout is "The graph failed to
   draw."; the old "The graph could not be cut here." fails `removed`.
   A sweep fails on a page template seen with a number nothing holds. Row
@@ -101,9 +103,9 @@ check. Those departures are held to the raw VCF nightly through the page's
 own read (`walks-against-vcf.md`, "The page's own read").
 
 Which of them state a change is the check's own reading (`unknownMarked`,
-since 25 December), whatever `gap` the reader gives. A row may say that
-reference is deleted, shorter or replaced only where one unbroken stretch of
-the haplotype's assembly shows it, so a departure is no call where:
+since 25 December), whatever `gap` the reader gives. A row may say that a
+haplotype skips, adds or replaces sequence only where one unbroken stretch of
+its assembly shows it, so a departure is no call where:
 
 - its record has `missingBp`: a run of N in the assembly, or contig the graph
   left out. The check reads the records off the file's own rows
@@ -123,8 +125,8 @@ chr2L:2.22 Mb, which are in those.
 
 Nor is there a call where the graph moved a copy. Of two near-identical copies
 it took the other for the missing one, or it has the stretch turned round and
-further on: 342 haplotypes have both HBG1 and HBG2, and read "4.9 kb deletion,
-4.9 kb insertion" (`movedcopy`). Which haplotypes these are, the dataset's hosted
+further on: 342 haplotypes have both HBG1 and HBG2, and read "skips 4.9 kb,
+adds 4.9 kb" (`movedcopy`). Which haplotypes these are, the dataset's hosted
 list says (`movedCopiesUrl`), and `moved-copies.tsv` where a dataset has none.
 
 The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
@@ -150,29 +152,52 @@ The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
 By `moved-copies.tsv` a haplotype has to have both the skip of a stretch and the
 copy beside it (`movedPieces`). Whose copy moved is read at the stretch with its
 own length on either side, since a window can end between the two: 14 of fly's 28
-haplotypes would have an "8.6 kb deletion" at chr3R:2,643,183-2,673,798, with the
-8.6 kb just past it (`movedpastedge`). Every other change near a stretch stands.
+haplotypes would read "skips 8.6 kb" at chr3R:2,643,183-2,673,798, with the 8.6 kb
+just past it (`movedpastedge`). Every other change near a stretch stands.
 
 Human has no rows in that file. A human page that lost the address of its hosted
 list would go by the 16 stretches built into the site, and is red at them:
 `gate-windows.jsonl` has a window on each, three wide ones that hold one and three
 at an edge or half of one.
 
-A haplotype with no change, but with a no call of the floor or more, is not in the
-first row, "No change of 50 bp or more" (`unknownalike`). Where nobody else has a
-change either no place says "no call" of it. At chr11:1,937,667-1,941,867 all 462
-have 22 kb that the graph has them skip 24 kb before, and 68 have no change
-beside it.
+A row is dashed over every stretch that its haplotypes have no call over, since 27
+December. `writtenLists` finds these apart from the page, for each haplotype, in
+the walk file, the list and the runs of N:
+
+- each stretch of the window, of the floor or more, that its walk doesn't cover or
+  that lies across a no call, and a no call with the floor or more of its own,
+  though the window holds less of it
+- each place, of any size, at which others change and it has no call
+
+`row-dashed` compares them with the dashes as the map draws them, each end within
+the floor. It is red where a dash is missing over a stretch that nobody changes
+(`dashgone`) or over a place that others change (`placecalled`), and where one lies
+over what its haplotypes have a call at (`dashread`). A stretch makes a row by
+itself, so a haplotype with no change but with one is not in the first row, "No
+change of 50 bp or more" (`unknownalike`): at chr11:1,937,667-1,941,867 all 462 have
+22 kb that the graph has them skip 24 kb before, and 68 have no change beside it.
+Such a row says where, to the bp with both ends (`nocallend`), and stretches that
+start or end further apart than the floor are rows of their own (`nocallspots`).
+
+What is read off the walks says "skips" and "adds". The `removed` check fails on a
+deletion or an insertion in any string but an allele's card, whose words are its
+entry's, and the names of alleles and what the page says of a locus, which cite a
+paper (`oldname`, `oldkey`). Each line of the key says what the marks beside it are,
+and each mark drawn has its line (`row-key`, `keyswap`).
+
+The page says that haplotypes' changes run past the window asked for only where a
+change crosses its edge (`region-widened`). The reader also reads on over a stretch
+without a call, as at chrX:104,010,001-104,050,000 (`pastnocall`).
 
 A window over AMY1 opens no lanes read off the walks, beside rows or not, nor does
 one over any locus that the page says it of (`walkLanesWrong`): the walks pair the
 wrong gene copies there, so such lanes join one gene to another (`laneswrong`).
 
-Where a window has no row, a haplotype with a no call of the floor or more, of
-the reference or of its own, is in none, so the page says "Changes here are not
-listed." once they are a tenth of those aligned (`inRows`). At NPHP1 the graph
-lacks over 60 kb of 331 of 457, and the page would otherwise draw one path and
-say nothing (`gappedalike`).
+Where too few share a stretch without a call for a row, and no row shows, each is in
+none, so the page says "Changes here are not listed." once they are a tenth of
+those aligned (`inRows`). At chr8:85,740,001-85,780,000 the graph lacks a stretch of
+each of the 13 aligned, and the page would otherwise draw their graph and say
+nothing (`gappedalike`).
 
 ### Rows against the raw VCF: not built, on purpose (13 December)
 

@@ -157,6 +157,8 @@ const VOID = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link'
 const INLINE = new Set(['strong', 'em', 'b', 'i', 'code', 'tspan'])
 const ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder']
 const attributesOf = text => Object.fromEntries([...text.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, decode(v ?? '')]))
+// a key line's swatches, by the look of the marks each stands for
+const keyOf = open => open.findLast(e => e.tag === 'li')?.looks
 // a mark by its kind, and the outline ("replacement even") apart
 const classOf = c => (c.startsWith('ui-mark ') ? c.split(' ').filter((x, i) => i < 2 || x === 'even') : c.split(' ').slice(0, 1)).join('.')
 // where an element is drawn, in percent of its track: a mark's left and width,
@@ -170,9 +172,9 @@ const placeOf = (tag, a) => `${tag}${a.class ? `.${classOf(a.class)}` : ''}${a['
 export function textsOf(markup, prefix = '') {
   const out = []
   const open = [{ place: 'top', text: '', skip: false }]
-  const said = (place, text, at) => {
+  const said = (place, text, at, looks = []) => {
     const t = text.replace(/\s+/g, ' ').trim()
-    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(at ? { at } : {}) })
+    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(at ? { at } : {}), ...(looks.length > 0 ? { looks } : {}) })
   }
   for (const [, comment, close, tag, attrs, selfClosed, text] of markup.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
     if (comment) {
@@ -180,13 +182,14 @@ export function textsOf(markup, prefix = '') {
     else if (close) {
       const e = open.length > 1 ? open.pop() : undefined
       if (e && INLINE.has(e.tag)) open.at(-1).text += e.text
-      else if (e) said(e.place, e.text, e.at)
+      else if (e) said(e.place, e.text, e.at, e.looks)
     } else {
       const a = attributesOf(attrs)
       const place = placeOf(tag.toLowerCase(), a)
       const skip = tag === 'div' && a.class?.split(' ').includes('ui-form')
       const at = drawnAt(a.style ?? '')
-      open.push({ tag: tag.toLowerCase(), place, text: '', skip, at })
+      if (a.class?.startsWith('ui-mark ')) keyOf(open)?.push(a.class.slice('ui-mark '.length))
+      open.push({ tag: tag.toLowerCase(), place, text: '', skip, at, looks: [] })
       for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], at)
       if (selfClosed || VOID.has(tag.toLowerCase())) {
         const e = open.pop()

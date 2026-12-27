@@ -401,7 +401,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Maeda et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nature	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Haptoglobin's Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38 is Hp2, so a haplotype that skips {bp} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38 is Hp2, so a haplotype that {change} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype that has the gene adds it here, in the rows named {allele change}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Dogs with a black saddle lack the first exon the gene uses during hair growth, and so does canFam4, a German Shepherd, so a haplotype that has the exon adds it here.	hubs-allele	no	consistency:pageAlleles	
 [a] Gaedigk et al.	hubs-allele	no	consistency:pageAlleles	
@@ -421,7 +421,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] People with no copy lack the glutathione transferase activity on trans-stilbene oxide that the gene encodes.	hubs-allele	no	consistency:pageAlleles	
 [a] Sprenger et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Pharmacogenetics	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} deletion of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have no glutathione transferase theta activity.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [span] ·	hubs-allele	no	none	
@@ -466,8 +466,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] The traditional variety {sample} has the gene.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The reference genome and many modern varieties that do badly in such soil lack it.	hubs-allele	no	consistency:pageAlleles	
 [a] Rimbault et al.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} deletion {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {bp} deletion beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} deletion {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {bp} deletion beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The two lie {bp} apart, so a haplotype with both is drawn as one change of {bp}.	hubs-allele	no	consistency:pageAlleles	
 [a] Weich et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Genes	hubs-allele	no	consistency:pageAlleles	
@@ -530,7 +530,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Bhuvaneswari et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Plants	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] SD1 encodes an oxidase of gibberellin biosynthesis, and the semi-dwarf sd1 alleles of the Green Revolution disable it.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Dee-geo-woo-gen's is a {change} from the middle of exon {n} to upstream of exon {n}, which shifts the frame; {sample} carries it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Dee-geo-woo-gen's is a {bp} deletion from the middle of exon {n} to upstream of exon {n}, which shifts the frame; {sample} carries it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] AGIS-{n} has the intact, tall allele.	hubs-allele	no	consistency:pageAlleles	
 [a] Huang et al.	hubs-allele	no	consistency:pageAlleles	
 [a] Ueda et al.	hubs-allele	no	consistency:pageAlleles	
