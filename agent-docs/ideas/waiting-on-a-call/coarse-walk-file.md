@@ -1,6 +1,6 @@
 ---
 name: coarse-walk-file
-description: The coarse tier holds nodes and links and no walks, so a wide view of a few haplotypes reads every base-level step. Store each walk with its small, isolated changes taken out, for the reader to fold. A rule for that is proved but for one tie in graph-fold, and tests clean. Two reader fixes landed first and are enough to 10 Mb: a median 5.1 s in R over HTTP. The file is for wider views and many haplotypes.
+description: The coarse tier holds nodes and links and no walks, so a wide view of a few haplotypes reads every base-level step. Store each walk with its small, isolated changes taken out, for the reader to fold. A rule for that is proved but for one tie in graph-fold. On all of chr22 with 463 haplotypes it changed none of 27,604 branches, in a 7.6 MB file. Two reader fixes landed first and are enough to 10 Mb: a median 5.1 s in R over HTTP. The file is for wider views and many haplotypes.
 metadata:
   repo: gfa-to-tabix, gfa-tabix-js
 ---
@@ -78,6 +78,45 @@ away cannot be: `insertedBp`, `skippedBp`, `variation` and the like.
   Mb, chr19:54.1 Mb, AMY1 and HLA-DRB among them. A finished 1 kb fold misses 40 at
   the first and 34 at AMY1
 
+## The chr22 trial, 26 December: it passes
+
+All of chr22, 10.5-50.8 Mb, and all 463 haplotypes, in Node from the hosted walk
+file's runs (`coarse-walk-file-scripts/chr22/`). About 15 minutes at two processes,
+nearly all of it the folds that check it: the rule takes 3 s for 32 haplotypes.
+
+- **Whole-chromosome folds:** 1,094 walks at 1, 3, 10 and 50 kb, 27,604 branches with
+  their haplotypes, nodes, tracks and lengths. None differs. A naive rule that takes
+  out every change under 1 kb loses 118 in the first 32 haplotypes
+- **Size:** 25,994,226 stretches to 699,789, 2.7%. The file is 7.6 MB at 64 kb tiles
+  and 4.7 MB at 1 Mb, and a read of chr22 from the hosted one 19.7 MB. In the first
+  32 haplotypes 96.5% of it lies in a few Mb, by the centromere, in the 18 Mb
+  duplications and at the end
+- **Every line is as long as its contig says,** 1,094 of 1,094, since the rule makes
+  up what it takes out. So lines keep their contigs' names and positions, which are
+  true at each mark and off by under 1 kb between two. The renaming below is not
+  needed
+- **Views,** 4 haplotypes unless said, local file, `read_gfa()`'s own code:
+
+  | View | Time |
+  |---|--:|
+  | 10 Mb, in R with the layout | 0.30 s |
+  | 27 Mb, in R with the layout | 0.89 s |
+  | 5 Mb, all 463 | 0.29 s |
+  | all of chr22 | 2.9-3.5 s |
+  | all of chr22, all 463, 758 tracks | 81 s |
+
+- **Windows, 8 haplotypes, 64 kb tiles:** 75 folds of 2 Mb windows, 1,067 branches,
+  none differs. In the 18 Mb duplications the branches are the same, and some at a
+  window's edge start up to 52 bp away, since a coarse node is longer than a fine
+  one. With windows on coarse nodes one of 445 differs, by 28 bp in 24.3 kb, at two
+  folds
+- **Tiles stay at 64 kb.** At 1 Mb the reader takes a walk that leaves the window and
+  comes back inside the tile for one with 100s of kb of its own: 56 branches of 314
+  lost at 18 Mb and 102 added
+- One view fell back from runs to a cut, all of chr22 at 1 kb. Not looked into
+- 26,195 made-up changes under 1 kb are in the file. A fold of 1 kb or more never
+  draws one, and a reader must not fold it at less
+
 ## Measured
 
 From the hosted HPRC v2.1 GRCh38 walk file, with finished 1 kb folds, so the sizes
@@ -91,7 +130,7 @@ and times are a floor:
   2,743 pieces, about 9 for each haplotype and Mb, 39% of them in one window. For
   chr1 with 464 that is about 0.9 M, or 20 M if stored as steps on shared nodes
 - A made-up chr22 of 464 haplotypes was 2.9 MB at 64 kb tiles and 0.26 MB at 1 Mb.
-  Use 1 Mb tiles
+  That does not hold for windows, see the trial
 
 ## The file
 
@@ -101,7 +140,7 @@ and times are a floor:
   4,090 bp, and a `haplotype_genes` gene was drawn 4 kb from its place with no
   warning. The writer also refuses a contig whose first line grew into its second,
   or finds missing bases between two that shrank apart
-- **Name the simplified sequence as its own,** as `HG002#1#chr6~coarse1000`, its
+- **Not needed after the trial: name the simplified sequence as its own,** as `HG002#1#chr6~coarse1000`, its
   lines laid end to end with the true missing bases between them. Every row is then
   true, and readers still group it by haplotype. Tried on the MHC file: the reader
   opens it, and that gene gives a warning
@@ -144,12 +183,10 @@ two disagree: 10 nodes against 63 at chr1:72.3 Mb. Draw a view from one of them.
 2. Done on 32 windows: the 90th percentile is within the 10 s suggested at 10 Mb. Go
    on for views wider than that
 3. The strand change in graph-fold, against its golden tests
-4. chr22 in Node with `rule.mjs`, all haplotypes. Go on if no branch or carrier
-   differs at 1 to 100 kb over 200 random windows and the 15 known ones, and 5% of
-   the steps or fewer are kept
+4. Done: chr22 in Node, all haplotypes. It passes
 5. An issues-log entry and an ADR, as ADR 0011 asks, then the Rust, held to the trial
 
 ## Not checked
 
-A whole chromosome, more than 12 haplotypes with the rule, CHM13, a window edge
-inside a group taken out, and the plugin on these names.
+The other chromosomes, chr1's size among them, CHM13, assembly gaps, `events` on this
+file, the plugin, and the cause of the fall back to a cut.

@@ -1,0 +1,15 @@
+// node trial.mjs <out> <first haplotype> <count> <start> <end> <T> <N,N,...>: simplify, and fold both ways at each N
+import fs from 'node:fs'; import { CUT_PRESETS, open, foldRuns } from './lib.mjs'; import { referenceOf, walksOf, simplified, fineInput, input } from './coarse.mjs'; import { shown } from './compare.mjs'
+const [out, first, count, s, e, T, Ns] = process.argv.slice(2), r = open(), anchor = await r.getSequenceName('GRCh38', process.env.CHR ?? 'chr22'), { haplotypes } = await r.getHeader(), who = haplotypes.slice(+first, +first + +count)
+let t = performance.now(); const lap = () => { const d = (performance.now() - t) / 1000; t = performance.now(); return d.toFixed(1) }
+const runs = await r.getRunsForRange(anchor, +s, +e, { ...CUT_PRESETS.figure, haplotypes: who, unabridged: 'all', contained: true }); const tRead = lap()
+const F = referenceOf(runs, anchor), { walks, unread } = walksOf(runs, anchor, F), fine = walks.map(w => fineInput(w, F)); lap()
+const coarse = walks.map(w => simplified(w, F, +T)), tRule = lap(), n = p => p.reduce((a, x) => a + x.stretches.length, 0), sum = k => coarse.reduce((a, c) => a + (c.st[k] ?? 0), 0)
+const badBp = coarse.filter((c, i) => c.lead + c.tail + c.stretches.reduce((a, x) => a + F.bp(x[0], x[1]) + x[3], 0) !== walks[i].bp).length
+const I = input(walks, fine, F, anchor), J = input(walks, coarse, F, anchor), res = []
+for (const N of Ns.split(',').map(Number)) { const o = { threshold: N, referenceRevisits: 0 }, a = foldRuns(I, o), b = foldRuns(J, o); if (!a.folded) { res.push({ N, reason: a.reason }); continue }
+  const x = shown(a), y = shown(b), diff = Object.keys(x).filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k])), key = f => f.branches.map(v => JSON.stringify([v.kind, v.form, v.refStart, v.refEnd, v.insertedBp, v.deletedBp, v.haplotypes, v.tracks.flatMap(id => f.tracks.find(q => q.id === id).names).sort()])), ka = new Set(key(a)), kb = new Set(key(b))
+  const lost = [...ka].filter(v => !kb.has(v)), extra = [...kb].filter(v => !ka.has(v)); res.push({ N, branches: a.branches.length, diff, lost: lost.length, extra: extra.length, eg: [...lost.slice(0, 2).map(v => '-' + v.slice(0, 160)), ...extra.slice(0, 2).map(v => '+' + v.slice(0, 160))] }) }
+fs.writeFileSync(`${out}.json`, JSON.stringify({ first: +first, who, walks: walks.map((w, i) => ({ name: w.name, start: w.start, end: w.end, lead: coarse[i].lead, tail: coarse[i].tail, stretches: coarse[i].stretches })), res }))
+console.log(`${who[0]}..${who.at(-1)}: read ${tRead}s rule ${tRule}s folds ${lap()}s | ${walks.length} walks, reference gaps ${F.gaps}, holes ${runs.holes.length}, unread ${unread} | stretches ${n(fine)} -> ${n(coarse)}, pads ${sum('pads')}, ties ${coarse.filter(c => c.tie).length}, walks of other length ${badBp} | rss ${(process.memoryUsage().rss / 1e9).toFixed(1)} GB`)
+for (const x of res) console.log(x.reason ? `  ${x.N}: refused, ${x.reason}` : `  ${x.N}: ${x.branches} branches, lost ${x.lost}, extra ${x.extra}, unequal: ${x.diff.join(',') || 'none'} ${x.eg.join(' ')}`)
