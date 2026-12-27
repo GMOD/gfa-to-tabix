@@ -22,7 +22,10 @@ What it holds the coarse file to, by the name a fault is printed under:
                them that comes to that: places, strands and bp, with none made up
   places       a base of the reference both read is within three times the floor on the contig
   departures   each from one of a contig's lines to another: places, strands, ownBp,
-               missingBp and nBp
+               missingBp and nBp. Each other of the floor or more that the walk file has,
+               from one of the coarse file's tiles to another, but on a contig --gaps lists,
+               and none that the coarse file's rows don't make
+  detail       the walk file has the detail unit of each abridged row
 
 That it folds as the walk file does is coarse-folds.mjs's to check, and that a walk file's
 tiles, abridged rows and list make no difference is coarse-fuzz.sh's. Prints what disagreed,
@@ -101,12 +104,16 @@ class File:
                 self.sequences.append((c[0], int(c[1]), int(c[2])))
         self.tags = dict(tag.split(":", 1) for tag in self.header[0].split("\t")[1:])
         self.units = []
+        # where each tile of a sequence starts
+        self.tiles = defaultdict(list)
         for k, (name, offset, length) in enumerate(self.sequences):
             table = self.unit(offset, length).splitlines()
             self.lengths[name] = int(table[0].split("\t")[3])
             for entry in table[1:]:
                 c = entry.split("\t")
                 self.units.append((k, name, c[4], c[5], int(c[6]), int(c[7])))
+                if c[4] == "tile":
+                    self.tiles[k].append(int(c[2]))
 
     def unit(self, offset, length):
         with open(self.path, "rb") as f:
@@ -133,6 +140,7 @@ def read_tile(task):
     file = FILES[which]
     nodes, place, pieces, odd = [], {}, [], Counter()
     ids = set()
+    moved = set()
     for name, kind, offset, length in units:
         rows = [line.split("\t") for line in file.unit(offset, length).splitlines()[1:]]
         odd.update("a row with SQ:Z:" for c in rows if any(tag.startswith("SQ:Z:") for tag in c[5:]))
@@ -157,6 +165,8 @@ def read_tile(task):
                 rejoin, last = handles(c[6], last)
                 routes.append((leave, [lengths[node] for node, _ in inside], rejoin))
         ids |= {f(x) for x in (place, lengths) if x for f in (min, max)}
+        moved |= {(c[4], c[5], c[7]) for c in rows if c[3] == "abridged"}
+        moved -= {(c[4], c[5], c[7]) for c in rows if c[3] == "walk"}
         for c in rows:
             if c[3] == "walk":
                 walk, tail = stretches(c, place, routes)
@@ -169,6 +179,7 @@ def read_tile(task):
                     cut = [(start, packed + [sum(tail)])]
                 for j, (start, packed) in enumerate(cut):
                     pieces.append((c[4], int(c[5]), int(c[7]), j, start, array("I", packed)))
+    odd.update(f"a piece of {path} from {frag} in no detail unit" for path, frag, _ in moved)
     return k, nodes, ids, pieces, odd
 
 
@@ -361,6 +372,14 @@ def one_contig(path):
         wanted = crossing([(line[0], line[1]) for line in placed], x.get(path, ()))
     faults += [("departures", f"{path}: {d} is wanted and is not in the coarse file") for d in sorted(wanted - given, key=str)]
     faults += [("departures", f"{path}: {d} is in the coarse file and is not wanted") for d in sorted(given - wanted, key=str)]
+    # those inside a line and those of no bp too, which `crossing` leaves out
+    held = y.get(path, set())
+    jumps = jumps_of(coarse)
+    faults += [("departures", f"{path}: {d} is not where its rows leave and rejoin") for d in sorted(held, key=str) if (*d[:4], d[6]) not in jumps]
+    if not listed:
+        place = lambda d: (d[0], *d[2:])
+        large = Counter(place(d) for d in x.get(path, ()) if (d[2] >= floor or abs(d[6][0] - d[3][0]) >= floor or d[5]) and over_a_border(d))
+        faults += [("departures", f"{path}: {d} of the walk file is not in the coarse file") for d in sorted(large - Counter(map(place, held)), key=str)]
     return faults, len(coarse), changes, most, len(given)
 
 
@@ -372,6 +391,29 @@ def crossing(spans, departures):
     """Those that go from one line to another."""
     last = [end for _, end in spans]
     return {d for d in departures if d[2] and bisect_left(last, d[1]) != bisect_right(last, d[1] + d[2])}
+
+
+def over_a_border(d):
+    """Whether a departure is from one of the coarse file's tiles to another: one inside a tile
+    is on no departure row, and the walk file's tiles can be smaller."""
+    (leaves, out), (rejoins, back) = d[3], d[6]
+    starts = SHARED["tiles"][d[0]]
+    # the last base read before it and the first after
+    return bisect_right(starts, leaves - (out == "+")) != bisect_right(starts, rejoins - (back == "-"))
+
+
+def jumps_of(lines):
+    """Where a contig's lines leave each sequence and come back to it next."""
+    way = lambda s: "+" if s[3] > s[2] else "-"
+    last, out = {}, set()
+    for line in lines:
+        for s in line[2]:
+            if s[0] in last:
+                a = last[s[0]]
+                start = a[4] + abs(a[3] - a[2])
+                out.add((s[0], start, s[4] - start, (a[3], way(a)), (s[2], way(s))))
+            last[s[0]] = s
+    return out
 
 
 def expected(fine, departures, listed):
@@ -495,10 +537,10 @@ def main():
 
     # a pool forks what it shares, so the second starts once both files are read
     with Pool(options.procs) as pool:
-        nodes, ids, SHARED["fine"], one, _ = read(pool, "fine", runs)
+        nodes, ids, SHARED["fine"], one, lacks = read(pool, "fine", runs)
         merged, new_ids, SHARED["coarse"], two, odd = read(pool, "coarse", {})
         units = [(*unit[2:], unit[1]) for unit in coarse.units]
-    SHARED.update(floor=floor, runs=runs, departures=(one, two))
+    SHARED.update(floor=floor, runs=runs, departures=(one, two), tiles={k: sorted(held) for k, held in coarse.tiles.items()})
 
     # with a list, a haplotype can be left with no line on the reference
     held = sorted({listed_under(path) for path in SHARED["coarse"]}, key=str.encode)
@@ -509,6 +551,9 @@ def main():
         fail("kinds", f"a unit of kind {kind}")
     for what, count in odd.items():
         fail("kinds", f"{what}, {count} times")
+    for what in lacks:
+        if what.startswith("a piece of "):
+            fail("detail", f"the walk file has {what}")
     for k, (name, *_) in enumerate(fine.sequences):
         a, b = sorted(nodes[k]), sorted(merged[k])
         bounds = [at for at, _, _ in a] + [a[-1][0] + a[-1][1]]

@@ -86,8 +86,9 @@ and so are the columns, order and limits of its rows, with these differences:
 
 ## What the file promises
 
-1. **Lines.** There is one line for each line of the walk file, with the same
-   `path`, `fragStart` and end. Where the writer was given a list of gaps, the
+1. **Lines.** There is one line for each `walk` line of the walk file, with the same
+   `path`, `fragStart` and end. A reference sequence is one line, from its first base,
+   also where the walk file has it in several that follow on. Where the writer was given a list of gaps, the
    lines are those the walk file would have had if built with that list
    ([N in an assembly](walks-format.md#n-in-an-assembly)), where each segment that a
    run lies on has N or states no bases. A walk file doesn't say which do, so `coarse`

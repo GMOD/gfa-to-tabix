@@ -5,7 +5,7 @@
 // lies on, as `--walks --gaps` ends it (docs/adr/0024). A walk file states no bases, so
 // that is every such segment, where `--walks` spares one whose bases have no N.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 
 use crate::gaps::{Gaps, n_within};
@@ -298,6 +298,8 @@ fn tile(
         out.greatest = out.greatest.max(handle >> 1);
     }
     out.end = at;
+    // the pieces the tile says are in a detail unit, less those read from one
+    let mut moved: HashSet<[Vec<u8>; 3]> = HashSet::new();
     let mut read = |rows: &[u8], what: &str| -> Result<(), String> {
         let routes = reference.routes(rows, what)?;
         for line in rows.split(|&b| b == b'\n') {
@@ -306,9 +308,14 @@ fn tile(
                 let greatest: i64 = tokens(c[4], what)?.iter().sum();
                 out.greatest = out.greatest.max(greatest as u64);
             }
+            let piece = || [c[4], c[5], c[7]].map(<[u8]>::to_vec);
+            if c.len() == 11 && c[3] == b"abridged" {
+                moved.insert(piece());
+            }
             if c.len() < 11 || c[3] != b"walk" {
                 continue;
             }
+            moved.remove(&piece());
             let row = walk_row(&c, &reference, &routes, what)?;
             let runs = gaps.get(c[4]).map_or(&[][..], Vec::as_slice);
             let start = number(c[6], what)?;
@@ -337,6 +344,15 @@ fn tile(
     for detail in details {
         let rows = walks.unit(file, name, detail)?;
         read(&rows, &format!("{what} detail {}", detail.name))?;
+    }
+    if let Some([path, frag, piece]) = moved.iter().min() {
+        let text = String::from_utf8_lossy;
+        return Err(format!(
+            "{what}: piece {} of path {} from {} is in no detail unit its table lists",
+            text(piece),
+            text(path),
+            text(frag)
+        ));
     }
     Ok(out)
 }
@@ -385,6 +401,14 @@ impl Sequence {
                     .or_default()
                     .push(piece);
             }
+        }
+        if end.is_some_and(|end| end as u64 != table.length) {
+            return Err(format!(
+                "{}: {name}'s tiles end at {}, and its table says it is {} bp",
+                walks.path,
+                end.unwrap_or_default(),
+                table.length
+            ));
         }
         out.offsets.extend(end);
         for (_, mut pieces) in lines {

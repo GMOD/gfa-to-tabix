@@ -41,6 +41,9 @@ WALKS = {
     # two lines with 500 bp and a line off the reference between
     "M": [(0, r(1, 70)), (200, [999]), (300, r(71, NODES))],
     "P": [(0, r(1, NODES))],
+    # a deletion over a tile's border inside a line, and one between two lines that touch
+    "X": [(0, r(1, 60) + r(81, NODES))],
+    "Z": [(0, r(1, 60)), (0, r(82, NODES))],
     # two contigs whose lines take turns on the two sequences. Q has 200 bp missing between its
     # third line and its fourth, and T 100 at two breaks, the second of them N
     "Q": [(0, [1]), (0, [999]), (0, [201]), (200, [40]), (0, [204])],
@@ -121,7 +124,7 @@ def main():
         ("marked", coarse("marked", marked, *given), marked, given),
     ]:
         names, said = found(path, source, *options)
-        if names or "19 lines, 2 changes of 1000 bp or more, 7 departures between lines" not in said:
+        if names or "22 lines, 3 changes of 1000 bp or more, 7 departures between lines" not in said:
             failures.append(f"the good file, {name}: {said}")
 
     rows = text(good).splitlines(keepends=True)
@@ -131,6 +134,7 @@ def main():
     a, b, *rest = lengths.split(",")
     # over breaks of the other sequence's departures
     q, t = row("departure", "R#1#d\t", "Q#1#c"), row("departure", "R#1#d\t", "T#1#c")
+    inside, touching = row("departure", "X#1#c"), row("departure", "Z#1#c")
     # in two bins
     departure = row("departure", "M#1#c")
     # the last two nodes of the last tile as one, and a step less in each line over them
@@ -150,6 +154,17 @@ def main():
         path = coarse(f"{name}-as-made", walk_file(name, gfa({**WALKS, **changed})), *given, "--below", below)
         edits = [stated(path, "walks"), stated(good, "walks")]
         return edited(name, path, *edits, *([] if below == 1000 else [f"\tfloor:i:{below}", "\tfloor:i:1000"]))
+
+    # a walk file whose table lacks the last detail unit it has, and one that lacks its last tile
+    abridged = walk_file("abridged-walks", gfa(WALKS), "--abridge-bytes", "1")
+    entries = [line for line in text(abridged).splitlines(keepends=True) if line.startswith("#entry\tR#1#c\t")]
+    damaged = abridged.with_name("damaged.walks.gz")
+    for kind, words in (("tile", "tiles end at"), ("detail", "is in no detail unit")):
+        entry = [line for line in entries if f"\t{kind}\t" in line][-1]
+        run(sys.executable, "-I", CORRUPT, abridged, damaged, "--drop-entry", "\t".join(entry.split("\t")[:6]) + "\t")
+        done = subprocess.run([BINARY, "coarse", damaged, *map(str, given), "-o", folder / "refused"], capture_output=True, text=True)
+        if not done.returncode or words not in done.stderr or (folder / "refused.coarse.gz").exists():
+            failures.append(f"coarse takes a walk file that lacks a {kind} unit: {done.stderr}")
 
     # simplified and then ended at the gaps, the wrong way round
     run(sys.executable, "-I", HERE / "coarse-as-walks.py", coarse("none", walks, "--gaps", folder / "none.bed"), folder / "late.walks.gz")
@@ -188,6 +203,10 @@ def main():
         ("bases on a line left out read as missing", "departures", edited("missing", good, "--all", departure, departure.replace("\t1200\t500\t", "\t1200\t1200\t"))),
         ("bases missing at one break put at another", "departures", edited("break", good, q, q.replace("\t200\t", "\t0\t", 1).replace("\tnBp:i:100", ""))),
         ("N at one break put at another", "departures", edited("moved-n", good, t, t[:-1] + "\tnBp:i:100\n")),
+        ("a deletion inside a line with no departure", "departures", edited("inside-none", good, "--all", inside, "")),
+        ("a deletion between two lines that touch with no departure", "departures", edited("touching-none", good, "--all", touching, "")),
+        ("a departure that rejoins 900 bp on", "departures", edited("rejoins", good, "--all", touching, touching.replace("\t72900\t", "\t73800\t"))),
+        ("a walk file that lacks a detail unit", "detail", good, damaged),
         ("another list's count in the walk file", "header", edited("another", good, stated(good, "walks"), stated(coarse("restated", restated), "walks")), restated),
     ]
     # the first of those again where no gap is listed: no row of the file excuses it

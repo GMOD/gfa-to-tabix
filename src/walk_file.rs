@@ -129,16 +129,21 @@ impl WalkFile {
         let mut holes: HashMap<String, Vec<(u64, u64)>> = HashMap::new();
         for line in header.lines() {
             let fields: Vec<&str> = line.split('\t').collect();
-            match fields[0] {
-                "#reference" => reference = fields[1].to_string(),
-                "#haplotype" => {
+            match fields[..] {
+                ["#reference", name, ..] => reference = name.to_string(),
+                ["#haplotype", name, ..] => {
                     let next = haplotypes.len() as u32;
-                    haplotypes.insert(fields[1].as_bytes().to_vec(), next);
+                    haplotypes.insert(name.as_bytes().to_vec(), next);
                 }
-                "#hole" => holes.entry(fields[1].to_string()).or_default().push((
-                    number(fields[2].as_bytes(), path)?,
-                    number(fields[3].as_bytes(), path)?,
-                )),
+                ["#hole", name, start, end, ..] => {
+                    holes.entry(name.to_string()).or_default().push((
+                        number(start.as_bytes(), path)?,
+                        number(end.as_bytes(), path)?,
+                    ));
+                }
+                ["#reference" | "#haplotype" | "#hole", ..] => {
+                    return Err(format!("{path}: its header line {line:?} is cut short"));
+                }
                 _ => {}
             }
         }

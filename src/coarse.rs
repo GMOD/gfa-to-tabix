@@ -491,6 +491,8 @@ fn check_names(walks: &WalkFile, held: &Held, gaps: &Gaps, list: &str) -> Result
 }
 
 pub fn run(path: &str, prefix: &str, options: &Options) -> Result<(), String> {
+    let below = i64::try_from(options.below)
+        .map_err(|_| format!("--below {}: a floor is under 2^63 bp", options.below))?;
     let walks = WalkFile::open(
         path,
         "A coarse file is written only of a walk file whose reference passes every node once \
@@ -517,12 +519,7 @@ pub fn run(path: &str, prefix: &str, options: &Options) -> Result<(), String> {
             let mut part = sequence.part(k)?;
             let mut counts = Counts::default();
             let bp = part.walk.bp(&sequence.offsets);
-            part.walk = simplify(
-                &part.walk,
-                &sequence.offsets,
-                options.below as i64,
-                &mut counts,
-            );
+            part.walk = simplify(&part.walk, &sequence.offsets, below, &mut counts);
             if part.walk.bp(&sequence.offsets) != bp || bp as u64 != part.end - part.start {
                 return Err(format!(
                     "path {} from {} is not as long simplified as it was",
@@ -587,6 +584,13 @@ pub fn run(path: &str, prefix: &str, options: &Options) -> Result<(), String> {
         missing,
     };
     coarse.number();
+    if coarse.own + coarse.lengths.len() as u64 >= 1 << 31 {
+        return Err(format!(
+            "{path}: its greatest node id is {greatest}, and a coarse file's {} nodes are numbered \
+             from there on, which has to stay below 2^31",
+            coarse.own + coarse.lengths.len() as u64 - greatest
+        ));
+    }
     eprintln!(
         "{} lines: {} stretches of reference, {} left, {} made-up changes under {} bp",
         coarse.lines.len(),

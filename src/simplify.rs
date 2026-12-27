@@ -124,6 +124,9 @@ struct Rule<'a> {
     runs: &'a [Run],
     // every run's start and end, in order
     marks: Vec<u32>,
+    // the starts of the runs of each strand, and the ends, each in order
+    starts: [Vec<u32>; 2],
+    ends: [Vec<u32>; 2],
 }
 
 impl Rule<'_> {
@@ -140,13 +143,16 @@ impl Rule<'_> {
 
     // Whether another run of the same strand lies over the reference the group skips
     fn shared(&self, run: usize, group: &Group) -> bool {
-        group.left < group.right
-            && self.runs.iter().enumerate().any(|(k, other)| {
-                k != run
-                    && other.reverse == self.runs[run].reverse
-                    && other.start < group.right
-                    && other.end > group.left
-            })
+        let own = &self.runs[run];
+        let strand = usize::from(own.reverse);
+        // those that end by its left start before its right, so what starts before its
+        // right and does not end by its left lies over it
+        let over = || {
+            self.starts[strand].partition_point(|&start| start < group.right)
+                - self.ends[strand].partition_point(|&end| end <= group.left)
+        };
+        let itself = usize::from(own.start < group.right && own.end > group.left);
+        group.left < group.right && over() > itself
     }
 
     fn groups(&self, run: usize) -> Vec<Group> {
@@ -257,11 +263,22 @@ pub fn simplify(walk: &Walk, offsets: &[i64], below: i64, counts: &mut Counts) -
     let mut marks: Vec<u32> = runs.iter().flat_map(|r| [r.start, r.end]).collect();
     marks.sort_unstable();
     marks.dedup();
+    let sorted = |at: fn(&Run) -> u32| {
+        [false, true].map(|reverse| {
+            let of = runs.iter().filter(|run| run.reverse == reverse);
+            let mut held: Vec<u32> = of.map(at).collect();
+            held.sort_unstable();
+            held
+        })
+    };
+    let (starts, ends) = (sorted(|run| run.start), sorted(|run| run.end));
     let rule = Rule {
         offsets,
         below,
         runs: &runs,
         marks,
+        starts,
+        ends,
     };
     let mut out = Walk {
         lead: walk.lead,
@@ -395,5 +412,31 @@ mod tests {
             let out = simplify(&given, &offsets, 1000, &mut Counts::default());
             assert_eq!(out, walk(wanted), "{last}");
         }
+    }
+
+    // A change on each of many runs, which took a look at every run for each: seconds here
+    #[test]
+    fn many_turns_take_no_longer_each() {
+        let n = 200_000;
+        let mut offsets = vec![0];
+        let mut given = walk("0;.;0");
+        for k in 0..n {
+            for length in [200, 10, 200, 30] {
+                offsets.push(offsets.last().unwrap() + length);
+            }
+            let at = 4 * k;
+            for (from, reverse) in [(at, false), (at + 2, false), (at + 3, true)] {
+                given.stretches.push(Stretch {
+                    from,
+                    to: from + 1,
+                    reverse,
+                    own: 0,
+                });
+            }
+        }
+        let started = std::time::Instant::now();
+        let out = simplify(&given, &offsets, 1000, &mut Counts::default());
+        assert_eq!(out.bp(&offsets), given.bp(&offsets));
+        assert!(started.elapsed().as_secs() < 20);
     }
 }

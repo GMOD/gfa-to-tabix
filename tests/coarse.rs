@@ -243,6 +243,30 @@ fn a_walk_file_it_cannot_carry_whole_is_refused() {
     }
 }
 
+#[test]
+fn ids_with_no_room_above_them_and_a_floor_too_high_are_refused() {
+    let gfa = "S\t2147483645\t*\tLN:i:5000\nS\t2147483646\t*\tLN:i:5000\n\
+               W\tREF\t0\tc\t0\t10000\t>2147483645>2147483646\n\
+               W\tA\t1\ta\t0\t5000\t>2147483645\n";
+    let walks = walk_file(&scratch(), gfa, &[]);
+    let error = String::from_utf8(coarse(&walks).stderr).unwrap();
+    assert!(
+        error.contains("its greatest node id is 2147483646"),
+        "{error}"
+    );
+    let below = u64::MAX.to_string();
+    let output = tool()
+        .args(["coarse", &walks, "--below", &below])
+        .output()
+        .unwrap();
+    let error = String::from_utf8(output.stderr).unwrap();
+    assert!(
+        !output.status.success() && error.contains("under 2^63"),
+        "{error}"
+    );
+    assert!(!Path::new(&format!("{walks}.coarse.gz")).exists());
+}
+
 // Rows, without what the first line and the tables say of the bytes
 fn rows(text: &str) -> Vec<&str> {
     text.lines()
