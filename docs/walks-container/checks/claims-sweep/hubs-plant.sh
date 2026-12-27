@@ -347,7 +347,11 @@ case $fault in
   pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
   syntenylink)
     # a page with lanes of a locus' own links to them alone
-    if grep -qF 'unplaced && !locusLanesOf(dataset, answer)' "$p/PangenomeRegionBox.tsx"; then
+    if grep -qF 'unplaced && !own' "$p/PangenomeRegionBox.tsx"; then
+      plant "$p/PangenomeRegionBox.tsx" '    unplaced && !own
+      ? undefined' '    unplaced && !own
+      ? lanesLaunch(dataset, answer, undefined)'
+    elif grep -qF 'unplaced && !locusLanesOf(dataset, answer)' "$p/PangenomeRegionBox.tsx"; then
       plant "$p/PangenomeRegionBox.tsx" '    unplaced && !locusLanesOf(dataset, answer)
       ? undefined' '    unplaced && !locusLanesOf(dataset, answer)
       ? lanesLaunch(dataset, answer, undefined)'
