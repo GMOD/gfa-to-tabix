@@ -7,6 +7,9 @@ metadata:
 
 # An overview tier for walk files
 
+[coarse-walk-file.md](coarse-walk-file.md) proposes the few-haplotype half of this
+as a walk file of folded walks.
+
 Few-haplotype views at 1–10 Mb reach 26,000–440,000 nodes
 (`docs/node-cap-study.md`), so readers refuse them; the index has a coarse
 tier and bubbles, and the walk file has none. Readers ignore unit
