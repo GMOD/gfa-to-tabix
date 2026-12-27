@@ -19,10 +19,13 @@ the haplotypes on it.
 
 - A haplotype on the line has the stretch near by, or could not be checked. Say
   neither that it lost the stretch nor that it gained the sequence at `copies`
-- A haplotype that skips 1 kb or more and is on no line that holds the skip has
-  lost what it skips, or has it there with its size changed, as the graph shows.
-  Look first whether another contig of the same haplotype walks the stretch: the
-  walk file shows that, so the list does not name it
+- For a haplotype that skips 1 kb or more and is on no line that holds the skip,
+  no copy was found. Most of these have lost what they skip, or have it there
+  with its size changed, as the graph shows. A few have a copy further away than
+  the program looks (see [Who is on the list](#who-is-on-the-list)), so being off
+  the list is no proof of a deletion. Look first whether another contig of the
+  same haplotype walks the stretch: the walk file shows that, so the list does
+  not name it
 - A skip under 1 kb was not checked. In a haplotype on no line that holds it, it
   can be a loss or not
 
@@ -87,8 +90,8 @@ Use no line of a list that does not fit its walk file. It does not fit when
 - it has a sequence or a haplotype that the walk file does not have
 - a line is broken, or a stretch does not end after it starts
 
-Without a list that can be read and fits, nobody can tell which skips are
-deletions. Say then that a haplotype skips the stretch, and no more.
+Without a list that can be read and fits, say that a haplotype skips the
+stretch, and no more.
 
 A walk file for which no list was made is read as it was before there were lists.
 
