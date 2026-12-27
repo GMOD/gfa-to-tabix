@@ -394,6 +394,9 @@ if [ -n "$hubs" ]; then
   # AMY1 opened by name, where the page has lanes of its own there: a sentence of their caption changed
   ! grep -q 'Blue does not prove an inversion' "$hubs/src/pangenome/pangenomeLoci.ts" ||
     ASKED=AMY1 page ownwords ownwords "$amy1" complex-alone
+  # and by region, where its rows stand: lanes read off the walks, which the page closes there
+  ! grep -q 'walkLanesWrong' "$hubs/src/pangenome/pangenomeLinks.ts" ||
+    page laneswrong laneswrong "$amy1" lanes-wrong
   page pointer pointer "$chr16" removed
   page onepath onepath "$nphp1" complex-graph
   page leavesout leavesout "$smn" complex-graph

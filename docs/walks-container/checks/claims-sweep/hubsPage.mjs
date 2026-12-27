@@ -325,6 +325,9 @@ export async function hubsPage(dir, walksPath) {
       request: request && { haplotype: request.haplotype, haplotypes: request.haplotypes ?? [], placed: request.placed ?? [], lit: request.lit ?? [] },
       swatches: drawing.data?.lit ?? [],
       links: links(markup),
+      refName: w.refName,
+      // whether the page says of a locus here that lanes read off the walks would join the wrong copies
+      lanesWrong: dataset.loci.some(l => l.walkLanesWrong && l.chrom === contig && l.start < answer.region.end && answer.region.start < l.end),
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,

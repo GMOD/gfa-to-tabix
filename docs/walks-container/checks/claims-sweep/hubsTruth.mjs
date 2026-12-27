@@ -839,6 +839,12 @@ export const OWN_LANES = 'One haplotype of each common arrangement'
 const OWN_TRACK = 'hprc_amy1_ribbons'
 const ownLanes = strings => strings.some(s => s.place === 'summary' && s.text === OWN_LANES)
 const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_TRACK)
+// the fold of lanes read off the walks, by its title
+const WALK_LANES = 'One haplotype of each row'
+// Where the walks pair near-identical gene copies wrongly, so that such lanes
+// join one gene to another: AMY1, and each locus that the page says it of
+// (`shown.lanesWrong`). A window over one opens none, beside rows or not
+const LANES_WRONG = [{ refName: 'GRCh38#0#chr1', start: 103_610_000, end: 103_760_000 }]
 const UNPLACED_SHARE = 0.1
 const REFUSED_NODES = 100
 const READABLE_NODES = 25
@@ -1005,6 +1011,11 @@ export function pageTruth(strings, read, shown = {}) {
     check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names still said to lack 1 kb or more that reaches into it${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
   }
   if (read.listUnread) for (const r of model.rows.slice(1)) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
+  // no lanes read off the walks where these pair the wrong gene copies
+  if (shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)) {
+    const opened = [...strings.filter(s => s.place === 'summary' && s.text === WALK_LANES), ...(shown.links ?? []).filter(l => l.text.startsWith(SYNTENY_LINK) && !opensOwnTrack(l))].map(x => x.text)
+    check('lanes-wrong', opened[0] ?? 'no lanes', 'lanes', opened.length === 0, [`the walks pair the wrong gene copies here; opened: ${opened.join(', ') || 'none'}`])
+  }
   // the message exactly where the rows are refused; there no row, and the
   // graph with its sentence only where the fold is drawable. With the rows
   // sound, GRAPH_REFUSED exactly where the graph is refused, and no graph

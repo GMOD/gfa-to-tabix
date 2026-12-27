@@ -112,6 +112,7 @@
 #   leavesout        the graph beside the message drawn where it holds under nine tenths of those aligned
 #   pointer          the message points to Multiway synteny
 #   syntenylink      a Multiway synteny link beside the message, opening lanes of the window's rows
+#   laneswrong       a window over AMY1 opens lanes read off the walks beside its rows, joining one gene copy to another
 # and, each a claim the page no longer makes, back:
 #   sharecolumn   a share beside each row
 #   rowcount      each row's hover counts its haplotypes: "N of M haplotypes"
@@ -369,6 +370,7 @@ case $fault in
     # SMN has no launch, and from jb2hubs 26623ec5 a window with none draws no graph at all: drawn here regardless
     ! grep -qF 'walksUrl && open && !asksTooFew' "$p/PangenomeRegionBox.tsx" ||
       plant "$p/PangenomeRegionBox.tsx" 'walksUrl && open && !asksTooFew' 'walksUrl && !asksTooFew' ;;
+  laneswrong) plant "$p/pangenomeLinks.ts" 'l.walkLanesWrong &&' 'false &&' ;;
   pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
   syntenylink)
     # a page with lanes of a locus' own links to them alone

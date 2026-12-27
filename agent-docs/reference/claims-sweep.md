@@ -162,6 +162,10 @@ change either no place says "no call" of it. At chr11:1,937,667-1,941,867 all 46
 have 22 kb that the graph has them skip 24 kb before, and 68 have no change
 beside it.
 
+A window over AMY1 opens no lanes read off the walks, beside rows or not, nor does
+one over any locus that the page says it of (`walkLanesWrong`): the walks pair the
+wrong gene copies there, so such lanes join one gene to another (`laneswrong`).
+
 Where a window has no row, a haplotype with a no call of the floor or more, of
 the reference or of its own, is in none, so the page says "Changes here are not
 listed." once they are a tenth of those aligned (`inRows`). At NPHP1 the graph
