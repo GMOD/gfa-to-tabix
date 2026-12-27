@@ -89,7 +89,7 @@ def main():
         variants = folder / "variants.tsv"
         variants.write_text(text)
         run = subprocess.run(["sh", CHECK, "--known", "--name", page, *files, "--gaps", folder / "gaps.bed", "--variants", variants],
-                             capture_output=True, text=True, env={**os.environ, "CORE": "40.1.5", "READER": "14.5.0"})
+                             capture_output=True, text=True, env={**os.environ, "CORE": "40.1.5", "READER": "14.7.0"})
         found = [line.split("\t")[2] for line in run.stdout.splitlines() if line.count("\t") == 3]
         exits = 2 if says == UNREAD else int(says in (TRUE, MANY, FALSE, VARIED))
         right = run.returncode == exits and found == ([says] if says and says != UNREAD else [])
@@ -103,7 +103,7 @@ def main():
     variants = folder / "pages.tsv"
     variants.write_text(COW + HUMAN * 6)
     run = subprocess.run(["sh", CHECK, "--known", "--page", "cattle,human", "--variants", variants],
-                         capture_output=True, text=True, env={**os.environ, "CORE": "40.1.6", "READER": "14.5.0"})
+                         capture_output=True, text=True, env={**os.environ, "CORE": "40.1.6", "READER": "14.7.0"})
     right = run.returncode == 1 and TRUE in run.stdout
     print(f"{'ok' if right else 'WRONG'}: a page with a fault ends before one without: exit {run.returncode}")
     if not right:
