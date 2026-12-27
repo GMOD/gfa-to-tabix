@@ -19,6 +19,8 @@ mod parallel_bgzf;
 mod paths;
 mod place;
 mod routes;
+#[cfg(test)]
+mod simplify;
 mod sorter;
 mod units;
 mod walk_file;

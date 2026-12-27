@@ -523,6 +523,27 @@ pub fn read_lines(
     Ok(())
 }
 
+// What the writer reads, twice or three times: a GFA's lines in order, each with
+// its number from 1, and the name an error gives them
+pub type Each<'a> = dyn FnMut(u64, &[u8]) -> Result<(), String> + 'a;
+
+pub trait Lines {
+    fn name(&self) -> &str;
+    fn each(&self, each: &mut Each) -> Result<(), String>;
+}
+
+struct GfaFile<'a>(&'a str);
+
+impl Lines for GfaFile<'_> {
+    fn name(&self) -> &str {
+        self.0
+    }
+
+    fn each(&self, each: &mut Each) -> Result<(), String> {
+        read_lines(self.0, each)
+    }
+}
+
 pub struct Segment<'a> {
     pub id: u32,
     written: &'a [u8],
@@ -664,7 +685,7 @@ fn record(path: &PathLine, name: u32, end: u64) -> Result<Record, String> {
 // is no node: its steps leave every path. A path left with no steps is
 // checked and then skipped: it names no sequence and has no record.
 fn first_pass(
-    gfa: &str,
+    gfa: &dyn Lines,
     options: &Options,
     gaps: &Gaps,
     names: &mut Interner,
@@ -690,7 +711,7 @@ fn first_pass(
     // the lines of paths that reach a node before its S line, visited once
     // every segment is numbered
     let mut deferred: Vec<u64> = Vec::new();
-    read_lines(gfa, |number, line| {
+    gfa.each(&mut |number, line| {
         match line.first() {
             Some(b'S') if line.get(1) == Some(&b'\t') => {
                 let Segment {
@@ -776,7 +797,7 @@ fn first_pass(
         Ok(())
     })?;
     if lengths.is_empty() {
-        return Err(format!("{gfa}: no S lines of more than 0 bp"));
+        return Err(format!("{}: no S lines of more than 0 bp", gfa.name()));
     }
     let new = nodes.sort();
     lengths = permute(&lengths, &new);
@@ -797,7 +818,7 @@ fn first_pass(
     }
     if !deferred.is_empty() {
         let mut next = deferred.iter().peekable();
-        read_lines(gfa, |number, line| {
+        gfa.each(&mut |number, line| {
             if next.next_if(|&&n| n == number).is_none() {
                 return Ok(());
             }
@@ -2041,6 +2062,16 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     if gfa == "-" {
         return Err("--walks reads the GFA more than once, so it needs a file, not stdin".into());
     }
+    let gaps = match &options.gaps {
+        Some(GapList::Bed(path)) => read_gaps(path)?,
+        Some(GapList::Graph) => list_gaps::of(gfa)?,
+        None => Gaps::new(),
+    };
+    write(&GfaFile(gfa), &gaps, prefix, options)
+}
+
+// The walk files of a graph read from `gfa`, whose assemblies' runs of N are `gaps`
+fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Result<(), String> {
     let clock = Instant::now();
     let elapsed = || {
         format!(
@@ -2049,13 +2080,8 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
             peak_memory().map_or(String::new(), |gib| format!(", {gib:.1} GiB peak"))
         )
     };
-    let gaps = match &options.gaps {
-        Some(GapList::Bed(path)) => read_gaps(path)?,
-        Some(GapList::Graph) => list_gaps::of(gfa)?,
-        None => Gaps::new(),
-    };
     let mut names = Interner::default();
-    let (graph, references, lines) = first_pass(gfa, options, &gaps, &mut names)?;
+    let (graph, references, lines) = first_pass(gfa, options, gaps, &mut names)?;
     link_records(&lines, &names)?;
     if let Some(GapList::Bed(path)) = &options.gaps {
         if !gaps.keys().any(|name| names.get(name).is_some()) {
@@ -2065,7 +2091,7 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
         let whole =
             |name: &[u8]| options.refs.len() == 1 && sample(name) == options.refs[0].as_bytes();
         let contigs = lines.iter().map(|r| names[r.name as usize].as_slice());
-        warn_unlisted(path, &gaps, contigs.filter(|name| !whole(name)));
+        warn_unlisted(path, gaps, contigs.filter(|name| !whole(name)));
     }
     let mut ends: HashMap<u32, (u32, u64)> = HashMap::new();
     for (r, reference) in references.iter().enumerate() {
@@ -2102,7 +2128,7 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     fs::create_dir_all(&temp.0).map_err(|e| format!("{}: {e}", temp.0.display()))?;
     let mut builder = Builder {
         options,
-        gaps: &gaps,
+        gaps,
         left_out: (0, 0),
         graph,
         names,
@@ -2123,7 +2149,7 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
         positions: Vec::new(),
         pieces: Vec::new(),
     };
-    read_lines(gfa, |_, line| match line.first() {
+    gfa.each(&mut |_, line| match line.first() {
         Some(b'W' | b'P') if line.get(1) == Some(&b'\t') => match path_line(line)? {
             Some(path) => builder.path(path),
             None => Ok(()),
