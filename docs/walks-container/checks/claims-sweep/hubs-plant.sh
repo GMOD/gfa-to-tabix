@@ -37,7 +37,7 @@
 #   citationyear  each allele card's citations a year later than their entries
 #   genedouble    the graph pins each gene twice, so it names more genes than the page has
 #   looppseudo    the graph names a pseudogene on a loop
-#   loopdoubt     the graph names a gene half of the haplotypes read on its loop or fewer have, with a ? no key explains
+#   loopdoubt     the graph names a gene that not each of the haplotypes read on its loop has
 #   marginfloor   a change in the 1 kb the graph is cut past the window sets its haplotype apart at the rows' floor,
 #                 though the graph folds one under 1 kb into the reference: 14 of FGF4's 25 dogs, and its rows withheld
 #   nomargin      a change in that 1 kb leaves its haplotype in the reference row, which lights its thread as it
@@ -215,7 +215,7 @@ case $fault in
   citationyear) plant "$p/PangenomeRegionBox.tsx" '              {c.label}' '              {c.label.replace(/\d{4}/, y => String(Number(y) + 1))}' ;;
   genedouble) plant "$p/pangenomeGraphLayout.worker.ts" 'genes: pinned(genes, graph.referencePath)' 'genes: pinned([...genes, ...genes], graph.referencePath)' ;;
   looppseudo) plant "$p/pangenomeHaplotypeGenes.ts" '.filter(gene => gene.coding.length > 0)' '' ;;
-  loopdoubt) plant "$p/pangenomeGraphLayout.worker.ts" 'on.filter(gene => !gene.unsure)' 'on' ;;
+  loopdoubt) plant "$p/pangenomeGraphLayout.worker.ts" 'on.filter(gene => !gene.partial)' 'on' ;;
   marginfloor) plant "$p/pangenomeWalkForms.ts" 'touches(run, window) ? floorBp : Math.max(floorBp, FOLD_BELOW_BP)' 'floorBp' ;;
   nomargin) plant "$p/pangenomeWalkForms.ts" 'const touching = joinedRuns(departures).filter(run => touches(run, drawn))' 'const touching = joinedRuns(departures).filter(run => touches(run, window))' ;;
   allelemoved) plant "$p/pangenomePanels.ts" '      marks: r.marks,' '      marks: r.marks.map(m => (cited(r)(m) ? { ...m, start: m.start + 2000, end: m.end + 2000 } : m)),' ;;
