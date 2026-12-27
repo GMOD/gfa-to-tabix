@@ -151,8 +151,13 @@ walk file runs through it here.
   over the edge ends at 18,632,732 in the coarse file and at 18,632,067 in the walk file
 - **A junction where a walk leaves the window and comes back can have another
   size.** A reader that joins the two sides takes the size from the walk's positions
-  at the window's edges, which are no marks. So it is off by as much as they are, 642 bp in
-  a view of chr22:15.5-22 Mb
+  at the window's edges, which are no marks, and the two files' edges are up to a node
+  apart. So it is off by the sum of the two: 642 bp in a view of chr22:15.5-22 Mb, mostly
+  about 1 kb in 8 windows chosen to end beside a tile, and 6.5 kb in one of them
+- **A walk that reads about as much each way can turn over,** as the wider window tips which
+  way is called forward. At chr2:91,194,633-91,594,633 and a fold of 20 kb, HG02145#2 has a
+  117 kb inversion 70 kb inside the window in the coarse file, and an end and another
+  inversion in the walk file
 - **A walk's own sequence past a window can be one node of hundreds of kb,** where
   the walk file has it in many. In a contained read, which keeps to the window and the
   context round it, a reader cuts such a node at the context. The file states the node's

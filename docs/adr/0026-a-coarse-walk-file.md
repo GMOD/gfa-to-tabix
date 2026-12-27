@@ -224,7 +224,7 @@ where the walk file gives 380 bp.
 - **Scope:** measured on chr22 of the hosted file. The other chromosomes are owed
   before hosting, chr1 and chr9 first
 - **Cost to make:** chr22 in 463 haplotypes takes a minute and 0.6 GB on a busy laptop, and
-  gives 8.0 MB. The whole HPRC v2.1 file, 1.58 GB, gives 412 MB. It took 39 minutes, 31
+  gives 8.0 MB. The whole HPRC v2.1 file, 1.58 GB, gives 407 MB. It took 39 minutes, 31
   of CPU, and 2.6 GB on 8 cores of a busy laptop
 - **Burden:** all of chr22 in 4 haplotypes takes 2.9 to 3.5 s from the trial's 7.6 MB file. The
   time from the walk file after the two reader fixes has not been measured at that width and is
@@ -269,18 +269,27 @@ included, but for the first line and the tables' byte offsets. The gaps make 1,1
 | | Lines | Changes of 1 kb or more | Departures between lines | Furthest off | Walk file | Coarse file |
 |---|--:|--:|--:|--:|--:|--:|
 | chr22, HPRC v2.1 | 1,116 | 28,043 | 580 | 1,850 bp | 59 MB | 8.0 MB |
-| Arabidopsis | 588 | 69,523 | 454 | 1,974 bp | 36.3 MB | 5.9 MB |
-| fly | 1,348 | 59,322 | 1,155 | 2,026 bp | 23.7 MB | 3.6 MB |
+| Arabidopsis | 588 | 69,523 | 454 | 1,974 bp | 36.3 MB | 5.8 MB |
+| fly | 1,348 | 59,322 | 1,155 | 2,026 bp | 23.7 MB | 3.4 MB |
 
 `coarse-folds.mjs` folds both files and compares the branches, by hand. With graph-fold at 87d9bf6,
 all of chr22 at 1, 3, 10 and 50 kb is the same for 60 haplotypes, five batches of 12 from across
 the file's list. Those are of the file made with an empty list.
 
-**Still owed:**
+**On the whole HPRC v2.1 file** (2026-12-27) no line, mark, change, place or departure differs:
 
-- `check-coarse.py` on the whole HPRC file, a chromosome at a time, chr1 and chr9 first. Its
-  coarse file has been made, and only chr22 of it compared: nodes, walks and departures are those
-  of chr22 made alone
+- `check-coarse.py` read the file made before tiles were lined up, a chromosome at a time. Split
+  so, it faults the hash of the directory, the `#haplotype` lines where a chromosome lacks some
+  haplotypes, and the pieces of contigs that lie on several chromosomes. The hash, the names, the
+  ids and those 28 contigs are right over the whole file
+- The file made since has the same lines in all 17,579 contigs, its 47,440 tiles start where the
+  walk file's do, and each of its 3,861,808 reference nodes starts and ends where one of the walk
+  file's 83,303,684 does
+- The 121,315 departures of 1 kb or more, or over N, are the same in both files
+- In 167 windows of 300 kb that end where the two files' tiles started apart, on haplotypes that
+  come back over that place, a variant over 10 kb inside the window differed in 34 before and in
+  8 now. Those 8 have the same variants of the same haplotypes with a length cut at the window's
+  edge
 
 ## Alternatives rejected
 
