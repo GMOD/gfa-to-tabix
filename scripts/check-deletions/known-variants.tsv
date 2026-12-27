@@ -1,22 +1,23 @@
 # The variants we know, for check-deletions.mjs. The true ones have to be drawn and the false ones
 # must not be. Add a row for each one found, true or false: a fault that has a row can't come back.
+# No label in these windows may say deletion or insertion: which of the skips is one is known here
+# from the assemblies and from others, and not from the graph.
 #
 # page       a page of jbrowse.org/pangenome
 # sequence   the reference sequence, as the walk file names it
-# start end  the window to read, for a walk file. For `deleted`, at least the deletion's length to
-#            each side of it: read nearer, it is only said to be skipped, as a copy set down beside
-#            it would not be seen
+# start end  the window to read, for a walk file
 # fold       the change below which the window folds, or `tier` for the whole coarse tier, or
 #            `bubbles` for the variability track. The page itself folds under up to 14 kb, and a
 #            reader can set more
-# expect     deleted   drawn as a deletion from `from` to `to`, in exactly `haplotypes` that their
-#                      walks bear out. One more is as wrong as one less
+# expect     deleted   a loss, drawn as a skip from `from` to `to` that their walks bear out
+#            skipped   no loss, and drawn as a skip: its haplotypes do go that way, and have the
+#                      sequence elsewhere or turn round
 #            inverted  the tier turns round at both `from` and `to`
 #            not       nothing is drawn from `from` to `to`: no haplotype is known to go that way
-#            skipped   not drawn as deleted or replaced. Its haplotypes do go that way, and have the
-#                      sequence elsewhere or turn round, so "skips" is right
 #            varied    at least `haplotypes` bubbles, none over more than half of the stretch
 # from to    the variant's ends, each good to 1 kb, or to 10 kb for `inverted`
+# haplotypes how many have lost it. Where the page has a list of moved copies, as many as a skip's
+#            label counts, less those that it says are on the list
 # until      what a known fault waits for. The row has to fail until then, and once it holds, the
 #            check fails until the word is taken out
 # what       what is there, and who says so other than our own graph
@@ -51,9 +52,9 @@ rice	Nipponbare#0#chr6	3985000	4400000	3846	deleted	4024766	4062822	46	.	38.1 kb
 arabidopsis	TAIR10#0#Chr5	14345000	14800000	3846	deleted	14405559	14464858	26	.	59.3 kb that 26 lack
 cattle	bosTau9#0#chr9	71600000	72000000	3846	deleted	71959500	71977972	11	.	18.5 kb that 11 lack
 tomato	MicroTom#1#chr6	14220000	14290000	673	deleted	14253745	14264637	2	.	10.9 kb that 2 lack
-fly	dm6#0#chr2R	3230000	3255000	240	deleted	3239922	3242599	2	copies told apart by their sequence	2.7 kb. Drawn in 14: 12 have as much of their own 3.5 kb after it. BDSC_5295's contig aligned to dm6 has no net loss here
-fly	dm6#0#chr3R	25716000	25751000	336	deleted	25725879	25734986	29	copies told apart by their sequence	9.1 kb transposon that only dm6 has here, between two copies of ACTGT. BDSC_576 has one like it 6.6 kb on, between two of CGTAT: a loss and a gain, not a moved copy. One less is said to lack it, for its like-sized piece nearby
-fly	dm6#0#chrX	3484000	3520000	346	deleted	3493141	3502247	28	copies told apart by their sequence	9.1 kb transposon between two copies of GGAAT, which 28 of 29 strains have once. BOG1_A2 has one like it 9.1 kb on. One less is said to lack it, for its like-sized piece nearby
+fly	dm6#0#chr2R	3230000	3255000	240	deleted	3239922	3242599	2	.	2.7 kb. Drawn in 14: 12 have as much of their own 3.5 kb after it. BDSC_5295's contig aligned to dm6 has no net loss here
+fly	dm6#0#chr3R	25716000	25751000	336	deleted	25725879	25734986	29	.	9.1 kb transposon that only dm6 has here, between two copies of ACTGT. BDSC_576 has one like it 6.6 kb on, between two of CGTAT: a loss and a gain, not a moved copy
+fly	dm6#0#chrX	3484000	3520000	346	deleted	3493141	3502247	28	.	9.1 kb transposon between two copies of GGAAT, which 28 of 29 strains have once. BOG1_A2 has one like it 9.1 kb on
 # False, and once drawn from the walk file
 human	GRCh38#0#chr22	24600000	26000000	18000	not	25284786	25367667	.	.	82.9 kb that HG01243 has, clipped out of the graph. Its contig aligns there unbroken at 99.6%
 human	GRCh38#0#chr1	103000000	104400000	14100	not	103676921	103714600	.	.	37.7 kb that NA20346 has: it jumps back for an extra amylase copy
