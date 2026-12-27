@@ -137,15 +137,13 @@ Added 2026-12-02 (plugin main 7912005b).
 
 ## Pushing
 
-- **Any push from a panbandage checkout deploys the demo.** Its pre-push hook
-  is local (`.git/hooks/pre-push`, not in the repo) and runs `pnpm deploy`.
-  With pnpm 11 that runs the repo's `deploy` script: it builds the checkout
-  it is run from and syncs `dist/` to jbrowse.org/demos/bandagejs with
-  `--delete`, then invalidates CloudFront. On 2026-11-29 a push of
-  `core-next` from a worktree redeployed the demo from that branch. An
-  earlier note here said the hook ran pnpm's own workspace command and
-  deployed nothing; that no longer holds. Push a branch with `--no-verify`,
-  and push main only when the demo should change
+- **A push to panbandage's main deploys the demo.** Its pre-push hook is local
+  (`.git/hooks/pre-push`, not in the repo) and runs `pnpm deploy` when the
+  push updates `main`: it builds the checkout it is run from and syncs `dist/`
+  to jbrowse.org/demos/bandagejs with `--delete`, then invalidates CloudFront.
+  Other branches deploy nothing (read in the hook on 2026-12-27; on 2026-11-29
+  it deployed on any push). Push main with `--no-verify` when the demo should
+  stay as it is
 - The plugin's pre-push hook (`.githooks/pre-push`) runs `format:check`,
   `typecheck`, `typecheck:tests` and `lint`. On 2026-11-05, typechecking
   through it against an overlaid core needed
@@ -153,10 +151,12 @@ Added 2026-12-02 (plugin main 7912005b).
   branch that needs an unreleased core cannot pass it against the published
   one, so on 2026-11-29 it was pushed with `--no-verify`, bandage-core's
   consumer job being its check
-- bandage-core's consumer jobs test a consumer's `core-next` branch whenever
-  one exists on its remote. Both remotes kept stale ones from earlier
-  releases, ancestors of main, so those jobs tested old consumer code.
-  Move or remove `core-next` after each release
+- bandage-core's `.github/workflows/push.yml` names the branch of the plugin,
+  of panbandage and of this repo (for `known-variants.tsv`) that a core commit
+  is tested with, `main` unless the commit says otherwise. Give the branch a
+  name of its own, and delete it once it is on that repo's main: CI then tests
+  main. Until 2026-12-27 the jobs took any `core-next` branch they found, so
+  one session's branch turned every other core branch red
 - jbrowse-plugin-list's `pnpm dep` updates the plugins, then commits,
   pushes, uploads and invalidates in one step
 - The plugin's `pnpm version` pushes the branch it runs on
