@@ -22,6 +22,12 @@ use crate::walks::{self, Each, Lines};
 // window of a few kb
 const LONGEST: i64 = 8192;
 
+// A tile starts at the first node from a multiple of this on, and no merged node runs past
+// that place. So the tiles start where a walk file's of the same size do, and a reader of a
+// window has the same tiles of both. Which it has decides whether a walk that leaves the
+// window and comes back is one there or two
+const TILE: i64 = walks::TILE as i64;
+
 pub struct Options {
     pub below: u64,
     // the BED file of the assemblies' runs of N
@@ -51,6 +57,9 @@ impl Merged {
         }
         let mut last = 0;
         for k in 1..=nodes {
+            if offsets[k] / TILE != offsets[k - 1] / TILE {
+                cut[k] = true;
+            }
             // the bound before one that would make a node too long
             if offsets[k] - offsets[last] > LONGEST && last < k - 1 {
                 cut[k - 1] = true;

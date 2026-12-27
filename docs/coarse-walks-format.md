@@ -74,7 +74,9 @@ and so are the columns, order and limits of its rows, with these differences:
 - **Reference nodes** are the walk file's, merged between the places where some
   line leaves, rejoins, turns, starts or ends, up to 8,192 bp. Each starts and ends
   where a node of the walk file does, and one over 8,192 bp is a node of the walk
-  file. So a window widened to whole nodes grows by less than 8,192 bp at each end,
+  file. None runs past the first bound of the walk file's nodes from a multiple of 65,536
+  on. So the tiles start where those of a walk file with that tile size do, and a window
+  is read from the same tiles of both. So a window widened to whole nodes grows by less than 8,192 bp at each end,
   or by what the walk file's own node there gives it
 - **Node ids** are above the greatest id in the walk file, so an id looked up in it
   finds nothing, where a low one would find an unrelated node

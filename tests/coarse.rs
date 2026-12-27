@@ -206,6 +206,30 @@ fn no_merged_node_is_long() {
     assert!(lengths.iter().all(|&l| l <= 8192), "{lengths:?}");
 }
 
+// A window's reader joins a walk's parts within the tiles it reads, so both files have to have
+// the same: nodes of 700 bp, of which the first from 65,536 on is at 65,800
+#[test]
+fn a_tile_starts_where_the_walk_files_does() {
+    let mut gfa = String::new();
+    let mut steps = String::new();
+    for id in 1..=300 {
+        gfa += &format!("S\t{id}\t*\tLN:i:700\n");
+        steps += &format!(">{id}");
+    }
+    gfa += &format!("W\tREF\t0\tc\t0\t210000\t{steps}\nW\tA\t1\ta\t0\t210000\t{steps}\n");
+    let walks = walk_file(&scratch(), &gfa, &[]);
+    let tiles = |text: &str| -> Vec<String> {
+        text.lines()
+            .filter(|l| l.starts_with("#unit") && l.split('\t').nth(4) == Some("tile"))
+            .map(str::to_string)
+            .collect()
+    };
+    let wanted = tiles(&text(&walks));
+    assert_eq!(wanted.len(), 4);
+    assert!(wanted[1].contains("\t65800\t"), "{wanted:?}");
+    assert_eq!(tiles(&written(&walks)), wanted);
+}
+
 // One insertion several haplotypes have is one node, read either way round
 #[test]
 fn an_insertion_haplotypes_share_is_one_node() {

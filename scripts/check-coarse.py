@@ -13,7 +13,8 @@ What it holds the coarse file to, by the name a fault is printed under:
                the other lines and each sequence's length are the walk file's
   kinds        no abridged row, no detail or blocks unit, no SQ:Z:
   reference    its nodes cover what the walk file's cover, and each starts and ends where
-               one of those does. One over 8,192 bp is one of those
+               one of those does. One over 8,192 bp is one of those, and none runs past the
+               first of them from a multiple of 65,536 on, where a tile starts
   ids          no node has the walk file's greatest id or a lower one
   lines        the walk file's, by path, start and end
   marks        where a line starts, ends, turns, changes sequence or jumps back, the place on
@@ -43,6 +44,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 LONGEST = 8192
+TILE = 65536
 APART = 50
 
 
@@ -564,6 +566,8 @@ def main():
                 fail("reference", f"{name}: no node covers {at}-{start}")
             if bounds[i] != start or bounds[bisect_left(bounds, start + bp, hi=len(bounds) - 1)] != start + bp:
                 fail("reference", f"{name}: the node {start}-{start + bp} does not start and end where the walk file's do")
+            elif bounds[bisect_left(bounds, start + bp) - 1] // TILE != start // TILE:
+                fail("reference", f"{name}: the node {start}-{start + bp} runs past where a tile starts in a walk file")
             elif bp > LONGEST and bounds[i + 1] != start + bp:
                 fail("reference", f"{name}: the node {start}-{start + bp} is of {bp} bp")
             at = start + bp

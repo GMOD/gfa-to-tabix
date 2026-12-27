@@ -1,6 +1,7 @@
 // node coarse-folds.mjs <fine walks.gz> <coarse as walks.gz> <seq> <start> <end> <first haplotype> <count> <N,N,...> [node_modules]
 // The variants graph-fold draws of a walk file and of its coarse file (as coarse-as-walks.py dresses it), with the
-// haplotypes that have each, over one window. Exits 1 where any differs
+// haplotypes that have each, over one window, in the two reads there are: a figure's, whose walks run on past the
+// window as read_gfa()'s do, and one that splits each walk at the window's edge. Exits 1 where any differs
 import { closeSync, openSync, readSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -25,13 +26,12 @@ function handle(path) {
   }
 }
 
-async function input(path) {
+async function input(path, read) {
   const file = new WalkFile({ walksFilehandle: handle(path), idxFilehandle: handle(`${path}.idx`) })
   const { haplotypes } = await file.getHeader()
   const runs = await file.getRunsForRange(seq, Number(start), Number(end), {
     ...CUT_PRESETS.figure,
-    context: 0,
-    contained: true,
+    ...read,
     unabridged: 'all',
     haplotypes: haplotypes.slice(Number(first), Number(first) + Number(count)),
   })
@@ -66,19 +66,22 @@ const drawn = fold => {
       b.tracks.flatMap(id => names.get(id)).sort().join(',')].join(' '))
 }
 
-const [a, b] = [await input(fine), await input(coarse)]
+const READS = { figure: {}, contained: { context: 0, contained: true } }
 let differ = 0
-for (const threshold of folds.split(',').map(Number)) {
-  const [x, y] = [a, b].map(runs => {
-    const fold = foldRuns(runs, { threshold, referenceRevisits: 0 })
-    if (!fold.folded) throw new Error(fold.reason)
-    return drawn(fold)
-  })
-  const [wanted, given] = [new Set(x), new Set(y)]
-  const lost = x.filter(v => !given.has(v))
-  const extra = y.filter(v => !wanted.has(v))
-  differ += lost.length + extra.length
-  console.log(`${seq}:${start}-${end}, haplotypes ${first}+${count}, fold ${threshold}: ${a.stretches.bp.length} and ${b.stretches.bp.length} stretches, ${x.length} variants, ${lost.length} lost, ${extra.length} extra`)
-  for (const v of [...lost.slice(0, 2).map(v => `  - ${v}`), ...extra.slice(0, 2).map(v => `  + ${v}`)]) console.log(v.slice(0, 200))
+for (const [name, read] of Object.entries(READS)) {
+  const [a, b] = [await input(fine, read), await input(coarse, read)]
+  for (const threshold of folds.split(',').map(Number)) {
+    const [x, y] = [a, b].map(runs => {
+      const fold = foldRuns(runs, { threshold, referenceRevisits: 0 })
+      if (!fold.folded) throw new Error(fold.reason)
+      return drawn(fold)
+    })
+    const [wanted, given] = [new Set(x), new Set(y)]
+    const lost = x.filter(v => !given.has(v))
+    const extra = y.filter(v => !wanted.has(v))
+    differ += lost.length + extra.length
+    console.log(`${seq}:${start}-${end}, haplotypes ${first}+${count}, ${name} read, fold ${threshold}: ${a.stretches.bp.length} and ${b.stretches.bp.length} stretches, ${x.length} variants, ${lost.length} lost, ${extra.length} extra`)
+    for (const v of [...lost.slice(0, 2).map(v => `  - ${v}`), ...extra.slice(0, 2).map(v => `  + ${v}`)]) console.log(v.slice(0, 200))
+  }
 }
 process.exit(differ ? 1 : 0)

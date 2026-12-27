@@ -133,6 +133,12 @@ The simplification makes no gap where there is none: it neither ends a line nor 
   none. It would also save nothing in a Minigraph-Cactus graph, whose nodes are 1,024 bp at
   most. A walk file's own node of over 8,192 bp stays whole, and a reader of the walk file
   widens to it too
+- **It is cut where a tile starts too:** at the first bound of the walk file's nodes from a
+  multiple of 65,536 on. A reader joins the parts of a walk that leaves the window and comes
+  back only where the tiles it read hold what is between. Until 2026-12-27 a merged node could
+  run up to 8 kb over that place, so the two files' tiles started apart. At
+  chr5:69,722,865-70,122,865 the walk file gave an inversion of 135 kb in 8 haplotypes, and the
+  coarse file, which read one tile less, the end of 9 walks
 - **Tiles are 65,536 bp whatever the walk file's are,** so its rows do not follow that
   setting. At 1 Mb the trial's reader lost branches
 - **Ids start above the walk file's.** The trial's node 189006 is at 24.0 Mb of

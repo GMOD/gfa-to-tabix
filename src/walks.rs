@@ -52,7 +52,7 @@ impl Options {
     pub fn new(refs: Vec<String>) -> Options {
         Options {
             refs,
-            tile: 65536,
+            tile: TILE,
             sequences: false,
             stay: 311,
             budget: routes::Budget {
@@ -64,6 +64,9 @@ impl Options {
         }
     }
 }
+
+// The bp of reference in a tile, where --tile gives no other
+pub const TILE: u64 = 65536;
 
 const NONE: u32 = u32::MAX;
 // Set on a placement taken from a path off the reference: rank 1.
