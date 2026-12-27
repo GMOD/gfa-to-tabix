@@ -284,7 +284,7 @@ if [ -n "$hubs" ]; then
   page ref98row ref98row "$chr2right" row-members
   page rowmember rowmember "$chr4" row-member
   page rowsizes rowsizes "$chr4" row-sizes
-  page rowmore rowmore "$fcgr" row-name
+  page rowmore rowmore "$cyp2d6" row-name
   page floor floor "$chr4" floor
   page ruler ruler "$chr4" ruler
   page widenedfrom widenedfrom "$chr5wide" region-widened
