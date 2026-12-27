@@ -84,6 +84,12 @@ function units(events, seq) {
   })
 }
 
+// What the file folds away, as graph-fold asks for it: it refuses a fold that needs more than the lines hold
+function foldedAt(events) {
+  const tags = new Map(readFileSync(`${events}.idx`, 'utf8').split('\n', 1)[0].split('\t').slice(1).map(tag => [tag.slice(0, tag.indexOf(':')), tag.slice(tag.indexOf(':') + 3)]))
+  return { threshold: Number(tags.get('floor')), apart: Number(tags.get('apart')) }
+}
+
 // Each row's stretches over lo..hi, a track for each time it comes in
 function fromLines([changes, lines], haplotypes, moved, lo, hi) {
   let leave = 0
@@ -169,7 +175,7 @@ function withCutSums(tracks, walks) {
   })
 }
 
-function folded(foldRuns, seq, tracks, lo, hi, options) {
+function folded(foldRuns, seq, tracks, lo, hi, rule, options) {
   const cuts = [...new Set([lo, hi, ...tracks.flatMap(t => t.held.flatMap(s => [s.start, s.start + s.bp]))])].sort((a, b) => a - b)
   const offsets = [0]
   for (const { held } of tracks) offsets.push(offsets.at(-1) + held.length)
@@ -184,7 +190,7 @@ function folded(foldRuns, seq, tracks, lo, hi, options) {
       tracks: tracks.map(t => ({ name: t.name, haplotype: under(t.name) })),
       offsets,
       stretches: { starts: all.map(s => s.start), bp: all.map(s => s.bp), against: all.map(s => Number(s.against)), offBefore: all.map(s => s.offBefore) },
-      foldedAway: { kind: 'totals', addedBp: all.map(s => s.away[0]), skippedBp: all.map(s => s.away[1]) },
+      foldedAway: { kind: 'totals', ...rule, addedBp: all.map(s => s.away[0]), skippedBp: all.map(s => s.away[1]) },
       leadBp: tracks.map(() => 0),
       tailBp: tracks.map(() => 0),
     },
@@ -229,6 +235,7 @@ export async function compared({ WalkFile, foldRuns }, { walks, events, seq, sta
   if (!(hi > lo)) return { haplotypes: haplotypes.length, stretches: [0, 0], parts: [] }
   const bare = fromLines(units(events, seq), haplotypes, moved, lo, hi)
   const lines = withCutSums(bare, whole)
+  const rule = foldedAt(events)
   const part = (name, a, b) => ({
     name,
     size: a.size,
@@ -237,7 +244,7 @@ export async function compared({ WalkFile, foldRuns }, { walks, events, seq, sta
     off: [...a].filter(([key, bp]) => b.has(key) && String(bp) !== String(b.get(key))).map(([key, bp]) => `${key}: ${bp} bp and ${b.get(key)}`),
   })
   const parts = folds.map(options =>
-    part(`variants at ${Object.values(options).join(' ')}`, ...[whole, lines].map(tracks => folded(foldRuns, seq, tracks, lo, hi, options))),
+    part(`variants at ${Object.values(options).join(' ')}`, ...[whole, lines].map(tracks => folded(foldRuns, seq, tracks, lo, hi, rule, options))),
   )
   parts.push(part('skips of 1 kb or more', skips(whole), skips(bare)))
   return { haplotypes: haplotypes.length, stretches: [count(whole), count(lines)], parts }
