@@ -43,8 +43,6 @@ pub struct Options {
     pub budget: routes::Budget,
     // the BED file of the assemblies' runs of N
     pub gaps: Option<GapList>,
-    // for a coarse file (coarse.rs): its path, and what its first line states
-    pub coarse: Option<(String, String)>,
 }
 
 impl Options {
@@ -52,7 +50,7 @@ impl Options {
     pub fn new(refs: Vec<String>) -> Options {
         Options {
             refs,
-            tile: TILE,
+            tile: 65536,
             sequences: false,
             stay: 311,
             budget: routes::Budget {
@@ -60,13 +58,9 @@ impl Options {
                 bytes: 3_000_000,
             },
             gaps: None,
-            coarse: None,
         }
     }
 }
-
-// The bp of reference in a tile, where --tile gives no other
-pub const TILE: u64 = 65536;
 
 const NONE: u32 = u32::MAX;
 // Set on a placement taken from a path off the reference: rank 1.
@@ -529,41 +523,6 @@ pub fn read_lines(
     Ok(())
 }
 
-// What the writer reads, twice or three times: a GFA's lines in order, each with
-// its number from 1, and the name an error gives them
-pub type Each<'a> = dyn FnMut(u64, &[u8]) -> Result<(), String> + 'a;
-
-pub trait Lines {
-    fn name(&self) -> &str;
-    fn each(&self, each: &mut Each) -> Result<(), String>;
-
-    // Of a departure's `own` bp from `start` on the contig `path`, from one of its lines to
-    // another over the reference `sequence`: how many are missing and how many of those are
-    // N, where that is known of the lines. A GFA leaves it to be counted: what no line has,
-    // and what of that the list of runs has
-    fn missing(
-        &self,
-        _path: &[u8],
-        _sequence: &[u8],
-        _start: u64,
-        _own: u64,
-    ) -> Result<Option<(u64, u64)>, String> {
-        Ok(None)
-    }
-}
-
-struct GfaFile<'a>(&'a str);
-
-impl Lines for GfaFile<'_> {
-    fn name(&self) -> &str {
-        self.0
-    }
-
-    fn each(&self, each: &mut Each) -> Result<(), String> {
-        read_lines(self.0, each)
-    }
-}
-
 pub struct Segment<'a> {
     pub id: u32,
     written: &'a [u8],
@@ -705,7 +664,7 @@ fn record(path: &PathLine, name: u32, end: u64) -> Result<Record, String> {
 // is no node: its steps leave every path. A path left with no steps is
 // checked and then skipped: it names no sequence and has no record.
 fn first_pass(
-    gfa: &dyn Lines,
+    gfa: &str,
     options: &Options,
     gaps: &Gaps,
     names: &mut Interner,
@@ -731,7 +690,7 @@ fn first_pass(
     // the lines of paths that reach a node before its S line, visited once
     // every segment is numbered
     let mut deferred: Vec<u64> = Vec::new();
-    gfa.each(&mut |number, line| {
+    read_lines(gfa, |number, line| {
         match line.first() {
             Some(b'S') if line.get(1) == Some(&b'\t') => {
                 let Segment {
@@ -817,7 +776,7 @@ fn first_pass(
         Ok(())
     })?;
     if lengths.is_empty() {
-        return Err(format!("{}: no S lines of more than 0 bp", gfa.name()));
+        return Err(format!("{gfa}: no S lines of more than 0 bp"));
     }
     let new = nodes.sort();
     lengths = permute(&lengths, &new);
@@ -838,7 +797,7 @@ fn first_pass(
     }
     if !deferred.is_empty() {
         let mut next = deferred.iter().peekable();
-        gfa.each(&mut |number, line| {
+        read_lines(gfa, |number, line| {
             if next.next_if(|&&n| n == number).is_none() {
                 return Ok(());
             }
@@ -1505,7 +1464,7 @@ impl Builder<'_> {
 
     // Files the departures across each contig's records, from a record's last
     // step on a reference sequence to the next record's first step there.
-    fn record_contig_departures(&mut self, lines: &dyn Lines) -> Result<(), String> {
+    fn record_contig_departures(&mut self) -> Result<(), String> {
         let records = &self.records;
         let links = &link_records(records, &self.names)?;
         for r in 0..self.references.len() {
@@ -1519,13 +1478,7 @@ impl Builder<'_> {
                     contig_after(records, links, k, runs, |j| ends.contains_key(&(j, s)));
                 if next != NONE {
                     let there = &ends[&(next, s)];
-                    let hap_start = record.end - here.tail.bp;
-                    let mut own = here.tail + between + there.lead;
-                    let seq = self.names[s as usize].as_slice();
-                    if let Some((missing, n)) = lines.missing(name, seq, hap_start, own.bp)? {
-                        (own.missing, own.n) = (missing, n);
-                    }
-
+                    let own = here.tail + between + there.lead;
                     if !self.references[r].holes[&s].adjacent(own.bp, &here.last, &there.first) {
                         let mut own_tiles = here.tail_tiles.clone();
                         own_tiles.extend(
@@ -1536,7 +1489,7 @@ impl Builder<'_> {
                         );
                         let departure = Departure {
                             path: &self.names[record.name as usize],
-                            hap_start,
+                            hap_start: record.end - here.tail.bp,
                             own,
                             leave: here.last,
                             rejoin: there.first,
@@ -2088,33 +2041,6 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     if gfa == "-" {
         return Err("--walks reads the GFA more than once, so it needs a file, not stdin".into());
     }
-    let gaps = match &options.gaps {
-        Some(GapList::Bed(path)) => read_gaps(path)?,
-        Some(GapList::Graph) => list_gaps::of(gfa)?,
-        None => Gaps::new(),
-    };
-    write(&GfaFile(gfa), &gaps, prefix, options)
-}
-
-// The coarse file `path` of the graph `lines`. It has no abridged rows: every walk is
-// short enough to read
-pub fn write_coarse(
-    lines: &dyn Lines,
-    reference: &str,
-    path: &str,
-    states: &str,
-) -> Result<(), String> {
-    let options = Options {
-        stay: 0,
-        budget: routes::Budget { cost: 0, bytes: 0 },
-        coarse: Some((path.to_string(), states.to_string())),
-        ..Options::new(vec![reference.to_string()])
-    };
-    write(lines, &Gaps::new(), path, &options)
-}
-
-// The walk files of a graph read from `gfa`, whose assemblies' runs of N are `gaps`
-fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Result<(), String> {
     let clock = Instant::now();
     let elapsed = || {
         format!(
@@ -2123,8 +2049,13 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
             peak_memory().map_or(String::new(), |gib| format!(", {gib:.1} GiB peak"))
         )
     };
+    let gaps = match &options.gaps {
+        Some(GapList::Bed(path)) => read_gaps(path)?,
+        Some(GapList::Graph) => list_gaps::of(gfa)?,
+        None => Gaps::new(),
+    };
     let mut names = Interner::default();
-    let (graph, references, lines) = first_pass(gfa, options, gaps, &mut names)?;
+    let (graph, references, lines) = first_pass(gfa, options, &gaps, &mut names)?;
     link_records(&lines, &names)?;
     if let Some(GapList::Bed(path)) = &options.gaps {
         if !gaps.keys().any(|name| names.get(name).is_some()) {
@@ -2134,7 +2065,7 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
         let whole =
             |name: &[u8]| options.refs.len() == 1 && sample(name) == options.refs[0].as_bytes();
         let contigs = lines.iter().map(|r| names[r.name as usize].as_slice());
-        warn_unlisted(path, gaps, contigs.filter(|name| !whole(name)));
+        warn_unlisted(path, &gaps, contigs.filter(|name| !whole(name)));
     }
     let mut ends: HashMap<u32, (u32, u64)> = HashMap::new();
     for (r, reference) in references.iter().enumerate() {
@@ -2171,7 +2102,7 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
     fs::create_dir_all(&temp.0).map_err(|e| format!("{}: {e}", temp.0.display()))?;
     let mut builder = Builder {
         options,
-        gaps,
+        gaps: &gaps,
         left_out: (0, 0),
         graph,
         names,
@@ -2192,14 +2123,14 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
         positions: Vec::new(),
         pieces: Vec::new(),
     };
-    gfa.each(&mut |_, line| match line.first() {
+    read_lines(gfa, |_, line| match line.first() {
         Some(b'W' | b'P') if line.get(1) == Some(&b'\t') => match path_line(line)? {
             Some(path) => builder.path(path),
             None => Ok(()),
         },
         _ => Ok(()),
     })?;
-    builder.record_contig_departures(gfa)?;
+    builder.record_contig_departures()?;
     eprintln!(
         "{} {} paths, {} steps",
         elapsed(),
@@ -2242,28 +2173,19 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
     };
     let mut outputs = Vec::with_capacity(references.len());
     for reference in &references {
-        let first = match &options.coarse {
-            Some((_, states)) => format!(
-                "#coarse-walks\trows:i:8\ttile:i:{}\trevisited:i:{}\t{states}",
-                chunks.size,
-                reference.visits_of.len()
-            ),
-            None => format!(
-                "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}{runs_read}",
-                chunks.size,
-                reference.visits_of.len(),
-                options.stay,
-                options.budget.cost,
-                options.budget.bytes,
-                graph.hash,
-                reference.unplaced
-            ),
-        };
-        let path = match &options.coarse {
-            Some((path, _)) => path.clone(),
-            None => format!("{prefix}.{}.walks.gz", text(&reference.sample)),
-        };
-        let mut header = format!("{first}\n#reference\t{}\n", text(&reference.sample)).into_bytes();
+        let path = format!("{prefix}.{}.walks.gz", text(&reference.sample));
+        let mut header = format!(
+            "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}{runs_read}\n#reference\t{}\n",
+            chunks.size,
+            reference.visits_of.len(),
+            options.stay,
+            options.budget.cost,
+            options.budget.bytes,
+            graph.hash,
+            reference.unplaced,
+            text(&reference.sample)
+        )
+        .into_bytes();
         for name in &reference.haplotypes {
             header.extend_from_slice(b"#haplotype\t");
             header.extend_from_slice(name);

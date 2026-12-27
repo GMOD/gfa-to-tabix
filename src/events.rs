@@ -2,18 +2,22 @@
 // ADR 0019), read from the walk file alone. Per reference sequence, in the
 // walk file's container (units.rs): a `coarse` unit of its `cover` rows and
 // its `event` rows of 100 kb or more, then a `fine` unit of its other `event`
-// rows where it has any.
+// rows where it has any, then the `changes` and `lines` units (lines.rs), which
+// hold each line of the walk file without its small changes.
 
 use std::collections::{BTreeMap, HashSet};
 use std::fs::File;
 use std::thread;
 
+use crate::lines::{self, Break, Breaks};
+use crate::runs;
+use crate::simplify::APART;
 use crate::units::UnitFile;
 use crate::walk_file::{
-    Entry, Reference, Table, WalkFile, cols, in_order, number, read_unit, strand, tokens,
+    Entry, Reference, Route, Table, WalkFile, cols, in_order, number, read_unit, strand, tokens,
 };
 
-// The least size of an event the file holds
+// The least size of an event the file holds, and of a change that its lines are held to
 const FLOOR: u64 = 1000;
 
 // The least size of an event in a sequence's `coarse` unit; smaller ones
@@ -22,14 +26,14 @@ const COARSE: u64 = 100_000;
 
 // An event, the way round with the lesser leavePos, `+` first on a tie;
 // strands are b'+' or b'-', which sort that way
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-struct Key {
-    leave: u64,
-    leave_strand: u8,
-    rejoin: u64,
-    rejoin_strand: u8,
-    own: u64,
-    missing: u64,
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Key {
+    pub leave: u64,
+    pub leave_strand: u8,
+    pub rejoin: u64,
+    pub rejoin_strand: u8,
+    pub own: u64,
+    pub missing: u64,
 }
 
 fn flip(strand: u8) -> u8 {
@@ -37,7 +41,7 @@ fn flip(strand: u8) -> u8 {
 }
 
 impl Key {
-    fn new(leave: u64, ls: u8, rejoin: u64, rs: u8, own: u64, missing: u64) -> Key {
+    pub fn new(leave: u64, ls: u8, rejoin: u64, rs: u8, own: u64, missing: u64) -> Key {
         let (leave, leave_strand, rejoin, rejoin_strand) =
             (leave, ls, rejoin, rs).min((rejoin, flip(rs), leave, flip(ls)));
         Key {
@@ -53,11 +57,12 @@ impl Key {
 
 // What the events need of one tile: which haplotypes have a walk or abridged
 // row in it or its detail units, and each kept event its routes give, with
-// a haplotype and how many times it takes the event
-#[derive(Default)]
+// a haplotype and how many times it takes the event. With them, for the lines,
+// its reference and pieces
 struct TileEvents {
     present: Vec<u32>,
     events: Vec<(Key, u32, u32)>,
+    pieces: Option<runs::Tile>,
 }
 
 // A departure record's columns the events need
@@ -66,6 +71,8 @@ struct Record {
     hap_start: u64,
     own: u64,
     missing: u64,
+    // how many of those are N, where it states that
+    n: Option<u64>,
     leave: u64,
     leave_strand: u8,
     rejoin: u64,
@@ -81,6 +88,8 @@ struct Sequence<'a> {
     walks: &'a WalkFile,
     name: &'a str,
     holes: &'a [(u64, u64)],
+    // whether to read the lines
+    paths: bool,
 }
 
 impl Sequence<'_> {
@@ -118,34 +127,42 @@ impl Sequence<'_> {
         let reference = Reference::read(&rows, &what)?;
         let mut present = HashSet::new();
         let mut counts: BTreeMap<(Key, u32), u32> = BTreeMap::new();
-        self.routes(&rows, &reference, &mut present, &mut counts, &what)?;
+        let mut pieces = self.paths.then(|| runs::Tile::new(&reference));
+        let mut read = |rows: &[u8], what: &str| {
+            let routes = reference.routes(rows, what)?;
+            if let Some(pieces) = &mut pieces {
+                pieces.read(rows, &reference, &routes, what)?;
+            }
+            self.taken(rows, &reference, &routes, &mut present, &mut counts, what)
+        };
+        read(&rows, &what)?;
         for detail in details {
             let rows = self.walks.unit(file, self.name, detail)?;
-            let what = format!("{what} detail {}", detail.name);
-            self.routes(&rows, &reference, &mut present, &mut counts, &what)?;
+            read(&rows, &format!("{what} detail {}", detail.name))?;
         }
         let mut present: Vec<u32> = present.into_iter().collect();
         present.sort_unstable();
         Ok(TileEvents {
             present,
             events: counts.into_iter().map(|((k, h), n)| (k, h, n)).collect(),
+            pieces: pieces.map(|p| p.whole(&what)).transpose()?,
         })
     }
 
     // A tile's or detail unit's rows: the haplotypes of its walk and abridged
     // rows, and the kept events of the routes its walk rows take, each time
     // they take one
-    fn routes(
+    fn taken(
         &self,
         rows: &[u8],
         reference: &Reference,
+        routes: &[Route],
         present: &mut HashSet<u32>,
         counts: &mut BTreeMap<(Key, u32), u32>,
         what: &str,
     ) -> Result<(), String> {
         // each route's event, where it is one the file keeps
-        let routes: Vec<Option<Key>> = reference
-            .routes(rows, what)?
+        let routes: Vec<Option<Key>> = routes
             .iter()
             .map(|route| {
                 let (entry, exit) = (route.entry?, route.exit?);
@@ -196,18 +213,19 @@ impl Sequence<'_> {
         let mut records = Vec::new();
         for line in rows.split(|&b| b == b'\n') {
             let c = cols(line);
-            // one across a gap in the assembly is no event
-            if c.len() < 13
-                || c[3] != b"departure"
-                || c.iter().skip(15).any(|tag| tag.starts_with(b"nBp:i:"))
-            {
+            if c.len() < 13 || c[3] != b"departure" {
                 continue;
             }
+            let n = c
+                .iter()
+                .skip(15)
+                .find_map(|tag| tag.strip_prefix(b"nBp:i:"));
             records.push(Record {
                 path: c[4].to_vec(),
                 hap_start: number(c[5], &what)?,
                 own: number(c[6], &what)?,
                 missing: number(c[7], &what)?,
+                n: n.map(|n| number(n, &what)).transpose()?,
                 leave: number(c[8], &what)?,
                 leave_strand: strand(c[9], &what)?,
                 rejoin: number(c[11], &what)?,
@@ -235,12 +253,13 @@ fn haps_text(haps: &BTreeMap<u32, u32>) -> String {
     items.join(",")
 }
 
-// The `events` unit's rows of one sequence: its cover rows, then its event
-// rows in order of start, end and text
+// The rows of one sequence's units: its cover rows, then its event rows in
+// order of start, end and text, and those of its lines
 fn sequence_rows(
     walks: &WalkFile,
     name: &str,
     table: &[u8],
+    paths: bool,
     threads: usize,
 ) -> Result<Rows, String> {
     let table = Table::read(walks, name, table)?;
@@ -252,6 +271,7 @@ fn sequence_rows(
         walks,
         name,
         holes: walks.holes.get(name).map_or(&[], Vec::as_slice),
+        paths,
     };
     // tiles first, then departure bins, each a task
     let done = in_order(&walks.path, tiles.len() + bins.len(), threads, |file, k| {
@@ -267,6 +287,8 @@ fn sequence_rows(
     let mut cover: Vec<(u64, u64, Vec<u32>)> = Vec::new();
     let mut events: BTreeMap<Key, BTreeMap<u32, u32>> = BTreeMap::new();
     let mut seen: HashSet<(Vec<u8>, u64, u64, u64)> = HashSet::new();
+    let mut pieces = Vec::new();
+    let mut breaks = Breaks::new();
     for (k, result) in done.into_iter().enumerate() {
         match result {
             Done::Tile(t) => {
@@ -278,6 +300,7 @@ fn sequence_rows(
                 for (key, hap, n) in t.events {
                     *events.entry(key).or_default().entry(hap).or_default() += n;
                 }
+                pieces.extend(t.pieces);
             }
             Done::Bin(records) => {
                 for d in records {
@@ -286,16 +309,25 @@ fn sequence_rows(
                         hap_start,
                         own,
                         missing,
+                        n,
                         leave,
                         leave_strand,
                         rejoin,
                         rejoin_strand,
                     } = d;
+                    let key = Key::new(leave, leave_strand, rejoin, rejoin_strand, own, missing);
+                    if paths {
+                        let n = n.unwrap_or(0);
+                        breaks.insert((path.clone(), hap_start), Break { ends: key, n });
+                    }
+                    // one across a gap in the assembly is no event
+                    if n.is_some() {
+                        continue;
+                    }
                     let hap = walks.haplotype(name, &path)?;
                     if !seen.insert((path, hap_start, leave, rejoin)) {
                         continue;
                     }
-                    let key = Key::new(leave, leave_strand, rejoin, rejoin_strand, own, missing);
                     if sequence.kept(&key) {
                         *events.entry(key).or_default().entry(hap).or_default() += 1;
                     }
@@ -303,6 +335,14 @@ fn sequence_rows(
             }
         }
     }
+    let lines = paths
+        .then(|| {
+            let what = sequence.what();
+            let read = runs::Sequence::new(pieces, sequence.holes, length, &what)?;
+            lines::units(&walks.path, &read, &breaks, FLOOR as i64, threads)
+                .map_err(|e| format!("{what}: {e}"))
+        })
+        .transpose()?;
     let mut coarse = Vec::new();
     for (start, end, haps) in &cover {
         let haps: BTreeMap<u32, u32> = haps.iter().map(|&h| (h, 1)).collect();
@@ -346,10 +386,11 @@ fn sequence_rows(
         covers: cover.len(),
         coarse_events,
         fine_events: rows.len() - coarse_events,
+        lines,
     })
 }
 
-// A sequence's two units' rows
+// A sequence's units' rows
 struct Rows {
     length: u64,
     // cover rows, then event rows of COARSE or more
@@ -359,9 +400,10 @@ struct Rows {
     covers: usize,
     coarse_events: usize,
     fine_events: usize,
+    lines: Option<lines::Units>,
 }
 
-pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
+pub fn run(walks: &str, prefix: &str, paths: bool) -> Result<(), String> {
     let walks = WalkFile::open(
         walks,
         "An events file is written only for a walk file whose reference passes every node once \
@@ -369,13 +411,21 @@ pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
     )?;
     let threads = thread::available_parallelism().map_or(4, |n| n.get());
     let path = format!("{prefix}.events.gz");
-    let header = format!("#events\twalks:Z:{}\n", walks.hash);
+    let mut header = format!("#events\twalks:Z:{}", walks.hash);
+    if paths {
+        header.push_str(&format!("\tfloor:i:{FLOOR}\tapart:i:{APART}"));
+        if let Some(n) = walks.runs_of_n {
+            header.push_str(&format!("\tnRuns:i:{n}"));
+        }
+    }
+    header.push('\n');
     let mut out = UnitFile::create(&path, header.as_bytes(), threads)?;
     let mut file = File::open(&walks.path).map_err(|e| format!("{}: {e}", walks.path))?;
     let (mut covers, mut coarse, mut fine) = (0, 0, 0);
+    let (mut changes, mut held) = (0, 0);
     for (name, offset, length) in &walks.sequences {
         let table = read_unit(&mut file, &walks.path, *offset, *length)?;
-        let rows = sequence_rows(&walks, name, &table, threads)?;
+        let rows = sequence_rows(&walks, name, &table, paths, threads)?;
         let bp = rows.length;
         out.begin(name.as_bytes(), (0, bp), "coarse", ".")?;
         out.write(&rows.coarse)?;
@@ -385,6 +435,15 @@ pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
             out.write(&rows.fine)?;
             out.end()?;
         }
+        if let Some(lines) = &rows.lines {
+            for (kind, rows) in [("changes", &lines.changes), ("lines", &lines.lines)] {
+                out.begin(name.as_bytes(), (0, bp), kind, ".")?;
+                out.write(rows)?;
+                out.end()?;
+            }
+            changes += lines.counts.0;
+            held += lines.counts.1;
+        }
         out.table(name.as_bytes(), bp)?;
         covers += rows.covers;
         coarse += rows.coarse_events;
@@ -393,8 +452,13 @@ pub fn run(walks: &str, prefix: &str) -> Result<(), String> {
     out.finish()?;
     eprintln!(
         "{} sequences, {covers} cover rows, {coarse} event rows of 100 kb or more in coarse \
-         units, {fine} under 100 kb in fine units -> {path} (+ .idx), walks:Z:{}",
+         units, {fine} under 100 kb in fine units{} -> {path} (+ .idx), walks:Z:{}",
         walks.sequences.len(),
+        if paths {
+            format!(", {held} lines with {changes} distinct changes")
+        } else {
+            String::new()
+        },
         walks.hash
     );
     Ok(())

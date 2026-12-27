@@ -3,7 +3,6 @@ mod bed;
 mod bubbles;
 mod build;
 mod cli;
-mod coarse;
 mod departures;
 mod edits;
 mod events;
@@ -14,6 +13,7 @@ mod gaps;
 mod gfa;
 mod intern;
 mod json;
+mod lines;
 mod list_gaps;
 mod node_ids;
 mod parallel_bgzf;
@@ -347,17 +347,11 @@ fn run(cli: Cli) -> Result<(), String> {
             out,
         } => from_gaf::run(&rgfa, &gafs, gaps.as_deref(), &out),
         Command::Gaps { gfa, out } => list_gaps::run(&gfa, out.as_deref()),
-        Command::Coarse {
+        Command::Events {
             walks,
-            gaps,
-            below,
+            no_paths,
             out,
-        } => coarse::run(
-            &walks,
-            out.as_deref().unwrap_or(&walks),
-            &coarse::Options { below, gaps },
-        ),
-        Command::Events { walks, out } => events::run(&walks, out.as_deref().unwrap_or(&walks)),
+        } => events::run(&walks, out.as_deref().unwrap_or(&walks), !no_paths),
         Command::Fold {
             gfa,
             below,

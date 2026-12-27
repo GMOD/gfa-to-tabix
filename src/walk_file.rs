@@ -24,10 +24,8 @@ pub struct WalkFile {
     pub haplotypes: HashMap<Vec<u8>, u32>,
     // each sequence's #hole lines
     pub holes: HashMap<String, Vec<(u64, u64)>>,
-    pub reference: String,
-    // how many runs of N its lines end at, and how many lines it left out, where stated
+    // how many runs of N its writer had a list of, where it states one
     pub runs_of_n: Option<u64>,
-    pub left_out: Option<u64>,
 }
 
 pub fn read_unit(file: &mut File, path: &str, offset: u64, length: u64) -> Result<Vec<u8>, String> {
@@ -118,19 +116,14 @@ impl WalkFile {
             why,
         )?;
         let first = header.lines().next().unwrap_or_default();
-        let stated = |tag| {
-            tags(first, tag)
-                .map(|n| number(n.as_bytes(), path))
-                .transpose()
-        };
-        let (runs_of_n, left_out) = (stated("nRuns:i:")?, stated("leftout:i:")?);
-        let mut reference = String::new();
+        let runs_of_n = tags(first, "nRuns:i:")
+            .map(|n| number(n.as_bytes(), path))
+            .transpose()?;
         let mut haplotypes = HashMap::new();
         let mut holes: HashMap<String, Vec<(u64, u64)>> = HashMap::new();
         for line in header.lines() {
             let fields: Vec<&str> = line.split('\t').collect();
             match fields[..] {
-                ["#reference", name, ..] => reference = name.to_string(),
                 ["#haplotype", name, ..] => {
                     let next = haplotypes.len() as u32;
                     haplotypes.insert(name.as_bytes().to_vec(), next);
@@ -141,7 +134,7 @@ impl WalkFile {
                         number(end.as_bytes(), path)?,
                     ));
                 }
-                ["#reference" | "#haplotype" | "#hole", ..] => {
+                ["#haplotype" | "#hole", ..] => {
                     return Err(format!("{path}: its header line {line:?} is cut short"));
                 }
                 _ => {}
@@ -153,9 +146,7 @@ impl WalkFile {
             sequences,
             haplotypes,
             holes,
-            reference,
             runs_of_n,
-            left_out,
         })
     }
 
@@ -318,8 +309,8 @@ pub struct Route {
     pub entry: Option<Place>,
     pub exit: Option<Place>,
     pub own: u64,
-    // the bp of each step that is
-    pub steps: Vec<u64>,
+    // how many steps lie between
+    pub steps: u64,
 }
 
 // R, a tile's stretch of the reference: each position's handle, length and offset
@@ -401,20 +392,19 @@ impl Reference {
                 let interior = handles(c[5], &mut previous, what)?;
                 let exit = handles(c[6], &mut previous, what)?;
                 let end = |steps: &[u64]| steps.first().map(|&h| self.place(h, what)).transpose();
-                let steps = interior
-                    .iter()
-                    .map(|h| {
-                        lengths
-                            .get(&(h >> 1))
-                            .copied()
-                            .ok_or_else(|| format!("{what}: node {} has no length", h >> 1))
-                    })
-                    .collect::<Result<Vec<u64>, String>>()?;
                 routes.push(Route {
                     entry: end(&entry)?,
                     exit: end(&exit)?,
-                    own: steps.iter().sum(),
-                    steps,
+                    own: interior
+                        .iter()
+                        .map(|h| {
+                            lengths
+                                .get(&(h >> 1))
+                                .copied()
+                                .ok_or_else(|| format!("{what}: node {} has no length", h >> 1))
+                        })
+                        .sum::<Result<u64, String>>()?,
+                    steps: interior.len() as u64,
                 });
             }
         }

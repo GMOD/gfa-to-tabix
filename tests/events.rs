@@ -93,7 +93,8 @@ type Units = BTreeMap<String, Vec<(String, Vec<String>)>>;
 
 // Each sequence's units, by kind, with their rows without the #unit line,
 // after checking the header and directory: each table lists a `coarse`
-// unit, then a `fine` unit or none, each over the whole sequence
+// unit, then a `fine` unit or none, then a `changes` and a `lines` unit where
+// the header states a floor, each over the whole sequence
 fn read_units(prefix: &str) -> (String, Units) {
     let data = fs::read(format!("{prefix}.events.gz")).unwrap();
     let directory = fs::read_to_string(format!("{prefix}.events.gz.idx")).unwrap();
@@ -115,7 +116,10 @@ fn read_units(prefix: &str) -> (String, Units) {
             .skip(1)
             .map(|l| l.split('\t').collect())
             .collect();
-        let kinds: Vec<&str> = entries.iter().map(|e| e[4]).collect();
+        let mut kinds: Vec<&str> = entries.iter().map(|e| e[4]).collect();
+        if header.contains("\tfloor:i:") {
+            assert_eq!(kinds.split_off(kinds.len() - 2), ["changes", "lines"]);
+        }
         assert!(
             kinds == ["coarse"] || kinds == ["coarse", "fine"],
             "{table}"
@@ -139,9 +143,25 @@ fn read_events(prefix: &str) -> (String, BTreeMap<String, Vec<String>>) {
     let (header, units) = read_units(prefix);
     let rows = units
         .into_iter()
-        .map(|(seq, units)| (seq, units.into_iter().flat_map(|(_, rows)| rows).collect()))
+        .map(|(seq, units)| {
+            let events = units
+                .into_iter()
+                .filter(|(kind, _)| kind == "coarse" || kind == "fine");
+            (seq, events.flat_map(|(_, rows)| rows).collect())
+        })
         .collect();
     (header, rows)
+}
+
+// Each sequence's rows of its changes unit, then of its lines unit
+fn read_lines(prefix: &str) -> BTreeMap<String, Vec<String>> {
+    let units = read_units(prefix).1.into_iter();
+    units
+        .map(|(seq, mut units)| {
+            let rows = units.split_off(units.len() - 2).into_iter();
+            (seq, rows.flat_map(|(_, rows)| rows).collect())
+        })
+        .collect()
 }
 
 fn rows(prefix: &str) -> Vec<String> {
@@ -195,7 +215,10 @@ fn walks_two_refs_scaled_by_1000_gives_five_events_and_one_cover_row() {
     let hash = directory.iter().fold(0xcbf29ce484222325u64, |h, &b| {
         (h ^ b as u64).wrapping_mul(0x100000001b3)
     });
-    assert_eq!(header, format!("#events\twalks:Z:{hash:016x}\n"));
+    assert_eq!(
+        header,
+        format!("#events\twalks:Z:{hash:016x}\tfloor:i:1000\tapart:i:50\n")
+    );
     assert_eq!(
         rows(&out),
         tabbed(&[
@@ -399,6 +422,7 @@ fn a_route_in_a_detail_unit_gives_the_same_rows() {
     let out = dir.join("plain").to_str().unwrap().to_string();
     assert!(events_of(&plain, &out).status.success());
     let want = rows(&out);
+    let lines = read_lines(&out);
     let moved_dir = scratch();
     let moved = walk_file(
         &moved_dir,
@@ -411,12 +435,133 @@ fn a_route_in_a_detail_unit_gives_the_same_rows() {
     let out = moved_dir.join("e").to_str().unwrap().to_string();
     assert!(events_of(&moved, &out).status.success());
     assert_eq!(rows(&out), want);
+    assert_eq!(read_lines(&out), lines);
     assert!(
         want.iter()
             .any(|r| r.ends_with("\t18000\t+\t18000\t+\t3000\t0\t1"))
     );
     fs::remove_dir_all(&dir).unwrap();
     fs::remove_dir_all(&moved_dir).unwrap();
+}
+
+// The worked example of the lines in docs/events-format.md
+#[test]
+fn the_lines_of_a_walk_file_are_the_changes_they_take() {
+    for tile in ["1000", "7000", "65536"] {
+        let dir = scratch();
+        let data = format!("{}/tests/data/events-lines", env!("CARGO_MANIFEST_DIR"));
+        let output = tool()
+            .args([&format!("{data}.gfa"), "--walks", "--refs", "REF"])
+            .args(["--tile", tile, "--gaps", &format!("{data}.gaps.bed")])
+            .arg("-o")
+            .arg(dir.join("w"))
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        let walks = dir.join("w.REF.walks.gz").to_str().unwrap().to_string();
+        let out = dir.join("e").to_str().unwrap().to_string();
+        assert!(events_of(&walks, &out).status.success());
+        let (header, _) = read_events(&out);
+        assert!(
+            header.ends_with("\tfloor:i:1000\tapart:i:50\tnRuns:i:1\n"),
+            "{header}"
+        );
+        assert_eq!(
+            read_lines(&out)["REF#0#chr"],
+            tabbed(&[
+                "10000 ++ 2000 0",
+                "0     +- 2000 0",
+                "0     -+ 2000 0",
+                "A#1#a 0     0     18000 .   .   0 0 0     + 20000 0   0 1   1",
+                "C#1#c 0     0     10000 .   .   0 0 0     + 10000 .   . .   .",
+                "D#1#d 500   500   20800 .   .   0 0 0     + 20000 .   0 300 0",
+                "E#1#e 0     0     20000 .   .   0 0 0     + 20000 2,2 . .   .",
+                "C#1#c 10100 10100 18100 100 100 0 0 12000 + 20000 .   . .   .",
+                "B#1#b 0     0     18000 .   .   0 0 20000 - 0     1   . .   .",
+            ]),
+            "--tile {tile}"
+        );
+        fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+// --no-paths writes the file as it was before it held lines
+#[test]
+fn a_file_without_lines_has_the_same_events_and_no_floor() {
+    let dir = scratch();
+    let walks = walk_file(&dir, &many_tiles(), &["--tile", "2000"]);
+    let [with, without] = ["with", "without"].map(|n| dir.join(n).to_str().unwrap().to_string());
+    assert!(events_of(&walks, &with).status.success());
+    let output = tool()
+        .args(["events", &walks, "--no-paths", "-o", &without])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let (header, units) = read_units(&without);
+    assert_eq!(header.matches('\t').count(), 1, "{header}");
+    let kinds: Vec<&str> = units.values().flatten().map(|u| u.0.as_str()).collect();
+    assert_eq!(kinds, ["coarse", "fine"]);
+    assert_eq!(rows(&with), rows(&without));
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+// The reference is two lines with a hole at 12,000-20,000. X reads on over it, and
+// takes no change there. Y skips node 2, which ends at it, and rejoins past it. Z reads
+// the other way, and skips 500 bp beside it, which are folded away
+#[test]
+fn a_line_reads_on_over_a_hole() {
+    let dir = scratch();
+    let walks = walk_file(
+        &dir,
+        &gfa(
+            &[(1, 6000), (2, 6000), (3, 500), (4, 6000)],
+            &[
+                "GRCh38 0 chr 0 >1>2",
+                "GRCh38 0 chr 20000 >3>4",
+                "X 1 x 0 >1>2>3>4",
+                "Y 1 y 0 >1>3>4",
+                "Z 1 z 0 <4<2<1",
+            ],
+        ),
+        &["--tile", "10000"],
+    );
+    let out = dir.join("e").to_str().unwrap().to_string();
+    let output = events_of(&walks, &out);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(
+        read_lines(&out)["GRCh38#0#chr"],
+        tabbed(&[
+            "6000 ++ 14000 0",
+            "X#1#x 0 0 18500 . . 0 0 0     + 26500 . . . .",
+            "Y#1#y 0 0 12500 . . 0 0 0     + 26500 0 . . .",
+            "Z#1#z 0 0 18000 . . 0 0 26500 - 0     . 0 0 500",
+        ])
+    );
+    fs::remove_dir_all(&dir).unwrap();
+}
+
+// events-tworef.gfa: X goes from chrA to chrB and comes back, so chrA has a row for each
+// stay. T goes to chrB and stays there
+#[test]
+fn a_line_on_two_sequences_has_a_row_for_each_stay() {
+    let (dir, _) = fixture_rows("events-tworef.gfa", "10000");
+    let units = read_lines(dir.join("e").to_str().unwrap());
+    assert_eq!(
+        units["REF#0#chrA"],
+        tabbed(&[
+            "T#1#t 0 0     6000  . . 0 0 0    + 6000  . . . .",
+            "X#1#x 0 0     6000  . . 0 0 0    + 6000  . . . .",
+            "X#1#x 0 18000 24000 0 0 0 0 6000 + 12000 . . . .",
+        ])
+    );
+    assert_eq!(
+        units["REF#0#chrB"],
+        tabbed(&[
+            "X#1#x 0 6000 18000 . . 0 0 0    + 12000 . . . .",
+            "T#1#t 0 6000 12000 . . 0 0 6000 + 12000 . . . .",
+        ])
+    );
+    fs::remove_dir_all(&dir).unwrap();
 }
 
 // 300 reference nodes of 1,000 bp in tiles of 2,000, and twelve haplotypes
@@ -725,7 +870,7 @@ fn events_of_100_kb_or_more_are_in_the_coarse_unit_and_the_rest_in_the_fine() {
     assert!(events_of(&walks, &out).status.success());
     let (_, units) = read_units(&out);
     assert_eq!(
-        units["GRCh38#0#chr"],
+        units["GRCh38#0#chr"][..2],
         [
             (
                 "coarse".to_string(),

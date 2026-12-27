@@ -194,24 +194,13 @@ const GAPS_ABOUT: &str =
 pggb keep as sequence. A clipped graph lacks the runs in what was clipped, so for
 Minigraph-Cactus give the unclipped graph, .full.gfa.gz.";
 
-const COARSE_ABOUT: &str = "\
-Write a walk file's coarse file, PREFIX.coarse.gz and its .idx (docs/coarse-walks-format.md), from
-the walk file alone: each haplotype's walk without the changes under --below bp that stand alone,
-and the reference's nodes merged between the places where a walk still leaves it. Folded at --below
-or more, it gives the variants the walk file gives, from a small part of the bytes.
-
-It is not a walk file. Between two ends of a run a position on a haplotype is off by less than
-three times --below, and it holds made-up changes under --below that keep the ends true.
-
-It has to know where the assemblies have gaps. A walk file written with --gaps says so, and any
-other needs the list here. One that 6.7.0 wrote says so and still has lines that run through a gap,
-so give it the same list again.";
-
 const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
 (docs/events-format.md): for each reference sequence, which haplotypes step \
 the reference tile by tile, and each place a path leaves the sequence and \
 rejoins it by 1,000 bp or more, or on the other strand, with the haplotypes \
-that take it. Read from the walk file alone; it must state format:i:8 and \
+that take it. Then each line of the walk file, without its changes under 1,000 bp \
+that stand alone, from which a reader draws a few haplotypes over a whole \
+chromosome. Read from the walk file alone; it must state format:i:8 and \
 revisited:i:0.";
 
 #[derive(Subcommand)]
@@ -290,27 +279,15 @@ pub enum Command {
         #[arg(short, long = "out", value_name = "OUT.bed")]
         out: Option<String>,
     },
-    #[command(about = "Write a walk file's events file: its large events and coverage, per reference sequence", long_about = EVENTS_ABOUT, args_override_self = true)]
+    #[command(about = "Write a walk file's events file: its large events, coverage and simplified lines, per reference sequence", long_about = EVENTS_ABOUT, args_override_self = true)]
     Events {
         /// The walk file, its .idx beside it
         walks: String,
+        /// Leave out the lines, and write only the large events and which haplotypes step
+        /// the reference
+        #[arg(long)]
+        no_paths: bool,
         /// Output prefix. Default: the walk file, so WALKS.events.gz
-        #[arg(short, long = "out", value_name = "PREFIX")]
-        out: Option<String>,
-    },
-    #[command(about = "Write a walk file's coarse file: its walks without their small, isolated changes", long_about = COARSE_ABOUT, args_override_self = true)]
-    Coarse {
-        /// The walk file, its .idx beside it
-        walks: String,
-        /// The runs of N in the assemblies: a BED file as `gaps` writes, or an empty one if they
-        /// have none. A line ends at each segment one lies on, before any change is taken out.
-        /// For a walk file that states nRuns:i:, the list it was written with
-        #[arg(long, value_name = "BED")]
-        gaps: Option<String>,
-        /// Take out changes under BP that stand alone. A reader can fold the file at BP or more
-        #[arg(long, value_name = "BP", default_value_t = 1000, value_parser = value_parser!(u64).range(100..))]
-        below: u64,
-        /// Output prefix. Default: the walk file, so WALKS.coarse.gz
         #[arg(short, long = "out", value_name = "PREFIX")]
         out: Option<String>,
     },
