@@ -28,7 +28,8 @@
 // members, as the page's own data gives them (hubsPage.mjs), are one group of
 // haplotypes whose lists, written here by writtenLists from the walk file,
 // are identical, and its name is that list; the reference row is the empty
-// list less those left out; a list holding an inversion is a row like any
+// list less those left out, first where anyone is in it and not drawn where
+// nobody is; a list holding an inversion is a row like any
 // other. The page states no count or share of haplotypes, no headline or
 // reading sentence and no allele carriers (removedClaims fails on any). Where
 // it cannot list a window's changes (complexOf: a tenth or more of the
@@ -747,9 +748,13 @@ const KEY_WORDS = { deletion: 'skips', insertion: 'adds', inversion: 'inversion'
 // two sides are written alike the outline
 const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : twoFigures(c.ref) === twoFigures(c.alt) ? 'replacement.even' : 'replacement')
 
+// the row of those with no change, by what the page calls it
+const isReference = r => /^No change of /.test(r.name ?? '')
+
 // every row of a drawn map held to the walk file's lists exactly: each row
 // is one group, member for member, named by its words; the reference row the
-// empty list less those left out; no group not
+// empty list less those left out, drawn first if anyone is in it and only
+// then; no group not
 // drawn larger than a row drawn, and every one drawn where there are at most
 // COMPLETE_ROWS; no two rows of one name; no haplotype of the reference row
 // with a mark gfa-tabix's haplotypeMarks finds at the floor; each mark drawn
@@ -802,13 +807,15 @@ function rowsTruth(model, shown, read, check, L) {
     check('row-told', r.about, name, untold.length === 0 && (!group || marks === items), [`${marks} changes drawn of the ${items} in its list; ${untold.length} of its ${members.length} haplotypes' own in no word${untold.length ? `: ${untold.slice(0, 3).join('; ')}` : ''}`], undefined, r.src)
   }
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
+  const firsts = model.rows.filter(isReference)
+  check('first-row', firsts[0]?.about ?? 'no row of those with no change', 'reference', firsts.length === Math.min(reference.length, 1) && firsts.every(r => r === model.rows[0]), [`${reference.length} with no change at the floor, a call throughout and not left out; ${firsts.length} rows of none drawn${firsts.length > 0 && firsts[0] !== model.rows[0] ? ', not first' : ''}`], undefined, firsts.flatMap(r => r.src))
   model.rows.forEach((r, i) => {
     const data = rows[i]
     const members = (data?.members ?? []).toSorted()
     const src = r.src
     const among = /, (\S+) among them$/.exec(r.about ?? '')?.[1]
     const name = r.name ?? ''
-    if (i === 0) {
+    if (isReference(r)) {
       const same = members.length === reference.length && members.every((h, k) => h === reference.toSorted()[k])
       check('row-members', r.about, 'reference', same, [`${reference.length} with no change at the floor and not left out; the page's row holds ${members.length}${same ? '' : `: ${members.filter(h => !reference.includes(h)).slice(0, 3).join(', ')} not among them, ${reference.filter(h => !members.includes(h)).slice(0, 3).join(', ')} left out`}`], undefined, src)
       // the first row: each member placed, read whole, with a call throughout
@@ -868,24 +875,25 @@ function rowsTruth(model, shown, read, check, L) {
     const bare = [...new Set(model.rows.flatMap(r => r.marks.map(m => m.look)))].filter(look => !looks.has(look))
     check('row-key', `${looks.size} looks in the key`, 'key', bare.length === 0, [`drawn with no line in the key: ${bare.join(', ') || 'none'}`])
   }
-  const names = model.rows.slice(1).map(r => r.nameRaw)
-  for (const r of model.rows.slice(1)) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
+  const others = model.rows.filter(r => !isReference(r))
+  const names = others.map(r => r.nameRaw)
+  for (const r of others) check('row-unique', r.name, r.name, names.filter(x => x === r.nameRaw).length === 1, [`${names.filter(x => x === r.nameRaw).length} rows of this name`])
   // a name's places no finer than it takes: one figure more than the ruler's, or to the bp, only beside another row that
   // the coarser places leave alike
   const groupsOf = model.rows.map((_, i) => bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
-  model.rows.slice(1).forEach((r, k) => {
-    const g = groupsOf[k + 1]
-    const said = tokensOf(r.nameRaw ?? r.name ?? '', g ? allelesOf(g) : []).listed.filter(t => t.at)
-    if (!g || said.length === 0) return
+  model.rows.forEach((r, k) => {
+    const g = groupsOf[k]
+    const said = g && !isReference(r) ? tokensOf(r.nameRaw ?? r.name ?? '', allelesOf(g)).listed.filter(t => t.at) : []
+    if (said.length === 0) return
     const coarser = [digits, digits + 1].filter(n => said.some(t => t.digits === undefined || t.digits > n))
-    const alone = coarser.filter(n => !groupsOf.some((o, i) => i > 0 && o && o !== g && placedAt(o, n) === placedAt(g, n)))
+    const alone = coarser.filter(n => !groupsOf.some(o => o && o !== g && placedAt(o, n) === placedAt(g, n)))
     check('row-finer', r.name, r.name, alone.length === 0, [alone.length === 0 ? `its places as coarse as they can be` : `at ${alone.join(' and ')} decimals of a megabase no other row has its places`], undefined, r.src)
   })
   const rowable = groups.filter(g => g.key !== '')
   const smallest = drawnGroups.reduce((n, g) => Math.min(n, g.haplotypes.length), Infinity)
   const larger = rowable.filter(g => !drawnGroups.includes(g) && g.haplotypes.length > smallest)
   const common = rowable.filter(g => g.haplotypes.length >= L.minCarriers).length
-  check('rows-drawn', `${model.rows.length - 1} rows drawn`, 'rows', larger.length === 0 && model.rows.length - 1 >= (common <= COMPLETE_ROWS ? common : 7), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${common} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
+  check('rows-drawn', `${others.length} rows drawn`, 'rows', larger.length === 0 && others.length >= (common <= COMPLETE_ROWS ? common : 7), larger.length === 0 ? [`no list not drawn has more haplotypes than a row drawn; ${common} lists of ${L.minCarriers} or more`] : larger.slice(0, 3).map(g => `${g.items.map(x => x.words).join(', ')} (${g.haplotypes.length}) not drawn`))
 }
 
 // the allele card's words are the allele's own entry: its name, what it is,
@@ -1148,7 +1156,7 @@ export function pageTruth(strings, read, shown = {}) {
     const not = [...l.haplotypes].filter(h => read.departures.has(h) && !holdsSkip(read.departures.get(h), l))
     check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names still said to lack 1 kb or more that reaches into it${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
   }
-  if (read.listUnread) for (const r of model.rows.slice(1)) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
+  if (read.listUnread) for (const r of model.rows.filter(r => !isReference(r))) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
   // no lanes read off the walks where these pair the wrong gene copies
   if (shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)) {
     const opened = [...strings.filter(s => s.place === 'summary' && s.text === WALK_LANES), ...(shown.links ?? []).filter(l => l.text.startsWith(SYNTENY_LINK) && !opensOwnTrack(l))].map(x => x.text)

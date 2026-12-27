@@ -183,6 +183,8 @@ const CASES = [
   { name: 'two skips of ~300 bp 50 bp apart', window: { start: 0, end: 20_000 }, haplotypes: [...many(80, 'REF'), ...many(40, 'A', [change(5000, 5300, 0)]), ...many(40, 'B', [change(5350, 5650, 0)])], says: 'skips ~300 bp at 0.0050 Mb' },
   // 600 bp, under the floor: in the first row, no row of their own
   { name: 'a skip under the floor beside one over it', window: { start: 10_000, end: 110_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(10, 'MID', [change(30_000, 30_600, 0)])], says: 'No change of 1 kb or more' },
+  // nobody is without a change, so no row says so: the page drew that one first with nobody in it
+  { name: 'every haplotype with a change', window: { start: 0, end: 100_000 }, haplotypes: [...many(60, 'DEL', [change(50_000, 52_000, 0)]), ...many(30, 'INS', [change(20_000, 20_000, 3000)])], says: 'skips 2 kb' },
   // rice qSW5's "no deletion": the checker took an allele's name apart at the comma it holds, and called it false
   { name: 'a row named by an allele whose name holds a comma', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(30, 'NULL', [change(30_000, 48_445, 0)]), ...many(20, 'BOTH', [change(30_000, 48_445, 0), change(80_000, 82_000, 0)])], alleles: [{ ...NULL, drawn: [{ gain: false, bp: 18_445, label: 'X, no copy' }], told: [] }], says: 'X, no copy, skips 2 kb' },
   // chr16:14.93 Mb: 64 haplotypes walk the window twice, a copy 115 kb or more long, and the checker read the one

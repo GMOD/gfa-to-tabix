@@ -223,6 +223,10 @@ A stretch makes a row by itself, so a haplotype with no change but with one is n
 the first row, "No change of 50 bp or more" (`unknownalike`): at
 chr11:1,937,667-1,941,867 all 462 have 22 kb that the graph has them skip 24 kb
 before, and 68 have no change beside it.
+The first row is drawn if anyone is in it, by the check's own count, and only then:
+`first-row` is red on one with nobody in it (`emptyfirst`, at that window, where all
+462 have a change or a stretch without a call) and on one left out (`firstgone`).
+Ten of the gate's human windows have nobody for it.
 Such a row says where, "unknown at 103.62, 103.68 and 103.72 Mb", each place held
 (`wrongplace`), to the bp with both ends (`nocallend`). Stretches that start or end
 further apart than the floor are rows of their own (`nocallspots`). A name's places

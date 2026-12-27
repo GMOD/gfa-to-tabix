@@ -379,7 +379,9 @@ if [ -n "$hubs" ]; then
   caseplant nowalked nowalked row-members
   # a run over contig the read did not load states no change: its haplotypes are not read whole
   caseplant unloadedwhole unloadedwhole row-members
-  # the first row exactly the haplotypes with no change of the floor or more
+  # the first row exactly the haplotypes with no change of the floor or more, drawn where there is one and only there
+  # (emptyfirst, below)
+  page firstgone firstgone "$leftout" first-row
   page netonly netonly "$chr2pieces" first-row
   caseplant samelength samelength first-row
   caseplant halffloor halffloor row-change
@@ -432,6 +434,7 @@ if [ -n "$hubs" ]; then
     page listnameout listnameout "$hbg" row-members
     page listnamein listnamein "$sva" row-members
     page unknownalike unknownalike "$copyalone" first-row
+    page emptyfirst emptyfirst "$copyalone" first-row
     caseplant unknownrow unknownalike first-row
     # the page may not go by a list it can't read, nor may the gate pass without one, nor the page forget to name it
     mkdir "$work/nolists"
