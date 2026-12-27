@@ -133,6 +133,17 @@ uncovered claim and no unlisted template
 
 ## Fold and hover claims not yet traced or settled
 
+- An inversion's label in a hover is held by nothing, and at AMY1
+  (chr1:103,610,001-103,760,000) three are wrong by `inversions.mjs`'s rule, that a
+  haplotype reads half of the stretch or more backwards: "inversion 113 kb, 1
+  haplotype" counts HG04199#1, which reads 19 kb of it so and skips 94 kb,
+  "inversion 111 kb, 1 of 452 spanning haplotypes" HG03942#1 with 17 kb, and
+  "inversion 113 kb, 1 of 444 spanning haplotypes" NA19043#1 with 49 kb.
+  bandage-core 41.0.0 has the same three. Over the gate's windows of five species
+  and their half, double and shifted reads, 61 of 70 such labels hold for the
+  median haplotype they count, and the nine that don't are all at AMY1
+  (27 December). A repeat's, a junction's and an out-of-order stretch's labels
+  have not been tried
 - "HG00097, HG00097 among them" on the website's lane labels; the `join:`
   node's span ("in place of" ignores link sides, `referenceSpan.ts:22-28`);
   the website's length labels on nodes gone in a wider read

@@ -35,7 +35,9 @@ The plan and its 67-row inventory are in
 
 - Code: `docs/walks-container/checks/claims-sweep/`, reading the published
   stack. 480 seeded windows, each read three ways (contained runs, the
-  website's cut fold, the plugin's cut-fold fallback)
+  website's cut fold, the plugin's cut-fold fallback) by the hosts' own options
+  (`reads.mjs`), the plugin's folds with the list of moved copies and the
+  reference's runs of N, as it hands them
 - Zoom invariance: each window is read again at half, double and shifted a
   quarter each way (`zoom.mjs`)
 - jb2hubs: `hubs.mjs` adds the page's rows and graph; the forms route
@@ -90,6 +92,40 @@ The plan and its 67-row inventory are in
 - Older results: `inventory-26.tsv` (core 26's strings),
   `results-20261206.tsv`, `results-20261207.tsv`,
   `results-20261207-forms.tsv`
+
+## What "truth" means for the graph's hovers
+
+A hover of the plugin or panbandage opens with the label of each branch that its
+node or link is drawn for: "skips 94.2 kb, 373 of 452 spanning haplotypes; 316 of
+them may have it near by". `labels.mjs` holds every one on a skip or on added
+sequence, and no line of a hover may say "deletion", "insertion" or "in place of":
+a haplotype can have elsewhere what its walk skips, so only an outside source can
+call it lost.
+
+- The hover names a place, and some haplotype's walk has to leave the reference
+  and come back on it at just those two bases. The steps come from the rows of the
+  walk file (`getRunsForRange`), read without a budget and with nothing asked of
+  the fold
+- The size is the bp between the two, or the least and most that these haplotypes
+  have of their own. The count is of the haplotypes with such a step, less than the
+  fold's threshold of their own for a skip alone, as much or more for one that
+  adds. A node's hover may name none beside them
+- "of 452 spanning" counts those with reference on both sides on one stretch of a
+  contig
+- "316 of them" counts those of the haplotypes that skip it whom the hosted list
+  names on a line whose stretch holds the skip. A skip that adds sequence has no
+  such remark, since what it adds can be the copy
+
+It reads each gate window of all five species (`walk-files.tsv`) as the plugin
+opens it, at half and double the width and a quarter to either side, and as
+panbandage does, from 1 kb. Where the plugin can't fold a window's runs it reads
+the cut, as the plugin does. An inversion's, a repeat's and a junction's label are
+held by nothing here; `inversions.mjs` holds an inversion's in a figure. `gate.sh`
+plants six cores, each red on its own check: an old word, a size, a count, a place,
+the haplotypes spanning it, and the number on the list.
+
+The sweep lists the same lines as templates, with a label's sizes read as `{bp}`,
+its haplotypes as `{haplotypes}` and those on the list as `{some}`.
 
 ## What "truth" means for the page
 

@@ -1,9 +1,10 @@
 // What each host prints for a folded window, one claim per printed line or
 // part of a line, each placed on the reference where the drawing places it.
-// The plugin's hover is HoverTooltip.tsx's (plugin 11.0.1) rebuilt from the
-// core functions it calls, hollowWalks.ts's hollow hover and key rows with
-// it; its legend and the website's figure are core's graph key and
-// figureSvg text, drawn from a graph spec as panbandage states one.
+// The plugin's hover is HoverTooltip.tsx's rebuilt from the core functions it
+// calls, hollowWalks.ts's hollow hover and key rows with it, and panbandage's
+// lines on the events of a fold are describe.ts's, which calls the same ones; its
+// legend and the website's figure are core's graph key and figureSvg text, drawn
+// from a graph spec as panbandage states one.
 
 const SHARES = process.env.SHARES === 'on'
 
@@ -106,24 +107,31 @@ export async function printers(stack) {
     return held && (held.status === 'loadable' || (held.status === 'crowded' && !named)) ? text.hollowHoverActionText(held.haplotype, 'plugin') : undefined
   }
 
-  const lines = (graph, events, abridged) => {
-    const out = []
-    const { nodeById, els, links } = elementsOf(graph, events ?? [])
-    for (const node of graph.nodes) {
-      const at = els.get(node.id)
+  // each node's and link's hover, its lines by what each states. `event` is the
+  // label of a branch of the fold (labels.mjs holds it to the walk file), and a
+  // link with one says neither how much it skips nor its share again
+  const hovers = (graph, events = [], abridged = undefined) => {
+    const { nodeById, els, links } = elementsOf(graph, events)
+    const line = (scope, part, text) => (text ? [{ scope, part, text }] : [])
+    const labels = lines => lines.flatMap(text => line('window', 'event', text))
+    const nodes = graph.nodes.map(node => {
       const placeholder = hover.placeholderHoverText(node, abridged)
-      if (placeholder) {
-        claim(out, 'hover-node', at, 'site', 'placeholder', placeholder)
-        claim(out, 'hover-node', at, 'site', 'action', hollowAction(node, abridged))
-      } else {
-        claim(out, 'hover-node', at, 'site', anchored.isBackbone(node) ? 'span' : 'title', folded.foldedNodeTitle(graph, node))
-        for (const line of folded.foldedNodeLines(graph, node)) claim(out, 'hover-node', at, linePart(line) === 'share' ? 'window' : 'site', linePart(line), line)
+      return {
+        surface: 'hover-node',
+        at: els.get(node.id),
+        ids: [node.id],
+        lines: placeholder
+          ? [...line('site', 'placeholder', placeholder), ...line('site', 'action', hollowAction(node, abridged))]
+          : [
+              ...line('site', anchored.isBackbone(node) ? 'span' : 'title', folded.foldedNodeTitle(graph, node)),
+              ...labels(folded.nodeEventLines(graph, events, node.id)),
+              ...folded.foldedNodeLines(graph, node).flatMap(text => line(linePart(text) === 'share' ? 'window' : 'site', linePart(text), text)),
+            ],
       }
-    }
+    })
     const shown = deletions.deletionDrawing(graph, deletions.deletionEdges(graph), true).shown
     const refName = reference.referenceLabel(graph)
-    graph.edges.forEach((edge, i) => {
-      const at = links[i]
+    const edges = graph.edges.map((edge, i) => {
       const said = hover.edgeHoverText(
         edge,
         hover.skipAt(graph, i, shown, undefined),
@@ -133,15 +141,23 @@ export async function printers(stack) {
           return end ? hover.nodeEndLabel(graph, end, strand, side) : `${id}${strand}`
         },
       )
-      if (said.deletion) {
-        claim(out, 'hover-link', at, 'site', 'skip', deletions.deletionHoverText(said.deletion.bp, refName ?? undefined))
-        claim(out, 'hover-link', at, 'site', 'where', said.deletion.where)
-      } else {
-        claim(out, 'hover-link', at, 'site', 'ends', `Edge: ${said.ends}`)
+      const of = labels(folded.linkEventLines(graph, events, i))
+      return {
+        surface: 'hover-link',
+        at: links[i],
+        ids: [edge.from, edge.to],
+        lines: [
+          ...of,
+          ...(said.swap
+            ? [...line('site', 'swap', deletions.swapHoverText(said.swap.bp, said.swap.other, said.swap.first, refName ?? undefined)), ...line('site', 'where', said.swap.where)]
+            : said.deletion
+              ? [...(of.length > 0 ? [] : line('site', 'skip', deletions.deletionHoverText(said.deletion.bp, refName ?? undefined))), ...line('site', 'where', said.deletion.where)]
+              : line('site', 'ends', `Edge: ${said.ends}`)),
+          ...(of.length > 0 ? [] : line('window', 'share', folded.linkShareText(graph, edge))),
+        ],
       }
-      claim(out, 'hover-link', at, 'window', 'share', folded.linkShareText?.(graph, edge))
     })
-    return out
+    return [...nodes, ...edges]
   }
 
   // what the plugin's key says of each haplotype a cut left hollow
@@ -191,7 +207,8 @@ export async function printers(stack) {
   // the plugin: hover on every node and link, the hollow rows of its key,
   // every thread's walk key and legend row, and the graph key
   const plugin = (graph, events, region, abridged) => {
-    const out = lines(graph, events, abridged)
+    const out = []
+    for (const { surface, at, lines } of hovers(graph, events, abridged)) for (const l of lines) claim(out, surface, at, l.scope, l.part, l.text)
     hollowRows(abridged, out)
     walkKeys(graph, out)
     const layout = modes.layoutModeByValue('ordered').run(graph, region, { spec: resolved(graph, {}) })
@@ -206,10 +223,12 @@ export async function printers(stack) {
       .filter(Boolean)
 
   // the website: the figure's text as the page shows it, each length or
-  // share label it may place stated on its node or link, and the key
-  const website = async (graph, region, lit, abridged) => {
+  // share label it may place stated on its node or link, and the key, and the
+  // lines of its hovers on the fold's `events`
+  const website = async (graph, region, lit, abridged, events = []) => {
     const out = []
     const { els, links } = elementsOf(graph)
+    for (const { surface, at, lines } of hovers(graph, events, abridged)) for (const l of lines) if (l.part === 'event') claim(out, surface, at, l.scope, l.part, l.text)
     const names = (graph.paths ?? []).flatMap(p => [p.name, ...(p.members ?? [])])
     const layers = fold.threadLayers(
       graph,
@@ -233,5 +252,5 @@ export async function printers(stack) {
     return out
   }
 
-  return { plugin, website, elementsOf }
+  return { plugin, website, elementsOf, hovers }
 }

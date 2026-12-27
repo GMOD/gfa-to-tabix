@@ -76,6 +76,10 @@
 #                   "Drawn from the {n} haplotypes read here; with all {n} …" those placed and read whole,
 #                   and every haplotype of the read
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
+# The label of a branch of a fold (bandage-core 42) reads one size, or the least and most of a cluster, as {bp}, its
+# haplotypes, alone or of those spanning it, as {haplotypes}, and those the list of moved copies names as {some}. Every
+# number of a skip's and of added sequence's is held to the walk file by labels.mjs. An inversion's, a repeat's, a
+# junction's and an out-of-order stretch's are held by nothing (inversions.mjs holds the inversions of a figure).
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -95,17 +99,20 @@ Edge: {n}- → {node}+	bc-hover-edge	no
 GRCh38 {range} (rank {n})	host-hover-folded	no
 a lane is the haplotypes that take one drawn route	bc-thread-lane-key	yes
 and {n} more threads	host-hover-folded	no
-deletion {bp}, {n} of {n}	gf-deletion	no
-deletion {bp}, {n} of {n}, continues past the window	gf-open-deletion	yes
+skips {bp}, {haplotypes}	bc42-label	no
+skips {bp}, {haplotypes}; {some} may have it near by	bc42-label	no
+adds {bp}, {haplotypes}	bc42-label	no
+skips {bp}, adds {bp}, {haplotypes}	bc42-label	no
+breakpoint: skips {bp}, {haplotypes}	bc42-label	no
+breakpoint: skips {bp}, {haplotypes}; {some} may have it near by	bc42-label	no
+breakpoint: adds {bp}, {haplotypes}	bc42-label	no
+breakpoint: skips {bp}, adds {bp}, {haplotypes}	bc42-label	no
+inversion {bp}, {haplotypes}	bc42-label	no
+inversion {bp}, continues past the window, {haplotypes}	bc42-label	yes
+out-of-order {bp}, {haplotypes}	bc42-label	no
+repeat {bp}, {haplotypes}	bc42-label	no
+junction {bp}, {haplotypes}	bc42-label	no
 depth {n}	host-hover-node,bc-width-keys	no
-in place of GRCh38 {range}	bc-replaced-stretch,bc-open-span	no
-inserted after {ref}:{n}	bc-replaced-stretch,bc-open-span	no
-insertion about {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
-insertion about {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
-insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
-insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
-insertion {bp}, {n} of {n}	gf-insertion	no
-insertion {bp}, {n} of {n}, continues past the window	gf-open	yes
 inversion {bp}, {n} of {n}	gf-inversion	no
 inversion {bp}, {n} of {n}, continues past the window	gf-inversion-open	yes
 link	bc-skip-keys	no
@@ -190,11 +197,7 @@ all of the haplotypes drawn	bc-shares	yes
 {n} haplotype: {bp} of smaller differences not drawn, in each	bc-thread-line	no
 {n} or fewer haplotypes	bc-width-keys	no
 {bp}, GRCh38 {range}	host-hover-folded	no
-{bp}, in place of GRCh38 {range}	host-hover-folded	no
-{bp}–{bp}, in place of GRCh38 {range}	host-hover-folded	no
 skips {bp} of GRCh38 {range} past the region's edge	host-hover-folded	no
-{bp}, inserted after {ref}:{n}	host-hover-folded	no
-{bp}–{bp}, inserted after {ref}:{n}	host-hover-folded	no
 {ref}, ends at {n}; continues past the left edge	host-hover-folded	no
 {ref}, starts at {n}; continues past the right edge	host-hover-folded	no
 {ref}, continues past both edges	host-hover-folded	no
@@ -242,9 +245,7 @@ a length beside a line: how much sequence off {ref} its haplotypes carry; a rang
 {bp}	host-hover-folded	no
 {bp}, between {ref}:{n} and {n}	bc26-between	no
 {bp}–{bp}, between {ref}:{n} and {n}	bc26-between	no
-deletion of {bp} from {ref}	bc26-deletion-hover	no
 not on {ref}	bc26-site-off	no
-deletion from {ref}	bc26-deletion-key	no
 skips {bp} of {ref}	bc29-skip-hover	no
 off {ref}'s path	bc29-off-path	no
 skips part of {ref}	bc29-skip-key	no
@@ -325,7 +326,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] link direction	bc32-link-heads	no	none	
 [svg text] link goes back or turns strand	bc403-link-heads	no	none	
-[svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
 [svg text] skips {ref} past the region's edge	bc29-skip-key	no	none	
 [svg text] turns to read {ref} backwards	bc32-turn-key	no	none	

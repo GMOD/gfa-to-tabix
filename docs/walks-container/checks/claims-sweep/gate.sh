@@ -2,7 +2,8 @@
 # gate.sh [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <jb2hubs website dir>]: the claims sweep's fast gate. Installs the
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
-# Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
+# Plain: the plugin's two fold routes and panbandage's, and what their hovers say of a skip and of added sequence at the
+# windows of every species (labels.mjs), read from WALKS_DIR (default WALKS' own folder) or where they are hosted. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>, one
@@ -178,6 +179,42 @@ plain() {
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
   hollowbp
   inversions
+  labels
+}
+# what the hovers say of a skip and of added sequence (labels.mjs), and cores that must go red in copies of the stack, each
+# on its own check: one that says "deletion", one whose sizes are a tenth too long, one that counts a haplotype too many, one
+# that names the place 100 bp off, one that has one more span it, and one that counts who stands on any line of the list
+labels() {
+  local p chr1=GRCh38#0#chr1:146949994-146999994
+  # the other species' walk files stand beside human's, or are read where they are hosted
+  [ ! -f "${WALKS:-}" ] || export WALKS_DIR=${WALKS_DIR:-$(dirname "$WALKS")}
+  for p in 0 1 2 3; do node --max-old-space-size=3000 "$here/labels.mjs" "$work" "$p/4" > "$work/labels.$p.log" 2>&1 & done
+  wait
+  for p in 0 1 2 3; do grep -v '^ok ' "$work/labels.$p.log" | sed 's/^/labels: /'; done
+  [ "$(grep -l '^PASS: ' "$work"/labels.[0-3].log | wc -l)" = 4 ] || status=1
+  labelplant words bandage-core '.replace(/^deletion /, "skips ")' '' "$chr4"
+  labelplant size graph-fold 'const own = Math.max(insertedBp, deletedBp);' 'const own = Math.round(1.1 * Math.max(insertedBp, deletedBp));' "$chr4"
+  labelplant who graph-fold "? plural(haplotypes, 'haplotype')" "? plural(haplotypes + 1, 'haplotype')" "$chr4"
+  labelplant place bandage-core 'regionLabel(skip)' 'regionLabel({ ...skip, start: skip.start - 100 })' "$chr4"
+  labelplant spanning bandage-core 'counted < besideReference ? counted :' 'counted < besideReference ? counted + 1 :' "$chr7"
+  labelplant list bandage-core 'movedCopies.filter(holds).flatMap' 'movedCopies.flatMap' "$chr1"
+}
+# <check> <package> <text> <text in its place> <window id>
+labelplant() {
+  local key=$1 package=$2 from=$3 to=$4 at=$5 got=0 dir=$work/plant-label$1 files red
+  mkdir -p "$dir"
+  cp -a "$work/node_modules" "$dir/node_modules"
+  files=$(grep -rlF --include='*.js' -- "$from" "$dir"/node_modules/.pnpm/@jbrowse+"$package"@*/node_modules/@jbrowse/"$package"/ || true)
+  if [ -z "$files" ]; then
+    echo "plant label$key: this $package has no such line"
+    planted=0
+    return
+  fi
+  while read -r file; do FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$file"; done <<< "$files"
+  node --max-old-space-size=3000 "$here/labels.mjs" "$dir" 0/1 "$at" > "$work/plant-label$key.log" 2>&1 || got=$?
+  red=$(grep -c "^  red [a-z ]*\b$key\b" "$work/plant-label$key.log" || true)
+  echo "plant label$key: exit $got, $red labels red on $key at $at"
+  [ "$got" = 1 ] && [ "$red" -gt 0 ] || planted=0
 }
 # the lengths and counts inversions' labels print (inversions.mjs), and three cores that must go red, in copies of the
 # stack: one that prints how many take the links, one that prints a fifth too long, and one that prints how many read the stretch backwards, which only the way contigs run

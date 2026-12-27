@@ -1,0 +1,7 @@
+# The hosted graphs that have gate windows here: the walk file the plugin and the page read, the list of who has near by
+# what the graph has them skip, or - where a graph has none, and the file of the windows
+https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38.walks.gz	https://jbrowse.org/demos/hprc/hprc-v2.1-mc-grch38.gapmarks.GRCh38.moved-copies.v1.bed.gz	gate-windows.jsonl
+https://jbrowse.org/demos/arabidopsis_pangenome/arabidopsis-tair10-mc.gapmarks.TAIR10.walks.gz	-	gate-windows-arabidopsis.jsonl
+https://jbrowse.org/demos/fly_pangenome/fly-dm6-mc3.gapmarks.dm6.walks.gz	-	gate-windows-fly.jsonl
+https://jbrowse.org/demos/rice_pangenome/rice-agis1-mc.gapmarks.Nipponbare.walks.gz	-	gate-windows-rice.jsonl
+https://jbrowse.org/demos/dog_pangenome/dog-canfam4-mc.gapmarks.canFam4.walks.gz	-	gate-windows-dog.jsonl
