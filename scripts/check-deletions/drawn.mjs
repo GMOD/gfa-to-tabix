@@ -11,6 +11,7 @@
 // turned round or too unlike to align, reads as lacking here: only its assembly tells.
 import { gunzipSync } from 'node:zlib'
 import { CUT_PRESETS, GfaTabixFile, WalkFile } from '@gmod/gfa-tabix'
+import * as reader from '@gmod/gfa-tabix'
 import { TabixIndexedFile } from '@gmod/tabix'
 import { deletionEdges } from '@jbrowse/bandage-core/deletionEdges'
 import { columnPick, foldedCut } from '@jbrowse/bandage-core/foldedCut'
@@ -77,12 +78,16 @@ export const mostlyN = (n, bp) => n > 0 && 2 * n >= bp
 const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 const contigOf = name => name.replace(/ piece \d+$/, '').replace(/:\d+-\d+$/, '')
 
+const ELSEWHERE = 'the haplotype has it elsewhere'
+
 export class Walks {
-  // `passed` where the plugin hands the fold the reference's own runs of N
-  constructor(url, gaps, passed) {
+  // `passed` where the plugin hands the fold the reference's own runs of N, and `moved` its
+  // list of moved copies, where it has one. A list that can't be read fails the check
+  constructor(url, gaps, passed, moved) {
     this.passed = passed
     this.data = handle(url)
     this.file = new WalkFile({ walksFilehandle: this.data, idxFilehandle: handle(`${url}.idx`) })
+    this.moved = moved && new reader.MovedCopiesFile({ file: handle(moved), walks: this.file })
     this.gaps = gaps
     this.tiles = new Map()
     this.spans = new Map()
@@ -158,9 +163,12 @@ export class Walks {
       return { refused: e.name }
     }
     const jumps = await this.jumps(runs, ref, start, end)
+    const known = {
+      ...(this.passed ? { referenceGaps: this.gaps.get(ref) ?? [] } : {}),
+      ...(this.moved ? { movedCopies: await this.moved.getMovedCopies(ref) } : {}),
+    }
     const drawn = []
     for (const fold of folds) {
-      const known = this.passed ? { referenceGaps: this.gaps.get(ref) ?? [] } : {}
       let made = foldThreadRuns(runs, fold, known)
       if (!made.folded) {
         try {
@@ -290,7 +298,13 @@ export class Walks {
         if (cause) causes.set(contig, cause)
         else if (what === 'moved') {
           if (2 * had < end - start) causes.set(contig, 'the haplotype has it nowhere else')
-        } else if (what !== 'skipped' && 2 * had >= end - start) causes.set(contig, 'the haplotype has it elsewhere')
+        } else if (what !== 'skipped' && 2 * had >= end - start) causes.set(contig, ELSEWHERE)
+      }
+      // The label counts those apart who skip the stretch and don't lack it, "3 haplotypes; 38
+      // more skip it", so no more than that many may have it elsewhere
+      const elsewhere = [...causes].filter(([, cause]) => cause === ELSEWHERE)
+      if (elsewhere.length <= haplotypes.size - (event.lacking ?? haplotypes.size)) {
+        for (const [contig] of elsewhere) causes.delete(contig)
       }
       const why = mostlyN(n, end - start) || end - start - n < fold ? 'a gap in the reference' : undefined
       stated.push({ ref, start, end, what, label: event.label, haplotypes: event.lacking ?? haplotypes.size, why, causes: [...causes] })

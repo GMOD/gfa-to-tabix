@@ -6,9 +6,13 @@
 //          holds the page's rendered strings and rows to
 //   graph  the drawn graph's fold and the caption under it
 // and the page as rendered for each read (hubsPage.mjs), whose every string
-// the forms route lists
+// the forms route lists. Which copies the graph moved, so that a haplotype has
+// no call where it seems to have lost or gained one, the dataset's hosted list
+// says (moved.mjs), or moved-copies.tsv where it has none
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { hubsPage } from './hubsPage.mjs'
+import { askForms, movedLines, movedUnknown } from './moved.mjs'
 import { joinedOf, movedMarked, movedPieces, reachOf, spansAtMost, unknownMarked, wholeRun } from './hubsTruth.mjs'
 import { foldScope } from './zoom.mjs'
 
@@ -24,8 +28,15 @@ const listed = file =>
 // The runs of 10 N or more: read off the references' own 2bit files, and off the
 // graph where its reference is masked further
 const REFERENCE_GAPS = listed('reference-gaps.tsv')
-// The copies the graph moved
+// The copies the graph moved, of a dataset with no hosted list of them
 const MOVED_COPIES = listed('moved-copies.tsv')
+
+// The bytes of a dataset's hosted list, or of the file of its name in LISTS
+const listBytes = async url => {
+  if (process.env.LISTS) return readFileSync(join(process.env.LISTS, url.split('/').at(-1)))
+  const answer = await fetch(url)
+  return answer.ok ? Buffer.from(await answer.arrayBuffer()) : Promise.reject(new Error(`${url} answers ${answer.status}`))
+}
 
 export async function hubs(dir, walksPath) {
   const src = f => import(`${dir}/src/pangenome/${f}.ts`)
@@ -35,6 +46,21 @@ export async function hubs(dir, walksPath) {
   const [walkForms, prose, windows] = await Promise.all(['pangenomeWalkForms', 'pangenomeProse', 'pangenomeWindow'].map(src))
   const file = new gt.WalkFile({ walksPath })
   const page = await hubsPage(dir, walksPath)
+
+  // The dataset's hosted list of moved copies, where it has one: read here by
+  // moved.mjs, and by the page's own reader from the same bytes. `unread` says
+  // why this file refuses it
+  const { movedCopiesUrl } = (await src('pangenomeDataset')).PANGENOME_DATASETS.find(d => d.id === (process.env.HUBS_DATASET ?? 'hprc')) ?? {}
+  const bytes = movedCopiesUrl && listBytes(movedCopiesUrl)
+  const listOf = async () => {
+    const list = await bytes
+    const { graph, references, haplotypes } = await file.getHeader()
+    const names = await file.getReferenceSequences()
+    return { lines: movedLines(list, { graph, reference: references[0], sequences: new Set(names.map(n => n.split('#').at(-1))), haplotypes: new Set(haplotypes) }) }
+  }
+  const list = movedCopiesUrl && (await listOf().catch(e => ({ unread: e.message })))
+  const pageList = movedCopiesUrl && new gt.MovedCopiesFile({ file: { readFile: () => bytes }, walks: file })
+  const linesOn = refName => list?.lines?.get(refName.split('#').at(-1)) ?? []
 
   // Where what a haplotype has is not known over a window, by this file's own
   // reading of the walk file and of the reference: its departure records with
@@ -70,6 +96,10 @@ export async function hubs(dir, walksPath) {
   const marked = async (refName, haplotypes, start, end) => {
     const unknown = await unknownOver(refName, start, end)
     const out = unknownOf(haplotypes, unknown)
+    if (list) {
+      const lines = linesOn(refName)
+      return new Map([...out].map(([h, departures]) => [h, movedUnknown(departures, lines.filter(l => l.haplotypes.has(h)))]))
+    }
     for (const [a, b] of unknown.moved.filter(([a, b]) => a - (b - a) < end && b + (b - a) > start)) {
       for (const [h, pieces] of await movedAt(refName, [a, b])) {
         if (out.has(h)) out.set(h, movedMarked(out.get(h), pieces))
@@ -92,7 +122,7 @@ export async function hubs(dir, walksPath) {
       getFormsForRange: (chrom, start, end, opts) => file.getFormsForRange(chrom, start, end, opts),
     }
     const forms = walkForms.walkFileForms
-      ? await walkForms.walkFileForms(seen, region)
+      ? await askForms(walkForms.walkFileForms, seen, pageList, region)
       : walkForms.formsOfWalks((read.haplotypes = await file.getFormsForRange(w.refName, w.start, w.end)), { start: w.start, end: w.end })
     // the window as the reader answered it, not the page's forms.widened
     const window = read.start === undefined ? (forms.widened ?? { start: w.start, end: w.end }) : { start: read.start, end: read.end }
@@ -147,6 +177,8 @@ export async function hubs(dir, walksPath) {
       wide: wideRead && (await marked(w.refName, wideRead, Math.max(0, reach.start), reach.end)),
       floorBp,
       asked,
+      listUnread: list?.unread,
+      listed: linesOn(w.refName),
       haplotypes: result.forms.flatMap(f => f.members),
       leftOutTitle: undefined,
       pastEdgeRow: result.pastEdge ?? [],

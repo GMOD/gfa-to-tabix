@@ -15,6 +15,7 @@ For what the tool is and how to run it, see the [README](../README.md).
 | make walk files from assemblies | [Walks from assemblies: two routes](walks-from-assemblies.md) |
 | draw a whole chromosome of a walk file, from its events file | [Events files](events-format.md) |
 | draw named haplotypes over megabases, from a walk file's coarse file | [Coarse walk files](coarse-walks-format.md) |
+| tell a deletion from a stretch that the haplotype has near by | [The list of moved copies](moved-copies.md) |
 | host walk files, or open them in a viewer | [Reading walk files](walks-reading.md) |
 | make the files a JBrowse graph track reads | [Subcommands](subcommands.md) |
 | choose between gfa-to-tabix, gbz-base and gfaidx | [Comparison](comparison.md), with methods in [Comparison details](comparison-details.md) |

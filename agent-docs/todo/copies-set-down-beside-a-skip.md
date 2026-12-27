@@ -8,6 +8,10 @@ metadata:
 
 # Copies set down beside the place they are skipped
 
+Human is settled since 2026-12-27: a hosted list names the haplotypes that have near by what the
+graph has them skip ([docs/moved-copies.md](../../docs/moved-copies.md)). What follows was measured
+before it, and holds for the species without a list.
+
 At C4 (chr6:31,996,630-32,029,366) 155 haplotypes are drawn without 32.7 kb, and 109 of them have
 32.7 kb of their own 12 kb before it, which is that copy. At GSTM1 (chr1:109,683,913-109,702,357)
 391 are drawn without 18.4 kb, and 84 have it 20 bp past the skip, two of them as part of 24,436 bp.

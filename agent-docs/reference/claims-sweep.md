@@ -121,23 +121,58 @@ is no call too, and so is the next as near to it (`besidegap`): the graph has 1
 bp of fly's GUM_HiFi between 457 kb it lacks and a jump of 4.6 kb at
 chr2L:2.22 Mb, which are in those.
 
-Nor is there a call at the skip of a stretch of `moved-copies.tsv`, and at the
-copy beside it, where a haplotype has both (`movedPieces`). Of two near-identical
-copies the graph took the other for the missing one, and the haplotype's own
-contig matches the stretch in line with the reference: 342 have both HBG1 and
-HBG2, and read "4.9 kb deletion, 4.9 kb insertion" (`movedcopy`). Whose copy
-moved is read at the stretch with its own length on either side, since a window
-can end between the two: 16 of the 107 haplotypes with "24 kb deletion" at
-chr15:75,264,811-75,337,642 have the 24 kb just before it (`movedpastedge`).
-Every other change near a stretch stands. The windows on all 16 places of the
-human page, three wide ones that hold one and three at an edge or half of one are
-in `gate-windows.jsonl`.
+Nor is there a call where the graph moved a copy. Of two near-identical copies
+it took the other for the missing one, or it has the stretch turned round and
+further on: 342 haplotypes have both HBG1 and HBG2, and read "4.9 kb deletion,
+4.9 kb insertion" (`movedcopy`). Which haplotypes these are, the dataset's hosted
+list says (`movedCopiesUrl`), and `moved-copies.tsv` where a dataset has none.
 
-Where a window has no row, a haplotype with such a departure over the floor or
-more of it is in none, so the page says "Changes here are not listed." once
-they are a tenth of those aligned (`inRows`). At NPHP1 the graph lacks over 60
-kb of 331 of 457, and the page would otherwise draw one path and say nothing
-(`gappedalike`).
+The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
+
+- A haplotype that a line names has no call where it skips reference inside the
+  line's `stretch`, nor where 50 bp or more of its own stands inside one of the
+  line's `copies`. One that no line names keeps its loss. `listnameout` and
+  `listnamein` have the page forget a name and make one up
+- A list for another graph or reference, with a name the walk file lacks or with
+  a broken line is refused whole, and so is one cut short. The page then has to
+  say that it could not read the window. A row it shows all the same is red
+  (`list-unread`), and the gate doesn't pass without a list it can read
+  (`nolist`)
+- A haplotype that a line names must not be said to lack what the line says it
+  has. Where the stretch is a base too narrow for its skip, page and check would
+  both say so (`list-holds`). Two things are no fault: another loss that reaches
+  into a wide stretch, as at SMN, and a skip in one pass of a walk that passes the
+  place twice, as at amylase, which the reader doesn't show
+- **It can't see a haplotype that the list itself has wrong**, since page and
+  check read the same list. jb2hubs' `known-places.tsv` and
+  `scripts/check-deletions/known-variants.tsv` hold known places to exact counts
+
+By `moved-copies.tsv` a haplotype has to have both the skip of a stretch and the
+copy beside it (`movedPieces`). Whose copy moved is read at the stretch with its
+own length on either side, since a window can end between the two: 14 of fly's 28
+haplotypes would have an "8.6 kb deletion" at chr3R:2,643,183-2,673,798, with the
+8.6 kb just past it (`movedpastedge`). Every other change near a stretch stands.
+
+Human has no rows in that file. A human page that lost the address of its hosted
+list would go by the 16 stretches built into the site, and is red at them:
+`gate-windows.jsonl` has a window on each, three wide ones that hold one and three
+at an edge or half of one.
+
+A haplotype with no change, but with a no call of the floor or more, is not in the
+first row, "No change of 50 bp or more" (`unknownalike`). Where nobody else has a
+change either no place says "no call" of it. At chr11:1,937,667-1,941,867 all 462
+have 22 kb that the graph has them skip 24 kb before, and 68 have no change
+beside it.
+
+A window over AMY1 opens no lanes read off the walks, beside rows or not, nor does
+one over any locus that the page says it of (`walkLanesWrong`): the walks pair the
+wrong gene copies there, so such lanes join one gene to another (`laneswrong`).
+
+Where a window has no row, a haplotype with a no call of the floor or more, of
+the reference or of its own, is in none, so the page says "Changes here are not
+listed." once they are a tenth of those aligned (`inRows`). At NPHP1 the graph
+lacks over 60 kb of 331 of 457, and the page would otherwise draw one path and
+say nothing (`gappedalike`).
 
 ### Rows against the raw VCF: not built, on purpose (13 December)
 
