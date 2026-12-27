@@ -976,6 +976,8 @@ const ownLanes = strings => strings.some(s => s.place === 'summary' && s.text ==
 const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_TRACK)
 // the fold of lanes read off the walks, by its title
 const WALK_LANES = 'One haplotype of each row'
+// at most this many of them are opened at once
+const MOST_LANES = 10
 // Where the walks pair near-identical gene copies wrongly, so that such lanes
 // join one gene to another: AMY1, and each locus that the page says it of
 // (`shown.lanesWrong`). A window over one opens none, beside rows or not
@@ -1158,7 +1160,8 @@ export function pageTruth(strings, read, shown = {}) {
   }
   if (read.listUnread) for (const r of model.rows.filter(r => !isReference(r))) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
   // no lanes read off the walks where these pair the wrong gene copies
-  if (shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)) {
+  const wrongCopies = !!shown.lanesWrong || LANES_WRONG.some(l => l.refName === shown.refName && l.start < window.end && window.start < l.end)
+  if (wrongCopies) {
     const opened = [...strings.filter(s => s.place === 'summary' && s.text === WALK_LANES), ...(shown.links ?? []).filter(l => l.text.startsWith(SYNTENY_LINK) && !opensOwnTrack(l))].map(x => x.text)
     check('lanes-wrong', opened[0] ?? 'no lanes', 'lanes', opened.length === 0, [`the walks pair the wrong gene copies here; opened: ${opened.join(', ') || 'none'}`])
   }
@@ -1241,6 +1244,21 @@ export function pageTruth(strings, read, shown = {}) {
   const unreadWhole = new Set([...L.notWhole, ...(read.reader.pastEdge ?? [])])
   // where a map is drawn: each row held exactly to the walk file's lists
   if (model.rows.length > 0) rowsTruth(model, shown, read, check, L)
+  // the lanes the page opens off the walks, in its fold and behind its link into JBrowse, each of one haplotype of a row.
+  // None is of one with no call up to the window's first or last base: such a lane ends short of it, as NPHP1's of
+  // HG00097#1 after 15 of 130 kb, or is another copy, as DEFB's of HG00097#2, 4 Mb away. Each row whose haplotypes all have
+  // a call at both bases has its lane, up to MOST_LANES of them
+  const unknownToEdge = h => (L.noCalls.get(h) ?? [[window.start, window.end]]).filter(([a, b]) => a <= window.start || b >= window.end)
+  const walkLanes = (shown.lanes ?? []).filter(l => l.track === shown.walkLanes)
+  const laned = (shown.rows ?? []).filter(r => r.members.every(h => unknownToEdge(h).length === 0))
+  for (const { where, lanes } of walkLanes) {
+    const short = lanes.filter(h => unknownToEdge(h).length > 0)
+    check('lanes-edge', where, 'lanes', short.length === 0, [`${short.length} of its ${lanes.length} of a haplotype unknown up to an edge of ${window.start}-${window.end}${short.length ? `: ${short.slice(0, 3).map(h => `${h} over ${unknownToEdge(h).map(s => s.join('-')).join(', ')}`).join('; ')}` : ''}`])
+    const bare = laned.filter(r => lanes.filter(h => r.members.includes(h)).length !== 1)
+    check('lanes-rows', where, 'lanes', lanes.length === Math.min(laned.length, MOST_LANES) && (bare.length === 0 || laned.length > MOST_LANES), [`${lanes.length} lanes for the ${laned.length} rows whose haplotypes are known at both edges${bare.length ? `; not one each of ${bare.slice(0, 3).map(r => r.label || 'those with no change').join(', ')}` : ''}`])
+  }
+  // and where such a row is drawn there is the fold, unless the walks pair the wrong copies
+  if (shown.walkLanes && model.rows.length > 0) check('lanes-rows', WALK_LANES, 'lanes', walkLanes.some(l => l.where === WALK_LANES) === (laned.length > 0 && !wrongCopies), [`${laned.length} rows whose haplotypes are known at both edges${wrongCopies ? ', where the walks pair the wrong copies' : ''}; the fold ${walkLanes.some(l => l.where === WALK_LANES) ? 'shown' : 'not shown'}`])
   allelesText(strings, shown, check)
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures

@@ -307,6 +307,8 @@ if [ -n "$hubs" ]; then
   scattered=GRCh38#0#chr8:85740000-85780000
   # DEFB: rows, and no launch into JBrowse, so no graph
   defb=GRCh38#0#chr8:7850000-7930000
+  # NPHP1: 335 haplotypes unknown from 15 kb in to the window's end
+  nphp1=GRCh38#0#chr2:110080000-110210000
   # FLNA: its allele card, and its 38 kb inversion's row
   flna=GRCh38#0#chrX:154340000-154440000
   # 10 kb of 370 haplotypes' contigs that the graph lacks, and GRCh38's own 50,000 N
@@ -477,6 +479,10 @@ if [ -n "$hubs" ]; then
   # and by region, where its rows stand: lanes read off the walks, which the page closes there
   ! grep -q 'walkLanesWrong' "$hubs/src/pangenome/pangenomeLinks.ts" ||
     page laneswrong laneswrong "$amy1" lanes-wrong
+  # a lane of a row's haplotype has the whole window: none for a row that is unknown up to an edge, and one for each other
+  page edgelane edgelane "$nphp1" lanes-edge
+  page edgelanefold edgelane "$defb" lanes-edge
+  page lanegone lanegone "$chr4" lanes-rows
   page pointer pointer "$chr16" removed
   page onepath onepath "$straight" complex-graph
   page leavesout leavesout "$smn" complex-graph

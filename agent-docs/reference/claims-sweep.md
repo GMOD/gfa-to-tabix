@@ -249,6 +249,13 @@ without a call, as at chrX:104,010,001-104,050,000 (`pastnocall`).
 A window over AMY1 opens no lanes read off the walks, beside rows or not, nor does
 one over any locus that the page says it of (`walkLanesWrong`): the walks pair the
 wrong gene copies there, so such lanes join one gene to another (`laneswrong`).
+Elsewhere the page opens a lane of one haplotype of each row, in its fold "One
+haplotype of each row" and behind its Multiway synteny link. `hubsPage.mjs` reads
+which off the address that the fold frames and off the link's own, and `lanes-edge`
+is red on one of a haplotype with no call up to the window's first or last base
+(`edgelane`): at NPHP1 such a lane ended after 15 of 130 kb, and at DEFB it was the
+haplotype's other copy, 4 Mb away. Each other row has its lane, up to ten
+(`lanes-rows`, `lanegone`).
 
 Where too few share a stretch without a call for a row, and no row shows, each is in
 none, so the page says "Changes here are not listed." once they are a tenth of

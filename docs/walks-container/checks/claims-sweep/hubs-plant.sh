@@ -88,6 +88,9 @@
 # and, a first row that says something of no one, or that is not there though someone is in it:
 #   emptyfirst    the row of those with no change drawn with nobody in it, as before 27 December
 #   firstgone     no such row, though a few haplotypes have no change
+# and, a lane in the page's fold and in JBrowse that isn't one of a row's haplotypes over the whole window:
+#   edgelane      a lane for a row that is unknown up to an edge of the window, where the lane ends or is another copy
+#   lanegone      no lane for the first of the other rows
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -222,6 +225,8 @@ case $fault in
       : [{ haplotype: '', members: [] as string[] }]
     ).map(({ haplotype, members }) => ({" ;;
   firstgone) plant "$p/pangenomePanels.ts" '    ...rows.filter(unchanged).map(({ haplotype, members }) => ({' '    ...rows.slice(0, 0).map(({ haplotype, members }) => ({' ;;
+  edgelane) plant "$p/pangenomeAnswer.ts" '          (m.start <= region.start || m.end >= region.end),' '          false,' ;;
+  lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
   noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
