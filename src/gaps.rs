@@ -51,6 +51,17 @@ pub const LEAST_N: i64 = 10;
 pub type Gaps = HashMap<Vec<u8>, Vec<(i64, i64)>>;
 
 pub fn read_gaps(path: &str) -> Result<Gaps, String> {
+    let gaps = read_gaps_or_none(path)?;
+    if gaps.is_empty() {
+        return Err(format!(
+            "{path}: holds no run of N. Leave --gaps out if the assemblies have none"
+        ));
+    }
+    Ok(gaps)
+}
+
+// As `read_gaps`, where an empty list says that the assemblies have no run of N
+pub fn read_gaps_or_none(path: &str) -> Result<Gaps, String> {
     let mut gaps = Gaps::new();
     each_line(path, |f| {
         if f[0].is_empty() || f[0].starts_with(b"#") {
@@ -65,11 +76,6 @@ pub fn read_gaps(path: &str) -> Result<Gaps, String> {
         }
         Ok(())
     })?;
-    if gaps.is_empty() {
-        return Err(format!(
-            "{path}: holds no run of N. Leave --gaps out if the assemblies have none"
-        ));
-    }
     for runs in gaps.values_mut() {
         runs.sort_unstable();
         join_overlaps(runs);

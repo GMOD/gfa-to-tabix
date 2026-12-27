@@ -1,14 +1,17 @@
 // Every line of a walk file on one reference sequence, whole and in order, from its
 // tiles' and detail units' walk rows: the stretches of reference it reads and the
 // bp of its own between them. A line's `blocks` rows say what its detail rows do
-// and are not read.
+// and are not read. Given the assemblies' runs of N, a line ends at each segment one
+// lies on, as `--walks --gaps` ends it (docs/adr/0024). A walk file states no bases, so
+// that is every such segment, where `--walks` spares one whose bases have no N.
 
 use std::collections::HashMap;
 use std::fs::File;
 
+use crate::gaps::{Gaps, n_within};
 use crate::simplify::{Stretch, Walk};
 use crate::walk_file::{
-    Entry, Place, Reference, Table, WalkFile, cols, in_order, number, read_unit, tokens,
+    Entry, Place, Reference, Route, Table, WalkFile, cols, in_order, number, read_unit, tokens,
 };
 
 // A piece of a line, the part in one tile, whose stretches are packed at `at`
@@ -16,6 +19,8 @@ struct Piece {
     path: Vec<u8>,
     frag: u64,
     piece: u32,
+    // how many of the piece's steps on a run of N come before it, each the end of a line
+    ended: u32,
     start: u64,
     tile: usize,
     at: usize,
@@ -35,9 +40,10 @@ struct Tile {
 pub struct Part {
     pub path: Vec<u8>,
     pub frag: u64,
-    // its first piece, and how many it is
-    pub first: u32,
-    pub pieces: u32,
+    // its first piece, with how many ends of a line at a run of N are in that piece before
+    // it, and its last piece
+    pub first: (u32, u32),
+    pub last: u32,
     // where on its contig it starts and ends
     pub start: u64,
     pub end: u64,
@@ -76,16 +82,31 @@ fn pull(from: &[u8], at: &mut usize) -> u64 {
     }
 }
 
-// A walk row's stretches, as (from, to, reverse, own bp before) on the tile's
-// reference, and the own bp after the last
-type Row = (Vec<(usize, usize, bool, u64)>, u64);
+// A walk row's stretches, each as (from, to, reverse) on the tile's reference with the
+// walk's own steps before it, and those after the last
+type Row<'a> = (Vec<((usize, usize, bool), Own<'a>)>, Own<'a>);
 
-fn walk_row(
+// The bp of the walk's own steps along a route
+#[derive(Clone, Copy, Default)]
+struct Own<'a> {
+    bp: u64,
+    steps: &'a [u64],
+    reverse: bool,
+}
+
+impl Own<'_> {
+    fn each(self) -> impl Iterator<Item = u64> {
+        let n = self.steps.len();
+        (0..n).map(move |k| self.steps[if self.reverse { n - 1 - k } else { k }])
+    }
+}
+
+fn walk_row<'a>(
     c: &[&[u8]],
     reference: &Reference,
-    routes: &[crate::walk_file::Route],
+    routes: &'a [Route],
     what: &str,
-) -> Result<Row, String> {
+) -> Result<Row<'a>, String> {
     let row = || {
         format!(
             "{what}: the walk row of {} piece {}",
@@ -96,7 +117,7 @@ fn walk_row(
     let wanted = number(c[8], what)?;
     let mut on = reference.place(number(c[9], what)?, what)?;
     let mut stretches = Vec::new();
-    let (mut own, mut steps, mut id) = (0, 0, 0i64);
+    let (mut own, mut steps, mut id) = (Own::default(), 0, 0i64);
     let mut ended = false;
     let turned = |place: Place| Place {
         at: place.at,
@@ -107,10 +128,11 @@ fn walk_row(
         let route = routes
             .get(id as usize)
             .ok_or_else(|| format!("{} takes route {id}, which is not listed", row()))?;
-        let (entry, exit) = if t.rem_euclid(2) == 0 {
-            (route.entry, route.exit)
-        } else {
+        let reverse = t.rem_euclid(2) == 1;
+        let (entry, exit) = if reverse {
             (route.exit.map(turned), route.entry.map(turned))
+        } else {
+            (route.entry, route.exit)
         };
         if ended {
             return Err(format!("{} goes on past a route with no exit", row()));
@@ -125,13 +147,17 @@ fn walk_row(
                 return Err(format!("{} leaves by a step it has not reached", row()));
             }
             let (from, to) = (on.at.min(entry.at), on.at.max(entry.at) + 1);
-            stretches.push((from, to, !on.along, own));
+            stretches.push(((from, to, !on.along), own));
             steps += (to - from) as u64;
         } else if k > 0 || exit != Some(on) {
             return Err(format!("{} has a route with no entry inside it", row()));
         }
-        own = route.own;
-        steps += route.steps;
+        own = Own {
+            bp: route.own,
+            steps: &route.steps,
+            reverse,
+        };
+        steps += route.steps.len() as u64;
         match exit {
             Some(exit) => on = exit,
             None => ended = true,
@@ -150,16 +176,96 @@ fn walk_row(
             }
         });
         let last = last.ok_or_else(|| format!("{} is not of {wanted} steps", row()))?;
-        stretches.push((on.at.min(last), on.at.max(last) + 1, !on.along, own));
-        own = 0;
+        stretches.push(((on.at.min(last), on.at.max(last) + 1, !on.along), own));
+        own = Own::default();
     } else if steps != wanted {
         return Err(format!("{} is of {steps} steps, not {wanted}", row()));
     }
     Ok((stretches, own))
 }
 
+// A piece's stretches, as (from, to, reverse, own bp before), and its own bp after them
+#[derive(Default)]
+struct Held {
+    start: u64,
+    stretches: Vec<(usize, usize, bool, u64)>,
+    tail: u64,
+}
+
+// A row's walk from `start`, ended at each step that one of `runs` lies on, which is in
+// no piece: the pieces before, between and after those, with nothing in one where a
+// piece starts or ends on such a step
+fn held(row: Row, start: u64, reference: &Reference, runs: &[(i64, i64)]) -> Vec<Held> {
+    let (stretches, tail) = row;
+    let length = |at: usize| reference.positions[at].1;
+    let bp = |(from, to, _): (usize, usize, bool)| (from..to).map(length).sum::<u64>();
+    let on_n = |at: u64, bp: u64| n_within(runs, at as i64, (at + bp) as i64) > 0;
+    let whole = tail.bp
+        + stretches
+            .iter()
+            .map(|&(s, own)| own.bp + bp(s))
+            .sum::<u64>();
+    if runs.is_empty() || !on_n(start, whole) {
+        let stretches = stretches
+            .into_iter()
+            .map(|((from, to, reverse), own)| (from, to, reverse, own.bp))
+            .collect();
+        return vec![Held {
+            start,
+            stretches,
+            tail: tail.bp,
+        }];
+    }
+    let mut out = vec![Held {
+        start,
+        ..Held::default()
+    }];
+    let mut at = start;
+    let mut step = |bp: u64, place: Option<(usize, bool, bool)>| {
+        let more = out.len() > 1;
+        let held = out.last_mut().expect("a piece is open");
+        if on_n(at, bp) {
+            // a run of N can be many steps, which end one line
+            if more && held.stretches.is_empty() && held.tail == 0 {
+                held.start = at + bp;
+            } else {
+                out.push(Held {
+                    start: at + bp,
+                    ..Held::default()
+                });
+            }
+        } else {
+            match (place, held.stretches.last_mut()) {
+                (None, _) => held.tail += bp,
+                (Some((node, false, false)), Some(last)) if last.1 == node && held.tail == 0 => {
+                    last.1 += 1;
+                }
+                (Some((node, true, false)), Some(last)) if last.0 == node + 1 && held.tail == 0 => {
+                    last.0 = node;
+                }
+                (Some((node, reverse, _)), _) => {
+                    let own = std::mem::take(&mut held.tail);
+                    held.stretches.push((node, node + 1, reverse, own));
+                }
+            }
+        }
+        at += bp;
+    };
+    for ((from, to, reverse), own) in stretches {
+        own.each().for_each(|bp| step(bp, None));
+        // a stretch's first node starts one, whatever is before it
+        for k in 0..to - from {
+            let node = if reverse { to - 1 - k } else { from + k };
+            step(length(node), Some((node, reverse, k == 0)));
+        }
+    }
+    tail.each().for_each(|bp| step(bp, None));
+    out
+}
+
 fn tile(
     walks: &WalkFile,
+    gaps: &Gaps,
     name: &str,
     file: &mut File,
     entry: &Entry,
@@ -203,22 +309,27 @@ fn tile(
             if c.len() < 11 || c[3] != b"walk" {
                 continue;
             }
-            let (stretches, tail) = walk_row(&c, &reference, &routes, what)?;
-            out.pieces.push(Piece {
-                path: c[4].to_vec(),
-                frag: number(c[5], what)?,
-                piece: number(c[7], what)? as u32,
-                start: number(c[6], what)?,
-                tile: number_of,
-                at: out.packed.len(),
-            });
-            push(&mut out.packed, stretches.len() as u64);
-            for (from, to, reverse, own) in stretches {
-                push(&mut out.packed, from as u64);
-                push(&mut out.packed, 2 * (to - from) as u64 + u64::from(reverse));
-                push(&mut out.packed, own);
+            let row = walk_row(&c, &reference, &routes, what)?;
+            let runs = gaps.get(c[4]).map_or(&[][..], Vec::as_slice);
+            let start = number(c[6], what)?;
+            for (ended, held) in held(row, start, &reference, runs).into_iter().enumerate() {
+                out.pieces.push(Piece {
+                    path: c[4].to_vec(),
+                    frag: number(c[5], what)?,
+                    piece: number(c[7], what)? as u32,
+                    ended: ended as u32,
+                    start: held.start,
+                    tile: number_of,
+                    at: out.packed.len(),
+                });
+                push(&mut out.packed, held.stretches.len() as u64);
+                for (from, to, reverse, own) in held.stretches {
+                    push(&mut out.packed, from as u64);
+                    push(&mut out.packed, 2 * (to - from) as u64 + u64::from(reverse));
+                    push(&mut out.packed, own);
+                }
+                push(&mut out.packed, held.tail);
             }
-            push(&mut out.packed, tail);
         }
         Ok(())
     };
@@ -233,6 +344,7 @@ fn tile(
 impl Sequence {
     pub fn read(
         walks: &WalkFile,
+        gaps: &Gaps,
         name: &str,
         table: &Table,
         threads: usize,
@@ -243,7 +355,7 @@ impl Sequence {
             let own = details
                 .get(entries[k].name.as_str())
                 .map_or(&[][..], Vec::as_slice);
-            tile(walks, name, file, entries[k], own, k)
+            tile(walks, gaps, name, file, entries[k], own, k)
         })?;
         let mut out = Sequence {
             offsets: Vec::new(),
@@ -276,13 +388,14 @@ impl Sequence {
         }
         out.offsets.extend(end);
         for (_, mut pieces) in lines {
-            pieces.sort_unstable_by_key(|p| p.piece);
+            pieces.sort_unstable_by_key(|p| (p.piece, p.ended));
             for piece in pieces {
                 match out.parts.last_mut().and_then(|part| part.last()) {
                     Some(last)
                         if last.path == piece.path
                             && last.frag == piece.frag
-                            && last.piece + 1 == piece.piece =>
+                            && last.piece + 1 == piece.piece
+                            && piece.ended == 0 =>
                     {
                         out.parts.last_mut().expect("a part is open").push(piece);
                     }
@@ -358,8 +471,8 @@ impl Sequence {
         Ok(Part {
             path: pieces[0].path.clone(),
             frag: pieces[0].frag,
-            first: pieces[0].piece,
-            pieces: pieces.len() as u32,
+            first: (pieces[0].piece, pieces[0].ended),
+            last: pieces[0].piece + pieces.len() as u32 - 1,
             start: pieces[0].start,
             end: at,
             walk: Walk {
@@ -371,8 +484,8 @@ impl Sequence {
     }
 }
 
-fn key(piece: &Piece) -> (&[u8], u64, u32) {
-    (&piece.path, piece.frag, piece.piece)
+fn key(piece: &Piece) -> (&[u8], u64, u32, u32) {
+    (&piece.path, piece.frag, piece.piece, piece.ended)
 }
 
 pub fn table(walks: &WalkFile, file: &mut File, k: usize) -> Result<Table, String> {

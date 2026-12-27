@@ -2073,23 +2073,22 @@ pub fn run(gfa: &str, prefix: &str, options: &Options) -> Result<(), String> {
     write(&GfaFile(gfa), &gaps, prefix, options)
 }
 
-// The coarse file `path` of the graph `lines`. It has no abridged rows: every walk is
-// short enough to read
+// The coarse file `path` of the graph `lines`, whose assemblies' runs of N, `gaps`, lie
+// between its lines. It has no abridged rows: every walk is short enough to read
 pub fn write_coarse(
     lines: &dyn Lines,
+    gaps: &Gaps,
     reference: &str,
-    tile: u64,
     path: &str,
     states: &str,
 ) -> Result<(), String> {
     let options = Options {
-        tile,
         stay: 0,
         budget: routes::Budget { cost: 0, bytes: 0 },
         coarse: Some((path.to_string(), states.to_string())),
         ..Options::new(vec![reference.to_string()])
     };
-    write(lines, &Gaps::new(), path, &options)
+    write(lines, gaps, path, &options)
 }
 
 // The walk files of a graph read from `gfa`, whose assemblies' runs of N are `gaps`
@@ -2223,10 +2222,9 @@ fn write(gfa: &dyn Lines, gaps: &Gaps, prefix: &str, options: &Options) -> Resul
     for reference in &references {
         let first = match &options.coarse {
             Some((_, states)) => format!(
-                "#coarse-walks\trows:i:8\ttile:i:{}\trevisited:i:{}\t{states}\tleftout:i:{}",
+                "#coarse-walks\trows:i:8\ttile:i:{}\trevisited:i:{}\t{states}",
                 chunks.size,
-                reference.visits_of.len(),
-                reference.unplaced
+                reference.visits_of.len()
             ),
             None => format!(
                 "#walks\tformat:i:8\ttile:i:{}\trevisited:i:{}\tstay:i:{}\tabridge:i:{}\tabridgebytes:i:{}\tgraph:Z:{}\tleftout:i:{}{runs_read}",

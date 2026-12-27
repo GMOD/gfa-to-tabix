@@ -195,13 +195,16 @@ pggb keep as sequence. A clipped graph lacks the runs in what was clipped, so fo
 Minigraph-Cactus give the unclipped graph, .full.gfa.gz.";
 
 const COARSE_ABOUT: &str = "\
-Write a walk file's coarse file, WALKS.coarse.gz and its .idx, from the walk file alone: each
-haplotype's walk without the changes under --below bp that stand alone, and the reference's nodes
-merged between the places where a walk still leaves it. Folded at --below or more, it gives the
-variants the walk file gives, from a small part of the bytes.
+Write a walk file's coarse file, PREFIX.coarse.gz and its .idx (docs/coarse-walks-format.md), from
+the walk file alone: each haplotype's walk without the changes under --below bp that stand alone,
+and the reference's nodes merged between the places where a walk still leaves it. Folded at --below
+or more, it gives the variants the walk file gives, from a small part of the bytes.
 
-It is not a walk file. Between two ends of a run a position on a haplotype is off by up to about
-twice --below, and it holds made-up changes under --below that keep the ends true.";
+It is not a walk file. Between two ends of a run a position on a haplotype is off by less than
+twice --below, and it holds made-up changes under --below that keep the ends true.
+
+It has to know where the assemblies have gaps. A walk file written with --gaps says so, and any
+other needs the list here.";
 
 const EVENTS_ABOUT: &str = "Write a walk file's events file, PREFIX.events.gz and its .idx \
 (docs/events-format.md): for each reference sequence, which haplotypes step \
@@ -296,11 +299,19 @@ pub enum Command {
     },
     #[command(about = "Write a walk file's coarse file: its walks without their small, isolated changes", long_about = COARSE_ABOUT, args_override_self = true)]
     Coarse {
-        /// The walk file, its .idx beside it. The coarse file is WALKS.coarse.gz
+        /// The walk file, its .idx beside it
         walks: String,
+        /// The runs of N in the assemblies, for a walk file written without them: a BED file as
+        /// `gaps` writes, or an empty one if they have none. A line ends at each segment one
+        /// lies on, before any change is taken out
+        #[arg(long, value_name = "BED")]
+        gaps: Option<String>,
         /// Take out changes under BP that stand alone. A reader can fold the file at BP or more
         #[arg(long, value_name = "BP", default_value_t = 1000, value_parser = value_parser!(u64).range(100..))]
         below: u64,
+        /// Output prefix. Default: the walk file, so WALKS.coarse.gz
+        #[arg(short, long = "out", value_name = "PREFIX")]
+        out: Option<String>,
     },
     #[command(about = "Write the coarse tier: the graph with small variants folded", long_about = FOLD_ABOUT, args_override_self = true)]
     Fold {

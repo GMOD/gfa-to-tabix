@@ -347,7 +347,16 @@ fn run(cli: Cli) -> Result<(), String> {
             out,
         } => from_gaf::run(&rgfa, &gafs, gaps.as_deref(), &out),
         Command::Gaps { gfa, out } => list_gaps::run(&gfa, out.as_deref()),
-        Command::Coarse { walks, below } => coarse::run(&walks, &coarse::Options { below }),
+        Command::Coarse {
+            walks,
+            gaps,
+            below,
+            out,
+        } => coarse::run(
+            &walks,
+            out.as_deref().unwrap_or(&walks),
+            &coarse::Options { below, gaps },
+        ),
         Command::Events { walks, out } => events::run(&walks, out.as_deref().unwrap_or(&walks)),
         Command::Fold {
             gfa,

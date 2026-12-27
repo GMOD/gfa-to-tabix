@@ -4,22 +4,28 @@
 // the walk writer (walks.rs) writes the graph that makes, from memory. Its first
 // line has a word of its own, so a reader that does not know it refuses the file:
 // it is no graph's, holds made-up changes under `--below`, and folds at that or more.
+// Each line ends at the gaps in its assembly before it is simplified, by the walk file's
+// own list or by `--gaps`: the other way round a gap's place on its contig is off.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fs::File;
 use std::thread;
 
+use crate::gaps::{Gaps, n_within, read_gaps_or_none, warn_unlisted};
 use crate::runs::{Part, Sequence, table};
 use crate::simplify::{APART, Counts, Walk, simplify};
 use crate::walk_file::{Table, WalkFile, cols, in_order, number};
 use crate::walks::{self, Each, Lines};
 
-// The most bp of a merged reference node. A reader draws the whole of a node its
-// window touches, so one of megabases would draw them for a window of a few kb
+// The most bp of a merged reference node of more than one of the walk file's. A reader
+// draws the whole of a node its window touches, so one of megabases would draw them for a
+// window of a few kb
 const LONGEST: i64 = 8192;
 
 pub struct Options {
     pub below: u64,
+    // the BED file of the assemblies' runs of N
+    pub gaps: Option<String>,
 }
 
 // One reference sequence's nodes in the coarse graph: the bounds of each, as places
@@ -87,6 +93,15 @@ struct Line {
     start: u64,
     end: u64,
     parts: Vec<(usize, Walk)>,
+}
+
+impl Line {
+    // Whether it steps on the reference: one that does not is in no walk file's rows
+    fn placed(&self) -> bool {
+        self.parts
+            .iter()
+            .any(|(_, walk)| !walk.stretches.is_empty())
+    }
 }
 
 // The coarse graph, as the GFA lines the walk writer reads
@@ -272,28 +287,35 @@ impl Lines for Coarse {
     }
 }
 
-// The departures over bases the walk file has no line for: by path and where on the
-// contig each starts, how many of them no path of the source's graph has, the most
-// where several start there
-type Missing = HashMap<Vec<u8>, HashMap<u64, u64>>;
+// A departure's bases: where on the contig they start, how many they are, how many no
+// path of the source's graph has, and how many of those are N
+type Bases = (u64, u64, u64, u64);
 
-fn missing(
+// By path, the departures with bases of the path's own
+type Departures = HashMap<Vec<u8>, BTreeSet<Bases>>;
+
+fn departures(
     walks: &WalkFile,
     name: &str,
     table: &Table,
-    missing: &mut Missing,
+    out: &mut Departures,
 ) -> Result<(), String> {
     let mut file = File::open(&walks.path).map_err(|e| format!("{}: {e}", walks.path))?;
     for bin in table.of_kind("departures") {
         let what = format!("{}: {name} departures {}", walks.path, bin.start);
         for line in walks.unit(&mut file, name, bin)?.split(|&b| b == b'\n') {
             let c = cols(line);
-            if c.len() > 12 && c[3] == b"departure" {
-                let bp = number(c[7], &what)?;
-                if bp > 0 {
-                    let starts = missing.entry(c[4].to_vec()).or_default();
-                    let held = starts.entry(number(c[5], &what)?).or_default();
-                    *held = bp.max(*held);
+            if c.len() > 14 && c[3] == b"departure" {
+                let own = number(c[6], &what)?;
+                if own > 0 {
+                    let n = c[15..].iter().find_map(|tag| tag.strip_prefix(b"nBp:i:"));
+                    let n = n.map_or(Ok(0), |n| number(n, &what))?;
+                    out.entry(c[4].to_vec()).or_default().insert((
+                        number(c[5], &what)?,
+                        own,
+                        number(c[7], &what)?,
+                        n,
+                    ));
                 }
             }
         }
@@ -301,71 +323,248 @@ fn missing(
     Ok(())
 }
 
-// A line for the bases between two of a contig's lines that are on lines the source
-// left out for reaching no reference, so that they do not read as missing here
-fn filled(lines: &[Line], missing: &Missing) -> Vec<(Vec<u8>, u64, u64)> {
-    let mut by_path: BTreeMap<&[u8], Vec<&Line>> = BTreeMap::new();
-    for line in lines {
-        by_path.entry(&line.path).or_default().push(line);
+// Between each two of a contig's lines, `spans`, how many bases no path of the source's
+// graph has, and how many of those are N. The rest are on lines the source left out for
+// reaching no reference. A departure over several such places gives their sum, so those
+// over one are read first. Where none is over a place, no row says and it counts none
+fn missing(
+    path: &[u8],
+    spans: &[(u64, u64)],
+    over: &BTreeSet<Bases>,
+) -> Result<Vec<(u64, u64)>, String> {
+    let mut crossing = Vec::new();
+    for &(start, own, missing, n) in over {
+        let from = spans.partition_point(|&(_, end)| end < start);
+        let to = spans.partition_point(|&(_, end)| end <= start + own);
+        if to >= spans.len() {
+            return Err(format!(
+                "path {}: the departure of {own} bp at {start} does not end on one of its lines",
+                String::from_utf8_lossy(path)
+            ));
+        }
+        if from < to {
+            crossing.push((to - from, from, missing, n));
+        }
     }
-    let mut out = Vec::new();
-    for (path, mut held) in by_path {
-        held.sort_unstable_by_key(|l| l.start);
-        let starts = missing.get(path);
-        for pair in held.windows(2) {
-            let tail = pair[0].parts.last().map_or(0, |(_, walk)| walk.tail) as u64;
-            let from = pair[0].end - tail;
-            let between = pair[1].start.saturating_sub(pair[0].end);
-            // with no departure over them, every base between is on a line left out
-            let no_path = starts.and_then(|s| s.get(&from)).copied().unwrap_or(0);
-            let bp = between - no_path.min(between);
-            if bp > 0 {
-                out.push((path.to_vec(), pair[0].end, pair[0].end + bp));
+    crossing.sort_unstable();
+    let mut held: Vec<Option<(u64, u64)>> = vec![None; spans.len() - 1];
+    for (places, from, mut missing, mut n) in crossing {
+        let places = from..from + places;
+        for (bp, of_n) in held[places.clone()].iter().flatten() {
+            missing = missing.saturating_sub(*bp);
+            n = n.saturating_sub(*of_n);
+        }
+        for k in places {
+            if held[k].is_none() {
+                let bp = missing.min(spans[k + 1].0 - spans[k].1);
+                let of_n = n.min(bp);
+                held[k] = Some((bp, of_n));
+                (missing, n) = (missing - bp, n - of_n);
+            }
+        }
+        if missing > 0 || n > 0 {
+            eprintln!(
+                "path {}: {missing} missing bases, {n} of them N, could not be placed between its \
+                 lines",
+                String::from_utf8_lossy(path)
+            );
+        }
+    }
+    Ok(held.into_iter().map(Option::unwrap_or_default).collect())
+}
+
+// The parts of each of the walk file's lines, with the number of the sequence each is on,
+// by its path and the start of the line
+type Held = BTreeMap<(Vec<u8>, u64), Vec<(usize, Part)>>;
+
+// The lines a coarse file has: their paths, and what lies between them
+#[derive(Default)]
+struct Ended {
+    lines: Vec<Line>,
+    // bases on lines the walk file has no row of, as lines of a node of their own, so that
+    // they do not read as missing here
+    fill: Vec<(Vec<u8>, u64, u64)>,
+    // runs of N, each put at the end of the missing bases it is among
+    gaps: Gaps,
+}
+
+impl Ended {
+    // The walk file's lines, each ended where `listed` ended it
+    fn new(held: Held, departures: &Departures, listed: &Gaps) -> Result<Ended, String> {
+        let mut contigs: BTreeMap<Vec<u8>, Vec<Vec<Line>>> = BTreeMap::new();
+        for ((path, frag), parts) in held {
+            let lines = ended(&path, frag, parts)?;
+            contigs.entry(path).or_default().push(lines);
+        }
+        let mut out = Ended::default();
+        let none = BTreeSet::new();
+        for (path, held) in contigs {
+            let spans: Vec<(u64, u64)> = held
+                .iter()
+                .map(|lines| (lines[0].start, lines[lines.len() - 1].end))
+                .collect();
+            let missing = missing(&path, &spans, departures.get(&path).unwrap_or(&none))?;
+            out.contig(&path, held, &missing, listed.get(&path));
+        }
+        Ok(out)
+    }
+
+    fn contig(
+        &mut self,
+        path: &[u8],
+        held: Vec<Vec<Line>>,
+        between: &[(u64, u64)],
+        listed: Option<&Vec<(i64, i64)>>,
+    ) {
+        // where the last line on the reference ends, and the bases since that no path has
+        let mut last: Option<u64> = None;
+        let (mut missing, mut n) = (0, 0);
+        let among = |from: u64, to: u64| {
+            listed.map_or(0, |runs| n_within(runs, from as i64, to as i64) as u64)
+        };
+        // where the walk file's own line before ends
+        let mut whole = 0;
+        for (k, lines) in held.into_iter().enumerate() {
+            if k > 0 {
+                let (bp, of_n) = between[k - 1];
+                // no row says whether a listed run is on a line the walk file left out, which
+                // would end there: its N are missing at least
+                missing += bp.max(among(whole, lines[0].start));
+                n += of_n;
+            }
+            whole = lines[lines.len() - 1].end;
+            let mut end = None;
+            for line in lines {
+                // a segment a run of N lies on
+                missing += end.map_or(0, |end| line.start - end);
+                end = Some(line.end);
+                if !line.placed() {
+                    continue;
+                }
+                if let Some(last) = last {
+                    n += among(last, line.start);
+                    let start = line.start - missing;
+                    if start > last {
+                        self.fill.push((path.to_vec(), last, start));
+                    }
+                    if n > 0 {
+                        let runs = self.gaps.entry(path.to_vec()).or_default();
+                        runs.push(((line.start - n) as i64, line.start as i64));
+                    }
+                }
+                last = Some(line.end);
+                (missing, n) = (0, 0);
+                self.lines.push(line);
             }
         }
     }
-    out
 }
 
-// Each line's parts, with the number of the sequence each is on, by its path and the
-// start of the line
-type Held = BTreeMap<(Vec<u8>, u64), Vec<(usize, Part)>>;
+// The lines one of the walk file's lines ends as, checked to be whole
+fn ended(path: &[u8], frag: u64, mut parts: Vec<(usize, Part)>) -> Result<Vec<Line>, String> {
+    parts.sort_unstable_by_key(|(_, part)| part.first);
+    let mut lines: Vec<Line> = Vec::new();
+    let mut next = 0;
+    for (on, part) in parts {
+        let (piece, ends) = part.first;
+        let at = lines.last().map_or(frag, |line| line.end);
+        let follows = if ends == 0 {
+            piece == next && part.start == at
+        } else {
+            piece + 1 == next && part.start > at
+        };
+        if !follows {
+            return Err(format!(
+                "path {} from {frag} holds no piece {next}",
+                String::from_utf8_lossy(path)
+            ));
+        }
+        next = part.last + 1;
+        match lines.last_mut() {
+            Some(line) if ends == 0 => {
+                line.end = part.end;
+                line.parts.push((on, part.walk));
+            }
+            _ => lines.push(Line {
+                path: path.to_vec(),
+                start: part.start,
+                end: part.end,
+                parts: vec![(on, part.walk)],
+            }),
+        }
+    }
+    Ok(lines)
+}
 
-fn refuse(walks: &WalkFile) -> Result<(), String> {
-    if walks.runs_of_n {
+// The list of gaps to end lines at, and how many runs of N the coarse file's lines are
+// ended at
+fn gaps(walks: &WalkFile, list: Option<&str>) -> Result<(Gaps, u64), String> {
+    match (walks.runs_of_n, list) {
+        (None, None) => Err(format!(
+            "{}: it does not say where its assemblies have gaps, as it states no nRuns:i:, and a \
+             coarse file has to. Give the list with --gaps, a BED file as `gfa-to-tabix gaps` \
+             writes it, or an empty file if they have none",
+            walks.path
+        )),
+        (Some(_), Some(list)) => Err(format!(
+            "{}: its lines already end at the gaps in its assemblies, as its nRuns:i: says. Leave \
+             out --gaps {list}",
+            walks.path
+        )),
+        (Some(runs), None) => Ok((Gaps::new(), runs)),
+        (None, Some(list)) => {
+            let gaps = read_gaps_or_none(list)?;
+            let runs = gaps.values().map(Vec::len).sum::<usize>() as u64;
+            Ok((gaps, runs))
+        }
+    }
+}
+
+// Refuses a list that names none of the file's contigs, and names the haplotypes it has no
+// contig of
+fn check_names(walks: &WalkFile, held: &Held, gaps: &Gaps, list: &str) -> Result<(), String> {
+    if gaps.is_empty() {
+        return Ok(());
+    }
+    let contigs = || held.keys().map(|(path, _)| path.as_slice());
+    let references = walks.sequences.iter().map(|s| s.0.as_bytes());
+    if !contigs()
+        .chain(references)
+        .any(|name| gaps.contains_key(name))
+    {
         return Err(format!(
-            "{}: it states the gaps in its assemblies, nRuns:i:, which a coarse file does not \
-             carry yet",
+            "{list}: names no contig of {}. If all its runs are on contigs that file left out, \
+             give an empty list",
             walks.path
         ));
     }
-    if !walks.holes.is_empty() {
-        return Err(format!(
-            "{}: its reference has holes: a coarse file is not written of one yet",
-            walks.path
-        ));
-    }
+    warn_unlisted(list, gaps, contigs());
     Ok(())
 }
 
-pub fn run(path: &str, options: &Options) -> Result<(), String> {
+pub fn run(path: &str, prefix: &str, options: &Options) -> Result<(), String> {
     let walks = WalkFile::open(
         path,
         "A coarse file is written only of a walk file whose reference passes every node once \
          (ADR 0026)",
     )?;
-    refuse(&walks)?;
+    if !walks.holes.is_empty() {
+        return Err(format!(
+            "{path}: its reference has holes: a coarse file is not written of one yet"
+        ));
+    }
+    let (listed, runs) = gaps(&walks, options.gaps.as_deref())?;
     let threads = thread::available_parallelism().map_or(4, |n| n.get());
     let mut file = File::open(path).map_err(|e| format!("{path}: {e}"))?;
     let mut counts = Counts::default();
     let mut held: Held = BTreeMap::new();
     let mut sequences = Vec::new();
-    let mut gaps = Missing::new();
+    let mut departed = Departures::new();
     let mut greatest = 0;
     let references: HashSet<&[u8]> = walks.sequences.iter().map(|s| s.0.as_bytes()).collect();
     for (k, (name, _, _)) in walks.sequences.iter().enumerate() {
         let table = table(&walks, &mut file, k)?;
-        let sequence = Sequence::read(&walks, name, &table, threads)?;
+        let sequence = Sequence::read(&walks, &listed, name, &table, threads)?;
         let done = in_order(path, sequence.len(), threads, |_, k| {
             let mut part = sequence.part(k)?;
             let mut counts = Counts::default();
@@ -392,7 +591,7 @@ pub fn run(path: &str, options: &Options) -> Result<(), String> {
             counts.pads += one.pads;
             parts.push(part);
         }
-        missing(&walks, name, &table, &mut gaps)?;
+        departures(&walks, name, &table, &mut departed)?;
         greatest = greatest.max(sequence.greatest);
         sequences.push(Merged::new(name, sequence.offsets, &parts));
         for part in parts {
@@ -417,27 +616,10 @@ pub fn run(path: &str, options: &Options) -> Result<(), String> {
         before += on.len();
         place += on.offsets.len() as u64;
     }
-    let mut lines = Vec::new();
-    for ((path, frag), mut parts) in held {
-        parts.sort_unstable_by_key(|(_, part)| part.first);
-        let (mut next, mut at) = (0, frag);
-        for (_, part) in &parts {
-            if part.first != next || part.start != at {
-                return Err(format!(
-                    "path {} from {frag} holds no piece {next}",
-                    String::from_utf8_lossy(&path)
-                ));
-            }
-            (next, at) = (next + part.pieces, part.end);
-        }
-        lines.push(Line {
-            path,
-            start: frag,
-            end: at,
-            parts: parts.into_iter().map(|(k, p)| (k, p.walk)).collect(),
-        });
+    if let Some(list) = &options.gaps {
+        check_names(&walks, &held, &listed, list)?;
     }
-    let fill = filled(&lines, &gaps);
+    let Ended { lines, fill, gaps } = Ended::new(held, &departed, &listed)?;
     let mut coarse = Coarse {
         source: path.to_string(),
         sequences,
@@ -456,14 +638,17 @@ pub fn run(path: &str, options: &Options) -> Result<(), String> {
         counts.pads,
         options.below
     );
+    let left_out = walks.left_out;
     walks::write_coarse(
         &coarse,
+        &gaps,
         &walks.reference,
-        walks.tile,
-        &format!("{path}.coarse.gz"),
+        &format!("{prefix}.coarse.gz"),
         &format!(
-            "floor:i:{}\tapart:i:{APART}\twalks:Z:{}",
-            options.below, walks.hash
+            "floor:i:{}\tapart:i:{APART}\tnRuns:i:{runs}\twalks:Z:{}{}",
+            options.below,
+            walks.hash,
+            left_out.map_or(String::new(), |n| format!("\tleftout:i:{n}"))
         ),
     )
 }
