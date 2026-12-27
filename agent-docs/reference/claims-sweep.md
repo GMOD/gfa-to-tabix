@@ -138,9 +138,9 @@ The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
   say that it could not read the window. A row it shows all the same is red
   (`list-unread`), and the gate doesn't pass without a list it can read
   (`nolist`)
-- A haplotype that a line names has to skip something inside the stretch. Where
-  the stretch is a base too narrow, page and check would both state a loss of what
-  the list says is there (`list-holds`)
+- A haplotype that a line names has to skip 1 kb or more inside the stretch, as
+  the list is made for such skips. Where the stretch is a base too narrow, page and
+  check would both state a loss of what the list says is there (`list-holds`)
 - **It can't see a haplotype that the list itself has wrong**, since page and
   check read the same list. jb2hubs' `known-places.tsv` and
   `scripts/check-deletions/known-variants.tsv` hold known places to exact counts
@@ -161,10 +161,10 @@ have 22 kb that the graph has them skip 24 kb before, and 68 have no change
 beside it.
 
 Where a window has no row, a haplotype with a no call of the floor or more, of
-the reference or of its own, is in none, so the page says "Changes here are not listed." once
-they are a tenth of those aligned (`inRows`). At NPHP1 the graph lacks over 60
-kb of 331 of 457, and the page would otherwise draw one path and say nothing
-(`gappedalike`).
+the reference or of its own, is in none, so the page says "Changes here are not
+listed." once they are a tenth of those aligned (`inRows`). At NPHP1 the graph
+lacks over 60 kb of 331 of 457, and the page would otherwise draw one path and
+say nothing (`gappedalike`).
 
 ### Rows against the raw VCF: not built, on purpose (13 December)
 

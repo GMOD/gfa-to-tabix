@@ -55,12 +55,10 @@ const isCopy = (d, line) => d.altLength >= PIECE_BP && line.copies.some(c => ins
 // as no change but a place it has no call at (`gap`)
 export const movedUnknown = (departures, lines) => departures.map(d => (lines.some(l => skipsStretch(d, l) || isCopy(d, l)) ? { ...d, loaded: false, gap: true } : d))
 
-// Whether a line's stretch holds what a haplotype that it names skips: some of
-// the haplotype's departures leave out reference inside it, and none that is
-// still a change, of the 1 kb or more that the list is made for, reaches into
-// it. Else the page says that the haplotype lost what the list says it has
-export const holdsSkip = (departures, line) =>
-  departures.some(d => skipsStretch(d, line)) && departures.every(d => d.gap || d.refEnd - d.refStart < LISTED_BP || d.refEnd <= line.stretch[0] || d.refStart >= line.stretch[1])
+// Whether a line's stretch holds the skip that it names a haplotype for, one of
+// the 1 kb or more that the list is made for. Where it is a base too narrow, the
+// page says that the haplotype lost what the list says it has
+export const holdsSkip = (departures, line) => departures.some(d => d.refEnd - d.refStart >= LISTED_BP && inside(d, line.stretch))
 
 // The page's own read of a window. Since it reads hosted lists it takes the
 // opened list before the region, undefined for a graph that has none

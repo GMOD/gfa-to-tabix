@@ -999,7 +999,7 @@ export function pageTruth(strings, read, shown = {}) {
   // any change may be false, so no row states one
   for (const l of (read.listed ?? []).filter(l => l.stretch[0] >= window.start && l.stretch[1] <= window.end)) {
     const not = [...l.haplotypes].filter(h => read.departures.has(h) && !holdsSkip(read.departures.get(h), l))
-    check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names skip nothing inside it, or 1 kb or more past its edge${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
+    check('list-holds', `${l.chrom}:${l.stretch[0]}-${l.stretch[1]}`, 'list', not.length === 0, [`${not.length} of the ${l.haplotypes.size} it names skip no 1 kb or more inside it${not.length ? `: ${not.slice(0, 3).join(', ')}` : ''}`])
   }
   if (read.listUnread) for (const r of model.rows.slice(1)) check('list-unread', r.about, r.name, false, [`a change stated, though ${read.listUnread}`], undefined, r.src)
   // the message exactly where the rows are refused; there no row, and the
