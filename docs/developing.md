@@ -120,9 +120,12 @@ It isn't in CI, because it reads the whole source graph.
 `scripts/check-deletions/known-variants.tsv` lists variants we know, and
 `scripts/check-deletions.sh --known` fails when a graph draws one wrong.
 
-- **The true ones** have to be drawn, at their ends and in exactly as many haplotypes as the row
-  gives: LCE3's 32.2 kb deletion, 17q21.31's inversion. Each names a source other than our own graph
-  where there is one
+- **The true ones** have to be drawn from end to end, a loss as a skip: LCE3's 32.2 kb, 17q21.31's
+  inversion. Each names a source other than our own graph where there is one. On human's page, which
+  has a list of moved copies, a skip's label has to count as many haplotypes that are not on the
+  list as the row gives
+- **No label says deletion or insertion.** A haplotype can have elsewhere what its walk skips, and
+  the graph doesn't say so
 - **The false ones** were each drawn once and must not be again: a gap in an assembly read as a
   deletion of 3.6 Mb, a break in a contig as one of 90 Mb. Each was seen to fail on the file or
   the bandage-core that drew it
@@ -135,7 +138,7 @@ It isn't in CI, because it reads the whole source graph.
   before it is hosted. CI here plants faults in it (`scripts/check-deletions-plants.py`)
 
 Add a row for every variant found drawn wrong, before it is fixed. Without `--known` the check
-also looks for false deletions in windows no row names.
+also looks for false skips in windows no row names.
 
 ## Checks on events files
 

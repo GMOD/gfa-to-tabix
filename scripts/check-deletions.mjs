@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Holds what a graph track says haplotypes lack of the reference to the assemblies: fails on
-// each deletion, and each sequence said to be in place of reference, that rests on a gap in
-// an assembly, a gap in the reference, a break in a contig, a turn or no jump of the haplotype,
-// or where another of the haplotype's walks, or the same one elsewhere, has that reference.
+// Holds what a graph track says that haplotypes skip of the reference to the assemblies: fails on
+// each skip that rests on a gap in an assembly, a gap in the reference, a break in a contig or no
+// jump of the haplotype. It also fails on each label that calls one a deletion, or what is added an
+// insertion. A haplotype can have elsewhere what its walk skips, so a graph can't say that.
 //
 //   check-deletions.mjs [--known] [--try] [--page human,mouse,...] [--sample 3] [--seed 1] [--jobs 4]
 //   check-deletions.mjs [--known] --name <page> [--walks <file or URL>] [--tier <prefix>]
@@ -17,8 +17,8 @@
 // what isn't released: it doesn't fail on a known fault that is mended there. --passes-gaps is for
 // a plugin that hands the core the reference's own runs of N: check-deletions.sh knows which do.
 //
-// The rows are the variants we know: the true ones that have to be drawn, with their ends and
-// their number of haplotypes, and the false ones that must not be. The table's head says how.
+// The rows are the variants we know: the true ones that have to be drawn, from end to end, and the
+// false ones that must not be. The table's head says how.
 //
 // A walk file's window is 400 kb folded under 3.8 kb, and 1.4 Mb under 14.1 kb, the widest a
 // linear track folds one before it draws the tier. A skip with one end in view is drawn
@@ -29,14 +29,12 @@
 // it is named, and one of the table's fails the check. A tier's turn with no other near its ends,
 // half an inversion, is a fault too.
 //
-// It can't see reference that a haplotype has as sequence of its own, turned round or too unlike
-// to align: the graph says "in place of" there, and only the assembly says otherwise.
 // Run it through check-deletions.sh. check-deletions-plants.py plants each fault.
 import { spawn } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gunzipSync } from 'node:zlib'
-import { Bubbles, Tier, Walks, among, gapList, mostlyN } from './check-deletions/drawn.mjs'
+import { Bubbles, Tier, Walks, among, gapList, mostlyN, notListed } from './check-deletions/drawn.mjs'
 import { ask, read } from './check-deletions/handle.mjs'
 
 const here = new URL('./check-deletions/', import.meta.url)
@@ -163,6 +161,8 @@ function pageReads({ from, to }, length) {
 
 const isAt = (row, by) => drawn => Math.abs(drawn.start - row.from) <= by && Math.abs(drawn.end - row.to) <= by
 
+const CALLED = 'called a deletion or an insertion'
+
 async function judgeWindow(page, file, { ref, start, end, fold }) {
   const { drawn, refused } = await file.window(ref, start, end, [fold])
   const untested = refused ?? drawn[0].refused
@@ -171,7 +171,8 @@ async function judgeWindow(page, file, { ref, start, end, fold }) {
     skipped.push({ page, place: `${ref}:${start}-${end}`, key: 'untested', text: `${untested}, folded under ${fold} bp` })
     return
   }
-  const { stated } = drawn[0]
+  const { stated, called } = drawn[0]
+  if (called) failed.push({ page, place: `${ref}:${start}-${end}`, key: CALLED, text: called })
   count(page, 'stated', stated.length)
   for (const s of stated) {
     const cause = s.why ?? s.causes[0]?.[1]
@@ -182,11 +183,13 @@ async function judgeWindow(page, file, { ref, start, end, fold }) {
   }
 }
 
-// A row's own window is where its fault was seen. The page's is what a reader sees who goes there
+// A row's own window is where its fault was seen. The page's is what a reader sees who goes there.
+// It needn't show a skip that is no loss: one where a contig turns at a break is drawn only where
+// the fold hides the break
 async function judgeWalkRow(page, file, row, length) {
   const own = await readRow(file, row, { ...row, fold: +row.fold })
   let faults = own
-  if (faults.length === 0 && row.to - row.from <= WIDEST) {
+  if (faults.length === 0 && row.expect !== 'skipped' && row.to - row.from <= WIDEST) {
     for (const reads of pageReads(row, length)) {
       faults = await readRow(file, row, reads)
       if (faults[0]?.key !== 'untested') break
@@ -202,16 +205,15 @@ async function readRow(file, row, { start, end, fold }) {
   const untested = refused ?? drawn[0].refused
   const fault = (key, text) => [{ place: `${ref}:${from}-${to}`, key, text: `${text} | ${why} | read at ${start}-${end} under ${fold} bp` }]
   if (untested) return fault('untested', untested)
-  const { stated, arcs } = drawn[0]
-  if (expect !== 'deleted') {
-    const wrong = stated.find(s => expect === 'not' || s.what !== 'skipped')?.label
-    const arc = expect === 'not' && arcs.length > 0 ? 'an arc with no words' : undefined
-    return wrong || arc ? fault('drawn, and false', wrong ?? arc) : []
+  const { stated, arcs, called } = drawn[0]
+  if (called) return fault(CALLED, called)
+  if (expect === 'not') {
+    const wrong = stated[0]?.label ?? (arcs.length > 0 ? 'an arc with no words' : undefined)
+    return wrong ? fault('drawn, and false', wrong) : []
   }
-  const borneOut = stated.filter(s => s.what === 'deleted' && !s.why && s.causes.length === 0)
-  const said = Math.max(0, ...borneOut.map(s => s.haplotypes))
-  const key = said > haplotypes ? 'true, and of too many' : 'true, and not drawn'
-  return said === haplotypes ? [] : fault(key, `drawn in ${said} haplotypes, true of ${haplotypes}`)
+  const skip = stated.find(s => s.what === 'skipped' && (expect === 'skipped' || (!s.why && s.causes.length === 0)))
+  if (!skip) return fault('true, and not drawn', stated[0]?.label ?? 'nothing')
+  return expect === 'deleted' && file.moved && notListed(skip.label) !== haplotypes ? fault('true, and of another number', `${skip.label} | ${haplotypes} by the table`) : []
 }
 
 // The two sides of an inversion can turn at different copies of a repeat, and a tier draws nothing

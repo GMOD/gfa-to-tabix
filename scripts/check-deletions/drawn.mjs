@@ -1,14 +1,10 @@
-// What a graph track draws or names as reference that haplotypes lack, over a window of a walk
+// What a graph track draws or names as reference that haplotypes skip, over a window of a walk
 // file or a whole sequence of a coarse tier, and what in the assemblies bears each one out.
 //
 // The drawing is the plugin's: the reader's runs of the window, or its cut where the runs are
 // refused, folded by bandage-core. The evidence is read apart from it: each haplotype's jumps
 // between its stretches of reference, by contig position, held to where its W lines start and
-// to a list of the runs of N in the assemblies, and all that any of its walks has of the
-// reference it is said to lack.
-//
-// A walk has what the graph aligned. Reference that a haplotype has as sequence of its own,
-// turned round or too unlike to align, reads as lacking here: only its assembly tells.
+// to a list of the runs of N in the assemblies.
 import { gunzipSync } from 'node:zlib'
 import { CUT_PRESETS, GfaTabixFile, WalkFile } from '@gmod/gfa-tabix'
 import * as reader from '@gmod/gfa-tabix'
@@ -75,10 +71,19 @@ export function among(names, name) {
 // Reference mostly N says nothing of what is missing
 export const mostlyN = (n, bp) => n > 0 && 2 * n >= bp
 
+const TURN = 'a turn'
 const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 const contigOf = name => name.replace(/ piece \d+$/, '').replace(/:\d+-\d+$/, '')
 
-const ELSEWHERE = 'the haplotype has it elsewhere'
+// What only an outside source can say of a haplotype, which can have elsewhere what its walk skips
+const CALLED = /deletion|insertion|in place of/
+
+// The haplotypes that a skip's label counts, less those that it says are on the list of moved copies
+export function notListed(label) {
+  const [, all, listed = '0'] = /, ([\d,]+) (?:of [\d,]+ (?:spanning )?)?haplotypes?(?:; (all|it|[\d,]+) )?/.exec(label)
+  const number = text => +text.replaceAll(',', '')
+  return /^\d/.test(listed) ? number(all) - number(listed) : 0
+}
 
 export class Walks {
   // `passed` where the plugin hands the fold the reference's own runs of N, and `moved` its
@@ -185,7 +190,8 @@ export class Walks {
       }
       const stated = await this.judged(made, jumps, ref, fold, { start, end, had: hadOf(runs, start, end) }, wanted)
       const arcs = deletionEdges(made.graph).filter(arc => arc.refName === ref && wanted(arc))
-      drawn.push({ fold, stated, arcs })
+      const called = made.events.find(event => CALLED.test(event.label))?.label
+      drawn.push({ fold, stated, arcs, called })
     }
     return { drawn }
   }
@@ -255,15 +261,14 @@ export class Walks {
             : breaks
               ? 'a break in the contig'
               : jump.turns
-                ? 'a turn'
+                ? TURN
                 : undefined
       }
     }
     return byContig
   }
 
-  // The deletions of a fold, and what it says stands in place of reference, each with what
-  // bears it out in the haplotypes it names
+  // The skips of a fold, each with what is against it in the haplotypes it names
   async judged({ graph, events }, jumps, ref, fold, window, wanted) {
     const members = new Map(graph.paths.map(p => [p.name, p.members ?? [p.name]]))
     const missing = this.gaps.get(ref)
@@ -271,22 +276,17 @@ export class Walks {
     for (const event of events) {
       const start = Math.min(event.refStart, event.beyond ?? Infinity)
       const end = Math.max(event.refEnd, event.beyond ?? -Infinity)
-      // a haplotype that "skips" reference isn't said to lack it
       const what = / swapped with /.test(event.label)
         ? 'moved'
-        : event.label.startsWith('deletion')
-          ? 'deleted'
+        : /^skips [^,]+, adds /.test(event.label)
+          ? 'replaced'
           : event.label.startsWith('skips')
             ? 'skipped'
-            : / in place of /.test(event.label)
-              ? 'in place of'
-              : undefined
+            : undefined
       if (!what || end - start < fold || !wanted({ start, end })) continue
       const n = nWithin(missing, start, end)
       const causes = new Map()
-      const haplotypes = new Set()
       for (const member of new Set(event.paths.flatMap(p => members.get(p) ?? [p]))) {
-        haplotypes.add(haplotypeOf(member))
         const range = /:(\d+)-(\d+)$/.exec(member)
         const contig = contigOf(member)
         const made = (jumps.get(contig) ?? [])
@@ -294,20 +294,16 @@ export class Walks {
           .flatMap(piece => piece.found)
           .filter(jump => (jump.skips || jump.turns) && jump.high > start && jump.low < end)
         const cause = causeOf(made, start, end, fold)
-        const had = cause ? 0 : await this.hasOf(haplotypeOf(contig), ref, start, end, window)
-        if (cause) causes.set(contig, cause)
-        else if (what === 'moved') {
-          if (2 * had < end - start) causes.set(contig, 'the haplotype has it nowhere else')
-        } else if (what !== 'skipped' && 2 * had >= end - start) causes.set(contig, ELSEWHERE)
-      }
-      // The label counts those apart who skip the stretch and don't lack it, "3 haplotypes; 38
-      // more skip it", so no more than that many may have it elsewhere
-      const elsewhere = [...causes].filter(([, cause]) => cause === ELSEWHERE)
-      if (elsewhere.length <= haplotypes.size - (event.lacking ?? haplotypes.size)) {
-        for (const [contig] of elsewhere) causes.delete(contig)
+        const has = async () => 2 * (await this.hasOf(haplotypeOf(contig), ref, start, end, window)) >= end - start
+        // a contig that turns at one end of a stretch skips it, unless it goes on to read it
+        const against =
+          cause === TURN
+            ? (await has()) && 'the haplotype reads it turned round'
+            : (cause ?? (what === 'moved' && !(await has()) && 'the haplotype has it nowhere else'))
+        if (against) causes.set(contig, against)
       }
       const why = mostlyN(n, end - start) || end - start - n < fold ? 'a gap in the reference' : undefined
-      stated.push({ ref, start, end, what, label: event.label, haplotypes: event.lacking ?? haplotypes.size, why, causes: [...causes] })
+      stated.push({ start, end, what, label: event.label, why, causes: [...causes] })
     }
     return stated
   }
@@ -328,9 +324,9 @@ function hadOf({ walks: w, stretches: s }, start, end) {
   return by
 }
 
-// Why nothing bears a deletion out in one haplotype, or undefined where a jump on one
-// unbroken line does: the jump with the deletion's two ends, else within a fold of them, as
-// the fold moves an end by less; else all that the haplotype skips there
+// Why nothing bears a skip out in one haplotype, or undefined where a jump on one unbroken
+// line does: the jump with the skip's two ends, else within a fold of them, as the fold moves
+// an end by less; else all that the haplotype skips there
 function causeOf(jumps, start, end, fold) {
   for (const slack of [2, fold]) {
     const same = jumps.filter(j => Math.abs(j.low - start) <= slack && Math.abs(j.high - end) <= slack)
