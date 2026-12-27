@@ -36,7 +36,7 @@
 #   alleletext    the allele card says of the allele what its entry does not
 #   citationyear  each allele card's citations a year later than their entries
 #   genedouble    the graph pins each gene twice, so it names more genes than the page has
-#   looppseudo    the graph names a pseudogene on a loop
+#   looppseudo    the graph names a gene that codes for nothing on a loop
 #   loopdoubt     the graph names a gene that not each of the haplotypes read on its loop has
 #   marginfloor   a change in the 1 kb the graph is cut past the window sets its haplotype apart at the rows' floor,
 #                 though the graph folds one under 1 kb into the reference: 14 of FGF4's 25 dogs, and its rows withheld
