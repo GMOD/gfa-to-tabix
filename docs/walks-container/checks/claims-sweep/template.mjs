@@ -4,6 +4,19 @@
 
 const escape = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
+// The label of a branch of a fold, as a hover states it: one size or the least and most of a cluster read as {bp}, its
+// haplotypes, alone or of those spanning it, as {haplotypes}, and whom of them the list names as {some}
+const SIZES = /(?:about )?\{bp\}(?: to \{bp\})?/g
+const CARRIERS = /, \{n\}(?: of \{n\} spanning)? haplotypes?(?=;|$)/
+const eventLine = t =>
+  /^(?:breakpoint: )?(?:skips|adds|inversion|repeat|out-of-order|junction|overhang|length only|walk end)\b/.test(t) && CARRIERS.test(t)
+    ? t
+        .replace(CARRIERS, ', {haplotypes}')
+        .replace(SIZES, '{bp}')
+        .replace(' (cluster of {n} alleles)', '')
+        .replace(/; (?:all of them|it|\{n\} of them) may have it near by$/, '; {some} may have it near by')
+    : t
+
 export function templater(samples, references = []) {
   const refWord = new RegExp(`\\b(?:${['GRCh38', 'CHM13', 'hg38', 'T2T-CHM13', ...references].map(escape).join('|')}) (?:[Cc]hr[\\w]+)`, 'g')
   const sampleWord = samples.length > 0 ? new RegExp(`\\b(?:${samples.map(escape).join('|')})\\b`, 'g') : undefined
@@ -16,43 +29,48 @@ export function templater(samples, references = []) {
       .replace(/\boff:\d+:\d+/g, '{node}')
       .replace(refWord, '{ref}')
     const plain = sampleWord ? named.replace(sampleWord, '{sample}') : named
-    return plain
-      .replace(/[<>]?\d[\d,]*(?:\.\d+)?%/g, '{p}%')
-      .replace(/\d[\d,]*(?:\.\d+)?(?:–\d[\d,]*(?:\.\d+)?)? ?(?:bp|kb|Mb)\b/g, '{bp}')
-      .replace(/\b\d[\d,]*(?:\.\d+)?\b/g, '{n}')
-      .replace(/(\{(?:walk|hap|sample|node)\})(?:, \1)+/g, '$1')
+    return eventLine(
+      plain
+        .replace(/[<>]?\d[\d,]*(?:\.\d+)?%/g, '{p}%')
+        .replace(/\d[\d,]*(?:\.\d+)?(?:–\d[\d,]*(?:\.\d+)?)? ?(?:bp|kb|Mb)\b/g, '{bp}')
+        .replace(/\b\d[\d,]*(?:\.\d+)?\b/g, '{n}')
+        .replace(/(\{(?:walk|hap|sample|node)\})(?:, \1)+/g, '$1'),
+    )
   }
 }
 
 // jb2hubs' page as a small grammar, so its lists of any length and order read
 // as one template each while a new word, or a number its verb disagrees with,
 // stands out. A change mark's own hover keeps its words
-const CHANGE = /\{bp\}(?:–\{bp\})? (?:deletion|insertion|duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?|\{bp\}(?:–\{bp\})? realigned(?:, \{bp\} (?:shorter|longer))?/g
-const listed = t => t.replace(CHANGE, '{change}').replace(/(\{change\}|no call|not aligned|rarer change|another route)(?:, \1)+/g, '$1')
+const CHANGE = /(?:skips|adds) ~?\{bp\}(?:–~?\{bp\})?|\{bp\}(?:–\{bp\})? (?:duplication|inversion|shorter|longer)|\{bp\}(?:–\{bp\})? replaced by \{bp\}(?:–\{bp\})?/g
+const listed = t => t.replace(CHANGE, '{change}').replace(/(\{change\}|unknown)(?:, \1)+/g, '$1')
 const number = s => Number(s.replaceAll(',', ''))
 
 // a row's name: its items joined by ", ", each a change, a state or a cited
 // allele, an item's edge words after it, any of them placed with " at ";
-// "and N more changes" after the first, and in its hover and label the
+// ", and N more changes" after the first, and in its hover and label the
 // haplotype among its members
 const ROW_PLACES = new Set(['span.ui-lane-name', 'span.ui-lane-name@title', 'button.ui-lane@aria-label'])
 const SIZE = '~?\\{bp\\}(?:–~?\\{bp\\})?'
 const AT = '(?: at (?:\\{bp\\}|\\{n\\}(?:–\\{n\\})?))?'
 const ROW_ITEM = new RegExp(
-  `^(?:~?\\{change\\}|${SIZE} replaced by ${SIZE}|no call|not aligned|another change|rarer change|another route|change running past the window's (?:start|end)|\\{allele\\}|\\{allele change\\})${AT}$`,
+  `^(?:~?\\{change\\}|${SIZE} replaced by ${SIZE}|unknown|\\{allele\\}|\\{allele change\\})${AT}$`,
 )
 const ROW_EDGE = new RegExp(`^(?:starting before this window|ending after this window|starting before and ending after this window)${AT}$`)
 const ROW_TAIL = /, \{hap\} among them$/
-const MORE = / and ([\d,]+) more (changes?)(?=, \S+ among them$|$)/
+// "unknown at" stands once for all its places, "A, B and C Mb", which read as one
+const PLACE = '\\{n\\}(?:–\\{n\\})?'
+const PLACES = new RegExp(`(?<=unknown at )(?:${PLACE}, )*${PLACE} and (?=(?:\\{bp\\}|${PLACE})$)`)
+const MORE = /, and ([\d,]+) more (changes?)(?=, \S+ among them$|$)/
 function rowName(text, t) {
   const among = ROW_TAIL.exec(t)?.[0] ?? ''
-  const name = listed(t.slice(0, t.length - among.length))
+  const name = listed(t.slice(0, t.length - among.length).replace(PLACES, ''))
   const more = MORE.exec(text)
-  const tail = / and \{n\} more changes?$/.exec(name)?.[0] ?? ''
+  const tail = /, and \{n\} more changes?$/.exec(name)?.[0] ?? ''
   const items = name.slice(0, name.length - tail.length).split(', ')
   const agrees = !tail || (!!more && (number(more[1]) === 1) === (more[2] === 'change'))
   const parsed = items.every((item, i) => ROW_ITEM.test(item) || (i > 0 && ROW_EDGE.test(item) && !ROW_EDGE.test(items[i - 1])))
-  return agrees && parsed ? `{changes}${tail ? ' and {n} more changes' : ''}${among}` : undefined
+  return agrees && parsed ? `{changes}${tail ? ', and {n} more changes' : ''}${among}` : undefined
 }
 
 export const pageTemplate = (place, text, template) => {

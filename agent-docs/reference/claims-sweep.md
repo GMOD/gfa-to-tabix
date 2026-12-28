@@ -35,7 +35,9 @@ The plan and its 67-row inventory are in
 
 - Code: `docs/walks-container/checks/claims-sweep/`, reading the published
   stack. 480 seeded windows, each read three ways (contained runs, the
-  website's cut fold, the plugin's cut-fold fallback)
+  website's cut fold, the plugin's cut-fold fallback) by the hosts' own options
+  (`reads.mjs`), the plugin's folds with the list of moved copies and the
+  reference's runs of N, as it hands them
 - Zoom invariance: each window is read again at half, double and shifted a
   quarter each way (`zoom.mjs`)
 - jb2hubs: `hubs.mjs` adds the page's rows and graph; the forms route
@@ -64,12 +66,14 @@ The plan and its 67-row inventory are in
   by name. Beside rows the graph is drawn wherever its fold is not refused
   (the page's worker refuses over 100 nodes), so KIR's 43-node fold is
   drawn beside its nine rows; `graph-refused` fails where the page withholds
-  it there, and where the fold is refused the rows stand, lighting nothing,
-  and "The graph is not drawn here." takes the graph's place. Rows do not
+  it there, and where the fold is refused, or the window has no launch into
+  JBrowse and so no graph (DEFB), the rows stand, lighting nothing, and "The
+  graph is not drawn here." takes the graph's place (`nolaunchnote`). Rows do not
   wait for the drawing: beside a drawing that failed unrefused (a timeout,
   a lost fetch) they are held as any rows (`rows-shown` fails where they
   are withheld), the graph's own rule is unjudged, and `graph-unlit` fails
-  on a row button or the light-it hint wherever no graph is drawn. The
+  on a row button or the light-it hint wherever no graph is drawn, and on the
+  hint where each row has no call and no change (`hintalways`). The
   graph's error for a failure other than a timeout is "The graph failed to
   draw."; the old "The graph could not be cut here." fails `removed`.
   A sweep fails on a page template seen with a number nothing holds. Row
@@ -89,6 +93,40 @@ The plan and its 67-row inventory are in
   `results-20261206.tsv`, `results-20261207.tsv`,
   `results-20261207-forms.tsv`
 
+## What "truth" means for the graph's hovers
+
+A hover of the plugin or panbandage opens with the label of each branch that its
+node or link is drawn for: "skips 94.2 kb, 373 of 452 spanning haplotypes; 316 of
+them may have it near by". `labels.mjs` holds every one on a skip or on added
+sequence, and no line of a hover may say "deletion", "insertion" or "in place of":
+a haplotype can have elsewhere what its walk skips, so only an outside source can
+call it lost.
+
+- The hover names a place, and some haplotype's walk has to leave the reference
+  and come back on it at just those two bases. The steps come from the rows of the
+  walk file (`getRunsForRange`), read without a budget and with nothing asked of
+  the fold
+- The size is the bp between the two, or the least and most that these haplotypes
+  have of their own. The count is of the haplotypes with such a step, less than the
+  fold's threshold of their own for a skip alone, as much or more for one that
+  adds. A node's hover may name none beside them
+- "of 452 spanning" counts those with reference on both sides on one stretch of a
+  contig
+- "316 of them" counts those of the haplotypes that skip it whom the hosted list
+  names on a line whose stretch holds the skip. A skip that adds sequence has no
+  such remark, since what it adds can be the copy
+
+It reads each gate window of all five species (`walk-files.tsv`) as the plugin
+opens it, at half and double the width and a quarter to either side, and as
+panbandage does, from 1 kb. Where the plugin can't fold a window's runs it reads
+the cut, as the plugin does. An inversion's, a repeat's and a junction's label are
+held by nothing here; `inversions.mjs` holds an inversion's in a figure. `gate.sh`
+plants six cores, each red on its own check: an old word, a size, a count, a place,
+the haplotypes spanning it, and the number on the list.
+
+The sweep lists the same lines as templates, with a label's sizes read as `{bp}`,
+its haplotypes as `{haplotypes}` and those on the list as `{some}`.
+
 ## What "truth" means for the page
 
 `hubsTruth.mjs` holds the page to the walk file as `@gmod/gfa-tabix` decodes
@@ -101,9 +139,9 @@ check. Those departures are held to the raw VCF nightly through the page's
 own read (`walks-against-vcf.md`, "The page's own read").
 
 Which of them state a change is the check's own reading (`unknownMarked`,
-since 25 December), whatever `gap` the reader gives. A row may say that
-reference is deleted, shorter or replaced only where one unbroken stretch of
-the haplotype's assembly shows it, so a departure is no call where:
+since 25 December), whatever `gap` the reader gives. A row may say that a
+haplotype skips, adds or replaces sequence only where one unbroken stretch of
+its assembly shows it, so a departure is no call where:
 
 - its record has `missingBp`: a run of N in the assembly, or contig the graph
   left out. The check reads the records off the file's own rows
@@ -123,8 +161,8 @@ chr2L:2.22 Mb, which are in those.
 
 Nor is there a call where the graph moved a copy. Of two near-identical copies
 it took the other for the missing one, or it has the stretch turned round and
-further on: 342 haplotypes have both HBG1 and HBG2, and read "4.9 kb deletion,
-4.9 kb insertion" (`movedcopy`). Which haplotypes these are, the dataset's hosted
+further on: 342 haplotypes have both HBG1 and HBG2, and read "skips 4.9 kb,
+adds 4.9 kb" (`movedcopy`). Which haplotypes these are, the dataset's hosted
 list says (`movedCopiesUrl`), and `moved-copies.tsv` where a dataset has none.
 
 The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
@@ -150,29 +188,80 @@ The hosted list (`moved.mjs`, on the page's bytes and with none of its code):
 By `moved-copies.tsv` a haplotype has to have both the skip of a stretch and the
 copy beside it (`movedPieces`). Whose copy moved is read at the stretch with its
 own length on either side, since a window can end between the two: 14 of fly's 28
-haplotypes would have an "8.6 kb deletion" at chr3R:2,643,183-2,673,798, with the
-8.6 kb just past it (`movedpastedge`). Every other change near a stretch stands.
+haplotypes would read "skips 8.6 kb" at chr3R:2,643,183-2,673,798, with the 8.6 kb
+just past it (`movedpastedge`). Every other change near a stretch stands.
 
 Human has no rows in that file. A human page that lost the address of its hosted
 list would go by the 16 stretches built into the site, and is red at them:
 `gate-windows.jsonl` has a window on each, three wide ones that hold one and three
 at an edge or half of one.
 
-A haplotype with no change, but with a no call of the floor or more, is not in the
-first row, "No change of 50 bp or more" (`unknownalike`). Where nobody else has a
-change either no place says "no call" of it. At chr11:1,937,667-1,941,867 all 462
-have 22 kb that the graph has them skip 24 kb before, and 68 have no change
-beside it.
+A row is grey over every stretch that its haplotypes have no call over, and over
+nothing else, since 27 December. `writtenLists` finds these apart from the page, for
+each haplotype, in the walk file, the list and the runs of N:
+
+- each stretch of the window, of the floor or more, that its walk doesn't cover or
+  that lies across a no call, and a no call with the floor or more of its own,
+  though the window holds less of it
+- at each place that others change and it has no call over, what keeps it from one,
+  of any size: a gap of the walk file's that touches the place, a stretch there that
+  its walk doesn't cover, the point where two of its contigs meet, and all of the
+  place that it walks twice. What only the list of moved copies takes for no change
+  counts from the floor on: it can be one base that differs inside a listed stretch
+
+`row-uncalled` holds the grey to them base by base, as the map draws it. It is red
+where some is missing, over a stretch that nobody changes (`greygone`) or in a place
+that others change (`placebare`, `seamcalled`, `twicebare`), and where more than the
+floor of a block, or all of one, lies over what its haplotypes have a call at
+(`greyread`, `twicepast`, `listedbase`). At KIR others' changes overlap into one place
+of 112 kb: 37 haplotypes have no call over 15 kb of it, and are read over the other 98
+(`wholeplace`). No row lists a change that such a stretch overlaps, so `row-told` wants
+each change of a haplotype's own in its row's words and among its marks, or grey from
+end to end (`changebare`).
+
+A stretch makes a row by itself, so a haplotype with no change but with one is not in
+the first row, "No change of 50 bp or more" (`unknownalike`): at
+chr11:1,937,667-1,941,867 all 462 have 22 kb that the graph has them skip 24 kb
+before, and 68 have no change beside it.
+The first row is drawn if anyone is in it, by the check's own count, and only then:
+`first-row` is red on one with nobody in it (`emptyfirst`, at that window, where all
+462 have a change or a stretch without a call) and on one left out (`firstgone`).
+Ten of the gate's human windows have nobody for it.
+Such a row says where, "unknown at 103.62, 103.68 and 103.72 Mb", each place held
+(`wrongplace`), to the bp with both ends (`nocallend`). Stretches that start or end
+further apart than the floor are rows of their own (`nocallspots`). A name's places
+have the ruler's figures, one more where these leave another row alike, and go to the
+bp where that does too: `row-finer` is red on a name finer than it takes (`tobase`,
+`finealways`).
+
+What is read off the walks says "skips" and "adds". The `removed` check fails on a
+deletion or an insertion in any string but an allele's card, whose words are its
+entry's, and the names of alleles and what the page says of a locus, which cite a
+paper (`oldname`, `oldkey`). It fails on "no call" and "with a call" anywhere, words
+of variant calling: what isn't known of a haplotype is "unknown" (`oldnocall`). Each
+line of the key says what the marks beside it are, and each mark drawn has its line
+(`row-key`, `keyswap`).
+
+The page says that haplotypes' changes run past the window asked for only where a
+change crosses its edge (`region-widened`). The reader also reads on over a stretch
+without a call, as at chrX:104,010,001-104,050,000 (`pastnocall`).
 
 A window over AMY1 opens no lanes read off the walks, beside rows or not, nor does
 one over any locus that the page says it of (`walkLanesWrong`): the walks pair the
 wrong gene copies there, so such lanes join one gene to another (`laneswrong`).
+Elsewhere the page opens a lane of one haplotype of each row, in its fold "One
+haplotype of each row" and behind its Multiway synteny link. `hubsPage.mjs` reads
+which off the address that the fold frames and off the link's own, and `lanes-edge`
+is red on one of a haplotype with no call up to the window's first or last base
+(`edgelane`): at NPHP1 such a lane ended after 15 of 130 kb, and at DEFB it was the
+haplotype's other copy, 4 Mb away. Each other row has its lane, up to ten
+(`lanes-rows`, `lanegone`).
 
-Where a window has no row, a haplotype with a no call of the floor or more, of
-the reference or of its own, is in none, so the page says "Changes here are not
-listed." once they are a tenth of those aligned (`inRows`). At NPHP1 the graph
-lacks over 60 kb of 331 of 457, and the page would otherwise draw one path and
-say nothing (`gappedalike`).
+Where too few share a stretch without a call for a row, and no row shows, each is in
+none, so the page says "Changes here are not listed." once they are a tenth of
+those aligned (`inRows`). At chr8:85,740,001-85,780,000 the graph lacks a stretch of
+each of the 13 aligned, and the page would otherwise draw their graph and say
+nothing (`gappedalike`).
 
 ### Rows against the raw VCF: not built, on purpose (13 December)
 

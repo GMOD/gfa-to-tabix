@@ -36,16 +36,18 @@
 //              name, to go by in place of those at the dataset's movedCopiesUrl
 //   BOUNDS     on: each page truth claim's bounds as a row of its own
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { claimOf, expectation, readExpected, readExpectedLost, templateOf } from './expected.mjs'
+import { knownBeside, walkFiles } from './labels.mjs'
 import { printers } from './printed.mjs'
 import { numbered, pageTemplate, readTemplates, statusOf, templater } from './template.mjs'
 import { Refused, hubs } from './hubs.mjs'
 import { inversionChecker } from './inversions.mjs'
+import { hostReads } from './reads.mjs'
 import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth, syntenyHref } from './hubsTruth.mjs'
-import { compareZoom, foldScope, lies, zoomWindows, zoomable } from './zoom.mjs'
+import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const [stack, seedArg, countArg, outFile] = process.argv.slice(2)
@@ -64,7 +66,6 @@ const { foldRuns } = await import(`${stack}/node_modules/@jbrowse/graph-fold/esm
 const { formatBpSpan, groupDigits } = await bc('graphLabels')
 const hoverOf = await bc('foldedHover')
 const { foldedCut } = await bc('foldedCut')
-const { GBZ_CUT_DEFAULTS } = await bc('gbzWindow')
 const { autoFoldBp } = await bc('graphTransform')
 const WEBSITE_PX = 900
 const autoBelow = (route, w) => autoFoldBp({ nodes: [] }, { data: { region: `w:${w.start}-${w.end}` }, ...(route === 'website' ? { width: WEBSITE_PX } : {}) })
@@ -85,7 +86,6 @@ const printedLengths = (runs, belowBp, graph) => {
   })
 }
 const { haplotypeName, JOINS } = await bc('threadFold')
-const { loadGraph } = await bc('pipeline')
 const print = await printers(stack)
 const H = env.JB2HUBS ? await hubs(env.JB2HUBS, url) : undefined
 
@@ -220,6 +220,9 @@ const pick = xs => xs[Math.floor(rand() * xs.length)]
 
 const file = /^https?:/.test(url) ? new gt.WalkFile({ walksUrl: url }) : new gt.WalkFile({ walksPath: url })
 const checkInversions = routes.includes('website') ? await inversionChecker(stack, file, gt) : undefined
+const reads = await hostReads(stack, file, gt)
+// what the plugin hands a fold beside the walks: the list made for this file, where there is one, and the reference's N
+const beside = routes.some(r => r === 'runs' || r === 'cut') ? await knownBeside(file, walkFiles().find(f => basename(f.url) === basename(url))?.list) : undefined
 const header = await file.getHeader()
 const sequences = []
 for (const name of await file.getReferenceSequences()) {
@@ -275,12 +278,6 @@ const nearEdge = () => {
   const e = pick(edges)
   return { ...edgeAt(byContig.get(e.chrom), e.at + Math.round((rand() - 0.5) * 4000)), record: `${e.kind} edge ${e.chrom}:${e.at}` }
 }
-const runsOptions = context => ({
-  context,
-  contained: true,
-  byteBudget: gt.WALK_BUDGETS.byteBudget,
-  departureByteBudget: gt.CUT_PRESETS.browser.departureByteBudget,
-})
 const piecesOf = runs => {
   const count = new Map()
   for (const name of runs.walks.names) {
@@ -293,7 +290,7 @@ const piecesOf = runs => {
 }
 const inPieces = async (tries = 1) => {
   const w = uniform()
-  const runs = await file.getRunsForRange(w.refName, w.start, w.end, runsOptions(gt.CUT_PRESETS.browser.context)).catch(() => undefined)
+  const runs = await reads.pluginRuns(w).then(r => r.runs, () => undefined)
   const p = runs && piecesOf(runs)
   return p && (p.several > 0 || p.nowhere > 0)
     ? { ...w, record: `${p.several} haplotypes in pieces, ${p.nowhere} nowhere ends, try ${tries}` }
@@ -309,9 +306,9 @@ const region = w => ({ assemblyName: 'GRCh38', refName: contigOf(w.refName), sta
 const errorText = e => String(e?.message ?? e)
 
 // a route reads a window and prints what its host prints, or why not
-const foldRuns26 = (runs, belowBp) => foldThreadRuns(runs, belowBp, { name: 'w', ownRuns: gt.ownRuns(runs) })
+const foldRuns26 = (runs, belowBp) => foldThreadRuns(runs, belowBp, { name: 'w', ownRuns: gt.ownRuns(runs), ...beside(runs.refName).options })
 const readRuns = async (w, belowBp, context, unabridged) => {
-  const { abridged, ...runs } = await file.getRunsForRange(w.refName, w.start, w.end, { ...runsOptions(context), ...unabridging(unabridged) })
+  const { runs, abridged } = await reads.pluginRuns(w, { context, ...unabridging(unabridged) })
   const fold = foldRuns26(runs, belowBp)
   return fold.folded ? { runs, abridged, fold, claims: print.plugin(fold.graph, fold.events, region(w), abridged), lengths: printedLengths(runs, belowBp, fold.graph) } : { abridged, refusal: fold.reason }
 }
@@ -334,41 +331,26 @@ const zeroCut = runs => {
 // in full, named first in `unabridged` as a host's Load names one
 const hollowOf = abridged => new Set(abridged ? gt.hollowWalks(abridged).map(walk => walk.haplotype) : [])
 const unabridging = asked => (typeof asked === 'string' ? { unabridged: asked } : asked.size > 0 ? { unabridged: [...asked] } : {})
-// the plugin's cut-fold fallback: the cut its walkReader.subgraph makes, folded
-// by core's foldedCut as its loadActions deriveGraph folds it
+// the plugin's cut-fold fallback, folded by core's foldedCut as its
+// loadActions deriveGraph folds it
 const readCut = async (w, belowBp, context, unabridged) => {
-  const { graph, kept, fragments, departures, abridged } = await file.getCutForRange(w.refName, w.start, w.end, {
-    ...gt.CUT_PRESETS.browser,
-    context,
-    stepBudget: gt.WALK_BUDGETS.stepBudget,
-    byteBudget: gt.WALK_BUDGETS.byteBudget,
-    links: 'walked',
-    keep: gt.walksKept(undefined, w.refName),
-    ...unabridging(unabridged),
-  })
-  const unfolded = loadGraph(graph.tables(kept, fragments, departures), 'w')
-  const cut = foldedCut(unfolded, belowBp, { region: { start: w.start, end: w.end } })
+  const { unfolded, abridged } = await reads.pluginCut(w, { context, ...unabridging(unabridged) })
+  const cut = foldedCut(unfolded, belowBp, { region: { start: w.start, end: w.end }, ...beside(w.refName).options })
   return cut.foldRefusal === undefined && cut.threadEvents
     ? { abridged, unfolded, fold: cut, claims: print.plugin(cut.graph, cut.threadEvents, region(w), abridged) }
     : { abridged, unfolded, refusal: cut.foldRefusal ?? 'nothing to fold' }
 }
 const FOLDED_NODE_LIMIT = Number(env.NODE_LIMIT ?? 60)
-// panbandage's walk file read (walkFiles.ts walkCutOptions) and its fold step
-// at 1 kb, which core's transformedGraph hands to foldedCut
+// panbandage's cut and its fold step at 1 kb, which core's transformedGraph
+// hands to foldedCut
 const readWebsite = async (w, lit, context, unabridged, belowBp = 1000) => {
-  const { tables, abridged } = await file.getGraphForRange(w.refName, w.start, w.end, {
-    ...gt.CUT_PRESETS.browser,
-    unabridgedNodeLimit: GBZ_CUT_DEFAULTS.limit,
-    context,
-    ...unabridging(unabridged),
-  })
-  const unfolded = loadGraph(tables, `${w.refName}:${w.start}-${w.end}`)
+  const { unfolded, abridged } = await reads.panbandageCut(w, { context, ...unabridging(unabridged) })
   const cut = foldedCut(unfolded, belowBp, { region: { start: w.start, end: w.end } })
   return cut.foldRefusal !== undefined || !cut.threadEvents
     ? { abridged, refusal: cut.foldRefusal ?? 'nothing to fold', unprinted: true }
     : cut.graph.nodes.length > FOLDED_NODE_LIMIT
       ? { abridged, refusal: `the window folds to ${cut.graph.nodes.length} nodes, over ${FOLDED_NODE_LIMIT}` }
-      : { abridged, unfolded, fold: cut, claims: await print.website(cut.graph, { refName: w.refName, start: w.start, end: w.end }, lit, abridged) }
+      : { abridged, unfolded, fold: cut, claims: await print.website(cut.graph, { refName: w.refName, start: w.start, end: w.end }, lit, abridged, cut.threadEvents) }
 }
 
 const extentOf = claims =>
@@ -404,7 +386,7 @@ const holds = (narrow, there) => {
     ? closed[1] === m[1] && closed[4] === m[4] && (m[2] === 'to' ? closed[3] : closed[2]) === m[3]
     : edge && whole
       ? whole[1] === edge[1] && (edge[2] === 'up to' ? whole[3] : whole[2]) === edge[3]
-      : site(narrow) === site(there) || lies(narrow) === lies(there)
+      : site(narrow) === site(there)
 }
 // the haplotypes another read holds walking 1 bp or more of a stretch, the
 // reference among them, by the names a hover gives them: what a reference node
@@ -780,7 +762,9 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
         listStrings(route, id, claims)
         const hollow = hollowOf(a.abridged)
         const again = (win, context, unabridged) => attempt(read(win, context, unabridged))
-        const [b, d] = [await again(wide, gt.CUT_PRESETS.browser.context, new Set()), await again(w, deepContext, hollow)]
+        // a gate window has no wider read of its own: its zoomed reads are
+        const b = wide.start === w.start && wide.end === w.end ? a : await again(wide, gt.CUT_PRESETS.browser.context, new Set())
+        const d = await again(w, deepContext, hollow)
         const f = hollow.size > 0 ? await again(w, gt.CUT_PRESETS.browser.context, hollow) : undefined
         const bare = hollow.size > 0 ? await again(w, 0, new Set()) : undefined
         if (f) t.hollowReads++

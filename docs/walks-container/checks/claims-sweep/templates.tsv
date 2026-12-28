@@ -5,21 +5,22 @@
 # key headings "Node thickness" and "Link thickness" are listed under the width keys they head. Rows from bandage-core
 # 26.0.3 and @gmod/gfa-tabix 13.2.2 name rows of inventory-26.tsv (bc26-*, gt13-*), as do bandage-core 29.0.0's words
 # for them (bc29-*).
-# jb2hubs' word for a place a row's haplotypes have no call at is "no call" ("No call here" on its mark); the rows
-# with "not aligned" ("Not aligned here"), its word before, stay until the page on genomes.jbrowse.org and jb2hubs'
-# main both say "no call". So too its words for a haplotype left out for such a place: "no call at part of this
-# window" ("3 have no call at part of this window"), where it said "aligned to only part of this window".
+# What a haplotype's walk does is "skips" and "adds". It can have elsewhere what it skips, so "deletion" and "insertion"
+# stand only in rows that quote an outside source: an allele's card, and an inserted element or a deletion that a paper
+# describes. A stretch that a row's haplotypes have no call over is "unknown" ("Unknown here" on its grey block), since a
+# call is what variant calling makes.
 # jb2hubs' page (hubsPage.mjs) lists each string as "[place] template", its place the element and attribute it is
 # shown or spoken in (template.mjs pageTemplate). A row's name, its hover and its label read its list as {changes}
-# where each item is a change, a state ("no call", "another route"), a cited allele or an item's edge words after
-# it, any of them placed with " at ", and "and {n} more changes" holds its number to "change" or "changes"; its
+# where each item is a change, "unknown", a cited allele or an item's edge words after
+# it, any of them placed with " at ", "unknown at" once for all its places, and ", and {n} more changes" holds its number
+# to "change" or "changes"; its
 # hover and label end ", {hap} among them". An item or agreement outside this grammar leaves the string as its plain
 # template, unlisted. Its rows have two more
 # columns. "holds": truth:<checks>, where each check named compares every number in the template to the walk file's
 # own per-haplotype data; consistency:<checks>, where they only compare it to the page's other strings, to the same
 # claim in another read or to the page's own settings; or none. A template takes the weakest of its numbers'.
 # "outside the sweep": jb2hubs' scripts/checkPangenomeGraphs.mjs, run by hand in a browser on HPRC's examples,
-# holds each row's members to the walk file, the sizes and deletion/insertion words of row names and the reference
+# holds each row's members to the walk file, the sizes and "skips" and "adds" of row names and the reference
 # row's route, and fails on any count beside a row. The plugin's and panbandage's rows have no holds column yet: the sweep counts them as
 # unassessed.
 # The page states no count or share of haplotypes, no headline or reading sentence and no allele card carriers
@@ -68,13 +69,17 @@
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
 #                   28.4.0's for under 98%; "{gene} · {n} of {bp}", how much, from bandage-core before 28.4.0
 #   pageAbridged    "{n} haplotypes are drawn in part by length alone" counts the haplotypes the fold lists,
-#                   which the page's own read of the walk file abridged; its hover splits them into those with a
-#                   call here, not read whole and with no call, each held to the walk file
+#                   which the page's own read of the walk file abridged; its hover splits them into those
+#                   read here, with a call, not read whole and unknown, each held to the walk file
 #   pageGraph       the graph's caption: "The graph leaves out changes under {bp}, which the rows count from
 #                   {bp}." its first size the drawing's own fold threshold, its second the read's floor (pageFloor);
-#                   "Drawn from the {n} haplotypes with a call here; with all {n} …" those placed and read whole,
+#                   "Drawn from the {n} haplotypes read here; with all {n} …" those placed and read whole,
 #                   and every haplotype of the read
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
+# The label of a branch of a fold (bandage-core 42) reads one size, or the least and most of a cluster, as {bp}, its
+# haplotypes, alone or of those spanning it, as {haplotypes}, and those the list of moved copies names as {some}. Every
+# number of a skip's and of added sequence's is held to the walk file by labels.mjs. An inversion's, a repeat's, a
+# junction's and an out-of-order stretch's are held by nothing (inversions.mjs holds the inversions of a figure).
 # template	inventory row	names the drawn window	holds	outside the sweep
 %: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
@@ -94,17 +99,20 @@ Edge: {n}- → {node}+	bc-hover-edge	no
 GRCh38 {range} (rank {n})	host-hover-folded	no
 a lane is the haplotypes that take one drawn route	bc-thread-lane-key	yes
 and {n} more threads	host-hover-folded	no
-deletion {bp}, {n} of {n}	gf-deletion	no
-deletion {bp}, {n} of {n}, continues past the window	gf-open-deletion	yes
+skips {bp}, {haplotypes}	bc42-label	no
+skips {bp}, {haplotypes}; {some} may have it near by	bc42-label	no
+adds {bp}, {haplotypes}	bc42-label	no
+skips {bp}, adds {bp}, {haplotypes}	bc42-label	no
+breakpoint: skips {bp}, {haplotypes}	bc42-label	no
+breakpoint: skips {bp}, {haplotypes}; {some} may have it near by	bc42-label	no
+breakpoint: adds {bp}, {haplotypes}	bc42-label	no
+breakpoint: skips {bp}, adds {bp}, {haplotypes}	bc42-label	no
+inversion {bp}, {haplotypes}	bc42-label	no
+inversion {bp}, continues past the window, {haplotypes}	bc42-label	yes
+out-of-order {bp}, {haplotypes}	bc42-label	no
+repeat {bp}, {haplotypes}	bc42-label	no
+junction {bp}, {haplotypes}	bc42-label	no
 depth {n}	host-hover-node,bc-width-keys	no
-in place of GRCh38 {range}	bc-replaced-stretch,bc-open-span	no
-inserted after {ref}:{n}	bc-replaced-stretch,bc-open-span	no
-insertion about {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
-insertion about {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
-insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}	gf-cluster-size	no
-insertion {bp} to {bp} (cluster of {n} lengths), {n} of {n}, continues past the window	gf-cluster-size	yes
-insertion {bp}, {n} of {n}	gf-insertion	no
-insertion {bp}, {n} of {n}, continues past the window	gf-open	yes
 inversion {bp}, {n} of {n}	gf-inversion	no
 inversion {bp}, {n} of {n}, continues past the window	gf-inversion-open	yes
 link	bc-skip-keys	no
@@ -189,11 +197,7 @@ all of the haplotypes drawn	bc-shares	yes
 {n} haplotype: {bp} of smaller differences not drawn, in each	bc-thread-line	no
 {n} or fewer haplotypes	bc-width-keys	no
 {bp}, GRCh38 {range}	host-hover-folded	no
-{bp}, in place of GRCh38 {range}	host-hover-folded	no
-{bp}–{bp}, in place of GRCh38 {range}	host-hover-folded	no
 skips {bp} of GRCh38 {range} past the region's edge	host-hover-folded	no
-{bp}, inserted after {ref}:{n}	host-hover-folded	no
-{bp}–{bp}, inserted after {ref}:{n}	host-hover-folded	no
 {ref}, ends at {n}; continues past the left edge	host-hover-folded	no
 {ref}, starts at {n}; continues past the right edge	host-hover-folded	no
 {ref}, continues past both edges	host-hover-folded	no
@@ -241,9 +245,7 @@ a length beside a line: how much sequence off {ref} its haplotypes carry; a rang
 {bp}	host-hover-folded	no
 {bp}, between {ref}:{n} and {n}	bc26-between	no
 {bp}–{bp}, between {ref}:{n} and {n}	bc26-between	no
-deletion of {bp} from {ref}	bc26-deletion-hover	no
 not on {ref}	bc26-site-off	no
-deletion from {ref}	bc26-deletion-key	no
 skips {bp} of {ref}	bc29-skip-hover	no
 off {ref}'s path	bc29-off-path	no
 skips part of {ref}	bc29-skip-key	no
@@ -286,7 +288,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a@title] One lane per row's haplotype against the reference, the picked row's on top	hubs-answer	no	none	
 [a@title] The same rows in JBrowse	hubs-answer	no	none	
 [span.ui-lane-name] {changes}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name] {changes} and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] {changes}, and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
 [figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
 [figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
@@ -296,11 +298,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [img@alt] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
 [img@alt] Graph of {range} lit in the colours of their rows: the haplotypes of the rows of {hap}.	hubs-graph	no	truth:pageRegion	
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
-[li] deletion	hubs-legend	no	none	
-[li] insertion	hubs-legend	no	none	
+[li] skips	hubs-legend	no	none	
+[li] adds	hubs-legend	no	none	
 [li] longer sequence here	hubs-legend	yes	none	
-[li] not aligned, or another route	hubs-legend	no	none	
-[li] no call	hubs-legend	no	none	
+[li] unknown	hubs-legend	no	none	
 [li] shorter sequence here	hubs-legend	yes	none	
 [li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
@@ -310,23 +311,21 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-gene] {gene}	hubs-genes	no	none	
 [span.ui-lane-name] No change of {bp} or more	hubs-row-name	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] Genes	hubs-genes	no	none	
-[span.ui-mark.deletion@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] adds {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement.even@title] {bp} replaced by {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.uncalled@title] Not aligned here	hubs-mark-hover	yes	truth:pageRows	
-[span.ui-mark.uncalled@title] No call here	hubs-mark-hover	yes	truth:pageRows	
+[span.ui-mark.uncalled@title] Unknown here	hubs-mark-hover	yes	truth:pageRows	
 [span.ui-tick] {contig} Mb	hubs-ruler	no	none	
 [span.ui-tick] {n}	hubs-ruler	no	truth:pageRuler	
 [svg text] {n} sites under {bp} folded, {n} carried by most haplotypes	bc-threadfold-key	no	consistency:foldScope	
 [svg text] continues outside the region	bc26-line-end	no	none	
 [svg text] link direction	bc32-link-heads	no	none	
 [svg text] link goes back or turns strand	bc403-link-heads	no	none	
-[svg text] deletion from {ref}	bc26-deletion-key	no	none	
 [svg text] skips part of {ref}	bc29-skip-key	no	none	
 [svg text] skips {ref} past the region's edge	bc29-skip-key	no	none	
 [svg text] turns to read {ref} backwards	bc32-turn-key	no	none	
@@ -344,12 +343,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] {loop gene}	hubs-loop-genes	no	consistency:pageGenes	
 [svg text] {gene} +{n}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} (partly in view) +{n}	hubs-graph-genes	no	consistency:pageGenes	
-[span.ui-mark.deletion@title] {bp}–{bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {bp}–{bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] adds {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp}–{bp} replaced by {bp}–{bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} insertion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.replacement@title] {bp} deletion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] adds {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.replacement@title] skips {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.duplication@title] {bp} duplication	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.duplication@title] {bp} replaced by {bp}	hubs-mark-hover	no	truth:pageRows	
 [span.ui-mark.inversion@title] {bp} inversion	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -358,7 +357,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.inversion@title] {bp} inversion, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [li] duplicated stretch	hubs-legend	no	none	
 [li] inversion	hubs-legend	no	none	
-[li] realigned: the sequence aligns elsewhere	hubs-legend	no	none	
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
 [summary] One haplotype of each row	hubs-graph	no	none	
@@ -383,16 +381,16 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-sub] {example about}	hubs-answer	no	none	
 [h2] {title}	hubs-answer	no	none	
 [span.ui-gene-label] {gene}	hubs-answer	no	none	
-[span.ui-mark.deletion@title] {allele} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {allele} (skips {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {allele} ({bp} replaced by {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.insertion@title] {allele} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {allele change} ({bp} deletion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {allele} (adds {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] {allele change} (skips {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {allele change} ({bp} replaced by {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [p[aria-live]] {gene}.	hubs-answer	no	none	
 [h2] {gene}	hubs-answer	no	none	
 [span.ui-sub] {example about}, {range}	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes at {gene} run past {range} so the map reads on to where they end.	hubs-answer	yes	truth:pageRegion	
-[span.ui-mark.insertion@title] {allele change} ({bp} insertion)	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.insertion@title] {allele change} (adds {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [a] Hughes et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Genet	hubs-allele	no	consistency:pageAlleles	
@@ -405,7 +403,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Maeda et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nature	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Haptoglobin's Hp2 allele carries an intragenic duplication that a crossover between two {allele change} genes made.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38 is Hp2, so a haplotype drawn with a {change} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38 is Hp2, so a haplotype that {change} here is {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype that has the gene adds it here, in the rows named {allele change}.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Dogs with a black saddle lack the first exon the gene uses during hair growth, and so does canFam4, a German Shepherd, so a haplotype that has the exon adds it here.	hubs-allele	no	consistency:pageAlleles	
 [a] Gaedigk et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Am J Hum Genet	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of the entire {gene} gene.	hubs-allele	no	consistency:pageAlleles	
@@ -423,10 +423,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] People with no copy lack the glutathione transferase activity on trans-stilbene oxide that the gene encodes.	hubs-allele	no	consistency:pageAlleles	
 [a] Sprenger et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Pharmacogenetics	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} deletion of GSTT1, made by recombination between the near-identical stretches that flank it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] People with two copies have no glutathione transferase theta activity.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so a haplotype drawn with a {change} here has the gene.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38's chromosome {n} is the deleted allele and holds GSTT1 only on an alternate contig, so the gene is drawn here as an insertion, in the rows named {allele change}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common CFH haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
 [span] ·	hubs-allele	no	none	
 [a] Parker et al.	hubs-allele	no	consistency:pageAlleles	
@@ -470,8 +468,8 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] The traditional variety {sample} has the gene.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The reference genome and many modern varieties that do badly in such soil lack it.	hubs-allele	no	consistency:pageAlleles	
 [a] Rimbault et al.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {change} {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {change} beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} deletion {bp} past SMAD2 goes with smaller body size across dog breeds, and is inherited together with a {bp} deletion beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A {bp} deletion {bp} past {gene} goes with smaller body size across dog breeds, and is inherited together with a {bp} deletion beside it. canFam4, a German Shepherd, has neither.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The two lie {bp} apart, so a haplotype with both is drawn as one change of {bp}.	hubs-allele	no	consistency:pageAlleles	
 [a] Weich et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Genes	hubs-allele	no	consistency:pageAlleles	
@@ -484,7 +482,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Bannasch et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Ecol Evol	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {gene} sets where a dog's coat is yellow and where it is black.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Dogs with a black saddle lack the first exon the gene uses during hair growth, and so does canFam4, a German Shepherd, so a haplotype with the exon is drawn as an insertion.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] Yellow dogs and white Arctic wolves share a form with the exon that probably came from an extinct canid.	hubs-allele	no	consistency:pageAlleles	
 [a] Samano et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Genome Res	hubs-allele	no	consistency:pageAlleles	
@@ -535,7 +532,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Bhuvaneswari et al.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Plants	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] SD1 encodes an oxidase of gibberellin biosynthesis, and the semi-dwarf sd1 alleles of the Green Revolution disable it.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Dee-geo-woo-gen's is a {change} from the middle of exon {n} to upstream of exon {n}, which shifts the frame; {sample} carries it.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Dee-geo-woo-gen's is a {bp} deletion from the middle of exon {n} to upstream of exon {n}, which shifts the frame; {sample} carries it.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] AGIS-{n} has the intact, tall allele.	hubs-allele	no	consistency:pageAlleles	
 [a] Huang et al.	hubs-allele	no	consistency:pageAlleles	
 [a] Ueda et al.	hubs-allele	no	consistency:pageAlleles	
@@ -543,9 +540,17 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-allele] The erect-panicle {allele change} allele, common to many Chinese high-yielding varieties, truncates its protein: a {bp} stretch of the fifth exon is replaced by {bp}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] The Italian cultivar {sample} carries it, and so does every erect- or semi-erect-panicle japonica among the Chinese varieties resequenced.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] AGIS-{n} has the non-erect allele.	hubs-allele	no	consistency:pageAlleles	
+[a] Shomura et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Lee et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Duan et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, Mol Plant	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] A deletion upstream of the grain-width gene qSW5/GW5 lowers its expression and widens the grain.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] It has three alleles: {sample}'s, with no deletion, an indica allele with a {bp} deletion, and Nipponbare's {bp} deletion.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] AGIS-{n} is a Nipponbare, so the map draws the other two as gains.	hubs-allele	no	consistency:pageAlleles	
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {bp} deletion, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-mark.deletion@title] {bp} deletion, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-mark.deletion@title] skips {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [p.ui-error] Even with differences under {bp} left out, this window's graph has {n} nodes, too tangled to read; the page draws at most {n}.	hubs-answer	yes	none	
 [p.ui-error] The map above lists its haplotypes' changes.	hubs-answer	no	none	
 [svg text] a thread per pass through a node	bc-thread-lane-key	no	none	
@@ -589,28 +594,32 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] at GL7 / GW7, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dt] Rows	hubs-method	no	none	
 [dt] Terms	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk covers that stretch of GRCh38 twice or not at all, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [dd] minigraph {n}-r606, built by the JBrowse team	hubs-method	no	none	
 [dd] GRCm39	hubs-method	no	none	
 [dd] {n} assemblies of {n} inbred and wild-derived Mouse Genomes Project strains; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] The graph records no paths, so each assembly was mapped back onto it with minigraph --call	hubs-method	no	none	
 [dd] The graph records no paths, so each assembly was mapped back onto it with minigraph --call, and each call was checked against the assembly's own sequence	hubs-method	no	none	
-[dd] A haplotype is one assembly; no call means it does not align across that site	hubs-method	no	none	
-[dd] A haplotype is one assembly; no call means it does not align well across that site, there is a gap in the assembly or in GRCm39 there, or another change lies too close to tell the two apart	hubs-method	no	none	
+[dd] A haplotype is one assembly; unknown means it does not align across that site	hubs-method	no	none	
+[dd] A haplotype is one assembly; unknown means it does not align well across that site, there is a gap in the assembly or in GRCm39 there, or another change lies too close to tell the two apart	hubs-method	no	none	
 [dd] minigraph, built by Leonard et al. {n}	hubs-method	no	none	
 [dd] ARS-UCD1.{n}	hubs-method	no	none	
 [dd] Eight taurine and indicine cattle breeds, yak, bison and gaur; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] Read from vg deconstruct's calls of each assembly's path through the graph	hubs-method	no	none	
 [dd] Read from vg deconstruct's calls of each assembly's path through the graph, each checked against the assembly's own sequence	hubs-method	no	none	
 [dd] TAIR10.{n}, GCF_000001735.{n}	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of TAIR10.{n}, or crosses a gap in the assembly, a gap in TAIR10.{n} or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of TAIR10.{n}, or crosses a gap in the assembly, a gap in TAIR10.{n} or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk covers that stretch of TAIR10.{n} twice or not at all, or crosses a gap in the assembly, a gap in TAIR10.{n} or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [dd] {n} {n} Genomes Plus Phase {n} accessions; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] dm6, GCF_000001215.{n}	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of dm6, or crosses a gap in the assembly, a gap in dm6 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of dm6, or crosses a gap in the assembly, a gap in dm6 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk covers that stretch of dm6 twice or not at all, or crosses a gap in the assembly, a gap in dm6 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [dd] {n} NCBI assemblies: the DSPR founders and Oregon-R, Bloomington marker stocks, three single-fly HiFi strains and Canton S; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] AGIS-{n}, GCF_034140825.{n}	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk covers that stretch of AGIS-{n} twice or not at all, or crosses a gap in the assembly, a gap in AGIS-{n} or a part of the assembly that the graph left out	hubs-method	no	none	
 [dd] {n} NCBI assemblies: cultivated indica, japonica and aus, weedy and wild rice; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
 [dd] Micro-Tom, GCF_036512215.{n}	hubs-method	no	none	
 [dd] {n} NCBI assemblies: six cultivated lines, their red-fruited wild relatives and seven green-fruited wild species; {n} haplotypes, one per assembly	hubs-method	no	none	check-pangenome-assets
@@ -618,23 +627,24 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] canFam4	hubs-method	no	none	
 [dd] {n} NCBI assemblies of {n} dogs, two wolves and two dingoes; {n} haplotypes: two from each of {n} samples, one from each of {n}	hubs-method	no	none	check-pangenome-assets
 [dd] the Greenland wolf mCanLor1, the same wolf as {sample}; at AMY2B, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out	hubs-method	no	none	
-[dd] A haplotype is one assembled copy of a genome; no call means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of canFam4	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of canFam4, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
+[dd] A haplotype is one assembled copy of a genome; unknown means its walk covers that stretch of canFam4 twice or not at all, or crosses a gap in the assembly, a gap in canFam4 or a part of the assembly that the graph left out, or skips a stretch that the assembly has near by	hubs-method	no	none	
 [summary] {n} haplotype is drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
 [summary] {n} haplotypes are drawn in part by length alone	hubs-graph	no	consistency:pageAbridged	
-[summary@title] {n} with a call here, {n} not read whole here and {n} with no call here	hubs-graph	yes	consistency:pageAbridged	
+[summary@title] {n} read here, {n} not read whole here and {n} unknown here	hubs-graph	yes	consistency:pageAbridged	
 [figcaption.ui-hint] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
-[figcaption.ui-hint] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
-[figcaption.ui-hint] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[figcaption.ui-hint] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[figcaption.ui-hint] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [img@alt] Each thread is one route through the graph and the haplotypes that take it.	hubs-graph	no	none	
-[img@alt] Drawn from the {n} haplotype with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
-[img@alt] Drawn from the {n} haplotypes with a call here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[img@alt] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[img@alt] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [p.ui-error] This stretch of the graph is too large to draw.	hubs-answer	no	none	
 [button.ui-lane@aria-label] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] {changes} and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name@title] {changes} and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name@title] {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [button.ui-lane@aria-label] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs

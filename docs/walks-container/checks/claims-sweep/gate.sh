@@ -2,7 +2,8 @@
 # gate.sh [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <jb2hubs website dir>]: the claims sweep's fast gate. Installs the
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
-# Plain: the plugin's two fold routes and panbandage's. --hubs: jb2hubs' rows and graph, read from that checkout
+# Plain: the plugin's two fold routes and panbandage's, and what their hovers say of a skip and of added sequence at the
+# windows of every species (labels.mjs), read from WALKS_DIR (default WALKS' own folder) or where they are hosted. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>, one
@@ -178,6 +179,42 @@ plain() {
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
   hollowbp
   inversions
+  labels
+}
+# what the hovers say of a skip and of added sequence (labels.mjs), and cores that must go red in copies of the stack, each
+# on its own check: one that says "deletion", one whose sizes are a tenth too long, one that counts a haplotype too many, one
+# that names the place 100 bp off, one that has one more span it, and one that counts who stands on any line of the list
+labels() {
+  local p chr1=GRCh38#0#chr1:146949994-146999994
+  # the other species' walk files stand beside human's, or are read where they are hosted
+  [ ! -f "${WALKS:-}" ] || export WALKS_DIR=${WALKS_DIR:-$(dirname "$WALKS")}
+  for p in 0 1 2 3; do node --max-old-space-size=3000 "$here/labels.mjs" "$work" "$p/4" > "$work/labels.$p.log" 2>&1 & done
+  wait
+  for p in 0 1 2 3; do grep -v '^ok ' "$work/labels.$p.log" | sed 's/^/labels: /'; done
+  [ "$(grep -l '^PASS: ' "$work"/labels.[0-3].log | wc -l)" = 4 ] || status=1
+  labelplant words bandage-core '.replace(/^deletion /, "skips ")' '' "$chr4"
+  labelplant size graph-fold 'const own = Math.max(insertedBp, deletedBp);' 'const own = Math.round(1.1 * Math.max(insertedBp, deletedBp));' "$chr4"
+  labelplant who graph-fold "? plural(haplotypes, 'haplotype')" "? plural(haplotypes + 1, 'haplotype')" "$chr4"
+  labelplant place bandage-core 'regionLabel(skip)' 'regionLabel({ ...skip, start: skip.start - 100 })' "$chr4"
+  labelplant spanning bandage-core 'counted < besideReference ? counted :' 'counted < besideReference ? counted + 1 :' "$chr7"
+  labelplant list bandage-core 'movedCopies.filter(holds).flatMap' 'movedCopies.flatMap' "$chr1"
+}
+# <check> <package> <text> <text in its place> <window id>
+labelplant() {
+  local key=$1 package=$2 from=$3 to=$4 at=$5 got=0 dir=$work/plant-label$1 files red
+  mkdir -p "$dir"
+  cp -a "$work/node_modules" "$dir/node_modules"
+  files=$(grep -rlF --include='*.js' -- "$from" "$dir"/node_modules/.pnpm/@jbrowse+"$package"@*/node_modules/@jbrowse/"$package"/ || true)
+  if [ -z "$files" ]; then
+    echo "plant label$key: this $package has no such line"
+    planted=0
+    return
+  fi
+  while read -r file; do FROM=$from TO=$to perl -0pi -e 's/\Q$ENV{FROM}\E/$ENV{TO}/' "$file"; done <<< "$files"
+  node --max-old-space-size=3000 "$here/labels.mjs" "$dir" 0/1 "$at" > "$work/plant-label$key.log" 2>&1 || got=$?
+  red=$(grep -c "^  red [a-z ]*\b$key\b" "$work/plant-label$key.log" || true)
+  echo "plant label$key: exit $got, $red labels red on $key at $at"
+  [ "$got" = 1 ] && [ "$red" -gt 0 ] || planted=0
 }
 # the lengths and counts inversions' labels print (inversions.mjs), and three cores that must go red, in copies of the
 # stack: one that prints how many take the links, one that prints a fifth too long, and one that prints how many read the stretch backwards, which only the way contigs run
@@ -263,8 +300,14 @@ if [ -n "$hubs" ]; then
   amy1=GRCh38#0#chr1:103610000-103760000
   # GSTT1: eight rows, three of them a 2.2 kb inversion
   gstt1=GRCh38#0#chr22:23900000-24050000
-  # rows refused with graphs withheld: SMN's draws 45 of 443 aligned, NPHP1's is one path drawing a quarter
+  # rows refused with graphs withheld: SMN's draws 45 of 443 aligned, and the other is one path that holds every haplotype
   smn=GRCh38#0#chr5:70910000-70970000
+  straight=GRCh38#0#chr22:32125532-32145532
+  # 13 haplotypes aligned, each with a stretch of its own that the graph lacks, so in no row
+  scattered=GRCh38#0#chr8:85740000-85780000
+  # DEFB: rows, and no launch into JBrowse, so no graph
+  defb=GRCh38#0#chr8:7850000-7930000
+  # NPHP1: 335 haplotypes unknown from 15 kb in to the window's end
   nphp1=GRCh38#0#chr2:110080000-110210000
   # FLNA: its allele card, and its 38 kb inversion's row
   flna=GRCh38#0#chrX:154340000-154440000
@@ -277,6 +320,14 @@ if [ -n "$hubs" ]; then
   sva=GRCh38#0#chr6:33050000-33070000
   # where every haplotype has the 22 kb that the graph has it skip 24 kb before this window: 68 have no other change
   copyalone=GRCh38#0#chr11:1937667-1941867
+  # 8 kb that 122 haplotypes skip and have further on, in the row of a change of theirs: no one has a change there
+  copybeside=GRCh38#0#chrX:52112734-52124783
+  # 309 haplotypes that skip 16 kb and have them near by. 126 of them have one more base that differs in the list's stretch
+  copybases=GRCh38#0#chr19:39864408-39916788
+  # 445 haplotypes unknown at two places
+  twoplaces=GRCh38#0#chr14:23970445-24018044
+  # what runs past this window's start is a stretch without a call alone
+  copypast=GRCh38#0#chrX:104010000-104050000
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -295,10 +346,11 @@ if [ -n "$hubs" ]; then
   if grep -rqF 'partly in view' "$hubs/node_modules/@jbrowse/bandage-core/dist/labelLayout.js" 2>/dev/null; then
     plant genelength genelength forms off "$cfh" 'forms|page|page:gene-coverage'
   fi
-  # the genes named on loops, where the page names them
+  # the genes named on loops, where the page names them: one that all five haplotypes read have. Each plant stands
+  # where its fault shows by that rule: all five have LINC01150, which codes for nothing, at chr11:1.89 Mb
   if [ -f "$hubs/src/pangenome/pangenomeHaplotypeGenes.ts" ]; then
-    plant looppseudo looppseudo forms off 'GRCh38#0#chr11:3241206-3384710' unlisted
-    plant loopdoubt loopdoubt forms off 'GRCh38#0#chr22:42120000-42140000' unlisted
+    plant looppseudo looppseudo forms off 'GRCh38#0#chr11:1880000-1955000' unlisted
+    plant loopdoubt loopdoubt forms off 'GRCh38#0#chr7:73076774-73126774' unlisted
   fi
   page graphfloor graphfloor "$chr4" floor
   page graphfold graphfold "$chr4" graph-fold
@@ -329,7 +381,9 @@ if [ -n "$hubs" ]; then
   caseplant nowalked nowalked row-members
   # a run over contig the read did not load states no change: its haplotypes are not read whole
   caseplant unloadedwhole unloadedwhole row-members
-  # the first row exactly the haplotypes with no change of the floor or more
+  # the first row exactly the haplotypes with no change of the floor or more, drawn where there is one and only there
+  # (emptyfirst, below)
+  page firstgone firstgone "$leftout" first-row
   page netonly netonly "$chr2pieces" first-row
   caseplant samelength samelength first-row
   caseplant halffloor halffloor row-change
@@ -346,6 +400,33 @@ if [ -n "$hubs" ]; then
   # row where the graph draws it, 1 kb or more, and only there
   caseplant marginfloor marginfloor row-members
   caseplant nomargin nomargin row-members
+  # a row is grey over every stretch that its haplotypes have no call over, of the floor or more wherever it lies and of any
+  # size where others change, and over nothing they have a call at. Its name says where the stretch starts and, to the bp,
+  # ends, and those that start or end further apart than the floor are rows of their own
+  page greyread greyread "$chr4" row-uncalled
+  # of a place that others change, only what keeps a haplotype from a call there, and a change of its own that lies across
+  # that is under the grey whole, since no row lists it
+  caseplant placebare placecalled row-uncalled
+  caseplant twicepast twicepast row-uncalled
+  caseplant twicebare twicebare row-uncalled
+  caseplant seamcalled seamcalled row-uncalled
+  caseplant changebare changebare row-told
+  if [ -n "${list_of[hprc]:-}" ]; then
+    page greygone unknownalike "$copybeside" row-uncalled
+    # AMY1, whose haplotypes walk parts of others' places twice: with a call taken there too few are in a row
+    page placecalled placecalled "$amy1" complex
+    page wholeplace wholeplace "$kir" row-uncalled
+    page listedbase listedbase "$copybases" row-uncalled
+    # nor a name to the bp where one figure more than the ruler's tells it from the others
+    page tobase tobase "$amy1" row-finer
+    # nor do changes run past a window where only such a stretch does
+    page pastnocall pastnocall "$copypast" region-widened
+  fi
+  page nocallend nocallend "$leftout" row-name
+  # each of the places that a row says it is unknown at, and none of them finer than tells the row from the others
+  page wrongplace wrongplace "$twoplaces" row-name
+  page finealways finealways "$twoplaces" row-finer
+  page nocallspots nocallspots "$leftout" row-members
   # contig the graph lacks, or N in the reference, states no change
   page leftoutchange leftoutchange "$leftout" row-members
   # a copy the graph moved is no loss: by the dataset's hosted list, which names the haplotypes, or by the stretches of
@@ -354,7 +435,8 @@ if [ -n "$hubs" ]; then
   if [ -n "${list_of[hprc]:-}" ]; then
     page listnameout listnameout "$hbg" row-members
     page listnamein listnamein "$sva" row-members
-    page unknownalike unknownalike "$copyalone" complex
+    page unknownalike unknownalike "$copyalone" first-row
+    page emptyfirst emptyfirst "$copyalone" first-row
     caseplant unknownrow unknownalike first-row
     # the page may not go by a list it can't read, nor may the gate pass without one, nor the page forget to name it
     mkdir "$work/nolists"
@@ -362,9 +444,9 @@ if [ -n "$hubs" ]; then
     LISTS=$work/nolists plant nolist none forms off "$hbg" 'forms|window|read:lost'
     plant listunasked listunasked forms off "$hbg" 'forms|page|read:lost'
   fi
-  page referencegap referencegap "$refn" complex-rows
+  page referencegap referencegap "$refn" row-members
   # nor is a window with no row one where they are alike
-  page gappedalike gappedalike "$nphp1" complex
+  page gappedalike gappedalike "$scattered" complex
   # every row drawn where there are at most COMPLETE_PANEL_SIZE
   caseplant capcliff capcliff rows-drawn
   # a place a haplotype passes twice has no call
@@ -374,8 +456,8 @@ if [ -n "$hubs" ]; then
   # at chr4, and rows beside it at chr16. Beside rows the graph is drawn unless refused, over 25 nodes or not (KIR):
   # rows withheld for its nodes, or the graph withheld. A refused graph taken for one that failed (AMY1). With rows
   # refused, no graph the page asks for and must not draw, of 42 nodes (chr1:146.95 Mb), no row lit and no caption of
-  # lit threads (chr8:0.2 Mb), no graph of one path (NPHP1, which also draws a quarter of its haplotypes, so one path alone is unplanted) or of
-  # under nine tenths of those aligned (SMN), and no Multiway synteny link, pointer or allele card. The two gate
+  # lit threads (chr8:0.2 Mb), no graph of one path (chr22:32.13 Mb) or of under nine tenths of those aligned (SMN), and
+  # no Multiway synteny link, pointer or allele card. The two gate
   # windows that draw a graph beside the message (chr8:0.2 Mb, chr22:50.79 Mb at half width) have every haplotype
   # read whole, so a graph drawing one not read whole (complexcut) is unplanted
   page complexunplaced complexunplaced "$ugt2b17left" complex
@@ -397,8 +479,12 @@ if [ -n "$hubs" ]; then
   # and by region, where its rows stand: lanes read off the walks, which the page closes there
   ! grep -q 'walkLanesWrong' "$hubs/src/pangenome/pangenomeLinks.ts" ||
     page laneswrong laneswrong "$amy1" lanes-wrong
+  # a lane of a row's haplotype has the whole window: none for a row that is unknown up to an edge, and one for each other
+  page edgelane edgelane "$nphp1" lanes-edge
+  page edgelanefold edgelane "$defb" lanes-edge
+  page lanegone lanegone "$chr4" lanes-rows
   page pointer pointer "$chr16" removed
-  page onepath onepath "$nphp1" complex-graph
+  page onepath onepath "$straight" complex-graph
   page leavesout leavesout "$smn" complex-graph
   # an inversion's row held as any other
   page inversionsize inversionsize "$flna" row-name
@@ -413,6 +499,16 @@ if [ -n "$hubs" ]; then
   page headline headline "$chr4" removed
   page allelecard allelecard "$cfh" removed
   page countrow countrow "$chr4" removed
+  # nor may a deletion or an insertion be read off the walks: the words of a row and of the key are "skips" and "adds"
+  page oldname oldname "$chr4" removed
+  page oldkey oldkey "$chr4" removed
+  # nor is anything called: what is not known of a haplotype is "unknown"
+  page oldnocall oldnocall "$refn" removed
+  page keyswap keyswap "$chr4" row-key
+  # rows with no graph beside them say so, and nothing says that nothing draws; no hint to click a row where none lights
+  page nolaunchnote nolaunchnote "$defb" graph-refused
+  page nothingdraws nothingdraws "$defb" rows-shown
+  page hintalways hintalways "$refn" graph-unlit
   # beside a drawing that failed unrefused: rows shown as any rows, no buttons, no hint, and the error names no cause
   page unjudged unjudged "$chr4" graph-unlit
   page rowswait rowswait "$chr4" rows-shown
@@ -440,7 +536,7 @@ if [ -n "$hubs" ]; then
   on fly genedouble genedouble "$flycyp6g1wide" gene-named
   on fly allelemoved allelemoved "$flygarnet" row-place
   on fly besidegap besidegap "$flybesidegap" row-members
-  [ -n "${list_of[fly]:-}" ] || on fly movedpastedge movedpastedge "$flypastcopy" row-members
+  [ -n "${list_of[fly]:-}" ] || on fly movedpastedge movedpastedge "$flypastcopy" row-name
   # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to
   # their entries. No row there names its allele (the walks make rpm1-null and the RPS5 deletion replacements, and a
   # walk page names only a pure loss), so allelemoved has no row to move
@@ -461,10 +557,13 @@ if [ -n "$hubs" ]; then
   # a dog's gap in its assembly: written as a change, and its dog left among those with none
   doggap=canFam4#0#chr31:15625000-15655000
   doggapfirst=canFam4#0#chr7:9218000-9248000
+  # 10.2 kb that Wolf_GW#1 adds beside a gap in its assembly, where others skip 210 bp over both
+  dogbesidegap=canFam4#0#chr12:58040058-58060057
   if grep -q 'run\.gap' "$hubs/src/pangenome/pangenomeWalkForms.ts"; then
     on dog gapchange gapchange "$doggap" row-name
     on dog gapreference gapreference "$doggapfirst" row-members
   fi
+  on dog dogwholeplace wholeplace "$dogbesidegap" row-told
 else
   plain
 fi

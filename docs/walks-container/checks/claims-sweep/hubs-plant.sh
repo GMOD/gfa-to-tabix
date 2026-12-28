@@ -10,6 +10,7 @@
 #   floor         the reference row's floor doubled: "No change of 2 kb or more" at 1 kb
 #   ruler         each ruler tick 1 Mb on
 #   widenedfrom   "changes run past {range}" names the window read, not the window asked
+#   pastnocall    "changes run past {range}" wherever the reader reads on, though only a stretch without a call runs past
 #   abridgedcount the abridged fold counts one more haplotype than it lists
 #   abridgedgroups the abridged fold's hover counts those with a call among those with no call
 #   graphfloor    the graph's caption says the rows count from twice the read's floor
@@ -20,7 +21,7 @@
 # and, each a row that is not exactly the haplotypes whose own changes read as its name, or a word of the map
 # that the walk file does not hold:
 #   moved         one haplotype of the second row drawn shown in the first
-#   figure        the first row's name a figure off ("160 bp deletion" for "~260 bp deletion")
+#   figure        the first row's name a figure off ("skips ~160 bp" for "skips ~260 bp")
 #   allele        every change named for the window's first cited allele, whether or not its haplotypes make it
 #   noplace       two rows of one name left so, without the places that tell them apart
 #   rowdrawn      the map draws one row fewer than the page holds
@@ -36,8 +37,8 @@
 #   alleletext    the allele card says of the allele what its entry does not
 #   citationyear  each allele card's citations a year later than their entries
 #   genedouble    the graph pins each gene twice, so it names more genes than the page has
-#   looppseudo    the graph names a pseudogene on a loop
-#   loopdoubt     the graph names a gene half of the haplotypes read on its loop or fewer have, with a ? no key explains
+#   looppseudo    the graph names a gene that codes for nothing on a loop
+#   loopdoubt     the graph names a gene that not each of the haplotypes read on its loop has
 #   marginfloor   a change in the 1 kb the graph is cut past the window sets its haplotype apart at the rows' floor,
 #                 though the graph folds one under 1 kb into the reference: 14 of FGF4's 25 dogs, and its rows withheld
 #   nomargin      a change in that 1 kb leaves its haplotype in the reference row, which lights its thread as it
@@ -54,25 +55,47 @@
 #   leftoutchange contig the graph lacks written as the change its length makes: "10 kb replaced by 10 kb" on 345
 #                 haplotypes at chr2:88.81 Mb, whose 10 kb there are GRCh38's own sequence
 #   referencegap  a run of N in the reference written as lost: "50 kb replaced by 1 kb" on 459 at chr2:97.44 Mb
-#   besidegap     a jump 1 bp from contig the graph lacks written as a deletion: "4.6 kb deletion" on fly's GUM_HiFi,
+#   besidegap     a jump 1 bp from contig the graph lacks written as a change: "skips 4.6 kb" on fly's GUM_HiFi,
 #                 whose contig has the 4.6 kb in the 457 kb before it
-#   movedcopy     a copy the graph moved written as lost, the list of them ignored: "4.9 kb deletion, 4.9 kb insertion" of
+#   movedcopy     a copy the graph moved written as lost, the list of them ignored: "skips 4.9 kb, adds 4.9 kb" of
 #                 217 haplotypes at HBG1 and HBG2, whose contigs have both genes in line with GRCh38
 #   listnameout   one haplotype that the hosted list of moved copies names forgotten, so said to have lost what it has
 #   listnamein    one that lacks 1 kb or more, and that no line names, taken for one that a line names
 #   listunread    a hosted list that can't be read taken for an empty one, so that each loss stands
 #   listunasked   the page asks for its rows without naming its hosted list
-#   unknownalike  a haplotype with the floor or more where it has no call, and with no change, in the first row, "No change
-#                 of 50 bp or more"
-#   movedpastedge whose copy the graph moved read off the window alone, of a dataset with no hosted list: "8.6 kb
-#                 deletion" of 14 of fly's 28 at chr3R:2.64-2.67 Mb, which have those 8.6 kb just past the window
-#   gappedalike   a window with no row counted as if its haplotypes with a gap were alike: NPHP1, where the graph
-#                 lacks over 60 kb of 331 of 457, drawn as one path with nothing said
+#   unknownalike  a stretch without a call said only where someone has a change: a haplotype with no change of its own is
+#                 in the first row, "No change of 50 bp or more", and one with a change elsewhere isn't grey there
+#   placecalled   a haplotype has a call at each place that others change, but over a stretch of the floor or more
+#   wholeplace    a haplotype with no call over part of a place that others change grey over all of it: 37 of KIR's over
+#                 112 kb, of which they are read over 98
+#   listedbase    each base that differs inside a stretch of the list of moved copies grey where others have a change, so
+#                 that 309 haplotypes alike at chr19:39.89 Mb make two rows
+#   twicepast     what a haplotype walks twice grey past the place that others change: 30 kb for a change of 60 bp in it
+#   twicebare     what it walks twice left bare in a place that holds all of it and has no call for another reason
+#   changebare    a change that a stretch without a call overlaps, and so no row lists, left bare beside the grey
+#   seamcalled    a call taken to cross the point at which one of a haplotype's contigs ends and the next starts
+#   greyread      each row grey over the first tenth of the window too, whatever its haplotypes have there
+#   nocallend     "unknown at 88,807,587–88,817,607" with an end a base too far
+#   wrongplace    the second of the places that "unknown at" names 20 kb further on
+#   tobase        a name goes from the ruler's places to the bp, though one figure more tells its row from the others
+#   finealways    a name's places to one figure more than the ruler's where the ruler's tell its row from the others
+#   nocallspots   every stretch without a call taken for one place, so that haplotypes with none over different stretches share
+#                 a row
+#   movedpastedge whose copy the graph moved read off the window alone, of a dataset with no hosted list: "skips 8.6 kb"
+#                 of 14 of fly's 28 at chr3R:2.64-2.67 Mb, which have those 8.6 kb just past the window
+#   gappedalike   a window with no row counted as if its haplotypes with a gap were alike: chr8:85.76 Mb, where each of the 13
+#                 aligned has a stretch of its own that the graph lacks, drawn with nothing said
+# and, a first row that says something of no one, or that is not there though someone is in it:
+#   emptyfirst    the row of those with no change drawn with nobody in it, as before 27 December
+#   firstgone     no such row, though a few haplotypes have no change
+# and, a lane in the page's fold and in JBrowse that isn't one of a row's haplotypes over the whole window:
+#   edgelane      a lane for a row that is unknown up to an edge of the window, where the lane ends or is another copy
+#   lanegone      no lane for the first of the other rows
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
 #   samelength    a stretch replaced by one as long never listed, whatever its length
-#   halffloor     a run listed where a side of it reaches half the floor: a row of 600 bp deletions at a 1 kb floor
+#   halffloor     a run listed where a side of it reaches half the floor: a row of those that skip 600 bp at a 1 kb floor
 # and, a joined run one change of its summed sides, alike changes at one place apart where 50 bp or more lies between:
 #   evenlook      every replacement drawn as the outline, its two written sizes equal or not
 #   swapmember    the first member of each row whose change joins several departures swapped for HG01346#1, which has no
@@ -80,16 +103,16 @@
 #   keyalways     the outline's key line on every map, an outline drawn or not
 #   zeroname      a stretch in a row's name placed by its 0-based start
 #   jitter50      alike changes at one place one item only where starts and ends lie under 50 bp apart: chr7:73.05 Mb's
-#                 one 28 kb deletion, its start jittering up to 190 bp, four rows
-#   oneplace      alike changes at one place one item wherever they lie: CYP2D6's 4 inserting 14 kb at 42,134,095 in the
-#                 row of 38 inserting it 8 kb to the left, drawn at their start
+#                 one skip of 28 kb, its start jittering up to 190 bp, four rows
+#   oneplace      alike changes at one place one item wherever they lie: CYP2D6's 4 adding 14 kb at 42,134,095 in the
+#                 row of 38 adding it 8 kb to the left, drawn at their start
 #   runningend    alike changes at one place one item while each starts under 50 bp past the end of those before it,
-#                 not where starts and ends lie within 500 bp: deletions of two overlapping tandem copies share a row
-#   capcliff      a map of exactly COMPLETE_PANEL_SIZE rows draws only the commonest 7: PGA's 38 kb deletion row hidden
+#                 not where starts and ends lie within 500 bp: skips of two overlapping tandem copies share a row
+#   capcliff      a map of exactly COMPLETE_PANEL_SIZE rows draws only the commonest 7: PGA's row that skips 38 kb hidden
 # and, who has a call at a place:
 #   twicecalled   a haplotype has a call wherever one of its walks covers the place, though it passes it twice:
 #                 chr16:14.93 Mb's 64 that walk the window twice read as "No change of 50 bp or more" or by one copy's
-#                 57 bp insertion
+#                 57 bp added
 # and, rows and graph shown or withheld, each way wrong:
 #   complexunplaced  the page lists a window's changes though half its haplotypes are aligned there in no row
 #   complexnodes     the graph beside the message drawn where it folds to over 25 nodes
@@ -120,6 +143,14 @@
 #   allelecard    each allele card counts carriers
 #   countrow      an "in no row above" row under the rows
 #   cardsalone    allele cards shown beside the message
+#   oldname       a row's name and hovers say "deletion" and "insertion", which nothing read off the walks shows
+#   oldkey        the key says "deletion"
+#   oldnocall     a row says "no call", variant calling's word, for what is unknown of its haplotypes
+#   keyswap       the key says "adds" of the mark for what a haplotype skips
+# and, what stands under rows with no graph beside them, or with none that a row lights:
+#   nolaunchnote  no word that the graph is not drawn where the window has no launch into JBrowse
+#   nothingdraws  "Nothing draws legibly at this window." over rows
+#   hintalways    "Click a row to light it in the graph" where each row has no call and no change
 # and, an inversion's row held as any other:
 #   inversionsize   each inversion's row named for twice the stretch it turns
 #   inversionmember each row with an inversion holds the first member of the first row without one
@@ -147,7 +178,7 @@ case $fault in
   throw) plant "$p/pangenomeWalkForms.ts" '  const asked = { start: region.start, end: region.end }' '  if (region.end - region.start > 30_000) throw new Error("planted: no read past 30 kb")
   const asked = { start: region.start, end: region.end }' ;;
   rowmember) plant "$p/PangenomeMap.tsx" '`${row.haplotype} among them`' '`NA00000#1 among them`' ;;
-  rowsizes) plant "$p/pangenomePanels.ts" 'const sides = ranges.map(([least, most]) => spacedRange(least, most))' 'const sides = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
+  rowsizes) plant "$p/pangenomePanels.ts" 'const [size, altSize] = ranges.map(r => spacedRange(...r))' 'const [size, altSize] = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
   abridgedcount)
     if grep -qF 'only partly loaded here' "$p/PangenomeGraph.tsx"; then
       plant "$p/PangenomeGraph.tsx" '${data.abridged.length} haplotypes are only partly loaded here' '${data.abridged.length + 1} haplotypes are only partly loaded here'
@@ -172,7 +203,7 @@ case $fault in
       plant "$p/PangenomeRegionBox.tsx" '{formatRegion(answer.widenedFrom)}, so the map' '{formatRegion(answer.region)}, so the map'
     fi
     ;;
-  rowmore) plant "$p/pangenomePanels.ts" '  n === 1 ? '"'"' and 1 more change'"'"' : ` and ${n} more changes`' '  n === 0 ? '"'"' and 1 more change'"'"' : ` and ${n + 1} more changes`' ;;
+  rowmore) plant "$p/pangenomePanels.ts" '  n === 1 ? '"'"', and 1 more change'"'"' : `, and ${n} more changes`' '  n === 0 ? '"'"', and 1 more change'"'"' : `, and ${n + 1} more changes`' ;;
   moved) plant "$p/pangenomePanels.ts" '      members: r.members,' '      members:
         i === 0
           ? r.members.concat((drawn[1]?.members ?? []).slice(0, 1))
@@ -189,6 +220,13 @@ case $fault in
   return cited?.drawn[0] && owners.length > 0
     ? { allele: cited, drawn: cited.drawn[0] }
     : undefined' ;;
+  emptyfirst) plant "$p/pangenomePanels.ts" '    ...rows.filter(unchanged).map(({ haplotype, members }) => ({' "    ...(rows.some(unchanged)
+      ? rows.filter(unchanged)
+      : [{ haplotype: '', members: [] as string[] }]
+    ).map(({ haplotype, members }) => ({" ;;
+  firstgone) plant "$p/pangenomePanels.ts" '    ...rows.filter(unchanged).map(({ haplotype, members }) => ({' '    ...rows.slice(0, 0).map(({ haplotype, members }) => ({' ;;
+  edgelane) plant "$p/pangenomeAnswer.ts" '          (m.start <= region.start || m.end >= region.end),' '          false,' ;;
+  lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
   noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
@@ -216,13 +254,13 @@ case $fault in
           altLength: [Math.floor(exact.altLength[0] / 2), exact.altLength[1]] as const,
         }' ;;
   allelehover) plant "$p/pangenomePanels.ts" '        return cited(r)(m) ? `${wordOf(r)(m)} (${sizes})` : sizes' '        return cited(r)(m)
-          ? `${wordOf(r)(m)} (${sizes.replace(/^[\d.]+/, n => String(2 * Number(n)))})`
+          ? `${wordOf(r)(m)} (${sizes.replace(/[\d.]+/, n => String(2 * Number(n)))})`
           : sizes' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
   citationyear) plant "$p/PangenomeRegionBox.tsx" '              {c.label}' '              {c.label.replace(/\d{4}/, y => String(Number(y) + 1))}' ;;
   genedouble) plant "$p/pangenomeGraphLayout.worker.ts" 'genes: pinned(genes, graph.referencePath)' 'genes: pinned([...genes, ...genes], graph.referencePath)' ;;
   looppseudo) plant "$p/pangenomeHaplotypeGenes.ts" '.filter(gene => gene.coding.length > 0)' '' ;;
-  loopdoubt) plant "$p/pangenomeGraphLayout.worker.ts" 'on.filter(gene => !gene.unsure)' 'on' ;;
+  loopdoubt) plant "$p/pangenomeGraphLayout.worker.ts" 'on.filter(gene => !gene.partial)' 'on' ;;
   marginfloor) plant "$p/pangenomeWalkForms.ts" 'touches(run, window) ? floorBp : Math.max(floorBp, FOLD_BELOW_BP)' 'floorBp' ;;
   nomargin) plant "$p/pangenomeWalkForms.ts" 'const touching = joinedRuns(departures).filter(run => touches(run, drawn))' 'const touching = joinedRuns(departures).filter(run => touches(run, window))' ;;
   allelemoved) plant "$p/pangenomePanels.ts" '      marks: r.marks,' '      marks: r.marks.map(m => (cited(r)(m) ? { ...m, start: m.start + 2000, end: m.end + 2000 } : m)),' ;;
@@ -235,16 +273,20 @@ case $fault in
     .concat(joinRun(structural.filter(d => !isSmall(d))))' '  return joinRun(structural.filter(d => !isSmall(d)))'
     fi
     ;;
-  gapchange)
-    plant "$p/pangenomeWalkForms.ts" '    .filter(run => !run.gap)
-' ''
-    plant "$p/pangenomeWalkForms.ts" 'run.parts.some(d => d.loaded === false)' 'run.parts.some(d => d.loaded === false && !d.gap)'
-    ;;
+  gapchange) plant "$p/pangenomeWalkForms.ts" '  const result = placing(haplotypes, window)
+  const placed = placedBy(result)
+' '  for (const d of haplotypes.flatMap(h => h.departures)) {
+    if (d.gap) {
+      delete d.gap
+      delete d.loaded
+    }
+  }
+  const result = placing(haplotypes, window)
+  const placed = placedBy(result)
+' ;;
   gapreference)
     plant "$p/pangenomeComplex.ts" '    .filter(d => d.gap)' '    .filter(() => false)'
-    # a page that also leaves out whoever has a no call of the floor or more
-    ! grep -qF 'hasNoCall({ departures }, window, floorBp) ||' "$p/pangenomeWalkForms.ts" ||
-      plant "$p/pangenomeWalkForms.ts" 'hasNoCall({ departures }, window, floorBp) ||' 'false ||' ;;
+    plant "$p/pangenomeWalkForms.ts" '      noCallsIn(h, floorBp, window).concat(' '      ([] as Span[]).concat(' ;;
   leftoutchange) plant "$p/pangenomeWalkForms.ts" '  const result = placing(haplotypes, window)
   const placed = placedBy(result)
 ' '  for (const d of haplotypes.flatMap(h => h.departures)) {
@@ -278,7 +320,53 @@ case $fault in
     return withoutMovedCopies(said, lacks.slice(0, 1))' ;;
   listunread) plant "$p/pangenomeMovedCopies.ts" 'throw opts.signal?.aborted ? e : new MovedCopiesUnread(e)' 'return []' ;;
   listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, region, signal, hooks)' 'readWalks({ walksUrl: dataset.walksUrl }, region, signal, hooks)' ;;
-  unknownalike) plant "$p/pangenomeWalkForms.ts" 'hasNoCall({ departures }, window, floorBp) ||' 'false ||' ;;
+  unknownalike) plant "$p/pangenomeWalkForms.ts" '      noCallsIn(h, floorBp, window).concat(' '      ([] as Span[]).concat(' ;;
+  oldname) plant "$p/pangenomePanels.ts" '    ? `adds ${alt}`
+    : alt === '"'0 bp'"'
+      ? `skips ${ref}`' '    ? `${alt} insertion`
+    : alt === '"'0 bp'"'
+      ? `${ref} deletion`' ;;
+  oldkey) plant "$p/pangenomeMapLooks.ts" "{ look: 'deletion', says: 'skips' }" "{ look: 'deletion', says: 'deletion' }" ;;
+  oldnocall) plant "$p/pangenomePanels.ts" "  uncalled: 'unknown'," "  uncalled: 'no call'," ;;
+  keyswap) plant "$p/pangenomeMapLooks.ts" "{ look: 'deletion', says: 'skips' }," "{ look: 'deletion', says: 'adds' }," ;;
+  placecalled) plant "$p/pangenomeWalkForms.ts" '
+          .flatMap(p => noCallsAt(h, p, window)),' '
+          .slice(0, 0),' ;;
+  wholeplace) plant "$p/pangenomeWalkForms.ts" '
+          .flatMap(p => noCallsAt(h, p, window)),' ',' ;;
+  listedbase) plant "$p/pangenomeWalkForms.ts" '        gaps.some(at => at >= d.refStart && at <= d.refEnd),' '        true,' ;;
+  twicebare) plant "$p/pangenomeWalkForms.ts" '        .filter(([start, end]) => overlaps({ start, end }, place))' '        .filter(
+          ([start, end]) =>
+            overlaps({ start, end }, place) &&
+            !(start >= place.start && end <= place.end && start > window.start && end < window.end),
+        )' ;;
+  twicepast) plant "$p/pangenomeWalkForms.ts" '          start: Math.max(start, place.start),
+          end: Math.min(end, place.end),' '          start: Math.max(start, window.start),
+          end: Math.min(end, window.end),' ;;
+  changebare) plant "$p/pangenomeWalkForms.ts" '  return bare.length > 0 ? uncalledOver(drawn.concat(bare), changes) : drawn' '  return drawn' ;;
+  seamcalled) plant "$p/pangenomeWalkForms.ts" '            covered.some(([, end]) => end === at),' '            false,' ;;
+  greyread) plant "$p/pangenomePanels.ts" '      marks: r.marks,' "      marks: r.marks.concat({
+        kind: 'uncalled' as const,
+        site: -1,
+        start: window.start,
+        end: window.start + Math.round((window.end - window.start) / 10),
+      })," ;;
+  wrongplace) plant "$p/pangenomePanels.ts" 'new Set(marks.map(m => placeOf(m, at)))' 'new Set(marks.map((m, i) => placeOf(i === 1 ? { ...m, start: m.start + 20_000, end: m.end + 20_000 } : m, at)))' ;;
+  tobase) plant "$p/pangenomePanels.ts" '
+    placed(megabases(digits + 1)),' '' ;;
+  finealways) plant "$p/pangenomePanels.ts" 'const onRuler = placed(megabases(digits))' 'const onRuler = placed(megabases(digits + 1))' ;;
+  nocallend) plant "$p/pangenomePanels.ts" '...(at === basePairs ? [m.end] : [])' '...(at === basePairs ? [m.end + 1] : [])' ;;
+  nocallspots) plant "$p/pangenomeWalkForms.ts" 'uncalled.flat().map(u => ({ of: u, span: u, key: NO_CALL })),
+    floorBp,' 'uncalled.flat().map(u => ({ of: u, span: u, key: NO_CALL })),
+    Infinity,' ;;
+  pastnocall) plant "$p/pangenomeWalkForms.ts" 'changesRunPast: haplotypes.some(h =>
+          joinedRuns(h.departures).some(runsPast),
+        ),' 'changesRunPast: true,' ;;
+  nolaunchnote) plant "$p/PangenomeRegionBox.tsx" 'asked: open !== undefined || !panel,' 'asked: true,' ;;
+  nothingdraws) plant "$p/PangenomeRegionBox.tsx" '          !panel && (
+            <p className="ui-hint">' '          true && (
+            <p className="ui-hint">' ;;
+  hintalways) plant "$p/PangenomeMap.tsx" 'hint={pickable ? hint : undefined}' 'hint={hint}' ;;
   movedpastedge) plant "$p/pangenomeMovedCopies.ts" '    const moved = await Promise.all(near.map(movedAt))' '    const moved = near.map(c => new Map(haplotypes.map(h => [h.haplotype, movedPieces(h.departures, c)])))' ;;
   gappedalike) plant "$p/pangenomeAnswer.ts" 'members: f.members.filter(h => !gapped.has(h)),' 'members: f.members,' ;;
   referencegap) plant "$p/pangenomeWalkForms.ts" 'await referenceGapsIn(walks, region.chrom, signal)' '[] as [number, number][]' ;;
@@ -315,12 +403,12 @@ case $fault in
     ;;
   zeroname) plant "$p/pangenomePanels.ts" '  start === end ? start : start + 1' '  start === end ? start : start' ;;
   oneplace) plant "$p/pangenomeWalkForms.ts" '.map(i => `${i.site}:${i.words}@${i.spot.start}-${i.spot.end}`)' '.map(i => `${i.site}:${i.words}`)' ;;
-  runningend) plant "$p/pangenomeWalkForms.ts" '          c.refStart - h.spot.start <= SAME_CHANGE_BP &&
-          c.refEnd - h.ends.start <= SAME_CHANGE_BP &&
-          h.ends.end - c.refEnd <= SAME_CHANGE_BP,' '          c.refStart - h.ends.end < STRUCTURAL_BP,' ;;
+  runningend) plant "$p/pangenomeWalkForms.ts" '        span.start - a.spot.start <= slack &&
+        span.end - a.leastEnd <= slack &&
+        a.spot.end - span.end <= slack,' '        span.start - a.spot.end < STRUCTURAL_BP,' ;;
   jitter50) plant "$p/pangenomeWalkForms.ts" 'const SAME_CHANGE_BP = 500' 'const SAME_CHANGE_BP = 49' ;;
   capcliff) plant "$p/pangenomePanels.ts" 'others.length <= completeSize ? others' 'others.length < completeSize ? others' ;;
-  twicecalled) plant "$p/pangenomeWalkForms.ts" 'return calledOver(h, p.start, p.end, window)' 'return h.covered.some(([a, b]) => a <= p.start && b >= p.end)' ;;
+  twicecalled) plant "$p/pangenomeWalkForms.ts" '        .filter(([start, end]) => overlaps({ start, end }, place))' '        .filter(() => false)' ;;
   complexunplaced) plant "$p/pangenomeComplex.ts" 'export const UNPLACED_SHARE = 0.1' 'export const UNPLACED_SHARE = 1.1' ;;
   complexnodes) plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(branches === false || leavesOutMany)' ;;
   complexrefused) plant "$p/pangenomeComplex.ts" "  error instanceof Error && 'regionTooLarge' in error" '  false' ;;
@@ -397,6 +485,7 @@ case $fault in
   unjudged)
     plant "$p/PangenomeRegionBox.tsx" '  const graphShown =
     shows.graph && drawing.data !== undefined && !drawing.failed' '  const graphShown = shows.graph'
+    plant "$p/PangenomeRegionBox.tsx" 'row.members.some(h => drawing.data?.held.includes(h))' 'row.members.length > 0'
     plant "$p/pangenomeGraphLayout.ts" 'draw(haplotypes).catch((e: unknown) => {' "Promise.reject(new Error('planted: a lost fetch')).catch((e: unknown) => {" ;;
   rowswait)
     plant "$p/PangenomeRegionBox.tsx" '          {panel && (' '          {panel && !drawing.failed && ('
@@ -412,8 +501,8 @@ case $fault in
       </span>
       <span className="ui-lane-share">{row.members.length}%</span>
     </>' ;;
-  rowcount) plant "$p/PangenomeMap.tsx" '    ...(row.haplotype ? [`${row.haplotype} among them`] : []),' '    `${row.members.length} of ${row.members.length} haplotypes`,
-    ...(row.haplotype ? [`${row.haplotype} among them`] : []),' ;;
+  rowcount) plant "$p/PangenomeMap.tsx" '    `${row.haplotype} among them`,' '    `${row.members.length} of ${row.members.length} haplotypes`,
+    `${row.haplotype} among them`,' ;;
   headline) plant "$p/pangenomeProse.ts" "const said = formsError ? formsErrorNote(formsError) : ''" "const said = formsError ? formsErrorNote(formsError) : '50% of haplotypes here have no change of 1 kb or more.'" ;;
   allelecard) plant "$p/PangenomeRegionBox.tsx" "<strong>{a.name}.</strong> {a.about}{' '}" "<strong>{a.name}.</strong> {a.about} Here, {a.name}: 1 of the 2 haplotypes (50%).{' '}" ;;
   stepgone) plant "$p/pangenomeGraphLayout.worker.ts" "reversed: 'step'" "reversed: 'heads'" ;;

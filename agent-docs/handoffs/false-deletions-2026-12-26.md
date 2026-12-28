@@ -27,18 +27,29 @@ hosted list names them, and page and graph call none of it lost.
 - What the list is and who is on it: [docs/moved-copies.md](../../docs/moved-copies.md)
 - **The owner's rule since then: "if we cant confidently say deletion we shouldnt and
   just say skip", for every species, human too.** What is read off the walks says
-  "skips" and "adds". "Deletion" is left to an outside call
-  (`ideas/ready/label-bubbles-with-an-outside-vcf.md`). Branches `skips-only` in
-  bandage-core, the plugin and jb2hubs; the brief is
-  `~/claude-scratch/false-deletions-2026-12-26/turned-copies/BRIEF-SKIPS.md`. So
-  the few thousand false losses that the first list leaves need no second one
-- Open on the pages: jb2hubs' `agent-docs/todo/no-call-stretches-in-rows.md`
-- Released with it: gfa-tabix 14.7.0, bandage-core 41.0.0, plugin 15.0.0. jb2hubs
-  is on 40.4.0; its branch `core-41` and this repo's `core-41` go to main
-  together, with the next site
+  "skips", "adds" and "unknown". "Deletion" is left to an outside call
+  (`ideas/ready/label-bubbles-with-an-outside-vcf.md`). Live since 27 December:
+  the plugin at 15:30 EST, the site at 16:57 EST. jb2hubs' ADR 0009 has the
+  decision. So the few thousand false losses that the first list leaves need no
+  second one
+- What is left on the pages: jb2hubs' `agent-docs/todo/gap-rules-left-on-the-pages.md`
+- **On jb2hubs main, waiting for the next site deploy:** mouse, tomato and cattle rows
+  say what every assembly has, no first row with nobody in it, no gene lane for a
+  haplotype that is unknown up to the window's edge
+- **Still false:** the human variant table calls GSTM1 lost in 390 haplotypes, and 306
+  lack it. A corrected table was stopped, since it needed rules of its own. jb2hubs'
+  branch `tables-list` is not for merging
+- **Proposed next, waiting for the owner:** a row is the haplotypes with the same genes in the
+  same order, from their own annotation, with no cut-off for "the same change". The proposal, its numbers
+  and all loose ends are on the laptop in `~/todos/pangenome-rows.md`
+- Released: gfa-tabix 14.7.0, bandage-core 42.0.0, plugin 16.0.0, and the site on
+  that core
+- **Still false in JBrowse, not new:** three inversion labels at amylase, one
+  haplotype each, state the skip beside the turned stretch as turned too
+  (`todo/claims-sweep.md`). graph-fold sizes them
 - How the site goes out from the laptop, step by step:
-  `~/claude-scratch/false-deletions-2026-12-26/turned-copies/BRIEF-DEPLOY.md`,
-  `NOTES-DEPLOY.md` and `deploy/` there. The lead's log of both days is
+  `~/claude-scratch/false-deletions-2026-12-26/turned-copies/BRIEF-DEPLOY-2.md`,
+  `NOTES-DEPLOY-2.md` and `deploy2/` there. The lead's log of both days is
   `NOTES.md` one folder up
 
 **Not done:** the zoomed-out graphs (tiers), cattle, mouse and tomato. Their

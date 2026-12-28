@@ -10,6 +10,8 @@
 //                               so the strings are of the read it checks
 //   hubtools/hubPath            a workspace package outside website/src; it
 //                               names only a GenArk hub's config url
+//   PangenomeLanesFold.tsx      itself, noting what lanes the page gives it,
+//                               which a closed fold draws nothing of
 // Collected, each sentence apart: the text of each element (strong, em, b, i
 // and code joined into their parent's), its title, aria-label, alt and
 // placeholder, each with its place (tag, first class and a change mark's kind,
@@ -33,12 +35,16 @@ export function useSWRImmutable(key) { return globalThis.claimsPage.swr(key) }`,
   urlState: `export function useUrlState(_key, fallback) { return [globalThis.claimsPage.asked ?? fallback, () => {}] }`,
   walkForms: `export const walkForms = request => globalThis.claimsPage.walkForms(request)`,
   hubPath: `export const hubPath = () => undefined`,
+  lanesFold: `import { createElement } from 'react'
+import Fold from './PangenomeLanesFold.tsx'
+export default function LanesFold(props) { globalThis.claimsPage.fold = props; return createElement(Fold, props) }`,
 }
 const STUBBED = [
   [/\/lib\/swr\.ts$/, 'swr'],
   [/\/hooks\/useUrlState\.ts$/, 'urlState'],
   [/\/pangenomeWalkFormsClient\.ts$/, 'walkForms'],
   [/^hubtools\/hubPath$/, 'hubPath'],
+  [/\/PangenomeLanesFold\.tsx$/, 'lanesFold'],
 ]
 
 const esbuildIn = dir => {
@@ -92,11 +98,11 @@ export { renderToStaticMarkup } from 'react-dom/server'`,
             const copied = join(dir, 'hubtools/src', `${args.path.slice('hubtools/'.length)}.ts`)
             return !/hubPath$/.test(args.path) && existsSync(copied) ? { path: copied } : undefined
           })
-          build.onResolve({ filter: /(swr|useUrlState|pangenomeWalkFormsClient)\.ts$|^hubtools\/hubPath$/ }, args => {
-            const stub = STUBBED.find(([pattern]) => pattern.test(args.path))?.[1]
+          build.onResolve({ filter: /(swr|useUrlState|pangenomeWalkFormsClient)\.ts$|^hubtools\/hubPath$|PangenomeLanesFold\.tsx$/ }, args => {
+            const stub = args.namespace === 'claims-stub' ? undefined : STUBBED.find(([pattern]) => pattern.test(args.path))?.[1]
             return stub ? { path: stub, namespace: 'claims-stub' } : undefined
           })
-          build.onLoad({ filter: /.*/, namespace: 'claims-stub' }, args => ({ contents: STUBS[args.path], loader: 'js' }))
+          build.onLoad({ filter: /.*/, namespace: 'claims-stub' }, args => ({ contents: STUBS[args.path], loader: 'js', resolveDir: join(dir, 'src/pangenome') }))
         },
       },
     ],
@@ -157,6 +163,8 @@ const VOID = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link'
 const INLINE = new Set(['strong', 'em', 'b', 'i', 'code', 'tspan'])
 const ATTRIBUTES = ['title', 'aria-label', 'alt', 'placeholder']
 const attributesOf = text => Object.fromEntries([...text.matchAll(/([\w:-]+)(?:="([^"]*)")?/g)].map(([, k, v]) => [k, decode(v ?? '')]))
+// a key line's swatches, by the look of the marks each stands for
+const keyOf = open => open.findLast(e => e.tag === 'li')?.looks
 // a mark by its kind, and the outline ("replacement even") apart
 const classOf = c => (c.startsWith('ui-mark ') ? c.split(' ').filter((x, i) => i < 2 || x === 'even') : c.split(' ').slice(0, 1)).join('.')
 // where an element is drawn, in percent of its track: a mark's left and width,
@@ -170,9 +178,9 @@ const placeOf = (tag, a) => `${tag}${a.class ? `.${classOf(a.class)}` : ''}${a['
 export function textsOf(markup, prefix = '') {
   const out = []
   const open = [{ place: 'top', text: '', skip: false }]
-  const said = (place, text, at) => {
+  const said = (place, text, at, looks = []) => {
     const t = text.replace(/\s+/g, ' ').trim()
-    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(at ? { at } : {}) })
+    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(at ? { at } : {}), ...(looks.length > 0 ? { looks } : {}) })
   }
   for (const [, comment, close, tag, attrs, selfClosed, text] of markup.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
     if (comment) {
@@ -180,13 +188,14 @@ export function textsOf(markup, prefix = '') {
     else if (close) {
       const e = open.length > 1 ? open.pop() : undefined
       if (e && INLINE.has(e.tag)) open.at(-1).text += e.text
-      else if (e) said(e.place, e.text, e.at)
+      else if (e) said(e.place, e.text, e.at, e.looks)
     } else {
       const a = attributesOf(attrs)
       const place = placeOf(tag.toLowerCase(), a)
       const skip = tag === 'div' && a.class?.split(' ').includes('ui-form')
       const at = drawnAt(a.style ?? '')
-      open.push({ tag: tag.toLowerCase(), place, text: '', skip, at })
+      if (a.class?.startsWith('ui-mark ')) keyOf(open)?.push(a.class.slice('ui-mark '.length))
+      open.push({ tag: tag.toLowerCase(), place, text: '', skip, at, looks: [] })
       for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], at)
       if (selfClosed || VOID.has(tag.toLowerCase())) {
         const e = open.pop()
@@ -210,6 +219,20 @@ const naming = (answer, contig, countedChanges, references) => {
     (place === 'p.ui-allele' ? inCard : elsewhere)
       .reduce((t, [name, as]) => t.replace(new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`, 'g'), as), text)
       .replace(new RegExp(`(?<!(?:${['GRCh38', 'CHM13', 'hg38', 'T2T-CHM13', ...references].map(escape).join('|')}) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
+}
+
+// the haplotypes whose lanes the page opens: those that its fold frames, by the frame's own query, and those that its link
+// into JBrowse keeps, by the session's track of lanes. Each with that track, since a locus can have lanes of its own
+const LANES_LINK = /^Multiway synteny/
+function lanesOpened(fold, links) {
+  const framed = fold && new URL(fold.src, 'https://page/').searchParams
+  const { search, hash } = new URL(links.find(l => LANES_LINK.test(l.text))?.href ?? 'https://page/')
+  const session = new URLSearchParams(search || hash.slice(1)).get('session') ?? ''
+  const track = session.startsWith('spec-') ? JSON.parse(session.slice('spec-'.length)).views.flatMap(v => v.tracks).find(t => t.type === 'MultiWaySyntenyDisplay') : undefined
+  return [
+    ...(framed ? [{ where: fold.title, track: framed.get('track'), lanes: framed.getAll('lane') }] : []),
+    ...(track ? [{ where: 'Multiway synteny ↗', track: track.trackId, lanes: track.rows?.kept ?? [] }] : []),
+  ]
 }
 
 // the drawing the page asked for, folded here as its worker does, from its
@@ -272,7 +295,7 @@ export async function hubsPage(dir, walksPath) {
   const references = [dataset.reference.label, ...(await m.walkFile(walksUrl).getHeader()).references]
   const examples = m.pangenomeExamples(dataset)
   const render = state => {
-    globalThis.claimsPage = state
+    globalThis.claimsPage = Object.assign(state, { fold: undefined })
     return m.renderToStaticMarkup(m.createElement(m.PangenomeRegionBox, { dataset }))
   }
   return async (w, forms) => {
@@ -325,6 +348,9 @@ export async function hubsPage(dir, walksPath) {
       request: request && { haplotype: request.haplotype, haplotypes: request.haplotypes ?? [], placed: request.placed ?? [], lit: request.lit ?? [] },
       swatches: drawing.data?.lit ?? [],
       links: links(markup),
+      // the lanes it opens, and the track of those read off the walks
+      lanes: lanesOpened(state.fold, links(markup)),
+      walkLanes: dataset.graphBrowser?.haplotypeLanesTrackId,
       refName: w.refName,
       // whether the page says of a locus here that lanes read off the walks would join the wrong copies
       lanesWrong: dataset.loci.some(l => l.walkLanesWrong && l.chrom === contig && l.start < answer.region.end && answer.region.start < l.end),
