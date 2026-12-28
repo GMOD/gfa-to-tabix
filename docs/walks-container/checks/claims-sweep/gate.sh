@@ -297,6 +297,9 @@ if [ -n "$hubs" ]; then
   # fewer than a tenth are, and its rows stand with no graph
   chr16=GRCh38#0#chr16:14932805-14952805
   kir=GRCh38#0#chr19:54750000-54840000
+  # KIR at half width, read from 54,754,088: 14 haplotypes unknown at one base there are drawn unknown from the edge, 417
+  # bp before it, with those whose stretch starts further left
+  kirhalf=GRCh38#0#chr19:54772500-54817500
   amy1=GRCh38#0#chr1:103610000-103760000
   # GSTT1: eight rows, three of them a 2.2 kb inversion
   gstt1=GRCh38#0#chr22:23900000-24050000
@@ -483,6 +486,9 @@ if [ -n "$hubs" ]; then
   page edgelane edgelane "$nphp1" lanes-edge
   page edgelanefold edgelane "$defb" lanes-edge
   page lanegone lanegone "$chr4" lanes-rows
+  # nor is a row left out that is drawn unknown up to an edge and whose haplotypes have a call there
+  ! grep -qF 'reachesEdge(m.own' "$hubs/src/pangenome/pangenomeAnswer.ts" ||
+    page edgeshared edgeshared "$kirhalf" lanes-rows
   page pointer pointer "$chr16" removed
   page onepath onepath "$straight" complex-graph
   page leavesout leavesout "$smn" complex-graph

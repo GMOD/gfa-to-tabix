@@ -91,6 +91,7 @@
 # and, a lane in the page's fold and in JBrowse that isn't one of a row's haplotypes over the whole window:
 #   edgelane      a lane for a row that is unknown up to an edge of the window, where the lane ends or is another copy
 #   lanegone      no lane for the first of the other rows
+#   edgeshared    a row has no lane where its grey is drawn up to an edge, though its haplotypes have a call there
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -225,7 +226,16 @@ case $fault in
       : [{ haplotype: '', members: [] as string[] }]
     ).map(({ haplotype, members }) => ({" ;;
   firstgone) plant "$p/pangenomePanels.ts" '    ...rows.filter(unchanged).map(({ haplotype, members }) => ({' '    ...rows.slice(0, 0).map(({ haplotype, members }) => ({' ;;
-  edgelane) plant "$p/pangenomeAnswer.ts" '          (m.start <= region.start || m.end >= region.end),' '          false,' ;;
+  edgelane)
+    # the edge is what the row's own haplotypes have no call over since jb2hubs' own-edge branch, and before it where the
+    # row's grey is drawn
+    if grep -qF 'reachesEdge(m.own ?? m, region)' "$p/pangenomeAnswer.ts"; then
+      plant "$p/pangenomeAnswer.ts" 'reachesEdge(m.own ?? m, region)' 'false'
+    else
+      plant "$p/pangenomeAnswer.ts" '          (m.start <= region.start || m.end >= region.end),' '          false,'
+    fi
+    ;;
+  edgeshared) plant "$p/pangenomeAnswer.ts" 'reachesEdge(m.own ?? m, region)' 'reachesEdge(m, region)' ;;
   lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
   noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;

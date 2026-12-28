@@ -255,7 +255,9 @@ which off the address that the fold frames and off the link's own, and `lanes-ed
 is red on one of a haplotype with no call up to the window's first or last base
 (`edgelane`): at NPHP1 such a lane ended after 15 of 130 kb, and at DEFB it was the
 haplotype's other copy, 4 Mb away. Each other row has its lane, up to ten
-(`lanes-rows`, `lanegone`).
+(`lanes-rows`, `lanegone`), one whose grey alone is drawn up to the edge too
+(`edgeshared`): at KIR, chr19:54,754,089-54,868,515, 14 haplotypes unknown at one
+base were drawn unknown from the edge 417 bp before it, and had no lane.
 
 Where too few share a stretch without a call for a row, and no row shows, each is in
 none, so the page says "Changes here are not listed." once they are a tenth of
