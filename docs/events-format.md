@@ -238,7 +238,7 @@ has none, as every file written before these units were added and as
 - **The two units follow each other** in the file, `changes` first, so one
   request reads both
 - **Neither has bins.** A reader reads a sequence's pair whole. On the HPRC
-  v2.1 file chr1's is 1.4 MB
+  v2.1 file chr1's is 1.5 MB
 - **Rows have no `seq start end kind`,** so tabix can't index them. The order
   is the one given below for each unit
 - **A unit can have no row** after its `#unit` line: a sequence whose lines
@@ -324,6 +324,9 @@ A row's changes are the walk file's, with their exact breakpoints, strands
 and `ownBp`. Those of `floor:i:` bp or more are all there, and none is made
 up. Smaller ones are there where a fold at `floor` needs them. In full:
 
+- **The rows of a walk** are the contig's rows that a reader can
+  [join](#breaks-between-lines) one to the next. The rule goes by all of their runs
+  together, since a fold is of what a reader joins
 - **A run** is stretches of a row that follow each other on one strand, each
   starting where the last stopped or further on along that strand. A change
   between two runs, a turn or a jump back, is kept
@@ -331,22 +334,22 @@ up. Smaller ones are there where a fold at `floor` needs them. In full:
   read between each and the next. It is kept whole or folded away whole
 - **A group is kept** where any of these holds:
   - its changes add `floor` bp or more together, or skip that many
-  - some run of the row starts or ends less than `apart` bp from the group,
+  - some run of the walk starts or ends less than `apart` bp from the group,
     which reaches from where its first change leaves the reference to where its
     last rejoins it, and is a point for one change that skips nothing. So that
     start or end is above the group's lower end less `apart`, and below its upper
     end plus `apart`
-  - another run of the row on the same strand starts below the group's upper end
+  - another run of the walk on the same strand starts below the group's upper end
     and stops above its lower end, whether or not it skips what the group does.
     For a group that is a point, that run has the point inside it and not at
     either end
   - it is the group beside a place where a fold can cut its run, which another
-    run of the row on the same strand gives. The place lies inside the run, not at
-    either end, and the group is one of these, in the row's order:
+    run of the walk on the same strand gives. The place lies inside the run, not at
+    either end, and the group is one of these, in the contig's order:
     - the last that the run reaches before the place where an earlier run stopped
     - the first that the run leaves after the place where a later run begins
 - **"Beside"** is for every such place and every pair of runs, whether or not they
-  are next to each other in the row, and whether or not another clause keeps that
+  are next to each other in the walk, and whether or not another clause keeps that
   group too. A run on `-` goes down the reference, so "before" is above there. A
   run reaches a group at the group's end that it comes to first and leaves it at
   the other. So a group with the place inside it is both, and the second clause
@@ -367,8 +370,11 @@ since the group beside the cut is kept. The stretches before that group go whole
 their own. A fold drops runs shorter than the bp it folds at, so two runs can come to
 be next to each other that are not in the row.
 
-**A fold is of one row at a time.** The rule looks at no other row, so a reader
-folds each as a walk of its own, as it folds each line of the walk file.
+**A fold is of a row, or of rows joined.** A reader can fold each row as a walk of its
+own, as it folds each line of the walk file. It can also join rows that follow each
+other on the contig, but for those that [must stay apart](#breaks-between-lines), and
+fold them as one. A row has what either needs. A reader that folds away more itself, for
+a fold at more than `floor`, has to go by the runs of all the rows it will join.
 
 **A fold needs the folded-away bp too.** A stretch between two kept changes can
 lie inside one variant of the fold, as a turned stretch does, and the bp folded
@@ -400,6 +406,10 @@ line states it:
   earlier row's `end - tailBp`
 - **A reader doesn't join two rows where `nBp` is above 0.** What lies between
   them is a gap in the assembly, and its length is often a placeholder
+- **Nor where `missingBp` is above 0 and the later row reads on further along:** both
+  are on one strand there, and its `enterPos` is above the earlier row's `exitPos`,
+  or below it on `-`. The haplotype has bases there that the graph lacks. Joined, the
+  two would read as a deletion of the reference between them, which nobody knows of
 - **`nRuns:i:`** in the header is the walk file's own. Without it the walk file
   was built with no list of gaps, and a change inside a line can be a gap in
   the assembly, here as in the walk file. So can one from a walk file of

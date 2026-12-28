@@ -99,9 +99,9 @@ class Holes:
 
 
 def said(changes, rows, holes):
-    """Each row's runs, by path: its start and end on the contig, every run's start and end in order,
-    and the starts and the ends of those of each strand. Rows that make no sense are left out: the
-    comparison of the text finds them."""
+    """The runs a row is held to, by path: its start and end on the contig, then every run's start and end
+    in order, and the starts and the ends of those of each strand, of the row and of each other that a
+    reader can join to it. Rows that make no sense are left out: the comparison of the text finds them."""
     places, leave = [], 0
     for row in changes:
         try:
@@ -127,14 +127,39 @@ def said(changes, rows, holes):
                     runs.append((strand, *sorted((begun, leave))))
                     begun, strand = rejoin, rs
             runs.append((strand, *sorted((begun, holes.out(last)))))
-            held = [sorted(run[side] for run in runs if run[0] == way) for side in (1, 2) for way in "+-"]
-            marks = sorted(place for run in runs for place in run[1:])
-            out[c[0]].append((int(c[2]), int(c[3]), marks, held[:2], held[2:]))
+            out[c[0]].append((int(c[2]), int(c[3]), c[4:6], runs, (int(c[8]), c[9]), (last, strand)))
         except (ValueError, IndexError):
             continue
-    for rows in out.values():
-        rows.sort(key=lambda row: row[:2])
+    joins = lambda a, b: "." not in b[2] and can_join(a[5], map(int, b[2]), b[4])
+    return {path: [row for held in joinable(sorted(rows, key=lambda row: row[:2]), joins)
+                   for row in together(held)] for path, rows in out.items()}
+
+
+def can_join(left, missing, entered):
+    """Whether a reader can join two rows, by where the first leaves the reference and on which strand,
+    the bases missing and N between, and where the second comes on to it."""
+    (leave, ls), (bases, n), (rejoin, rs) = left, missing, entered
+    further = ls == rs and (rejoin > leave if rs == "+" else rejoin < leave)
+    return not n and not (bases and further)
+
+
+def joinable(rows, joins):
+    """Rows in order, as lists of those that a reader can join: a row goes with the one before it where
+    `joins` says so of the two."""
+    out = []
+    for row in rows:
+        if out and joins(out[-1][-1], row):
+            out[-1].append(row)
+        else:
+            out.append([row])
     return out
+
+
+def together(rows):
+    runs = [run for row in rows for run in row[3]]
+    held = [sorted(run[side] for run in runs if run[0] == way) for side in (1, 2) for way in "+-"]
+    marks = sorted(place for run in runs for place in run[1:])
+    return [(*row[:2], marks, held[:2], held[2:]) for row in rows]
 
 
 # The walk file
@@ -360,11 +385,9 @@ class Row:
 
     def __init__(self, path, pieces, holes, faults):
         self.path, self.frag, self.start = path, pieces[0][0], pieces[0][2]
-        floor, apart = SHARED["floor"], SHARED["apart"]
         at, strand, place = self.start, 0, 0
         # (added and skipped before it, leave, strand, rejoin, strand, own), 1 for against
         changes, added, skipped, own = [], 0, 0, 0
-        read_out = 0
         for k, (_, number, start, packed) in enumerate(pieces):
             if start != at:
                 faults["walks"].append(f"{path} piece {number} starts at {start} and not {at}")
@@ -390,20 +413,28 @@ class Row:
             at += abs(holes.out(off) - holes.out(place)) + more - less + tail
             place, own = off, tail
         self.end, self.tail, self.exit, self.last = at, own, place, strand
-        self.keep(changes, added, skipped, holes, floor, apart)
+        self.given, self.added, self.skipped = changes, added, skipped
 
-    def keep(self, changes, added, skipped, holes, floor, apart):
-        """Which changes the rule keeps, and what the rest add and skip."""
-        out = holes.out
-        # runs, as (first change of it, one past its last, start, end, strand), a change that
-        # turns or jumps back between two of them
+    def runs(self, out, first_change):
+        """Its runs, as (first change of it, one past its last, start, end, strand), a change that turns or
+        jumps back between two of them. Its changes are numbered from `first_change`."""
         runs, first, begun, way = [], 0, out(self.enter), self.way
-        for k, (_, _, leave, ls, rejoin, rs, _) in enumerate(changes):
+        for k, (_, _, leave, ls, rejoin, rs, _) in enumerate(self.given):
             a, b = out(leave), out(rejoin)
             if ls != rs or (b > a if rs else b < a):
                 runs.append((first, k, *sorted((begun, a)), way))
                 first, begun, way = k + 1, b, rs
-        runs.append((first, len(changes), *sorted((begun, out(self.exit))), way))
+        runs.append((first, len(self.given), *sorted((begun, out(self.exit))), way))
+        return [(a + first_change, b + first_change, *run) for a, b, *run in runs]
+
+    @staticmethod
+    def keep(rows, holes):
+        """Which changes the rule keeps of rows that a reader can join, in the contig's order."""
+        floor, apart, out = SHARED["floor"], SHARED["apart"], holes.out
+        changes, runs = [], []
+        for row in rows:
+            runs += row.runs(out, len(changes))
+            changes += row.given
         marks = sorted(place for run in runs for place in run[2:4])
         starts, ends = ([sorted(run[side] for run in runs if run[4] == way) for way in (0, 1)] for side in (2, 3))
         kept = [True] * len(changes)
@@ -448,6 +479,13 @@ class Row:
                     if 0 <= k < len(held):
                         kept[held[k][0] : held[k][1]] = [True] * (held[k][1] - held[k][0])
                 insort(seen[way], begins if later else stops)
+        at = 0
+        for row in rows:
+            row.fold(kept[at : at + len(row.given)], out)
+            at += len(row.given)
+
+    def fold(self, kept, out):
+        """What the row says: its changes that are kept, and what the rest add and skip."""
         self.changes, self.folded = [], []
         more = less = 0
 
@@ -455,7 +493,7 @@ class Row:
             if more or less:
                 self.folded.append((len(self.changes), more, less))
 
-        for keep, (a, s, leave, ls, rejoin, rs, own) in zip(kept, changes):
+        for keep, (a, s, leave, ls, rejoin, rs, own) in zip(kept, self.given):
             more, less = more + a, less + s
             if keep:
                 fold()
@@ -463,7 +501,7 @@ class Row:
                 self.changes.append(one_way(leave, "+-"[ls], rejoin, "+-"[rs], own))
             else:
                 more, less = more + own, less + abs(out(rejoin) - out(leave))
-        more, less = more + added, less + skipped
+        more, less = more + self.added, less + self.skipped
         fold()
 
     def text(self, numbers, missing):
@@ -576,6 +614,15 @@ def check(walks, events, name, procs, faults):
         for held in pool.imap_unordered(read_bin, [entry for entry in units if entry[2] == "departures"]):
             for key, *record in held:
                 records[key] = record
+
+    def joins(a, b):
+        if (b.path, b.start) not in breaks:
+            return False
+        missing = records.get(breaks[b.path, b.start][0], (None, 0, 0))[1:]
+        return can_join((a.exit, "+-"[a.last]), missing, (b.enter, "+-"[b.way]))
+
+    for held in joinable(rows, joins):
+        Row.keep(held, holes)
     distinct = sorted({change for row in rows for change, _ in row.changes})
     numbers = {change: k for k, change in enumerate(distinct)}
     wanted, last = [], 0

@@ -295,6 +295,11 @@ impl Sequence {
         self.parts.len()
     }
 
+    // The path of the part numbered `k`
+    pub fn path(&self, k: usize) -> &[u8] {
+        &self.parts[k][0].1.path
+    }
+
     // The position between two nodes, as the start of the second or the end of the first:
     // they differ where a hole lies between
     pub fn position(&self, node: u32, start: bool) -> i64 {

@@ -1,6 +1,6 @@
 // node lines-folds-fuzz.mjs <gfa-to-tabix binary> <from> <to> [node_modules]
 // For each seed, a random graph whose haplotypes jump back, turn, skip and go to another sequence of the reference and
-// come back, read either way, with changes just under 1 kb and small ones all along, its walk file and events file, and lines-folds.mjs over the whole sequence and three windows of it, at
+// come back, read either way, some of them in several lines with bp of the contig missing between, with changes just under 1 kb and small ones all along, its walk file and events file, and lines-folds.mjs over the whole sequence and three windows of it, at
 // 1, 2, 5, 20 and 100 times the floor, with graph-fold's variants joined and not. check-lines.py, which is run on each
 // file too, holds it to the format's rule of what a line keeps, and the folds hold the rule to what a fold needs.
 // Exits 1 where anything differs
@@ -89,6 +89,18 @@ function graph(seed) {
   const line = (sample, contig, steps, start = 0) =>
     `W\t${sample}\t1\t${contig}\t${start}\t${start + bpOf(steps)}\t${steps.map(step => `${step < 0 ? '<' : '>'}${Math.abs(step)}`).join('')}`
   const walks = Array.from({ length: 4 + below(6) }, (_, i) => (i % 2 ? walk() : runs()))
+  // a third of them in two to four lines, with nothing between two of them or some bp that the graph lacks
+  const lines = (steps, i) => {
+    const cuts = chance(0.35) ? [...new Set(Array.from({ length: 1 + below(3) }, () => 1 + below(steps.length - 1)))].sort((a, b) => a - b) : []
+    let at = 0
+    return [0, ...cuts].map((from, k) => {
+      const held = steps.slice(from, cuts[k])
+      if (k) at += pick([0, 7, 400, 990, 3000, 30_000])
+      const text = line(`H${i}`, 'c', held, at)
+      at += bpOf(held)
+      return text
+    })
+  }
   // some have a hole in the reference, which a fold reads on over
   const hole = chance(0.3) ? 1 + below(reference.length - 1) : reference.length
   const holeBp = pick([30, 900, 20_000])
@@ -98,7 +110,7 @@ function graph(seed) {
     line('REF', 'chr', reference.slice(0, hole)),
     ...(hole < reference.length ? [line('REF', 'chr', reference.slice(hole), bpOf(reference.slice(0, hole)) + holeBp)] : []),
     line('REF', 'alt', other),
-    ...walks.map((steps, i) => line(`H${i}`, 'c', steps)),
+    ...walks.flatMap((steps, i) => (steps.length > 4 ? lines(steps, i) : [line(`H${i}`, 'c', steps)])),
   ]
   const bp = bpOf(reference) + (hole < reference.length ? holeBp : 0)
   const windows = [[0, bp], ...[0, 1, 2].map(() => [below(bp), below(bp)].sort((a, b) => a - b)).filter(([a, b]) => b > a)]

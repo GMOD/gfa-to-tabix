@@ -505,6 +505,6 @@ gfa-to-tabix events hprc-v2.1-mc-grch38.GRCh38.walks.gz
   with none has lines that run through the gaps in their assemblies, and so has its events file.
   The header then states no `nRuns:i:`
 - The hosted HPRC v2.1 MC GRCh38 walk file, 1.6 GB, takes 11 minutes and 1.5 GB on 6 cores of a
-  busy laptop, 16 minutes of CPU, and gives 23.3 MB: 3.6 MB for the events and 19.7 MB for the
-  lines, of which chr1 has 1.4 MB. With `--no-paths` it takes 15 s and 234 MB at 24 threads of a
+  busy laptop, 16 minutes of CPU, and gives 26.1 MB: 3.6 MB for the events and 22.5 MB for the
+  lines, of which chr1 has 1.5 MB. With `--no-paths` it takes 15 s and 234 MB at 24 threads of a
   server

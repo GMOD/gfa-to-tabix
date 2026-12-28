@@ -1,7 +1,8 @@
 // Which of a walk's changes an events file's `lines` unit keeps (docs/events-format.md,
 // ADR 0027): those that a fold at `floor` bp or more can draw, or needs to tell which way
-// the walk goes. A run is as much of a walk as reads one way, each stretch further on
-// than the last. Changes of a run with under APART bp read between them are a group, kept
+// the walk goes. A walk here is every row of a contig that a reader can join into one, as
+// a fold is of what it joins. A run is as much of a row as reads one way, each stretch
+// further on than the last. Changes of a run with under APART bp read between them are a group, kept
 // or folded away whole. One is folded away where it is small, lies near no end of a run and
 // inside no other run of its strand, and is not the one beside a place where a fold can cut
 // its run.
@@ -50,7 +51,7 @@ fn follows(a: &Stretch, b: &Stretch) -> bool {
         }
 }
 
-// As much of a walk as reads one way: its place among the walk's stretches, and its two
+// As much of a row as reads one way: its place among the walk's stretches, and its two
 // ends as bp of the reference
 struct Run {
     of: Range<usize>,
@@ -70,12 +71,15 @@ impl Run {
     }
 }
 
-fn runs_of(stretches: &[Stretch], offsets: &[i64]) -> Vec<Run> {
+fn runs_of(stretches: &[Stretch], rows: &[usize], offsets: &[i64]) -> Vec<Run> {
     let bp = |node: u32| offsets[node as usize];
     let mut runs = Vec::new();
     let mut from = 0;
     for k in 1..=stretches.len() {
-        if k == stretches.len() || !follows(&stretches[k - 1], &stretches[k]) {
+        if k == stretches.len()
+            || rows.binary_search(&k).is_ok()
+            || !follows(&stretches[k - 1], &stretches[k])
+        {
             let (first, last) = (&stretches[from], &stretches[k - 1]);
             runs.push(Run {
                 of: from..k,
@@ -164,10 +168,12 @@ fn keep_beside(run: &Run, groups: &mut [Group], places: &BTreeSet<i64>, after: b
     }
 }
 
-// For each stretch of a walk whether the change before it is kept, true for the first.
-// `offsets` are the bp before each reference node and after the last
-pub fn kept(stretches: &[Stretch], offsets: &[i64], floor: i64) -> Vec<bool> {
-    let runs = runs_of(stretches, offsets);
+// For each stretch of a walk whether the change before it is kept, true for the first of a
+// row. The walk is one row's stretches after another's, each row from its place in `rows`.
+// Whether a reader joins two rows depends on the bp it folds at, so each row's ends count as
+// ends of runs. That keeps what a fold of any number of them joined needs. `offsets` are the bp before each reference node and after the last
+pub fn kept(stretches: &[Stretch], rows: &[usize], offsets: &[i64], floor: i64) -> Vec<bool> {
+    let runs = runs_of(stretches, rows, offsets);
     let sorted = |of: &dyn Fn(&Run) -> bool, at: fn(&Run) -> i64| {
         let mut held: Vec<i64> = runs.iter().filter(|run| of(run)).map(at).collect();
         held.sort_unstable();
@@ -229,11 +235,16 @@ mod tests {
     use super::{Stretch, kept};
 
     // Which changes are kept of a walk's stretches, `from>to` or `to<from` in bp with the
-    // walk's own bp between two as `+n`
+    // walk's own bp between two as `+n`, and `|` between two rows
     fn changes(text: &str) -> String {
         let mut own = 0;
         let mut stretches = Vec::new();
+        let mut rows = vec![0];
         for word in text.split(' ') {
+            if word == "|" {
+                rows.push(stretches.len());
+                continue;
+            }
             if let Some(bp) = word.strip_prefix('+') {
                 own = bp.parse().unwrap();
                 continue;
@@ -250,9 +261,13 @@ mod tests {
         }
         // a node a bp
         let offsets: Vec<i64> = (0..100_000).collect();
-        kept(&stretches, &offsets, 1000)[1..]
-            .iter()
-            .map(|&k| if k { 'k' } else { '.' })
+        let kept = kept(&stretches, &rows, &offsets, 1000);
+        (1..stretches.len())
+            .map(|k| match (rows.contains(&k), kept[k]) {
+                (true, true) => '|',
+                (_, true) => 'k',
+                _ => '.',
+            })
             .collect()
     }
 
@@ -324,6 +339,31 @@ mod tests {
         assert_eq!(changes("0>9000 8999>20000"), "k");
     }
 
+    #[test]
+    fn a_change_that_another_row_of_the_walk_reads_over_is_kept() {
+        assert_eq!(changes("0>9000 9100>20000"), ".");
+        assert_eq!(changes("0>9000 9100>20000 | 5000>15000"), "k|");
+        assert_eq!(changes("5000>15000 | 0>9000 9100>20000"), "|k");
+        assert_eq!(changes("0>9000 9100>20000 | 15000<5000"), ".|");
+        // near the end of a row, and of the one after
+        assert_eq!(changes("0>9000 9001>20000 | 9040>9050"), "k|");
+        assert_eq!(changes("0>9000 9001>9040 | 9040>20000"), "k|");
+        // a row that goes on where the last stopped is a run of its own
+        assert_eq!(
+            changes("0>9000 9001>12000 | 12000>15000 15001>20000"),
+            ".|."
+        );
+        // a fold cuts the second row at 14400, and its last change before that is kept
+        assert_eq!(
+            changes("14000>14400 | 11000>12000 +900 12000>12600 +900 12600>13200 +900 13200>22000"),
+            "|..k"
+        );
+        assert_eq!(
+            changes("0>5000 +9 5000>9000 +9 9000>9900 +9 9900>20000 | 5100>5400"),
+            ".k.|"
+        );
+    }
+
     // A change on each of many runs, which took a look at every run for each: seconds here
     #[test]
     fn many_turns_take_no_longer_each() {
@@ -344,7 +384,7 @@ mod tests {
             }
         }
         let started = std::time::Instant::now();
-        assert_eq!(kept(&stretches, &offsets, 1000).len(), 600_000);
+        assert_eq!(kept(&stretches, &[0], &offsets, 1000).len(), 600_000);
         assert!(started.elapsed().as_secs() < 20);
     }
 }

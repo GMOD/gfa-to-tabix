@@ -11,8 +11,9 @@
     they were
   - which changes are there is ADR 0026's rule: those of 1,000 bp or more, groups under 50 bp apart that come
     to that, and smaller ones near the end of a run, inside another run of the strand or beside a place where a
-    fold can cut a run. It is wider than ADR 0026's in two things: a point where a line adds a few bp inside another run
-    is kept too, and so is the group beside a cut. **No change is made up**
+    fold can cut a run. It is wider than ADR 0026's in three things: a point where a line adds a few bp inside another
+    run is kept too, so is the group beside a cut, and the runs are those of every line that a reader can join to this
+    one. **No change is made up**
   - what was folded away between two of them is two numbers, the bp it added and the bp it skipped
   - a break between two lines of a contig has the walk file's `missingBp` and `nBp`
   - each sequence has one pair of units, with no bins
@@ -25,7 +26,7 @@
 
 The owner asked for views of a few named haplotypes, and of all 463, over a whole chromosome of the hosted
 HPRC file, with few files beside a walk file. ADR 0026's coarse file gives the views and is 407 MB. The lines
-here give them from 19.7 MB in a file that a graph track reads anyway.
+here give them from 22.5 MB in a file that a graph track reads anyway.
 
 A coarse file is large because it has a walk file's rows: it repeats each change in every tile and haplotype, and has
 reference nodes, routes and departures. A change that 200 haplotypes share is one row here, and an item of one
@@ -33,7 +34,7 @@ or two digits in each of their rows.
 
 | | Walk file | Coarse file | Events file before | Its two new units |
 |---|--:|--:|--:|--:|
-| HPRC v2.1 on GRCh38 | 1,582 MB | 407 MB | 3.6 MB | 19.7 MB |
+| HPRC v2.1 on GRCh38 | 1,582 MB | 407 MB | 3.6 MB | 22.5 MB |
 | Arabidopsis | 36.3 MB | 5.8 MB | 0.49 MB | 1.67 MB |
 | fly | 23.7 MB | 3.4 MB | 0.44 MB | 0.69 MB |
 
@@ -50,7 +51,7 @@ or two digits in each of their rows.
   inversion of 135 kb in 8 haplotypes at chr5:69.7 Mb. A line that is held whole has no such edge
 - **No coarse data, and a faster reader of the walk file.** That reader is being built too, and it is what
   draws up to a few Mb. For a chromosome it still has to fetch the tiles: chr1 is about 147 MB of the hosted file,
-  where its two units are 1.4 MB
+  where its two units are 1.5 MB
 - **Bins within a sequence.** chr1's pair is read once in one request, and a pan then reads nothing. Bins would
   cut lines at their edges, as tiles do
 - **The net of what was folded away.** It is one number in place of two and gives the place on the contig. It can't
@@ -86,6 +87,20 @@ added three times on the way up again, lost those from a jump of 6,100 bp, and i
   adds and skips nothing, which every reader has to expect
 - **No limit on the reference between `t` and `s`** is right at every threshold, so the clause has none
 
+## Lines that a reader joins
+
+A contig that the graph has in several lines can be folded as one walk. bandage-core does that where the lines have
+less of the contig between them than it folds at. The rule first went by the runs of one line alone. A fold then
+missed what another line of the contig reads over: over whole chr14 at 669 kb, HG002#1 had 562 small events missing and
+881 that the walk file doesn't have. So the rule goes by the runs of all the lines that can be joined.
+
+- **It keeps what a fold needs of any number of them joined,** and of each alone. How many a reader joins depends on
+  the bp it folds at, which the file can't know
+- **Two are never joined where the graph lacks some of the contig and the later one reads on further along.** That
+  would draw a deletion that nobody knows of. Without this exception the HPRC file would be 28.2 MB in place of 26.1
+- **It makes the two units 14% larger on HPRC,** and under 1% on fly and Arabidopsis. Most of that is chr9 and chr14,
+  whose contigs are in many pieces near the centromere, over reference that other pieces read too
+
 ## What a walk file without a list of gaps gives
 
 ADR 0026 refused one that states no `nRuns:i:`, since a coarse file that skips over a gap in an assembly says
@@ -111,9 +126,9 @@ line as confirmed, and that a skip is not by itself a loss: the list of
 
   | | Rows | Distinct changes | Taken | Breaks |
   |---|--:|--:|--:|--:|
-  | HPRC v2.1, 463 haplotypes | 53,649 | 1,871,594 | 16,768,285 | 36,003 |
-  | Arabidopsis | 588 | 385,116 | 1,342,300 | 456 |
-  | fly | 1,348 | 85,900 | 198,447 | 1,158 |
+  | HPRC v2.1, 463 haplotypes | 53,649 | 2,102,321 | 21,507,357 | 36,003 |
+  | Arabidopsis | 588 | 385,162 | 1,342,416 | 456 |
+  | fly | 1,348 | 86,879 | 202,359 | 1,158 |
 - **Folds.** [lines-folds.mjs](../../scripts/lines-folds.mjs) folds the walk file and the lines over a window with
   graph-fold and compares the variants by kind, place, haplotypes and bp. In 194 windows of the HPRC file,
   folded at 1, 3, 10 and 50 kb, none differs. Among them are the places where the coarse file or its trials went wrong:
@@ -123,7 +138,10 @@ line as confirmed, and that a skip is not by itself a loss: the list of
   chr1:103.6 Mb
 - **Folds of random graphs.** [lines-folds-fuzz.mjs](../../scripts/lines-folds-fuzz.mjs) compares the same on random
   graphs whose haplotypes jump back, turn and go to a second sequence, on either strand, folded at 1, 2, 5, 20
-  and 100 times the floor. In 8,000 windows of 2,000 graphs none differs
+  and 100 times the floor. In 8,000 windows of 2,000 graphs none differs. With contigs in several lines, joined where a
+  reader can, none differs in 480 windows of 120 graphs, and the rule that went by one line alone fails 49 folds of 100
+- **Whole chromosomes.** bandage-core draws the same of the lines and of the walk file over all 24 chromosomes, 2 or 3
+  haplotypes at a time, at 10 or 50 kb, 100 kb and a 160th of the chromosome: 78 folds, with contigs in up to 32 pieces
 - **The fold needs the two sums.** At amylase a fold of all 463 haplotypes at 50 kb had 35 variants lost and 21
   extra from the changes alone, since graph-fold groups haplotypes by their bp. With what was folded away in each
   stretch it has none

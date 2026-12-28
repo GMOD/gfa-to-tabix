@@ -4,7 +4,9 @@
 // the haplotypes that have each and its bp, over one window whose edges split each walk. The fold is given the bp
 // folded away in each stretch of the lines. How much of that lies in the window is not known of a stretch that the
 // window cuts, and is taken from the walk file here, so that any other difference in bp is a fault. Then each skip of
-// 1 kb or more and the haplotypes that have it, at its exact place, before any fold. Exits 1 where anything differs.
+// 1 kb or more and the haplotypes that have it, at its exact place, before any fold. A window that cuts no walk is folded
+// once more with each contig's rows joined into one walk where a reader can. Exits 1 where
+// anything differs.
 // It needs @gmod/gfa-tabix and a @jbrowse/graph-fold that takes `foldedAway`. GRAPH_FOLD names another
 // file to import that one from, such as a checkout's src/index.ts. lines-folds-fuzz.mjs runs it on random graphs
 import { closeSync, openSync, readSync, readFileSync, statSync } from 'node:fs'
@@ -66,7 +68,7 @@ async function fromWalks(file, seq, start, end, haplotypes) {
           last.bp += next.bp
         } else held.push(next)
       }
-      tracks.push({ name: w.names[p], at: w.starts[p], held })
+      tracks.push({ name: w.names[p], at: w.starts[p], held, contig: [w.starts[p] + w.leadBp[p], w.ends[p] - w.tailBp[p]] })
     }
   }
   // in the contig's order, as the lines are read
@@ -101,11 +103,11 @@ function fromLines([changes, lines], haplotypes, moved, lo, hi) {
   const tracks = []
   for (const row of lines.filter(row => wanted.has(under(row[0]))).sort((a, b) => a[2] - b[2])) {
     let held = []
-    // the contig from the first of them on, and where the walk is on it
-    let first = 0
+    // the contig from the first of them to the last, and where the walk is on it
+    let [first, last] = [0, 0]
     let at = Number(row[2]) + Number(row[6])
     const close = () => {
-      if (held.length) tracks.push({ name: row[0], held, contig: [first, at] })
+      if (held.length) tracks.push({ name: row[0], held, contig: [first, last], missing: row.slice(4, 6).map(Number) })
       held = []
     }
     let from = moved(Number(row[8]))
@@ -121,6 +123,7 @@ function fromLines([changes, lines], haplotypes, moved, lo, hi) {
       if (!held.length) first = at
       at += b - a + (away ? away[0] - away[1] : 0)
       if (s < e) held.push({ start: s, bp: e - s, against: Number(against), offBefore: held.length ? own : 0, away: away ?? [0, 0], cut: cutBefore || cutAfter })
+      if (s < e) last = at
       if (cutAfter) close()
     }
     const folded = new Map()
@@ -171,7 +174,7 @@ function withCutSums(tracks, walks) {
     const own = all.filter(t => whole.some(w => t.contig[0] <= w.at && w.at <= t.contig[1]))
     if (all.some(t => !own.includes(t) && (t.held.length > 1 || !t.held[0].cut))) throw new Error(`${name} has a walk in the window by the lines alone`)
     if (whole.length !== own.length) throw new Error(`${name} has ${own.length} walks in the window by the lines and ${whole.length} by the walk file`)
-    return own.map((track, t) => ({ name, held: track.held.map((s, k) => (s.cut ? inWindow(track, k, whole[t]) : s)) }))
+    return own.map((track, t) => ({ ...track, held: track.held.map((s, k) => (s.cut ? inWindow(track, k, whole[t]) : s)) }))
   })
 }
 
@@ -222,6 +225,40 @@ function skips(tracks) {
   return new Map([...out].map(([key, held]) => [`${key} ${held.join(',')}`, held.length]))
 }
 
+// Whether a reader can join two rows of a contig: not over N, nor where the graph lacks some of the contig and the
+// second reads on further along the reference
+function joins(a, b) {
+  const [missing, n] = b.missing
+  const [last, first] = [a.held.at(-1), b.held[0]]
+  const further = last.against === first.against && (first.against ? on(first) < off(last) : on(first) > off(last))
+  return !(n > 0) && !(missing > 0 && further)
+}
+
+// Each contig's walks as one, but where `breaks` says of one that it is not joined to the walk before it. What the
+// contig has between them is what the later one adds before its first stretch
+function joined(tracks, breaks) {
+  const out = []
+  tracks.forEach((track, t) => {
+    const held = track.held.map(s => ({ ...s }))
+    const last = out.at(-1)
+    if (last?.name !== track.name || breaks[t]) {
+      out.push({ ...track, held })
+      return
+    }
+    const [first, ...rest] = held
+    const between = track.contig[0] - last.contig[1]
+    const before = last.held.at(-1)
+    if (between === 0 && before.against === first.against && off(before) === on(first)) {
+      before.start = Math.min(before.start, first.start)
+      before.bp += first.bp
+      before.away = [before.away[0] + first.away[0], before.away[1] + first.away[1]]
+    } else last.held.push({ ...first, offBefore: between })
+    last.held.push(...rest)
+    last.contig = [last.contig[0], track.contig[1]]
+  })
+  return out
+}
+
 const count = tracks => tracks.reduce((sum, t) => sum + t.held.length, 0)
 
 // What differs over a window, a part for each fold in `folds`, as foldRuns' options, and one for the skips: a
@@ -246,6 +283,15 @@ export async function compared({ WalkFile, foldRuns }, { walks, events, seq, sta
   const parts = folds.map(options =>
     part(`variants at ${Object.values(options).join(' ')}`, ...[whole, lines].map(tracks => folded(foldRuns, seq, tracks, lo, hi, rule, options))),
   )
+  // each walk of the one is that of the other, by name and then in the contig's order
+  const ordered = tracks => [...byName(tracks)].sort(([a], [b]) => (a < b ? -1 : 1)).flatMap(([, held]) => held)
+  if (bare.every(t => t.held.every(s => !s.cut))) {
+    const breaks = ordered(lines).map((t, i, all) => i > 0 && all[i - 1].name === t.name && !joins(all[i - 1], t))
+    const [a, b] = [whole, lines].map(tracks => joined(ordered(tracks), breaks))
+    if (a.length < whole.length) {
+      parts.push(...folds.map(options => part(`variants of joined rows at ${Object.values(options).join(' ')}`, ...[a, b].map(tracks => folded(foldRuns, seq, tracks, lo, hi, rule, options)))))
+    }
+  }
   parts.push(part('skips of 1 kb or more', skips(whole), skips(bare)))
   return { haplotypes: haplotypes.length, stretches: [count(whole), count(lines)], parts }
 }

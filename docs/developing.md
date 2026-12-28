@@ -187,9 +187,11 @@ also looks for false skips in windows no row names.
 - [scripts/lines-folds-fuzz.mjs](../scripts/lines-folds-fuzz.mjs) does that on random graphs
   whose haplotypes jump back over and over, at 1 to 100 times the floor. **Run it after any
   change to the rule of what a line keeps.** `check-lines.py` holds a file to the rule, and
-  twice the rule itself was wrong
-- Both are run by hand until a graph-fold that takes `foldedAway` is on npm. Until then
-  `GRAPH_FOLD` names a checkout's `src/index.ts`
+  three times the rule itself was wrong. A third of its contigs are in several lines, folded
+  alone and joined
+- Both are run by hand, with `node_modules` that has `@gmod/gfa-tabix` and
+  `@jbrowse/graph-fold` 6.3.0 or later. `GRAPH_FOLD` names another graph-fold, such as a
+  checkout's `src/index.ts`
 
 ## Releasing
 
