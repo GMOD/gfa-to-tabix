@@ -63,7 +63,7 @@ My reading, for the owner to correct:
 
 The owner said on 27 December that "these labels, counts, notes have been SO
 TROUBLESOME" and asked for a structural answer. The proposal made then would settle
-this one too: `~/todos/pangenome-rows-are-routes.md` on the laptop. Ask about that one
+this one too: `~/todos/pangenome-rows.md` on the laptop. Ask about that one
 first.
 
 1. Ask the owner the one open question: stop adding claims, and show the site to

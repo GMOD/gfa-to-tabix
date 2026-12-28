@@ -39,9 +39,9 @@ hosted list names them, and page and graph call none of it lost.
 - **Still false:** the human variant table calls GSTM1 lost in 390 haplotypes, and 306
   lack it. A corrected table was stopped, since it needed rules of its own. jb2hubs'
   branch `tables-list` is not for merging
-- **Proposed next, waiting for the owner:** a row is the haplotypes that take one route
-  through the graph, with no cut-off for "the same change". The proposal, its numbers
-  and all loose ends are on the laptop in `~/todos/pangenome-rows-are-routes.md`
+- **Proposed next, waiting for the owner:** a row is the haplotypes with the same genes in the
+  same order, from their own annotation, with no cut-off for "the same change". The proposal, its numbers
+  and all loose ends are on the laptop in `~/todos/pangenome-rows.md`
 - Released: gfa-tabix 14.7.0, bandage-core 42.0.0, plugin 16.0.0, and the site on
   that core
 - **Still false in JBrowse, not new:** three inversion labels at amylase, one
