@@ -39,8 +39,8 @@ for copy in hprc-v2.1-mc-grch38.gapmarks.GRCh38 hprc-v2.1-mc-grch38-f8.GRCh38; d
   [ ! -f "$copy" ] || export WALKS=${WALKS:-$copy}
 done
 # each other walk dataset: one per gate-windows-<id>.jsonl here, so a dataset given windows is swept with no list to
-# edit. Its walk file is the one the page reads (walksUrl in the jb2hubs checkout), ada's copy of the build where it
-# exists; a windows file whose dataset the page has no walk file for fails the gate, since a page it cannot read passes
+# edit. Its walk file is the one the page reads (walksUrl in the jb2hubs checkout), the copy on ada, in WALKS_DIR or
+# beside WALKS where there is one; a windows file whose dataset the page has no walk file for fails the gate, since a page it cannot read passes
 datasets=()
 for f in "$here"/gate-windows-*.jsonl; do
   f=${f##*/gate-windows-}
@@ -57,7 +57,7 @@ if [ -n "$hubs" ]; then
     file=${url##*/}
     build=${file%%.*}
     walks_of[$id]=$url
-    for copy in "/mnt/sdb/cdiesh/mc/$build"/walks*/"$file"; do
+    for copy in "/mnt/sdb/cdiesh/mc/$build"/walks*/"$file" "${WALKS_DIR:-$(dirname "${WALKS:-none}")}/$file"; do
       [ ! -f "$copy" ] || walks_of[$id]=$copy
     done
   done

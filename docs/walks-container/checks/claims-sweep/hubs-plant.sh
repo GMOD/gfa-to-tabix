@@ -237,7 +237,7 @@ case $fault in
     ;;
   edgeshared) plant "$p/pangenomeAnswer.ts" 'reachesEdge(m.own ?? m, region)' 'reachesEdge(m, region)' ;;
   lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
-  noplace) plant "$p/pangenomePanels.ts" '        return r && repeated(held)(name) ? stage(r) : name' '        return r && repeated(held)(name) ? name : name' ;;
+  noplace) plant "$p/pangenomePanels.ts" 'return r && repeated(held)(name)' 'return r && false && repeated(held)(name)' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
     others.length <= completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
