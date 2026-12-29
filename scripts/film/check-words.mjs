@@ -10,24 +10,28 @@ const tile = file.tiles.find(t => t.kind === 'tile')
 
 const claims = [
   ['people', 'three people', six.length === 6],
-  ['rhd', 'three of the six skip', six.filter(Boolean).length === 3],
+  ['rhd', 'three of the six routes skip', six.filter(Boolean).length === 3],
   ['whole', '231 people', people],
   ['whole', 'more than eight thousand', drawing.pieces.length > 8000 && drawing.pieces.length < 9000],
-  ['key', 'every piece on that route has its place', drawing.pieces.filter(p => p[5] >= 0).length > 1000],
-  ['detour', 'comes back to it at some point', cut.routes.every(r => r.open <= r.n / 1000)],
+  ['key', 'every piece on the reference route already has a position', drawing.pieces.filter(p => p[5] >= 0).length > 1000],
+  ['detour', 'later joins the reference again', cut.routes.every(r => r.open <= r.n / 1000)],
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
-  ['edge', 'stays whole, in the tile where it starts', cut.last.start < cut.cut && cut.last.end > cut.cut && tile.end === cut.last.end],
-  ['parts', 'all 463 chromosomes', cut.joined === 463 && cut.all === 463],
-  ['note', 'each tile under it gets a note', file.tiles.filter(t => t.deletionRows > 0).length === 2],
+  ['edge', 'the whole piece goes into tile 1', cut.last.start < cut.cut && cut.last.end > cut.cut && tile.end === cut.last.end],
+  // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
+  ['parts', 'can join part 1 to part 2', cut.joined === cut.all && cut.all === 463],
+  ['note', 'a note about the skip in both tiles', file.tiles.filter(t => t.deletionRows > 0).length === 2],
   // 1,698 lines with 0.0044% of the published graph's path bp: docs/walks-container/writer/README.md
-  ['lost', 'less than one part in twenty thousand', 0.0044 / 100 < 1 / 20_000],
+  ['lost', 'less than one letter in twenty thousand', 0.0044 / 100 < 1 / 20_000],
   ['file', '1.6 gigabytes', (file.bytes / 1e9).toFixed(1) === '1.6'],
-  ['fetch', 'One more request', file.requests.filter(r => r.at === file.tiles[0].at).length === 1],
-  ['fetch', '51 kilobytes, for all 231 people', people && Math.round(file.requests.at(-1).n / 1e3) === 51],
+  ['fetch', '51 kilobytes, and contain the routes of all 231 people', people && Math.round(file.requests.at(-1).n / 1e3) === 51],
   ['fold', 'Nine in ten', Math.round(drawing.shareOfSitesUpTo2bp * 10) === 9],
-  ['far', 'routes of all 231 people along chromosome 1 are one and a half megabytes', people && (paths.requests.at(-1).n / 1e6).toFixed(1) === '1.5'],
+  ['far', 'chromosome 1 is one and a half megabytes for all 231 people', people && (paths.requests.at(-1).n / 1e6).toFixed(1) === '1.5'],
+  ['rows', '33 thousand letters', Math.floor(drawing.events.find(e => e.kind === 'inversion').own / 1000) === 33],
   ['end', '231 people', people],
 ]
+// the words that web/film.js times its pictures by
+const film = readFileSync(new URL('web/film.js', import.meta.url), 'utf8')
+for (const [, line, words] of film.matchAll(/says\('(\w+)', '([^']+)'\)/g)) claims.push([line, words, true])
 const wrong = claims.filter(([line, words, holds]) => !holds || !said[line]?.includes(words))
 for (const [line, words, holds] of wrong) console.log(`${line}: "${words}" ${holds ? 'is no longer said' : 'is not what the data has'}`)
 console.log(`${claims.length - wrong.length} of ${claims.length} numbers hold`)

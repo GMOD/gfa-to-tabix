@@ -64,6 +64,20 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
 - To reword a line, edit `narration.json` and run the last three commands. Only changed lines are voiced again
 
+## Writing the narration
+
+A listener can't look back, so each sentence names its nouns again. The `anti-ai-writing-tropes` skill has the
+full checklist, and `scan.sh` finds only part of what it lists.
+
+- **Name the noun, not "it" or "one".** "This piece starts in tile 1, so the whole piece goes into tile 1", for "It stays whole,
+  in the tile where it starts"
+- **Name who acts.** "gfa-to-tabix writes a note in both tiles", for "both tiles get a note"
+- **One word for one thing.** A tile ends at a *cut*. An *edge* is a link in a graph, so the word isn't used
+- **Small numbers.** The tiles, the parts of a route and the detours on screen count from 1. The file counts parts along the whole
+  chromosome, so its numbers there are 377 and 378, and the detours' are 48 to 310
+- **Pictures follow words.** `says(line, words)` in `web/film.js` is when those words are said, and fails where the line no
+  longer has them
+
 ## What the count of copies takes from the graph
 
 - **Who jumps,** and which stretch of each contig to read: the jump's own length to each side, or 20 to 60 kb if that is
