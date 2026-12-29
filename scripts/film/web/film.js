@@ -25,7 +25,8 @@ const shot = async name => {
     }
   }
 }
-const rhdShot = await shot('jbrowse-rhd')
+const VIEWERS = ['JBrowse', 'panbandage', 'ggbandage', 'ggtubemap']
+const viewerShots = await Promise.all(VIEWERS.map(v => shot(`tool-${v.toLowerCase()}`)))
 await document.fonts.load('500 20px Film')
 
 const cue = Object.fromEntries(timing.cues.map(c => [c.id, c]))
@@ -651,15 +652,14 @@ const rowsPicture = (() => {
 })()
 const lacking = drawing.rows.filter(r => r.lacks).length
 const GRAPH_Y = 413 // where JBrowse's picture has its graph, and RHD's skip
-const ARC = [[331, 405], [348, 387], [376, 365.5], [404, 344.5], [432, 326], [460, 309.5], [488, 295], [516, 283.5], [544, 274], [572, 266.5], [600, 261], [628, 258], [661, 257], [695, 258], [723, 261], [751, 266.5], [779, 274], [807, 283.5], [835, 295], [863, 309.5], [891, 326], [919, 344.5], [947, 365.5], [975, 387], [992, 405]]
 
 function browser(t) {
-  if (t < from('open') - 0.2 || t > from('end') + 0.4) return
+  if (t < from('open') - 0.2 || t > from('used') + 0.4) return
   const { win, big, up, edges } = browserAt(t)
   const view = WINDOW
   const x = scale(view, edges)
   const u = win.w / 1440 // a pixel of JBrowse's picture
-  faded(up * (1 - prog(t, from('end') - 0.4, 0.7)), () => {
+  faded(up * (1 - prog(t, from('used') - 0.4, 0.7)), () => {
     card(win.x, win.y, win.w, win.h)
     ctx.save()
     ctx.beginPath()
@@ -707,37 +707,7 @@ function browser(t) {
       box(mid - 262, y - 38, 524, 76, 38, { fill: '#fff' })
       text('a row for each chromosome', mid, y, { size: 32, weight: 650, align: 'center' })
     })
-    if (t > from('fold') + 0.7 && t < from('jbrowse') + 1.6) folding(t, x, graphY, win)
-
-    // JBrowse itself, drawn over what the film drew
-    faded(prog(t, from('jbrowse') + 0.35, 0.6), () => {
-      // the close-up: JBrowse lays out more than its window, so the graph is not under the coordinates above it
-      const zoom = 1440 / 1010
-      ctx.translate(win.x, win.y)
-      ctx.scale(zoom, zoom)
-      ctx.translate(-win.x - 180 * u, -win.y - 226 * u)
-      // down to its key
-      ctx.drawImage(rhdShot, 0, 0, rhdShot.width, (668 / 1440) * rhdShot.width, win.x, win.y, win.w, 668 * u)
-      const swept = prog(t, says('jbrowse', 'The arc'), 1.2)
-      // what the narrator does not name goes pale
-      faded(0.82 * prog(t, says('jbrowse', 'The arc'), 1), () => {
-        ctx.fillStyle = '#fff'
-        ctx.fillRect(win.x, win.y, win.w, 398 * u)
-        ctx.fillRect(win.x, win.y + 427 * u, win.w, win.h)
-      })
-      ctx.save()
-      const over = ARC.map(p => inPicture(win, p))
-      if (swept > 0) {
-        ctx.beginPath()
-        ctx.rect(win.x, win.y, 638 * u, win.h)
-        ctx.rect(win.x + 686 * u, win.y, win.w, win.h)
-        ctx.clip()
-        line(upTo(over, swept), C.red, 6)
-      }
-      ctx.restore()
-      const [lx, ly] = inPicture(win, [621, 441])
-      faded(prog(t, says('jbrowse', 'The arc'), 1), () => text('RHD', lx, ly, { size: 24, weight: 700, color: GENE, align: 'center' }))
-    })
+    if (t > from('fold') + 0.7 && t < from('used') + 1.6) folding(t, x, graphY, win)
     ctx.restore()
   })
   reading(t)
@@ -782,8 +752,8 @@ function folding(t, x, y, win) {
   // the fold's threshold climbs from under one letter, where every tick stands, to where JBrowse has it at this width
   const threshold = Math.exp(lerp(Math.log(0.6), Math.log(drawing.foldBp), prog(t, start, 2.6)))
   const done = prog(t, start + 2.6, 0.4)
-  const morph = prog(t, from('jbrowse') - 0.5, 1)
-  faded(prog(t, begin, 0.6) * (1 - prog(t, from('jbrowse') + 0.5, 0.4)), () => {
+  const morph = prog(t, from('used') - 0.5, 1)
+  faded(prog(t, begin, 0.6) * (1 - prog(t, from('used') + 0.5, 0.4)), () => {
     strokePieces(allPieces, p => {
       if (p.ref < 0 && (done >= 1 || p.bp <= threshold * 0.7)) return undefined
       if (p.ref < 0 && (p.mid < WINDOW[0] || p.mid > WINDOW[1])) return undefined
@@ -808,13 +778,33 @@ function folding(t, x, y, win) {
   })
 }
 
+// ---------------------------------------------------------------- the viewers that read the format, each at RHD
+
+function viewers(t) {
+  faded(1 - prog(t, from('end') - 0.5, 0.6), () => VIEWERS.forEach((name, i) => {
+    const k = prog(t, says('used', name) - (i ? 0.3 : 1.2), 0.9, settle)
+    if (k <= 0) return
+    const [w, h] = [800, 400]
+    // each comes in from its own side
+    const side = i % 2 ? 1 : -1
+    const [x, y] = [130 + (i % 2) * 860 + side * 260 * (1 - k), 56 + (i >> 1) * 440]
+    const picture = viewerShots[i]
+    const fit = Math.min((w - 40) / picture.width, (h - 100) / picture.height)
+    faded(k, () => {
+      card(x, y, w, h)
+      text(name, x + 32, y + 46, { size: 38, weight: 700 })
+      ctx.globalCompositeOperation = 'multiply' // so that its white is the card's
+      ctx.drawImage(picture, x + (w - picture.width * fit) / 2, y + 76 + (h - 96 - picture.height * fit) / 2, picture.width * fit, picture.height * fit)
+    })
+  }))
+}
+
 function ending(t) {
   const begin = from('end') + 0.1
   faded(prog(t, begin, 0.8), () => {
     const k = prog(t, begin + 0.2, 1.6)
     ribbon(960 - 560 * k, 960 + 560 * k, 420, 14, ...CHR1, { ramp: CHR1 })
-    text('genomes.jbrowse.org/pangenomes', 960, 520, { size: 52, weight: 700, align: 'center' })
-    text('github.com/GMOD/gfa-to-tabix', 960, 592, { size: 34, color: C.soft, align: 'center' })
+    text('github.com/GMOD/gfa-to-tabix', 960, 540, { size: 60, weight: 700, align: 'center' })
     faded(prog(t, begin + 1.2, 0.8), () => {
       text('Graph: Human Pangenome Reference Consortium, release 2, v2.1', 960, 700, { size: 28, color: C.soft, align: 'center' })
       text(CITED.join(', '), 960, 742, { size: 28, color: C.soft, align: 'center' })
@@ -822,4 +812,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, viewers, ending, title, captioner(timing)], BG)
