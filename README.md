@@ -67,6 +67,11 @@ are exons.
 
 ![RHD in a JBrowse graph track: the reference as a bar coloured by position with its genes named, a 70.3 kb arc over RHD, and below the bar a 71.1 kb loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
 
+**The plugin also draws the route of a single chromosome as a colored thread.** Here are three
+chromosomes, from HG00097 (blue), HG00099 (red) and HG01106 (purple).
+
+![The same place with three chromosomes' routes as colored threads. The blue one goes through RHD, the red one arcs over it, and the purple one goes through RHD and then round a loop with a second RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-threads.png)
+
 ## Files for a JBrowse graph track
 
 [`build`](docs/subcommands.md#build) writes the index with the other files a

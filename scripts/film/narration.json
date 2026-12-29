@@ -27,6 +27,7 @@
     { "id": "fetch", "after": 1.6, "text": "Then the browser loads tile 1 and tile 2. The two tiles are 51 kilobytes, for all 231 people." },
     { "id": "rebuild", "after": 3.4, "text": "From the tiles, the browser gets back the route of every chromosome." },
     { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. Here, the plugin draws the skip over RHD." },
+    { "id": "threads", "after": 2.6, "text": "The plugin can also draw the route of a single chromosome as a colored thread. The blue chromosome goes through RHD, the red chromosome skips RHD, and the purple chromosome has a second copy of RHD." },
     { "id": "end", "after": 3.4, "text": "gfa-to-tabix is open source on GitHub." }
   ]
 }

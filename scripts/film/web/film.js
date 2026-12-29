@@ -26,6 +26,7 @@ const shot = async name => {
   }
 }
 const jbrowseShot = await shot('rhd-jbrowse')
+const threadShots = await Promise.all([0, 1, 2, 3].map(lit => shot(`threads-${lit}`)))
 await document.fonts.load('500 20px Film')
 
 const cue = Object.fromEntries(timing.cues.map(c => [c.id, c]))
@@ -737,16 +738,40 @@ function tally(t) {
 }
 // ---------------------------------------------------------------- JBrowse at RHD
 
+// the routes that light up in JBrowse, each with where its label stands in the pictures of build.sh's threads-*.png
+const THREADS = [
+  { words: 'The blue', label: 'goes through RHD', color: '#2f7fb8', x: 275, y: 276 },
+  { words: 'the red', label: 'skips RHD', color: C.red, x: 1206, y: 150 },
+  { words: 'the purple', label: 'a second RHD', color: '#8e4fa8', x: 2110, y: 600 },
+]
+
 function jbrowse(t) {
   const k = prog(t, from('used') + 0.1, 1, settle)
   faded(k * (1 - prog(t, from('end') - 0.5, 0.6)), () => {
     const [w, h] = [1560, 850]
     const [x, y] = [180, 50 + 160 * (1 - k)]
     const [pw, ph] = [w - 60, ((w - 60) * jbrowseShot.height) / jbrowseShot.width]
+    const threads = prog(t, from('threads') - 0.5, 0.8)
     card(x, y, w, h)
     text('JBrowse graph plugin', x + 40, y + 58, { size: 44, weight: 700 })
     ctx.globalCompositeOperation = 'multiply' // so that its white is the card's
-    ctx.drawImage(jbrowseShot, x + 30, y + 96, pw, ph)
+    faded(1 - threads, () => ctx.drawImage(jbrowseShot, x + 30, y + 96, pw, ph))
+    faded(threads, () => {
+      const [first] = threadShots
+      const u = (w - 60) / first.width
+      const [left, top] = [x + 30, y + 150]
+      ctx.drawImage(first, left, top, w - 60, first.height * u)
+      ctx.globalCompositeOperation = 'source-over'
+      const start = ({ words }) => says('threads', words) - 0.1
+      // each route is drawn from left to right, the way a chromosome is read
+      THREADS.forEach((thread, i) => {
+        const drawn = first.width * prog(t, start(thread), 1.5)
+        if (drawn > 0) ctx.drawImage(threadShots[i + 1], 0, 0, drawn, first.height, left, top, drawn * u, first.height * u)
+      })
+      for (const thread of THREADS) {
+        faded(prog(t, start(thread) + 0.5, 0.5), () => text(thread.label, left + thread.x * u, top + thread.y * u, { size: 40, weight: 700, color: thread.color, align: 'center' }))
+      }
+    })
   })
 }
 

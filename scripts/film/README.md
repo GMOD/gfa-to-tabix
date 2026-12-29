@@ -29,6 +29,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
+| `shoot-threads.sh` | takes four pictures of live JBrowse at RHD, with none, one, two and three chromosomes' routes lit |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
 | `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
 | `render.mjs` | draws stills, or the video |
@@ -43,6 +44,7 @@ node trace-file.mjs ../file.json
 node trace-drawing.mjs ../drawing.json
 node trace-cut.mjs ../file.json ../cut.json
 curl "https://api.genome.ucsc.edu/getData/track?genome=hg38;track=ncbiRefSeqSelect;chrom=chr1;start=25230000;end=25470000" > ../rhd-genes.json
+./shoot-threads.sh ..
 python narrate.py narration.json ../tts ../voice
 ./build.sh ..
 node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
@@ -52,9 +54,10 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
-- The last scene has the README's picture of JBrowse, `docs/figures/rhd-jbrowse.png`
+- The last scene has the README's picture of JBrowse, `docs/figures/rhd-jbrowse.png`, then the four of `shoot-threads.sh`.
+  HG00097 goes through RHD, HG00099 skips it and HG01106 has a second copy
 - The voice comes at -22 LUFS. `render.mjs` raises it to about -16
-- Color is position on chr1 in every scene, on the ramp that JBrowse's picture has
+- Color is position on chr1 in every scene but the last, on the ramp that JBrowse's picture has. Red is always a skip
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
 - To reword a line, edit `narration.json` and run the last three commands. Only changed lines are voiced again
 

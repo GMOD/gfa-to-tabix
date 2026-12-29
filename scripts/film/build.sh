@@ -8,7 +8,7 @@ work=$1
 mkdir -p "$work/web/data" "$work/web/fonts"
 cp "$here"/web/*.{html,js} "$work/web/"
 cp "$work"/{file,drawing,cut}.json "$work/voice/timing.json" "$work/web/data/"
-cp "$here/../../docs/figures/rhd-jbrowse.png" "$work/web/data/"
+cp "$here/../../docs/figures/rhd-jbrowse.png" "$work"/shots/threads-?.png "$work/web/data/"
 python3 -I - "$work" <<'PY'
 import json, sys
 rows = json.load(open(f'{sys.argv[1]}/rhd-genes.json'))['ncbiRefSeqSelect']
