@@ -216,20 +216,24 @@ draws the HPRC release 2 graphs for a gene or region typed into a search box. It
 the graph and computes the layout. JBrowse's graph plugin does both in the web
 browser, from gfa-to-tabix's files on a static web host.
 
-- To look at a human gene in the HPRC graphs with nothing to set up, or to see
-  local ancestry on the graph, use the **UCSD Pangenome Browser**
-- To show a graph of your own, or to show a graph beside other JBrowse tracks,
-  use **gfa-to-tabix with JBrowse's graph plugin**
+- To see local ancestry, or how common each node is in each population, use the
+  **UCSD Pangenome Browser**
+- To show a graph of your own, or a graph beside other JBrowse tracks, use
+  **gfa-to-tabix with JBrowse's graph plugin**. UCSD's server can also be
+  installed with other data, but it is a server to run
+- To look at a human gene in an HPRC graph, either works with nothing to
+  install: UCSD's site, or
+  [JBrowse's HPRC page](https://genomes.jbrowse.org/pangenomes/hprc/)
 
 |                 | UCSD Pangenome Browser | gfa-to-tabix with JBrowse's graph plugin |
 | --------------- | ---------------------- | ---------------------------------------- |
-| Runs on         | a server, which sends each region's graph and layout as JSON | a static web host, read by HTTP range request |
-| Graphs          | HPRC release 2: the minigraph graph, and the Minigraph-Cactus graph | rGFA, or GFA with P or W lines, of any species |
-| Widest region   | 1 Mb | 5 Mb of the full graph unless configured otherwise; the coarser index for wider views |
-| Layouts         | minigraph: Bandage's, or a straight line along a chosen haplotype. Minigraph-Cactus: a tube map, opened from a GRCh38 node of the minigraph graph | [seven](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/layouts.md), Bandage's and tube maps among them |
-| Haplotype paths | minigraph: from aligning each assembly to the graph again, without alignments under 3 Mb, and without the nodes an assembly maps to more than once in the region. Minigraph-Cactus: rebuilt from a table of each node's coordinates in each assembly | the graph's own P or W lines, from a walk file; none for a minigraph graph |
-| Genes           | those of GRCh38 or of one chosen assembly, in a track above the graph | those of the session's gene tracks, on the graph or in a track |
-| Populations     | nodes coloured by their frequency in a chosen population; a node's frequency in every population; local ancestry (PCLAI) | tube maps coloured or split by a column of a sample table, such as superpopulation |
+| Graphs          | HPRC release 2: minigraph's, and Minigraph-Cactus's | rGFA, or GFA with P or W lines, of any species |
+| Widest region   | 1 Mb of the minigraph graph; Minigraph-Cactus's is opened one minigraph node at a time | 5 Mb by default, less where the graph is dense; wider with a [coarse index or an events file](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/data.md) |
+| Layouts         | minigraph: Bandage's, or a straight line along a chosen haplotype. Minigraph-Cactus: a [tube map](https://github.com/vgteam/sequenceTubeMap), a line per haplotype | [seven](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/layouts.md), Bandage's and tube maps among them |
+| Haplotypes in a minigraph graph, which has no paths of its own | included: each assembly was aligned to the graph again, leaving out alignments under 3 Mb and nodes an assembly maps to more than once | only after you align each assembly to the graph and run [`from-gaf`](subcommands.md#from-gaf) |
+| Genes           | included, for GRCh38 and for each assembly, one at a time | from gene tracks you add, on the graph or in a track |
+| Populations     | nodes coloured by their frequency in a chosen population, and a node's frequency in every population | tube maps coloured or split by a column of a sample table, such as superpopulation; no frequency per population on the nodes |
+| Local ancestry  | nodes and tubes coloured by [PCLAI](https://github.com/AI-sandbox/hprc-pclai), for nodes in GRCh38 | none |
 
-The UCSD column comes from the preprint. It reports no timings, and we have not
-compared the speed of the two.
+The UCSD column comes from the preprint and its code, read in December 2026. The
+preprint reports no timings, and we have not compared the speed of the two.
