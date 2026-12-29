@@ -13,6 +13,10 @@ the whole graph.
 [Which tool to use](#which-tool-to-use-gfa-to-tabix-gbz-base-or-gfaidx) has the
 finer points.
 
+The UCSD Pangenome Browser is a website built on gbz-base and gfabase, not a
+file format. It is compared with JBrowse's graph plugin
+[at the end](#the-ucsd-pangenome-browser-and-jbrowses-graph-plugin).
+
 The main difference is where the files are read from. gfa-to-tabix is built for
 a browser reading a static web host by HTTP range request, so its formats are
 laid out to answer a region in a few requests and few bytes. gbz-base and gfaidx
@@ -202,3 +206,30 @@ the first sentence applies to walk files too.
 
 How each tool stores the graph and each tool's known limits are in
 [Comparison details](comparison-details.md#storage-paralogs-and-known-limits).
+
+## The UCSD Pangenome Browser and JBrowse's graph plugin
+
+The [UCSD Pangenome Browser](https://pangenome.ucsd.edu)
+([Bu et al. 2026](https://doi.org/10.64898/2026.12.21.775390), a preprint)
+draws the HPRC release 2 graphs for a gene or region typed into a search box. Its
+[server](https://github.com/CAST-genomics/PangenomeAPI) cuts the region out of
+the graph and computes the layout. JBrowse's graph plugin does both in the web
+browser, from gfa-to-tabix's files on a static web host.
+
+- To look at a human gene in the HPRC graphs with nothing to set up, or to see
+  local ancestry on the graph, use the **UCSD Pangenome Browser**
+- To show a graph of your own, or to show a graph beside other JBrowse tracks,
+  use **gfa-to-tabix with JBrowse's graph plugin**
+
+|                 | UCSD Pangenome Browser | gfa-to-tabix with JBrowse's graph plugin |
+| --------------- | ---------------------- | ---------------------------------------- |
+| Runs on         | a server, which sends each region's graph and layout as JSON | a static web host, read by HTTP range request |
+| Graphs          | HPRC release 2: the minigraph graph, and the Minigraph-Cactus graph | rGFA, or GFA with P or W lines, of any species |
+| Widest region   | 1 Mb | 5 Mb of the full graph unless configured otherwise; the coarser index for wider views |
+| Layouts         | minigraph: Bandage's, or a straight line along a chosen haplotype. Minigraph-Cactus: a tube map, opened from a GRCh38 node of the minigraph graph | [seven](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/layouts.md), Bandage's and tube maps among them |
+| Haplotype paths | minigraph: from aligning each assembly to the graph again, without alignments under 3 Mb, and without the nodes an assembly maps to more than once in the region. Minigraph-Cactus: rebuilt from a table of each node's coordinates in each assembly | the graph's own P or W lines, from a walk file; none for a minigraph graph |
+| Genes           | those of GRCh38 or of one chosen assembly, in a track above the graph | those of the session's gene tracks, on the graph or in a track |
+| Populations     | nodes coloured by their frequency in a chosen population; a node's frequency in every population; local ancestry (PCLAI) | tube maps coloured or split by a column of a sample table, such as superpopulation |
+
+The UCSD column comes from the preprint. It reports no timings, and we have not
+compared the speed of the two.

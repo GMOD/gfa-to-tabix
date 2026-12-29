@@ -19,6 +19,7 @@ For what the tool is and how to run it, see the [README](../README.md).
 | host walk files, or open them in a viewer | [Reading walk files](walks-reading.md) |
 | make the files a JBrowse graph track reads | [Subcommands](subcommands.md) |
 | choose between gfa-to-tabix, gbz-base and gfaidx | [Comparison](comparison.md), with methods in [Comparison details](comparison-details.md) |
+| compare the UCSD Pangenome Browser with JBrowse's graph plugin | [Comparison](comparison.md#the-ucsd-pangenome-browser-and-jbrowses-graph-plugin) |
 
 ## Working on gfa-to-tabix
 
