@@ -19,7 +19,10 @@
 # --only, with --hubs: a part of it while a page is worked on, never before a deploy. The human windows whose line in
 # gate-windows.jsonl it matches, with the plants on those windows and the plants whose names it matches, and no other
 # species' page: 'as typed|^strip' is every window of a typed gene and every plant of the strip
+# JOBS=<n>, with --hubs: the same windows and plants, n at once, the human windows in n parts. Each takes 2 to 4 GB. On a busy
+# laptop of 16 cores a run took 17 minutes with 3, and 56 without
 set -eu
+at_once=${JOBS:-1}
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
 export PATH=$HOME/.local/node/bin:$PATH
@@ -104,7 +107,22 @@ if [ -n "$only" ]; then
   windows=$work/only.windows.jsonl
   grep -E -- "$only" "$here/gate-windows.jsonl" > "$windows" || { echo "claims gate: no window matches $only" >&2; exit 2; }
 fi
-JB2HUBS=$hubs ROUTES=$routes WINDOWS=$windows node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
+# <windows> <name>: a sweep over these windows, into <name>.jsonl and <name>.log
+sweep() { JB2HUBS=$hubs ROUTES=$routes WINDOWS=$1 node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/$2.jsonl" > "$work/$2.log" 2>&1; }
+if [ "$at_once" = 1 ]; then
+  sweep "$windows" gate || status=$?
+else
+  parts=()
+  for ((part = 0; part < at_once; part++)); do
+    awk -v of="$at_once" -v part="$part" 'NR % of == part' "$windows" > "$work/windows.$part.jsonl"
+    [ -s "$work/windows.$part.jsonl" ] || continue
+    sweep "$work/windows.$part.jsonl" "part.$part" &
+    parts+=($!)
+  done
+  for part in "${parts[@]}"; do wait "$part" || status=$?; done
+  cat "$work"/part.*.jsonl > "$work/gate.jsonl"
+  cat "$work"/part.*.log > "$work/gate.log"
+fi
 # with --hubs, hand-built haplotypes that must hold (cases.mjs): pages the checker once called false and false
 # pages the page once printed
 if [ -n "$hubs" ]; then
@@ -114,15 +132,26 @@ if [ -n "$hubs" ]; then
   # (gate-windows-<id>.jsonl names why): fly's Cyp6g1 read wider, where the graph leaves a gene unnamed, Arabidopsis's
   # RPP5, too complex to summarize, and the loci rice and dog keep off their lists, whose alleles fold into the
   # reference
+  declare -A sweeps=()
+  if [ "$at_once" != 1 ]; then
+    for id in "${datasets[@]}"; do
+      HUBS_DATASET=$id WALKS=${walks_of[$id]} sweep "$here/gate-windows-$id.jsonl" "gate-$id" &
+      sweeps[$id]=$!
+    done
+  fi
   for id in "${datasets[@]}"; do
     swept[$id]=0
-    HUBS_DATASET=$id WALKS=${walks_of[$id]} JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows-$id.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate-$id.jsonl" > "$work/gate-$id.log" 2>&1 || swept[$id]=$?
+    if [ "$at_once" = 1 ]; then
+      HUBS_DATASET=$id WALKS=${walks_of[$id]} sweep "$here/gate-windows-$id.jsonl" "gate-$id" || swept[$id]=$?
+    else
+      wait "${sweeps[$id]}" || swept[$id]=$?
+    fi
     echo "$id: $(tail -1 "$work/gate-$id.log")"
     [ "${swept[$id]}" = 0 ] || status=${swept[$id]}
   done
 fi
 grep '^number-bearing templates\|^looseness \|^strips: ' "$work/gate.log" || true
-tail -1 "$work/gate.log"
+grep '^PASS\|^FAIL' "$work/gate.log" || tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
 for id in "${datasets[@]}"; do
@@ -138,11 +167,20 @@ copy_tree() {
   [ ! -d "$hubs/hubtools/src" ] || { mkdir -p "$1/hubtools" && cp -a "$hubs/hubtools/src" "$1/hubtools/src"; }
   ln -s "$hubs/node_modules" "$1/node_modules"
 }
+# <function> <argument>...: a plant, beside at_once - 1 others. One that stays green, or that fails to be planted, leaves
+# the file `green`
+beside() {
+  while [ "$(jobs -rp | wc -l)" -ge "$at_once" ]; do wait -n || true; done
+  { (planted=1; "$@"; [ "$planted" = 1 ]) || touch "$work/green"; } &
+}
 # whether --only leaves a plant, by its name and its window
 chosen() { [ -z "$only" ] || [[ $1 =~ $only ]] || grep -qF "\"id\":\"$2\"" "$windows"; }
 plant() {
+  chosen "$1" "$5" || return 0
+  if [ "$at_once" = 1 ]; then plant_one "$@"; else beside plant_one "$@"; fi
+}
+plant_one() {
   local name=$1 fault=$2 route=$3 zoom=$4 w=$5
-  chosen "$name" "$w" || return 0
   shift 5
   local dir=$hubs env=()
   if [[ $fault == env:* ]]; then
@@ -174,8 +212,11 @@ plant() {
 }
 # <name> <fault> <check>: a plant the hand-built cases (cases.mjs) must go red on, on that check
 caseplant() {
+  chosen "$1" 'none, but a case' || return 0
+  if [ "$at_once" = 1 ]; then caseplant_one "$@"; else beside caseplant_one "$@"; fi
+}
+caseplant_one() {
   local name=$1 fault=$2 key=$3 dir=$work/plant-$1 got=0 hit=
-  chosen "$name" 'none, but a case' || return 0
   mkdir -p "$dir"
   copy_tree "$dir"
   bash "$here/hubs-plant.sh" "$dir" "$fault" > /dev/null
@@ -628,6 +669,8 @@ if [ -n "$hubs" ]; then
     on dog gapreference gapreference "$doggapfirst" row-members
   fi
   on dog dogwholeplace wholeplace "$dogbesidegap" row-told
+  wait
+  [ ! -e "$work/green" ] || planted=0
 else
   plain
 fi

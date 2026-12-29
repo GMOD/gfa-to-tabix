@@ -1134,7 +1134,8 @@ const REMOVED = [
   ['allele carriers', s => s.place === 'p.ui-allele' && /^Here, |^Not every haplotype is read whole in this window/.test(s.raw ?? s.text)],
   ['old complex message', s => s.text === COMPLEX_BEFORE],
   ['pointer to the alignment view', s => s.place === NOTE && s.text.includes(SYNTENY_LINK)],
-  ['count of folded sites', s => s.place === 'svg text' && /\b(?:sites?|variants?) under \S+ (?:\S+ )?(?:folded|hidden)\b/.test(s.text)],
+  // "301 variants under 1 kb hidden, 23 in most haplotypes", and "Variants under 1 kb hidden" of a graph folded from paths
+  ['count of folded sites', s => s.place === 'svg text' && /\b(?:sites?|variants?) under \S+ (?:\S+ )?(?:folded|hidden)\b/i.test(s.text)],
   ['a cause of a failed drawing the page does not know', s => s.text === 'The graph could not be cut here.'],
   ['a deletion or insertion that no outside source calls', s => s.place !== 'p.ui-allele' && CALLED.test(s.text)],
   ['a call, as of variant calling', s => VARIANT_CALL.test(s.raw ?? s.text)],
