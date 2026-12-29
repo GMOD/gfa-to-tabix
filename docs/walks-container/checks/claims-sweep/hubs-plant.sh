@@ -348,7 +348,7 @@ case $fault in
       .flatMap(h => h.departures.filter(d => !d.gap && d.altLength === 0 && d.refEnd - d.refStart >= 1000).map(d => ({ start: d.refStart, end: d.refEnd, copies: [], haplotypes: [h.haplotype] })))
     return withoutMovedCopies(said, lacks.slice(0, 1))' ;;
   listunread) plant "$p/pangenomeMovedCopies.ts" 'throw opts.signal?.aborted ? e : new MovedCopiesUnread(e)' 'return []' ;;
-  listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, dataset.walksUrl, region, signal, hooks)' 'readWalks({ ...dataset, movedCopiesUrl: undefined }, dataset.walksUrl, region, signal, hooks)' ;;
+  listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, dataset.walksUrl, region, signal, hooks, readsPaths)' 'readWalks({ ...dataset, movedCopiesUrl: undefined }, dataset.walksUrl, region, signal, hooks, readsPaths)' ;;
   unknownalike) plant "$p/pangenomeWalkForms.ts" '      noCallsIn(h, floorBp, window).concat(' '      ([] as Span[]).concat(' ;;
   oldname) plant "$p/pangenomePanels.ts" '    ? `adds ${alt}`
     : alt === '"'0 bp'"'
