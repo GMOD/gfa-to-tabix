@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>A browser loads the two tiles of RHD, 51 KB, from a file of 1.6 GB</title>
+<rect width="900" height="320" rx="12" fill="#ffffff"/>
+<path d="M64.3,86 L240,142 H660 L68.3,86 Z" fill="#fff1d6"/>
+<rect x="60.0" y="52.0" width="780.0" height="34.0" rx="5" fill="#dfe5eb"/>
+<rect x="64.3" y="47.0" width="4.0" height="44.0" rx="1" fill="#9a6700"/>
+<text x="840.0" y="38.0" font-size="18" fill="#1f2328" font-weight="600" text-anchor="end">the file: 1.6 GB</text>
+<rect x="240.0" y="130.0" width="420.0" height="168.0" rx="10" fill="#fff" stroke="#9aa5b1" stroke-width="2"/>
+<path d="M240,154 V140 a10,10 0 0 1 10,-10 H650 a10,10 0 0 1 10,10 V154 Z" fill="#dfe5eb" stroke="#9aa5b1" stroke-width="2"/>
+<circle cx="256" cy="142" r="4" fill="#9aa5b1"/>
+<circle cx="270" cy="142" r="4" fill="#9aa5b1"/>
+<circle cx="284" cy="142" r="4" fill="#9aa5b1"/>
+<linearGradient id="g1"><stop offset="0.000" stop-color="#a4d51a"/><stop offset="0.125" stop-color="#88d51a"/><stop offset="0.250" stop-color="#6dd51a"/><stop offset="0.375" stop-color="#51d51a"/><stop offset="0.500" stop-color="#36d51a"/><stop offset="0.625" stop-color="#1ad51b"/><stop offset="0.750" stop-color="#1ad536"/><stop offset="0.875" stop-color="#1ad552"/><stop offset="1.000" stop-color="#1ad56d"/></linearGradient>
+<rect x="242.0" y="238.0" width="208.0" height="20.0" rx="0" fill="url(#g1)"/>
+<linearGradient id="g2"><stop offset="0.000" stop-color="#1ad56d"/><stop offset="0.125" stop-color="#1ad589"/><stop offset="0.250" stop-color="#1ad5a5"/><stop offset="0.375" stop-color="#1ad5c0"/><stop offset="0.500" stop-color="#1acfd5"/><stop offset="0.625" stop-color="#1ab4d5"/><stop offset="0.750" stop-color="#1a98d5"/><stop offset="0.875" stop-color="#1a7cd5"/><stop offset="1.000" stop-color="#1a61d5"/></linearGradient>
+<rect x="450.0" y="238.0" width="208.0" height="20.0" rx="0" fill="url(#g2)"/>
+<path d="M364.2,238.0 L364.5,235.5 L364.8,233.9 L365.1,232.5 L365.4,231.3 L365.7,230.2 L366.0,229.2 L366.3,228.2 L366.6,227.4 L366.9,226.6 L367.2,225.8 L367.5,225.2 L367.8,224.6 L368.1,224.1 L368.4,223.6 L368.7,223.3 L369.0,223.0 L369.3,222.7 L369.6,222.5 L369.9,222.4 L370.2,222.4 L370.5,222.4 L370.8,222.5 L371.1,222.7 L371.4,223.0 L371.7,223.3 L372.0,223.6 L372.3,224.1 L372.6,224.6 L372.9,225.2 L373.2,225.8 L373.5,226.6 L373.8,227.4 L374.1,228.2 L374.4,229.2 L374.7,230.2 L375.0,231.3 L375.3,232.5 L375.6,233.9 L375.9,235.5 L376.2,238.0" fill="none" stroke="#1cd51a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M525.5,238.0 L525.8,235.5 L526.1,233.9 L526.4,232.5 L526.7,231.3 L527.0,230.2 L527.3,229.2 L527.6,228.2 L527.9,227.4 L528.2,226.6 L528.5,225.8 L528.8,225.2 L529.1,224.6 L529.4,224.1 L529.7,223.6 L530.0,223.3 L530.3,223.0 L530.6,222.7 L530.9,222.5 L531.2,222.4 L531.5,222.4 L531.8,222.4 L532.1,222.5 L532.4,222.7 L532.7,223.0 L533.0,223.3 L533.3,223.6 L533.6,224.1 L533.9,224.6 L534.2,225.2 L534.5,225.8 L534.8,226.6 L535.1,227.4 L535.4,228.2 L535.7,229.2 L536.0,230.2 L536.3,231.3 L536.6,232.5 L536.9,233.9 L537.2,235.5 L537.5,238.0" fill="none" stroke="#1ad5c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M547.1,238.0 L547.4,235.5 L547.7,233.9 L548.0,232.5 L548.3,231.3 L548.6,230.2 L548.9,229.2 L549.2,228.2 L549.5,227.4 L549.8,226.6 L550.1,225.8 L550.4,225.2 L550.7,224.6 L551.0,224.1 L551.3,223.6 L551.6,223.3 L551.9,223.0 L552.2,222.7 L552.5,222.5 L552.8,222.4 L553.1,222.4 L553.4,222.4 L553.7,222.5 L554.0,222.7 L554.3,223.0 L554.6,223.3 L554.9,223.6 L555.2,224.1 L555.5,224.6 L555.8,225.2 L556.1,225.8 L556.4,226.6 L556.7,227.4 L557.0,228.2 L557.3,229.2 L557.6,230.2 L557.9,231.3 L558.2,232.5 L558.5,233.9 L558.8,235.5 L559.1,238.0" fill="none" stroke="#1ad0d5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M350.1,238.0 L355.7,226.2 L361.3,218.5 L366.8,212.0 L372.4,206.2 L378.0,200.9 L383.6,196.1 L389.2,191.6 L394.7,187.5 L400.3,183.8 L405.9,180.3 L411.5,177.2 L417.1,174.5 L422.6,172.0 L428.2,169.9 L433.8,168.1 L439.4,166.6 L445.0,165.5 L450.5,164.7 L456.1,164.2 L461.7,164.0 L467.3,164.2 L472.9,164.7 L478.4,165.5 L484.0,166.6 L489.6,168.1 L495.2,169.9 L500.8,172.0 L506.3,174.5 L511.9,177.2 L517.5,180.3 L523.1,183.8 L528.7,187.5 L534.2,191.6 L539.8,196.1 L545.4,200.9 L551.0,206.2 L556.6,212.0 L562.1,218.5 L567.7,226.2 L573.3,238.0" fill="none" stroke="#c8232c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M372.6,276 H556.5" fill="none" stroke="#c98a06" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="371.6" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="409.9" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="429.1" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="461.9" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="463.7" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="469.4" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="479.8" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="512.8" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="528.3" y="269.0" width="4.0" height="14.0" rx="1" fill="#c98a06"/>
+<rect x="550.6" y="269.0" width="4.9" height="14.0" rx="1" fill="#c98a06"/>
+<text x="364.6" y="282.0" font-size="16" fill="#8a5d00" font-weight="700" text-anchor="end">RHD</text>
+<text x="678.0" y="212.0" font-size="18" fill="#9a6700" font-weight="600" text-anchor="start">tiles 1 and 2:</text>
+<text x="678.0" y="236.0" font-size="18" fill="#9a6700" font-weight="600" text-anchor="start">51 KB</text>
+</svg>

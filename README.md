@@ -4,7 +4,7 @@ gfa-to-tabix turns a pangenome graph (GFA) into indexed files. A genome browser
 can then show any region from a static web host, without downloading the whole
 graph.
 
-![A pangenome graph drawn as grey boxes with three genomes as coloured lines through them, one detouring through an extra piece and one skipping a piece. Under it, a file drawn as four blocks, one for each stretch of the graph. One stretch and its block are lit, labelled fetch only this part](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
+![A pangenome graph drawn along a rainbow-coloured genome and cut into six parts, with small loops where some genomes differ and a red arc where some skip a stretch. The two parts under the arc are lit, and a browser window below shows only those two, labelled loads only the part on the screen](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
 
 ## Quick start: download the binary and index a graph
 
@@ -41,6 +41,27 @@ index file beside it.
 In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads
 both, as [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one
 static binary and needs no bgzip or tabix.
+
+## How a walk file works, at the RHD blood type gene
+
+**A graph stores shared DNA once.** Each chromosome is a path through it. Three of these six chromosomes have no RHD, so their paths skip it.
+
+![Left, six chromosomes of three people, three of them without the middle stretch. Right, one graph of three pieces, with six paths through it: three run straight through, and three arch over the middle piece in red, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
+
+**gfa-to-tabix cuts the graph into tiles along the reference.** A skip that
+crosses a cut is noted in both tiles, so either tile is enough to draw it.
+
+![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note that reads skip over RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
+
+**A browser loads only the tiles on the screen.** For RHD in the human graph of 231
+people, that is two tiles, after an index the first time a chromosome is shown.
+
+![A long bar, the file of 1.6 GB, with one thin sliver lit near its start. The sliver opens into a browser window that shows RHD and the arc over it, labelled tiles 1 and 2, 51 KB](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-fetch.svg)
+
+**JBrowse draws the graph from them.** The arc at the top is the skip over RHD. The
+largest loop is extra DNA in one chromosome, with a second RHD.
+
+![RHD in a JBrowse graph track: the reference as a bar coloured by position with its genes named, a 70.3 kb arc over RHD, and below the bar a 71.1 kb loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
 
 ## Files for a JBrowse graph track
 
