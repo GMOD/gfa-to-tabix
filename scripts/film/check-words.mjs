@@ -14,18 +14,19 @@ const claims = [
   ['whole', '231 people', people],
   ['whole', 'more than eight thousand', drawing.pieces.length > 8000 && drawing.pieces.length < 9000],
   ['key', 'every piece on the reference route already has a position', drawing.pieces.filter(p => p[5] >= 0).length > 1000],
-  ['detour', 'later joins the reference again', cut.routes.every(r => r.open <= r.n / 1000)],
+  ['detour', 'ends at a point on the reference', cut.routes.every(r => r.open <= r.n / 1000)],
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
   ['edge', 'the whole piece goes into tile 1', cut.last.start < cut.cut && cut.last.end > cut.cut && tile.end === cut.last.end],
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
   ['parts', 'can join part 1 to part 2', cut.joined === cut.all && cut.all === 463],
+  ['routes', 'A skip inside the tile is a detour with no pieces', file.decoded.routes.some(r => r.own === 0 && r.rejoin > r.leave)],
   ['note', 'a note about the skip in both tiles', file.tiles.filter(t => t.deletionRows > 0).length === 2],
   // 1,698 lines with 0.0044% of the published graph's path bp: docs/walks-container/writer/README.md
   ['lost', 'less than one letter in twenty thousand', 0.0044 / 100 < 1 / 20_000],
   ['file', '1.6 gigabytes', (file.bytes / 1e9).toFixed(1) === '1.6'],
   ['fetch', '51 kilobytes, and contain the routes of all 231 people', people && Math.round(file.requests.at(-1).n / 1e3) === 51],
   ['fold', 'Nine in ten', Math.round(drawing.shareOfSitesUpTo2bp * 10) === 9],
-  ['far', 'chromosome 1 is one and a half megabytes for all 231 people', people && (paths.requests.at(-1).n / 1e6).toFixed(1) === '1.5'],
+  ['far', 'all of chromosome 1, for all 231 people, is one and a half megabytes', people && (paths.requests.at(-1).n / 1e6).toFixed(1) === '1.5'],
   ['rows', '33 thousand letters', Math.floor(drawing.events.find(e => e.kind === 'inversion').own / 1000) === 33],
   ['end', '231 people', people],
 ]

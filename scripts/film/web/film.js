@@ -423,7 +423,7 @@ function wholeGraph(t) {
       faded(0.85 * split, () => { ctx.fillRect(0, CARD.y, l - 1, CARD.h); ctx.fillRect(r + 1, CARD.y, 1920 - r, CARD.h) })
       for (const i of [0, 1]) {
         const [l, , w] = tileRect(i)
-        text(`tile ${i + 1}`, l + w / 2, CARD.y + 46, { size: 36, weight: 700, align: 'center' })
+        faded(split, () => text(`tile ${i + 1}`, l + w / 2, CARD.y + 46, { size: 36, weight: 700, align: 'center' }))
         faded(during(t, says('tiles', 'about 65'), from('edge')), () => text('65 thousand letters', l + w / 2, CARD.y + CARD.h - 60, { size: 32, weight: 650, color: C.soft, align: 'center' }))
       }
     }
@@ -460,11 +460,11 @@ function detour(t) {
     text('for example', FULL[0], 128, { size: 34, color: C.soft })
     ribbon(...FULL, y, 40, ...WIDE)
     text('reference', FULL[0], y + 62, { size: 32, color: C.soft })
-    const placed = prog(t, says('detour', 'a position on'), 0.9)
+    const placed = prog(t, says('detour', 'has a position'), 0.9)
     const hump = arch(p, q, y - 26, 250, 60)
     line(upTo(hump, prog(t, at('detour', 0.05), 1.4)), '#aab6c2', 28)
     faded(placed, () => line(hump, hue(lerp(...WIDE, (960 - FULL[0]) / (FULL[1] - FULL[0]))), 28))
-    for (const [px, when, words, align, off] of [[p, 'leaves the', 'leaves', 'right', -24], [q, 'joins the', 'joins again', 'left', 24]]) {
+    for (const [px, when, words, align, off] of [[p, 'starts at', 'starts here', 'right', -24], [q, 'ends at', 'ends here', 'left', 24]]) {
       const k = prog(t, says('detour', when), 0.8)
       if (k <= 0) continue
       line(upTo([[px, y], [px, y + 170]], k), C.ink, 5)
@@ -545,9 +545,9 @@ function routeParts(t) {
 function leftOut(t) {
   asked(t, 'lost', 'What the tiles leave out', from('file') - 0.6)
   faded(during(t, from('lost') - 0.1, from('file') + 0.2, 0.7), () => {
-    const shown = ['DNA letters', 'is unknown', 'never touches'].map(k => prog(t, says('lost', k), 0.7, settle))
+    const shown = ['DNA letters', 'unknown letters', 'never touches'].map(k => prog(t, says('lost', k), 0.7, settle))
     const left = [130, 700, 1270]
-    const words = [['the DNA letters', '(the tile has the length)'], ['unknown DNA', ''], ['DNA that never', 'touches the reference']]
+    const words = [['the DNA letters', '(the tile has the length)'], ['DNA with', 'unknown letters'], ['DNA that never', 'touches the reference']]
     shown.forEach((k, i) => faded(k, () => {
       card(left[i], 250 + (1 - k) * 30, 520, 470)
       words[i].forEach((w, n) => text(w, left[i] + 260, 612 + n * 42, { size: 30, weight: 600, color: C.soft, align: 'center' }))
@@ -608,6 +608,10 @@ function tile(t) {
         const on = bar(places[i])
         // a detour leaves the reference and comes back to it
         line(arch(on - 13, on + 13, row0 - 16, 38 * k, 24), color, 6)
+        // a detour with no pieces is a skip
+        if (file.decoded.routes[n].own === 0) {
+          faded(prog(t, says('routes', 'A skip inside'), 0.4), () => text('skip', on, row0 - 72, { size: 24, weight: 650, color: C.red, align: 'center' }))
+        }
         faded(prog(t, says('routes', 'gives the') + i * 0.05, 0.4), () => {
           line(curve([on, row0 + 15], [on, row0 + 46], [px(i), row0 + 32], [px(i), row0 + 68]), color, 3)
           chip(i + 1, px(i), row0 + 92, color)
@@ -632,10 +636,12 @@ function tile(t) {
           const x = px(mine.length) - 42
           box(x, y - 22, 1706 - x, 44, 0, { fill: '#fff' })
           text(`and ${rest} more`, x + 6, y, { size: 26, color: C.soft })
-          // three of them leave this tile by the skip
+          // three of them leave this tile by the skip, which has a row of its own and no number
           if (six[row].lacks) {
-            line([[x + 170, y], [x + 214, y]], C.red, 5)
-            text('skips RHD', x + 232, y, { size: 26, weight: 650, color: C.red })
+            faded(prog(t, says('routes', 'The skip over RHD') + row * 0.07, 0.5), () => {
+              line([[x + 170, y], [x + 214, y]], C.red, 5)
+              text('note: skips RHD', x + 232, y, { size: 26, weight: 650, color: C.red })
+            })
           }
         })
         // each route is read back, and is the same
@@ -886,6 +892,11 @@ function browser(t) {
         line(upTo(over, swept), C.red, 6)
       }
     })
+    // the picture says "hap."
+    faded(prog(t, says('jbrowse', 'The arc'), 0.6) * (1 - prog(t, from('far') - 0.3, 0.4)), () => {
+      text('hap. is haplotype: one of a', win.x + 50, win.y + win.h - 92, { size: 28, color: C.soft })
+      text('person’s two copies of a chromosome', win.x + 50, win.y + win.h - 54, { size: 28, color: C.soft })
+    })
     faded(prog(t, from('far') + 0.9, 0.6), () => {
       const y = win.y + (340 / 960) * win.w
       ctx.fillStyle = '#fff'
@@ -940,7 +951,7 @@ function falling(t, x, win) {
     const there = isTile ? [clamp(a, win.x + 6, 2000) + 2, area.y, Math.min(b, win.x + win.w - 6) - clamp(a, win.x + 6, 2000) - 4, area.h] : [x(DEL[i > 1 ? 1 : 0]) - 5, area.y, 10, area.h]
     const [bx, by, bw, bh] = mix(home, there, k)
     faded(lit * (isTile ? 1 : 1 - prog(t, FETCHED + 1.3, 0.4)), () => {
-      if (isTile) ribbon(bx, bx + bw, by + bh / 2, bh, p.start, p.end, { r: 10 })
+      if (isTile) ribbon(bx, bx + bw, by + bh / 2, bh, lerp(p.start, Math.max(p.start, WINDOW[0]), k), lerp(p.end, Math.min(p.end, WINDOW[1]), k), { r: 10 })
       else box(bx, by, bw, bh, 4, { fill: C.red })
       faded((1 - prog(t, FETCHED + 0.4, 0.4)), () => text(isTile ? `tile ${i ? 2 : 1}` : 'note', home[0] + home[2] / 2, y + h + 44, { size: 30, weight: 650, color: isTile ? C.ink : C.red, align: 'center' }))
     })
@@ -973,9 +984,9 @@ const large = drawing.events.filter(e => e.start !== DEL[0])
 function folding(t, x, y, win) {
   const begin = from('fold') + 0.7
   const start = says('fold', 'At this zoom')
-  // the fold's threshold climbs from one letter to where JBrowse has it at this width
-  const threshold = Math.exp(lerp(0, Math.log(drawing.foldBp), prog(t, start, 2.4)))
-  const done = prog(t, start + 2.4, 0.4)
+  // the fold's threshold climbs from under one letter, where every tick stands, to where JBrowse has it at this width
+  const threshold = Math.exp(lerp(Math.log(0.6), Math.log(drawing.foldBp), prog(t, start, 2.6)))
+  const done = prog(t, start + 2.6, 0.4)
   const morph = prog(t, from('jbrowse') - 0.5, 1)
   faded(prog(t, begin, 0.6) * (1 - prog(t, from('jbrowse') + 0.5, 0.4)), () => {
     strokePieces(allPieces, p => {
@@ -1020,6 +1031,7 @@ function rows(t) {
     const [x, y, h] = [130, 370 + 30 * (1 - prog(t, from('rows') - 0.4, 1, settle)), PAGE.h * zoom]
     text('RHD on the JBrowse pangenome page', x, 230, { size: 54, weight: 700 })
     text('genomes.jbrowse.org/pangenomes', x, 292, { size: 30, color: C.soft })
+    text('haplotype: one of a person’s two copies of a chromosome', x, y + h + 62, { size: 30, color: C.soft })
     card(x - 14, y - 14, 1688, h + 28)
     const k = pageShot.width / 740
     ctx.drawImage(pageShot, PAGE.x * k, PAGE.y * k, PAGE.w * k, PAGE.h * k, x, y, 1660, h)

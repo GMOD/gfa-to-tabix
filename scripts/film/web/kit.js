@@ -100,6 +100,7 @@ export function captioner(timing) {
   return t => {
     const now = captions.find(c => t >= c.start - 0.05 && t < c.end)
     if (!now) return
+    const shown = Math.min(prog(t, now.start - 0.05, 0.12), 1 - prog(t, now.end - 0.1, 0.1))
     ctx.font = '500 34px Film'
     const words = now.text.split(' ')
     const wide = s => ctx.measureText(s).width
@@ -107,7 +108,7 @@ export function captioner(timing) {
     const breaks = words.map((_, i) => [words.slice(0, i).join(' '), words.slice(i).join(' ')])
     const lines =
       wide(now.text) <= 1360 ? [now.text] : breaks.reduce((a, b) => (Math.max(...b.map(wide)) < Math.max(...a.map(wide)) ? b : a))
-    lines.forEach((l, i) => text(l, 960, 984 + (i - (lines.length - 1) / 2) * 44, { size: 34, weight: 500, align: 'center' }))
+    faded(shown, () => lines.forEach((l, i) => text(l, 960, 984 + (i - (lines.length - 1) / 2) * 44, { size: 34, weight: 500, align: 'center' })))
   }
 }
 // draws a film's scenes at a time, and tells render.mjs it is ready
