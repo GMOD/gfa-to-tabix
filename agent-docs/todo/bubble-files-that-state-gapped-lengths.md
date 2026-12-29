@@ -13,8 +13,9 @@ between its ends (seen 2026-12-29).
 
 - **Build the four with 6.9.1** from their rGFAs, host them under new names and point the configs at them. The
   rGFAs weren't found on the laptop
-- **`pnpm check-hosted-files` is silent on these four,** since gfatools made them, and will flag dog, fly, rice and
-  Arabidopsis, which hardly change
+- **`pnpm check-hosted-files` is silent on these four,** since gfatools made them. Once 6.9.1 is on crates.io it fails on
+  the `.inside.bubbles.bed.gz` of Arabidopsis, dog, fly and rice. Whoever releases it builds those again too, or moves
+  their rows on where the bytes are the same
 - **In the plugin:** `Math.max(end - start, longestAlleleLength) < foldBelowBp` in
   src/GraphGenomeView/pane/loadActions.ts is never true for a bubble of unknown length, so a folded cut keeps small ones.
   Read in the code, not seen on a page
