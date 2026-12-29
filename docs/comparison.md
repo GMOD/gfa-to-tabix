@@ -233,7 +233,7 @@ browser, from gfa-to-tabix's files on a static web host.
 | Haplotypes in a minigraph graph, which has no paths of its own | included: each assembly was aligned to the graph again, leaving out alignments under 3 Mb and nodes an assembly maps to more than once | only after you align each assembly to the graph and run [`from-gaf`](subcommands.md#from-gaf) |
 | Genes           | included, for GRCh38 and for each assembly, one at a time | from gene tracks you add, on the graph or in a track |
 | Populations     | nodes coloured by their frequency in a chosen population, and a node's frequency in every population | tube maps coloured or split by a column of a sample table, such as superpopulation; no frequency per population on the nodes |
-| Local ancestry  | nodes and tubes coloured by [PCLAI](https://github.com/AI-sandbox/hprc-pclai), for nodes in GRCh38 | none |
+| Local ancestry  | nodes and tubes coloured by [PCLAI](https://github.com/AI-sandbox/hprc-pclai), for nodes in GRCh38 | not on the graph; PCLAI's published calls can be drawn as a track beside it, a row per haplotype |
 
 The UCSD column comes from the preprint and its code, read in December 2026. The
 preprint reports no timings, and we have not compared the speed of the two.
