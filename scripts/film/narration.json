@@ -11,14 +11,14 @@
     "1.6 gigabytes": "one point six gigabytes"
   },
   "lines": [
-    { "id": "reference", "after": 1.2, "text": "A genome browser draws everything along a linear coordinate system. The coordinate system is defined by one genome, which is called the reference. In this video, color shows the position on the reference." },
-    { "id": "people", "after": 1.2, "text": "Here are three people. Each person has two copies of chromosome 1, so we have six chromosomes." },
+    { "id": "reference", "after": 1.2, "text": "A reference genome establishes a linear coordinate system that data files map to. In this video, color shows the position on the reference." },
+    { "id": "people", "after": 1.2, "text": "Here are three people, and each person has two copies of chromosome 1." },
     { "id": "graph", "after": 1.4, "text": "A genome graph stores DNA as pieces. When several chromosomes share a piece, the graph stores that piece once." },
     { "id": "route", "after": 1.6, "text": "Each chromosome is a route through the graph, from piece to piece." },
     { "id": "skip", "after": 1.6, "text": "Some routes go straight from one piece to a later piece, and leave out the pieces in between. In this video, we call that a skip. The word skip describes the route, and is not a variant call. Other tools decide whether to call the skip a deletion." },
     { "id": "rhd", "after": 1.6, "text": "Here, three of the six routes skip a piece that contains a gene called RHD. RHD is the gene behind the plus or minus in a blood type." },
     { "id": "whole", "after": 1.4, "text": "Here is the real graph around RHD, from the Human Pangenome Reference Consortium. The graph is made from 231 people. This region of the graph has more than eight thousand pieces." },
-    { "id": "problem", "after": 1.8, "text": "A browser has to show any region of the graph quickly. But the whole graph is gigabytes of data, and a graph has no left or right. How can a browser load only one region?" },
+    { "id": "problem", "after": 1.8, "text": "A genome browser has to show any region of the graph quickly. But the whole graph is gigabytes of data, and a graph has no left or right. How can a browser load only one region?" },
     { "id": "key", "after": 1.6, "text": "The reference makes this possible. The reference is also a route through the graph, so every piece on the reference route already has a position." },
     { "id": "detour", "after": 1.8, "text": "The other pieces are on detours. A detour starts at a point on the reference, and ends at a point on the reference. Both points have a position, so the detour has a position too." },
     { "id": "anchor", "after": 3.2, "text": "A program called gfa-to-tabix uses these positions to lay the graph out along the reference." },
