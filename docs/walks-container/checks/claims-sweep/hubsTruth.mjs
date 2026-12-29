@@ -1154,19 +1154,20 @@ function genesNamedTruth(strings, shown, check) {
   // bandage-core names a gene by its label and each gene piled under it
   // ("{gene} +2"), and where it leaves some unnamed says "{named} of {of}
   // genes named": named is its labels and their piles, of more than that and
-  // no more than the page's genes
-  const pageGenes = (shown.genes ?? []).length
+  // no more than the page's genes and those that its loops can have
+  const { named: onLoop = () => false, most = 0 } = shown.onLoops ?? {}
+  const pageGenes = (shown.genes ?? []).length + most
   const geneLabels = strings.flatMap(x => {
     const m = x.place === 'svg text' ? /^(.+?)(?: \((?:partly in view|part shown)\))?(?: \+(\d+))?$/.exec(x.raw ?? '') : null
-    return m && symbols.has(m[1]) ? [{ s: x, name: m[1], piled: Number(m[2] ?? 0) }] : []
+    return m && (symbols.has(m[1]) || onLoop(m[1])) ? [{ s: x, name: m[1], piled: Number(m[2] ?? 0) }] : []
   })
   const labelled = geneLabels.reduce((n, l) => n + 1 + l.piled, 0)
   for (const l of geneLabels.filter(l => l.piled > 0)) {
-    check('gene-named', l.s.text, l.name, l.piled < pageGenes, [`${l.piled} piled under ${l.name}, of the page's ${pageGenes} genes`])
+    check('gene-named', l.s.text, l.name, l.piled < pageGenes, [`${l.piled} piled under ${l.name}, of the page's ${pageGenes} genes, its loops' among them`])
   }
   for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ of [\d,]+ genes named$/.test(x.raw ?? ''))) {
     const [named, of] = s.raw.match(/[\d,]+/g).map(number)
-    check('gene-named', s.text, 'genes', named === labelled && named < of && of <= pageGenes, [`${labelled} named by the labels and their piles, of the page's ${pageGenes} genes`])
+    check('gene-named', s.text, 'genes', named === labelled && named < of && of <= pageGenes, [`${labelled} named by the labels and their piles, of the page's ${pageGenes} genes, its loops' among them`])
   }
 }
 
@@ -1379,10 +1380,14 @@ export function pageTruth(strings, read, shown = {}) {
   // a tandem copy lies at a point and walks again the stretch it copies
   // (`copied`), so it runs past an edge that stretch crosses
   const stretches = ds => [...joinedAll(ds), ...ds.flatMap(d => (d.copied ? [{ refStart: d.copied[0], refEnd: d.copied[1] }] : []))]
-  const crossesAsked = !!asked && all.some(h => stretches((read.departures.get(h) ?? []).filter(d => !d.gap)).some(r => (r.refStart < asked.start && r.refEnd > asked.start) || (r.refStart < asked.end && r.refEnd > asked.end)))
+  const runsPast = is => !!asked && all.some(h => stretches((read.departures.get(h) ?? []).filter(d => !d.gap && is(d))).some(r => (r.refStart < asked.start && r.refEnd > asked.start) || (r.refStart < asked.end && r.refEnd > asked.end)))
+  const crossesAsked = runsPast(() => true)
+  // a change of 50 bp or more past the edge is told. The reader reads on too for a stretch that is unknown, which is
+  // no change, and small ones in a row are told or not
+  const largePast = runsPast(d => Math.max(d.refEnd - d.refStart, d.altLength, d.invertedBp ?? 0) >= STRUCTURAL_BP)
   const readOn = model.hints.filter(t => / run past .* so the map reads on /.test(t))
   const widerThanAsked = !!asked && (window.start < asked.start || window.end > asked.end)
-  if (widerThanAsked && (shown.strip || model.rows.length > 0)) check('region-widened', readOn[0] ?? 'the map reads on', 'the note', readOn.length === 1, [`asked ${asked.start}-${asked.end}, read ${window.start}-${window.end}, and ${readOn.length} notes say so`])
+  if (widerThanAsked && (shown.strip || model.rows.length > 0)) check('region-widened', readOn[0] ?? 'the map reads on', 'the note', largePast ? readOn.length === 1 : readOn.length <= (crossesAsked ? 1 : 0), [`asked ${asked.start}-${asked.end}, read ${window.start}-${window.end}, ${largePast ? 'a change of 50 bp or more crosses its edge' : crossesAsked ? 'small changes alone cross its edge' : 'no run crosses its edge'}, and ${readOn.length} notes say so`])
   for (const text of readOn) {
     check('region-widened', text, 'region', isWindow(regionOf(text), asked) && (window.start < asked.start || window.end > asked.end) && crossesAsked, [`asked ${asked?.start}-${asked?.end}, read ${window.start}-${window.end}, ${crossesAsked ? 'a run crosses its edge' : 'no run crosses its edge'}`])
   }

@@ -155,7 +155,7 @@
 #   stripcut      a strip over an immunoglobulin locus: ZNF280B, of which up to 21 of 455 haplotypes lack some, whose cells cut it
 #   stripheight   each bar a haplotype too tall
 #   stripunknown  no haplotype unknown: GSTM1, where the list of moved copies has 84
-#   stripreplaced a stretch of LPA that some haplotypes have about as long a one in place of drawn as added
+#   stripreplaced a stretch at GH1 that some haplotypes have about as long a one in place of drawn as added
 #   stripall      the scale's top says 464, the haplotypes of the file, where 462 are counted
 #   stripnumber   an allele's name counts one haplotype more than has it
 #   stripcopies   a repeat's name says one copy more than the most

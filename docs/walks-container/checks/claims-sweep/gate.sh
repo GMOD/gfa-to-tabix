@@ -355,7 +355,7 @@ if [ -n "$hubs" ]; then
   lpa=GRCh38#0#chr6:160521481-160674275
   # one whose changes run past it, and one where 122 haplotypes are aligned
   gh1=GRCh38#0#chr17:63907202-63928839
-  nphp1=GRCh38#0#chr2:110113347-110215013
+  nphp1typed=GRCh38#0#chr2:110113347-110215013
   # and three with neither: NTAN1, whose rows are refused, ADAM6, in the heavy chain's locus, whose rows are too, and
   # ZNF280B, in the lambda chain's, whose are not
   znf280b=GRCh38#0#chr22:22474420-22519154
@@ -489,12 +489,12 @@ if [ -n "$hubs" ]; then
   page stripwithheld stripwithheld "$ntan1" strip-shown
   page stripheld stripheld "$lpa" strip-shown
   page stripreadon stripreadon "$gh1" region-widened
-  page stripaligned stripaligned "$nphp1" strip-number
+  page stripaligned stripaligned "$nphp1typed" strip-number
   page stripbases stripbases "$apoe" strip-bases
   page stripcut stripcut "$znf280b" strip-shown
   page stripheight stripheight "$apoe" strip-height
   page stripunknown stripunknown "$gstm1" strip-height
-  page stripreplaced stripreplaced "$lpa" strip-height
+  page stripreplaced stripreplaced "$gh1" strip-height
   page stripall stripall "$apoe" strip-number
   page stripnumber stripnumber "$apoe" strip-number
   page stripcopies stripcopies "$htt" strip-number

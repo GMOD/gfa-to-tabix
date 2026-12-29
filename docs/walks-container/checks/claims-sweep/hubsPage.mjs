@@ -241,12 +241,14 @@ function lanesOpened(fold, links) {
   ]
 }
 
-// the drawing the page asked for, folded here as its worker does, from its
-// own cut with bandage-core's fold: every haplotype, then those placed where
-// every one is refused (`placedOnly`); the lit haplotype read in full where
-// the cut abridges it. Refused: a cut too large, a fold that fails, or over
-// REFUSED_NODES nodes. Its count of nodes, whether it branches and the
-// haplotypes it holds are this fold's, never the page's
+// the drawing the page asked for, folded here as its worker does, with
+// bandage-core's fold: from the haplotypes' paths where the page names their
+// file and the fold takes them, else from its own cut of the walk file; every
+// haplotype, then those placed where every one is refused (`placedOnly`); the
+// lit haplotype read in full where the cut abridges it. Refused: a cut too
+// large, a fold that fails, or over REFUSED_NODES nodes. Its count of nodes,
+// whether it branches, the haplotypes it holds and its loops are this fold's,
+// never the page's
 const REFUSED_NODES = 100
 // whether a fold offers a haplotype a choice: a node end with two links, or a
 // link back to its own node. A link leaves its from node's end (its start
@@ -260,15 +262,21 @@ const heldBy = paths => [...new Set(paths.flatMap(p => (p.count === undefined ? 
 async function folder(dir, walksUrl) {
   const src = f => import(`${dir}/src/pangenome/${f}.ts`)
   const core = p => import(`${dir}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)
-  const [cut, { FOLD_BELOW_BP }, { foldThreads }, { foldThreadRuns }, { loadGraph }] = await Promise.all([src('pangenomeWalkCut'), src('pangenomeGraphLayout'), ...['threadFold', 'threadFoldRuns', 'pipeline'].map(core)])
-  const file = cut.walkFile(walksUrl)
+  const [cut, { FOLD_BELOW_BP }, { foldThreads }, { foldThreadRuns }, { loadGraph }, { ownRuns }] = await Promise.all([src('pangenomeWalkCut'), src('pangenomeGraphLayout'), ...['threadFold', 'threadFoldRuns', 'pipeline'].map(core), import(`${dir}/node_modules/@gmod/gfa-tabix/esm/index.js`)])
+  const foldPaths = async (file, region, name, haplotypes) => {
+    const paths = await cut.pathsOfWindow(file, region, FOLD_BELOW_BP, haplotypes)
+    const fold = paths && foldThreadRuns(paths, FOLD_BELOW_BP, { name, ownRuns: ownRuns(paths) })
+    return fold?.folded ? fold : undefined
+  }
   const once = async (request, haplotypes) => {
-    const { region, haplotype } = request
+    const { region, haplotype, eventsUrl } = request
     const name = `${region.chrom}:${region.start}-${region.end}`
+    const file = cut.walkFile(walksUrl, eventsUrl)
     try {
-      const plain = await cut.readWindow(file, region, [], haplotypes)
+      const ofPaths = eventsUrl && (await foldPaths(file, region, name, haplotypes))
+      const plain = ofPaths ? {} : await cut.readWindow(file, region, [], haplotypes)
       const full = plain.tables && cut.abridgedWalks(plain.tables).some(w => w.haplotype === haplotype) ? await cut.readWindow(file, region, [haplotype], haplotypes) : plain
-      const fold = full.tables ? foldThreads(loadGraph(full.tables, name), FOLD_BELOW_BP) : foldThreadRuns(full.runs, FOLD_BELOW_BP, { name })
+      const fold = ofPaths || (full.tables ? foldThreads(loadGraph(full.tables, name), FOLD_BELOW_BP) : foldThreadRuns(full.runs, FOLD_BELOW_BP, { name, ...(eventsUrl ? { ownRuns: ownRuns(full.runs) } : {}) }))
       const nodes = fold.graph?.nodes.length
       return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes, branches: branches(fold.graph.edges), held: heldBy(fold.graph.paths ?? []), loops: fold.graph.nodes.filter(n => n.carriers?.length).map(n => ({ length: n.length, carriers: n.carriers })) }
     } catch (e) {
@@ -337,7 +345,8 @@ export async function hubsPage(dir, walksPath) {
     // leaves the page its rows and an error, and the fold unjudged
     const unrefused = drawing.error !== undefined && !drawing.error.regionTooLarge
     const { loops = [], ...fold } = (request && (unrefused ? { unknown: String(drawing.error.message).slice(0, 200) } : await foldOf(request))) ?? {}
-    const onLoop = loopNames && drawing.data ? await loopNames(loops) : () => false
+    const onLoops = loopNames && drawing.data ? await loopNames(loops) : { named: () => false, most: 0 }
+    const onLoop = onLoops.named
     const pageGenes = new Set((answer.genes ?? []).map(g => g.symbol))
     const markup = render(state)
     // the page's links as rendered
@@ -370,6 +379,8 @@ export async function hubsPage(dir, walksPath) {
       // whether the page says of a locus here that lanes read off the walks would join the wrong copies
       lanesWrong: dataset.loci.some(l => l.walkLanesWrong && l.chrom === contig && l.start < answer.region.end && answer.region.start < l.end),
       genes: answer.genes ?? [],
+      // the genes that its loops may name, and how many there can be
+      onLoops,
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,
       strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9α-ω])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))).concat(headings),
