@@ -14,6 +14,7 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
       '--hide-scrollbars',
       '--mute-audio',
       '--force-color-profile=srgb',
+      ...(process.env.CHROME_FLAGS?.split(' ') ?? []),
       '--remote-debugging-port=0',
       `--user-data-dir=${profile}`,
       `--window-size=${width},${height}`,
@@ -38,6 +39,7 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
   let id = 0
   const waiting = new Map()
   const logs = []
+  const heard = new Map()
   socket.addEventListener('message', ({ data }) => {
     const m = JSON.parse(data)
     if (m.id && waiting.has(m.id)) {
@@ -45,6 +47,8 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
       waiting.delete(m.id)
       if (m.error) reject(new Error(JSON.stringify(m.error)))
       else resolve(m.result)
+    } else if (heard.has(m.method)) {
+      heard.get(m.method)(m.params)
     } else if (m.method === 'Runtime.exceptionThrown') {
       const d = m.params.exceptionDetails
       logs.push(`exception: ${d.exception?.description ?? d.text}`)
@@ -81,6 +85,7 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
     evaluate,
     until,
     logs,
+    on: (method, hear) => heard.set(method, hear),
     goto: url => send('Page.navigate', { url }),
     shot: async opts =>
       Buffer.from((await send('Page.captureScreenshot', { format: 'png', ...opts })).data, 'base64'),

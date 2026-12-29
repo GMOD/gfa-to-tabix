@@ -8,6 +8,7 @@
     "1.6 gigabytes": "one point six gigabytes"
   },
   "lines": [
+    { "id": "hook", "after": 1.8, "text": "Here is a genome graph of 231 people, in a genome browser called JBrowse. The whole graph is gigabytes of data, but JBrowse loads only the region on the screen. This video shows how." },
     { "id": "ruler", "after": 1.2, "text": "A genome browser draws everything along a ruler. The ruler is one genome, which is called the reference. In this video, color shows the position on the ruler." },
     { "id": "people", "after": 1.2, "text": "Here are three people. Each person has two copies of chromosome 1, so we have six chromosomes." },
     { "id": "graph", "after": 1.4, "text": "A genome graph stores DNA as pieces. When several chromosomes share a piece, the graph stores that piece once." },
@@ -23,7 +24,7 @@
     { "id": "edge", "after": 2.0, "text": "What happens to a piece that crosses a cut? gfa-to-tabix keeps the piece whole. This piece starts in tile 1, so the whole piece goes into tile 1." },
     { "id": "parts", "after": 2.0, "text": "What happens to a route that crosses a cut? gfa-to-tabix splits the route into part 1 and part 2. The parts have numbers, so a browser can join part 1 to part 2 again." },
     { "id": "note", "after": 2.0, "text": "What happens to a skip that crosses a cut? The skip over RHD starts in tile 1 and ends in tile 2. gfa-to-tabix writes a note about the skip in both tiles. A browser that loads only one of the tiles can then still draw the skip." },
-    { "id": "routes", "after": 2.8, "text": "Inside a tile, gfa-to-tabix stores each detour once, and gives the detour a number. The route of a chromosome is then a list of detour numbers. A skip inside the tile is a detour with no pieces, and also has a number. The skip over RHD crosses the cut, so gfa-to-tabix stores that skip in the note." },
+    { "id": "routes", "after": 2.8, "text": "Inside a tile, gfa-to-tabix stores each detour once, and gives the detour a number. The route of a chromosome is then a list of detour numbers." },
     { "id": "check", "after": 1.8, "text": "As a check, gfa-to-tabix turns each list back into a route. If that route differs from the original route, gfa-to-tabix stops with an error." },
     { "id": "lost", "after": 1.8, "text": "The tiles leave out the DNA letters, and store only the length of each piece. The tiles also leave out a tiny amount of DNA, less than one letter in twenty thousand. Some of this DNA has unknown letters, and some never touches the reference." },
     { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes the tiles for the whole genome to one file of 1.6 gigabytes. An ordinary web server can host the file." },
@@ -32,8 +33,8 @@
     { "id": "rebuild", "after": 2.8, "text": "The browser unpacks the tiles, follows each list of detour numbers, and gets back the route of every chromosome." },
     { "id": "fold", "after": 2.0, "text": "Nine in ten differences between these chromosomes are only one or two letters long. At this zoom level, the browser draws only the large differences." },
     { "id": "jbrowse", "after": 1.8, "text": "Here is the same region in JBrowse. The arc is the skip over RHD, and color shows the position of each piece on the ruler." },
-    { "id": "far", "after": 2.6, "text": "To show a whole chromosome, JBrowse loads a second file, which leaves out the small differences. In the second file, all of chromosome 1, for all 231 people, is one and a half megabytes." },
-    { "id": "rows", "after": 2.0, "text": "The JBrowse pangenome page also shows RHD, with one row for each common route. In the second row, the chromosomes skip RHD. The page labels the skip as a deletion, because a published study reported this deletion. In the third row, the chromosomes have RHD. In the last row, 33 thousand letters of DNA are turned around, starting at the end of RHD." },
+    { "id": "far", "after": 2.6, "text": "To show a whole chromosome, JBrowse loads a second file, which leaves out the small differences. The colors now spread over the whole chromosome. In the second file, all of chromosome 1, for all 231 people, is one and a half megabytes." },
+    { "id": "rows", "after": 2.0, "text": "The JBrowse pangenome page also shows RHD, with one row for each common route. This page also uses the second file. In the second row, the chromosomes skip RHD. The page labels the skip as a deletion, because a published study reported this deletion. In the third row, the chromosomes have RHD. In the last row, 33 thousand letters of DNA are turned around, starting at the end of RHD." },
     { "id": "end", "after": 3.4, "text": "With tiles, a browser can show a graph of 231 people, and load only the region on the screen." }
   ]
 }

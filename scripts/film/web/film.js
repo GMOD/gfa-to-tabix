@@ -11,6 +11,23 @@ const load = name => fetch(`data/${name}.json`).then(r => r.json())
 const [file, drawing, paths, cut, genes, timing] = await Promise.all(
   ['file', 'drawing', 'paths', 'cut', 'genes', 'timing'].map(load),
 )
+// JBrowse itself, recorded while it was panned and zoomed: `record-live.mjs`. Shown at the speed it ran at
+const liveTimes = await load('live/times')
+// JBrowse redraws after the zoom, piece by piece. The film dissolves from the picture before to the one after, in the
+// time it took
+const REDRAWN = [192, 208]
+const live = new Map()
+let liveNow = []
+async function loadLive(t) {
+  if (t < LIVE.start - 0.1 || t > LIVE.end + 0.1) return
+  const n = Math.max(0, liveTimes.findLastIndex(s => s <= t - LIVE.play))
+  const [before, after] = REDRAWN
+  liveNow = n >= before && n < after ? REDRAWN : [n]
+  for (const [k, picture] of live) if (!liveNow.includes(k)) { picture.close(); live.delete(k) }
+  for (const k of liveNow) {
+    if (!live.has(k)) live.set(k, await createImageBitmap(await (await fetch(`data/live/${String(k).padStart(4, '0')}.jpg`)).blob()))
+  }
+}
 const shot = async name => {
   // a busy machine can fail to decode a picture that is sound
   for (let tries = 1; ; tries++) {
@@ -40,6 +57,7 @@ const says = (id, words) => {
   return at(id, found / cue[id].text.length)
 }
 
+const LIVE = { start: from('hook') - 0.7, play: from('hook') - 0.4, end: from('ruler') - 0.5 }
 const BG = '#f4f6f8'
 const WINDOW = [25_255_000, 25_345_000]
 const WIDE = [25_222_000, 25_372_000]
@@ -107,7 +125,7 @@ const NARROW = [330, 1790]
 const FULL = [130, 1790]
 
 function header(t) {
-  const early = 1 - prog(t, from('whole') - 0.3, 0.8)
+  const early = Math.min(prog(t, from('ruler') - 0.8, 0.7), 1 - prog(t, from('whole') - 0.3, 0.8))
   const late = Math.min(during(t, says('key', 'position on') - 1.6, from('edge') + 0.1, 0.7), 1 - during(t, from('detour') - 0.3, from('anchor') + 0.6, 0.7))
   if (t < from('ruler') - 1.2 || (early <= 0 && late <= 0)) return
   const edges = early > 0 ? NARROW : FULL
@@ -118,24 +136,38 @@ function header(t) {
   const drawn = prog(t, from('ruler') - 0.6, 2.4)
   faded(Math.max(early, late), () => {
     ruler(view, edges, y - 52, { drawn: early > 0 ? drawn : 1, name: early > 0 })
-    // it grows out of the line under the title
+    // it opens from the middle
     const open = early > 0 ? prog(t, from('ruler') - 1, 1.4) : 1
-    const [p, q] = [lerp(710, edges[0], open), lerp(1210, edges[1], open)]
+    const [p, q] = [lerp(1060, edges[0], open), lerp(1060, edges[1], open)]
     ribbon(p, q, y, early > 0 ? lerp(8, lerp(58, 26, up), open) : 26, ...view)
     if (early <= 0) gene(x, y + 44)
   })
 }
 
 function title(t) {
-  faded(during(t, 0.1, from('ruler') - 0.5, 0.6), () => {
+  faded(during(t, 0.1, from('hook') - 0.4, 0.6), () => {
     const k = prog(t, 0.1, 0.9, settle)
     text('A genome graph', 960, lerp(420, 392, k), { size: 92, weight: 700, align: 'center' })
     text('in a genome browser', 960, lerp(500, 494, k), { size: 54, weight: 500, color: C.soft, align: 'center' })
   })
-  if (t < from('ruler') - 1) {
+  faded(1 - prog(t, from('hook') - 1, 0.6), () => {
     const k = prog(t, 0.6, 1.3)
     ribbon(960 - 250 * k, 960 + 250 * k, 590, 8, ...WINDOW)
-  }
+  })
+}
+function opening(t) {
+  faded(during(t, LIVE.start, LIVE.end, 0.7), () => {
+    const [x, y, w] = [130, 36, 1660]
+    const [now, next] = liveNow.map(k => live.get(k))
+    const h = (w * now.height) / now.width
+    card(x, y, w, h)
+    ctx.beginPath()
+    ctx.roundRect(x, y, w, h, 18)
+    ctx.clip()
+    ctx.drawImage(now, x, y, w, h)
+    const [a, b] = REDRAWN.map(k => liveTimes[k])
+    if (next) faded(prog(t - LIVE.play, a, b - a), () => ctx.drawImage(next, x, y, w, h))
+  })
 }
 
 // ---------------------------------------------------------------- six chromosomes, then the graph of them
@@ -388,7 +420,7 @@ function wholeGraph(t) {
         const [m] = ends(inRhd)
         text('RHD', m[0], m[1] - 40, { size: 34, weight: 700, color: GENE, align: 'center' })
         text('the skip over RHD', lerp(a[0], b[0], 0.42), lerp(a[1], b[1], 0.42) + 44, { size: 28, weight: 650, color: C.red, align: 'center' })
-        text('extra DNA', 1690, 760, { size: 28, weight: 650, color: hue(25_329_000) })
+        text('extra DNA', 1690, 760, { size: 28, weight: 650, color: C.soft })
         text('in one chromosome', 1690, 796, { size: 22, color: C.soft })
       })
     }
@@ -522,18 +554,24 @@ function routeParts(t) {
       card(l + (0.5 - i) * GAP * together, y - 62, w, h + 72)
       text(`tile ${i + 1}`, l + w / 2, y - 20, { size: 36, weight: 700, align: 'center' })
     }
-    cut.parts.filter(p => p.left[1] !== DEL[0]).forEach((p, i) => {
-      const y = 420 + i * 170
+    const across = cut.parts.filter(p => p.left[1] !== DEL[0])
+    const who = across.map(p => p.name.split('#')[0])
+    across.forEach((p, i) => {
+      const y = 405 + i * 120 + new Set(who.slice(0, i + 1)).size * 60 - 60
+      // one figure for a person, between the rows of their two chromosomes
+      const own = who.filter(w => w === who[i]).length
       faded(prog(t, from('parts') + 0.4 + i * 0.2, 0.7), () => {
-        person(120, y, C.route)
-        text(p.name.split('#')[0], 120, y + 52, { size: 20, color: C.soft, align: 'center' })
+        if (who.indexOf(who[i]) === i) {
+          person(120, y + (own - 1) * 60, C.route)
+          text(who[i], 120, y + (own - 1) * 60 + 52, { size: 20, color: C.soft, align: 'center' })
+        }
         const seam = plain(CUTS[1])
         const gap = (GAP / 2) * (1 - together)
         ribbon(x(p.left[0]), seam - gap, y, 70, p.left[0], p.left[1], { ends: [10, 10 * (1 - together)] })
         ribbon(seam + gap, x(p.right[1] - 200), y, 70, p.right[0], p.right[1], { ends: [10 * (1 - together), 10] })
         faded(prog(t, says('parts', 'splits the') + 0.6, 0.5), () => {
-          text('part 1', seam - gap - 26, y + 1, { size: 38, weight: 700, color: '#fff', align: 'right' })
-          text('part 2', seam + gap + 26, y + 1, { size: 38, weight: 700, color: '#fff' })
+          text('part 1', seam - gap - 26, y + 1, { size: 38, weight: 700, align: 'right' })
+          text('part 2', seam + gap + 26, y + 1, { size: 38, weight: 700 })
         })
       })
     })
@@ -555,8 +593,8 @@ function leftOut(t) {
     faded(shown[0], () => {
       const gone = prog(t, says('lost', 'store only'), 1)
       ribbon(170, 610, 420, 110, cut.last.start, cut.last.end, { r: 16 })
-      faded(1 - gone, () => [...cut.letters].slice(0, 12).forEach((c, i) => text(c, 197 + i * 35, 420, { size: 36, weight: 700, color: '#fff', align: 'center' })))
-      faded(gone, () => text(`${cut.last.end - cut.last.start} letters`, 390, 421, { size: 38, weight: 700, color: '#fff', align: 'center' }))
+      faded(clamp(1 - gone * 2), () => [...cut.letters].slice(0, 12).forEach((c, i) => text(c, 197 + i * 35, 420, { size: 36, weight: 700, align: 'center' })))
+      faded(clamp(gone * 2 - 1), () => text(`${cut.last.end - cut.last.start} letters`, 390, 421, { size: 38, weight: 700, align: 'center' }))
     })
     faded(shown[1], () => {
       ribbon(740, 890, 420, 44, WIDE[0], WIDE[0] + 50_000, { ends: [22, 4] })
@@ -608,10 +646,6 @@ function tile(t) {
         const on = bar(places[i])
         // a detour leaves the reference and comes back to it
         line(arch(on - 13, on + 13, row0 - 16, 38 * k, 24), color, 6)
-        // a detour with no pieces is a skip
-        if (file.decoded.routes[n].own === 0) {
-          faded(prog(t, says('routes', 'A skip inside'), 0.4), () => text('skip', on, row0 - 72, { size: 24, weight: 650, color: C.red, align: 'center' }))
-        }
         faded(prog(t, says('routes', 'gives the') + i * 0.05, 0.4), () => {
           line(curve([on, row0 + 15], [on, row0 + 46], [px(i), row0 + 32], [px(i), row0 + 68]), color, 3)
           chip(i + 1, px(i), row0 + 92, color)
@@ -638,7 +672,7 @@ function tile(t) {
           text(`and ${rest} more`, x + 6, y, { size: 26, color: C.soft })
           // three of them leave this tile by the skip, which has a row of its own and no number
           if (six[row].lacks) {
-            faded(prog(t, says('routes', 'The skip over RHD') + row * 0.07, 0.5), () => {
+            faded(prog(t, to('routes') - 0.2 + row * 0.07, 0.5), () => {
               line([[x + 170, y], [x + 214, y]], C.red, 5)
               text('note: skips RHD', x + 232, y, { size: 26, weight: 650, color: C.red })
             })
@@ -897,6 +931,12 @@ function browser(t) {
       text('hap. is haplotype: one of a', win.x + 50, win.y + win.h - 92, { size: 28, color: C.soft })
       text('person’s two copies of a chromosome', win.x + 50, win.y + win.h - 54, { size: 28, color: C.soft })
     })
+    // the picture has RHD again, on the largest loop
+    faded(prog(t, says('jbrowse', 'and color'), 0.6) * (1 - prog(t, from('far') - 0.3, 0.4)), () => {
+      text('extra DNA', win.x + 1262, win.y + 610, { size: 28, weight: 650, color: C.soft })
+      text('in one chromosome,', win.x + 1262, win.y + 648, { size: 28, color: C.soft })
+      text('with a second RHD', win.x + 1262, win.y + 686, { size: 28, color: C.soft })
+    })
     faded(prog(t, from('far') + 0.9, 0.6), () => {
       const y = win.y + (340 / 960) * win.w
       ctx.fillStyle = '#fff'
@@ -1054,4 +1094,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, detour, people, header, edge, routeParts, tile, leftOut, strip, browser, rows, ending, title, captioner(timing)], BG)
+play(timing, [opening, wholeGraph, detour, people, header, edge, routeParts, tile, leftOut, strip, browser, rows, ending, title, captioner(timing)], BG, loadLive)

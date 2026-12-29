@@ -8,7 +8,10 @@ const six = file.decoded.walks.map(w => file.carriers.includes(w.name))
 const people = file.haplotypes === 231 * 2 + 2 // two references beside them
 const tile = file.tiles.find(t => t.kind === 'tile')
 
+const rhd = JSON.parse(readFileSync(`${process.argv[2]}/data/genes.json`, 'utf8')).find(g => g.name === 'RHD')
+
 const claims = [
+  ['hook', '231 people', people],
   ['people', 'three people', six.length === 6],
   ['rhd', 'three of the six routes skip', six.filter(Boolean).length === 3],
   ['whole', '231 people', people],
@@ -19,7 +22,6 @@ const claims = [
   ['edge', 'the whole piece goes into tile 1', cut.last.start < cut.cut && cut.last.end > cut.cut && tile.end === cut.last.end],
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
   ['parts', 'can join part 1 to part 2', cut.joined === cut.all && cut.all === 463],
-  ['routes', 'A skip inside the tile is a detour with no pieces', file.decoded.routes.some(r => r.own === 0 && r.rejoin > r.leave)],
   ['note', 'a note about the skip in both tiles', file.tiles.filter(t => t.deletionRows > 0).length === 2],
   // 1,698 lines with 0.0044% of the published graph's path bp: docs/walks-container/writer/README.md
   ['lost', 'less than one letter in twenty thousand', 0.0044 / 100 < 1 / 20_000],
@@ -28,6 +30,8 @@ const claims = [
   ['fold', 'Nine in ten', Math.round(drawing.shareOfSitesUpTo2bp * 10) === 9],
   ['far', 'all of chromosome 1, for all 231 people, is one and a half megabytes', people && (paths.requests.at(-1).n / 1e6).toFixed(1) === '1.5'],
   ['rows', '33 thousand letters', Math.floor(drawing.events.find(e => e.kind === 'inversion').own / 1000) === 33],
+  // the page reads its rows from the paths in windows of 25 kb and up: jb2hubs agent-docs/reference/PANGENOME_PAGES.md
+  ['rows', 'This page also uses the second file', rhd.end - rhd.start >= 25_000],
   ['end', '231 people', people],
 ]
 // the words that web/film.js times its pictures by

@@ -18,7 +18,9 @@ import { openPage } from './chrome.mjs'
 
 const [mode, web, ...rest] = process.argv.slice(2)
 const name = process.env.FILM ?? 'film'
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' }
+// The voice comes at -22 LUFS with peaks near the top, so it is raised to about -16 and its highest samples held under -1.5 dB
+const LOUDER = 'volume=6.5dB,alimiter=limit=0.84:attack=3:release=60:level=false,aresample=48000'
+const TYPES = { '.html': 'text/html', '.jpg': 'image/jpeg', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' }
 const server = createServer((req, res) => {
   const path = join(web, normalize(new URL(req.url, 'http://x').pathname))
   if (!existsSync(path)) return res.writeHead(404).end()
@@ -43,7 +45,7 @@ async function filmPage(tries = 3) {
 }
 const frame = async (page, t, type, quality) => {
   const data = await page.evaluate(
-    `(draw(${t}), document.getElementById('film').toDataURL('${type}', ${quality}))`,
+    `draw(${t}).then(() => document.getElementById('film').toDataURL('${type}', ${quality}))`,
   )
   return Buffer.from(data.slice(data.indexOf(',') + 1), 'base64')
 }
@@ -89,7 +91,7 @@ if (mode === 'stills') {
   )
   const list = join(work, 'list.txt')
   writeFileSync(list, parts.map(p => `file '${p}'`).join('\n'))
-  await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', voice, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out])
+  await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', voice, '-c:v', 'copy', '-af', LOUDER, '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out])
   rmSync(work, { recursive: true })
   console.log(out, total, 'frames')
 }
