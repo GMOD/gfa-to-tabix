@@ -11,23 +11,6 @@ const load = name => fetch(`data/${name}.json`).then(r => r.json())
 const [file, drawing, paths, cut, genes, timing] = await Promise.all(
   ['file', 'drawing', 'paths', 'cut', 'genes', 'timing'].map(load),
 )
-// JBrowse itself, recorded while it was panned and zoomed: `record-live.mjs`. Shown at the speed it ran at
-const liveTimes = await load('live/times')
-// JBrowse redraws after the zoom, piece by piece. The film dissolves from the picture before to the one after, in the
-// time it took
-const REDRAWN = [192, 208]
-const live = new Map()
-let liveNow = []
-async function loadLive(t) {
-  if (t < LIVE.start - 0.1 || t > LIVE.end + 0.1) return
-  const n = Math.max(0, liveTimes.findLastIndex(s => s <= t - LIVE.play))
-  const [before, after] = REDRAWN
-  liveNow = n >= before && n < after ? REDRAWN : [n]
-  for (const [k, picture] of live) if (!liveNow.includes(k)) { picture.close(); live.delete(k) }
-  for (const k of liveNow) {
-    if (!live.has(k)) live.set(k, await createImageBitmap(await (await fetch(`data/live/${String(k).padStart(4, '0')}.jpg`)).blob()))
-  }
-}
 const shot = async name => {
   // a busy machine can fail to decode a picture that is sound
   for (let tries = 1; ; tries++) {
@@ -57,7 +40,6 @@ const says = (id, words) => {
   return at(id, found / cue[id].text.length)
 }
 
-const LIVE = { start: from('hook') - 0.7, play: from('hook') - 0.4, end: from('ruler') - 0.5 }
 const BG = '#f4f6f8'
 const WINDOW = [25_255_000, 25_345_000]
 const WIDE = [25_222_000, 25_372_000]
@@ -125,7 +107,7 @@ const NARROW = [330, 1790]
 const FULL = [130, 1790]
 
 function header(t) {
-  const early = Math.min(prog(t, from('ruler') - 0.8, 0.7), 1 - prog(t, from('whole') - 0.3, 0.8))
+  const early = 1 - prog(t, from('whole') - 0.3, 0.8)
   const late = Math.min(during(t, says('key', 'position on') - 1.6, from('edge') + 0.1, 0.7), 1 - during(t, from('detour') - 0.3, from('anchor') + 0.6, 0.7))
   if (t < from('ruler') - 1.2 || (early <= 0 && late <= 0)) return
   const edges = early > 0 ? NARROW : FULL
@@ -136,38 +118,24 @@ function header(t) {
   const drawn = prog(t, from('ruler') - 0.6, 2.4)
   faded(Math.max(early, late), () => {
     ruler(view, edges, y - 52, { drawn: early > 0 ? drawn : 1, name: early > 0 })
-    // it opens from the middle
+    // it grows out of the line under the title
     const open = early > 0 ? prog(t, from('ruler') - 1, 1.4) : 1
-    const [p, q] = [lerp(1060, edges[0], open), lerp(1060, edges[1], open)]
+    const [p, q] = [lerp(710, edges[0], open), lerp(1210, edges[1], open)]
     ribbon(p, q, y, early > 0 ? lerp(8, lerp(58, 26, up), open) : 26, ...view)
     if (early <= 0) gene(x, y + 44)
   })
 }
 
 function title(t) {
-  faded(during(t, 0.1, from('hook') - 0.4, 0.6), () => {
+  faded(during(t, 0.1, from('ruler') - 0.5, 0.6), () => {
     const k = prog(t, 0.1, 0.9, settle)
     text('A genome graph', 960, lerp(420, 392, k), { size: 92, weight: 700, align: 'center' })
     text('in a genome browser', 960, lerp(500, 494, k), { size: 54, weight: 500, color: C.soft, align: 'center' })
   })
-  faded(1 - prog(t, from('hook') - 1, 0.6), () => {
+  if (t < from('ruler') - 1) {
     const k = prog(t, 0.6, 1.3)
     ribbon(960 - 250 * k, 960 + 250 * k, 590, 8, ...WINDOW)
-  })
-}
-function opening(t) {
-  faded(during(t, LIVE.start, LIVE.end, 0.7), () => {
-    const [x, y, w] = [130, 36, 1660]
-    const [now, next] = liveNow.map(k => live.get(k))
-    const h = (w * now.height) / now.width
-    card(x, y, w, h)
-    ctx.beginPath()
-    ctx.roundRect(x, y, w, h, 18)
-    ctx.clip()
-    ctx.drawImage(now, x, y, w, h)
-    const [a, b] = REDRAWN.map(k => liveTimes[k])
-    if (next) faded(prog(t - LIVE.play, a, b - a), () => ctx.drawImage(next, x, y, w, h))
-  })
+  }
 }
 
 // ---------------------------------------------------------------- six chromosomes, then the graph of them
@@ -1094,4 +1062,4 @@ function ending(t) {
   })
 }
 
-play(timing, [opening, wholeGraph, detour, people, header, edge, routeParts, tile, leftOut, strip, browser, rows, ending, title, captioner(timing)], BG, loadLive)
+play(timing, [wholeGraph, detour, people, header, edge, routeParts, tile, leftOut, strip, browser, rows, ending, title, captioner(timing)], BG)

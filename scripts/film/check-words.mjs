@@ -11,7 +11,6 @@ const tile = file.tiles.find(t => t.kind === 'tile')
 const rhd = JSON.parse(readFileSync(`${process.argv[2]}/data/genes.json`, 'utf8')).find(g => g.name === 'RHD')
 
 const claims = [
-  ['hook', '231 people', people],
   ['people', 'three people', six.length === 6],
   ['rhd', 'three of the six routes skip', six.filter(Boolean).length === 3],
   ['whole', '231 people', people],

@@ -1,13 +1,13 @@
 # Two films about drawing genome graphs
 
 - **In:** the hosted human and mouse walk files, the human file of paths without small changes, HPRC's assemblies, the
-  known-variants table, three pictures and a recording of the live site, and the words in
+  known-variants table, three pictures of the live site, and the words in
   `narration*.json`
 - **Out:** two narrated 1080p videos
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
-| A genome graph in a genome browser | JBrowse at RHD, then what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to pieces, routes and skips, then the reads for RHD, JBrowse, all of chr1, and RHD's rows on the live page | `narration.json` | `web/film.js` |
+| A genome graph in a genome browser | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to pieces, routes and skips, then the reads for RHD, JBrowse, all of chr1, and RHD's rows on the live page | `narration.json` | `web/film.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
 **The second film is out of date.** It tells what has to hold before the viewer says "deletion", and since 27 December 2026
@@ -31,7 +31,6 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
 | `shoot-page.mjs` | takes a picture of a gene's live pangenome page, once its rows are drawn |
-| `record-live.mjs` | records live JBrowse while it is panned and zoomed |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
 | `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
 | `render.mjs` | draws stills, or the video |
@@ -61,11 +60,6 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `page-rhd.png`, from `shoot-page.mjs RHD page-rhd.png 3 740`. `ARC` in `web/film.js` has where the first draws the jump
   over RHD, and `PAGE_ROWS` where the last has its rows, so a new picture needs new places. The words
   under chr1 repeat the key of its picture, which the film cuts off
-- `live/` holds the opening, all of its pictures and `times.json`, from a link to the graph track at
-  chr1:25,226,501-25,373,500, 560 px tall:
-  `CHROME_FLAGS="--enable-gpu --use-angle=gl-egl --ignore-gpu-blocklist" node record-live.mjs <link> ../live 1440 772 1.3333 'wait:1.6,drag:-420:2.6,wait:0.6,drag:420:2.4,wait:0.7,zoom:-17:1.8,wait:5' key`.
-  Without the graphics card it has 10 pictures a second, and 35 with it. JBrowse redraws piece by piece after a zoom, so the film dissolves
-  over those 0.8 seconds: `REDRAWN` in `web/film.js` has the pictures before and after, which a new recording changes
 - The voice comes at -22 LUFS. `render.mjs` raises it to about -16
 - Color is position on chr1 in every scene, on the ramp that JBrowse's picture has
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"

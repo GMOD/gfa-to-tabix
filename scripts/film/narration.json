@@ -8,7 +8,6 @@
     "1.6 gigabytes": "one point six gigabytes"
   },
   "lines": [
-    { "id": "hook", "after": 1.8, "text": "Here is a genome graph of 231 people, in a genome browser called JBrowse. The whole graph is gigabytes of data, but JBrowse loads only the region on the screen. This video shows how." },
     { "id": "ruler", "after": 1.2, "text": "A genome browser draws everything along a ruler. The ruler is one genome, which is called the reference. In this video, color shows the position on the ruler." },
     { "id": "people", "after": 1.2, "text": "Here are three people. Each person has two copies of chromosome 1, so we have six chromosomes." },
     { "id": "graph", "after": 1.4, "text": "A genome graph stores DNA as pieces. When several chromosomes share a piece, the graph stores that piece once." },

@@ -111,10 +111,9 @@ export function captioner(timing) {
     faded(shown, () => lines.forEach((l, i) => text(l, 960, 984 + (i - (lines.length - 1) / 2) * 44, { size: 34, weight: 500, align: 'center' })))
   }
 }
-// draws a film's scenes at a time, and tells render.mjs it is ready. `load` fetches what a time needs beforehand
-export async function play(timing, scenes, background = C.bg, load = undefined) {
-  window.draw = async t => {
-    await load?.(t)
+// draws a film's scenes at a time, and tells render.mjs it is ready
+export function play(timing, scenes, background = C.bg) {
+  window.draw = t => {
     ctx.setTransform(canvas.width / 1920, 0, 0, canvas.width / 1920, 0, 0)
     ctx.globalAlpha = 1
     ctx.fillStyle = background
@@ -122,6 +121,6 @@ export async function play(timing, scenes, background = C.bg, load = undefined) 
     for (const scene of scenes) scene(t)
   }
   window.film = { seconds: timing.seconds }
-  await window.draw(0)
+  window.draw(0)
   window.ready = true
 }
