@@ -111,11 +111,11 @@ export function captioner(timing) {
   }
 }
 // draws a film's scenes at a time, and tells render.mjs it is ready
-export function play(timing, scenes) {
+export function play(timing, scenes, background = C.bg) {
   window.draw = t => {
     ctx.setTransform(canvas.width / 1920, 0, 0, canvas.width / 1920, 0, 0)
     ctx.globalAlpha = 1
-    ctx.fillStyle = C.bg
+    ctx.fillStyle = background
     ctx.fillRect(0, 0, 1920, 1080)
     for (const scene of scenes) scene(t)
   }

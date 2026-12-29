@@ -8,7 +8,7 @@ import { foldedCut, laidOutGraph, loadGraph } from '@jbrowse/bandage-core'
 
 import { DELETION, PEOPLE, WALKS, WIDE, WINDOW } from './locus.mjs'
 
-const FOLD_BP = 500
+const FOLD_BP = 650
 const file = new WalkFile({ walksUrl: WALKS })
 const { chrom, start, end } = WINDOW
 const haplotype = name => name.split('#').slice(0, 2).join('#')

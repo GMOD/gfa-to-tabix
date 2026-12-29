@@ -3,121 +3,32 @@
   "speed": 1.0,
   "spoken": {
     "RHD": "R H D",
-    "gfa-to-tabix": "GFA to tabix",
+    "gfa-to-tabix": "G F A to tabix",
     "C4": "C four",
     "JBrowse": "J browse",
-    "1.6 gigabyte": "one point six gigabyte"
+    "1.6 gigabytes": "one point six gigabytes"
   },
   "lines": [
-    {
-      "id": "ruler",
-      "after": 0.5,
-      "text": "A genome browser draws everything along one ruler, which is the reference genome."
-    },
-    {
-      "id": "rhd",
-      "after": 0.6,
-      "text": "This stretch of chromosome 1 has a gene called RHD. It is the gene behind the plus or minus in a blood type."
-    },
-    {
-      "id": "people",
-      "after": 0.4,
-      "text": "Here are three people. Everyone has two copies of chromosome 1, so that makes six lines."
-    },
-    {
-      "id": "lost",
-      "after": 0.9,
-      "text": "Three of the lines have a gap. They are missing 70 thousand letters, and the RHD gene is among them."
-    },
-    {
-      "id": "graph",
-      "after": 0.8,
-      "text": "A genome graph holds all six at once. DNA they share is stored as one piece, and each chromosome is a route through the pieces."
-    },
-    {
-      "id": "whole",
-      "after": 0.6,
-      "text": "This is the real graph around RHD, from 231 people and two reference genomes. The whole graph has 139 million pieces, and a graph has no left or right."
-    },
-    {
-      "id": "anchor",
-      "after": 0.6,
-      "text": "So gfa-to-tabix puts the ruler back. Each piece goes to the place on the reference where it belongs."
-    },
-    {
-      "id": "tiles",
-      "after": 0.4,
-      "text": "Then it cuts the ruler into tiles, 65 thousand letters each."
-    },
-    {
-      "id": "routes",
-      "after": 2.4,
-      "text": "A tile stores each detour from the reference once, with a number. A chromosome is then a short list of the detours it takes."
-    },
-    {
-      "id": "jump",
-      "after": 0.7,
-      "text": "The missing RHD starts in one tile and ends in the next, so both tiles get a note of the jump."
-    },
-    {
-      "id": "file",
-      "after": 0.5,
-      "text": "The routes become one 1.6 gigabyte file on an ordinary web host. The DNA letters are left out."
-    },
-    {
-      "id": "open",
-      "after": 0.3,
-      "text": "To draw RHD, the browser first reads a small index. The index gives the place of chromosome 1's table, and the table lists where every tile is."
-    },
-    {
-      "id": "fetch",
-      "after": 0.8,
-      "text": "One more request brings back the two tiles it needs. That is 51 kilobytes for all the genomes together."
-    },
-    {
-      "id": "rebuild",
-      "after": 0.8,
-      "text": "The browser unzips them, follows each list of detours, and has every route back. The gap is where RHD is missing."
-    },
-    {
-      "id": "fold",
-      "after": 0.6,
-      "text": "There are over two thousand differences here, and nine in ten are one or two letters long. At this width they are too small to see, so the viewer folds everything under 500 letters into the reference. Eight are left."
-    },
-    {
-      "id": "tier",
-      "after": 0.6,
-      "text": "Zoomed out to millions of letters, it reads a second, coarser file that was made in advance."
-    },
-    {
-      "id": "draw",
-      "after": 0.6,
-      "text": "Now the graph can be drawn, here for our three people. Color stands for position on the ruler, so the graph can bend into its own shape and each piece can still be found."
-    },
-    {
-      "id": "jbrowse",
-      "after": 0.9,
-      "text": "This is the same place in JBrowse. The graph shows more of the chromosome than the ruler above it, so match the two by color."
-    },
-    {
-      "id": "c4",
-      "after": 0.4,
-      "text": "Some genes come in several copies. C4, an immune gene, is one. Here is another graph, built to merge the copies, so they become a loop."
-    },
-    {
-      "id": "rounds",
-      "after": 0.5,
-      "text": "This chromosome goes round once, the reference goes round twice, and this one goes round three times."
-    },
-    {
-      "id": "unroll",
-      "after": 3.6,
-      "text": "A ruler has no loops, so JBrowse can also lay each chromosome out straight, in a row of its own with its own genes."
-    },
-    {
-      "id": "end",
-      "after": 3,
-      "text": "The graph is cut along a ruler, stored as tiles, fetched a few at a time, and drawn as a graph again."
-    }
+    { "id": "ruler", "after": 0.5, "text": "A genome browser draws everything along one ruler, the reference genome. Here, color shows where on it you are." },
+    { "id": "people", "after": 0.6, "text": "These are three people. Each has two copies of chromosome 1, so that makes six." },
+    { "id": "skip", "after": 0.9, "text": "Three of the six skip 70 thousand letters, and the whole RHD gene with them. It is the gene behind the plus or minus in a blood type." },
+    { "id": "graph", "after": 0.9, "text": "A genome graph keeps what they share only once. Each chromosome is a route through it." },
+    { "id": "whole", "after": 0.8, "text": "This is the real graph around RHD, from 231 people. It has more than eight thousand pieces, and no left or right." },
+    { "id": "anchor", "after": 1.0, "text": "So gfa-to-tabix puts the pieces back on the ruler." },
+    { "id": "tiles", "after": 0.9, "text": "Then it cuts the ruler into tiles." },
+    { "id": "routes", "after": 1.6, "text": "In a tile, each detour is stored once, with a number. A chromosome is then a short list of numbers." },
+    { "id": "jump", "after": 0.8, "text": "The jump over RHD crosses from one tile to the next, so both get a note of it." },
+    { "id": "file", "after": 0.8, "text": "The tiles of the whole genome go into one file on an ordinary web server. That is 1.6 gigabytes." },
+    { "id": "open", "after": 0.8, "text": "Now a browser wants to draw RHD. It reads a small index, then the table for chromosome 1, which says where each tile is." },
+    { "id": "fetch", "after": 0.9, "text": "One more request brings the two tiles under this view. They are 51 kilobytes, for all 231 people." },
+    { "id": "rebuild", "after": 0.9, "text": "It unpacks them, follows each list of numbers, and has every route again." },
+    { "id": "fold", "after": 1.0, "text": "Nine in ten differences are one or two letters long, too small to see at this width. The viewer folds the small ones away, and the large ones stay." },
+    { "id": "jbrowse", "after": 1.2, "text": "This is the same place in JBrowse. The arc is the jump over RHD, and color still shows where each piece belongs." },
+    { "id": "far", "after": 1.4, "text": "To zoom out, it reads a second file, where the small differences are already gone. The paths of all 231 people along chromosome 1 are one and a half megabytes." },
+    { "id": "c4", "after": 0.5, "text": "Some genes come in several copies, such as C4. Here is another graph, made to merge the copies into a loop." },
+    { "id": "rounds", "after": 0.5, "text": "This chromosome goes round once, the reference goes round twice, and this one goes round three times." },
+    { "id": "unroll", "after": 2.2, "text": "Rolled out again, each one is a row, with its own genes." },
+    { "id": "rows", "after": 1.6, "text": "And these are the rows for RHD on the live page. Some chromosomes skip the gene, most have it, and a few have a stretch at its end turned round." },
+    { "id": "end", "after": 3.2, "text": "A graph of 231 people, and a browser that fetches only the part you look at." }
   ]
 }

@@ -28,15 +28,18 @@ const server = createServer((req, res) => {
 await once(server, 'listening')
 const url = `http://127.0.0.1:${server.address().port}/${name}.html`
 
-async function filmPage() {
+// On a busy machine a page now and then fails to load its files, for a reason not found, so it has three tries
+async function filmPage(tries = 3) {
   const page = await openPage()
-  await page.goto(url)
   try {
-    await page.until('window.ready === true', 40)
+    await page.goto(url)
+    await page.until('window.ready === true', 15)
+    return page
   } catch (e) {
+    await page.close()
+    if (tries > 1) return filmPage(tries - 1)
     throw new Error(`${e.message}\n${page.logs.join('\n')}`)
   }
-  return page
 }
 const frame = async (page, t, type, quality) => {
   const data = await page.evaluate(
