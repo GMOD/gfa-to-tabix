@@ -8,8 +8,8 @@ import {
 } from './kit.js'
 
 const load = name => fetch(`data/${name}.json`).then(r => r.json())
-const [file, drawing, paths, c4, genes, timing] = await Promise.all(
-  ['file', 'drawing', 'paths', 'c4', 'genes', 'timing'].map(load),
+const [file, drawing, paths, cut, genes, timing] = await Promise.all(
+  ['file', 'drawing', 'paths', 'cut', 'genes', 'timing'].map(load),
 )
 const shot = async name => {
   // a busy machine can fail to decode a picture that is sound
@@ -102,7 +102,7 @@ const FULL = [130, 1790]
 
 function header(t) {
   const early = 1 - prog(t, from('whole') - 0.3, 0.8)
-  const late = Math.min(prog(t, from('anchor') + 0.2, 0.9), 1 - prog(t, from('routes') - 0.1, 0.6)) + during(t, from('jump') - 0.2, from('file') + 0.5, 0.6)
+  const late = Math.min(during(t, at('key', 0.45), from('edge') + 0.1, 0.7), 1 - during(t, from('detour') - 0.3, from('anchor') + 0.6, 0.7))
   if (t < from('ruler') - 1.2 || (early <= 0 && late <= 0)) return
   const edges = early > 0 ? NARROW : FULL
   const view = early > 0 ? WINDOW : WIDE
@@ -116,8 +116,7 @@ function header(t) {
     const open = early > 0 ? prog(t, from('ruler') - 1, 1.4) : 1
     const [p, q] = [lerp(710, edges[0], open), lerp(1210, edges[1], open)]
     ribbon(p, q, y, early > 0 ? lerp(8, lerp(58, 26, up), open) : 26, ...view)
-    if (early > 0) gene(x, y + lerp(76, 44, up), { drawn: prog(t, at('ruler', 0.62), 1.4) })
-    else gene(x, y + 44)
+    if (early <= 0) gene(x, y + 44)
   })
 }
 
@@ -138,7 +137,7 @@ function title(t) {
 const six = file.decoded.walks.map(w => drawing.rows.find(r => r.name === w.name))
 const rowY = i => 286 + i * 78 + Math.floor(i / 2) * 58
 const MID = 590
-// the routes that jump lie above those that do not, so none cross
+// the routes that skip lie above those that do not, so none cross
 const laneOf = six.map((r, i) => (r.lacks ? 0 : 3) + six.slice(0, i).filter(o => o.lacks === r.lacks).length)
 const laneY = lane => MID - 45 + lane * 18
 
@@ -157,9 +156,9 @@ function people(t) {
   if (t < from('people') - 0.4 || t > from('whole') + 0.9) return
   const x = scale(WINDOW, NARROW)
   const [x0, x1, x2, x3] = [WINDOW[0], ...DEL, WINDOW[1]].map(x)
-  const join = prog(t, from('graph') + 0.5, 2)
+  const join = prog(t, at('graph', 0.42), 2.4)
   const away = prog(t, from('whole') - 0.4, 1)
-  const lost = i => prog(t, at('skip', 0.1) + i * 0.13, 0.9)
+  const named = prog(t, at('skip', 0.1), 0.9)
   ctx.save()
   // the camera falls into the graph as the real one takes over
   ctx.translate(960, MID)
@@ -167,73 +166,62 @@ function people(t) {
   ctx.translate(-960, -MID)
   faded(1 - away, () => {
     // the three pieces they share
-    faded(prog(t, from('graph') + 1.5, 0.9), () =>
+    faded(prog(t, at('graph', 0.42) + 1.3, 1), () =>
       [[x0, x1, WINDOW[0], DEL[0]], [x1, x2, ...DEL], [x2, x3, DEL[1], WINDOW[1]]].forEach(([p, q, a, b], i) =>
         ribbon(p + (i ? 9 : 0), q - (i < 2 ? 9 : 0), MID, 134, a, b, { r: 22 }),
       ),
     )
+    const way = i => {
+      const [y, nudge] = [laneY(laneOf[i]), laneOf[i] * 11]
+      return six[i].lacks
+        ? [[x0, y], [x1 - 6 - nudge, y], ...arch(x1 - 6 - nudge, x2 + 6 + nudge, MID - 66, 206 - laneOf[i] * 26, 60), [x2 + 6 + nudge, y], [x3, y]]
+        : [[x0, y], [x3, y]]
+    }
     six.forEach((row, i) => {
-      const on = prog(t, from('people') + 0.2 + i * 0.2 + Math.floor(i / 2) * 0.35, 1.1)
+      const on = prog(t, from('people') + 0.3 + i * 0.28 + Math.floor(i / 2) * 0.6, 1.2)
       if (on <= 0) return
       const y = lerp(lerp(112, rowY(i), on), laneY(laneOf[i]), join)
       const h = lerp(lerp(26, 40, on), 7, join)
-      const gone = row.lacks ? lost(i) : 0
-      const color = 1 - prog(t, from('graph') + 1.4, 0.7)
-      faded(clamp(on * 2) * color, () => {
+      const thread = prog(t, at('graph', 0.42) + 1.6, 0.8)
+      faded(clamp(on * 2) * (1 - thread), () => {
         if (!row.lacks) return ribbon(x0, x3, y, h, ...WINDOW)
-        if (!gone) return ribbon(x0, x3, y, h, ...WINDOW)
-        ribbon(x0, x1, y, h, WINDOW[0], DEL[0], { ends: [h / 2, gone * 8] })
-        ribbon(x2, x3, y, h, DEL[1], WINDOW[1], { ends: [gone * 8, h / 2] })
-        ribbon(x1, x2, y + gone * 26, h * (1 - gone * 0.5), ...DEL, { alpha: 1 - gone, r: 4 })
+        ribbon(x0, x1, y, h, WINDOW[0], DEL[0], { ends: [h / 2, 6] })
+        ribbon(x2, x3, y, h, DEL[1], WINDOW[1], { ends: [6, h / 2] })
       })
       // once they share the pieces, each is a line through them
-      const thread = 1 - color
-      if (row.lacks) {
+      faded(thread, () => {
         const nudge = laneOf[i] * 11
-        const over = arch(x1 - 6 - nudge * join, x2 + 6 + nudge * join, lerp(y, MID - 66, join), join * (206 - laneOf[i] * 26))
-        faded(gone, () => line(over, C.red, lerp(5, 7, join)))
-        faded(thread, () => {
+        if (row.lacks) {
           line([[x0, y], [x1 - 6 - nudge, y], [x1 - 6 - nudge, MID - 66]], '#fff', 7)
           line([[x2 + 6 + nudge, MID - 66], [x2 + 6 + nudge, y], [x3, y]], '#fff', 7)
-        })
-      } else {
-        faded(thread, () => line([[x0, y], [x3, y]], '#fff', 7))
-      }
+          const over = arch(x1 - 6 - nudge, x2 + 6 + nudge, MID - 66, 206 - laneOf[i] * 26, 60)
+          line(over, '#b9c4cf', 7)
+          faded(named, () => line(over, C.red, 7))
+        } else {
+          line([[x0, y], [x3, y]], '#fff', 7)
+        }
+      })
       if (i % 2) return
-      const n = [0, 1].filter(k => !six[i + k].lacks).length
       faded(on * (1 - join), () => {
-        const py = rowY(i) + 39
-        person(120, py - 14, C.route)
-        text(row.name.split('#')[0], 120, py + 36, { size: 21, color: C.soft, align: 'center' })
-        faded(prog(t, at('skip', 0.42) + i * 0.15, 0.6), () => {
-          const s = prog(t, at('skip', 0.42) + i * 0.15, 0.6, settle)
-          text(String(n), 246, py + 8 - s * 10, { size: 60, weight: 700, color: n ? C.ink : C.red, align: 'center' })
-          text('RHD', 246, py + 38, { size: 20, weight: 650, color: GENE, align: 'center' })
-        })
+        person(196, rowY(i) + 25, C.route)
+        text(row.name.split('#')[0], 196, rowY(i) + 75, { size: 21, color: C.soft, align: 'center' })
       })
     })
-    faded(during(t, at('skip', 0.2), from('graph') + 0.5, 0.6), () =>
-      text(`skips ${count(DEL[1] - DEL[0])} letters`, (x1 + x2) / 2, (rowY(4) + rowY(5)) / 2, { size: 32, weight: 650, color: C.red, align: 'center' }),
-    )
-    // two chromosomes run through it
-    const span = [from('graph') + 2.7, 2.6]
-    for (const [i, late] of [[six.findIndex(r => !r.lacks), 0], [six.findIndex(r => r.lacks), 0.35]]) {
-      const run = prog(t, span[0] + late, span[1], k => k * k * (3 - 2 * k))
+    faded(during(t, at('graph', 0.42) + 2.4, from('route') + 0.4, 0.5), () => {
+      ;[[x0, x1], [x1, x2], [x2, x3]].forEach(([p, q]) => text('piece', (p + q) / 2, MID + 104, { size: 30, weight: 650, color: C.soft, align: 'center' }))
+    })
+    // a chromosome runs through it: first one that takes every piece, then one that skips
+    const runs = [[six.findIndex(r => !r.lacks), from('route') + 0.5, 3.6, C.ink], [six.findIndex(r => r.lacks), from('skip') + 0.6, 4.4, C.red]]
+    for (const [i, start, long, color] of runs) {
+      const run = prog(t, start, long, k => k * k * (3 - 2 * k))
       if (run <= 0 || run >= 1) continue
-      const y = laneY(laneOf[i])
-      const nudge = laneOf[i] * 11
-      const way = six[i].lacks
-        ? [[x0, y], [x1 - 6 - nudge, y], ...arch(x1 - 6 - nudge, x2 + 6 + nudge, MID - 66, 206 - laneOf[i] * 26), [x2 + 6 + nudge, y], [x3, y]]
-        : [[x0, y], [x3, y]]
-      const [px, py] = along(way, run)
-      ctx.beginPath()
-      ctx.arc(px, py, 17, 0, 7)
-      ctx.fillStyle = '#fff'
-      ctx.fill()
-      ctx.lineWidth = 7
-      ctx.strokeStyle = six[i].lacks ? C.red : C.ink
-      ctx.stroke()
+      const [px, py] = along(way(i), run)
+      dot([px, py], color, 21)
+      dot([px, py], '#fff', 13)
     }
+    faded(prog(t, at('skip', 0.42), 0.6) * (1 - prog(t, at('rhd', 0.05), 0.5)), () => text('a skip', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
+    faded(prog(t, at('rhd', 0.12), 0.6), () => text('three skip RHD', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
+    faded(prog(t, at('rhd', 0.3), 0.6), () => gene(x, MID + 112, { drawn: prog(t, at('rhd', 0.3), 1.4), size: 34 }))
   })
   ctx.restore()
 }
@@ -321,36 +309,40 @@ const tileRect = i => {
   return [x(CUTS[i]) + shift, CARD.y, x(CUTS[i + 1]) - x(CUTS[i]), CARD.h]
 }
 
+const ends0 = pieces.filter(p => p.ref >= 0).sort((a, b) => a.ref - b.ref)
+const alongRef = ends0.filter((_, i) => i % 12 === 0)
+
 function wholeGraph(t) {
-  const [begin, end] = [from('whole') - 0.3, from('file') + 0.5]
+  const [begin, end] = [from('whole') - 0.3, from('routes') + 0.5]
   if (t < begin || t > end) return
-  const inTile = during(t, from('routes') - 0.1, from('jump') + 0.1, 0.6)
-  const split = prog(t, from('tiles') + 1.1, 1)
+  // away while a detour, the edge and the parts of a route are looked at alone
+  const shown = Math.min(prog(t, begin, 0.9), 1 - prog(t, end - 0.6, 0.6), 1 - during(t, from('detour') - 0.2, from('anchor') + 0.5, 0.7), 1 - during(t, from('edge') - 0.3, from('note') + 0.4, 0.7))
+  if (shown <= 0) return
+  const split = prog(t, from('tiles') + 2.2, 1.2)
   const plain = scale(WIDE, FULL)
   const x = bp => plain(bp) + apart(bp, split)
-  const settled = t > to('anchor') + 0.9
-  const outside = 1 - 0.85 * split
+  const laid = from('anchor') + 0.7
+  const settled = t > laid + 5.2
+  const key = during(t, at('key', 0.28), from('anchor') + 1.4, 0.9)
 
-  // the cuts, then a card under each tile
-  faded(1 - inTile, () => {
-    for (const i of [0, 1]) faded(split * (1 - prog(t, end - 0.5, 0.3)), () => { const [a, b, w, h] = tileRect(i); card(a, b, w, h, { lift: split }) })
+  faded(shown, () => {
+    // the cuts, then a card under each tile
+    for (const i of [0, 1]) faded(split, () => { const [a, b, w, h] = tileRect(i); card(a, b, w, h, { lift: split }) })
     CUTS.forEach((bp, i) => {
-      const k = prog(t, from('tiles') + 0.2 + i * 0.16, 0.6)
+      const k = prog(t, from('tiles') + 1 + i * 0.25, 0.8)
       faded(k * (1 - split), () => line([[plain(bp), 180], [plain(bp), lerp(180, CARD.y + CARD.h, k)]], C.ink, 3))
     })
-  })
-  faded(Math.min(prog(t, begin, 0.9), 1 - prog(t, from('file') + 0.1, 0.4)) * (1 - inTile), () => {
-    const back = prog(t, begin + 0.9, 3.6)
+    const back = prog(t, begin + 1.4, 4)
     const zoom = Math.exp(lerp(Math.log(CLOSE), 0, back))
     const middle = mix([960, 560], closeUp, back)
-    const turn = 0.07 * Math.sin((t - begin - 1) * 0.42) * back
+    const turn = 0.07 * Math.sin((t - begin - 1) * 0.3) * back
     const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
     const seen = ([px, py]) => {
       const [u, v] = [middle[0] + (px - closeUp[0]) * zoom - 960, middle[1] + (py - closeUp[1]) * zoom - 540]
       return [960 + u * cos - v * sin, 540 + u * sin + v * cos]
     }
     const ends = p => {
-      const k = settled ? 1 : prog(t, from('anchor') + 0.2 + 1.7 * clamp((p.mid - WIDE[0]) / (WIDE[1] - WIDE[0])), 1.7)
+      const k = settled ? 1 : prog(t, laid + 2.6 * clamp((p.mid - WIDE[0]) / (WIDE[1] - WIDE[0])), 2.5)
       if (k >= 1) return onRuler(p, x, REF_Y)
       const [a, b] = [seen(p.a), seen(p.b)]
       if (k <= 0) return zoom > 1.5 && (a[0] < -900 || a[0] > 2800 || a[1] < -900 || a[1] > 2000) ? undefined : [a, b]
@@ -359,65 +351,227 @@ function wholeGraph(t) {
       const arc = Math.sin(Math.PI * k) * -70
       return [[lerp(a[0], c[0], k), lerp(a[1], c[1], k) + arc], [lerp(b[0], d[0], k), lerp(b[1], d[1], k) + arc]]
     }
-    const flat = prog(t, from('anchor') + 0.5, 3)
+    const flat = prog(t, laid + 0.3, 4.4)
     ctx.save()
     if (split > 0) {
-      const cut = plain(CUTS[1])
+      const edge = plain(CUTS[1])
       ctx.beginPath()
-      ctx.rect(0, 0, cut - (GAP / 2) * split, 1080)
-      ctx.rect(cut + (GAP / 2) * split, 0, 1920, 1080)
+      ctx.rect(0, 0, edge - (GAP / 2) * split, 1080)
+      ctx.rect(edge + (GAP / 2) * split, 0, 1920, 1080)
       ctx.clip()
     }
-    strokePieces(allPieces, ends, [lerp(lerp(30, 13, back), 26, flat), lerp(lerp(26, 6, back), 5, flat), lerp(lerp(26, 5, back), 1.6, flat)], [1, 1, lerp(1, 0.75, flat)])
+    const off = 1 - 0.86 * key
+    strokePieces(allPieces, ends, [lerp(lerp(30, 13, back), 26, flat), lerp(lerp(26, 6, back), 5, flat), lerp(lerp(26, 5, back), 1.6, flat)], [1, off, off * lerp(1, 0.75, flat)])
     ctx.restore()
-    faded(Math.min(prog(t, to('anchor') - 0.5, 0.5), 1 - split), () => {
-      text('detours', plain(25_240_000), REF_Y - 150, { size: 28, weight: 650, color: C.soft, align: 'center' })
-      text('reference', plain(25_240_000), REF_Y + 44, { size: 28, color: C.soft, align: 'center' })
+    faded(Math.min(prog(t, laid + 4.8, 0.6), 1 - split), () => {
+      text('detours', plain(25_240_000), REF_Y - 150, { size: 30, weight: 650, color: C.soft, align: 'center' })
+      text('reference', plain(25_240_000), REF_Y + 46, { size: 30, color: C.soft, align: 'center' })
+      line([[plain(25_329_400), REF_Y - 118], [plain(25_329_400) + 96, REF_Y - 178]], C.soft, 3)
+      text('the extra DNA, at one point', plain(25_329_400) + 106, REF_Y - 188, { size: 30, weight: 650, color: C.soft })
     })
-    // the jump over RHD is a link, with no piece of its own
-    const landed = prog(t, from('anchor') + 1, 2.2)
-    const strong = during(t, from('jump') + 0.1, from('file'), 0.5)
+    // the skip over RHD is a link, with no piece of its own
+    const landed = prog(t, laid + 1, 3)
+    const strong = prog(t, from('note'), 0.6)
     const a = ends(jumpFrom)?.[1]
     const b = ends(jumpTo)?.[0]
     if (a && b) {
-      faded(prog(t, begin + 3.9, 0.7), () => {
+      faded(prog(t, begin + 4.6, 0.7) * (1 - 0.8 * key), () => {
         line(arch(0, 1, 0, 1, 60).map(([k, up]) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k) + up * 230 * landed - 13 * landed]), C.red, lerp(6, 10, strong))
-        faded(1 - prog(t, from('anchor') + 0.2, 0.5), () => {
-          const [m] = ends(inRhd)
-          text('RHD', m[0], m[1] - 40, { size: 34, weight: 700, color: GENE, align: 'center' })
-          text('the jump over RHD', lerp(a[0], b[0], 0.42), lerp(a[1], b[1], 0.42) + 44, { size: 28, weight: 650, color: C.red, align: 'center' })
-        })
+      })
+      faded(during(t, begin + 4.8, from('problem') + 0.3), () => {
+        const [m] = ends(inRhd)
+        text('RHD', m[0], m[1] - 40, { size: 34, weight: 700, color: GENE, align: 'center' })
+        text('the skip over RHD', lerp(a[0], b[0], 0.42), lerp(a[1], b[1], 0.42) + 44, { size: 28, weight: 650, color: C.red, align: 'center' })
+        text('extra DNA', 1690, 760, { size: 28, weight: 650, color: hue(25_329_000) })
+        text('in one chromosome', 1690, 796, { size: 22, color: C.soft })
+      })
+      faded(strong, () => text('RHD', (a[0] + b[0]) / 2, REF_Y - 290, { size: 34, weight: 700, color: GENE, align: 'center' }))
+    }
+    // a view of some part of it: which bytes would that be?
+    faded(during(t, at('problem', 0.04), from('key') + 0.2, 0.6), () => {
+      const stops = [[560, 500], [960, 400], [1440, 620]]
+      const spot = mix(mix(stops[0], stops[1], prog(t, at('problem', 0.2), 1.3)), stops[2], prog(t, at('problem', 0.5), 1.4))
+      box(spot[0] - 190, spot[1] - 110, 380, 220, 18, { stroke: C.ink, width: 7 })
+      faded(prog(t, at('problem', 0.74), 0.5), () => text('?', spot[0], spot[1] + 190, { size: 110, weight: 700, align: 'center' }))
+    })
+    faded(during(t, at('problem', 0.36), from('key') + 0.2), () => {
+      text('gigabytes', 1790, 130, { size: 80, weight: 700, align: 'right' })
+      text('in the whole graph', 1788, 192, { size: 30, color: C.soft, align: 'right' })
+    })
+    // the reference's own way through, and where that puts its pieces on the ruler
+    if (key > 0) {
+      const way = alongRef.map(p => seen(p.a))
+      const run = prog(t, at('key', 0.3), 3.6, k => k * k * (3 - 2 * k))
+      faded(key, () => {
+        if (run > 0 && run < 1) { const spot = along(way, run); dot(spot, C.ink, 21); dot(spot, '#fff', 13) }
+        faded(prog(t, at('key', 0.3), 0.6), () => text('the reference’s route', way[0][0] + 10, way[0][1] + 62, { size: 32, weight: 650, color: C.soft }))
+        for (let i = 0; i < 11; i++) {
+          const p = alongRef[Math.round(((i + 0.5) / 11) * (alongRef.length - 1))]
+          line(upTo([seen(p.a), [plain(p.ref), 128]], prog(t, at('key', 0.62) + i * 0.12, 0.9)), hue(p.ref), 4)
+        }
       })
     }
     // the stretches beside the two tiles belong to others
     if (split > 0) {
       ctx.fillStyle = BG
       const [l, r] = [tileRect(0)[0], tileRect(1)[0] + tileRect(1)[2]]
-      faded(1 - outside, () => { ctx.fillRect(0, CARD.y, l - 1, CARD.h); ctx.fillRect(r + 1, CARD.y, 1920 - r, CARD.h) })
+      faded(0.85 * split, () => { ctx.fillRect(0, CARD.y, l - 1, CARD.h); ctx.fillRect(r + 1, CARD.y, 1920 - r, CARD.h) })
+      faded(during(t, at('tiles', 0.42), from('edge')), () => [0, 1].forEach(i => { const [l, , w] = tileRect(i); text('65 thousand letters', l + w / 2, CARD.y + CARD.h - 60, { size: 32, weight: 650, color: C.soft, align: 'center' }) }))
     }
   })
-  faded(during(t, begin + 0.4, begin + 2.3, 0.4), () => {
-    text('each block is a piece of DNA', 960, 330, { size: 36, weight: 650, color: C.soft, align: 'center' })
-  })
-  faded(during(t, begin + 4.6, from('anchor') + 0.3), () => {
-    text('extra DNA', 1690, 760, { size: 28, weight: 650, color: hue(25_329_000) })
-    text('in one chromosome', 1690, 796, { size: 22, color: C.soft })
-  })
-  faded(during(t, begin + 2.6, from('anchor') + 0.4), () => {
-    text(count(prog(t, begin + 2.6, 2.2) * pieces.length), 130, 130, { size: 92, weight: 700 })
+  faded(during(t, begin + 0.5, begin + 2.8, 0.4), () => text('each block is a piece', 960, 330, { size: 38, weight: 650, color: C.soft, align: 'center' }))
+  faded(during(t, at('whole', 0.55), at('problem', 0.3)), () => {
+    text(count(prog(t, at('whole', 0.55), 1.8) * pieces.length), 130, 130, { size: 92, weight: 700 })
     text('pieces', 134, 196, { size: 32, color: C.soft })
   })
-  // each tile's note of the jump
+  // each tile's note of the skip
+  asked(t, 'note', 'What about a skip?')
   for (const i of [0, 1]) {
-    const k = prog(t, at('jump', 0.62) + i * 0.35, 0.8, settle)
-    faded(k * (1 - prog(t, from('file') + 0.1, 0.4)), () => {
+    const k = prog(t, at('note', 0.27) + i * 0.5, 0.9, settle)
+    faded(k * (1 - prog(t, from('routes') - 0.1, 0.5)), () => {
       const [l, , w] = tileRect(i)
-      const [w1, y] = [396, lerp(560, 730, k)]
-      box(l + w / 2 - w1 / 2, y, w1, 108, 14, { fill: '#fff', stroke: C.red, width: 4 })
-      text(`leaves at ${count(DEL[0])}`, l + w / 2, y + 36, { size: 26, align: 'center' })
-      text(`rejoins at ${count(DEL[1])}`, l + w / 2, y + 74, { size: 26, align: 'center' })
+      const [w1, y] = [416, lerp(600, 730, k)]
+      box(l + w / 2 - w1 / 2, y, w1, 112, 14, { fill: '#fff', stroke: C.red, width: 4 })
+      text(`leaves at ${count(DEL[0])}`, l + w / 2, y + 37, { size: 27, align: 'center' })
+      text(`comes back at ${count(DEL[1])}`, l + w / 2, y + 77, { size: 27, align: 'center' })
     })
   }
+}
+// what a viewer may worry about, over the answer to it
+function asked(t, id, words, till) {
+  faded(during(t, from(id) - 0.1, till ?? to(id) + 1.4, 0.6), () => text(words, 130, 128, { size: 54, weight: 700 }))
+}
+
+// ---------------------------------------------------------------- a detour has a place too
+
+function detour(t) {
+  faded(during(t, from('detour') - 0.1, from('anchor') + 0.6, 0.7), () => {
+    const [p, q] = [760, 1160]
+    const y = 560
+    text('for example', FULL[0], 128, { size: 34, color: C.soft })
+    ribbon(...FULL, y, 40, ...WIDE)
+    text('reference', FULL[0], y + 62, { size: 32, color: C.soft })
+    const placed = prog(t, at('detour', 0.86), 0.9)
+    const hump = arch(p, q, y - 26, 250, 60)
+    line(upTo(hump, prog(t, at('detour', 0.03), 1.4)), '#aab6c2', 28)
+    faded(placed, () => line(hump, hue(lerp(...WIDE, (960 - FULL[0]) / (FULL[1] - FULL[0]))), 28))
+    for (const [px, when, words, align, off] of [[p, 0.34, 'leaves here', 'right', -24], [q, 0.58, 'comes back here', 'left', 24]]) {
+      const k = prog(t, at('detour', when), 0.8)
+      if (k <= 0) continue
+      line(upTo([[px, y], [px, y + 170]], k), C.ink, 5)
+      dot([px, y], C.ink, 16)
+      faded(k, () => text(words, px + off, y + 160, { size: 40, weight: 650, align }))
+    }
+    faded(prog(t, at('detour', 0.2), 0.6), () => text('a detour', 960, y - 150, { size: 40, weight: 650, color: C.soft, align: 'center' }))
+  })
+}
+
+// ---------------------------------------------------------------- what a cut does to a piece, and to a route
+
+function edge(t) {
+  asked(t, 'edge', 'What about a piece on the edge?')
+  faded(during(t, from('edge') - 0.1, from('parts') + 0.1, 0.7), () => {
+    const near = [25_296_560, 25_297_240]
+    const x = scale(near, FULL)
+    const y = 590
+    const open = prog(t, at('edge', 0.68), 1.2)
+    const shift = bp => (bp < CUTS[1] ? -1 : 1) * 36 * open
+    const seam = x(cut.last.end)
+    faded(open, () => {
+      card(60, 330, seam - 36 - 60 + 8, 520)
+      card(seam + 36 - 8, 330, 1860 - seam - 28, 520)
+      text('one tile', (60 + seam) / 2, 800, { size: 34, weight: 650, color: C.soft, align: 'center' })
+      text('the next', (seam + 1860) / 2, 800, { size: 34, weight: 650, color: C.soft, align: 'center' })
+    })
+    for (const p of ends0) {
+      if (p.ref + p.bp < near[0] || p.ref > near[1]) continue
+      const [a, b] = [Math.max(x(p.ref), FULL[0]) + shift(p.ref), Math.min(x(p.ref + p.bp), FULL[1]) + shift(p.ref)]
+      const it = p.ref === cut.last.start
+      ribbon(a + 1.5, Math.max(a + 3, b - 1.5), y, it ? 150 : 110, p.ref, p.ref + p.bp, { r: 10 })
+      if (it) {
+        const mark = prog(t, at('edge', 0.26), 0.6)
+        faded(mark, () => {
+          box(a, y - 78, b - a, 156, 14, { stroke: C.ink, width: 6 })
+          text(`one piece, ${cut.last.end - cut.last.start} letters`, (a + b) / 2, y - 112, { size: 32, weight: 650, align: 'center' })
+        })
+      }
+    }
+    const down = prog(t, from('edge') + 0.5, 0.9)
+    faded(1 - open, () => line([[x(CUTS[1]), 505], [x(CUTS[1]), lerp(505, 860, down)]], C.red, 6))
+    faded(down * (1 - open), () => text('the edge', x(CUTS[1]) + 20, 840, { size: 30, weight: 650, color: C.red }))
+  })
+}
+
+function routeParts(t) {
+  asked(t, 'parts', 'What about a route?')
+  faded(during(t, from('parts') - 0.1, from('note') + 0.1, 0.7), () => {
+    const together = prog(t, at('parts', 0.42), 1.4)
+    const plain = scale(WIDE, FULL)
+    const x = bp => plain(bp) + apart(bp, 1 - together)
+    for (const i of [0, 1]) {
+      const [l, y, w, h] = tileRect(i)
+      card(l + (0.5 - i) * GAP * together, y - 20, w, h + 20)
+    }
+    cut.parts.forEach((p, i) => {
+      const y = 334 + i * 82 + Math.floor(i / 2) * 26
+      const on = prog(t, from('parts') + 0.4 + i * 0.12, 0.7)
+      faded(on, () => {
+        if (i % 2 === 0) {
+          person(120, y + 28, C.route)
+          text(p.name.split('#')[0], 120, y + 78, { size: 20, color: C.soft, align: 'center' })
+        }
+        const skips = p.left[1] === DEL[0]
+        const [a, b, c, d] = [x(p.left[0]), skips ? x(p.left[1]) : plain(CUTS[1]) - (GAP / 2) * (1 - together), skips ? x(p.right[0]) : plain(CUTS[1]) + (GAP / 2) * (1 - together), x(p.right[1] - 200)]
+        ribbon(a, b, y, 44, p.left[0], p.left[1], { ends: [8, skips ? 8 : 8 * (1 - together)] })
+        ribbon(c, d, y, 44, p.right[0], p.right[1], { ends: [skips ? 8 : 8 * (1 - together), 8] })
+        const k = prog(t, at('parts', 0.2) + i * 0.1, 0.5)
+        faded(k, () => {
+          const look = { size: 27, weight: 700, color: skips ? C.ink : '#fff' }
+          text(`part ${p.left[2]}`, skips ? b + 18 : b - 16, y + 1, { ...look, align: skips ? 'left' : 'right' })
+          text(`part ${p.right[2]}`, skips ? c - 18 : c + 16, y + 1, { ...look, align: skips ? 'right' : 'left' })
+        })
+        if (skips) faded(together, () => line([[b + 150, y], [lerp(b + 150, c - 150, together), y]], C.red, 5))
+      })
+    })
+    faded(prog(t, at('parts', 0.8), 0.6), () => {
+      text(`${cut.joined} of ${cut.all}`, 1790, 118, { size: 80, weight: 700, align: 'right' })
+      text('two for each person, and one more reference', 1788, 180, { size: 30, color: C.soft, align: 'right' })
+    })
+  })
+}
+
+// ---------------------------------------------------------------- what the file leaves out
+
+function leftOut(t) {
+  asked(t, 'lost', 'What is left out?', from('file') - 0.6)
+  faded(during(t, from('lost') - 0.1, from('file') + 0.2, 0.7), () => {
+    const shown = [0.1, 0.24, 0.36].map(k => prog(t, at('lost', k), 0.7, settle))
+    const left = [130, 700, 1270]
+    const words = [['the letters:', 'a piece keeps only its length'], ['gaps in the assemblies', ''], ['stretches that never', 'touch the reference']]
+    shown.forEach((k, i) => faded(k, () => {
+      card(left[i], 250 + (1 - k) * 30, 520, 470)
+      words[i].forEach((w, n) => text(w, left[i] + 260, 612 + n * 42, { size: 30, weight: 600, color: C.soft, align: 'center' }))
+    }))
+    faded(shown[0], () => {
+      const gone = prog(t, at('lost', 0.17), 1)
+      ribbon(170, 610, 420, 110, cut.last.start, cut.last.end, { r: 16 })
+      faded(1 - gone, () => [...cut.letters].slice(0, 12).forEach((c, i) => text(c, 197 + i * 35, 420, { size: 36, weight: 700, color: '#fff', align: 'center' })))
+      faded(gone, () => text(`${cut.last.end - cut.last.start} letters`, 390, 421, { size: 38, weight: 700, color: '#fff', align: 'center' }))
+    })
+    faded(shown[1], () => {
+      ribbon(740, 890, 420, 44, WIDE[0], WIDE[0] + 50_000, { ends: [22, 4] })
+      ribbon(1030, 1180, 420, 44, WIDE[1] - 50_000, WIDE[1], { ends: [4, 22] })
+      text('N N N N', 960, 421, { size: 30, weight: 700, color: '#8d9aa8', align: 'center' })
+    })
+    faded(shown[2], () => {
+      ribbon(1320, 1740, 500, 34, ...WIDE)
+      line(Array.from({ length: 61 }, (_, i) => [1390 + i * 4.7, 360 + 34 * Math.sin(i / 6 + t * 0.7)]), '#aab6c2', 20)
+    })
+    faded(prog(t, at('lost', 0.78), 0.7), () => {
+      line([[700, 758], [1790, 758]], C.pieceEdge, 4)
+      text('less than 1 part in 20,000', 1245, 832, { size: 66, weight: 700, align: 'center' })
+    })
+  })
 }
 
 // ---------------------------------------------------------------- a tile: detours once, and a list for each chromosome
@@ -428,9 +582,9 @@ const places = columns.map(n => (file.decoded.routes[n].leave + file.decoded.rou
 const START = [Math.min(...places) - 700, Math.max(...places) + 700]
 
 function tile(t) {
-  const alpha = during(t, from('routes') - 0.2, from('jump') + 0.3, 0.6)
+  const alpha = during(t, from('routes') - 0.2, from('lost') + 0.2, 0.7)
   if (alpha <= 0) return
-  const grow = prog(t, from('routes') - 0.2, 1) - prog(t, from('jump') - 0.4, 0.8)
+  const grow = prog(t, from('routes') - 0.2, 1)
   const [cx, cy, cw, ch] = mix(tileRect(0), [130, 60, 1660, 850], grow)
   faded(alpha, () => {
     card(cx, cy, cw, ch)
@@ -474,16 +628,22 @@ function tile(t) {
           faded(k, () => chip(n, lerp(px(i), px(packed), slide), lerp(row0 + 92, y, k), hue(places[i])))
         })
         const rest = w.choices.length - mine.length
-        faded(prog(t, at('routes', 0.98) + row * 0.07, 0.5), () => {
+        faded(prog(t, at('routes', 0.94) + row * 0.07, 0.5), () => {
           const x = px(mine.length) - 42
           box(x, y - 22, 1706 - x, 44, 0, { fill: '#fff' })
           text(`and ${rest} more`, x + 6, y, { size: 26, color: C.soft })
-          // three of them leave this tile by the jump
+          // three of them leave this tile by the skip
           if (six[row].lacks) {
             line([[x + 170, y], [x + 214, y]], C.red, 5)
-            text('jumps over RHD', x + 232, y, { size: 26, weight: 650, color: C.red })
+            text('skips RHD', x + 232, y, { size: 26, weight: 650, color: C.red })
           }
         })
+        // each route is read back, and is the same
+        const read = prog(t, at('check', 0.16) + row * 0.45, 0.9)
+        if (read > 0) {
+          faded(0.16 * Math.sin(Math.PI * read), () => box(370, y - 34, 1330 * read, 68, 12, { fill: C.ink }))
+          line(upTo([[1628, y], [1642, y + 15], [1670, y - 17]], clamp(read * 3 - 2)), '#1c8f3a', 8)
+        }
       })
     })
     ctx.restore()
@@ -506,7 +666,7 @@ const partColor = u => hue((u.start + u.end) / 2)
 
 const SMALL = { x: 440, y: 560, w: 1040, h: 340 }
 const BIG = { x: 130, y: 36, w: 1660, h: 890 }
-const LOW = { x: 370, y: 40, w: 1180, h: 528 }
+const LOW = { x: 210, y: 30, w: 1500, h: 671 }
 // JBrowse's picture of RHD is 1440 wide, and its ruler runs from 7 to 1433. That of chr1 is 960 wide, cut above the key
 const inPicture = (win, [x, y]) => [win.x + (x / 1440) * win.w, win.y + (y / 1440) * win.w]
 function browserAt(t) {
@@ -571,7 +731,7 @@ function strip(t) {
 // what has been fetched, in turn. A thing goes up to ask, and the bytes come down
 const [idx, head, table, body] = file.requests
 const ASKS = [
-  { ask: at('open', 0.32), name: 'index', n: idx.n, more: head.n },
+  { ask: at('open', 0.36), name: 'index', n: idx.n, more: head.n },
   { ask: at('open', 0.55), name: 'chromosome 1’s table', n: table.n },
 ]
 const FETCHED = at('fetch', 0.52)
@@ -646,16 +806,16 @@ const rowsPicture = (() => {
   return off
 })()
 const lacking = drawing.rows.filter(r => r.lacks).length
-const GRAPH_Y = 413 // where JBrowse's picture has its graph, and RHD's jump
+const GRAPH_Y = 413 // where JBrowse's picture has its graph, and RHD's skip
 const ARC = [[331, 405], [348, 387], [376, 365.5], [404, 344.5], [432, 326], [460, 309.5], [488, 295], [516, 283.5], [544, 274], [572, 266.5], [600, 261], [628, 258], [661, 257], [695, 258], [723, 261], [751, 266.5], [779, 274], [807, 283.5], [835, 295], [863, 309.5], [891, 326], [919, 344.5], [947, 365.5], [975, 387], [992, 405]]
 
 function browser(t) {
-  if (t < from('open') - 0.2 || t > from('c4') + 0.4) return
+  if (t < from('open') - 0.2 || t > from('rows') + 0.4) return
   const { win, big, low, up, edges } = browserAt(t)
   const view = farView(t)
   const x = scale(view, edges)
   const u = win.w / 1440 // a pixel of JBrowse's picture
-  faded(up * (1 - prog(t, from('c4') - 0.4, 0.7)), () => {
+  faded(up * (1 - prog(t, from('rows') - 0.4, 0.7)), () => {
     card(win.x, win.y, win.w, win.h)
     ctx.save()
     ctx.beginPath()
@@ -709,14 +869,22 @@ function browser(t) {
     faded(prog(t, from('jbrowse') + 0.35, 0.6) * (1 - prog(t, from('far') + 0.4, 0.9)), () => {
       // the camera goes in to the graph
       const near = prog(t, at('jbrowse', 0.16), 1.6) * (1 - low)
-      const zoom = lerp(1, 1440 / 910, near)
+      const zoom = lerp(1, 1440 / 1010, near)
       ctx.translate(win.x, win.y)
       ctx.scale(zoom, zoom)
-      ctx.translate(-win.x - 200 * u * near, -win.y - 186 * u * near)
+      ctx.translate(-win.x - 180 * u * near, -win.y - 170 * u * near)
       ctx.drawImage(rhdShot, win.x, win.y, win.w, (win.w * rhdShot.height) / rhdShot.width)
+      // its key goes out of the picture
+      faded(clamp(near * 2), () => { ctx.fillStyle = '#fff'; ctx.fillRect(win.x + 6 * u, win.y + 668 * u, 1428 * u, 95 * u) })
       const swept = prog(t, at('jbrowse', 0.36), 1.2)
       const over = ARC.map(p => inPicture(win, p))
-      if (swept > 0) faded(0.85, () => line(upTo(over, swept), C.red, 6))
+      if (swept > 0) {
+        ctx.beginPath()
+        ctx.rect(win.x, win.y, 638 * u, win.h)
+        ctx.rect(win.x + 686 * u, win.y, win.w, win.h)
+        ctx.clip()
+        line(upTo(over, swept), C.red, 6)
+      }
     })
     faded(prog(t, from('far') + 0.9, 0.6), () => {
       const y = win.y + (340 / 960) * win.w
@@ -790,32 +958,13 @@ function tally(t) {
     text('both tiles', 134, 700, { size: 28, color: C.soft })
   })
 }
-// the file of paths without their small changes, to the same scale as the first
+// what a whole chromosome costs, from the file of routes without their small changes
 function secondFile(t) {
-  faded(during(t, from('far') + 5, from('c4') - 0.2), () => text('changes under 2.9 million letters are not drawn at this width', 960, 604, { size: 24, color: C.soft, align: 'center' }))
-  const on = Math.min(prog(t, from('far') + 0.7, 0.7), 1 - prog(t, from('c4') - 0.4, 0.6))
-  const { l, r } = STRIP
-  const px = b => (b / paths.walksBytes) * (r - l)
-  const shrink = prog(t, at('far', 0.2), 1.6)
-  faded(on, () => {
-    box(l, 640, r - l, 54, 10, { fill: '#d3dbe4' })
-    text('every difference', l + 20, 668, { size: 26, weight: 600, color: C.soft })
-    text(sizeText(paths.walksBytes), r - 20, 668, { size: 28, weight: 700, align: 'right' })
-    faded(clamp(shrink * 4), () => {
-      const w = Math.max(px(paths.pathsBytes), lerp(r - l, px(paths.pathsBytes), shrink))
-      const right = l + w
-      box(l, 716, w, 54, Math.min(10, w / 2), { fill: C.litEdge })
-      faded(prog(t, at('far', 0.2) + 1.2, 0.5), () => {
-        text(sizeText(paths.pathsBytes), right + 20, 744, { size: 28, weight: 700 })
-        text('small differences gone', right + 118, 744, { size: 26, weight: 600, color: C.soft })
-      })
-    })
-    faded(prog(t, at('far', 0.72), 0.7), () => {
-      const n = paths.requests.at(-1).n
-      text(`${(n / 1e6).toFixed(1)} MB`, r, 780, { size: 92, weight: 700, align: 'right' })
-      text('the paths along chromosome 1', r - 306, 772, { size: 28, color: C.soft, align: 'right' })
-    })
+  faded(Math.min(prog(t, at('far', 0.56), 0.7), 1 - prog(t, from('rows') - 0.4, 0.6)), () => {
+    text(`${(paths.requests.at(-1).n / 1e6).toFixed(1)} MB`, 1710, 820, { size: 104, weight: 700, align: 'right' })
+    text('all of chromosome 1, for 231 people', 1370, 832, { size: 34, weight: 600, color: C.soft, align: 'right' })
   })
+  faded(during(t, from('far') + 5, from('rows') - 0.2), () => text('only changes of 2.9 million letters or more are drawn at this width', 210, 740, { size: 26, color: C.soft }))
 }
 
 // ---------------------------------------------------------------- every route back, folded
@@ -823,7 +972,7 @@ function secondFile(t) {
 const large = drawing.events.filter(e => e.start !== DEL[0])
 function folding(t, x, y, win) {
   const begin = from('fold') + 0.7
-  const start = at('fold', 0.52)
+  const start = at('fold', 0.64)
   // the fold's threshold climbs from one letter to where JBrowse has it at this width
   const threshold = Math.exp(lerp(0, Math.log(drawing.foldBp), prog(t, start, 2.4)))
   const done = prog(t, start + 2.4, 0.4)
@@ -853,131 +1002,32 @@ function folding(t, x, y, win) {
     const [p, q] = [lerp(x(DEL[0]), a[0], morph), lerp(x(DEL[1]), b[0], morph)]
     line(arch(p, q, y - 9, lerp(210, a[1] - m[1], morph), 60), C.red, 8)
     faded(prog(t, begin + 0.5, 0.6) * (1 - morph), () => {
-      const small = drawing.sites.length * (1 - prog(t, start, 2.4))
-      text(count(Math.max(drawing.events.length, small)), win.x + 40, win.y + win.h - 118, { size: 92, weight: 700 })
-      text(small > drawing.events.length ? 'differences' : `differences of ${drawing.foldBp} letters or more`, win.x + 44, win.y + win.h - 50, { size: 32, color: C.soft })
-    })
-  })
-}
-
-// ---------------------------------------------------------------- C4: a loop, and the same chromosomes laid out straight
-
-const LOOK = {
-  'HG00438#2': { color: '#5a6673', name: 'HG00438' },
-  'GRCh38#0': { color: '#1c8f3a', name: 'reference' },
-  'HG04157#1': { color: '#ad3bc6', name: 'HG04157' },
-}
-const loops = (() => {
-  const fit = fitTo(c4.flatMap(c => c.line.map(p => [p[1], p[2]])), [720, 80, 1560, 860])
-  let lane = 0
-  return c4.map(c => {
-    const copies = [6450, ...c.units.filter((u, i) => i && u[0] - c.units[i - 1][1] === 400).map(u => u[0] - 200)]
-    const first = lane
-    lane += copies.length
-    const pts = c.line.map(p => fit([p[1], p[2]]))
-    const points = pts.map(([x, y], i) => {
-      const [a, b] = [pts[Math.max(0, i - 4)], pts[Math.min(pts.length - 1, i + 4)]]
-      const d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
-      const s = c.line[i][0]
-      // one lane for each round, changed over where a round ends
-      const round = copies.reduce((sum, start, n) => (n ? sum + smooth(clamp((s - start) / 2500 + 0.5)) : sum), 0)
-      const off = (first + round - 2.5) * 15
-      return [x - ((b[1] - a[1]) / d) * off, y + ((b[0] - a[0]) / d) * off]
-    })
-    return { ...c, ...LOOK[c.name], copies, points, middle: pts }
-  })
-})()
-const longest = Math.max(...c4.map(c => c.bp))
-const ROWS = [330, 1790]
-// the reference on top, as in JBrowse's rows
-const c4Y = i => 260 + [1, 0, 2][i] * 240
-const c4X = s => ROWS[0] + (s / longest) * (ROWS[1] - ROWS[0])
-
-function geneAt(g, x, y, k = 1) {
-  const color = g.name === 'C4A' ? '#1f5fa8' : '#c0143c'
-  const [a, b] = [x(g.start), x(g.end)]
-  box(a, y - 17, (b - a) * k, 34, 8, { fill: color })
-  faded(clamp(k * 3 - 2), () => text(g.name, (a + b) / 2, y + 1, { size: 24, weight: 700, color: '#fff', align: 'center' }))
-}
-
-function repeats(t) {
-  const [begin, end] = [from('c4') - 0.1, from('rows') + 0.4]
-  if (t < begin || t > end) return
-  const pull = from('unroll') + 0.1
-  faded(Math.min(prog(t, begin, 0.8), 1 - prog(t, end - 0.7, 0.7)), () => {
-    // the reference's two copies side by side, then the same line bent to where the graph merges them
-    const curl = at('c4', 0.6)
-    const bent = prog(t, curl + 1.6, 0.9)
-    faded(Math.min(bent, 1 - prog(t, pull - 0.2, 0.8)), () => {
-      line(loops[2].middle, '#e2e8ee', 112)
-      faded(prog(t, from('rounds') - 0.7, 0.6), () => {
-        text('once round is', 1096, 612, { size: 30, color: C.soft, align: 'center' })
-        text('one C4', 1096, 662, { size: 52, weight: 700, align: 'center' })
-      })
-    })
-    faded(1 - prog(t, from('rounds') - 0.4, 0.6), () => {
-      const c = loops[1]
-      const x = s => 230 + (s / c.bp) * 1460
-      line(c.middle.map((p, j) => {
-        const s = c.line[j][0]
-        const k = prog(t, curl + (1 - s / c.bp) * 0.7, 1.7)
-        return [lerp(x(s), p[0], k), lerp(540, p[1], k)]
-      }), LOOK['GRCh38#0'].color, lerp(20, 12, bent))
-      faded(1 - prog(t, curl - 0.2, 0.5), () => {
-        c.genes.forEach((g, n) => geneAt(g, x, 488, prog(t, begin + 0.8 + n * 0.45, 0.7)))
-        text('reference', 230, 592, { size: 30, weight: 650, color: LOOK['GRCh38#0'].color })
-      })
-    })
-    faded(prog(t, from('rounds') - 0.1, 0.4) * (1 - prog(t, pull - 0.2, 0.6)), () => text('times round', 130, 190, { size: 30, color: C.soft }))
-    const when = [0.02, 0.34, 0.66].map(k => at('rounds', k))
-    loops.forEach((c, i) => {
-      const run = prog(t, when[i], [1.4, 1.9, 2.5][i], k => k * k * (3 - 2 * k))
-      if (run <= 0) return
-      const points = c.points.map((p, j) => {
-        const s = c.line[j][0]
-        const k = prog(t, pull + (s / longest) * 0.9 + i * 0.12, 1.5)
-        return [lerp(p[0], c4X(s), k), lerp(p[1], c4Y(i), k)]
-      })
-      const shown = upTo(points, run)
-      line(shown, c.color, 11)
-      if (run < 1) dot(shown.at(-1), c.color, 19)
-      const done = c.copies.filter((_, n) => run * c.bp > (n + 1 < c.copies.length ? c.copies[n + 1] : c.units.at(-1)[1])).length
-      faded(prog(t, when[i], 0.3) * (1 - prog(t, pull - 0.2, 0.6)), () => {
-        const y = 300 + i * 160
-        text(String(done), 200, y, { size: 120, weight: 700, color: c.color, align: 'center' })
-        text(c.name, 270, y + 4, { size: 34, weight: 600, color: c.color })
-      })
-      faded(prog(t, pull + 1.9, 0.6), () => {
-        text(c.name, ROWS[0] - 26, c4Y(i), { size: 28, weight: 650, color: c.color, align: 'right' })
-        c.genes.forEach((g, n) => geneAt(g, c4X, c4Y(i) - 44, prog(t, pull + 2.1 + n * 0.22 + i * 0.1, 0.6)))
-      })
+      const size = done > 0 ? drawing.foldBp : Math.max(1, Math.round(threshold))
+      text(count(done > 0 ? drawing.events.length : drawing.sites.filter(([a, b, own]) => Math.max(b - a, own) >= size).length), win.x + 40, win.y + win.h - 118, { size: 92, weight: 700 })
+      text(size > 1 ? `differences of ${size} letters or more` : 'differences', win.x + 44, win.y + win.h - 50, { size: 32, color: C.soft })
     })
   })
 }
 
 // ---------------------------------------------------------------- the live page at RHD, down to its rows
 
-// where the page's picture, 740 wide, has its rows: the three that differ, under the reference
+// where the page's picture, 740 wide, has its rows: all of them, then the three that differ
+const PAGE = { x: 16, y: 914, w: 708, h: 145 }
 const PAGE_ROWS = [[954, 987], [988, 1022], [1023, 1057]]
 function rows(t) {
   faded(during(t, from('rows') - 0.4, from('end') + 0.1, 0.7), () => {
-    const down = prog(t, from('rows') + 0.2, 2)
-    const { x, y, w, h } = BIG
-    const zoom = w / 740
-    const top = lerp(496, 762, down)
-    card(x, y, w, h)
-    ctx.save()
-    ctx.beginPath()
-    ctx.roundRect(x, y, w, h, 18)
-    ctx.clip()
-    const py = v => y + (v - top) * zoom
-    ctx.drawImage(pageShot, x, py(0), w, (w * pageShot.height) / pageShot.width)
-    const told = [0.4, 0.57, 0.7].map(k => at('rows', k))
+    const zoom = 1660 / PAGE.w
+    const [x, y, h] = [130, 370 + 30 * (1 - prog(t, from('rows') - 0.4, 1, settle)), PAGE.h * zoom]
+    text('RHD on the live page', x, 230, { size: 54, weight: 700 })
+    text('genomes.jbrowse.org/pangenomes', x, 292, { size: 30, color: C.soft })
+    card(x - 14, y - 14, 1688, h + 28)
+    const k = pageShot.width / 740
+    ctx.drawImage(pageShot, PAGE.x * k, PAGE.y * k, PAGE.w * k, PAGE.h * k, x, y, 1660, h)
+    const told = [0.27, 0.61, 0.685].map(k => at('rows', k))
     PAGE_ROWS.forEach(([a, b], i) => {
       const on = Math.min(prog(t, told[i], 0.35), 1 - prog(t, told[i + 1] ?? to('rows') + 0.4, 0.35))
-      faded(on, () => box(x + 17 * zoom, py(a), 706 * zoom, (b - a) * zoom, 8, { stroke: C.red, width: 5 }))
+      faded(on, () => box(x - 6, y + (a - PAGE.y) * zoom, 1672, (b - a) * zoom, 8, { stroke: C.red, width: 5 }))
     })
-    ctx.restore()
   })
 }
 
@@ -992,4 +1042,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, people, header, tile, strip, browser, repeats, rows, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, detour, people, header, edge, routeParts, tile, leftOut, strip, browser, rows, ending, title, captioner(timing)], BG)

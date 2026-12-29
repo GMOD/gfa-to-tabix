@@ -1,13 +1,13 @@
 # Two films about drawing genome graphs
 
 - **In:** the hosted human and mouse walk files, the human file of paths without small changes, HPRC's assemblies, the
-  known-variants table, the C4 files of jb2hubs' human page, three pictures of the live site, and the words in
+  known-variants table, three pictures of the live site, and the words in
   `narration*.json`
 - **Out:** two narrated 1080p videos
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
-| A genome graph in a genome browser | RHD from the graph through tiles, byte ranges and the fold to JBrowse, all of chr1, then C4 as a loop and as rows, and RHD's rows on the live page | `narration.json` | `web/film.js` |
+| A genome graph in a genome browser | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to pieces, routes and skips, then the reads for RHD, JBrowse, all of chr1, and RHD's rows on the live page | `narration.json` | `web/film.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
 **The second film is out of date.** It tells what has to hold before the viewer says "deletion", and since 27 December 2026
@@ -24,7 +24,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `trace-file.mjs` | logs the reads @gmod/gfa-tabix makes for RHD, and decodes the tiles they return |
 | `trace-drawing.mjs` | takes the graph's layout, folds and changes from @jbrowse/bandage-core |
 | `trace-paths.mjs` | logs the reads for all of chr1 from the file of paths without small changes |
-| `trace-c4.mjs` | lays out C4's loop, and finds each path in its assembly by its bases |
+| `trace-cut.mjs` | finds the piece that lies across the cut between RHD's two tiles, and each route's part number on both sides |
 | `trace-claims.mjs` | reads a jump over a gap, one that no match spans, and which way chromosomes run through two inversions |
 | `count-copies.mjs` | counts copies of jumped DNA, and an inversion's strand, in each chromosome's own assembly |
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
@@ -44,7 +44,7 @@ copy of these scripts, and Kokoro's two model files in `tts/`:
 node trace-file.mjs ../file.json
 node trace-drawing.mjs ../drawing.json
 node trace-paths.mjs ../paths.json
-node trace-c4.mjs <jb2hubs>/website/pangenome-config ../c4.json
+node trace-cut.mjs ../file.json ../cut.json
 curl "https://api.genome.ucsc.edu/getData/track?genome=hg38;track=ncbiRefSeqSelect;chrom=chr1;start=25230000;end=25470000" > ../rhd-genes.json
 python narrate.py narration.json ../tts ../voice
 ./build.sh ..
@@ -60,7 +60,8 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `page-rhd.png`, from `shoot-page.mjs RHD page-rhd.png 3 740`. `ARC` in `web/film.js` has where the first draws the jump
   over RHD, and `PAGE_ROWS` where the last has its rows, so a new picture needs new places. The words
   under chr1 repeat the key of its picture, which the film cuts off
-- Color is position on chr1 in every scene but C4's, on the ramp that JBrowse's picture has
+- Color is position on chr1 in every scene, on the ramp that JBrowse's picture has
+- **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
 - To reword a line, edit `narration.json` and run the last three commands. Only changed lines are voiced again
 
 ## What the count of copies takes from the graph
@@ -76,4 +77,4 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 ## What the films leave out
 
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
-- C4's loop is from a pggb graph of 24 chromosomes, which merges the copies. The walk file's graph does not
+- Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)
