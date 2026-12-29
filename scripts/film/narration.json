@@ -18,9 +18,9 @@
     { "id": "skip", "after": 1.6, "text": "Some routes go straight from one piece to a later piece, and leave out the pieces in between. In this video, we call that a skip. The word skip describes the route, and is not a variant call. Other tools decide whether to call the skip a deletion." },
     { "id": "rhd", "after": 1.6, "text": "Here, three of the six routes skip a piece that contains a gene called RHD. RHD is the gene behind the plus or minus in a blood type." },
     { "id": "whole", "after": 1.4, "text": "Here is the real graph around RHD, from the Human Pangenome Reference Consortium. The graph is made from 231 people. This region of the graph has more than eight thousand pieces." },
-    { "id": "problem", "after": 1.8, "text": "A genome browser has to show any region of the graph quickly. But the whole graph is gigabytes of data, and a graph has no left or right. How can a browser load only one region?" },
+    { "id": "problem", "after": 1.8, "text": "A genome browser has to show any region of the graph quickly. But the whole graph is gigabytes of data, and the pieces of a graph have no positions of their own. How can a browser load only one region?" },
     { "id": "key", "after": 1.6, "text": "The reference makes this possible. The reference is also a route through the graph, so every piece on the reference route already has a position." },
-    { "id": "detour", "after": 1.8, "text": "The other pieces are on detours. A detour starts at a point on the reference, and ends at a point on the reference. Both points have a position, so the detour has a position too." },
+    { "id": "detour", "after": 1.8, "text": "The other pieces are on detours. A detour starts at a point on the reference, and ends at a point on the reference. Both points have a position, so we know where the detour belongs." },
     { "id": "anchor", "after": 3.2, "text": "A program called gfa-to-tabix uses these positions to lay the graph out along the reference." },
     { "id": "tiles", "after": 2.0, "text": "Then gfa-to-tabix cuts the graph into tiles along the reference. Each tile covers about 65 thousand letters of DNA." },
     { "id": "parts", "after": 2.0, "text": "What happens to a route that crosses a cut? gfa-to-tabix splits the route into part 1 and part 2, so a browser can join the parts again." },
@@ -28,8 +28,7 @@
     { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes all the tiles to one file of 1.6 gigabytes." },
     { "id": "open", "after": 1.4, "text": "To draw RHD, a browser first loads an index, which lists where each tile is." },
     { "id": "fetch", "after": 1.6, "text": "Then the browser loads tile 1 and tile 2. The two tiles are 51 kilobytes, for all 231 people." },
-    { "id": "rebuild", "after": 2.6, "text": "From the tiles, the browser gets back the route of every chromosome." },
-    { "id": "fold", "after": 3.0, "text": "At this zoom level, the browser draws only the large differences." },
+    { "id": "rebuild", "after": 3.4, "text": "From the tiles, the browser gets back the route of every chromosome." },
     { "id": "used", "after": 2.2, "text": "The format is now used in JBrowse, panbandage, ggbandage and ggtubemap. Here, each viewer draws the same skip over RHD." },
     { "id": "end", "after": 3.4, "text": "With tiles, a browser can show a graph of 231 people, and load only the region on the screen." }
   ]

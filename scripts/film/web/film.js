@@ -51,7 +51,6 @@ const CUTS = [25_231_360, 25_296_896, 25_362_432]
 const hue = (bp, alpha = 1, ramp = RAMP) => rainbow((bp - ramp[0]) / (ramp[1] - ramp[0]), alpha)
 const RHD = genes.find(g => g.name === 'RHD')
 const GENE = '#8a5d00'
-const TURNED = '#7a4fb5'
 
 const scale = ([a, b], [left, right]) => bp => left + ((bp - a) / (b - a)) * (right - left)
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k))
@@ -396,7 +395,7 @@ function wholeGraph(t) {
     // a view of some part of it: which bytes would that be?
     faded(during(t, at('problem', 0.04), from('key') + 0.2, 0.6), () => {
       const stops = [[560, 500], [960, 400], [1440, 620]]
-      const spot = mix(mix(stops[0], stops[1], prog(t, says('problem', 'region of the'), 1.3)), stops[2], prog(t, says('problem', 'left or right') - 1, 1.4))
+      const spot = mix(mix(stops[0], stops[1], prog(t, says('problem', 'region of the'), 1.3)), stops[2], prog(t, says('problem', 'the pieces of'), 1.4))
       box(spot[0] - 190, spot[1] - 110, 380, 220, 18, { stroke: C.ink, width: 7 })
       faded(prog(t, says('problem', 'How can'), 0.5), () => text('?', spot[0], spot[1] + 190, { size: 110, weight: 700, align: 'center' }))
     })
@@ -465,7 +464,7 @@ function detour(t) {
     text('for example', FULL[0], 128, { size: 34, color: C.soft })
     ribbon(...FULL, y, 40, ...WIDE)
     text('reference', FULL[0], y + 62, { size: 32, color: C.soft })
-    const placed = prog(t, says('detour', 'has a position'), 0.9)
+    const placed = prog(t, says('detour', 'we know where'), 0.9)
     const hump = arch(p, q, y - 26, 250, 60)
     line(upTo(hump, prog(t, at('detour', 0.05), 1.4)), '#aab6c2', 28)
     faded(placed, () => line(hump, hue(lerp(...WIDE, (960 - FULL[0]) / (FULL[1] - FULL[0]))), 28))
@@ -645,13 +644,10 @@ const rowsPicture = (() => {
   const rows = [...drawing.rows].sort((a, b) => a.lacks - b.lacks)
   rows.forEach((r, i) => {
     if (r.lacks) c.clearRect(x(DEL[0]), i * 2, x(DEL[1]) - x(DEL[0]), 2)
-    c.fillStyle = 'rgba(255,255,255,.6)'
-    for (const m of r.marks) if (!(r.lacks && m > DEL[0] && m < DEL[1])) c.fillRect(x(m), i * 2, 2, 2)
   })
   return off
 })()
 const lacking = drawing.rows.filter(r => r.lacks).length
-const GRAPH_Y = 413 // where JBrowse's picture has its graph, and RHD's skip
 
 function browser(t) {
   if (t < from('open') - 0.2 || t > from('used') + 0.4) return
@@ -681,25 +677,23 @@ function browser(t) {
     const area = { y: ribbonY + 26, h: win.y + win.h - ribbonY - 44 }
     // the tiles land, then open into a row for each chromosome
     const open = prog(t, from('rebuild') + 0.5, 2.4, k => k)
-    const down = prog(t, from('fold') + 0.1, 1.1)
-    const graphY = win.y + GRAPH_Y * u
     parts.filter(p => p.kind === 'tile').forEach((p, i) => {
       const land = prog(t, FETCHED + 1.35 + i * 0.25, 0.4)
       const [a, b] = [Math.max(x(p.start), edges[0]), Math.min(x(p.end), edges[1])]
       faded(land * (1 - prog(t, from('rebuild') + 0.3, 0.5)), () => ribbon(a + 2, b - 2, area.y + area.h / 2, area.h, Math.max(p.start, WINDOW[0]), Math.min(p.end, WINDOW[1]), { r: 10 }))
-      if (open <= 0 || t > from('fold') + 1.4) return
-      const [ry, rh] = [lerp(area.y, graphY - 9, down), lerp(area.h, 18, down)]
+      if (open <= 0) return
+      const [ry, rh] = [area.y, area.h]
       const share = v => ((v - edges[0]) / (edges[1] - edges[0])) * rowsPicture.width
-      faded(prog(t, from('rebuild') + 0.3, 0.5) * (1 - prog(t, from('fold') + 1, 0.4)), () => {
+      faded(prog(t, from('rebuild') + 0.3, 0.5), () => {
         ctx.save()
         ctx.beginPath()
-        ctx.rect(a, ry, b - a, rh * open)
+        ctx.rect(a, ry, b - a + 1, rh * open)
         ctx.clip()
-        ctx.drawImage(rowsPicture, share(a), 0, share(b) - share(a), rowsPicture.height, a, ry, b - a, rh)
+        ctx.drawImage(rowsPicture, share(a), 0, share(b) - share(a), rowsPicture.height, a, ry, b - a + 1, rh)
         ctx.restore()
       })
     })
-    faded(during(t, from('rebuild') + 2.6, from('fold') + 0.3, 0.5), () => {
+    faded(prog(t, from('rebuild') + 2.6, 0.5), () => {
       const share = lacking / drawing.rows.length
       const mid = (x(DEL[0]) + x(DEL[1])) / 2
       text(`${lacking} chromosomes skip RHD`, mid, area.y + area.h * (1 - share / 2), { size: 38, weight: 700, color: C.red, align: 'center' })
@@ -707,7 +701,6 @@ function browser(t) {
       box(mid - 262, y - 38, 524, 76, 38, { fill: '#fff' })
       text('a row for each chromosome', mid, y, { size: 32, weight: 650, align: 'center' })
     })
-    if (t > from('fold') + 0.7 && t < from('used') + 1.6) folding(t, x, graphY, win)
     ctx.restore()
   })
   reading(t)
@@ -743,41 +736,6 @@ function tally(t) {
     text('tiles 1 and 2', 138, 762, { size: 28, color: C.soft })
   })
 }
-// ---------------------------------------------------------------- every route back, folded
-
-const large = drawing.events.filter(e => e.start !== DEL[0])
-function folding(t, x, y, win) {
-  const begin = from('fold') + 0.7
-  const start = from('fold') + 1.9
-  // the fold's threshold climbs from under one letter, where every tick stands, to where JBrowse has it at this width
-  const threshold = Math.exp(lerp(Math.log(0.6), Math.log(drawing.foldBp), prog(t, start, 2.6)))
-  const done = prog(t, start + 2.6, 0.4)
-  const morph = prog(t, from('used') - 0.5, 1)
-  faded(prog(t, begin, 0.6) * (1 - prog(t, from('used') + 0.5, 0.4)), () => {
-    strokePieces(allPieces, p => {
-      if (p.ref < 0 && (done >= 1 || p.bp <= threshold * 0.7)) return undefined
-      if (p.ref < 0 && (p.mid < WINDOW[0] || p.mid > WINDOW[1])) return undefined
-      return onRuler(p, x, y, p.ref < 0 && p.bp < drawing.foldBp ? clamp((threshold / p.bp - 0.7) / 0.6) : done)
-    }, [18, 6, 2.4], [1, 1, 1])
-    faded(done, () => {
-      const turned = large.find(e => e.kind === 'inversion')
-      line([[x(turned.start), y - 34], [win.x + win.w - 14, y - 34]], TURNED, 6)
-      line([[x(turned.start) + 16, y - 46], [x(turned.start), y - 34], [x(turned.start) + 16, y - 22]], TURNED, 6)
-      for (const e of large.filter(e => e !== turned)) {
-        const cx = x((e.start + e.end) / 2)
-        const r = (9 + 19 * Math.log2(e.own / 400)) * settle(done)
-        line(Array.from({ length: 41 }, (_, i) => { const w = (i / 40) * Math.PI * 2; return [cx + r * 0.62 * Math.sin(w), y + 9 + r - r * Math.cos(w)] }), C.soft, 5)
-      }
-      faded((1 - morph) * prog(t, start + 2.7, 0.5), () => {
-        text('inversion', win.x + win.w - 16, y - 66, { size: 26, weight: 650, color: TURNED, align: 'right' })
-        text('extra DNA', x(25_329_400) - 110, y + 190, { size: 26, weight: 650, color: C.soft, align: 'right' })
-        text('skips RHD', x((DEL[0] + DEL[1]) / 2), y - 182, { size: 26, weight: 650, color: C.red, align: 'center' })
-      })
-    })
-    line(arch(x(DEL[0]), x(DEL[1]), y - 9, 210, 60), C.red, 8)
-  })
-}
-
 // ---------------------------------------------------------------- the viewers that read the format, each at RHD
 
 function viewers(t) {
