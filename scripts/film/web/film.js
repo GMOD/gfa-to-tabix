@@ -25,8 +25,7 @@ const shot = async name => {
     }
   }
 }
-const VIEWERS = ['JBrowse', 'panbandage', 'ggbandage', 'ggtubemap']
-const viewerShots = await Promise.all(VIEWERS.map(v => shot(`tool-${v.toLowerCase()}`)))
+const jbrowseShot = await shot('rhd-jbrowse')
 await document.fonts.load('500 20px Film')
 
 const cue = Object.fromEntries(timing.cues.map(c => [c.id, c]))
@@ -227,7 +226,7 @@ function people(t) {
       dot([px, py], '#fff', 13)
     }
     faded(prog(t, says('skip', 'call that a skip'), 0.6) * (1 - prog(t, at('rhd', 0.02), 0.5)), () => text('a skip', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
-    faded(prog(t, says('rhd', 'three of'), 0.6), () => text('3 of the 6 routes skip RHD', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
+    faded(prog(t, says('rhd', 'Three of'), 0.6), () => text('3 of the 6 routes skip RHD', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
     faded(prog(t, says('rhd', 'a gene called'), 0.6), () => gene(x, MID + 112, { drawn: prog(t, says('rhd', 'a gene called'), 1.4), size: 34 }))
   })
   ctx.restore()
@@ -291,7 +290,6 @@ function strokePieces(groups, ends, widths, alphas = [1, 1, 1]) {
   }))
 }
 const REF_Y = 640
-const CITED = ['Lucas et al. 2026, bioRxiv', 'doi.org/10.64898/2026.07.21.739710']
 const jumpFrom = pieces.find(p => p.ref >= 0 && p.ref + p.bp === DEL[0])
 const jumpTo = pieces.find(p => p.ref === DEL[1])
 const inRhd = pieces.find(p => p.ref > 25_300_000)
@@ -430,23 +428,24 @@ function wholeGraph(t) {
   })
   faded(during(t, begin + 0.5, begin + 2.8, 0.4), () => text('each block is a piece', 960, 330, { size: 38, weight: 650, color: C.soft, align: 'center' }))
   faded(during(t, says('whole', 'more than'), says('problem', 'But the')), () => {
-    text(count(prog(t, says('whole', 'more than'), 1.8) * pieces.length), 130, 130, { size: 92, weight: 700 })
+    const most = Math.floor(pieces.length / 1000) * 1000
+    const shown = Math.round(prog(t, says('whole', 'more than'), 1.8) * most)
+    text(`${count(shown)}${shown === most ? '+' : ''}`, 130, 130, { size: 92, weight: 700 })
     text('pieces', 134, 196, { size: 32, color: C.soft })
   })
   // whose graph it is
-  faded(during(t, says('whole', 'from the Human'), says('problem', 'gigabytes')), () => {
-    text('HPRC graph v2.1', 1790, 120, { size: 44, weight: 700, align: 'right' })
-    CITED.forEach((s, i) => text(s, 1790, 172 + i * 38, { size: 28, color: C.soft, align: 'right' }))
-  })
+  faded(during(t, says('whole', 'Human Pangenome'), says('whole', 'Human Pangenome') + 6), () =>
+    text('HPRC v2.1, Lucas et al. 2026', 1790, 120, { size: 26, color: C.soft, align: 'right' }))
   // each tile's note of the skip
   asked(t, 'note', 'A skip that crosses a cut')
   for (const i of [0, 1]) {
     const k = prog(t, says('note', 'writes a note') + i * 0.5, 0.9, settle)
     faded(k * (1 - prog(t, from('file') - 0.1, 0.5)), () => {
       const [l, , w] = tileRect(i)
-      const [w1, y] = [440, lerp(600, 740, k)]
-      box(l + w / 2 - w1 / 2, y, w1, 84, 14, { fill: '#fff', stroke: C.red, width: 4 })
-      text('note: skip over RHD', l + w / 2, y + 43, { size: 36, weight: 650, color: C.red, align: 'center' })
+      const [w1, y] = [560, lerp(590, 726, k)]
+      box(l + w / 2 - w1 / 2, y, w1, 122, 14, { fill: '#fff', stroke: C.red, width: 4 })
+      text('note: skip over RHD', l + w / 2, y + 40, { size: 34, weight: 650, color: C.red, align: 'center' })
+      text(`chr1:${count(DEL[0] + 1)}-${count(DEL[1])}`, l + w / 2, y + 84, { size: 34, weight: 500, align: 'center' })
     })
   }
 }
@@ -484,7 +483,7 @@ function detour(t) {
 function routeParts(t) {
   asked(t, 'parts', 'A route that crosses a cut')
   faded(during(t, from('parts') - 0.1, from('note') + 0.1, 0.7), () => {
-    const together = prog(t, says('parts', 'can join'), 1.4)
+    const together = prog(t, says('parts', 'a browser joins'), 1.4)
     const plain = scale(WIDE, FULL)
     const x = bp => plain(bp) + apart(bp, 1 - together)
     for (const i of [0, 1]) {
@@ -736,25 +735,19 @@ function tally(t) {
     text('tiles 1 and 2', 138, 762, { size: 28, color: C.soft })
   })
 }
-// ---------------------------------------------------------------- the viewers that read the format, each at RHD
+// ---------------------------------------------------------------- JBrowse at RHD
 
-function viewers(t) {
-  faded(1 - prog(t, from('end') - 0.5, 0.6), () => VIEWERS.forEach((name, i) => {
-    const k = prog(t, says('used', name) - (i ? 0.3 : 1.2), 0.9, settle)
-    if (k <= 0) return
-    const [w, h] = [800, 400]
-    // each comes in from its own side
-    const side = i % 2 ? 1 : -1
-    const [x, y] = [130 + (i % 2) * 860 + side * 260 * (1 - k), 56 + (i >> 1) * 440]
-    const picture = viewerShots[i]
-    const fit = Math.min((w - 40) / picture.width, (h - 100) / picture.height)
-    faded(k, () => {
-      card(x, y, w, h)
-      text(name, x + 32, y + 46, { size: 38, weight: 700 })
-      ctx.globalCompositeOperation = 'multiply' // so that its white is the card's
-      ctx.drawImage(picture, x + (w - picture.width * fit) / 2, y + 76 + (h - 96 - picture.height * fit) / 2, picture.width * fit, picture.height * fit)
-    })
-  }))
+function jbrowse(t) {
+  const k = prog(t, from('used') + 0.1, 1, settle)
+  faded(k * (1 - prog(t, from('end') - 0.5, 0.6)), () => {
+    const [w, h] = [1560, 850]
+    const [x, y] = [180, 50 + 160 * (1 - k)]
+    const [pw, ph] = [w - 60, ((w - 60) * jbrowseShot.height) / jbrowseShot.width]
+    card(x, y, w, h)
+    text('JBrowse graph plugin', x + 40, y + 58, { size: 44, weight: 700 })
+    ctx.globalCompositeOperation = 'multiply' // so that its white is the card's
+    ctx.drawImage(jbrowseShot, x + 30, y + 96, pw, ph)
+  })
 }
 
 function ending(t) {
@@ -763,11 +756,7 @@ function ending(t) {
     const k = prog(t, begin + 0.2, 1.6)
     ribbon(960 - 560 * k, 960 + 560 * k, 420, 14, ...CHR1, { ramp: CHR1 })
     text('github.com/GMOD/gfa-to-tabix', 960, 540, { size: 60, weight: 700, align: 'center' })
-    faded(prog(t, begin + 1.2, 0.8), () => {
-      text('Graph: Human Pangenome Reference Consortium, release 2, v2.1', 960, 700, { size: 28, color: C.soft, align: 'center' })
-      text(CITED.join(', '), 960, 742, { size: 28, color: C.soft, align: 'center' })
-    })
   })
 }
 
-play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, viewers, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, jbrowse, ending, title, captioner(timing)], BG)

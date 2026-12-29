@@ -1,16 +1,16 @@
 # Two films about drawing genome graphs
 
 - **In:** the hosted human and mouse walk files, HPRC's assemblies, the
-  known-variants table, pictures of RHD in four viewers, and the words in
+  known-variants table, the README's picture of RHD in JBrowse, and the words in
   `narration*.json`
 - **Out:** two narrated 1080p videos
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
-| The gfa-to-tabix format | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, and the four viewers that use the format | `narration.json` | `web/film.js` |
+| The gfa-to-tabix format | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, and the JBrowse graph plugin | `narration.json` | `web/film.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
-**The second film is out of date.** It tells what has to hold before the viewer says "deletion", and since 27 December 2026
+**The second film is out of date.** The film explains when the viewer says "deletion", but since 27 December 2026
 the viewer says "skips" everywhere. The known-variants
 table that it quotes has changed too.
 
@@ -29,7 +29,6 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
-| `viewer-figures.R` | draws RHD in ggbandage and ggtubemap |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
 | `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
 | `render.mjs` | draws stills, or the video |
@@ -53,9 +52,7 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
-- `shots/` holds RHD in the four viewers of the last scene, each trimmed to its drawing with a white border of 20 pixels:
-  `tool-ggbandage.png` and `tool-ggtubemap.png` from `viewer-figures.R`, `tool-panbandage.png` from its demo at
-  chr1:25,240,000-25,360,000 with HG00097 and HG00099, and `tool-jbrowse.png`, the graph track at chr1:25,255,001-25,345,000
+- The last scene has the README's picture of JBrowse, `docs/figures/rhd-jbrowse.png`
 - The voice comes at -22 LUFS. `render.mjs` raises it to about -16
 - Color is position on chr1 in every scene, on the ramp that JBrowse's picture has
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
@@ -71,7 +68,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - **One word for one thing.** A tile ends at a *cut*. An *edge* is a link in a graph, so the word isn't used.
   Everything has a *position on the reference*, never a place on a "ruler"
 - **One point a scene, taken in at a glance.** One size on screen at a time, one route where one is enough, and no mark that
-  the narrator or a label doesn't explain. The film opens on the idea, shows the viewers only at the end, and stays under four minutes
+  the narrator or a label doesn't explain. The film opens on the idea, shows JBrowse only at the end, and stays under four minutes
 - **Small numbers.** The tiles and the parts of a route on screen count from 1. The file counts parts along the whole
   chromosome, so its numbers there are 377 and 378
 - **Pictures follow words.** `says(line, words)` in `web/film.js` is when those words are said, and fails where the line no
@@ -92,7 +89,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - How a tile stores routes as numbered detours, a piece that crosses a cut (it stays whole, in the tile where it starts), and
   what the tiles leave out: the DNA letters, and 0.0044% of the graph's path bp (`docs/walks-container/writer/README.md`)
 - The pangenome page, which reads its rows from the file of paths without small changes and not from tiles
-- That each tile's note lies beside it in the file. The film draws the note in the tile, and counts both in the 51 KB
+- The place of a tile's note, which lies beside the tile in the file. The film draws the note in the tile, and counts both in the 51 KB
 - "The index" in the film is the `.idx` file and chromosome 1's table together, 199 KB
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
 - Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)

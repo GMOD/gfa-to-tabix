@@ -5,9 +5,6 @@
     "gfa-to-tabix": "GFA to tabix",
     "RHD": "R H D",
     "JBrowse": "J browse",
-    "panbandage": "pan bandage",
-    "ggbandage": "G G bandage",
-    "ggtubemap": "G G tube map",
     "1.6 gigabytes": "one point six gigabytes"
   },
   "lines": [
@@ -16,20 +13,20 @@
     { "id": "graph", "after": 1.4, "text": "A genome graph stores DNA as pieces. When several chromosomes share a piece, the graph stores that piece once." },
     { "id": "route", "after": 1.6, "text": "Each chromosome is a route through the graph, from piece to piece." },
     { "id": "skip", "after": 1.6, "text": "Some routes go straight from one piece to a later piece, and leave out the pieces in between. In this video, we call that a skip. The word skip describes the route, and is not a variant call. Other tools decide whether to call the skip a deletion." },
-    { "id": "rhd", "after": 1.6, "text": "Here, three of the six routes skip a piece that contains a gene called RHD. RHD is the gene behind the plus or minus in a blood type." },
-    { "id": "whole", "after": 1.4, "text": "Here is the real graph around RHD, from the Human Pangenome Reference Consortium. The graph is made from 231 people. This region of the graph has more than eight thousand pieces." },
+    { "id": "rhd", "after": 1.6, "text": "Three of the six routes skip a piece that contains a gene called RHD. The RHD gene determines the plus or minus in a blood type." },
+    { "id": "whole", "after": 1.4, "text": "Here is the real graph around RHD, which the Human Pangenome Reference Consortium made from 231 people. This region of the graph has more than eight thousand pieces." },
     { "id": "problem", "after": 1.8, "text": "A genome browser has to show any region of the graph quickly. But the whole graph is gigabytes of data, and the pieces of a graph have no positions of their own. How can a browser load only one region?" },
-    { "id": "key", "after": 1.6, "text": "The reference makes this possible. The reference is also a route through the graph, so every piece on the reference route already has a position." },
+    { "id": "key", "after": 1.6, "text": "The reference is also a route through the graph, so every piece on the reference route already has a position." },
     { "id": "detour", "after": 1.8, "text": "The other pieces are on detours. A detour starts at a point on the reference, and ends at a point on the reference. Both points have a position, so we know where the detour belongs." },
     { "id": "anchor", "after": 3.2, "text": "A program called gfa-to-tabix uses these positions to lay the graph out along the reference." },
     { "id": "tiles", "after": 2.0, "text": "Then gfa-to-tabix cuts the graph into tiles along the reference. Each tile covers about 65 thousand letters of DNA." },
-    { "id": "parts", "after": 2.0, "text": "What happens to a route that crosses a cut? gfa-to-tabix splits the route into part 1 and part 2, so a browser can join the parts again." },
-    { "id": "note", "after": 2.4, "text": "What happens to a skip that crosses a cut? gfa-to-tabix writes a note about the skip in both tiles. A browser that loads only one of the tiles can then still draw the skip." },
+    { "id": "parts", "after": 2.0, "text": "When a route crosses a cut, gfa-to-tabix splits the route into part 1 and part 2, and a browser joins the parts again." },
+    { "id": "note", "after": 2.4, "text": "When a skip crosses a cut, gfa-to-tabix writes a note in both tiles, with the coordinates of the skip. A browser that loads only one of the tiles can then still draw the skip." },
     { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes all the tiles to one file of 1.6 gigabytes." },
     { "id": "open", "after": 1.4, "text": "To draw RHD, a browser first loads an index, which lists where each tile is." },
     { "id": "fetch", "after": 1.6, "text": "Then the browser loads tile 1 and tile 2. The two tiles are 51 kilobytes, for all 231 people." },
     { "id": "rebuild", "after": 3.4, "text": "From the tiles, the browser gets back the route of every chromosome." },
-    { "id": "used", "after": 2.2, "text": "The format is now used in JBrowse, panbandage, ggbandage and ggtubemap. Here, each viewer draws the same skip over RHD." },
-    { "id": "end", "after": 3.4, "text": "With tiles, a browser can show a graph of 231 people, and load only the region on the screen." }
+    { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. Here, the plugin draws the skip over RHD." },
+    { "id": "end", "after": 3.4, "text": "gfa-to-tabix is open source on GitHub." }
   ]
 }

@@ -10,18 +10,17 @@ const tile = file.tiles.find(t => t.kind === 'tile')
 
 const claims = [
   ['people', 'three people', six.length === 6],
-  ['rhd', 'three of the six routes skip', six.filter(Boolean).length === 3],
+  ['rhd', 'Three of the six routes skip', six.filter(Boolean).length === 3],
   ['whole', '231 people', people],
   ['whole', 'more than eight thousand', drawing.pieces.length > 8000 && drawing.pieces.length < 9000],
   ['key', 'every piece on the reference route already has a position', drawing.pieces.filter(p => p[5] >= 0).length > 1000],
   ['detour', 'ends at a point on the reference', cut.routes.every(r => r.open <= r.n / 1000)],
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
-  ['parts', 'can join the parts again', cut.joined === cut.all && cut.all === 463],
-  ['note', 'a note about the skip in both tiles', file.tiles.filter(t => t.deletionRows > 0).length === 2],
+  ['parts', 'a browser joins the parts again', cut.joined === cut.all && cut.all === 463],
+  ['note', 'a note in both tiles, with the coordinates of the skip', file.tiles.filter(t => t.deletionRows > 0).length === 2],
   ['file', '1.6 gigabytes', (file.bytes / 1e9).toFixed(1) === '1.6'],
   ['fetch', '51 kilobytes, for all 231 people', people && Math.round(file.requests.at(-1).n / 1e3) === 51],
-  ['end', '231 people', people],
 ]
 // the words that web/film.js times its pictures by
 const film = readFileSync(new URL('web/film.js', import.meta.url), 'utf8')

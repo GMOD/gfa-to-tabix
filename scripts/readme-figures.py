@@ -175,8 +175,9 @@ def rhd_tiles():
         mid = (x(s) + x(e)) / 2 + side * half
         edge = x(VIEW[i]) + side * (half - 18)
         c.text(edge, 50, f"tile {i + 1}", 18, INK, 600, "end" if i else "start")
-        c.box(mid - 88, 238, 176, 34, 6, "#fff", RED, 2)
-        c.text(mid, 260, "note: skip over RHD", 16, RED, 600)
+        c.box(mid - 130, 226, 260, 54, 6, "#fff", RED, 2)
+        c.text(mid, 248, "note: skip over RHD", 16, RED, 600)
+        c.text(mid, 269, f"chr1:{SKIP[0] + 1:,}-{SKIP[1]:,}", 15, INK)
     y = 172
     move = two_tiles(c, x, y, half, 104)
     # the gene stands across the cut as well

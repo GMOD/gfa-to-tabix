@@ -33,7 +33,7 @@ index file beside it.
 
 | | Node and link index | Walk file |
 |---|---|---|
-| **Holds** | the graph's nodes and links | every haplotype's walk, its path through the graph |
+| **Holds** | the graph's nodes and links | the path of every haplotype through the graph, called a walk |
 | **Files** | `chr22.graph.bed.gz` + `.tbi` | `chr22.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
@@ -50,10 +50,11 @@ position on the reference genome.
 
 ![Left, six chromosomes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
 
-**gfa-to-tabix cuts the graph into tiles along the reference.** A skip that
-crosses a cut is noted in both tiles, so either tile is enough to draw it.
+**gfa-to-tabix cuts the graph into tiles along the reference.** When a skip
+crosses a cut, gfa-to-tabix writes the coordinates of the skip in both tiles, so either
+tile is enough to draw it.
 
-![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note that reads skip over RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
+![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note with the coordinates of the skip](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 
 **A browser loads only the tiles on the screen.** For RHD in HPRC's v2.1
 graph of 231 people ([Lucas et al. 2026](https://doi.org/10.64898/2026.07.21.739710)),
@@ -61,7 +62,7 @@ that is two tiles. The first view of a chromosome also loads a small index.
 
 ![A long bar, the file of 1.6 GB, with one thin sliver lit near its start. The sliver opens into a browser window that shows RHD and the arc over it, labelled tiles 1 and 2, 51 KB](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-fetch.svg)
 
-**JBrowse draws graphs from tiles like these.** Red is the skip over RHD, and gold boxes
+**The JBrowse graph plugin draws a region from its tiles.** Red is the skip over RHD, and gold boxes
 are exons.
 
 ![RHD in a JBrowse graph track: the reference as a bar coloured by position with its genes named, a 70.3 kb arc over RHD, and below the bar a 71.1 kb loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
