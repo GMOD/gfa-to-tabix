@@ -1,7 +1,7 @@
 """Writes the events file a graph track draws its walk-event marks from: the full file's rows less every mark
-HPRC's raw VCF does not confirm by size.
+HPRC's raw VCF does not confirm by size, and less every haplotype that has the stretch all the same.
 
-Usage: python3 -I confirmed.py EVENTS EVENTS_IDX VERDICTS GAPS OUT_EVENTS [SHARE] [MIN_BP]
+Usage: python3 -I confirmed.py EVENTS EVENTS_IDX VERDICTS OWN GAPS OUT_EVENTS [SHARE] [MIN_BP]
 
 VERDICTS is markcheck.py's per-haplotype output for candidates.py's rows: every row a cut of a coarse tier
 can draw at any zoom, with the haplotypes it would count. A mark is the candidate rows of one sequence with
@@ -16,10 +16,13 @@ in the reference and no sequence.
 
 The VCF is made from the graph the events are of, so it cannot tell a gap in a haplotype's assembly from a
 deletion. EVENTS has to come from a walk file with those gaps marked (nRuns:i:), whose events leave them out.
+Nor can it tell what the bases are, which OWN does, ownbases.py's output for the same rows: a haplotype that is
+not `gone` there has the stretch, in its place, turned round, beside it or on another contig, and is no part of
+the mark. A mark whose haplotypes all have it is not written.
 
 OUT_EVENTS holds, in the events file container (docs/events-format.md), the full file's header line, every
-cover row, and the event rows of confirmed marks, each the full file's line as it stands; no other event row,
-so no cut can draw an unconfirmed mark from it. Rows under MIN_BP (60,000) are never drawn and are not kept.
+cover row, and the event rows of confirmed marks, each the full file's line less the haplotypes that are no part
+of the mark; no other event row, so no cut can draw an unconfirmed mark from it. Rows under MIN_BP (60,000) are never drawn and are not kept.
 Writes OUT_EVENTS, OUT_EVENTS.idx, OUT_EVENTS.marks.tsv (each mark, confirmed or not, with its counts) and
 prints the manifest line's rule and counts.
 """
@@ -30,9 +33,9 @@ import sys
 import zlib
 from collections import defaultdict
 
-events_path, idx_path, verdicts_path, gaps_path, out_path = sys.argv[1:6]
-share = float(sys.argv[6]) if len(sys.argv) > 6 else 0.9
-min_bp = int(sys.argv[7]) if len(sys.argv) > 7 else 60_000
+events_path, idx_path, verdicts_path, own_path, gaps_path, out_path = sys.argv[1:7]
+share = float(sys.argv[7]) if len(sys.argv) > 7 else 0.9
+min_bp = int(sys.argv[8]) if len(sys.argv) > 8 else 60_000
 
 gaps = defaultdict(list)
 for line in open(gaps_path):
@@ -54,8 +57,15 @@ def within(alt_minus_ref, row_delta):
     return abs(alt_minus_ref - row_delta) <= max(0.01 * abs(row_delta), 1000)
 
 
+# what each haplotype of a row has of the stretch it skips
+own = {}
+for line in open(own_path):
+    if not line.startswith('#'):
+        x = line.split('\t')
+        own[x[0], int(x[1]), int(x[2]), int(x[3]), int(x[4])] = x[6]
+
 # each mark's haplotype verdicts
-marks = defaultdict(lambda: {'n': 0, 'ok': 0, 'verdicts': defaultdict(int), 'rows': set()})
+marks = defaultdict(lambda: {'n': 0, 'ok': 0, 'verdicts': defaultdict(int), 'own': defaultdict(int), 'rows': set()})
 with open(verdicts_path) as f:
     header = None
     for line in f:
@@ -66,8 +76,12 @@ with open(verdicts_path) as f:
         r = dict(zip(header, x))
         key = (r['seq'], int(r['leavePos']), int(r['rejoinPos']))
         m = marks[key]
-        m['n'] += 1
+        has = own[key[0], key[1], key[2], int(r['ownBp']), int(r['hap'])]
+        m['own'][has] += 1
         m['rows'].add(int(r['ownBp']))
+        if has != 'gone':
+            continue
+        m['n'] += 1
         ok = r['verdict'] in CALLED and r['altMinusRef'] != '' and within(int(r['altMinusRef']), int(r['rowDelta']))
         m['ok'] += ok
         m['verdicts'][r['verdict'] if r['verdict'] not in CALLED else ('confirmed' if ok else 'off')] += 1
@@ -75,13 +89,14 @@ over_gaps = {key for key in marks if over_gap(key)}
 confirmed = {key for key, m in marks.items() if m['n'] > 0 and m['ok'] >= share * m['n']} - over_gaps
 
 with open(f'{out_path}.marks.tsv', 'w') as f:
-    f.write('#seq\tleavePos\trejoinPos\townBp\thaplotypeVerdicts\tconfirmedVerdicts\tconfirmed\tverdicts\n')
+    f.write('#seq\tleavePos\trejoinPos\townBp\thaplotypeVerdicts\tconfirmedVerdicts\tconfirmed\tverdicts\townBases\n')
     for key in sorted(marks):
         m = marks[key]
-        own = sorted(m['rows'])
-        f.write('\t'.join([key[0], str(key[1]), str(key[2]), f'{own[0]}..{own[-1]}', str(m['n']), str(m['ok']),
-                           'yes' if key in confirmed else 'over a gap' if key in over_gaps else 'no',
-                           ' '.join(f'{k}={v}' for k, v in sorted(m['verdicts'].items()))]) + '\n')
+        sizes = sorted(m['rows'])
+        f.write('\t'.join([key[0], str(key[1]), str(key[2]), f'{sizes[0]}..{sizes[-1]}', str(m['n']), str(m['ok']),
+                           'yes' if key in confirmed else 'over a gap' if key in over_gaps else 'has the bases' if not m['n'] else 'no',
+                           ' '.join(f'{k}={v}' for k, v in sorted(m['verdicts'].items())) or '.',
+                           ' '.join(f'{k.replace(" ", "-")}={v}' for k, v in sorted(m['own'].items()))]) + '\n')
 
 # the full file's sequences in its order, with their lengths, and its rows by unit
 order = []
@@ -109,9 +124,11 @@ with gzip.open(events_path, 'rt') as f:
         if x[3] == 'cover':
             cover[x[0]].append(line.rstrip('\n'))
         elif x[3] == 'event' and (x[0], int(x[4]), int(x[6])) in confirmed:
-            lv, rj, own, miss = int(x[4]), int(x[6]), int(x[8]), int(x[9])
-            if x[5] == '+' and x[7] == '+' and miss == 0 and max(own, rj - lv) >= min_bp:
-                kept[x[0]][unit].append(line.rstrip('\n'))
+            lv, rj, bp, miss = int(x[4]), int(x[6]), int(x[8]), int(x[9])
+            if x[5] == '+' and x[7] == '+' and miss == 0 and max(bp, rj - lv) >= min_bp:
+                gone = [h for h in x[10].strip().split(',') if own.get((x[0], lv, rj, bp, int(h.split('*')[0]))) == 'gone']
+                if gone:
+                    kept[x[0]][unit].append('\t'.join([*x[:10], ','.join(gone)]))
 
 
 # BGZF: gzip members of at most 64 KiB of text, each with its BC extra field; then the EOF block
@@ -154,7 +171,7 @@ open(out_path, 'wb').write(blob)
 open(f'{out_path}.idx', 'w').write('\n'.join([f'{header_line}\tbytes:i:{len(blob)}'] + directory) + '\n')
 print(f'rule\tthe innermost VCF record holding a row that calls its haplotype calls an ALT with ALT-REF within '
       f'max(1%, 1,000 bp) of ownBp less the span, for {share:.0%} of a mark\'s haplotypes, and under half the span '
-      f'is N; marks are + + rows '
+      f'is N; a haplotype with 40% or more of the skipped bases in place of them, turned round, in line beside them or on another contig is no part of a mark; marks are + + rows '
       f'with missingBp 0, under half their span uncovered, of {min_bp:,} bp or more, by their haplotypes stepping '
       f'no reference inside')
-print(f'counts\t{len(marks)} candidate marks, {len(over_gaps)} over a gap in the reference, {len(confirmed)} confirmed, {counts["rows"]} event rows kept')
+print(f'counts\t{len(marks)} candidate marks, {len(over_gaps)} over a gap in the reference, {sum(not m["n"] for m in marks.values())} whose haplotypes all have the bases, {len(confirmed)} confirmed, {counts["rows"]} event rows kept')
