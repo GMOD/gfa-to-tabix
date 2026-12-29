@@ -7,7 +7,7 @@
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
-| A genome graph in a genome browser | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, JBrowse, and RHD's rows on the live page | `narration.json` | `web/film.js` |
+| The GFA tabix format | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, JBrowse, and RHD's rows on the live page | `narration.json` | `web/film.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
 **The second film is out of date.** It tells what has to hold before the viewer says "deletion", and since 27 December 2026

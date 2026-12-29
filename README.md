@@ -55,8 +55,9 @@ crosses a cut is noted in both tiles, so either tile is enough to draw it.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note that reads skip over RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 
-**A browser loads only the tiles on the screen.** For RHD in the human graph of 231
-people, that is two tiles. The first view of a chromosome also loads a small index.
+**A browser loads only the tiles on the screen.** For RHD in HPRC's v2.1
+graph of 231 people ([Lucas et al. 2026](https://doi.org/10.64898/2026.07.21.739710)),
+that is two tiles. The first view of a chromosome also loads a small index.
 
 ![A long bar, the file of 1.6 GB, with one thin sliver lit near its start. The sliver opens into a browser window that shows RHD and the arc over it, labelled tiles 1 and 2, 51 KB](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-fetch.svg)
 

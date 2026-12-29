@@ -129,8 +129,8 @@ function header(t) {
 function title(t) {
   faded(during(t, 0.1, from('reference') - 0.5, 0.6), () => {
     const k = prog(t, 0.1, 0.9, settle)
-    text('A genome graph', 960, lerp(420, 392, k), { size: 92, weight: 700, align: 'center' })
-    text('in a genome browser', 960, lerp(500, 494, k), { size: 54, weight: 500, color: C.soft, align: 'center' })
+    text('The GFA tabix format', 960, lerp(420, 392, k), { size: 92, weight: 700, align: 'center' })
+    text('a genome graph in a genome browser', 960, lerp(500, 494, k), { size: 46, weight: 500, color: C.soft, align: 'center' })
   })
   if (t < from('reference') - 1) {
     const k = prog(t, 0.6, 1.3)
@@ -292,6 +292,7 @@ function strokePieces(groups, ends, widths, alphas = [1, 1, 1]) {
   }))
 }
 const REF_Y = 640
+const CITED = ['Lucas et al. 2026, bioRxiv', 'doi.org/10.64898/2026.07.21.739710']
 const jumpFrom = pieces.find(p => p.ref >= 0 && p.ref + p.bp === DEL[0])
 const jumpTo = pieces.find(p => p.ref === DEL[1])
 const inRhd = pieces.find(p => p.ref > 25_300_000)
@@ -434,6 +435,11 @@ function wholeGraph(t) {
   faded(during(t, says('whole', 'more than'), says('problem', 'But the')), () => {
     text(count(prog(t, says('whole', 'more than'), 1.8) * pieces.length), 130, 130, { size: 92, weight: 700 })
     text('pieces', 134, 196, { size: 32, color: C.soft })
+  })
+  // whose graph it is
+  faded(during(t, says('whole', 'from the Human'), says('problem', 'gigabytes')), () => {
+    text('HPRC graph v2.1', 1790, 120, { size: 44, weight: 700, align: 'right' })
+    CITED.forEach((s, i) => text(s, 1790, 172 + i * 38, { size: 28, color: C.soft, align: 'right' }))
   })
   // each tile's note of the skip
   asked(t, 'note', 'A skip that crosses a cut')
@@ -833,7 +839,10 @@ function ending(t) {
     ribbon(960 - 560 * k, 960 + 560 * k, 420, 14, ...CHR1, { ramp: CHR1 })
     text('genomes.jbrowse.org/pangenomes', 960, 520, { size: 52, weight: 700, align: 'center' })
     text('github.com/GMOD/gfa-to-tabix', 960, 592, { size: 34, color: C.soft, align: 'center' })
-    faded(prog(t, begin + 1.2, 0.8), () => text('Genomes: Human Pangenome Reference Consortium, release 2', 960, 700, { size: 26, color: C.soft, align: 'center' }))
+    faded(prog(t, begin + 1.2, 0.8), () => {
+      text('Graph: Human Pangenome Reference Consortium, release 2, v2.1', 960, 700, { size: 28, color: C.soft, align: 'center' })
+      text(CITED.join(', '), 960, 742, { size: 28, color: C.soft, align: 'center' })
+    })
   })
 }
 
