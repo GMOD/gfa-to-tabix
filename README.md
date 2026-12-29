@@ -44,14 +44,14 @@ static binary and needs no bgzip or tabix.
 
 ## How a walk file works, at the RHD blood type gene
 
-**A graph stores shared DNA once.** Each chromosome is a path through it. Three of these six chromosomes have no RHD, so their paths, in
-red, skip it. The rainbow is position on the reference genome.
+**A graph stores shared DNA once.** Each chromosome is a path through it. Three of
+these six chromosomes have no RHD, so their paths, in red, skip it. The rainbow is
+position on the reference genome.
 
-![Left, six chromosomes of three people, three of them without the middle stretch. Right, one graph of three pieces, with six paths through it: three run straight through, and three arch over the middle piece in red, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
+![Left, six chromosomes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
 
 **gfa-to-tabix cuts the graph into tiles along the reference.** A skip that
-crosses a cut is noted in both tiles, so either tile is enough to draw it. The small
-loops are DNA that the reference does not have.
+crosses a cut is noted in both tiles, so either tile is enough to draw it.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note that reads skip over RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 
@@ -60,8 +60,7 @@ people, that is two tiles. The first view of a chromosome also loads a small ind
 
 ![A long bar, the file of 1.6 GB, with one thin sliver lit near its start. The sliver opens into a browser window that shows RHD and the arc over it, labelled tiles 1 and 2, 51 KB](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-fetch.svg)
 
-**JBrowse draws the graph from them.** The arc at the top is the skip over RHD. The
-long loop at the bottom is extra DNA in one chromosome, with a second RHD. Gold boxes
+**JBrowse draws the graph from them.** Red is the skip over RHD, and gold boxes
 are exons.
 
 ![RHD in a JBrowse graph track: the reference as a bar coloured by position with its genes named, a 70.3 kb arc over RHD, and below the bar a 71.1 kb loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
@@ -78,18 +77,15 @@ JBrowse graph track reads, a
 
 ## Gallery: HPRC loci drawn from gfa-to-tabix's files
 
-The [JBrowse graph plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
-and [ggbandage](https://github.com/GMOD/ggbandage) drew these figures from
-gfa-to-tabix's files of the HPRC v2.1 graph.
+[ggbandage](https://github.com/GMOD/ggbandage) drew these figures from
+gfa-to-tabix's files of the HPRC v2.1 graph. The JBrowse graph plugin's docs have
+[tube maps](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/layouts.md)
+and [haplotypes side by side](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/haplotypes.md).
 
 <table>
 <tr>
-<td width="50%"><a href="https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/layouts.md#routes-and-tube-colour"><img src="https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer/main/img/tube_map_c4_routes_by_population.png" width="100%" alt="A tube map of C4 in JBrowse, one tube per route, coloured by superpopulation"></a><br>C4 routes by superpopulation</td>
 <td width="50%"><a href="https://gmod.org/ggbandage/articles/gallery.html#cyp2d6-deletion-as-a-black-edge-past-the-gene"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/cyp2d6_deletion.png" width="100%" alt="The CYP2D6 graph drawn force-directed, with a black arc from before CYP2D6 to after it"></a><br>CYP2D6 and the link that skips it</td>
-</tr>
-<tr>
 <td width="50%"><a href="https://gmod.org/ggbandage/articles/gallery.html#core-shell-and-cloud-at-gstm1"><img src="https://raw.githubusercontent.com/GMOD/ggbandage/main/vignettes/articles/gallery/gstm1_core.png" width="100%" alt="The GSTM1 graph, each node coloured by the share of HPRC haplotypes through it"></a><br>GSTM1's nodes by share of haplotypes</td>
-<td width="50%"><a href="https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer/blob/main/docs/haplotypes.md#facets"><img src="https://raw.githubusercontent.com/GMOD/jbrowse-plugin-graphgenomeviewer/main/img/force_kiv2_facet.png" width="100%" alt="KIV-2 in a JBrowse graph track, one panel per haplotype showing its own loops"></a><br>KIV-2, a panel per haplotype</td>
 </tr>
 </table>
 

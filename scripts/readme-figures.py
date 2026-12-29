@@ -5,9 +5,9 @@ They tell the start of the film in scripts/film in the same colors: position on 
 rainbow, a skip is red and a gene is gold. The places and sizes at RHD are the ones the film traced from
 the hosted human walk file (scripts/film/trace-file.mjs, trace-drawing.mjs). hero.svg is a schematic.
 
-docs/figures/rhd-jbrowse.png is a picture of https://jbrowse.org/code/jb2/main/ with the config
+docs/figures/rhd-jbrowse.png is a picture, with its arc drawn over in red and two labels added, of https://jbrowse.org/code/jb2/main/ with the config
 https://jbrowse.org/pangenome/hprc-grch38/config.json, its track hprc_minigraph_segments 480 px tall at
-chr1:25,255,001-25,345,000, 900 px wide at 2 pixels to one, with the key closed and the app's bar cut off.
+chr1:25,255,001-25,345,000, 900 px wide at 2 pixels to one, with the key closed, cut to the track.
 """
 import colorsys
 import math
@@ -22,7 +22,6 @@ SKIP = (25_265_418, 25_335_744)  # 86 of 463 haplotypes
 RAMP = (25_161_000, 25_439_000)
 RHD = [(25272508, 25272695), (25284572, 25284759), (25290640, 25290791), (25300945, 25301093), (25301519, 25301686),
        (25303321, 25303459), (25306595, 25306729), (25316999, 25317079), (25321888, 25321962), (25328897, 25330445)]
-EXTRA = [25_271_765, 25_322_566, 25_329_375]  # where some haplotypes have 650 bp or more of their own
 PEOPLE = [("HG00097", (False, False)), ("HG00099", (True, False)), ("HG00126", (True, True))]  # who skips RHD
 FILE_BYTES, TILES_AT, TILES_BYTES = 1_581_612_664, 12_648_450, 51_453
 
@@ -152,27 +151,17 @@ def rhd_graph():
     y, h = 196, 72
     for i, (s, e) in enumerate([(view[0], SKIP[0]), SKIP, (SKIP[1], view[1])]):
         c.ribbon(x(s) + (3 if i else 0), x(e) - (3 if i < 2 else 0), y, h, tone(s), tone(e), 8)
-    flat = [False, *[s for _, k in PEOPLE for s in k]][1:]
-    for i in range(flat.count(False)):
-        c.path(f"M{x(view[0]) + 3},{y + 6 + i * 11} H{x(view[1]) - 3}", "#fff", 4)
-    for i in range(flat.count(True)):
-        v, inset = y - 27 + i * 11, 16 - i * 6  # the top one turns up first, so none cross
-        a, b = x(SKIP[0]) - 3 - inset, x(SKIP[1]) + 3 + inset
-        c.path(f"M{x(view[0]) + 3},{v} H{a} V{y - h / 2}", "#fff", 4)
-        c.path(f"M{x(view[1]) - 3},{v} H{b} V{y - h / 2}", "#fff", 4)
-        c.arc(a, b, y - h / 2, 76 - i * 11)
-    c.text((x(SKIP[0]) + x(SKIP[1])) / 2, 130, "3 of 6 skip RHD", 17, RED, 700)
+    c.arc(x(SKIP[0]) - 12, x(SKIP[1]) + 12, y - h / 2, 70, RED, 8)
+    c.text((x(SKIP[0]) + x(SKIP[1])) / 2, 74, "3 of 6 skip RHD", 18, RED, 700)
     gene(c, x, y + h / 2 + 28)
     c.save("figures/rhd-graph.svg")
 
 
-def two_tiles(c, x, y, half, skip_height, ribbon=24, loop=9):
+def two_tiles(c, x, y, half, skip_height, ribbon=24):
     """the graph at RHD as the two tiles have it, half of the gap between them to each side of the cut"""
     for s, e, side in [(VIEW[0], CUT, -1), (CUT, VIEW[1], 1)]:
         c.ribbon(x(s) + side * half, x(e) + side * half, y, ribbon, tone(s), tone(e), 0)
     move = lambda bp: x(bp) + (half if bp > CUT else -half)  # noqa: E731
-    for bp in EXTRA:
-        c.arc(move(bp) - loop, move(bp) + loop, y - ribbon / 2, loop * 2.6, rainbow(tone(bp)), 4)
     c.arc(move(SKIP[0]), move(SKIP[1]), y - ribbon / 2, skip_height, RED, 5)
     return move
 
@@ -207,7 +196,7 @@ def rhd_fetch():
     c.window(*win)
     x = scale(VIEW, win[0] + 2, win[0] + win[2] - 2)
     y = win[1] + win[3] - 50
-    two_tiles(c, x, y, 0, 74, 20, 6)
+    two_tiles(c, x, y, 0, 74, 20)
     gene(c, x, y + 28)
     c.text(win[0] + win[2] + 18, win[1] + 82, "tiles 1 and 2:", 18, "#9a6700", 600, "start")
     c.text(win[0] + win[2] + 18, win[1] + 106, "51 KB", 18, "#9a6700", 600, "start")
