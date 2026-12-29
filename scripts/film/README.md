@@ -1,13 +1,13 @@
 # Two films about drawing genome graphs
 
-- **In:** the hosted human and mouse walk files, the human file of paths without small changes, HPRC's assemblies, the
-  known-variants table, three pictures of the live site, and the words in
+- **In:** the hosted human and mouse walk files, HPRC's assemblies, the
+  known-variants table, two pictures of the live site, and the words in
   `narration*.json`
 - **Out:** two narrated 1080p videos
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
-| A genome graph in a genome browser | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to pieces, routes and skips, then the reads for RHD, JBrowse, all of chr1, and RHD's rows on the live page | `narration.json` | `web/film.js` |
+| A genome graph in a genome browser | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, JBrowse, and RHD's rows on the live page | `narration.json` | `web/film.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
 **The second film is out of date.** It tells what has to hold before the viewer says "deletion", and since 27 December 2026
@@ -23,7 +23,6 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 |---|---|
 | `trace-file.mjs` | logs the reads @gmod/gfa-tabix makes for RHD, and decodes the tiles they return |
 | `trace-drawing.mjs` | takes the graph's layout, folds and changes from @jbrowse/bandage-core |
-| `trace-paths.mjs` | logs the reads for all of chr1 from the file of paths without small changes |
 | `trace-cut.mjs` | finds the piece that lies across the cut between RHD's two tiles, and each route's part number on both sides |
 | `trace-claims.mjs` | reads a jump over a gap, one that no match spans, and which way chromosomes run through two inversions |
 | `count-copies.mjs` | counts copies of jumped DNA, and an inversion's strand, in each chromosome's own assembly |
@@ -43,7 +42,6 @@ copy of these scripts, and Kokoro's two model files in `tts/`:
 ```bash
 node trace-file.mjs ../file.json
 node trace-drawing.mjs ../drawing.json
-node trace-paths.mjs ../paths.json
 node trace-cut.mjs ../file.json ../cut.json
 curl "https://api.genome.ucsc.edu/getData/track?genome=hg38;track=ncbiRefSeqSelect;chrom=chr1;start=25230000;end=25470000" > ../rhd-genes.json
 python narrate.py narration.json ../tts ../voice
@@ -55,11 +53,10 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
-- `shots/` holds three pictures: `jbrowse-rhd.png`, the graph track at chr1:25,255,001-25,345,000 in a 1440 by 920 window
-  at 2 pixels to one, `jbrowse-chr1.png`, all of chr1 in a 960 by 600 window with a 400 px track at 2.5 to one, and
-  `page-rhd.png`, from `shoot-page.mjs RHD page-rhd.png 3 740`. `ARC` in `web/film.js` has where the first draws the jump
-  over RHD, and `PAGE_ROWS` where the last has its rows, so a new picture needs new places. The words
-  under chr1 repeat the key of its picture, which the film cuts off
+- `shots/` holds two pictures: `jbrowse-rhd.png`, the graph track at chr1:25,255,001-25,345,000 in a 1440 by 920 window
+  at 2 pixels to one, and `page-rhd.png`, from `shoot-page.mjs RHD page-rhd.png 3 740`. `ARC` in `web/film.js` has where
+  the first draws the jump over RHD, and `SKIPPING` where the last has the row that skips RHD, so a new picture needs new
+  places
 - The voice comes at -22 LUFS. `render.mjs` raises it to about -16
 - Color is position on chr1 in every scene, on the ramp that JBrowse's picture has
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
@@ -70,12 +67,14 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 A listener can't look back, so each sentence names its nouns again. The `anti-ai-writing-tropes` skill has the
 full checklist, and `scan.sh` finds only part of what it lists.
 
-- **Name the noun, not "it" or "one".** "This piece starts in tile 1, so the whole piece goes into tile 1", for "It stays whole,
-  in the tile where it starts"
+- **Name the noun, not "it" or "one".** "The two tiles are 51 kilobytes", for "They are 51 kilobytes"
 - **Name who acts.** "gfa-to-tabix writes a note in both tiles", for "both tiles get a note"
-- **One word for one thing.** A tile ends at a *cut*. An *edge* is a link in a graph, so the word isn't used
-- **Small numbers.** The tiles, the parts of a route and the detours on screen count from 1. The file counts parts along the whole
-  chromosome, so its numbers there are 377 and 378, and the detours' are 48 to 310
+- **One word for one thing.** A tile ends at a *cut*. An *edge* is a link in a graph, so the word isn't used.
+  Everything has a *position on the reference*, never a place on a "ruler"
+- **One point a scene, taken in at a glance.** One size on screen at a time, one route where one is enough, and no mark that
+  the narrator or a label doesn't explain. The film opens on the idea, not on JBrowse, and stays under four minutes
+- **Small numbers.** The tiles and the parts of a route on screen count from 1. The file counts parts along the whole
+  chromosome, so its numbers there are 377 and 378
 - **Pictures follow words.** `says(line, words)` in `web/film.js` is when those words are said, and fails where the line no
   longer has them
 
@@ -91,5 +90,9 @@ full checklist, and `scan.sh` finds only part of what it lists.
 
 ## What the films leave out
 
+- How a tile stores routes as numbered detours, a piece that crosses a cut (it stays whole, in the tile where it starts), and
+  what the tiles leave out: the DNA letters, and 0.0044% of the graph's path bp (`docs/walks-container/writer/README.md`)
+- The file of paths without small changes, which the pangenome page reads its rows from and JBrowse a whole chromosome.
+  "The index" in the film is the `.idx` file and chromosome 1's table together, 199 KB
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
 - Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)
