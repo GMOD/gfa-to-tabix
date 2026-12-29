@@ -27,8 +27,7 @@
     { "id": "fetch", "after": 1.6, "text": "Then the browser loads tile 1 and tile 2. The two tiles are 51 kilobytes, for all 231 people." },
     { "id": "rebuild", "after": 2.6, "text": "From the tiles, the browser gets back the route of every chromosome." },
     { "id": "fold", "after": 3.0, "text": "At this zoom level, the browser draws only the large differences." },
-    { "id": "jbrowse", "after": 1.8, "text": "Here is the same region in JBrowse. The arc is the skip over RHD, and color shows the position of each piece on the reference." },
-    { "id": "rows", "after": 2.0, "text": "The JBrowse pangenome page also shows RHD, with one row for each common route. In the second row, the chromosomes skip RHD. The page labels the skip as a deletion, because a published study reported this deletion." },
+    { "id": "jbrowse", "after": 1.8, "text": "Here is RHD in JBrowse. The arc is the skip over RHD, and color shows the position of each piece on the reference." },
     { "id": "end", "after": 3.4, "text": "With tiles, a browser can show a graph of 231 people, and load only the region on the screen." }
   ]
 }

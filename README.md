@@ -61,7 +61,7 @@ that is two tiles. The first view of a chromosome also loads a small index.
 
 ![A long bar, the file of 1.6 GB, with one thin sliver lit near its start. The sliver opens into a browser window that shows RHD and the arc over it, labelled tiles 1 and 2, 51 KB](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-fetch.svg)
 
-**JBrowse draws the graph from them.** Red is the skip over RHD, and gold boxes
+**JBrowse draws graphs from tiles like these.** Red is the skip over RHD, and gold boxes
 are exons.
 
 ![RHD in a JBrowse graph track: the reference as a bar coloured by position with its genes named, a 70.3 kb arc over RHD, and below the bar a 71.1 kb loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)

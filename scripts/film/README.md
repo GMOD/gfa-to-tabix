@@ -1,13 +1,13 @@
 # Two films about drawing genome graphs
 
 - **In:** the hosted human and mouse walk files, HPRC's assemblies, the
-  known-variants table, two pictures of the live site, and the words in
+  known-variants table, a picture of live JBrowse, and the words in
   `narration*.json`
 - **Out:** two narrated 1080p videos
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
-| The GFA tabix format | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, JBrowse, and RHD's rows on the live page | `narration.json` | `web/film.js` |
+| The gfa-to-tabix format | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, and JBrowse | `narration.json` | `web/film.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
 **The second film is out of date.** It tells what has to hold before the viewer says "deletion", and since 27 December 2026
@@ -29,7 +29,6 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
-| `shoot-page.mjs` | takes a picture of a gene's live pangenome page, once its rows are drawn |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
 | `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
 | `render.mjs` | draws stills, or the video |
@@ -53,10 +52,9 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
-- `shots/` holds two pictures: `jbrowse-rhd.png`, the graph track at chr1:25,255,001-25,345,000 in a 1440 by 920 window
-  at 2 pixels to one, and `page-rhd.png`, from `shoot-page.mjs RHD page-rhd.png 3 740`. `ARC` in `web/film.js` has where
-  the first draws the jump over RHD, and `SKIPPING` where the last has the row that skips RHD, so a new picture needs new
-  places
+- `shots/jbrowse-rhd.png` is the graph track at chr1:25,255,001-25,345,000 in a 1440 by 920 window at 2 pixels to one. JBrowse
+  lays out one more window to each side, so the graph does not stand under the coordinates above it, and the film shows only
+  the graph. `ARC` in `web/film.js` has where it draws the jump over RHD, so a new picture needs new places
 - The voice comes at -22 LUFS. `render.mjs` raises it to about -16
 - Color is position on chr1 in every scene, on the ramp that JBrowse's picture has
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
@@ -92,7 +90,8 @@ full checklist, and `scan.sh` finds only part of what it lists.
 
 - How a tile stores routes as numbered detours, a piece that crosses a cut (it stays whole, in the tile where it starts), and
   what the tiles leave out: the DNA letters, and 0.0044% of the graph's path bp (`docs/walks-container/writer/README.md`)
-- The file of paths without small changes, which the pangenome page reads its rows from and JBrowse a whole chromosome.
-  "The index" in the film is the `.idx` file and chromosome 1's table together, 199 KB
+- The pangenome page, which reads its rows from the file of paths without small changes and not from tiles
+- That each tile's note lies beside it in the file. The film draws the note in the tile, and counts both in the 51 KB
+- "The index" in the film is the `.idx` file and chromosome 1's table together, 199 KB
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
 - Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)

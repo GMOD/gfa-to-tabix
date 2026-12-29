@@ -25,7 +25,7 @@ const shot = async name => {
     }
   }
 }
-const [rhdShot, pageShot] = await Promise.all(['jbrowse-rhd', 'page-rhd'].map(shot))
+const rhdShot = await shot('jbrowse-rhd')
 await document.fonts.load('500 20px Film')
 
 const cue = Object.fromEntries(timing.cues.map(c => [c.id, c]))
@@ -129,8 +129,7 @@ function header(t) {
 function title(t) {
   faded(during(t, 0.1, from('reference') - 0.5, 0.6), () => {
     const k = prog(t, 0.1, 0.9, settle)
-    text('The GFA tabix format', 960, lerp(420, 392, k), { size: 92, weight: 700, align: 'center' })
-    text('a genome graph in a genome browser', 960, lerp(500, 494, k), { size: 46, weight: 500, color: C.soft, align: 'center' })
+    text('The gfa-to-tabix format', 960, lerp(500, 472, k), { size: 104, weight: 700, align: 'center' })
   })
   if (t < from('reference') - 1) {
     const k = prog(t, 0.6, 1.3)
@@ -375,8 +374,6 @@ function wholeGraph(t) {
     faded(Math.min(prog(t, laid + 4.8, 0.6), 1 - split), () => {
       text('detours', plain(25_240_000), REF_Y - 150, { size: 30, weight: 650, color: C.soft, align: 'center' })
       text('reference', plain(25_240_000), REF_Y + 46, { size: 30, color: C.soft, align: 'center' })
-      line([[plain(25_329_400), REF_Y + 18], [plain(25_329_400), REF_Y + 74]], C.soft, 3)
-      text('one chromosome has extra DNA here', plain(25_329_400), REF_Y + 100, { size: 28, weight: 650, color: C.soft, align: 'center' })
     })
     // the skip over RHD is a link, with no piece of its own
     const landed = prog(t, laid + 1, 3)
@@ -657,12 +654,12 @@ const GRAPH_Y = 413 // where JBrowse's picture has its graph, and RHD's skip
 const ARC = [[331, 405], [348, 387], [376, 365.5], [404, 344.5], [432, 326], [460, 309.5], [488, 295], [516, 283.5], [544, 274], [572, 266.5], [600, 261], [628, 258], [661, 257], [695, 258], [723, 261], [751, 266.5], [779, 274], [807, 283.5], [835, 295], [863, 309.5], [891, 326], [919, 344.5], [947, 365.5], [975, 387], [992, 405]]
 
 function browser(t) {
-  if (t < from('open') - 0.2 || t > from('rows') + 0.4) return
+  if (t < from('open') - 0.2 || t > from('end') + 0.4) return
   const { win, big, up, edges } = browserAt(t)
   const view = WINDOW
   const x = scale(view, edges)
   const u = win.w / 1440 // a pixel of JBrowse's picture
-  faded(up * (1 - prog(t, from('rows') - 0.4, 0.7)), () => {
+  faded(up * (1 - prog(t, from('end') - 0.4, 0.7)), () => {
     card(win.x, win.y, win.w, win.h)
     ctx.save()
     ctx.beginPath()
@@ -714,16 +711,21 @@ function browser(t) {
 
     // JBrowse itself, drawn over what the film drew
     faded(prog(t, from('jbrowse') + 0.35, 0.6), () => {
-      // the camera goes in to the graph
-      const near = prog(t, at('jbrowse', 0.16), 1.6)
-      const zoom = lerp(1, 1440 / 1010, near)
+      // the close-up: JBrowse lays out more than its window, so the graph is not under the coordinates above it
+      const zoom = 1440 / 1010
       ctx.translate(win.x, win.y)
       ctx.scale(zoom, zoom)
-      ctx.translate(-win.x - 180 * u * near, -win.y - 212 * u * near)
-      ctx.drawImage(rhdShot, win.x, win.y, win.w, (win.w * rhdShot.height) / rhdShot.width)
-      // its key goes out of the picture
-      faded(clamp(near * 2), () => { ctx.fillStyle = '#fff'; ctx.fillRect(win.x + 6 * u, win.y + 668 * u, 1428 * u, 95 * u) })
+      ctx.translate(-win.x - 180 * u, -win.y - 226 * u)
+      // down to its key
+      ctx.drawImage(rhdShot, 0, 0, rhdShot.width, (668 / 1440) * rhdShot.width, win.x, win.y, win.w, 668 * u)
       const swept = prog(t, says('jbrowse', 'The arc'), 1.2)
+      // what the narrator does not name goes pale
+      faded(0.82 * prog(t, says('jbrowse', 'The arc'), 1), () => {
+        ctx.fillStyle = '#fff'
+        ctx.fillRect(win.x, win.y, win.w, 398 * u)
+        ctx.fillRect(win.x, win.y + 427 * u, win.w, win.h)
+      })
+      ctx.save()
       const over = ARC.map(p => inPicture(win, p))
       if (swept > 0) {
         ctx.beginPath()
@@ -732,12 +734,9 @@ function browser(t) {
         ctx.clip()
         line(upTo(over, swept), C.red, 6)
       }
-    })
-    // the picture has RHD again, on the largest loop
-    faded(prog(t, says('jbrowse', 'and color'), 0.6), () => {
-      text('extra DNA', win.x + 1262, win.y + 541, { size: 28, weight: 650, color: C.soft })
-      text('in one chromosome,', win.x + 1262, win.y + 579, { size: 28, color: C.soft })
-      text('with a second RHD', win.x + 1262, win.y + 617, { size: 28, color: C.soft })
+      ctx.restore()
+      const [lx, ly] = inPicture(win, [621, 441])
+      faded(prog(t, says('jbrowse', 'The arc'), 1), () => text('RHD', lx, ly, { size: 24, weight: 700, color: GENE, align: 'center' }))
     })
     ctx.restore()
   })
@@ -754,17 +753,16 @@ function falling(t, x, win) {
   const sx = b => 960 + ((b - (LIT[0] + LIT[1]) / 2) / span) * (r - l)
   const area = { y: win.y + 160, h: win.h - 178 }
   parts.forEach((p, i) => {
-    const isTile = p.kind === 'tile'
+    if (p.kind !== 'tile') return // each tile's note, which lies beside it
     const k = prog(t, FETCHED + 0.55 + Math.floor(i / 2) * 0.25, 1.15)
     if (k >= 1) return
     const home = [sx(p.at), y - 8, sx(p.at + p.n) - sx(p.at), h + 16]
     const [a, b] = [Math.max(x(p.start), 0), Math.min(x(p.end), 1920)]
-    const there = isTile ? [clamp(a, win.x + 6, 2000) + 2, area.y, Math.min(b, win.x + win.w - 6) - clamp(a, win.x + 6, 2000) - 4, area.h] : [x(DEL[i > 1 ? 1 : 0]) - 5, area.y, 10, area.h]
+    const there = [clamp(a, win.x + 6, 2000) + 2, area.y, Math.min(b, win.x + win.w - 6) - clamp(a, win.x + 6, 2000) - 4, area.h]
     const [bx, by, bw, bh] = mix(home, there, k)
-    faded(lit * (isTile ? 1 : 1 - prog(t, FETCHED + 1.3, 0.4)), () => {
-      if (isTile) ribbon(bx, bx + bw, by + bh / 2, bh, lerp(p.start, Math.max(p.start, WINDOW[0]), k), lerp(p.end, Math.min(p.end, WINDOW[1]), k), { r: 10 })
-      else box(bx, by, bw, bh, 4, { fill: C.red })
-      faded((1 - prog(t, FETCHED + 0.4, 0.4)), () => text(isTile ? `tile ${i ? 2 : 1}` : 'note', home[0] + home[2] / 2, y + h + 44, { size: 30, weight: 650, color: isTile ? C.ink : C.red, align: 'center' }))
+    faded(lit, () => {
+      ribbon(bx, bx + bw, by + bh / 2, bh, lerp(p.start, Math.max(p.start, WINDOW[0]), k), lerp(p.end, Math.min(p.end, WINDOW[1]), k), { r: 10 })
+      faded((1 - prog(t, FETCHED + 0.4, 0.4)), () => text(`tile ${i ? 2 : 1}`, home[0] + home[2] / 2, y + h + 44, { size: 30, weight: 650, align: 'center' }))
     })
   })
 }
@@ -806,29 +804,7 @@ function folding(t, x, y, win) {
         text('skips RHD', x((DEL[0] + DEL[1]) / 2), y - 182, { size: 26, weight: 650, color: C.red, align: 'center' })
       })
     })
-    const [a, m, b] = [ARC[0], ARC[ARC.length >> 1], ARC.at(-1)].map(p => inPicture(win, p))
-    const [p, q] = [lerp(x(DEL[0]), a[0], morph), lerp(x(DEL[1]), b[0], morph)]
-    line(arch(p, q, y - 9, lerp(210, a[1] - m[1], morph), 60), C.red, 8)
-  })
-}
-
-// ---------------------------------------------------------------- the live page at RHD, down to its rows
-
-// where the page's picture, 740 wide, has its rows: all of them, then the one that skips RHD
-const PAGE = { x: 16, y: 914, w: 708, h: 145 }
-const SKIPPING = [954, 987]
-function rows(t) {
-  faded(during(t, from('rows') - 0.4, from('end') + 0.1, 0.7), () => {
-    const zoom = 1660 / PAGE.w
-    const [x, y, h] = [130, 370 + 30 * (1 - prog(t, from('rows') - 0.4, 1, settle)), PAGE.h * zoom]
-    text('RHD on the JBrowse pangenome page', x, 230, { size: 54, weight: 700 })
-    text('genomes.jbrowse.org/pangenomes', x, 292, { size: 30, color: C.soft })
-    text('haplotype: one of a person’s two copies of a chromosome', x, y + h + 62, { size: 30, color: C.soft })
-    card(x - 14, y - 14, 1688, h + 28)
-    const k = pageShot.width / 740
-    ctx.drawImage(pageShot, PAGE.x * k, PAGE.y * k, PAGE.w * k, PAGE.h * k, x, y, 1660, h)
-    const [a, b] = SKIPPING
-    faded(prog(t, says('rows', 'In the second row'), 0.35), () => box(x - 6, y + (a - PAGE.y) * zoom, 1672, (b - a) * zoom, 8, { stroke: C.red, width: 5 }))
+    line(arch(x(DEL[0]), x(DEL[1]), y - 9, 210, 60), C.red, 8)
   })
 }
 
@@ -846,4 +822,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, rows, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, ending, title, captioner(timing)], BG)
