@@ -87,6 +87,9 @@ pilots can be run again, and the FASTAs come from their accessions.
 
 ## 1. The eight tiers (release 6.8.4). Needs lambda
 
+**Don't merge it (2026-12-29):** a review found true deletions and inversions that it loses,
+[straight-turns-loses-true-changes](../todo/straight-turns-loses-true-changes.md). Mend those before the steps below.
+
 Branch `straight-turns`, frozen at b769969, pushed, CI green. The rule is in
 ADR 0025 on it. In trial folds human, mouse, cattle, tomato and Arabidopsis
 lose no carried deletion. Fly loses one, chr2L:21,437,042-21,535,543, which is
@@ -145,7 +148,8 @@ assembly bears it out.
    `cattle-chr27-gap` and `site-cattle-chr27-gap` in known-places.tsv blame Angus
    for a span that is Gaur's
 
-After it, branch `gapped-lengths` (73f5c49, green) can land.
+Branch `gapped-lengths` didn't depend on this and is on main. What it leaves is in
+[bubble-files-that-state-gapped-lengths](../todo/bubble-files-that-state-gapped-lengths.md).
 
 ## 3. Mouse and tomato
 

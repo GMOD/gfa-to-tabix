@@ -12,7 +12,7 @@
     a base of it in a gap goes, but for the reference's own
   - `events` writes no row for a departure with `nBp:i:`
   - `bubbles` leaves an allele with a run of 10 N or more out of a bubble's shortest and longest
-    alleles, and counts it in column 9. A bubble with no other allele but the reference's gives
+    alleles, and counts it in column 9. From 6.9.1 the reference's own is left out in the same way. A bubble with no other allele but the reference's gives
     way to the bubbles inside it, and keeps its row where there are none
   - `gaps` lists the runs of a graph's own paths, and `build` marks them
   - no row or tag of a walk file changes. A reader of
