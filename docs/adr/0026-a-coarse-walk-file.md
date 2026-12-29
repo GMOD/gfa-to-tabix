@@ -2,7 +2,7 @@
 
 - **Status:** superseded by [ADR 0027](0027-lines-in-the-events-file.md), 2026-12-27, before any
   release. Proposed 2026-12-26. The `coarse` subcommand, its format page and its checks, which this
-  record names, are on the branch `coarse-format`. 0025 is taken on the branch `straight-turns`
+  record names, are in the tree of commit 2d1926a9. 0025 is taken on the branch `straight-turns`
 - **Decides:**
   - a walk file can have a coarse walk file beside it,
     `<walk file>.coarse.gz` and `<walk file>.coarse.gz.idx`, which holds each line

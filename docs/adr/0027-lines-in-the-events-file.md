@@ -18,7 +18,7 @@
   - a break between two lines of a contig has the walk file's `missingBp` and `nBp`
   - each sequence has one pair of units, with no bins
   - a header with `floor:i:` and `apart:i:` says that the units are there. `nRuns:i:` is the walk file's
-  - the subcommand `coarse`, its format and its checks go. The branch `coarse-format` keeps them
+  - the subcommand `coarse`, its format and its checks go. The tree of commit 2d1926a9 has them
 - **Rejects:** a separate file; coarse tiles inside the walk file; coarse tiles in the events file; no coarse
   data; the net of what was folded away; a change stated once for each way round
 

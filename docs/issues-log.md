@@ -2461,7 +2461,7 @@ Where the findings have come from so far, and the rule each gives:
   owner, before any release. Fix: the same lines as two units of the events file,
   19.7 MB, each change stored once and none made up
   ([ADR 0027](adr/0027-lines-in-the-events-file.md)). The `coarse` subcommand and
-  its checks, which the entries above name, are on the branch `coarse-format`.
+  its checks, which the entries above name, are in the tree of commit 2d1926a9.
   Guard: `check-lines.py`, with its planted faults
 - **2026-12-27, `check-events.py` took a gap in an assembly for an event.**
   Since 6.8.0 a `departure` record with `nBp:i:` has no event row, and the
