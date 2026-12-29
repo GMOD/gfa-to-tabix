@@ -45,47 +45,49 @@ The plan and its 67-row inventory are in
   each string in `templates.tsv`, and `hubsTruth.mjs` holds each row's
   members and words to the walk file's departures without the page's code;
   a list holding an inversion is a row like any other, named by the stretch
-  it turns ("2.2 kb inversion"). The page states no count or share of
-  haplotypes, no headline or reading sentence and no allele carriers; the
-  `removed` check fails on any, the old "This region is too complex for
-  this page to summarize." and a note pointing to Multiway synteny among
-  them. It says "Changes here are not listed." exactly where its read meets
-  its rule (`complexOf`). The rule's share is of the haplotypes aligned in
-  the window in no row the page would show, counted from the sweep's own
-  lists (`inRows`): no call, not read whole, left out of the reference row
-  (for a stretch most walk and it does not, or, from jb2hubs 9bdc6d13, for a
-  change of 1 kb or more wholly in the 1 kb the graph is cut past an edge),
-  a list under minCarriers and a list past those drawn each leave one out;
-  with no row besides the reference's, only no call and not read whole do.
-  Beside the message: no map, no allele card, nothing naming a row or
-  counting haplotypes, no Multiway synteny link (`complex-link`), and the
-  graph with its key only where the fold, made by the sweep from the page's
-  cut, is drawable alone (not refused, 25 nodes or fewer, offering a
-  haplotype a choice, and drawing nine tenths of the haplotypes aligned),
-  with no row lit, only haplotypes read whole, opening on the first of them
-  by name. Beside rows the graph is drawn wherever its fold is not refused
-  (the page's worker refuses over 100 nodes), so KIR's 43-node fold is
-  drawn beside its nine rows; `graph-refused` fails where the page withholds
-  it there, and where the fold is refused, or the window has no launch into
-  JBrowse and so no graph (DEFB), the rows stand, lighting nothing, and "The
-  graph is not drawn here." takes the graph's place (`nolaunchnote`). Rows do not
-  wait for the drawing: beside a drawing that failed unrefused (a timeout,
-  a lost fetch) they are held as any rows (`rows-shown` fails where they
-  are withheld), the graph's own rule is unjudged, and `graph-unlit` fails
-  on a row button or the light-it hint wherever no graph is drawn, and on the
-  hint where each row has no call and no change (`hintalways`). The
-  graph's error for a failure other than a timeout is "The graph failed to
-  draw."; the old "The graph could not be cut here." fails `removed`.
-  A sweep fails on a page template seen with a number nothing holds. Row
-  names are read as a small grammar (c31e27c)
+  it turns ("2.2 kb inversion"). Its rows state no count or share of haplotypes, and
+  it has no headline or reading sentence and no allele carriers. The `removed` check
+  fails on any, the old "This region is too complex for this page to summarize." and
+  a note pointing to Multiway synteny among them. The page withholds its rows
+  exactly where its read meets its rule (`complexOf`). The rule's share is of the
+  haplotypes aligned in the window in no row the page would show, counted from the
+  sweep's own lists (`inRows`): no call, not read whole, left out of the reference
+  row (for a stretch most walk and it does not, or, from jb2hubs 9bdc6d13, for a
+  change of 1 kb or more wholly in the 1 kb the graph is cut past an edge), a list
+  under minCarriers and a list past those drawn each leave one out; with no row
+  besides the reference's, only no call and not read whole do. A page with no row
+  that enough haplotypes share has its strip in their place (`strip-shown`; "A page
+  without rows" below), and one whose rows are withheld says "Changes here are not
+  listed.", but for LPA and GSTM1. A page without rows names none, has no Multiway
+  synteny link (`complex-link`), and draws the graph with its key exactly where the
+  fold, made by the sweep from the page's cut, is drawable alone (not refused, 25
+  nodes or fewer, offering a haplotype a choice, and drawing nine tenths of the
+  haplotypes aligned), with no row lit, only haplotypes read whole, opening on the
+  first of them by name. It asks for no graph where no haplotype read whole makes a
+  change of 1 kb or more. Beside rows the graph is drawn wherever its fold is not
+  refused (the page's worker refuses over 100 nodes), so KIR's 43-node fold is drawn
+  beside its nine rows; `graph-refused` fails where the page withholds it there, and
+  where the fold is refused, or the window has no launch into JBrowse and so no
+  graph (DEFB), the rows stand, lighting nothing, and "The graph is not drawn here."
+  takes the graph's place (`nolaunchnote`). Rows do not wait for the drawing: beside
+  a drawing that failed unrefused (a timeout, a lost fetch) they are held as any
+  rows (`rows-shown` fails where they are withheld), the graph's own rule is
+  unjudged, and `graph-unlit` fails on a row button or the light-it hint wherever no
+  graph is drawn, and on the hint where each row has no call and no change
+  (`hintalways`). The graph's error for a failure other than a timeout is "The graph
+  failed to draw."; the old "The graph could not be cut here." fails `removed`. A
+  sweep fails on a page template seen with a number nothing holds. Row names are
+  read as a small grammar (c31e27c)
 - `expected-red.tsv` lists known red claims, `expected-lost.tsv` reads that
   may be lost
-- `gate.sh` is the few-minute subset over `gate-windows.jsonl`, running
-  once more a plant whose drawing lost its fetch of the walk file; `gate.sh
-  --hubs` runs from jb2hubs' `presync`; the reader's and bandage-core's
-  `preversion` run `scripts/claims-gate.sh`, which packs the package and
-  gates the tarball on the plain routes and on jb2hubs main's page
-  (graph-walks 72f6202, bandage-core f66aaed6); `--fold <tgz>` puts a
+- `gate.sh` is the few-minute subset over `gate-windows.jsonl`, running once more a
+  plant whose drawing lost its fetch of the walk file; `gate.sh --hubs` runs from
+  jb2hubs' `presync`. With `--only <regex>` it sweeps the human windows whose line
+  the regex matches, and runs the plants on them and those whose names it matches:
+  `--only 'as typed|^strip'` is every window of a typed gene and every plant of the
+  strip. The reader's and bandage-core's `preversion` run `scripts/claims-gate.sh`,
+  which packs the package and gates the tarball on the plain routes and on jb2hubs
+  main's page (graph-walks 72f6202, bandage-core f66aaed6); `--fold <tgz>` puts a
   packed graph-fold under core and the stack alike
 - `scheduled.sh` with `claims-sweep.service`/`.timer` is the full run, on ada
   in `~/work/claims-gate/scheduled/`
@@ -260,15 +262,70 @@ haplotype's other copy, 4 Mb away. Each other row has its lane, up to ten
 base were drawn unknown from the edge 417 bp before it, and had no lane.
 Each lane's heading is its row's name, how many haplotypes the walk file has in
 that row, and the one drawn, "−α3.7 · 29 haplotypes · HG00642#2" (`row-lane`,
-`lanecount`). It is the one place the page counts a row. The lanes draw in a
+`lanecount`). No row says how many it holds. The lanes draw in a
 frame of their own, which the gate doesn't run, so it reads the headings off the
 frame's address and lists them as `[frame lane]`.
 
-Where too few share a stretch without a call for a row, and no row shows, each is in
-none, so the page says "Changes here are not listed." once they are a tenth of
-those aligned (`inRows`). At chr8:85,740,001-85,780,000 the graph lacks a stretch of
-each of the 13 aligned, and the page would otherwise draw their graph and say
-nothing (`gappedalike`).
+### A page without rows
+
+Most genes that a reader types have no change that five haplotypes share, so their
+page lists no rows. It has a strip there, "Haplotypes that differ from GRCh38", with
+a height at each base and the names of well-known alleles. The gate counts it again
+from each haplotype's path:
+
+- `walkPaths.mjs` reads the tiles and departure rows of the walk file as
+  `docs/walks-format.md` states them, with none of gfa-tabix. `stripTruth.mjs` finds
+  each path's changes from its steps, and holds the page's strip to a rule written
+  from the strip's own words, with none of the page's code
+- What isn't known of a haplotype is the gate's own reading, as for the rows: gaps
+  in the assembly and the reference, contig the graph lacks, and the hosted list of
+  moved copies
+- A haplotype whose contig turns round or goes back within the tiles read is counted
+  as gfa-tabix reads it, since a reader has to choose which way is the contig's own.
+  The sweep prints how many. There is none at the eight genes below, and most are
+  such at SMN and chr16:14.93 Mb
+
+`strip-height` holds each of the strip's 800 px, colour by colour: the grey is as
+tall as the most haplotypes that differ at one base of the pixel (`stripheight`),
+the coloured kinds are those of the base where most have one, and those unknown hang
+from the top: at GSTM1 84, by the list of moved copies (`stripunknown`). A stretch
+replaced by about as long a one, as in LPA, may be the same sequence, so the strip
+may say no more of it than "unknown" (`stripreplaced`). `strip-bases` holds the
+key's "Each bar is the most changed of about 33 bases" to the window over the
+strip's pixels (`stripbases`).
+
+`strip-number` holds an allele's number to the haplotypes whose path has as many
+bases there as the allele (`stripnumber`), a repeat's to the fewest and most copies
+(`stripcopies`), and the scale's to all that are counted (`stripall`), with
+"aligned here" where the walk file has more, as at NPHP1 (`stripaligned`). `strip-place`
+wants each name's bar over its allele's bases (`stripplace`), and `strip-named` a
+name for each allele that someone has (`stripunnamed`). The alleles and their places
+come from `named-alleles.tsv`, whose sources are Ensembl and the Broad's repeat
+catalog. An allele that jb2hubs adds is red until it has a line there. A path has no
+bases, so the gate can't see a haplotype that has other bases there than the
+allele's. jb2hubs' list was held to the assemblies when it was made.
+
+`strip-key` wants a line of the key for each kind that is a pixel tall somewhere
+(`stripkey`), and `strip-card` a card for each allele named (`stripcard`).
+`strip-shown` fails on a page with neither rows nor a strip (`stripgone`), with both
+(`stripbeside`), and with a strip over an immunoglobulin locus (`stripcut`), where
+the cells that HPRC sequenced had cut their own DNA. It fails on a strip where the
+rows are withheld too (`stripwithheld`): with many haplotypes unknown, the paths of
+the others can skip a gene that they have elsewhere, as those of 110 do at NTAN1. At
+LPA (`PATHS_HELD`) and GSTM1 the paths were held to the assemblies, and there it
+fails without one (`stripheld`). In the other cases, and where no haplotype is
+aligned, the page says "Changes here are not listed."
+
+`region-widened` wants the sentence that the map reads on wherever the page read past
+the window asked for, beside rows or a strip, as at GH1 (`stripreadon`).
+
+GSTM1's page has its strip and, without rows, the lanes of two haplotypes. Their
+headings are held as beside rows, and their title to how many there are
+(`striplanes`).
+
+`gate-windows.jsonl` has APOE, HBB, MTHFR, HTT, BRCA1, GSTM1, LPA and ESR1 as a
+reader types them, 10 kb on either side of the gene, NPHP1, GH1 and NTAN1, and ADAM6
+and ZNF280B, in two immunoglobulin loci.
 
 ### Rows against the raw VCF: not built, on purpose (13 December)
 

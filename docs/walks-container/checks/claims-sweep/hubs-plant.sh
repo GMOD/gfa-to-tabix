@@ -29,7 +29,7 @@
 #   region        the heading names a window one base off the one read
 #   liveregion    the live region speaks a window one base off the one read
 #   altregion     the graph's alt text names a window one base off the one drawn
-#   regionwide    "A window over 300 kb opens in JBrowse only" where the page's limit is 150 kb
+#   regionwide    "A window over 1000 kb opens in JBrowse only" where the page's limit is 500 kb
 #   placewords    each change's place in a name 20 kb on from where its haplotypes make it
 #   edgewords     a change running past the window's start said to end after it, and the other way
 #   hoverwide     each change's hover states its least sizes halved
@@ -144,6 +144,27 @@
 #   headline      the live region speaks a headline share
 #   allelecard    each allele card counts carriers
 #   countrow      an "in no row above" row under the rows
+# and, each a page without rows whose strip is wrong (stripTruth.mjs):
+#   stripgone     neither rows nor a strip
+#   stripbeside   a strip beside the rows
+#   stripwithheld a strip where the rows are refused: NTAN1 missing in 110 haplotypes, whose assemblies have it turned round
+#   stripheld     none at LPA, whose paths were held to the assemblies
+#   stripreadon   a strip wider than the window asked, and no note of it
+#   stripaligned  "all 122" at NPHP1, where the file has 340 more
+#   stripbases    a bar said to stand for twice the bases it does
+#   stripcut      a strip over an immunoglobulin locus: ZNF280B, of which up to 21 of 455 haplotypes lack some, whose cells cut it
+#   stripheight   each bar a haplotype too tall
+#   stripunknown  no haplotype unknown: GSTM1, where the list of moved copies has 84
+#   stripreplaced a stretch of LPA that some haplotypes have about as long a one in place of drawn as added
+#   stripall      the scale's top says 464, the haplotypes of the file, where 462 are counted
+#   stripnumber   an allele's name counts one haplotype more than has it
+#   stripcopies   a repeat's name says one copy more than the most
+#   stripplace    each name and its bar 500 bp on from its allele
+#   stripunnamed  an allele that 50 haplotypes or fewer have goes without its name
+#   stripcard     no card of the alleles that the strip names
+#   stripkey      the key names a kind too rare to be seen
+#   stripnothing  "Nothing draws legibly at this window." over a strip
+#   striplanes    GSTM1's lanes said to be one more than they are
 #   cardsalone    allele cards shown beside the message
 #   oldname       a row's name and hovers say "deletion" and "insertion", which nothing read off the walks shows
 #   oldkey        the key says "deletion"
@@ -177,8 +198,10 @@ fault=$2
 case $fault in
   nocaption) plant "$p/pangenomeProse.ts" 'belowBp <= 0' 'true' ;;
   ref98row) plant "$p/pangenomePanels.ts" 'const leftOut = new Set((result.leftOut ?? []).map(l => l.haplotype))' 'const leftOut = new Set<string>()' ;;
-  throw) plant "$p/pangenomeWalkForms.ts" '  const asked = { start: region.start, end: region.end }' '  if (region.end - region.start > 30_000) throw new Error("planted: no read past 30 kb")
-  const asked = { start: region.start, end: region.end }' ;;
+  throw) plant "$p/pangenomeWalkForms.ts" "  onProgress?.({ stage: 'reading' })
+  const { window," "  if (region.end - region.start > 30_000) throw new Error('planted: no read past 30 kb')
+  onProgress?.({ stage: 'reading' })
+  const { window," ;;
   rowmember) plant "$p/PangenomeMap.tsx" '`${row.haplotype} among them`' '`NA00000#1 among them`' ;;
   rowsizes) plant "$p/pangenomePanels.ts" 'const [size, altSize] = ranges.map(r => spacedRange(...r))' 'const [size, altSize] = ranges.map(([least, most]) => spacedRange(2 * least, 2 * most))' ;;
   abridgedcount)
@@ -247,13 +270,7 @@ case $fault in
   altregion) plant "$p/PangenomeGraph.tsx" '${drawn.chrom}:${drawn.start + 1}-${drawn.end}' '${drawn.chrom}:${drawn.start + 1}-${drawn.end + 1}' ;;
   region) plant "$p/PangenomeRegionBox.tsx" "{answer.title ?? located}{' '}" "{answer.title ?? located.replace(/,(\\d{3})-/, (_, d) => \`,\${String(Number(d) + 1).padStart(3, '0')}-\`)}{' '}" ;;
   regionwide)
-    # jb2hubs states it from WIDE_WINDOW_NOTE in pangenomeWindow.ts since its pangenome-gate branch, in the box before
-    if grep -qF 'A window over ${MAX_DETAIL_WINDOW_BP / 1000} kb' "$p/pangenomeWindow.ts" 2>/dev/null; then
-      plant "$p/pangenomeWindow.ts" 'A window over ${MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over ${MAX_DETAIL_WINDOW_BP / 500} kb'
-    else
-      plant "$p/PangenomeRegionBox.tsx" 'A window over {MAX_DETAIL_WINDOW_BP / 1000} kb' 'A window over {MAX_DETAIL_WINDOW_BP / 500} kb'
-    fi
-    ;;
+    plant "$p/pangenomeWindow.ts" 'A window over ${MAX_READ_BP / 1000} kb' 'A window over ${MAX_READ_BP / 500} kb' ;;
   placewords) plant "$p/pangenomePanels.ts" '(m.owners ?? []).map(o => firstBase(o.start, o.end))' '(m.owners ?? []).map(o => firstBase(o.start, o.end) + 20_000)' ;;
   edgewords)
     plant "$p/pangenomeWalkForms.ts" "      ? ', starting before this window'" "      ? ', ending after this window!'"
@@ -331,7 +348,7 @@ case $fault in
       .flatMap(h => h.departures.filter(d => !d.gap && d.altLength === 0 && d.refEnd - d.refStart >= 1000).map(d => ({ start: d.refStart, end: d.refEnd, copies: [], haplotypes: [h.haplotype] })))
     return withoutMovedCopies(said, lacks.slice(0, 1))' ;;
   listunread) plant "$p/pangenomeMovedCopies.ts" 'throw opts.signal?.aborted ? e : new MovedCopiesUnread(e)' 'return []' ;;
-  listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, region, signal, hooks)' 'readWalks({ walksUrl: dataset.walksUrl }, region, signal, hooks)' ;;
+  listunasked) plant "$p/pangenomeAnswer.ts" 'readWalks(dataset, dataset.walksUrl, region, signal, hooks)' 'readWalks({ ...dataset, movedCopiesUrl: undefined }, dataset.walksUrl, region, signal, hooks)' ;;
   unknownalike) plant "$p/pangenomeWalkForms.ts" '      noCallsIn(h, floorBp, window).concat(' '      ([] as Span[]).concat(' ;;
   oldname) plant "$p/pangenomePanels.ts" '    ? `adds ${alt}`
     : alt === '"'0 bp'"'
@@ -375,9 +392,9 @@ case $fault in
           joinedRuns(h.departures).some(runsPast),
         ),' 'changesRunPast: true,' ;;
   nolaunchnote) plant "$p/PangenomeRegionBox.tsx" 'asked: open !== undefined || !panel,' 'asked: true,' ;;
-  nothingdraws) plant "$p/PangenomeRegionBox.tsx" '          !panel && (
-            <p className="ui-hint">' '          true && (
-            <p className="ui-hint">' ;;
+  nothingdraws) plant "$p/pangenomeComplex.ts" '  rows || reading?.strip
+' '  reading?.strip
+' ;;
   hintalways) plant "$p/PangenomeMap.tsx" 'hint={pickable ? hint : undefined}' 'hint={hint}' ;;
   movedpastedge) plant "$p/pangenomeMovedCopies.ts" '    const moved = await Promise.all(near.map(movedAt))' '    const moved = near.map(c => new Map(haplotypes.map(h => [h.haplotype, movedPieces(h.departures, c)])))' ;;
   gappedalike) plant "$p/pangenomeAnswer.ts" 'members: f.members.filter(h => !gapped.has(h)),' 'members: f.members,' ;;
@@ -425,14 +442,14 @@ case $fault in
   complexnodes) plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(branches === false || leavesOutMany)' ;;
   complexrefused) plant "$p/pangenomeComplex.ts" "  error instanceof Error && 'regionTooLarge' in error" '  false' ;;
   complexeverywhere) plant "$p/pangenomeComplex.ts" '        rows.flatMap(r => r.members),' '        [],' ;;
-  complexforms) plant "$p/pangenomeAnswer.ts" '      panel?.rows ??
-        forms.forms.map(f => ({
-          members: f.members.filter(h => !gapped.has(h)),
-        })),' '      forms.forms,' ;;
-  complexrare) plant "$p/pangenomeAnswer.ts" '      panel?.rows ??
-        forms.forms.map(f => ({
-          members: f.members.filter(h => !gapped.has(h)),
-        })),' '      (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)),' ;;
+  complexforms) plant "$p/pangenomeAnswer.ts" '    panel?.rows ??
+      forms.forms.map(f => ({
+        members: f.members.filter(h => !gapped.has(h)),
+      })),' '    forms.forms,' ;;
+  complexrare) plant "$p/pangenomeAnswer.ts" '    panel?.rows ??
+      forms.forms.map(f => ({
+        members: f.members.filter(h => !gapped.has(h)),
+      })),' '    (panel?.rows ?? forms.forms).concat(forms.forms.filter(f => f.members.length < forms.minCarriers)),' ;;
   complexwithrows)
     plant "$p/PangenomeRegionBox.tsx" '  const panel = unplaced ? undefined : reading?.panel' '  const panel = reading?.panel'
     # a page with lanes of a locus' own draws them after the graph
@@ -457,19 +474,20 @@ case $fault in
   complexlit) plant "$p/PangenomeRegionBox.tsx" 'lit: panel && lit ? litRows(panel, lit, focused !== undefined) : [],' 'lit: reading?.panel ? litRows(reading.panel, graphRow(reading.panel, region.chrom), false) : [],' ;;
   onepath)
     plant "$p/pangenomeComplex.ts" '(tooManyNodesAlone(nodes) || branches === false || leavesOutMany)' '(tooManyNodesAlone(nodes))'
+    plant "$p/pangenomeComplex.ts" 'rows || reading?.branches === true' 'rows || reading !== undefined'
     plant "$p/PangenomeRegionBox.tsx" '  const asksTooFew =
-    unplaced &&' '  const asksTooFew =
+    !panel &&' '  const asksTooFew =
     false &&' ;;
   leavesout)
     plant "$p/PangenomeRegionBox.tsx" '  const asksTooFew =
-    unplaced &&' '  const asksTooFew =
+    !panel &&' '  const asksTooFew =
     false &&'
     plant "$p/PangenomeRegionBox.tsx" '      asksTooFew ||
-      (unplaced &&' '      false &&
-      (unplaced &&'
-    # SMN has no launch, and from jb2hubs 26623ec5 a window with none draws no graph at all: drawn here regardless
-    ! grep -qF 'walksUrl && open && !asksTooFew' "$p/PangenomeRegionBox.tsx" ||
-      plant "$p/PangenomeRegionBox.tsx" 'walksUrl && open && !asksTooFew' 'walksUrl && !asksTooFew' ;;
+      (!panel &&' '      false &&
+      (!panel &&'
+    # SMN has no launch, and a window with none draws no graph at all: drawn here regardless
+    plant "$p/PangenomeRegionBox.tsx" '    open &&
+    !asksTooFew' '    !asksTooFew' ;;
   laneswrong) plant "$p/pangenomeLinks.ts" 'l.walkLanesWrong &&' 'false &&' ;;
   pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
   syntenylink)
@@ -493,6 +511,42 @@ case $fault in
   complexthreads) plant "$p/PangenomeGraph.tsx" 'data.threadsShare && data.lit.length > 0 && THREADS_CAPTION' 'data.threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
         {rows.map(row => {' ;;
+  stripgone) plant "$p/PangenomeRegionBox.tsx" '  const strip = reading?.strip && (' '  const strip = reading?.strip && !region.chrom && (' ;;
+  stripbeside) plant "$p/pangenomeAnswer.ts" '  const strip =
+    listed ||
+' '  const strip =
+' ;;
+  stripwithheld) plant "$p/pangenomeAnswer.ts" '    (unplaced && !pathsHold(dataset, region)) ||
+' '' ;;
+  stripheld) plant "$p/pangenomeLoci.ts" '    pathsChecked: { start: 160_511_000, end: 160_685_000 },
+' '' ;;
+  stripreadon) plant "$p/PangenomeRegionBox.tsx" '      {widened}
+      <PangenomeDiffers' '      <PangenomeDiffers' ;;
+  stripaligned) plant "$p/pangenomeDiffersLayout.ts" "counted < panel ? ' aligned here' : ''" "''" ;;
+  stripbases) plant "$p/pangenomeDiffersLayout.ts" '((end - start) / trackPx)' '((2 * (end - start)) / trackPx)' ;;
+  stripcut) plant "$p/pangenomeDataset.ts" '  cutInCells: IMMUNOGLOBULIN_LOCI,
+' '' ;;
+  stripheight) plant "$p/pangenomeDiffersLayout.ts" '      to: tall(most[x]!),' '      to: most[x]! > 0 ? tall(most[x]! + 1) : 0,' ;;
+  stripunknown) plant "$p/pangenomeWalkForms.ts" 'unknown: noCallsIn(read, STRUCTURAL_BP, window).concat(' 'unknown: ([] as Span[]).concat(' ;;
+  stripreplaced) plant "$p/pangenomeDiffers.ts" "            ? 'unknown'
+            : 'small'" "            ? 'adds'
+            : 'small'" ;;
+  stripall) plant "$p/PangenomeDiffers.tsx" 'countedText(strip.haplotypes, panelHaplotypes)' 'countedText(464, 464)' ;;
+  stripnumber) plant "$p/pangenomeDiffersLayout.ts" "plural(haplotypes, 'haplotype')" "plural(haplotypes + 1, 'haplotype')" ;;
+  stripcopies) plant "$p/pangenomeDiffersLayout.ts" '`${copies[0]} to ${copies[1]} copies`' '`${copies[0]} to ${copies[1] + 1} copies`' ;;
+  stripplace) plant "$p/pangenomeDiffersLayout.ts" 'pixels(region, trackPx, n, LEAST_WIDE_PX)' 'pixels(
+        region,
+        trackPx,
+        { start: n.start + 500, end: n.end + 500 },
+        LEAST_WIDE_PX,
+      )' ;;
+  stripunnamed) plant "$p/pangenomeDiffers.ts" '.filter(n => n.haplotypes > 0)' '.filter(n => n.haplotypes > 50)' ;;
+  stripcard) plant "$p/PangenomeRegionBox.tsx" 'allelesTold(answer.alleles, reading.strip)' 'allelesTold(answer.alleles)' ;;
+  stripkey) plant "$p/pangenomeDiffersLayout.ts" 'bars[kind].some(b => b.to - b.from >= 1)' 'bars[kind].length > 0' ;;
+  stripnothing) plant "$p/pangenomeComplex.ts" '  rows || reading?.strip
+' '  rows
+' ;;
+  striplanes) plant "$p/pangenomeAnswer.ts" '`${length} haplotypes`' '`${length + 1} haplotypes`' ;;
   cardsalone) plant "$p/PangenomeRegionBox.tsx" '<p className="ui-note ui-refused">{shows.note}</p>' '<><p className="ui-note ui-refused">{shows.note}</p><KnownAlleles alleles={answer.alleles} /></>' ;;
   unjudged)
     plant "$p/PangenomeRegionBox.tsx" '  const graphShown =

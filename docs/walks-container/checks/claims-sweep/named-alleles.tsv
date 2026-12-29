@@ -1,0 +1,21 @@
+# The alleles that jb2hubs' human page names on its strip, from outside the page, for stripTruth.mjs to count again and to
+# say where each has to stand. The single bases and CCR5's 32 are Ensembl's places of the dbSNP records on GRCh38 (read
+# 2026-12-28), the two repeats those of the Broad's str-analysis catalog, which gnomAD genotypes. A path has no bases: that
+# those counted have the allele itself was read in their assemblies when each was listed (jb2hubs pangenomeSmallAlleles.ts).
+# from and to are 1-based, both in it. `own` is how many bases a haplotype with the allele has there, or a repeat's copies
+# on GRCh38 and its unit. `not` are those whose own reads say that they don't have it, where their assembly does
+# label	sequence	from	to	own	not	(what)
+ε4	GRCh38#0#chr19	44908684	44908684	1		rs429358
+ε2	GRCh38#0#chr19	44908822	44908822	1		rs7412
+sickle cell	GRCh38#0#chr11	5227002	5227002	1		rs334
+HbC	GRCh38#0#chr11	5227003	5227003	1		rs33930165
+C677T	GRCh38#0#chr1	11796321	11796321	1	HG01175#2	rs1801133. 17 of its 24 HiFi reads have GRCh38's base
+A1298C	GRCh38#0#chr1	11794419	11794419	1		rs1801131
+*2	GRCh38#0#chr10	94781859	94781859	1		rs4244285
+*3	GRCh38#0#chr10	94780653	94780653	1		rs4986893
+*17	GRCh38#0#chr10	94761900	94761900	1		rs12248560
+Δ32	GRCh38#0#chr3	46373453	46373484	0		rs333
+R46L	GRCh38#0#chr1	55039974	55039974	1		rs11591147
+−308A	GRCh38#0#chr6	31575254	31575254	1		rs1800629
+CAG repeat	GRCh38#0#chr4	3074877	3074933	19xCAG		HTT
+CGG repeat	GRCh38#0#chrX	147912051	147912110	20xCGG		FMR1

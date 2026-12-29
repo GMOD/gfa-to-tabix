@@ -1,17 +1,18 @@
 // cases.mjs <jb2hubs website dir>: hand-built haplotypes the page reads and hubsTruth.mjs holds, each of which
 // must be green: a true page the checker once called false, or a false one the page once printed. The page's
-// strings are rebuilt from its own modules (pangenomeWalkForms, pangenomePanels, pangenomeProse, pangenomeComplex, pangenomeMapLayout) as
-// PangenomeMap.tsx and PangenomeRegionBox.tsx lay them out, the page reading a case as a walk file whose window read
+// strings are rebuilt from its own modules (pangenomeWalkForms, pangenomePanels, pangenomeProse, pangenomeComplex, pangenomeMapLayout,
+// pangenomeDiffersLayout) as PangenomeMap.tsx, PangenomeDiffers.tsx and PangenomeRegionBox.tsx lay them out, the page reading a case as a walk file whose window read
 // is `haplotypes` and whose every other read is `wide` (else the same), which the checker takes as its own wider
 // read; no case draws a graph. A case with `list` reads a hosted list of moved copies too, made here as bgzip writes it;
 // those run where the page reads hosted lists. A case with `red` is a false page, red on that check alone. Exits 1 where any case has a red, and prints each red as "  red <check> ...".
 import { gzipSync } from 'node:zlib'
 import { OWN_LANES, pageTruth } from './hubsTruth.mjs'
 import { LAST_BLOCK, askForms, movedLines, movedUnknown } from './moved.mjs'
+import { countStrip } from './stripTruth.mjs'
 
 const dir = process.argv[2]
 const src = f => import(`${dir}/src/pangenome/${f}.ts`)
-const [wf, panels, prose, { answerParts, tooManyUnplaced }, { placement }] = await Promise.all(['pangenomeWalkForms', 'pangenomePanels', 'pangenomeProse', 'pangenomeComplex', 'pangenomeMapLayout'].map(src))
+const [wf, panels, prose, { answerParts, tooManyUnplaced }, { placement }, { barHint, barsOf, countedText, kindsSeen }] = await Promise.all(['pangenomeWalkForms', 'pangenomePanels', 'pangenomeProse', 'pangenomeComplex', 'pangenomeMapLayout', 'pangenomeDiffersLayout'].map(src))
 const gt = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/index.js`)
 const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/structuralForms.js`)
 
@@ -25,6 +26,9 @@ const many = (n, prefix, departures = [], covered = [[-100_000, 10_000_000]]) =>
 }
 const look = m => (panels.asMuchReplaced?.(m) ? 'replacement.even' : m.kind === 'replacement' || m.kind === 'net' ? 'replacement' : m.kind)
 const STATE_TITLES = { uncalled: 'Unknown here' }
+// the strip's key, each kind by the class of its marks and its words
+const STRIP_KEY = { small: ['small', 'changes under 50 bp'], inversion: ['inversion', 'inversion'], skips: ['deletion', 'skips'], adds: ['insertion', 'adds'], unknown: ['uncalled', 'unknown'] }
+const STRIP_PX = 800
 
 // a list of moved copies as bgzip writes it: rows of the stretch, the copies and the haplotypes that `many` made
 const listOf = (rows, graph = 'g') => Buffer.concat([gzipSync(`# graph:Z:${graph} reference:Z:GRCh38\n${rows.map(([stretch, copies, names]) => ['c', ...stretch.split('-'), stretch, copies, names.map(h => h.haplotype).join(' ')].join('\t')).join('\n')}\n`), LAST_BLOCK])
@@ -61,7 +65,18 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
     return { left: 100 * left, width: 100 * width }
   }
   // rows with no graph asked for, as where a window has no launch
-  const note = answerParts({ unplaced: complex, asked: !panel, pending: false }).note
+  // a page without rows has its strip, but for one with lanes of its own
+  const own = named || fold.some(([, text]) => text === OWN_LANES)
+  // nor where so many are in no row that its rows are refused
+  const strip = panel || own || complex || !forms.strip.haplotypes ? undefined : forms.strip
+  const bars = strip && barsOf(strip, { chrom: 'c', ...window }, STRIP_PX)
+  if (strip) {
+    say('span.ui-lane-name', 'Haplotypes that differ from GRCh38')
+    for (const text of [countedText(strip.haplotypes, haplotypes.length), 'none']) say('span', text)
+    say('li.ui-legend-hint', barHint({ chrom: 'c', ...window }, STRIP_PX))
+    for (const [look, words] of kindsSeen(bars).map(kind => STRIP_KEY[kind])) out.push({ place: 'li', text: words, raw: words, looks: [look] })
+  }
+  const note = answerParts({ unplaced: complex, strip: !!strip, asked: !panel, pending: false }).note
   if (note) for (const sentence of note.split(/(?<=\.) (?=[A-Z0-9])/)) say('p.ui-note', sentence)
   if (panel) {
     for (const row of panel.rows) {
@@ -73,13 +88,14 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')
   }
   for (const [place, text] of fold) say(place, text)
-  const shown = { links, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles }
+  const shown = { links, strip: strip && { width: STRIP_PX, marks: bars, names: [] }, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles }
   const placing = gt.structuralForms(haplotypes, { window, exclude: ['CHM13'] })
   const floorBp = autoFloor(window.end - window.start)
   const placedSet = new Set(placing.forms.flatMap(f => f.members))
   const read = {
     window,
     asked: window,
+    strip: strip && countStrip(haplotypes, window, 'c', new Set(), haplotypes.length),
     floorBp,
     listed,
     listUnread,
@@ -158,7 +174,7 @@ const CASES = [
   // GSTM1's departures read in three windows: its own, one whose end cuts the deletion (chr1:109,550,001-109,695,000)
   // and one starting past it (chr1:109,702,366-109,850,000); the 82's deletion and copy are one change in each. Past
   // it the 30 deleting it alone end 9 bp short of the window, in the 1 kb the graph is cut past its start, so they are
-  // in no row, and with 30 of 206 so the window's changes are not listed
+  // in no row, and with 30 of 206 so the page lists no changes
   ...[{ start: 0, end: 100_000 }, { start: 0, end: 40_000 }, { start: 48_454, end: 150_000 }].map((window, k) => ({
     name: `GSTM1's departures in its ${['own window', 'window ending in the deletion', 'window starting past the deletion'][k]}`,
     window,
@@ -223,6 +239,33 @@ const CASES = [
   // a second contig starts inside what the first skips, so both reach the rest of the skip: it is in no list, and all of it
   // is grey
   { name: 'a change that a stretch without a call overlaps', window: { start: 0, end: 100_000 }, haplotypes: [...many(250, 'REF'), ...many(20, 'DEL', [change(70_000, 72_000, 0)]), ...many(12, 'BOTH', [change(20_000, 30_000, 0)], [[-100_000, 25_000], [40_000, 10_000_000]])], says: 'unknown at 0.02 Mb' },
+  // too few make any one change for a row. By the strip's words a haplotype skips or adds by the 50 bases it is left fewer
+  // or more of, its pieces under 50 bp apart summed; one that has as many in their place, or no contig there, or two, is
+  // unknown; and a base counts it once
+  {
+    name: 'each kind of change that a strip tells apart, by too few for a row',
+    window: { start: 0, end: 20_000 },
+    haplotypes: [
+      ...many(400, 'REF'),
+      ...many(3, 'SNP', [change(500, 501, 1), change(19_999, 20_000, 1)]),
+      ...many(3, 'INDEL', [change(500, 549, 0), change(900, 900, 49)]),
+      ...many(3, 'DEL', [change(520, 570, 0), change(1500, 3000, 0)]),
+      ...many(3, 'INS', [change(560, 560, 50), change(20_000, 20_000, 300)]),
+      ...many(3, 'PIECES', [change(4000, 4020, 0), change(4060, 4090, 0), change(4200, 4200, 30), change(4249, 4249, 30)]),
+      ...many(3, 'EVEN', [change(5000, 7672, 2672), change(8000, 8030, 25), change(8060, 8090, 60)]),
+      ...many(2, 'REPEAT', [change(9000, 9055, 35)]),
+      ...many(2, 'PAIR', [change(10_000, 11_000, 0), change(11_020, 11_020, 1010)]),
+      ...many(2, 'TURN', [{ ...change(12_000, 13_000, 1000), invertedBp: 1000 }]),
+      ...many(2, 'GAP', [unknown(14_000, 15_000, 0), change(14_500, 14_501, 1)]),
+      ...many(2, 'SHORT', [], [[-100_000, 16_000]]),
+      ...many(2, 'TWO', [change(17_000, 17_001, 1)], [
+        [-100_000, 16_500],
+        [17_500, 10_000_000],
+      ]),
+      ...many(1, 'AWAY', [], []),
+    ],
+    says: 'all 430',
+  },
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a skip', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
   { name: "a locus' own lanes, where its walks would give rows", window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], named: true, fold: OWN_FOLD, links: [OWN_LINK], says: 'Changes here are not listed.' },

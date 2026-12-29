@@ -66,6 +66,5 @@ export const holdsSkip = (departures, { stretch: [start, end] }) => {
   return long.some(d => inside(d, [start, end])) || long.every(d => d.gap || d.refEnd <= start || d.refStart >= end)
 }
 
-// The page's own read of a window. Since it reads hosted lists it takes the
-// opened list before the region, undefined for a graph that has none
-export const askForms = (walkFileForms, walks, list, region) => (walkFileForms.length > 4 ? walkFileForms(walks, list, region) : walkFileForms(walks, region))
+// The page's own read of a window: the opened list, undefined for a graph that has none, and what its strip asks for
+export const askForms = (walkFileForms, walks, list, region, strip) => walkFileForms(walks, list, region, undefined, undefined, strip)

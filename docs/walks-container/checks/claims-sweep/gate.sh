@@ -1,5 +1,5 @@
 #!/bin/bash
-# gate.sh [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <jb2hubs website dir>]: the claims sweep's fast gate. Installs the
+# gate.sh [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <jb2hubs website dir>] [--only <regex>]: the claims sweep's fast gate. Installs the
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
 # Plain: the plugin's two fold routes and panbandage's, and what their hovers say of a skip and of added sequence at the
@@ -16,6 +16,9 @@
 # own changes read as the row's name; the plants moved, figure, allele and noplace break that, and the gate holds it at
 # chr7:73.08 Mb, chr2:242.0 Mb and chr22:50.78 Mb at half width, three windows whose rows once counted short (the last
 # two now too complex for the page to summarize). The sweep prints each truth check's looseness.
+# --only, with --hubs: a part of it while a page is worked on, never before a deploy. The human windows whose line in
+# gate-windows.jsonl it matches, with the plants on those windows and the plants whose names it matches, and no other
+# species' page: 'as typed|^strip' is every window of a typed gene and every plant of the strip
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 pinned() { node -p "JSON.stringify(require('$here/stack/package.json').dependencies['$1'])"; }
@@ -25,13 +28,15 @@ reader=$(pinned @gmod/gfa-tabix)
 fold=$(pinned @jbrowse/graph-fold)
 hubs=
 folded=
+only=
 while [ $# -gt 0 ]; do
   case $1 in
     --core) core="\"file:$(realpath "$2")\""; shift 2 ;;
     --reader) reader="\"file:$(realpath "$2")\""; shift 2 ;;
     --fold) fold="\"file:$(realpath "$2")\""; folded=", \"@jbrowse/graph-fold\": $fold"; shift 2 ;;
     --hubs) hubs=$(realpath "$2"); shift 2 ;;
-    *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <website dir>]" >&2; exit 2 ;;
+    --only) only=$2; shift 2 ;;
+    *) echo "usage: $0 [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <website dir>] [--only <regex>]" >&2; exit 2 ;;
   esac
 done
 for copy in hprc-v2.1-mc-grch38.gapmarks.GRCh38 hprc-v2.1-mc-grch38-f8.GRCh38; do
@@ -46,6 +51,7 @@ for f in "$here"/gate-windows-*.jsonl; do
   f=${f##*/gate-windows-}
   datasets+=("${f%.jsonl}")
 done
+[ -z "$only" ] || datasets=()
 declare -A walks_of=()
 if [ -n "$hubs" ]; then
   for id in "${datasets[@]}"; do
@@ -93,7 +99,12 @@ routes=runs,cut,website
 [ -n "$hubs" ] && routes=forms,graph
 started=$(date +%s)
 status=0
-JB2HUBS=$hubs ROUTES=$routes WINDOWS=$here/gate-windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
+windows=$here/gate-windows.jsonl
+if [ -n "$only" ]; then
+  windows=$work/only.windows.jsonl
+  grep -E -- "$only" "$here/gate-windows.jsonl" > "$windows" || { echo "claims gate: no window matches $only" >&2; exit 2; }
+fi
+JB2HUBS=$hubs ROUTES=$routes WINDOWS=$windows node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1000 "$work/gate.jsonl" > "$work/gate.log" 2>&1 || status=$?
 # with --hubs, hand-built haplotypes that must hold (cases.mjs): pages the checker once called false and false
 # pages the page once printed
 if [ -n "$hubs" ]; then
@@ -110,7 +121,7 @@ if [ -n "$hubs" ]; then
     [ "${swept[$id]}" = 0 ] || status=${swept[$id]}
   done
 fi
-grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
+grep '^number-bearing templates\|^looseness \|^strips: ' "$work/gate.log" || true
 tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
 [ "$status" = 0 ] || reds "$work/gate.jsonl" | sed 's/^/red: /'
@@ -127,8 +138,11 @@ copy_tree() {
   [ ! -d "$hubs/hubtools/src" ] || { mkdir -p "$1/hubtools" && cp -a "$hubs/hubtools/src" "$1/hubtools/src"; }
   ln -s "$hubs/node_modules" "$1/node_modules"
 }
+# whether --only leaves a plant, by its name and its window
+chosen() { [ -z "$only" ] || [[ $1 =~ $only ]] || grep -qF "\"id\":\"$2\"" "$windows"; }
 plant() {
   local name=$1 fault=$2 route=$3 zoom=$4 w=$5
+  chosen "$name" "$w" || return 0
   shift 5
   local dir=$hubs env=()
   if [[ $fault == env:* ]]; then
@@ -161,6 +175,7 @@ plant() {
 # <name> <fault> <check>: a plant the hand-built cases (cases.mjs) must go red on, on that check
 caseplant() {
   local name=$1 fault=$2 key=$3 dir=$work/plant-$1 got=0 hit=
+  chosen "$name" 'none, but a case' || return 0
   mkdir -p "$dir"
   copy_tree "$dir"
   bash "$here/hubs-plant.sh" "$dir" "$fault" > /dev/null
@@ -331,6 +346,21 @@ if [ -n "$hubs" ]; then
   twoplaces=GRCh38#0#chr14:23970445-24018044
   # what runs past this window's start is a stretch without a call alone
   copypast=GRCh38#0#chrX:104010000-104050000
+  # genes as a reader types them, 10 kb on either side: no row, and the strip in their place
+  apoe=GRCh38#0#chr19:44895796-44919393
+  htt=GRCh38#0#chr4:3064680-3253960
+  brca1=GRCh38#0#chr17:43034294-43180327
+  gstm1=GRCh38#0#chr1:109676788-109703745
+  esr1=GRCh38#0#chr6:151646671-152139619
+  lpa=GRCh38#0#chr6:160521481-160674275
+  # one whose changes run past it, and one where 122 haplotypes are aligned
+  gh1=GRCh38#0#chr17:63907202-63928839
+  nphp1=GRCh38#0#chr2:110113347-110215013
+  # and three with neither: NTAN1, whose rows are refused, ADAM6, in the heavy chain's locus, whose rows are too, and
+  # ZNF280B, in the lambda chain's, whose are not
+  znf280b=GRCh38#0#chr22:22474420-22519154
+  ntan1=GRCh38#0#chr16:15027856-15066074
+  adam6=GRCh38#0#chr14:105959728-105982269
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -370,7 +400,7 @@ if [ -n "$hubs" ]; then
   # "Graph of Chr3:2216251-2238750."), where HPRC's heading and alt text carry a title and lit rows
   HUBS_DATASET=arabidopsis WALKS=${walks_of[arabidopsis]:-} page liveregion liveregion "TAIR10#0#Chr3:2205000-2250000" region
   HUBS_DATASET=arabidopsis WALKS=${walks_of[arabidopsis]:-} page altregion altregion "TAIR10#0#Chr3:2205000-2250000" region
-  plant regionwide regionwide forms on "$chr2" 'forms|page|page:region-wide'
+  plant regionwide regionwide forms on "$esr1" 'forms|page|page:region-wide'
   page placewords placewords "$fcgr" row-name
   page edgewords edgewords "$gstm1end" row-name
   page hoverwide hoverwide "$chr4" row-sizes
@@ -450,6 +480,30 @@ if [ -n "$hubs" ]; then
   page referencegap referencegap "$refn" row-members
   # nor is a window with no row one where they are alike
   page gappedalike gappedalike "$scattered" complex
+  # the strip that a page has where it lists no rows, and only there, but for the immunoglobulin loci, and where the rows
+  # are refused only at the loci whose paths were held to the assemblies: each bar as tall as
+  # those that differ, those unknown apart, what is as long as GRCh38's own no change, and each allele that the page names
+  # there and with the number that has it. GSTM1's lanes, which stand without rows
+  page stripgone stripgone "$apoe" strip-shown
+  page stripbeside stripbeside "$chr4" strip-shown
+  page stripwithheld stripwithheld "$ntan1" strip-shown
+  page stripheld stripheld "$lpa" strip-shown
+  page stripreadon stripreadon "$gh1" region-widened
+  page stripaligned stripaligned "$nphp1" strip-number
+  page stripbases stripbases "$apoe" strip-bases
+  page stripcut stripcut "$znf280b" strip-shown
+  page stripheight stripheight "$apoe" strip-height
+  page stripunknown stripunknown "$gstm1" strip-height
+  page stripreplaced stripreplaced "$lpa" strip-height
+  page stripall stripall "$apoe" strip-number
+  page stripnumber stripnumber "$apoe" strip-number
+  page stripcopies stripcopies "$htt" strip-number
+  page stripplace stripplace "$apoe" strip-place
+  page stripunnamed stripunnamed "$apoe" strip-named
+  page stripcard stripcard "$apoe" strip-card
+  page stripkey stripkey "$brca1" strip-key
+  page stripnothing stripnothing "$gstm1" complex-alone
+  page striplanes striplanes "$gstm1" row-lanes
   # every row drawn where there are at most COMPLETE_PANEL_SIZE
   caseplant capcliff capcliff rows-drawn
   # a place a haplotype passes twice has no call
@@ -457,11 +511,11 @@ if [ -n "$hubs" ]; then
   # rows and graph withheld apart (complexOf). Rows refused where a tenth are in no row shown: the message missing at
   # UGT2B17 shifted left and at chr8:0.2 Mb, where only haplotypes its forms hold but its rows do not trip it, shown
   # at chr4, and rows beside it at chr16. Beside rows the graph is drawn unless refused, over 25 nodes or not (KIR):
-  # rows withheld for its nodes, or the graph withheld. A refused graph taken for one that failed (AMY1). With rows
-  # refused, no graph the page asks for and must not draw, of 42 nodes (chr1:146.95 Mb), no row lit and no caption of
+  # rows withheld for its nodes, or the graph withheld. A refused graph taken for one that failed (AMY1). Without
+  # rows, no graph the page asks for and must not draw, of 42 nodes (chr1:146.95 Mb), no row lit and no caption of
   # lit threads (chr8:0.2 Mb), no graph of one path (chr22:32.13 Mb) or of under nine tenths of those aligned (SMN), and
   # no Multiway synteny link, pointer or allele card. The two gate
-  # windows that draw a graph beside the message (chr8:0.2 Mb, chr22:50.79 Mb at half width) have every haplotype
+  # windows that draw a graph on a page without rows (chr8:0.2 Mb, chr22:50.79 Mb at half width) have every haplotype
   # read whole, so a graph drawing one not read whole (complexcut) is unplanted
   page complexunplaced complexunplaced "$ugt2b17left" complex
   page complexforms complexforms "$chr8" complex
@@ -492,7 +546,8 @@ if [ -n "$hubs" ]; then
   # nor is a row left out that is drawn unknown up to an edge and whose haplotypes have a call there
   ! grep -qF 'reachesEdge(m.own' "$hubs/src/pangenome/pangenomeAnswer.ts" ||
     page edgeshared edgeshared "$kirhalf" lanes-rows
-  page pointer pointer "$chr16" removed
+  page pointer pointer "$adam6" removed
+  page cardsalone cardsalone "$ugt2b17left" complex-rows
   page onepath onepath "$straight" complex-graph
   page leavesout leavesout "$smn" complex-graph
   # an inversion's row held as any other
@@ -522,10 +577,10 @@ if [ -n "$hubs" ]; then
   page unjudged unjudged "$chr4" graph-unlit
   page rowswait rowswait "$chr4" rows-shown
   page cutwording cutwording "$chr4" removed
-  page cardsalone cardsalone "$ugt2b17left" complex-rows
   # <id> <plant args>: a plant on that dataset's page and walk file, where the page has the dataset
   on() {
     local id=$1 was=${WALKS-}
+    [ -z "$only" ] || return 0
     shift
     export HUBS_DATASET=$id WALKS=${walks_of[$id]}
     plant "$1" "$2" forms off "$3" "forms|page|page:$4"
@@ -582,5 +637,5 @@ if [ -n "$hubs" ]; then
     others+=" and $(grep -c . "$here/gate-windows-$id.jsonl") of $id's"
   done
 fi
-echo "claims gate: sweep exit $status over $(grep -c . "$here/gate-windows.jsonl") windows$others on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
+echo "claims gate${only:+, only $only}: sweep exit $status over $(grep -c . "$windows") windows$others on $routes in $(( $(date +%s) - started )) s; every plant red on its own check: $([ "$planted" = 1 ] && echo yes || echo no); files in $work"
 [ "$status" = 0 ] && [ "$planted" = 1 ]
