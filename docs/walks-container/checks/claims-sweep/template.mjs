@@ -73,12 +73,23 @@ function rowName(text, t) {
   return agrees && parsed ? `{changes}${tail ? ', and {n} more changes' : ''}${among}` : undefined
 }
 
+// a lane's heading, in the fold's frame: its row's name, how many haplotypes the row has where it has more than one, and
+// the one drawn
+export const LANE = 'frame lane'
+const LANE_TAIL = /(?: · ([\d,]+) haplotypes)? · \S+$/
+function laneHeading(text, template) {
+  const [tail = '', count] = LANE_TAIL.exec(text) ?? []
+  const name = text.slice(0, text.length - tail.length)
+  const row = rowName(name, template(name)) ?? listed(template(name))
+  return tail === '' || (count !== undefined && number(count) < 2) ? undefined : `${row}${template(tail)}`
+}
+
 export const pageTemplate = (place, text, template) => {
   const t = template(text)
   return `[${place}] ${
     place.startsWith('span.ui-mark')
       ? t
-      : ((ROW_PLACES.has(place) ? rowName(text, t) : undefined) ?? listed(t))
+      : ((ROW_PLACES.has(place) ? rowName(text, t) : place === LANE ? laneHeading(text, template) : undefined) ?? listed(t))
   }`
 }
 

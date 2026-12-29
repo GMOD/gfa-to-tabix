@@ -38,6 +38,8 @@
 # or in the walk file passes both. The ground standard is raw vg-deconstruct VCF (AT plus genotypes), which the rows are not held
 # to, on purpose (agent-docs/reference/claims-sweep.md). Each count is held between a strict and a loose reading; the
 # sweep prints per check how many claims had both bounds equal and the median and most (most - least) / stated.
+# "[frame lane]" is a lane's heading in the fold "One haplotype of each row", which draws in a frame of its own, off the
+# frame's url: its row's name, how many haplotypes the walk file has in the row, and the one drawn (pageRows).
 # A template is number-bearing where it holds {n}, {bp}, {p}, {change} or {range} (template.mjs numbered). A sweep
 # fails on a page template seen with a number whose holds is none. The third column says whether the words name the
 # drawn window ("here"), not whether the template holds a number: "[li] longer sequence here" and "Narrow it to map
@@ -363,6 +365,13 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [summary] One haplotype of each common arrangement	hubs-graph	no	none	
 [span] Reading the lanes…	hubs-graph	no	none	
 [iframe.ui-lanes-frame@title] Haplotype lanes	hubs-graph	no	none	
+[frame lane] Reference: {reference}	hubs-lane	no	none	checkPangenomeGraphs
+[frame lane] {changes} · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] {changes} · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] {changes}, and {n} more changes · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] {changes}, and {n} more changes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] No change of {bp} or more · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[frame lane] No change of {bp} or more · {hap}	hubs-lane	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [p.ui-hint] The rows are the common arrangements; rarer ones, and assemblies split across contigs, are not shown.	hubs-graph	no	none	
 [p.ui-hint] Bands join stretches that align closely: pink in the same direction, blue in the opposite one.	hubs-graph	no	none	
 [p.ui-hint] Blue does not prove an inversion, and its absence does not rule one out, because copies within a row face both ways.	hubs-graph	no	none	
@@ -590,9 +599,12 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] Read from each haplotype's walk through the graph	hubs-method	no	none	
 [dt] Left out	hubs-method	no	none	
 [dd] {sample}, a second reference; at CFH / CFHR, {n} haplotypes the graph draws wrongly; at HP, {n} haplotypes the graph draws wrongly; at PGA{n}/{n}/{n}, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
+[dd] {sample}, a second reference; at CFH / CFHR, {n} haplotypes the graph draws wrongly and {n} whose assembly is misjoined there; at HP, {n} haplotypes the graph draws wrongly; at PGA{n}/{n}/{n}, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dd] at Cyp28d1, {n} haplotypes the graph draws wrongly; at Cyp6g1, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dd] at GL7 / GW7, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dt] Rows	hubs-method	no	none	
+[dt] Lanes	hubs-method	no	none	
+[dd] One canonical coding model per gene: GENCODE v48's on GRCh38, CAT's by the same rules on each haplotype, and JHU's Liftoff of RefSeq on {sample}; a gene that CAT left out is added only where the haplotype's own sequence has it whole	hubs-method	no	none	
 [dt] Terms	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38	hubs-method	no	none	
 [dd] A haplotype is one assembled copy of a genome; unknown means its walk does not cover that stretch of GRCh38, or crosses a gap in the assembly, a gap in GRCh38 or a part of the assembly that the graph left out	hubs-method	no	none	

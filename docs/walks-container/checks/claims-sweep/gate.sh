@@ -486,6 +486,9 @@ if [ -n "$hubs" ]; then
   page edgelane edgelane "$nphp1" lanes-edge
   page edgelanefold edgelane "$defb" lanes-edge
   page lanegone lanegone "$chr4" lanes-rows
+  # its heading counts the haplotypes of its row
+  ! grep -qF '${alike} haplotypes' "$hubs/src/pangenome/pangenomeLinks.ts" ||
+    page lanecount lanecount "$chr4" row-lane
   # nor is a row left out that is drawn unknown up to an edge and whose haplotypes have a call there
   ! grep -qF 'reachesEdge(m.own' "$hubs/src/pangenome/pangenomeAnswer.ts" ||
     page edgeshared edgeshared "$kirhalf" lanes-rows

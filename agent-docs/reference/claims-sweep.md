@@ -258,6 +258,11 @@ haplotype's other copy, 4 Mb away. Each other row has its lane, up to ten
 (`lanes-rows`, `lanegone`), one whose grey alone is drawn up to the edge too
 (`edgeshared`): at KIR, chr19:54,754,089-54,868,515, 14 haplotypes unknown at one
 base were drawn unknown from the edge 417 bp before it, and had no lane.
+Each lane's heading is its row's name, how many haplotypes the walk file has in
+that row, and the one drawn, "−α3.7 · 29 haplotypes · HG00642#2" (`row-lane`,
+`lanecount`). It is the one place the page counts a row. The lanes draw in a
+frame of their own, which the gate doesn't run, so it reads the headings off the
+frame's address and lists them as `[frame lane]`.
 
 Where too few share a stretch without a call for a row, and no row shows, each is in
 none, so the page says "Changes here are not listed." once they are a tenth of

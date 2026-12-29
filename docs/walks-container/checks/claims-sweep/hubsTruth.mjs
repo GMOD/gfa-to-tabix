@@ -31,7 +31,8 @@
 // list less those left out, first where anyone is in it and not drawn where
 // nobody is; a list holding an inversion is a row like any
 // other. The page states no count or share of haplotypes, no headline or
-// reading sentence and no allele carriers (removedClaims fails on any). Where
+// reading sentence and no allele carriers (removedClaims fails on any), but for
+// a lane's heading, which counts its row (row-lane). Where
 // it cannot list a window's changes (complexOf: a tenth or more of the
 // haplotypes aligned there in no row it would show) it says so, shows no row
 // and no link to Multiway synteny, and shows the graph only where it reads
@@ -39,6 +40,7 @@
 // sequences in jb2hubs' build, and their link may stand there (ownLanes).
 
 import { holdsSkip } from './moved.mjs'
+import { LANE } from './template.mjs'
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
@@ -1251,7 +1253,21 @@ export function pageTruth(strings, read, shown = {}) {
   const unknownToEdge = h => (L.noCalls.get(h) ?? [[window.start, window.end]]).filter(([a, b]) => a <= window.start || b >= window.end)
   const walkLanes = (shown.lanes ?? []).filter(l => l.track === shown.walkLanes)
   const laned = (shown.rows ?? []).filter(r => r.members.every(h => unknownToEdge(h).length === 0))
-  for (const { where, lanes } of walkLanes) {
+  // the row a haplotype is in, by the walk file, and its name as the map prints it
+  const rowWith = h => {
+    const group = L.groups.find(g => g.haplotypes.includes(h))
+    const i = (shown.rows ?? []).findIndex(r => r.members.includes(h))
+    return { name: model.rows[i]?.nameRaw, held: (group?.haplotypes ?? []).filter(x => group.key !== '' || !L.leftOut.has(x)).length }
+  }
+  for (const { where, lanes, headings } of walkLanes) {
+    // each lane's heading: its row's name, how many haplotypes are in the row where there is more than one, and the one drawn
+    for (const [i, heading] of (headings ?? []).entries()) {
+      const h = lanes[i]
+      const { name, held } = rowWith(h)
+      const said = heading.replace(/\s+/g, ' ')
+      const count = /· ([\d,]+) haplotypes ·/.exec(said)?.[1]
+      check('row-lane', said, h, said === [name, ...(held > 1 ? [`${held} haplotypes`] : []), h].join(' · '), [`${where}: ${held} haplotypes in the row "${name}" of ${h}`], count && [number(count), held, held], strings.filter(s => s.place === LANE && s.raw === said))
+    }
     const short = lanes.filter(h => unknownToEdge(h).length > 0)
     check('lanes-edge', where, 'lanes', short.length === 0, [`${short.length} of its ${lanes.length} of a haplotype unknown up to an edge of ${window.start}-${window.end}${short.length ? `: ${short.slice(0, 3).map(h => `${h} over ${unknownToEdge(h).map(s => s.join('-')).join(', ')}`).join('; ')}` : ''}`])
     const bare = laned.filter(r => lanes.filter(h => r.members.includes(h)).length !== 1)
@@ -1263,7 +1279,7 @@ export function pageTruth(strings, read, shown = {}) {
   // each size the page states as its floor ("under 1 kb", "1 kb or more") is
   // the read's floor, written as the page writes sizes, to two figures
   const floorSaid = floor >= 1e6 ? `${Number((floor / 1e6).toPrecision(2))} Mb` : floor >= 1000 ? `${Number((floor / 1000).toPrecision(2))} kb` : `${floor} bp`
-  const floorTexts = [...model.rows.flatMap(r => [{ text: r.about }, ...(r.name === undefined ? [] : [{ text: r.name }])]), ...model.live.map(text => ({ text })), ...model.hints.map(text => ({ text }))]
+  const floorTexts = [...model.rows.flatMap(r => [{ text: r.about }, ...(r.name === undefined ? [] : [{ text: r.name }])]), ...model.live.map(text => ({ text })), ...model.hints.map(text => ({ text })), ...strings.filter(s => s.place === LANE).map(s => ({ text: s.text, on: [s] }))]
   for (const { text, on } of floorTexts) {
     for (const m of text.matchAll(/\b(?:under|of) ([\d.]+ (?:bp|kb|Mb))(?: or more)?\b/g)) if (/under|or more/.test(m[0])) check('floor', text, 'floor', m[1] === floorSaid, [`floor ${floorSaid}`], [floor, floor, floor], on)
   }

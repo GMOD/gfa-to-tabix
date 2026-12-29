@@ -92,6 +92,7 @@
 #   edgelane      a lane for a row that is unknown up to an edge of the window, where the lane ends or is another copy
 #   lanegone      no lane for the first of the other rows
 #   edgeshared    a row has no lane where its grey is drawn up to an edge, though its haplotypes have a call there
+#   lanecount     a lane's heading counts one haplotype more than its row has
 # and, each a first row that is not exactly the haplotypes with no change of the floor or more:
 #   netonly       a run listed only where it nets or turns the floor: chr2:242.03 Mb's 8 that replace 1 kb by 58 bp in
 #                 pieces each under it back in "No change of 1 kb or more"
@@ -236,6 +237,7 @@ case $fault in
     fi
     ;;
   edgeshared) plant "$p/pangenomeAnswer.ts" 'reachesEdge(m.own ?? m, region)' 'reachesEdge(m, region)' ;;
+  lanecount) plant "$p/pangenomeLinks.ts" '`${alike} haplotypes`' '`${alike + 1} haplotypes`' ;;
   lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
   noplace) plant "$p/pangenomePanels.ts" 'return r && repeated(held)(name)' 'return r && false && repeated(held)(name)' ;;
   rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;

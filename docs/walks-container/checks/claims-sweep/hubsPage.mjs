@@ -11,11 +11,12 @@
 //   hubtools/hubPath            a workspace package outside website/src; it
 //                               names only a GenArk hub's config url
 //   PangenomeLanesFold.tsx      itself, noting what lanes the page gives it,
-//                               which a closed fold draws nothing of
+//                               which it draws in a frame of their own
 // Collected, each sentence apart: the text of each element (strong, em, b, i
 // and code joined into their parent's), its title, aria-label, alt and
 // placeholder, each with its place (tag, first class and a change mark's kind,
-// aria-live or role), and the text and title of the drawing's SVG. Left out:
+// aria-live or role), the text and title of the drawing's SVG, and the heading
+// of each lane that the fold frames, off the frame's url (LANE). Left out:
 // the question form above the answer (div.ui-form), which names no read. Not
 // rendered: a clicked row, the loading states ("Reading…", "Cutting … of the
 // graph…", "Redrawing…"), the box's error line, a drawing's timeout, and the
@@ -28,6 +29,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { loopGenes } from './loopGenes.mjs'
+import { LANE } from './template.mjs'
 
 const STUBS = {
   swr: `export const LIVE_QUERY = {}
@@ -222,16 +224,19 @@ const naming = (answer, contig, countedChanges, references) => {
 }
 
 // the haplotypes whose lanes the page opens: those that its fold frames, by the frame's own query, and those that its link
-// into JBrowse keeps, by the session's track of lanes. Each with that track, since a locus can have lanes of its own
+// into JBrowse keeps, by the session's track of lanes. Each with that track, since a locus can have lanes of its own, and
+// with the lanes' headings, the frame's with the reference's. A page of before jb2hubs' lanes-open branch names no
+// reference in the frame's url and says "1 of 29" in a heading, which is left unread
 const LANES_LINK = /^Multiway synteny/
 function lanesOpened(fold, links) {
   const framed = fold && new URL(fold.src, 'https://page/').searchParams
+  const reference = framed?.get('reference') ?? undefined
   const { search, hash } = new URL(links.find(l => LANES_LINK.test(l.text))?.href ?? 'https://page/')
   const session = new URLSearchParams(search || hash.slice(1)).get('session') ?? ''
   const track = session.startsWith('spec-') ? JSON.parse(session.slice('spec-'.length)).views.flatMap(v => v.tracks).find(t => t.type === 'MultiWaySyntenyDisplay') : undefined
   return [
-    ...(framed ? [{ where: fold.title, track: framed.get('track'), lanes: framed.getAll('lane') }] : []),
-    ...(track ? [{ where: 'Multiway synteny ↗', track: track.trackId, lanes: track.rows?.kept ?? [] }] : []),
+    ...(framed ? [{ where: fold.title, track: framed.get('track'), lanes: framed.getAll('lane'), headings: reference && framed.getAll('label'), reference }] : []),
+    ...(track ? [{ where: 'Multiway synteny ↗', track: track.trackId, lanes: track.rows?.kept ?? [], headings: reference && (track.rows?.kept ?? []).map(h => track.rows.labels?.[h] ?? h) }] : []),
   ]
 }
 
@@ -340,6 +345,10 @@ export async function hubsPage(dir, walksPath) {
     // each row's members and marks as the page holds them, which no string
     // shows, for the member check
     const panel = answer.reading?.panel
+    const lanes = lanesOpened(state.fold, links(markup))
+    const walkLanes = dataset.graphBrowser?.haplotypeLanesTrackId
+    const spaced = text => text.replace(/\s+/g, ' ')
+    const headings = lanes.filter(l => l.where === state.fold?.title && l.track === walkLanes).flatMap(l => (l.reference ? [{ place: LANE, raw: l.reference, text: l.reference.replace(dataset.reference.label, '{reference}') }, ...l.headings.map(spaced).map(raw => ({ place: LANE, raw, text: named(raw, LANE) }))] : []))
     return {
       rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })),
       alleles: answer.alleles ?? [],
@@ -349,15 +358,15 @@ export async function hubsPage(dir, walksPath) {
       swatches: drawing.data?.lit ?? [],
       links: links(markup),
       // the lanes it opens, and the track of those read off the walks
-      lanes: lanesOpened(state.fold, links(markup)),
-      walkLanes: dataset.graphBrowser?.haplotypeLanesTrackId,
+      lanes,
+      walkLanes,
       refName: w.refName,
       // whether the page says of a locus here that lanes read off the walks would join the wrong copies
       lanesWrong: dataset.loci.some(l => l.walkLanesWrong && l.chrom === contig && l.start < answer.region.end && answer.region.start < l.end),
       genes: answer.genes ?? [],
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,
-      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))),
+      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))).concat(headings),
     }
   }
 }
