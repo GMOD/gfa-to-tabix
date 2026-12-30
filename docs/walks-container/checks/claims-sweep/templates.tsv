@@ -359,70 +359,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.inversion@title] {bp} inversion, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [li] duplicated stretch	hubs-legend	no	none	
 [li] inversion	hubs-legend	no	none	
-# The strip of a page without rows (stripTruth.mjs), and the title of the lanes that GSTM1's page has without rows
-[span.ui-lane-name] Haplotypes that differ from GRCh38	hubs-strip	yes	none	
-[span.ui-lane-name] Haplotypes that differ from TAIR10.{n}	hubs-strip	yes	none	
-[span.ui-lane-name] Haplotypes that differ from canFam4	hubs-strip	yes	none	
-[span.ui-lane-name] Haplotypes that differ from dm6	hubs-strip	yes	none	
-[span.ui-lane-name] Haplotypes that differ from AGIS-{n}	hubs-strip	yes	none	
-[span] all {n}	hubs-strip	yes	truth:pageStrip	
-[span] all {n} aligned here	hubs-strip	yes	truth:pageStrip	
-[li.ui-legend-hint] Each bar is the most changed of about {n} bases	hubs-strip	yes	truth:pageStrip	
-[span] none	hubs-strip	no	none	
-[li] changes under {bp}	hubs-strip	no	truth:pageStrip	
-[span.ui-differs-name] {small allele} · {n} haplotypes	hubs-strip	yes	truth:pageStrip	
-[span.ui-differs-name] {small allele} · {n} haplotype	hubs-strip	yes	truth:pageStrip	
-[span.ui-differs-name] {small allele} · {n} to {n} copies	hubs-strip	yes	truth:pageStrip	
-[summary] Genes on {n} haplotypes	hubs-graph	yes	truth:pageRows	
-[summary] Genes on one haplotype	hubs-graph	yes	none	
-# and the cards of the alleles it names, and SMN's, whose window has a strip where it is not the example
-[a] Lorson et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Hendrickson et al.	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, J Med Genet	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] {gene} and SMN2 encode the same protein.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Losing {gene} from both chromosomes causes spinal muscular atrophy, and SMN2 does not fully make up for it, because one base in its exon {n} makes many of its transcripts skip that exon.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Published estimates put carriers, who have one chromosome without a working {gene}, at {n} in {n} to {n} in {n} people.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Some chromosomes carry {gene} twice.	hubs-allele	no	consistency:pageAlleles	
-[a] Benn et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Corder et al.	hubs-allele	no	consistency:pageAlleles	
-[a] De Morais et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Frosst et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Fu et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Kato et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Modiano et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Rubinsztein et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Samson et al.	hubs-allele	no	consistency:pageAlleles	
-[a] Sim et al.	hubs-allele	no	consistency:pageAlleles	
-[a] de Morais et al.	hubs-allele	no	consistency:pageAlleles	
-[a] van der Put et al.	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, Cell	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, Clin Pharmacol Ther	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, J Am Coll Cardiol	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, J Biol Chem	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, Mol Pharmacol	hubs-allele	no	consistency:pageAlleles	
-[a] {n}, Nat Rev Dis Primers	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A change in front of the gene that makes it more active.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A change in front of the gene.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] A {n}-base deletion that leaves the receptor without function.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Fragile X syndrome comes from a much longer run of this repeat.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38 has {n}.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] GRCh38 has ε{n}, neither ε{n} nor ε{n}.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Huntington's disease comes from a longer run of this repeat, {n} copies or more, though some people with {n} to {n} stay well into old age.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] In Burkina Faso one copy lowered the risk of clinical malaria by {p}%, and two by {p}%.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] In a human B cell line it switched a test gene on much more strongly than the common base does.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Across three studies their risk of ischaemic heart disease was {p}% lower.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] In two studies of people in Copenhagen, carriers had {p}% to {p}% less LDL cholesterol.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] In {n} families with late-onset Alzheimer's disease, more copies of ε{n} went with a higher risk and an earlier start: the mean age fell from {n} to {n}.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] It makes the enzyme less active and less stable to heat.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] One changed base turns a glutamic acid of β-globin into valine.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] People with two copies break down omeprazole faster.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] People with two copies have more homocysteine in their blood.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Red cells full of this haemoglobin turn sickle-shaped and break, while one copy protects against severe malaria.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] The base beside sickle cell's turns the same glutamic acid of β-globin into lysine.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] Unaffected people had {n} to {n} copies, and in fragile X families runs of {n} to over {n} could grow longer from mother to child.	hubs-allele	no	consistency:pageAlleles	
-[p.ui-allele] White blood cells of a person with two copies were highly resistant to HIV-{n}.	hubs-allele	no	consistency:pageAlleles	
 [button.ui-chip-btn] {hap}	hubs-graph	no	none	
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
+[summary] Genes on {n} haplotypes	hubs-graph	yes	truth:pageRows	
+[summary] Genes on one haplotype	hubs-graph	yes	none	
 [summary] One haplotype of each row	hubs-graph	no	none	
 [summary] One haplotype of each common arrangement	hubs-graph	no	none	
 [span] Reading the lanes…	hubs-graph	no	none	
@@ -665,8 +605,6 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [dd] at Cyp28d1, {n} haplotypes the graph draws wrongly; at Cyp6g1, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dd] at GL7 / GW7, {n} haplotypes the graph draws wrongly	hubs-method	no	none	
 [dt] Rows	hubs-method	no	none	
-[dt] Without rows	hubs-method	no	none	
-[dd] How many haplotypes differ from GRCh38 at each base; one with other sequence in place of a stretch skips if that is shorter, adds if it is longer, and is unknown if it is about as long, since a walk has lengths and no bases	hubs-method	no	none	
 [dt] Lanes	hubs-method	no	none	
 [dd] One canonical coding model per gene: GENCODE v48's on GRCh38, CAT's by the same rules on each haplotype, and JHU's Liftoff of RefSeq on {sample}; a gene that CAT left out is added only where the haplotype's own sequence has it whole	hubs-method	no	none	
 [dt] Terms	hubs-method	no	none	

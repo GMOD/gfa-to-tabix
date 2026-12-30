@@ -14,8 +14,6 @@ import { join } from 'node:path'
 import { hubsPage } from './hubsPage.mjs'
 import { askForms, movedLines, movedUnknown } from './moved.mjs'
 import { joinedOf, movedMarked, movedPieces, reachOf, spansAtMost, unknownMarked, wholeRun } from './hubsTruth.mjs'
-import { countStrip, pathHaplotypes } from './stripTruth.mjs'
-import { walkPaths } from './walkPaths.mjs'
 import { foldScope } from './zoom.mjs'
 
 // A list of stretches of a walk file's reference, by its sample and sequence
@@ -45,15 +43,14 @@ export async function hubs(dir, walksPath) {
   const core = p => import(`${dir}/node_modules/@jbrowse/bandage-core/dist/${p}.js`)
   const gt = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/index.js`)
   const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/structuralForms.js`)
-  const [walkForms, prose, windows, { namedPlaces }] = await Promise.all(['pangenomeWalkForms', 'pangenomeProse', 'pangenomeWindow', 'pangenomeKnownAlleles'].map(src))
+  const [walkForms, prose, windows] = await Promise.all(['pangenomeWalkForms', 'pangenomeProse', 'pangenomeWindow'].map(src))
   const file = new gt.WalkFile({ walksPath })
   const page = await hubsPage(dir, walksPath)
-  const pathsOver = walkPaths(walksPath)
 
   // The dataset's hosted list of moved copies, where it has one: read here by
   // moved.mjs, and by the page's own reader from the same bytes. `unread` says
   // why this file refuses it
-  const { movedCopiesUrl, knownAlleles = [] } = (await src('pangenomeDataset')).PANGENOME_DATASETS.find(d => d.id === (process.env.HUBS_DATASET ?? 'hprc')) ?? {}
+  const { movedCopiesUrl } = (await src('pangenomeDataset')).PANGENOME_DATASETS.find(d => d.id === (process.env.HUBS_DATASET ?? 'hprc')) ?? {}
   const bytes = movedCopiesUrl && listBytes(movedCopiesUrl)
   const listOf = async () => {
     const list = await bytes
@@ -124,9 +121,9 @@ export async function hubs(dir, walksPath) {
       // checker's do not use
       getFormsForRange: (chrom, start, end, opts) => file.getFormsForRange(chrom, start, end, opts),
     }
-    // what the page asks its reader for its strip with, which hubsPage.mjs holds it to
-    const stripAsked = { misread: [], named: namedPlaces(knownAlleles, w.refName.split('#').at(-1)) }
-    const forms = { ...(await askForms(walkForms.walkFileForms, seen, pageList, region, stripAsked)), stripAsked }
+    const forms = walkForms.walkFileForms
+      ? await askForms(walkForms.walkFileForms, seen, pageList, region)
+      : walkForms.formsOfWalks((read.haplotypes = await file.getFormsForRange(w.refName, w.start, w.end)), { start: w.start, end: w.end })
     // the window as the reader answered it, not the page's forms.widened
     const window = read.start === undefined ? (forms.widened ?? { start: w.start, end: w.end }) : { start: read.start, end: read.end }
     const departures = await marked(w.refName, read.haplotypes, window.start, window.end)
@@ -185,16 +182,6 @@ export async function hubs(dir, walksPath) {
       haplotypes: result.forms.flatMap(f => f.members),
       leftOutTitle: undefined,
       pastEdgeRow: result.pastEdge ?? [],
-      // what the page's strip has to be, counted from each haplotype's path, where it shows one
-      countStrip: async () => {
-        const { paths } = await pathsOver(w.refName, window.start, window.end)
-        const { haplotypes: everybody } = await file.getHeader()
-        const own = pathHaplotypes(paths)
-        const known = await marked(w.refName, own, window.start, window.end)
-        // the haplotypes whose contigs turn round or go back there, as gfa-tabix reads them
-        const rest = [...departures.keys()].filter(h => paths.has(h) && !known.has(h))
-        return countStrip([...own.map(h => ({ ...h, departures: known.get(h.haplotype) })), ...rest.map(h => ({ haplotype: h, departures: departures.get(h), covered: covered.get(h) }))], window, w.refName, new Set(rest), everybody.filter(h => !h.startsWith('CHM13#')).length)
-      },
     }
   }
 

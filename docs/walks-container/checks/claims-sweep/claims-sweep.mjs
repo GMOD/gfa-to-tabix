@@ -544,7 +544,7 @@ const unlisted = new Map()
 // a page string whose template says a page check holds it, where that check
 // gave no verdict on it: a check that stopped reading its text fails the
 // sweep
-const PAGE_FAMILY = { pageRows: 'pageRows', pageComplex: 'pageComplex', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged', pageGraph: 'pageGraph', pageStrip: 'pageStrip' }
+const PAGE_FAMILY = { pageRows: 'pageRows', pageComplex: 'pageComplex', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged', pageGraph: 'pageGraph' }
 const unjudged = new Map()
 const unverdicted = (id, strings, held) => {
   for (const s of strings) {
@@ -647,8 +647,6 @@ const zoomReads = async (route, id, w, lit, a, belowBp, sequence) => {
 // each page truth check's bounds, [stated, least, most], so a check whose
 // bounds are near-vacuous shows
 const looseness = {}
-// the strips counted, over how many haplotypes from their paths and how many as gfa-tabix reads them (stripTruth.mjs)
-const strips = { pages: 0, paths: 0, read: 0 }
 const formsRead = new Map()
 const formsOf = win => {
   const key = `${win.refName}:${win.start}-${win.end}`
@@ -664,12 +662,6 @@ const pageStrings = async (route, id, w, read) => {
       routeTally(route).drawn = (routeTally(route).drawn ?? 0) + (shown.drawn ? 1 : 0)
       listStrings(route, id, shown.strings.map(s => ({ ...s, surface: 'page', part: s.place })))
       if (!read.refusal) {
-        if (shown.strip) {
-          read.strip = await read.countStrip()
-          strips.pages++
-          strips.paths += read.strip.all - read.strip.read
-          strips.read += read.strip.read
-        }
         const held = pageTruth(shown.strings, read, shown)
         const { complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable, unreadWhole } = complexOf(read, shown)
         put({ kind: 'complex', id, window: `${w.refName}:${w.start}-${w.end}`, complex, rowsRefused, graphRefused, why, present, aligned, refused, nodes, drawable, notReadWhole: unreadWhole.size, drawnNotWhole: (shown.request?.haplotypes ?? []).filter(h => unreadWhole.has(h)).length, told: shown.strings.some(s => s.text === COMPLEX), graphShown: shown.strings.some(s => s.place === 'img@alt'), synteny: syntenyHref(shown.links) !== undefined, fold: shown.fold })
@@ -886,7 +878,6 @@ const failed = short.length + siteFailures.length + cutFailures.length + unliste
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
 for (const l of loose) console.log(`looseness ${l.part}: ${l.claims} claims, ${l.exact} exact, (most - least) / stated median ${l.median}, max ${l.max}`)
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
-if (strips.pages > 0) console.log(`strips: ${strips.pages} counted, ${strips.paths} haplotypes from their paths and ${strips.read} as gfa-tabix reads them`)
 for (const line of short) console.log(`short: ${line}`)
 for (const t of heldByNothing) console.log(`held by nothing: ${t}`)
 for (const u of unjudged.values()) console.log(`no verdict from ${u.check}: ${u.template} (${u.count}, e.g. ${u.example.id}: ${u.example.text})`)

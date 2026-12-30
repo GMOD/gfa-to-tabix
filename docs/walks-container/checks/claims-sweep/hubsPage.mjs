@@ -29,7 +29,6 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { loopGenes } from './loopGenes.mjs'
-import { stripDrawn } from './stripTruth.mjs'
 import { LANE } from './template.mjs'
 
 const STUBS = {
@@ -217,9 +216,9 @@ const naming = (answer, contig, countedChanges, references) => {
   const titled = [...(answer.title ? [[answer.title, '{title}']] : []), ...(answer.example?.description ? [[answer.example.description, '{example about}']] : [])]
   const genes = answer.genes.map(g => [g.symbol, '{gene}'])
   const by = pairs => pairs.filter(([name]) => name).toSorted((a, b) => b[0].length - a[0].length)
-  const [inCard, elsewhere, onStrip] = [by([...genes, ...allele]), by([...genes, ...allele, ...titled]), by(answer.alleles.map(a => [a.small?.label, '{small allele}']))]
+  const [inCard, elsewhere] = [by([...genes, ...allele]), by([...genes, ...allele, ...titled])]
   return (text, place) =>
-    (place === 'p.ui-allele' ? inCard : place === 'span.ui-differs-name' ? onStrip : elsewhere)
+    (place === 'p.ui-allele' ? inCard : elsewhere)
       .reduce((t, [name, as]) => t.replace(new RegExp(`(?<![\\w-])${escape(name)}(?![\\w-])`, 'g'), as), text)
       .replace(new RegExp(`(?<!(?:${['GRCh38', 'CHM13', 'hg38', 'T2T-CHM13', ...references].map(escape).join('|')}) )(?<![\\w#-])${escape(contig)}(?![\\w:-])`, 'g'), '{contig}')
 }
@@ -324,10 +323,9 @@ export async function hubsPage(dir, walksPath) {
     let drawing = { data: undefined, error: undefined }
     const state = {
       asked,
-      walkForms: async ({ region, movedCopiesUrl, strip }) => {
+      walkForms: async ({ region, movedCopiesUrl }) => {
         if (movedCopiesUrl !== dataset.movedCopiesUrl) throw new Error(`the page asked for its rows with ${movedCopiesUrl ?? 'no'} list of moved copies, not ${dataset.movedCopiesUrl}`)
         if (!forms || region.start !== w.start || region.end !== w.end) throw new Error(`the page asked ${region.chrom}:${region.start}-${region.end}, not the read's window`)
-        if (JSON.stringify(strip) !== JSON.stringify(forms.stripAsked)) throw new Error(`the page asked for its strip with ${JSON.stringify(strip)?.slice(0, 200)}`)
         return forms
       },
       swr: key =>
@@ -364,7 +362,6 @@ export async function hubsPage(dir, walksPath) {
     return {
       rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })),
       alleles: answer.alleles ?? [],
-      strip: stripDrawn(markup),
       // whether the page says of a locus here that its graph alone is wrong, so it draws none and opens no JBrowse
       graphWrong: answer.wrongGraph === true,
       drawn: !!drawing.data,
@@ -383,7 +380,7 @@ export async function hubsPage(dir, walksPath) {
       onLoops,
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,
-      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9α-ω])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))).concat(headings),
+      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))).concat(headings),
     }
   }
 }
