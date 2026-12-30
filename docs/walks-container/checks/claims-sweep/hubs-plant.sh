@@ -144,7 +144,12 @@
 #   headline      the live region speaks a headline share
 #   allelecard    each allele card counts carriers
 #   countrow      an "in no row above" row under the rows
-#   graphalone    no graph on a page without rows
+#   graphalone    no graph asked for on a page without rows
+#   linebranched  "Nothing to plot here." in place of a graph that branches
+#   lineunsaid    a graph of one straight line drawn on a page without rows, and no word that there is nothing to plot
+#   linedrawn     such a graph drawn beside the words
+#   linefold      the words' caption leaves out changes under half the graph's threshold
+#   linewithheld  the words where the rows are withheld
 #   lanescount    GSTM1's lanes said to be one more than they are
 #   wrongtwice    GSTM1's page says that its changes are not listed, too
 #   wrongunsaid   and one that says "Nothing draws legibly at this window." for why it has no graph
@@ -487,9 +492,17 @@ case $fault in
     :'
     fi ;;
   complexcut) plant "$p/PangenomeRegionBox.tsx" ': readWhole(reading.matrixRows, reading.notReadWhole)' ': readWhole(reading.matrixRows, [])' ;;
-  complexthreads) plant "$p/PangenomeGraph.tsx" 'data.threadsShare && data.lit.length > 0 && THREADS_CAPTION' 'data.threadsShare && THREADS_CAPTION' ;;
+  complexthreads) plant "$p/pangenomeProse.ts" 'threadsShare && lit.length > 0 && THREADS_CAPTION' 'threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
         {rows.map(row => {' ;;
+  linebranched) plant "$p/pangenomeComplex.ts" 'drawing?.branches === false' 'drawing !== undefined' ;;
+  lineunsaid) plant "$p/pangenomeComplex.ts" 'drawing?.branches === false' 'drawing === undefined' ;;
+  linedrawn) plant "$p/PangenomeRegionBox.tsx" '          {isUnread(region) && open && (' '          {line && (
+            <PangenomeGraph region={region} drawing={drawing} layout={layout} called={[]} notReadWhole={[]} listed mayBeLine={false} onLayout={setLayout} onExpand={() => {}} />
+          )}
+          {isUnread(region) && open && (' ;;
+  linefold) plant "$p/pangenomeProse.ts" '`Changes under ${bp(belowBp)} are left out.`' '`Changes under ${bp(belowBp / 2)} are left out.`' ;;
+  linewithheld) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Nothing to plot here.'" ;;
   graphalone) plant "$p/PangenomeRegionBox.tsx" '    reading && requested &&' '    reading && panel && requested &&' ;;
   stripback) plant "$p/PangenomeRegionBox.tsx" '          {isUnread(region) && open && (' '          {!panel && (
             <div className="ui-lanes">

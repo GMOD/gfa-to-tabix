@@ -387,10 +387,12 @@ if [ -n "$hubs" ]; then
   twoplaces=GRCh38#0#chr14:23970445-24018044
   # what runs past this window's start is a stretch without a call alone
   copypast=GRCh38#0#chrX:104010000-104050000
-  # genes as a reader types them, 10 kb on either side: no row, and the graph alone, or at GSTM1 the lanes
+  # genes as a reader types them, 10 kb on either side: no row, and a graph that is one line (APOE) or branches (ESR1,
+  # GBA1), or at GSTM1 the lanes
   apoe=GRCh38#0#chr19:44895796-44919393
   gstm1=GRCh38#0#chr1:109676788-109703745
   esr1=GRCh38#0#chr6:151646671-152139619
+  gba1=GRCh38#0#chr1:155214717-155254627
   plant nocaption nocaption graph off "$chr4" 'graph|fold|drawing:fold-scope'
   plant throw throw forms on "$chr4" 'forms|double|read:lost'
   # the page's text held to the walk file (hubsTruth.mjs), each plant on a window where its check holds
@@ -510,9 +512,15 @@ if [ -n "$hubs" ]; then
   page referencegap referencegap "$refn" row-members
   # nor is a window with no row one where they are alike
   page gappedalike gappedalike "$scattered" complex
-  # a page that lists no rows and withholds none has its graph, one line at APOE, and no bars of how many haplotypes differ.
+  # a page that lists no rows and withholds none has its graph where that branches, and says that there is nothing to plot,
+  # with no graph and the caption it would have, where it is one straight line; and no bars of how many haplotypes differ.
   # GSTM1's has its lanes, and says why it has no graph and nothing of rows withheld
   page graphalone graphalone "$apoe" graph-alone
+  page linebranched linebranched "$gba1" graph-line
+  page lineunsaid lineunsaid "$apoe" graph-line
+  page linedrawn linedrawn "$apoe" graph-line-alone
+  page linefold linefold "$apoe" graph-fold
+  page linewithheld linewithheld "$chr16" graph-line
   page stripback stripback "$apoe" removed
   page lanescount lanescount "$gstm1" row-lanes
   page wrongtwice wrongtwice "$gstm1" complex

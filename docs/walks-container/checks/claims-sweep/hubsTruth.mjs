@@ -959,10 +959,14 @@ export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 // the graph shows the paths, and the graph lights no row, draws only
 // haplotypes read whole and opens on the first of them by name. With the rows
 // sound and the graph refused, or not asked for, the rows stand, plain, and
-// GRAPH_REFUSED is said instead
+// GRAPH_REFUSED is said instead. With no row, none withheld and a fold that
+// offers no haplotype a choice there is no graph, nor a layout of one to pick:
+// NOTHING_TO_PLOT is said, and then what the graph's caption would say
 export const COMPLEX = 'Changes here are not listed.'
 const COMPLEX_GRAPH = 'The graph shows the paths haplotypes take here.'
 const GRAPH_REFUSED = 'The graph is not drawn here.'
+const NOTHING_TO_PLOT = 'Nothing to plot here.'
+const CAPTION = /^(?:Changes under .* are left out|Drawn from the .* the graph is too large to draw)\.$/
 const NOTE = 'p.ui-note'
 // the message the page once gave in place of its map and graph alike
 const COMPLEX_BEFORE = 'This region is too complex for this page to summarize.'
@@ -1053,7 +1057,7 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
     ...(rowsRefused && leavesOut ? [`the graph draws ${drawn} of ${aligned.length} aligned here`] : []),
   ]
   const drawable = fold !== undefined && !unjudged && !graphRefused && !withheld
-  return { complex: rowsRefused, rowsRefused, graphRefused, why, present, aligned: aligned.length, refused, nodes, drawable, picks, unreadWhole }
+  return { complex: rowsRefused, rowsRefused, graphRefused, onePath, why, present, aligned: aligned.length, refused, nodes, drawable, picks, unreadWhole }
 }
 
 // what a window too complex to summarize may show beside the message: its
@@ -1185,7 +1189,7 @@ export function pageTruth(strings, read, shown = {}) {
   // graph with its sentence only where the fold is drawable. With the rows
   // sound, GRAPH_REFUSED exactly where no graph is drawn beside them
   const L = writtenLists(read, shown.alleles ?? [])
-  const { rowsRefused, graphRefused, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
+  const { rowsRefused, graphRefused, onePath, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
   const notes = strings.filter(s => s.place === NOTE)
   const told = notes.filter(s => s.text === COMPLEX)
   const graphed = strings.filter(s => GRAPH.test(s.place))
@@ -1200,7 +1204,15 @@ export function pageTruth(strings, read, shown = {}) {
   const undrawn = !rowsRefused && (graphRefused || (shown.fold === undefined && model.rows.length > 0))
   // each note's sentences only those of its window's case
   const said = rowsRefused ? (messageDue ? [COMPLEX, COMPLEX_GRAPH] : []) : undrawn ? [GRAPH_REFUSED] : []
-  for (const s of notes.filter(x => !said.includes(x.text))) check('note-words', s.text, 'region', false, [...why, `"${s.text}" is no sentence of this window's note`], undefined, [s])
+  // no row by the walk file's own lists, none withheld, and a graph that is one straight line by the fold made here
+  const lineDue = !rowsRefused && drawnLists(L).length === 0 && shown.fold !== undefined && !graphRefused && onePath
+  const lineSaid = strings.filter(s => s.text === NOTHING_TO_PLOT)
+  const lineWhy = `${rowsRefused ? 'rows withheld' : `${drawnLists(L).length} lists besides the reference's of ${L.minCarriers} or more`}; the fold ${foldSaid}${shown.fold && !shown.fold.refused ? `, ${onePath ? 'one straight line' : 'with a branch'}` : ''}`
+  check('graph-line', NOTHING_TO_PLOT, 'graph', lineSaid.length === (lineDue ? 1 : 0) && lineSaid.every(s => s.place === NOTE), [lineWhy], undefined, lineSaid)
+  if (lineSaid.length > 0) check('graph-line-alone', NOTHING_TO_PLOT, 'graph', graphed.length === 0, [`${graphed.length} strings of a graph beside it${graphed[0] ? `, "${graphed[0].text}"` : ''}`], undefined, lineSaid)
+  // the caption of the graph that it stands for: its sentences, held below as they are under a graph
+  if (lineDue) check('graph-fold', NOTHING_TO_PLOT, 'graph', notes.filter(s => /^Changes under /.test(s.text)).length === (shown.foldedBelowBp > 0 ? 1 : 0), [`the drawing folded under ${shown.foldedBelowBp ?? 'nothing'} bp, which it says once`])
+  for (const s of notes.filter(x => !said.includes(x.text) && x.text !== NOTHING_TO_PLOT && !(lineDue && CAPTION.test(x.raw ?? x.text)))) check('note-words', s.text, 'region', false, [...why, `"${s.text}" is no sentence of this window's note`], undefined, [s])
   if (rowsRefused) {
     const graphSaid = notes.some(s => s.text === COMPLEX_GRAPH)
     // a drawing that failed unrefused (a lost fetch, a timeout) leaves the
@@ -1249,17 +1261,18 @@ export function pageTruth(strings, read, shown = {}) {
   if (drawnGraph && !(shown.rows ?? []).some(lights)) for (const s of strings.filter(x => x.place === 'li.ui-legend-hint')) check('graph-unlit', s.text, 'rows', false, ['no row here lights a thread of the graph'], undefined, [s])
   // rows are drawn, so something is
   if (model.rows.length > 0) for (const s of strings.filter(x => x.text === NO_LAUNCH)) check('rows-shown', s.text, 'rows', false, [`${model.rows.length} rows drawn beside it`], undefined, [s])
-  // a page that lists no rows and withholds none asks for its graph, one line or not, wherever it opens JBrowse and reads a
-  // haplotype whole
+  // a page that lists no rows and withholds none asks for its graph, which alone says whether it is a line, wherever it
+  // opens JBrowse and reads a haplotype whole
   const opens = (shown.links ?? []).some(l => /^Open in JBrowse/.test(l.text))
   if (!rowsRefused && lists.length === 0 && opens && picks.length > 0) check('graph-alone', 'the graph', 'graph', shown.fold !== undefined, [`no list besides the reference's of ${L.minCarriers} or more; ${picks.length} haplotypes read whole; the graph ${shown.fold ? '' : 'not '}asked for`])
   // the graph's own rule, unjudged where the page's drawing failed unrefused
   if (!rowsRefused && !shown.fold?.unknown) {
     const refusedSaid = notes.filter(s => s.text === GRAPH_REFUSED)
     // the graph drawn wherever the page asked for one and its fold is not
-    // refused, however many nodes it has; under rows without one the page says so
+    // refused, however many nodes it has, but where it is a line and no row stands over it; under rows without one the
+    // page says so
     const asked = shown.fold !== undefined
-    check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (undrawn ? 1 : 0) && (undrawn ? graphed.length === 0 : !asked || graphed.length > 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
+    check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (undrawn ? 1 : 0) && (undrawn ? graphed.length === 0 : !asked || lineDue || graphed.length > 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
   }
   // an allele card or the widened note only beside rows: their words speak
   // of what the map and graph draw
@@ -1439,7 +1452,10 @@ export function pageTruth(strings, read, shown = {}) {
     check('floor', s.text, 'floor', rowsBp === floorSaid, [`floor ${floorSaid}`], [floor, floor, floor], [s])
     check('graph-fold', s.text, 'graph', shown.foldedBelowBp > 0 && graphBp === sizeWords(shown.foldedBelowBp) && graphBp !== rowsBp, [`the drawing folded under ${shown.foldedBelowBp ?? 'nothing'} bp`], undefined, [s])
   }
-  for (const s of strings.filter(x => (x.place === 'figcaption.ui-hint' || x.place === 'img@alt') && /^Drawn from the /.test(x.raw ?? x.text))) {
+  for (const s of strings.filter(x => (x.place === 'figcaption.ui-hint' || x.place === NOTE) && /^Changes under .* are left out\.$/.test(x.raw ?? x.text))) {
+    check('graph-fold', s.text, 'graph', shown.foldedBelowBp > 0 && (s.raw ?? s.text) === `Changes under ${sizeWords(shown.foldedBelowBp)} are left out.`, [`the drawing folded under ${shown.foldedBelowBp ?? 'nothing'} bp`], undefined, [s])
+  }
+  for (const s of strings.filter(x => (x.place === 'figcaption.ui-hint' || x.place === 'img@alt' || x.place === NOTE) && /^Drawn from the /.test(x.raw ?? x.text))) {
     const m = /^Drawn from the ([\d,]+) haplotypes? read here; with all ([\d,]+) the graph is too large to draw\.$/.exec(s.raw ?? s.text)
     check('graph-rows-only', s.text, 'graph', !!m && number(m[1]) === calledHere.size && number(m[2]) === all.length, [`${calledHere.size} placed and read whole of ${all.length}`], undefined, [s])
   }

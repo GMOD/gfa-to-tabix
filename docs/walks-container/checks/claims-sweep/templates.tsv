@@ -77,6 +77,9 @@
 #                   {bp}." its first size the drawing's own fold threshold, its second the read's floor (pageFloor);
 #                   "Drawn from the {n} haplotypes read here; with all {n} …" those placed and read whole,
 #                   and every haplotype of the read
+#                   "Nothing to plot here." exactly where no row is listed or withheld and the graph's fold, made by
+#                   the sweep, is one straight line; no graph and no layout to pick is beside it, and the caption
+#                   the graph would have follows, held in the same way
 #   pageRegion also holds "A window over {bp} opens in JBrowse only" to the window asked, wider than it
 # The label of a branch of a fold (bandage-core 42) reads one size, or the least and most of a cluster, as {bp}, its
 # haplotypes, alone or of those spanning it, as {haplotypes}, and those the list of moved copies names as {some}. Every
@@ -666,6 +669,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-note] Changes here are not listed.	hubs-answer	yes	consistency:pageComplex	
 [p.ui-note] The graph shows the paths haplotypes take here.	hubs-answer	yes	consistency:pageComplex	
 [p.ui-note] The graph is not drawn here.	hubs-answer	yes	consistency:pageGraph	
+[p.ui-note] Nothing to plot here.	hubs-answer	yes	consistency:pageGraph	
+[p.ui-note] Changes under {bp} are left out.	hubs-graph	no	consistency:pageGraph	
+[p.ui-note] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
+[p.ui-note] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [p.ui-hint] Nothing draws legibly at this window.	hubs-answer	yes	none	
 [p.ui-hint] This graph mixes up near-identical gene copies here, so it is not shown.	hubs-answer	yes	none	
 [img@alt] Graph of {range}.	hubs-graph	no	truth:pageRegion	
