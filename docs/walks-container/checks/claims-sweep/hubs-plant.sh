@@ -36,7 +36,8 @@
 #   allelehover   a cited allele's hover states twice the sizes its haplotypes make
 #   alleletext    the allele card says of the allele what its entry does not
 #   citationyear  each allele card's citations a year later than their entries
-#   genedouble    the graph pins each gene twice, so it names more genes than the page has
+#   (genedouble, a gene sent twice, went with the page's fake exon: with no exon
+#    the drawing piles no labels, so gene-named has nothing to judge on these pages)
 #   looppseudo    the graph names a gene that codes for nothing on a loop
 #   loopdoubt     the graph names a gene that not each of the haplotypes read on its loop has
 #   marginfloor   a change in the 1 kb the graph is cut past the window sets its haplotype apart at the rows' floor,
@@ -150,11 +151,11 @@
 #   linedrawn     such a graph drawn beside the words
 #   linefold      the words' caption leaves out changes under half the graph's threshold
 #   linewithheld  the words where the rows are withheld
-#   lanescount    GSTM1's lanes said to be one more than they are
+#   lineunknown   "Nothing to plot here." over a window some compared haplotypes are unknown in (NPHP1)
 #   wrongtwice    GSTM1's page says that its changes are not listed, too
 #   wrongunsaid   and one that says "Nothing draws legibly at this window." for why it has no graph
 #   stripback     the line's name of the bars that pages without rows had until 29 December 2026
-#   cardsalone    allele cards shown beside the message
+#   cardgone      no allele card where the window holds one
 #   oldname       a row's name and hovers say "deletion" and "insertion", which nothing read off the walks shows
 #   oldkey        the key says "deletion"
 #   oldnocall     a row says "no call", variant calling's word, for what is unknown of its haplotypes
@@ -274,7 +275,6 @@ case $fault in
           : sizes' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
   citationyear) plant "$p/PangenomeRegionBox.tsx" '              {c.label}' '              {c.label.replace(/\d{4}/, y => String(Number(y) + 1))}' ;;
-  genedouble) plant "$p/pangenomeGraphLayout.worker.ts" 'genes: pinned(genes, graph.referencePath)' 'genes: pinned([...genes, ...genes], graph.referencePath)' ;;
   looppseudo) plant "$p/pangenomeHaplotypeGenes.ts" '.filter(gene => gene.coding.length > 0)' '' ;;
   loopdoubt) plant "$p/pangenomeGraphLayout.worker.ts" 'on.filter(gene => !gene.partial)' 'on' ;;
   marginfloor) plant "$p/pangenomeWalkForms.ts" 'touches(run, window) ? floorBp : Math.max(floorBp, FOLD_BELOW_BP)' 'floorBp' ;;
@@ -503,6 +503,7 @@ case $fault in
           {isUnread(region) && open && (' ;;
   linefold) plant "$p/pangenomeProse.ts" '`Changes under ${bp(belowBp)} are left out.`' '`Changes under ${bp(belowBp / 2)} are left out.`' ;;
   linewithheld) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Nothing to plot here.'" ;;
+  lineunknown) plant "$p/PangenomeRegionBox.tsx" '        unknown > 0 ? SOME_UNKNOWN : NOTHING_TO_PLOT,' '        NOTHING_TO_PLOT,' ;;
   graphalone) plant "$p/PangenomeRegionBox.tsx" '    reading && requested &&' '    reading && panel && requested &&' ;;
   stripback) plant "$p/PangenomeRegionBox.tsx" '          {isUnread(region) && open && (' '          {!panel && (
             <div className="ui-lanes">
@@ -514,10 +515,9 @@ case $fault in
             </div>
           )}
           {isUnread(region) && open && (' ;;
-  lanescount) plant "$p/pangenomeAnswer.ts" '`${length} haplotypes`' '`${length + 1} haplotypes`' ;;
   wrongtwice) plant "$p/PangenomeRegionBox.tsx" 'shows.note && !fold?.alone && !answer.wrongGraph && (' 'shows.note && !fold?.alone && (' ;;
   wrongunsaid) plant "$p/pangenomeComplex.ts" 'wrongCopy || wrongGraph ? WRONG_COPY' 'wrongCopy ? WRONG_COPY' ;;
-  cardsalone) plant "$p/PangenomeRegionBox.tsx" '<p className="ui-note ui-refused">{shows.note}</p>' '<><p className="ui-note ui-refused">{shows.note}</p><KnownAlleles alleles={answer.alleles} /></>' ;;
+  cardgone) plant "$p/PangenomeRegionBox.tsx" '          <KnownAlleles alleles={answer.alleles} />' '          {false && <KnownAlleles alleles={answer.alleles} />}' ;;
   unjudged)
     plant "$p/PangenomeRegionBox.tsx" '  const graphShown =
     shows.graph && drawing.data !== undefined && !drawing.failed' '  const graphShown = shows.graph'

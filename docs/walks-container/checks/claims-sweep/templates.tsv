@@ -386,9 +386,9 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-hint] Click a name to load that haplotype in full.	hubs-answer	no	none	
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
 [p.ui-actions[role=group]@aria-label] Graph layout	hubs-graph	no	none	
-[button.ui-chip-btn] Stress	hubs-graph	no	none	
+[button.ui-chip-btn] Reference straight	hubs-graph	no	none	
 [button.ui-chip-btn@title] Force-directed, the reference held straight	hubs-graph	no	none	
-[button.ui-chip-btn] FMMM	hubs-graph	no	none	
+[button.ui-chip-btn] Settled freely	hubs-graph	no	none	
 [button.ui-chip-btn@title] Force-directed, Bandage's own layout, settled freely	hubs-graph	no	none	
 [p.ui-error] The graph failed to draw.	hubs-answer	no	none	
 [p[aria-live]] {title}.	hubs-answer	no	none	
@@ -407,6 +407,13 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.insertion@title] {allele change} (adds {bp})	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.replacement@title] {bp} replaced by {bp}, starting before this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [a] Hughes et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Lorson et al.	hubs-allele	no	consistency:pageAlleles	
+[a] Hendrickson et al.	hubs-allele	no	consistency:pageAlleles	
+[a] {n}, J Med Genet	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] {gene} and SMN2 encode the same protein.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Losing {gene} from both chromosomes causes spinal muscular atrophy, and SMN2 does not fully make up for it, because one base in its exon {n} makes many of its transcripts skip that exon.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Published estimates put carriers, who have one chromosome without a working {gene}, at {n} in {n} to {n} in {n} people.	hubs-allele	no	consistency:pageAlleles	
+[p.ui-allele] Some chromosomes carry {gene} twice.	hubs-allele	no	consistency:pageAlleles	
 [a] {n}, Nat Genet	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] {allele}.	hubs-allele	no	consistency:pageAlleles	
 [p.ui-allele] A deletion of {gene} and {gene} on a common {gene} haplotype that lowers the risk of age-related macular degeneration.	hubs-allele	no	consistency:pageAlleles	
@@ -670,6 +677,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [p.ui-note] The graph shows the paths haplotypes take here.	hubs-answer	yes	consistency:pageComplex	
 [p.ui-note] The graph is not drawn here.	hubs-answer	yes	consistency:pageGraph	
 [p.ui-note] Nothing to plot here.	hubs-answer	yes	consistency:pageGraph	
+[p.ui-note] Some haplotypes are unknown here, and the rest take one route.	hubs-answer	yes	consistency:pageGraph	
 [p.ui-note] Changes under {bp} are left out.	hubs-graph	no	consistency:pageGraph	
 [p.ui-note] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [p.ui-note] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	

@@ -910,6 +910,23 @@ function allelesText(strings, shown, check) {
     if (entries.some(e => e.includes(raw.replace(/\.$/, '')))) check('allele-text', s.text, 'allele', true, ['in the allele entry'], undefined, [s])
     else if (s.place === 'p.ui-allele' || CITATION_PART.test(raw)) check('allele-text', s.text, 'allele', false, ['in no cited allele entry'], undefined, [s])
   }
+  // and each allele the window holds is told. Nothing held this until 30
+  // December 2026, when taking the bars off took the card with them on every
+  // page with no rows and no figure of its own: GSTM1 lost GSTM1*0 with
+  // Seidegård et al. 1988, and dog's RSPO2 the furnishings insertion.
+  // WHAT IT CANNOT CATCH: the alleles it holds the page to are the page's own
+  // (`shown.alleles` is regionAnswer's), so it catches a page that holds an
+  // allele and prints no card — the fault above — and not a page that stops
+  // holding one. Were `allelesIn` or the wrong-copy rule to empty a window's
+  // alleles, the expectation would empty with it and this would pass. To catch
+  // that the gate would have to work out from the dataset's own list which
+  // alleles a window holds, and reimplement the wrong-copy rule that withholds
+  // them (fly's plexus). A check sharing a code path with what it polices
+  // cannot catch it twice
+  for (const a of alleles) {
+    const told = strings.filter(x => x.place === 'p.ui-allele' && (x.raw ?? x.text).startsWith(`${a.name}.`))
+    check('allele-told', a.name, 'allele', told.length > 0, [`${told.length} cards name it, of the ${alleles.length} the window holds`], undefined, told)
+  }
 }
 
 // the page's own limit on a window it reads no rows of: "A window over 150
@@ -966,6 +983,11 @@ export const COMPLEX = 'Changes here are not listed.'
 const COMPLEX_GRAPH = 'The graph shows the paths haplotypes take here.'
 const GRAPH_REFUSED = 'The graph is not drawn here.'
 const NOTHING_TO_PLOT = 'Nothing to plot here.'
+// Those words claim nothing is there, so they are due only where every
+// compared haplotype is aligned in the window. Where some are not, the page
+// says what is unknown instead: typed NPHP1 said "Nothing to plot here." over
+// a window only 122 of 462 are aligned in
+const SOME_UNKNOWN = 'Some haplotypes are unknown here, and the rest take one route.'
 const CAPTION = /^(?:Changes under .* are left out|Drawn from the .* the graph is too large to draw)\.$/
 const NOTE = 'p.ui-note'
 // the message the page once gave in place of its map and graph alike
@@ -983,7 +1005,6 @@ const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_T
 // the fold of lanes read off the walks, by its title beside rows and, where the
 // graph alone is wrong and its rows are withheld (GSTM1), without them
 const WALK_LANES = 'One haplotype of each row'
-const LANES_ALONE = /^Genes on (?:one haplotype|([2-9]|10) haplotypes)$/
 // at most this many of them are opened at once
 const MOST_LANES = 10
 // Where the walks pair near-identical gene copies wrongly, so that such lanes
@@ -1028,7 +1049,8 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
   const { fold } = shown
   const rows = inRows(L)
   const compared = h => !EXCLUDED.some(p => h.startsWith(p))
-  const aligned = [...read.covered.keys()].filter(h => compared(h) && walkedOf(read, h).some(([a, b]) => a < end && b > start))
+  const everyCompared = [...read.covered.keys()].filter(compared)
+  const aligned = everyCompared.filter(h => walkedOf(read, h).some(([a, b]) => a < end && b > start))
   const present = aligned.filter(h => !rows.has(h)).length
   const unjudged = fold?.unknown !== undefined
   const refused = !unjudged && fold?.refused === true
@@ -1057,7 +1079,7 @@ export function complexOf(read, shown = {}, L = writtenLists(read, shown.alleles
     ...(rowsRefused && leavesOut ? [`the graph draws ${drawn} of ${aligned.length} aligned here`] : []),
   ]
   const drawable = fold !== undefined && !unjudged && !graphRefused && !withheld
-  return { complex: rowsRefused, rowsRefused, graphRefused, onePath, why, present, aligned: aligned.length, refused, nodes, drawable, picks, unreadWhole }
+  return { complex: rowsRefused, rowsRefused, graphRefused, onePath, why, present, aligned: aligned.length, everyCompared: everyCompared.length, refused, nodes, drawable, picks, unreadWhole }
 }
 
 // what a window too complex to summarize may show beside the message: its
@@ -1084,9 +1106,12 @@ const OWN_PLACED = new Set(['a@title The same rows in JBrowse', 'iframe.ui-lanes
 const ownText = s => (s.place === 'summary' && s.text === OWN_LANES) || OWN_PLACED.has(`${s.place} ${s.text}`) || (s.place === 'p.ui-hint' && OWN_CAPTION.has(s.text))
 const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
 const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
+// A string of an allele card: its paragraph, and the citations and the
+// separator between them, which are said under their own places
+const ofCard = s => s.place === 'p.ui-allele' || s.card === true
 // and of the lanes that stand without rows where the graph alone is wrong
 const LANES_PLACED = new Set(['iframe.ui-lanes-frame@title Haplotype lanes', 'span Reading the lanes…'])
-const onLanes = s => (s.place === 'summary' && LANES_ALONE.test(s.raw ?? s.text)) || s.place === LANE || LANES_PLACED.has(`${s.place} ${s.text}`)
+const onLanes = s => (s.place === 'summary' && s.text === WALK_LANES) || s.place === LANE || LANES_PLACED.has(`${s.place} ${s.text}`)
 const ROW_OR_COUNT = /\brows?\b|\b[\d,]+ (?:haplotypes?|read here|not read whole|unknown here|sites?|variants?|carried)\b|^Each thread is one route through the graph/
 const counts = s => ROW_OR_COUNT.test(s.text)
 
@@ -1189,7 +1214,7 @@ export function pageTruth(strings, read, shown = {}) {
   // graph with its sentence only where the fold is drawable. With the rows
   // sound, GRAPH_REFUSED exactly where no graph is drawn beside them
   const L = writtenLists(read, shown.alleles ?? [])
-  const { rowsRefused, graphRefused, onePath, why, present, aligned, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
+  const { rowsRefused, graphRefused, onePath, why, present, aligned, everyCompared, nodes, drawable, picks, unreadWhole: cutShort } = complexOf(read, { ...shown, strings }, L)
   const notes = strings.filter(s => s.place === NOTE)
   const told = notes.filter(s => s.text === COMPLEX)
   const graphed = strings.filter(s => GRAPH.test(s.place))
@@ -1206,13 +1231,19 @@ export function pageTruth(strings, read, shown = {}) {
   const said = rowsRefused ? (messageDue ? [COMPLEX, COMPLEX_GRAPH] : []) : undrawn ? [GRAPH_REFUSED] : []
   // no row by the walk file's own lists, none withheld, and a graph that is one straight line by the fold made here
   const lineDue = !rowsRefused && drawnLists(L).length === 0 && shown.fold !== undefined && !graphRefused && onePath
-  const lineSaid = strings.filter(s => s.text === NOTHING_TO_PLOT)
-  const lineWhy = `${rowsRefused ? 'rows withheld' : `${drawnLists(L).length} lists besides the reference's of ${L.minCarriers} or more`}; the fold ${foldSaid}${shown.fold && !shown.fold.refused ? `, ${onePath ? 'one straight line' : 'with a branch'}` : ''}`
-  check('graph-line', NOTHING_TO_PLOT, 'graph', lineSaid.length === (lineDue ? 1 : 0) && lineSaid.every(s => s.place === NOTE), [lineWhy], undefined, lineSaid)
-  if (lineSaid.length > 0) check('graph-line-alone', NOTHING_TO_PLOT, 'graph', graphed.length === 0, [`${graphed.length} strings of a graph beside it${graphed[0] ? `, "${graphed[0].text}"` : ''}`], undefined, lineSaid)
+  // which words stand in the graph's place: that nothing is there only where
+  // every compared haplotype is aligned in the window, else what is unknown
+  const lineWords = everyCompared > aligned ? SOME_UNKNOWN : NOTHING_TO_PLOT
+  const lineSaid = strings.filter(s => s.text === lineWords)
+  const lineWhy = `${rowsRefused ? 'rows withheld' : `${drawnLists(L).length} lists besides the reference's of ${L.minCarriers} or more`}; the fold ${foldSaid}${shown.fold && !shown.fold.refused ? `, ${onePath ? 'one straight line' : 'with a branch'}` : ''}; ${aligned} of ${everyCompared} aligned here`
+  check('graph-line', lineWords, 'graph', lineSaid.length === (lineDue ? 1 : 0) && lineSaid.every(s => s.place === NOTE), [lineWhy], undefined, lineSaid)
+  // and never the other words, which would say the wrong thing of the window
+  const lineWrong = strings.filter(s => s.text === (lineWords === NOTHING_TO_PLOT ? SOME_UNKNOWN : NOTHING_TO_PLOT))
+  check('graph-line-words', lineWords, 'graph', lineWrong.length === 0, [lineWhy], undefined, lineWrong)
+  if (lineSaid.length > 0) check('graph-line-alone', lineWords, 'graph', graphed.length === 0, [`${graphed.length} strings of a graph beside it${graphed[0] ? `, "${graphed[0].text}"` : ''}`], undefined, lineSaid)
   // the caption of the graph that it stands for: its sentences, held below as they are under a graph
-  if (lineDue) check('graph-fold', NOTHING_TO_PLOT, 'graph', notes.filter(s => /^Changes under /.test(s.text)).length === (shown.foldedBelowBp > 0 ? 1 : 0), [`the drawing folded under ${shown.foldedBelowBp ?? 'nothing'} bp, which it says once`])
-  for (const s of notes.filter(x => !said.includes(x.text) && x.text !== NOTHING_TO_PLOT && !(lineDue && CAPTION.test(x.raw ?? x.text)))) check('note-words', s.text, 'region', false, [...why, `"${s.text}" is no sentence of this window's note`], undefined, [s])
+  if (lineDue) check('graph-fold', lineWords, 'graph', notes.filter(s => /^Changes under /.test(s.text)).length === (shown.foldedBelowBp > 0 ? 1 : 0), [`the drawing folded under ${shown.foldedBelowBp ?? 'nothing'} bp, which it says once`])
+  for (const s of notes.filter(x => !said.includes(x.text) && x.text !== lineWords && !(lineDue && CAPTION.test(x.raw ?? x.text)))) check('note-words', s.text, 'region', false, [...why, `"${s.text}" is no sentence of this window's note`], undefined, [s])
   if (rowsRefused) {
     const graphSaid = notes.some(s => s.text === COMPLEX_GRAPH)
     // a drawing that failed unrefused (a lost fetch, a timeout) leaves the
@@ -1221,7 +1252,8 @@ export function pageTruth(strings, read, shown = {}) {
     const unjudged = shown.fold?.unknown !== undefined
     if (!unjudged) check('complex-graph', COMPLEX_GRAPH, 'region', graphSaid === (graphed.length > 0) && (drawable || graphed.length === 0), [...why, `the fold ${drawable ? 'drawable' : 'not drawable'}; ${graphed.length} graph strings shown, the graph ${graphSaid ? '' : 'not '}said shown`], undefined, graphed.slice(0, 1))
     else if (graphSaid) check('complex-graph', COMPLEX_GRAPH, 'region', false, [...why, `the page's drawing failed: ${shown.fold.unknown}, yet the graph is said shown`])
-    for (const s of strings.filter(x => MAP.test(x.place))) check('complex-rows', s.text, 'region', false, [...why, `"${s.text}" of the map beside the message`], undefined, [s])
+    // the allele card is not of the map (see 'card or note without rows')
+    for (const s of strings.filter(x => MAP.test(x.place) && !ofCard(x))) check('complex-rows', s.text, 'region', false, [...why, `"${s.text}" of the map beside the message`], undefined, [s])
     if (graphed.length > 0) {
       const lit = [...(shown.request?.lit ?? []), ...(shown.swatches ?? [])]
       check('complex-lit', COMPLEX_GRAPH, 'graph', lit.length === 0, [...why, `${lit.length} rows lit in the graph`])
@@ -1235,7 +1267,7 @@ export function pageTruth(strings, read, shown = {}) {
     const link = (shown.links ?? []).find(l => l.text.startsWith(SYNTENY_LINK))
     if (link && !(own && opensOwnTrack(link))) check('complex-link', link.text, 'link', false, [...why, `a ${SYNTENY_LINK} link beside the message`])
     const failure = s => unjudged && s.place === 'p.ui-error'
-    const more = strings.filter(s => s.place !== NOTE && !MAP.test(s.place) && !failure(s) && !(own && ownText(s)) && !(shown.graphWrong && (onLanes(s) || s.text === WRONG_COPY)) && !(s.place === 'p.ui-hint' && s.text === NO_LAUNCH) && (!BESIDE.test(s.place) || counts(s)) && (!GRAPH.test(s.place) || counts(s)))
+    const more = strings.filter(s => s.place !== NOTE && !MAP.test(s.place) && !ofCard(s) && !failure(s) && !(own && ownText(s)) && !(shown.graphWrong && (onLanes(s) || s.text === WRONG_COPY)) && !(s.place === 'p.ui-hint' && s.text === NO_LAUNCH) && (!BESIDE.test(s.place) || counts(s)) && (!GRAPH.test(s.place) || counts(s)))
     for (const s of more) check('complex-alone', s.text, 'region', false, [...why, `"${s.text}" beside the message`], undefined, [s])
     // the window a locus opened by name says beside its title, and a graph's
     for (const s of strings.filter(x => (x.place === 'img@alt' && /^Graph of /.test(x.text)) || (x.place === 'span.ui-sub' && /:[\d,]+-[\d,]+$/.test(x.text)))) {
@@ -1274,9 +1306,11 @@ export function pageTruth(strings, read, shown = {}) {
     const asked = shown.fold !== undefined
     check('graph-refused', GRAPH_REFUSED, 'graph', refusedSaid.length === (undrawn ? 1 : 0) && (undrawn ? graphed.length === 0 : !asked || lineDue || graphed.length > 0), [`the fold ${foldSaid}; ${graphed.length} graph strings shown`], undefined, refusedSaid)
   }
-  // an allele card or the widened note only beside rows: their words speak
-  // of what the map and graph draw
-  if (!strings.some(s => s.place === 'span.ui-lane-name@title')) for (const s of strings.filter(x => x.place === 'p.ui-allele' || / so the map reads on /.test(x.text))) check('removed', s.text, 'card or note without rows', false, ['no row drawn'], undefined, [s])
+  // the widened note only beside rows: its words speak of what the map draws.
+  // The allele card is not of the map: it was drawn inside the bars until 30
+  // December 2026 and is now told wherever the window holds a cited allele,
+  // GSTM1's and dog's RSPO2's among them
+  if (!strings.some(s => s.place === 'span.ui-lane-name@title')) for (const s of strings.filter(x => / so the map reads on /.test(x.text))) check('removed', s.text, 'card or note without rows', false, ['no row drawn'], undefined, [s])
   // those not read whole: a run past an edge of the window the read stops
   // short of, by the lists' own test, or gfa-tabix's unplaced with a change
   // past an edge
@@ -1314,13 +1348,17 @@ export function pageTruth(strings, read, shown = {}) {
     const bare = laned.filter(r => lanes.filter(h => r.members.includes(h)).length !== 1)
     check('lanes-rows', where, 'lanes', lanes.length === Math.min(laned.length, MOST_LANES) && (bare.length === 0 || laned.length > MOST_LANES), [`${lanes.length} lanes for the ${laned.length} rows whose haplotypes are known at both edges${bare.length ? `; not one each of ${bare.slice(0, 3).map(r => r.label || 'those with no change').join(', ')}` : ''}`])
   }
-  // where the graph alone is wrong and the rows are withheld, the fold's title says how many lanes it has
-  const titles = strings.filter(s => s.place === 'summary' && LANES_ALONE.test(s.raw ?? s.text))
-  const titleDue = rowsRefused && shown.graphWrong && laned.length > 0 ? 1 : 0
-  if (titleDue > 0 || titles.length > 0) {
-    const counted = titles.map(s => Number(LANES_ALONE.exec(s.raw ?? s.text)[1] ?? 1))
+  // where the graph alone is wrong and the rows are withheld, the fold carries
+  // the one heading every page's does. It read "Genes on N haplotypes" until 30
+  // December 2026, which counted the rows drawn, not the haplotypes they stand
+  // for: GSTM1's two rows hold 70 haplotypes and 305. Since the heading no
+  // longer tells that case from any other, this holds the case alone, by the
+  // page having no map; a page with one is held by `lanes-rows` below
+  const titles = strings.filter(s => s.place === 'summary' && (s.raw ?? s.text) === WALK_LANES)
+  const titleDue = rowsRefused && shown.graphWrong && laned.length > 0 && !wrongCopies ? 1 : 0
+  if (model.rows.length === 0 && (titleDue > 0 || titles.length > 0)) {
     const opened = walkLanes[0]?.lanes.length ?? 0
-    check('row-lanes', titles[0]?.text ?? 'no lanes', 'lanes', titles.length === titleDue && counted.every(n => n === opened), [`${laned.length} rows whose haplotypes are known at both edges, of which it opens ${opened}`], titles.length > 0 ? [counted[0], opened, opened] : undefined, titles)
+    check('row-lanes', titles[0]?.text ?? 'no lanes', 'lanes', titles.length === titleDue, [`${laned.length} rows whose haplotypes are known at both edges, of which it opens ${opened}`], undefined, titles)
   }
   // and where such a row is drawn there is the fold, unless the walks pair the wrong copies
   if (shown.walkLanes && model.rows.length > 0) check('lanes-rows', WALK_LANES, 'lanes', walkLanes.some(l => l.where === WALK_LANES) === (laned.length > 0 && !wrongCopies), [`${laned.length} rows whose haplotypes are known at both edges${wrongCopies ? ', where the walks pair the wrong copies' : ''}; the fold ${walkLanes.some(l => l.where === WALK_LANES) ? 'shown' : 'not shown'}`])

@@ -180,9 +180,13 @@ const placeOf = (tag, a) => `${tag}${a.class ? `.${classOf(a.class)}` : ''}${a['
 export function textsOf(markup, prefix = '') {
   const out = []
   const open = [{ place: 'top', text: '', skip: false }]
+  // A string inside an allele card is marked, since the card's citations and
+  // the separator between them are said under their own places ("a", "span"):
+  // the card is told wherever the window holds a cited allele, and is not of
+  // the map, so the checks that hold the map have to know it apart
   const said = (place, text, at, looks = []) => {
     const t = text.replace(/\s+/g, ' ').trim()
-    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(at ? { at } : {}), ...(looks.length > 0 ? { looks } : {}) })
+    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(open.some(e => e.place === 'p.ui-allele') ? { card: true } : {}), ...(at ? { at } : {}), ...(looks.length > 0 ? { looks } : {}) })
   }
   for (const [, comment, close, tag, attrs, selfClosed, text] of markup.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
     if (comment) {

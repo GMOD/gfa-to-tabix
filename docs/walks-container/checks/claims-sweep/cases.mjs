@@ -73,6 +73,9 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')
   }
   for (const [place, text] of fold) say(place, text)
+  // the card the page tells for each allele its window holds (allele-told),
+  // by the sentence that names it, as the page prints the name
+  for (const a of alleles) say('p.ui-allele', `${a.name}.`)
   const shown = { links, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles }
   const placing = gt.structuralForms(haplotypes, { window, exclude: ['CHM13'] })
   const floorBp = autoFloor(window.end - window.start)

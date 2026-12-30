@@ -150,6 +150,30 @@ if [ -n "$hubs" ]; then
     [ "${swept[$id]}" = 0 ] || status=${swept[$id]}
   done
 fi
+# Each of these judges claims only where a window holds the thing it is about, so
+# a run that judged none of one has looked at nothing, not found nothing. The
+# count is printed whether or not it is zero: a number nobody reads beside the
+# word ok is how a gate stays green while blind, and `allele-told` is the one
+# that would hide the very fault it was written for — a page that tells no cited
+# allele, which is how GSTM1's citation went missing unseen on 30 December 2026
+judged=$(node -e '
+  const fs = require("fs")
+  const want = ["allele-told", "allele-text", "first-row", "graph-line", "graph-line-words"]
+  const n = Object.fromEntries(want.map(k => [k, 0]))
+  for (const f of process.argv.slice(1)) {
+    let text; try { text = fs.readFileSync(f, "utf8") } catch { continue }
+    for (const l of text.split("\n")) {
+      if (!l) continue
+      let o; try { o = JSON.parse(l) } catch { continue }
+      if (o.kind !== "family") continue
+      const m = /page:([a-z-]+)/.exec(o.family ?? "")
+      if (m && m[1] in n) n[m[1]] += Object.values(o.verdicts ?? {}).reduce((a, b) => a + b, 0)
+    }
+  }
+  console.log(want.map(k => `${k} ${n[k]}`).join(", "))
+  process.exit(want.some(k => n[k] === 0) ? 1 : 0)
+' "$work"/gate.jsonl "$work"/part.*.jsonl "$work"/gate-*.jsonl) || { status=1; judged="$judged -- a check judged nothing"; }
+echo "claims judged: $judged"
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 grep '^PASS\|^FAIL' "$work/gate.log" || tail -1 "$work/gate.log"
 reds() { node "$here/summarize.mjs" "$1" | node -e 'const r = JSON.parse(require("fs").readFileSync(0, "utf8")); for (const s of r.surprises) console.log(s.key, s.edge + s.inside, JSON.stringify(r.failures.find(f => f.key === s.key)?.examples?.[0] ?? {}).slice(0, 300)); if (r.unlisted?.length) console.log("unlisted", r.unlisted.length); for (const u of r.unjudged ?? []) console.log("unjudged", u.check, u.template)'; }
@@ -368,6 +392,9 @@ if [ -n "$hubs" ]; then
   defb=GRCh38#0#chr8:7850000-7930000
   # NPHP1: 335 haplotypes unknown from 15 kb in to the window's end
   nphp1=GRCh38#0#chr2:110080000-110210000
+  # NPHP1 as its name opens it: no row, one straight line, and 122 of 462
+  # haplotypes aligned, so the page says what is unknown and not that there is nothing
+  nphp1named=GRCh38#0#chr2:110113348-110215013
   # FLNA: its allele card, and its 38 kb inversion's row
   flna=GRCh38#0#chrX:154340000-154440000
   # 10 kb of 370 haplotypes' contigs that the graph lacks, and GRCh38's own 50,000 N
@@ -520,9 +547,13 @@ if [ -n "$hubs" ]; then
   page lineunsaid lineunsaid "$apoe" graph-line
   page linedrawn linedrawn "$apoe" graph-line-alone
   page linefold linefold "$apoe" graph-fold
-  page linewithheld linewithheld "$chr16" graph-line
+  # either check holds it: where some compared haplotypes are unknown in the
+  # window, the words it plants are the wrong ones of the two, not words with
+  # no place at all
+  plant linewithheld linewithheld forms off "$chr16" "forms|page|page:graph-line" "forms|page|page:graph-line-words"
+  # and says what is unknown, not that there is nothing, where some compared haplotypes are not aligned in the window
+  page lineunknown lineunknown "$nphp1named" graph-line
   page stripback stripback "$apoe" removed
-  page lanescount lanescount "$gstm1" row-lanes
   page wrongtwice wrongtwice "$gstm1" complex
   page wrongunsaid wrongunsaid "$gstm1" complex
   # every row drawn where there are at most COMPLETE_PANEL_SIZE
@@ -568,7 +599,7 @@ if [ -n "$hubs" ]; then
   ! grep -qF 'reachesEdge(m.own' "$hubs/src/pangenome/pangenomeAnswer.ts" ||
     page edgeshared edgeshared "$kirhalf" lanes-rows
   page pointer pointer "$chr16" removed
-  page cardsalone cardsalone "$ugt2b17left" complex-rows
+  page cardgone cardgone "$gstm1" allele-told
   page onepath onepath "$straight" complex-graph
   page leavesout leavesout "$smn" complex-graph
   # an inversion's row held as any other
@@ -618,7 +649,6 @@ if [ -n "$hubs" ]; then
   flypastcopy=dm6#0#chr3R:2643183-2673798
   on fly flyalleletext alleletext "$flygarnet" allele-text
   on fly citationyear citationyear "$flygarnet" allele-text
-  on fly genedouble genedouble "$flycyp6g1wide" gene-named
   on fly allelemoved allelemoved "$flygarnet" row-place
   on fly besidegap besidegap "$flybesidegap" row-members
   [ -n "${list_of[fly]:-}" ] || on fly movedpastedge movedpastedge "$flypastcopy" row-name
