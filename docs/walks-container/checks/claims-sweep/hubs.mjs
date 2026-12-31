@@ -44,7 +44,7 @@ export async function hubs(dir, walksPath) {
   const gt = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/index.js`)
   const { autoFloor, haplotypeMarks } = await import(`${dir}/node_modules/@gmod/gfa-tabix/esm/structuralForms.js`)
   const [walkForms, prose, windows] = await Promise.all(['pangenomeWalkForms', 'pangenomeProse', 'pangenomeWindow'].map(src))
-  const file = new gt.WalkFile({ walksPath })
+  const file = new gt.WalkFile(/^https?:/.test(walksPath) ? { walksUrl: walksPath } : { walksPath })
   const page = await hubsPage(dir, walksPath)
 
   // The dataset's hosted list of moved copies, where it has one: read here by
