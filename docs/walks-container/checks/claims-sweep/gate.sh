@@ -2,8 +2,8 @@
 # gate.sh [--core <tgz>] [--reader <tgz>] [--fold <tgz>] [--hubs <jb2hubs website dir>] [--only <regex>]: the claims sweep's fast gate. Installs the
 # published stack (stack/package.json) with any packed tarball in place of its package, runs the sweep over the
 # windows of gate-windows.jsonl, and then plants faults that must fail it, so a gate that cannot go red fails too.
-# Plain: the plugin's two fold routes and panbandage's, and what their hovers say of a skip and of added sequence at the
-# windows of every species (labels.mjs), read from WALKS_DIR (default WALKS' own folder) or where they are hosted. --hubs: jb2hubs' rows and graph, read from that checkout
+# Plain: the plugin's two fold routes and panbandage's, the sizes that panbandage's figures write with a word
+# (sizes.mjs), and what their hovers say of a skip and of added sequence at the windows of every species (labels.mjs), read from WALKS_DIR (default WALKS' own folder) or where they are hosted. --hubs: jb2hubs' rows and graph, read from that checkout
 # (src/pangenome beside its node_modules), and every string its page shows or speaks as a template of templates.tsv
 # (hubsPage.mjs), each number of it held to the walk file (hubsTruth.mjs). WALKS is the walk file (default ada's
 # copy where it exists, else the hosted file); with --hubs each other walk dataset's page (HUBS_DATASET=<id>, one
@@ -263,8 +263,22 @@ plain() {
   echo "plant new-string: exit $got, $unlisted templates unlisted"
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
   hollowbp
+  figuresizes
   inversions
   labels
+}
+# what a figure says of a size (sizes.mjs) at CYP2D6, whose haplotypes skip 2.8 kb and add 13.7 to 27.4 kb: each size said to
+# be of another kind, a bare one that it is added, and each with a word a tenth larger
+figuresizes() {
+  local fault got checked wrong
+  grep -F '"id":"GRCh38#0#chr22:42120000-42140000"' "$here/gate-windows.jsonl" > "$work/plant-size.windows.jsonl"
+  for fault in size-word size-number; do
+    got=0
+    ZOOM=off PLANT=$fault ROUTES=website WINDOWS=$work/plant-size.windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1 "$work/plant-$fault.jsonl" > "$work/plant-$fault.log" 2>&1 || got=$?
+    read -r checked wrong < <(node -e 'const t = require("fs").readFileSync(process.argv[1], "utf8").split("\n").filter(l => l.includes("\"kind\":\"tally\"")).map(l => JSON.parse(l).figureSizes).at(-1) ?? {}; console.log(t.checked ?? 0, t.wrong ?? 0)' "$work/plant-$fault.jsonl")
+    echo "plant $fault: exit $got, $wrong of $checked sizes on the figure that no walk bears out"
+    [ "$got" = 1 ] && [ "$wrong" -gt 0 ] || planted=0
+  done
 }
 # what the hovers say of a skip and of added sequence (labels.mjs), and cores that must go red in copies of the stack, each
 # on its own check: one that says "deletion", one whose sizes are a tenth too long, one that counts a haplotype too many, one

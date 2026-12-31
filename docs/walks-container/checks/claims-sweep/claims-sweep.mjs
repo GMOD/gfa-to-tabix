@@ -18,7 +18,10 @@
 //   EDGES      windows-all.tsv: segmental duplication and centromere edges
 //   TEMPLATES  known templates (default templates.tsv beside this script)
 //   DEEP       context of the deeper read (default 10000)
-//   PLANT      new-string: print one string no host prints
+//   PLANT      new-string: print one string no host prints. size-word: each
+//              size on a website figure says that it is of another kind, a bare
+//              one that it is added. size-number: each with a word is a tenth
+//              larger
 //   WINDOWS    jsonl whose window rows (id, wide, belowBp, lit) are read in
 //              their order in place of sampled ones
 //   SHARES     on: the website writes shares (labels.shares.show), which no
@@ -47,6 +50,7 @@ import { Refused, hubs } from './hubs.mjs'
 import { inversionChecker } from './inversions.mjs'
 import { hostReads } from './reads.mjs'
 import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth, syntenyHref } from './hubsTruth.mjs'
+import { jumpsIn, sizeChecker } from './sizes.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -220,6 +224,7 @@ const pick = xs => xs[Math.floor(rand() * xs.length)]
 
 const file = /^https?:/.test(url) ? new gt.WalkFile({ walksUrl: url }) : new gt.WalkFile({ walksPath: url })
 const checkInversions = routes.includes('website') ? await inversionChecker(stack, file, gt) : undefined
+const checkSizes = sizeChecker(file, gt)
 const reads = await hostReads(stack, file, gt)
 // what the plugin hands a fold beside the walks: the list made for this file, where there is one, and the reference's N
 const beside = routes.some(r => r === 'runs' || r === 'cut') ? await knownBeside(file, walkFiles().find(f => basename(f.url) === basename(url))?.list) : undefined
@@ -343,7 +348,8 @@ const readCut = async (w, belowBp, context, unabridged) => {
 const FOLDED_NODE_LIMIT = Number(env.NODE_LIMIT ?? 60)
 // panbandage's cut and its fold step at 1 kb, which core's transformedGraph
 // hands to foldedCut
-const readWebsite = async (w, lit, context, unabridged, belowBp = 1000) => {
+const WEBSITE_BELOW_BP = 1000
+const readWebsite = async (w, lit, context, unabridged, belowBp = WEBSITE_BELOW_BP) => {
   const { unfolded, abridged } = await reads.panbandageCut(w, { context, ...unabridging(unabridged) })
   const cut = foldedCut(unfolded, belowBp, { region: { start: w.start, end: w.end } })
   return cut.foldRefusal !== undefined || !cut.threadEvents
@@ -439,14 +445,10 @@ const deletionsOf = fold => {
 const jumpsOf = (table, belowBp) => (start, end) => {
   const takers = new Set()
   let stated = false
-  for (let k = 0; k < (table?.names.length ?? 0); k++) {
-    const [leaves, rejoins, against] = [table.leavePos[k], table.rejoinPos[k], table.leaveReversed[k]]
-    const [from, to] = [Math.min(leaves, rejoins), Math.max(leaves, rejoins)]
-    const forward = against === table.rejoinReversed[k] && (against ? rejoins < leaves : rejoins > leaves)
-    const skips = forward && table.missingBp[k] === 0 && (table.ownBp[k] === 0 || table.ownBp[k] < belowBp)
-    if (skips && Math.abs(from - start) < Math.max(belowBp, 1) && Math.abs(to - end) < Math.max(belowBp, 1)) {
-      takers.add(haplotypeName(table.names[k]))
-      stated ||= from === start && to === end
+  for (const { name, low, high, own } of jumpsIn(table)) {
+    if ((own === 0 || own < belowBp) && Math.abs(low - start) < Math.max(belowBp, 1) && Math.abs(high - end) < Math.max(belowBp, 1)) {
+      takers.add(haplotypeName(name))
+      stated ||= low === start && high === end
     }
   }
   return stated ? takers : undefined
@@ -548,7 +550,7 @@ const compare = (narrow, other, walkers, deletions, jumps) => {
   }
 }
 
-const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, shares: { checked: 0, wrong: 0 }, inversions: { checked: 0, wrong: 0 } }
+const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, shares: { checked: 0, wrong: 0 }, inversions: { checked: 0, wrong: 0 }, figureSizes: { checked: 0, wrong: 0 } }
 // what a read says of the walks it left hollow, which a read of them in full
 // cannot say: held instead to the walk read in full (hollowWrong) and to the
 // same window read with no context (`bare`), since "across the region" says
@@ -636,7 +638,33 @@ const lost = (route, id, read, reason) => {
 }
 const attempt = promise => promise.catch(e => ({ refusal: errorText(e), thrown: !(e instanceof gt.RegionTooLargeError) && !(e instanceof Refused), pageLimit: e instanceof Refused }))
 
-const planted = claims => (plant === 'new-string' && claims.length > 0 ? [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }] : claims)
+// each size that a website figure writes with a word, held to the walks of its read
+const figureSizes = async (id, w, claims, belowBp) => {
+  const { checked, wrong } = await checkSizes(w, claims.filter(c => c.surface.startsWith('figure')).map(c => c.text), belowBp)
+  tally.figureSizes.checked += checked
+  tally.figureSizes.wrong += wrong.length
+  if (wrong.length > 0) put({ kind: 'figure-size', id, window: `${w.start}-${w.end}`, wrong: wrong.slice(0, 5) })
+}
+
+// what PLANT makes of a read's claims
+const figured = to => claims => claims.map(c => (c.surface.startsWith('figure') ? { ...c, text: to(c.text) } : c))
+const otherWord = text =>
+  /^adds \d/.test(text)
+    ? text.replace('adds', 'skips')
+    : / replaced by /.test(text)
+      ? text.replace(/^.* replaced by/, 'skips')
+      : /^skips \d/.test(text)
+        ? text.replace('skips', 'adds')
+        : /^[\d.]+(?: (?:bp|kb|Mb))?(?:–[\d.]+)? (?:bp|kb|Mb)$/.test(text)
+          ? `adds ${text}`
+          : text
+const tenthMore = text => (/^(?:skips|adds) \d| replaced by /.test(text) ? text.replace(/[\d.]+/g, n => String(Number((1.1 * Number(n)).toFixed(1)))) : text)
+const PLANTS = {
+  'new-string': claims => [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }],
+  'size-word': figured(otherWord),
+  'size-number': figured(tenthMore),
+}
+const planted = claims => (PLANTS[plant] && claims.length > 0 ? PLANTS[plant](claims) : claims)
 
 const readAt = (route, win, lit, belowBp) =>
   route === 'runs'
@@ -667,6 +695,7 @@ const zoomReads = async (route, id, w, lit, a, belowBp, sequence) => {
       else {
         routeTally(route).zoomReads = (routeTally(route).zoomReads ?? 0) + 1
         listStrings(route, id, z.r.claims)
+        if (route === 'website') await figureSizes(id, win, z.r.claims, z.below)
         scoped(name, z.r, z.below)
         const against = `${win.refName}:${win.start}-${win.end} under ${z.below} bp, the window under ${z0.below} bp`
         record(route, id, name, against, compareZoom(zoomable(z.r.claims, win, w), z0.r.claims, route === 'runs' ? walkersOf(z0.r.runs) : undefined))
@@ -830,6 +859,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           tally.inversions.checked += inversions.checked
           tally.inversions.wrong += inversions.wrong.length
           if (inversions.wrong.length > 0) put({ kind: 'inversion', id, wrong: inversions.wrong.slice(0, 5) })
+          await figureSizes(id, w, claims, WEBSITE_BELOW_BP)
         }
         if (route === 'runs') {
           const wrong = siteLengthsWrong(a.runs, a.fold.graph)
@@ -905,12 +935,12 @@ const holding = { seen: byStatus([...seen.keys()].filter(t => known.has(t))), li
 // templates.tsv says why that is enough
 const heldByNothing = [...seen.keys()].filter(t => t.startsWith('[') && numbered(t) && known.has(t) && !['truth-checked', 'consistency-only'].includes(statusOf(known.get(t).holds)))
 put({ kind: 'holds', ...holding, heldByNothing })
-const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong + tally.inversions.wrong > 0
+const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong + tally.inversions.wrong + tally.figureSizes.wrong > 0
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
 for (const l of loose) console.log(`looseness ${l.part}: ${l.claims} claims, ${l.exact} exact, (most - least) / stated median ${l.median}, max ${l.max}`)
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
 for (const t of heldByNothing) console.log(`held by nothing: ${t}`)
 for (const u of unjudged.values()) console.log(`no verdict from ${u.check}: ${u.template} (${u.count}, e.g. ${u.example.id}: ${u.example.text})`)
-console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows', ${tally.inversions.wrong} inversion counts no stretch bears out` : checked ? 'PASS' : 'NOTHING CHECKED')
+console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows', ${tally.inversions.wrong} inversion counts no stretch bears out, ${tally.figureSizes.wrong} figure sizes no walk bears out` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)

@@ -128,6 +128,14 @@ held by nothing here; `inversions.mjs` holds an inversion's in a figure. `gate.s
 plants six cores, each red on its own check: an old word, a size, a count, a place,
 the haplotypes spanning it, and the number on the list.
 
+A size that a website figure writes with a word, "skips 45.5 kb", "adds 7.8–30 kb"
+or "3.2 kb replaced by 1.1 kb", is held to the same steps by `sizes.mjs`: some must
+leave out as much of the reference and have as much of their own, and what a label
+doesn't state must be under the fold's threshold. The figure doesn't say where its
+label stands, so a label passes where the walks do as much elsewhere in the read. A
+bare length, bandage-core's label up to 42, is held to other reads of its node alone.
+jb2hubs' page draws no sizes, so none is listed for its figure and one there is red.
+
 The sweep lists the same lines as templates, with a label's sizes read as `{bp}`,
 its haplotypes as `{haplotypes}` and those on the list as `{some}`.
 

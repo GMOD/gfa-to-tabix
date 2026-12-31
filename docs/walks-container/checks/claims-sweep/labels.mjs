@@ -42,8 +42,8 @@ const number = text => Number(text.replaceAll(',', ''))
 const UNIT = { bp: 1, kb: 1e3, Mb: 1e6 }
 // a printed length, and how far off its last digit leaves it
 const length = (digits, unit) => ({ bp: number(digits) * UNIT[unit], within: (0.5001 * UNIT[unit]) / 10 ** (digits.split('.')[1]?.length ?? 0) })
-const lengths = ([from, unit, to, toUnit]) => from && [length(from, unit), length(to ?? from, toUnit ?? unit)]
-const fits = (said, least, most) => [least, most].every((bp, i) => Math.abs(said[i].bp - bp) <= said[i].within)
+export const lengths = ([from, unit, to, toUnit]) => from && [length(from, unit), length(to ?? from, toUnit ?? unit)]
+export const fits = (said, least, most) => [least, most].every((bp, i) => Math.abs(said[i].bp - bp) <= said[i].within)
 
 export function readLabel(text) {
   const m = /^(?:skips|adds) /.test(text) ? LABEL.exec(text) : undefined
