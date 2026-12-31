@@ -145,6 +145,10 @@
 #   headline      the live region speaks a headline share
 #   allelecard    each allele card counts carriers
 #   countrow      an "in no row above" row under the rows
+#   groupoff      each gene row called by the group after its own
+#   spokenoff     a screen reader says each row by the group after its own
+#   groupname     the rows numbered from 0
+#   groupcite     a row's first cited allele left out of what it is called
 #   graphalone    no graph asked for on a page without rows
 #   linebranched  "Nothing to plot here." in place of a graph that branches
 #   lineunsaid    a graph of one straight line drawn on a page without rows, and no word that there is nothing to plot
@@ -160,6 +164,7 @@
 #   oldkey        the key says "deletion"
 #   oldnocall     a row says "no call", variant calling's word, for what is unknown of its haplotypes
 #   keyswap       the key says "adds" of the mark for what a haplotype skips
+#   keycolour     what is shorter has the key line of what is added
 # and, what stands under rows with no graph beside them, or with none that a row lights:
 #   nolaunchnote  no word that the graph is not drawn where the window has no launch into JBrowse
 #   nothingdraws  "Nothing draws legibly at this window." over rows
@@ -249,9 +254,12 @@ case $fault in
     ;;
   edgeshared) plant "$p/pangenomeAnswer.ts" 'reachesEdge(m.own ?? m, region)' 'reachesEdge(m, region)' ;;
   lanecount) plant "$p/pangenomeLinks.ts" '`${alike} haplotypes`' '`${alike + 1} haplotypes`' ;;
-  lanegone) plant "$p/pangenomeAnswer.ts" '  const lanes = lanedRows(answer).map(r => ({' '  const lanes = lanedRows(answer).slice(1).map(r => ({' ;;
+  lanegone) plant "$p/pangenomeAnswer.ts" '    .filter(r => kept.has(r))
+' '    .filter(r => kept.has(r))
+    .slice(1)
+' ;;
   noplace) plant "$p/pangenomePanels.ts" 'return r && repeated(held)(name)' 'return r && false && repeated(held)(name)' ;;
-  rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map(row => {' '{rows.slice(0, -1).map(row => {' ;;
+  rowdrawn) plant "$p/PangenomeMap.tsx" '{rows.map((row, i) => {' '{rows.slice(0, -1).map((row, i) => {' ;;
   rowsdrawn) plant "$p/pangenomePanels.ts" '  const drawn =
     others.length <= completeSize ? others : others.slice(0, size - 1)' '  const drawn = others.slice(1, size)' ;;
   liveregion) plant "$p/pangenomeProse.ts" '${title ?? formatRegion(region)}. ${said}' '${formatRegion({ ...region, end: region.end + 1 })}. ${said}' ;;
@@ -344,9 +352,10 @@ case $fault in
       ? `skips ${ref}`' '    ? `${alt} insertion`
     : alt === '"'0 bp'"'
       ? `${ref} deletion`' ;;
-  oldkey) plant "$p/pangenomeMapLooks.ts" "{ look: 'deletion', says: 'skips' }" "{ look: 'deletion', says: 'deletion' }" ;;
+  oldkey) plant "$p/pangenomeMapLooks.ts" "look: 'deletion', colour: 'deletion', says: 'skips' }" "look: 'deletion', colour: 'deletion', says: 'deletion' }" ;;
   oldnocall) plant "$p/pangenomePanels.ts" "  uncalled: 'unknown'," "  uncalled: 'no call'," ;;
-  keyswap) plant "$p/pangenomeMapLooks.ts" "{ look: 'deletion', says: 'skips' }," "{ look: 'deletion', says: 'adds' }," ;;
+  keyswap) plant "$p/pangenomeMapLooks.ts" "look: 'deletion', colour: 'deletion', says: 'skips' }," "look: 'deletion', colour: 'deletion', says: 'adds' }," ;;
+  keycolour) plant "$p/pangenomeMapLooks.ts" "look: 'replacement loss', colour: 'deletion'" "look: 'replacement loss', colour: 'insertion'" ;;
   placecalled) plant "$p/pangenomeWalkForms.ts" '
           .flatMap(p => noCallsAt(h, p, window)),' '
           .slice(0, 0),' ;;
@@ -495,8 +504,14 @@ case $fault in
     fi ;;
   complexcut) plant "$p/PangenomeRegionBox.tsx" ': readWhole(reading.matrixRows, reading.notReadWhole)' ': readWhole(reading.matrixRows, [])' ;;
   complexthreads) plant "$p/pangenomeProse.ts" 'threadsShare && lit.length > 0 && THREADS_CAPTION' 'threadsShare && THREADS_CAPTION' ;;
-  countrow) plant "$p/PangenomeMap.tsx" '        {rows.map(row => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
-        {rows.map(row => {' ;;
+  countrow) plant "$p/PangenomeMap.tsx" '        {rows.map((row, i) => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
+        {rows.map((row, i) => {' ;;
+  groupoff) plant "$p/pangenomeAnswer.ts" 'group: groupName(
+        mapped.findIndex(' 'group: groupName(
+        1 + mapped.findIndex(' ;;
+  spokenoff) plant "$p/PangenomeMap.tsx" 'const spoken = `${groupName(place)}' 'const spoken = `${groupName(place + 1)}' ;;
+  groupcite) plant "$p/pangenomeProse.ts" 'cited.join(' 'cited.slice(1).join(' ;;
+  groupname) plant "$p/pangenomeProse.ts" 'Group ${place + 1}' 'Group ${place}' ;;
   linebranched) plant "$p/pangenomeComplex.ts" 'drawing?.branches === false' 'drawing !== undefined' ;;
   lineunsaid) plant "$p/pangenomeComplex.ts" 'drawing?.branches === false' 'drawing === undefined' ;;
   linedrawn) plant "$p/PangenomeRegionBox.tsx" '          {isUnread(region) && open && (' '          {line && (

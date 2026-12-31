@@ -65,10 +65,10 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
   const note = answerParts({ unplaced: complex, asked: !panel || !!figure, pending: false }).note
   if (note) for (const sentence of note.split(/(?<=\.) (?=[A-Z0-9])/)) say('p.ui-note', sentence)
   if (panel) {
-    for (const row of panel.rows) {
+    for (const [i, row] of panel.rows.entries()) {
       const label = row.label || prose.referenceRowLabel(panel, 'GRCh38')
       say('span.ui-lane-name@title', [label, ...(row.haplotype ? [`${row.haplotype} among them`] : [])].join(', '))
-      say('span.ui-lane-name', label)
+      say('span.ui-lane-name', prose.groupName(i, row.cited))
       row.marks.forEach((m, i) => say(`span.ui-mark.${look(m)}@title`, STATE_TITLES[m.kind] ?? row.titles[i], drawnAt(m)))
     }
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')

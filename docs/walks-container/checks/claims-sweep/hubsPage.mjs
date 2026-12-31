@@ -184,9 +184,9 @@ export function textsOf(markup, prefix = '') {
   // the separator between them are said under their own places ("a", "span"):
   // the card is told wherever the window holds a cited allele, and is not of
   // the map, so the checks that hold the map have to know it apart
-  const said = (place, text, at, looks = []) => {
+  const said = (place, text, at, looks = [], mark) => {
     const t = text.replace(/\s+/g, ' ').trim()
-    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(open.some(e => e.place === 'p.ui-allele') ? { card: true } : {}), ...(at ? { at } : {}), ...(looks.length > 0 ? { looks } : {}) })
+    if (t !== '' && !open.some(e => e.skip)) out.push({ place: `${prefix}${place}`, text: t, ...(open.some(e => e.place === 'p.ui-allele') ? { card: true } : {}), ...(at ? { at } : {}), ...(looks.length > 0 ? { looks } : {}), ...(mark ? { mark } : {}) })
   }
   for (const [, comment, close, tag, attrs, selfClosed, text] of markup.matchAll(/(<!--[\s\S]*?-->)|<(\/?)([a-zA-Z][\w:-]*)((?:[^>"]|"[^"]*")*?)(\/?)>|([^<]+)/g)) {
     if (comment) {
@@ -200,9 +200,10 @@ export function textsOf(markup, prefix = '') {
       const place = placeOf(tag.toLowerCase(), a)
       const skip = tag === 'div' && a.class?.split(' ').includes('ui-form')
       const at = drawnAt(a.style ?? '')
-      if (a.class?.startsWith('ui-mark ')) keyOf(open)?.push(a.class.slice('ui-mark '.length))
+      const mark = a.class?.startsWith('ui-mark ') ? a.class.slice('ui-mark '.length).replace(/ (?:clip-left|clip-right|lit)\b/g, '') : undefined
+      if (mark) keyOf(open)?.push(mark)
       open.push({ tag: tag.toLowerCase(), place, text: '', skip, at, looks: [] })
-      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], at)
+      for (const name of ATTRIBUTES) if (a[name] !== undefined) said(`${place}@${name}`, a[name], at, [], mark)
       if (selfClosed || VOID.has(tag.toLowerCase())) {
         const e = open.pop()
         said(e.place, e.text, e.at)
@@ -229,18 +230,19 @@ const naming = (answer, contig, countedChanges, references) => {
 
 // the haplotypes whose lanes the page opens: those that its fold frames, by the frame's own query, and those that its link
 // into JBrowse keeps, by the session's track of lanes. Each with that track, since a locus can have lanes of its own, and
-// with the lanes' headings, the frame's with the reference's. A page of before jb2hubs' lanes-open branch names no
+// with what the lanes are called and the hovers that say their rows, the frame's after the # of its url with the reference's. A page of before jb2hubs' lanes-open branch names no
 // reference in the frame's url and says "1 of 29" in a heading, which is left unread
 const LANES_LINK = /^Multiway synteny/
 function lanesOpened(fold, links) {
   const framed = fold && new URL(fold.src, 'https://page/').searchParams
+  const hovers = new Map(fold ? new URLSearchParams(new URL(fold.src, 'https://page/').hash.slice(1)).getAll('about').map(said => [said.slice(0, said.indexOf('=')), said.slice(said.indexOf('=') + 1)]) : [])
   const reference = framed?.get('reference') ?? undefined
   const { search, hash } = new URL(links.find(l => LANES_LINK.test(l.text))?.href ?? 'https://page/')
   const session = new URLSearchParams(search || hash.slice(1)).get('session') ?? ''
   const track = session.startsWith('spec-') ? JSON.parse(session.slice('spec-'.length)).views.flatMap(v => v.tracks).find(t => t.type === 'MultiWaySyntenyDisplay') : undefined
   return [
-    ...(framed ? [{ where: fold.title, track: framed.get('track'), lanes: framed.getAll('lane'), headings: reference && framed.getAll('label'), reference }] : []),
-    ...(track ? [{ where: 'Multiway synteny ↗', track: track.trackId, lanes: track.rows?.kept ?? [], headings: reference && (track.rows?.kept ?? []).map(h => track.rows.labels?.[h] ?? h) }] : []),
+    ...(framed ? [{ where: fold.title, track: framed.get('track'), lanes: framed.getAll('lane'), called: framed.getAll('label'), headings: reference && framed.getAll('lane').map(h => hovers.get(h) ?? ''), reference }] : []),
+    ...(track ? [{ where: 'Multiway synteny ↗', track: track.trackId, lanes: track.rows?.kept ?? [], called: (track.rows?.kept ?? []).map(h => track.rows.labels?.[h] ?? h), launched: true }] : []),
   ]
 }
 

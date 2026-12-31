@@ -634,12 +634,17 @@ if [ -n "$hubs" ]; then
   page headline headline "$chr4" removed
   page allelecard allelecard "$cfh" removed
   page countrow countrow "$chr4" removed
+  page groupoff groupoff "$chr4" lane-group
+  page groupname groupname "$chr4" row-group
+  page groupcite groupcite "$cyp2d6" row-group
+  page spokenoff spokenoff "$gstt1" row-group
   # nor may a deletion or an insertion be read off the walks: the words of a row and of the key are "skips" and "adds"
   page oldname oldname "$chr4" removed
   page oldkey oldkey "$chr4" removed
   # nor is anything called: what is not known of a haplotype is "unknown"
   page oldnocall oldnocall "$refn" removed
   page keyswap keyswap "$chr4" row-key
+  page keycolour keycolour "$gstt1" row-key
   # rows with no graph beside them say so, and nothing says that nothing draws; no hint to click a row where none lights
   page nolaunchnote nolaunchnote "$defb" graph-refused
   page nothingdraws nothingdraws "$defb" rows-shown

@@ -38,11 +38,11 @@
 # or in the walk file passes both. The ground standard is raw vg-deconstruct VCF (AT plus genotypes), which the rows are not held
 # to, on purpose (agent-docs/reference/claims-sweep.md). Each count is held between a strict and a loose reading; the
 # sweep prints per check how many claims had both bounds equal and the median and most (most - least) / stated.
-# "[frame lane]" is a lane's heading in the fold "One haplotype of each row", which draws in a frame of its own, off the
+# "[frame lane]" is a lane's heading in the fold "One haplotype of each group", which draws in a frame of its own, off the
 # frame's url: its row's name, how many haplotypes the walk file has in the row, and the one drawn (pageRows).
 # A template is number-bearing where it holds {n}, {bp}, {p}, {change} or {range} (template.mjs numbered). A sweep
 # fails on a page template seen with a number whose holds is none. The third column says whether the words name the
-# drawn window ("here"), not whether the template holds a number: "[li] longer sequence here" and "Narrow it to map
+# drawn window ("here"), not whether the template holds a number: "[li] longer here" and "Narrow it to map
 # its forms here." hold none and are not counted. Consistency alone is enough for six:
 #   foldScope       "Changes under {bp} are left out." states the drawing's own fold threshold, a setting, not a
 #                   count of anything in the walk file; foldScope holds it to the fold the drawing made. So too
@@ -310,8 +310,11 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [a] Multiway synteny ↗	hubs-answer	no	none	
 [a@title] One lane per row's haplotype against the reference, the picked row's on top	hubs-answer	no	none	
 [a@title] The same rows in JBrowse	hubs-answer	no	none	
-[span.ui-lane-name] {changes}	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
-[span.ui-lane-name] {changes}, and {n} more changes	hubs-row-name	no	truth:pageRows	checkPangenomeGraphs
+[span.ui-lane-name] Group {n}	hubs-row-name	no	consistency:pageGroups	checkPangenomeGraphs
+[span.ui-lane-name] Group {n} · {allele change}	hubs-row-name	no	consistency:pageGroups	checkPangenomeGraphs
+[span.ui-lane-name] Group {n} · {allele change}, {allele change}	hubs-row-name	no	consistency:pageGroups	checkPangenomeGraphs
+[span.ui-lane-name] Group {n} · {allele}	hubs-row-name	no	consistency:pageGroups	checkPangenomeGraphs
+[span.ui-lane-name] Group {n} · {allele}, {allele}	hubs-row-name	no	consistency:pageGroups	checkPangenomeGraphs
 [figcaption.ui-hint] Changes under {bp} are left out.	hubs-graph	no	consistency:foldScope	
 [figcaption.ui-hint] The graph leaves out changes under {bp}, which the rows count from {bp}.	hubs-graph	no	consistency:pageGraph	
 [figcaption.ui-hint] The graph leaves out changes under {bp}; the rows split out only changes of {bp} or more.	hubs-graph	no	consistency:pageGraph	
@@ -323,16 +326,17 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [li.ui-legend-hint] Click a row to light it in the graph	hubs-legend	no	none	
 [li] skips	hubs-legend	no	none	
 [li] adds	hubs-legend	no	none	
-[li] longer sequence here	hubs-legend	yes	none	
+[li] longer here	hubs-legend	yes	truth:pageRows	
+[li] adds, or longer here	hubs-legend	yes	truth:pageRows	
 [li] unknown	hubs-legend	no	none	
-[li] shorter sequence here	hubs-legend	yes	none	
+[li] shorter here	hubs-legend	yes	truth:pageRows	
+[li] skips, or shorter here	hubs-legend	yes	truth:pageRows	
 [li] about the same length here, sequence not compared	hubs-legend	yes	truth:pageRows	
 [p.ui-hint] A window over {bp} opens in JBrowse only.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Haplotypes' changes run past {range} so the map reads on to where they end.	hubs-answer	no	truth:pageRegion	
 [p.ui-hint] Narrow it to map its forms here.	hubs-answer	yes	none	
 [p[aria-live]] {range}.	hubs-headline	no	truth:pageRegion	
 [span.ui-gene] {gene}	hubs-genes	no	none	
-[span.ui-lane-name] No change of {bp} or more	hubs-row-name	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name] Genes	hubs-genes	no	none	
 [span.ui-mark.deletion@title] skips {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.insertion@title] adds {bp}	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
@@ -387,17 +391,18 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-gene@title] {gene}	hubs-genes	no	none	
 [summary] Genes on {n} haplotypes	hubs-graph	yes	truth:pageRows	
 [summary] Genes on one haplotype	hubs-graph	yes	none	
-[summary] One haplotype of each row	hubs-graph	no	none	
+[summary] One haplotype of each group	hubs-graph	no	none	
 [summary] One haplotype of each common arrangement	hubs-graph	no	none	
 [span] Reading the lanes…	hubs-graph	no	none	
 [iframe.ui-lanes-frame@title] Haplotype lanes	hubs-graph	no	none	
 [frame lane] Reference: {reference}	hubs-lane	no	none	checkPangenomeGraphs
-[frame lane] {changes} · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
-[frame lane] {changes} · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
-[frame lane] {changes}, and {n} more changes · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
-[frame lane] {changes}, and {n} more changes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
-[frame lane] No change of {bp} or more · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows,pageFloor	checkPangenomeGraphs
-[frame lane] No change of {bp} or more · {hap}	hubs-lane	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[frame lane] Reference: hg38 ({reference})	hubs-lane	no	none	checkPangenomeGraphs
+[frame lane] Group {n}: {changes} · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] Group {n}: {changes} · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] Group {n}: {changes}, and {n} more changes · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] Group {n}: {changes}, and {n} more changes · {hap}	hubs-lane	no	truth:pageRows	checkPangenomeGraphs
+[frame lane] Group {n}: No change of {bp} or more · {n} haplotypes · {hap}	hubs-lane	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[frame lane] Group {n}: No change of {bp} or more · {hap}	hubs-lane	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [p.ui-hint] The rows are the common arrangements; rarer ones, and assemblies split across contigs, are not shown.	hubs-graph	no	none	
 [p.ui-hint] Bands join stretches that align closely: pink in the same direction, blue in the opposite one.	hubs-graph	no	none	
 [p.ui-hint] Blue does not prove an inversion, and its absence does not rule one out, because copies within a row face both ways.	hubs-graph	no	none	
@@ -686,11 +691,14 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [img@alt] Drawn from the {n} haplotype read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [img@alt] Drawn from the {n} haplotypes read here; with all {n} the graph is too large to draw.	hubs-graph	yes	consistency:pageGraph	
 [p.ui-error] This stretch of the graph is too large to draw.	hubs-answer	no	none	
-[button.ui-lane@aria-label] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] Group {n}: {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[div.ui-lane[role=group]@aria-label] Group {n}: {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {changes}, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[button.ui-lane@aria-label] Group {n}: {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
+[div.ui-lane[role=group]@aria-label] Group {n}: {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-lane-name@title] {changes}, and {n} more changes, {hap} among them	hubs-row-title	no	truth:pageRows	checkPangenomeGraphs
-[button.ui-lane@aria-label] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[button.ui-lane@aria-label] Group {n}: No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
+[div.ui-lane[role=group]@aria-label] Group {n}: No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more, {hap} among them	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [span.ui-lane-name@title] No change of {bp} or more	hubs-row-title	no	truth:pageRows,pageFloor	checkPangenomeGraphs
 [p.ui-note] This region is too complex for this page to summarize.	hubs-answer	no	consistency:pageComplex	

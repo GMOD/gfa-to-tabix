@@ -577,7 +577,7 @@ const unlisted = new Map()
 // a page string whose template says a page check holds it, where that check
 // gave no verdict on it: a check that stopped reading its text fails the
 // sweep
-const PAGE_FAMILY = { pageRows: 'pageRows', pageComplex: 'pageComplex', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged', pageGraph: 'pageGraph' }
+const PAGE_FAMILY = { pageRows: 'pageRows', pageComplex: 'pageComplex', pageFloor: 'pageFloor', pageRuler: 'pageRuler', pageRegion: 'pageRegion', pageGenes: 'pageGenes', pageAbridged: 'pageAbridged', pageGraph: 'pageGraph', pageGroups: 'pageGroups' }
 const unjudged = new Map()
 const unverdicted = (id, strings, held) => {
   for (const s of strings) {

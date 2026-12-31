@@ -40,7 +40,7 @@
 // sequences in jb2hubs' build, and their link may stand there (ownLanes).
 
 import { holdsSkip } from './moved.mjs'
-import { LANE } from './template.mjs'
+import { GROUP, LANE } from './template.mjs'
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
 const STRUCTURAL_BP = 50
@@ -577,8 +577,14 @@ export function writtenLists(read, alleles = []) {
 }
 
 // the page as rows: each row of the map with its hovers and marks, and the
-// key and ruler
+// key and ruler. A row shows its group alone, so its name, the changes in
+// words, is what its hover leads with: "adds 14 kb: adds 14 kb at 42.126 Mb,
+// HG00408#2 among them"
+const calledBy = (i, group) => [`Group ${i + 1}`, ...new Set((group?.items ?? []).filter(x => x.allele).map(x => x.words))].reduce((said, name, k) => `${said}${k === 1 ? ' · ' : ', '}${name}`)
+const nameIn = about => about.replace(/, \S+ among them$/, '').replace(/: .*$/, '')
 const CHANGE_LOOKS = new Set(['deletion', 'insertion', 'replacement', 'duplication', 'inversion', 'shift'])
+// what a screen reader says of a row, which is a button where a click lights it in the graph
+const SPOKEN = new Set(['button.ui-lane@aria-label', 'div.ui-lane[role=group]@aria-label'])
 export function pageModel(strings) {
   const rows = []
   let open
@@ -586,20 +592,19 @@ export function pageModel(strings) {
   for (const s of strings) {
     const tag = s.place.replace(/@.*$/, '')
     const attr = /@(.*)$/.exec(s.place)?.[1]
-    if (tag === 'button.ui-lane' && attr === 'aria-label') spoken = s.text
+    if (SPOKEN.has(s.place)) spoken = s.text
     else if (tag === 'span.ui-lane-name' && attr === 'title') {
-      open = { about: s.text, spoken, marks: [], src: [s] }
+      open = { about: s.text, name: nameIn(s.text), nameRaw: nameIn(s.raw ?? s.text), spoken, marks: [], src: [s] }
       spoken = undefined
       rows.push(open)
     } else if (tag === 'span.ui-lane-name' && !attr) {
-      if (open && open.name === undefined) {
-        open.name = s.text
-        open.nameRaw = s.raw ?? s.text
+      if (open && open.group === undefined) {
+        open.group = s.raw ?? s.text
         open.src.push(s)
       } else open = undefined
     } else if (tag.startsWith('span.ui-mark.') && attr === 'title' && open?.marks) {
       const look = tag.slice('span.ui-mark.'.length)
-      open.marks.push({ kind: CHANGE_LOOKS.has(look.split('.')[0]) ? 'change' : look, look: look.replace(/\.(?:gain|loss)$/, ''), title: s.text, raw: s.raw ?? s.text, at: s.at, src: s })
+      open.marks.push({ kind: CHANGE_LOOKS.has(look.split('.')[0]) ? 'change' : look, look: look.replace(/\.(?:gain|loss)$/, ''), title: s.text, raw: s.raw ?? s.text, at: s.at, mark: s.mark, src: s })
     } else if (tag === 'span.ui-tick' || tag === 'span') open = undefined
   }
   const said = place => strings.filter(s => s.place === place).map(s => s.text)
@@ -744,8 +749,21 @@ function hoverHolds(title, own) {
 }
 
 const OUTLINE_KEY = 'about the same length here, sequence not compared'
-// what the key says of a mark, by its look
-const KEY_WORDS = { deletion: 'skips', insertion: 'adds', inversion: 'inversion', 'replacement loss': 'shorter sequence here', 'replacement loss point': 'shorter sequence here', 'replacement gain': 'longer sequence here', 'replacement gain point': 'longer sequence here', 'replacement even': OUTLINE_KEY, uncalled: 'unknown' }
+// the key's lines: the look its swatch has, and what it says of each mark of that colour
+const KEY_LINES = [
+  ['deletion', { deletion: 'skips', 'deletion point': 'skips', 'replacement loss': 'shorter here', 'replacement loss point': 'shorter here' }],
+  ['insertion', { insertion: 'adds', 'replacement gain': 'longer here', 'replacement gain point': 'longer here' }],
+  ['duplication', { duplication: 'duplicated stretch' }],
+  ['inversion', { inversion: 'inversion' }],
+  ['replacement even', { 'replacement even': OUTLINE_KEY }],
+  ['uncalled', { uncalled: 'unknown' }],
+]
+// the lines a map with these marks has, each saying what its colour means there and no more
+const keyLinesOf = marks =>
+  KEY_LINES.flatMap(([swatch, words]) => {
+    const said = [...new Set(Object.entries(words).flatMap(([mark, word]) => (marks.has(mark) ? [word] : [])))]
+    return said.length > 0 ? [`${swatch}: ${said.join(', or ')}`] : []
+  })
 // the look a change is drawn with: its kind by its sides, a replacement whose
 // two sides are written alike the outline
 const lookOf = c => (c.inv ? 'inversion' : c.ref === 0 ? 'insertion' : c.alt === 0 ? 'deletion' : twoFigures(c.ref) === twoFigures(c.alt) ? 'replacement.even' : 'replacement')
@@ -809,6 +827,12 @@ function rowsTruth(model, shown, read, check, L) {
     check('row-told', r.about, name, untold.length === 0 && (!group || marks === items), [`${marks} changes drawn of the ${items} in its list; ${untold.length} of its ${members.length} haplotypes' own in no word${untold.length ? `: ${untold.slice(0, 3).join('; ')}` : ''}`], undefined, r.src)
   }
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
+  // each row is called by its place and by the cited alleles that its haplotypes make, by the walk file, and no other
+  // word. A screen reader says its place and then its hover
+  for (const [i, r] of model.rows.entries()) {
+    const called = calledBy(i, bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
+    check('row-group', r.group ?? 'no name', r.name, r.group === called && (r.spoken === undefined || r.spoken === `Group ${i + 1}: ${r.about}`), [`the walk file has it "${called}"${r.spoken === undefined ? '' : `; spoken as "${r.spoken}"`}`], undefined, r.src)
+  }
   const firsts = model.rows.filter(isReference)
   check('first-row', firsts[0]?.about ?? 'no row of those with no change', 'reference', firsts.length === Math.min(reference.length, 1) && firsts.every(r => r === model.rows[0]), [`${reference.length} with no change at the floor, a call throughout and not left out; ${firsts.length} rows of none drawn${firsts.length > 0 && firsts[0] !== model.rows[0] ? ', not first' : ''}`], undefined, firsts.flatMap(r => r.src))
   model.rows.forEach((r, i) => {
@@ -870,12 +894,13 @@ function rowsTruth(model, shown, read, check, L) {
   const outlined = model.rows.some(r => r.marks.some(m => m.look === 'replacement.even'))
   const keyed = model.legend.includes(OUTLINE_KEY)
   if (outlined || keyed) check('row-key-outline', OUTLINE_KEY, 'key', outlined === keyed, [`${outlined ? 'an' : 'no'} outline drawn, its key line ${keyed ? 'shown' : 'not shown'}`])
-  // each key line says what the marks of its swatches are, and each mark drawn has its line
-  for (const s of model.key) check('row-key', s.text, 'key', s.looks.every(look => KEY_WORDS[look] === s.text), [`beside ${s.looks.join(', ')}`], undefined, [s])
+  // each key line has one swatch and says what the marks of its colour are, and each mark drawn has its line
   if (model.key.length > 0) {
-    const looks = new Set(model.key.flatMap(s => s.looks.map(look => look.replace(/ (?:loss|gain)(?: point)?$/, '').replace(' ', '.'))))
-    const bare = [...new Set(model.rows.flatMap(r => r.marks.map(m => m.look)))].filter(look => !looks.has(look))
-    check('row-key', `${looks.size} looks in the key`, 'key', bare.length === 0, [`drawn with no line in the key: ${bare.join(', ') || 'none'}`])
+    const due = keyLinesOf(new Set(model.rows.flatMap(r => r.marks.map(m => m.mark))))
+    const lines = model.key.map(k => `${k.looks.join(', ')}: ${k.text}`)
+    for (const [i, k] of model.key.entries()) check('row-key', k.text, 'key', due.includes(lines[i]), [`beside ${k.looks.join(', ')}; the marks drawn give ${due.join('; ')}`], undefined, [k])
+    const bare = due.filter(line => !lines.includes(line))
+    check('row-key', `${lines.length} lines in the key`, 'key', bare.length === 0, [`drawn with no line in the key: ${bare.join('; ') || 'none'}`])
   }
   const others = model.rows.filter(r => !isReference(r))
   const names = others.map(r => r.nameRaw)
@@ -948,6 +973,7 @@ export function limitTruth(strings, asked) {
 // every number the page states for a read, held to the walk file
 // which of templates.tsv's page checks a part is
 const FAMILY = [
+  [/^(?:row|lane)-group$/, 'pageGroups'],
   [/^row/, 'pageRows'],
   [/^allele-text/, 'pageAlleles'],
   [/^complex/, 'pageComplex'],
@@ -1004,7 +1030,7 @@ const ownLanes = strings => strings.some(s => s.place === 'summary' && s.text ==
 const opensOwnTrack = link => decodeURIComponent(link.href ?? '').includes(OWN_TRACK)
 // the fold of lanes read off the walks, by its title beside rows and, where the
 // graph alone is wrong and its rows are withheld (GSTM1), without them
-const WALK_LANES = 'One haplotype of each row'
+const WALK_LANES = 'One haplotype of each group'
 // at most this many of them are opened at once
 const MOST_LANES = 10
 // Where the walks pair near-identical gene copies wrongly, so that such lanes
@@ -1105,7 +1131,7 @@ const OWN_CAPTION = new Set([
 const OWN_PLACED = new Set(['a@title The same rows in JBrowse', 'iframe.ui-lanes-frame@title Haplotype lanes', 'span Reading the lanes…'])
 const ownText = s => (s.place === 'summary' && s.text === OWN_LANES) || OWN_PLACED.has(`${s.place} ${s.text}`) || (s.place === 'p.ui-hint' && OWN_CAPTION.has(s.text))
 const GRAPH = /^(?:svg (?:text|title)|figcaption\.ui-hint|img@alt|p\.ui-actions\[role=group\]@aria-label|button\.ui-chip-btn(?:@title)?)$/
-const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|button\.ui-lane|li|p\.ui-allele)/
+const MAP = /^(?:span\.ui-(?:lane|mark|tick|gene)|(?:button|div)\.ui-lane|li|p\.ui-allele)/
 // A string of an allele card: its paragraph, and the citations and the
 // separator between them, which are said under their own places
 const ofCard = s => s.place === 'p.ui-allele' || s.card === true
@@ -1211,9 +1237,10 @@ export function pageTruth(strings, read, shown = {}) {
   const out = []
   // `bounds`: the number the text states and the least and most the walk
   // file allows it, for the looseness tally
-  // `on`: the page's strings it judged, those whose text it is and any named
+  // `on`: the page's strings it judged, those whose text it is and any named. What a screen reader says of a row is its
+  // group and then its hover (row-group), so what judges the hover judges it
   const check = (part, text, h, ok, there, bounds, on = []) =>
-    out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, family: familyOfPart(part), on: [...strings.filter(s => s.text === text), ...on], ...(bounds ? { bounds } : {}) })
+    out.push({ c: { surface: 'page', part, text, h }, verdict: ok ? 'same' : 'differs', there, family: familyOfPart(part), on: [...strings.filter(s => s.text === text || (SPOKEN.has(s.place) && s.text.replace(GROUP, '') === text)), ...on], ...(bounds ? { bounds } : {}) })
   for (const { s, what } of removedClaims(strings)) check('removed', s.text, what, false, [`the page no longer states ${what}`], undefined, [s])
   // the hosted list of moved copies, by the lines whose stretch the read holds
   // whole: the stretch holds what each haplotype it names skips, else the page
@@ -1354,14 +1381,20 @@ export function pageTruth(strings, read, shown = {}) {
     const holds = !!group && (group.key === '' ? headed === `No change of ${floorSaid} or more` : nameHolds(headed, { ...group, places: L.places }, window, rulerDigits(window.end - window.start)))
     return { name: !rowsRefused ? model.rows[i]?.nameRaw : holds ? headed : group?.key || `No change of ${floorSaid} or more`, held: (group?.haplotypes ?? []).filter(x => group.key !== '' || !L.leftOut.has(x)).length }
   }
-  for (const { where, lanes, headings } of walkLanes) {
-    // each lane's heading: its row's name, how many haplotypes are in the row where there is more than one, and the one drawn
+  for (const { where, lanes, called, headings, launched } of walkLanes) {
+    // each lane is called by the group its haplotype is in on the map, and in JBrowse, which has no hover of the page's, by the haplotype too
+    const placeOf = h => (shown.rows ?? []).findIndex(r => r.members.includes(h))
+    const groupOf = h => `Group ${placeOf(h) + 1}`
+    const calledOf = h => calledBy(placeOf(h), L.groups.find(g => g.haplotypes.includes(h)))
+    for (const [i, h] of lanes.entries()) check('lane-group', called?.[i] ?? 'no name', h, called?.[i] === (launched ? `${calledOf(h)} · ${h}` : calledOf(h)), [`${where}: ${h} is in "${calledOf(h)}"`])
+    // each lane's hover: its group, its row's name, how many haplotypes are in the row where there is more than one, and the one drawn
     for (const [i, heading] of (headings ?? []).entries()) {
       const h = lanes[i]
-      const said = heading.replace(/\s+/g, ' ')
+      const all = heading.replace(/\s+/g, ' ')
+      const said = all.replace(GROUP, '')
       const { name, held } = rowWith(h, said)
       const count = /· ([\d,]+) haplotypes ·/.exec(said)?.[1]
-      check('row-lane', said, h, said === [name, ...(held > 1 ? [`${held} haplotypes`] : []), h].join(' · '), [`${where}: ${held} haplotypes in the row "${name}" of ${h}`], count && [number(count), held, held], strings.filter(s => s.place === LANE && s.raw === said))
+      check('row-lane', all, h, GROUP.exec(all)?.[0] === `${groupOf(h)}: ` && said === [name, ...(held > 1 ? [`${held} haplotypes`] : []), h].join(' · '), [`${where}: ${held} haplotypes in the row "${name}" of ${h}`], count && [number(count), held, held], strings.filter(s => s.place === LANE && s.raw === all))
     }
     const short = lanes.filter(h => unknownToEdge(h).length > 0)
     check('lanes-edge', where, 'lanes', short.length === 0, [`${short.length} of its ${lanes.length} of a haplotype unknown up to an edge of ${window.start}-${window.end}${short.length ? `: ${short.slice(0, 3).map(h => `${h} over ${unknownToEdge(h).map(s => s.join('-')).join(', ')}`).join('; ')}` : ''}`])
