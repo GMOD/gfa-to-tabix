@@ -156,6 +156,8 @@ fi
 # word ok is how a gate stays green while blind, and `allele-told` is the one
 # that would hide the very fault it was written for — a page that tells no cited
 # allele, which is how GSTM1's citation went missing unseen on 30 December 2026
+# They are the page's, read only with --hubs: without it there is no page to judge
+if [ -n "$hubs" ]; then
 judged=$(node -e '
   const fs = require("fs")
   const want = ["allele-told", "allele-text", "first-row", "graph-line", "graph-line-words"]
@@ -173,6 +175,9 @@ judged=$(node -e '
   console.log(want.map(k => `${k} ${n[k]}`).join(", "))
   process.exit(want.some(k => n[k] === 0) ? 1 : 0)
 ' "$work"/gate.jsonl "$work"/part.*.jsonl "$work"/gate-*.jsonl) || { status=1; judged="$judged -- a check judged nothing"; }
+else
+  judged="none of the page's, which is read with --hubs"
+fi
 echo "claims judged: $judged"
 grep '^number-bearing templates\|^looseness ' "$work/gate.log" || true
 grep '^PASS\|^FAIL' "$work/gate.log" || tail -1 "$work/gate.log"
