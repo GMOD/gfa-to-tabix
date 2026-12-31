@@ -413,8 +413,8 @@ const namesHeld = (text, walkers) => {
 // a skip, on no node. So such a node, keyed by its two breakpoints, is held to the
 // other read's deletion of the same two: what its hover says it skips, how many
 // haplotypes it counts and whom it names, and the bases its link says they leave
-// the reference at and come back on it. One the
-// other read has no such deletion for stays without an element, a failure
+// the reference at and come back on it. One the other read has neither such a
+// deletion nor such a departure for (jumpsOf) stays without an element, a failure
 const EXIT = /^(link:.*)?off:(\d+)-(\d+):0(?![\d|])/
 const deletionsOf = fold => {
   const members = new Map(fold.graph.paths?.map(p => [p.name, p.members ?? [p.name]]))
@@ -426,14 +426,45 @@ const deletionsOf = fold => {
     ]),
   )
 }
-const exitHeld = (c, deletions) => {
+// A skip over all that a read draws is on such a node too, for the haplotypes
+// the read holds no step of (bandage-core's regionEdge.ts). A deeper read that
+// reaches a step of one draws no node for it and, both breakpoints outside it,
+// no skip either: at chr14:106,045,000-106,067,000 HG01358#2 jumps 898 kb over
+// the window with 17 bp of its own, and the same contig is on the reference
+// again 1.8 kb past the window's end. The jump is the walk file's in every
+// read, so such a node is held to the other read's departures: one that goes
+// forward between exactly its two breakpoints with nothing missing and less of
+// its own than the fold's threshold. Its haplotypes are among those that jump
+// so between ends within the threshold of them, which a fold draws as one
+const jumpsOf = (table, belowBp) => (start, end) => {
+  const takers = new Set()
+  let stated = false
+  for (let k = 0; k < (table?.names.length ?? 0); k++) {
+    const [leaves, rejoins, against] = [table.leavePos[k], table.rejoinPos[k], table.leaveReversed[k]]
+    const [from, to] = [Math.min(leaves, rejoins), Math.max(leaves, rejoins)]
+    const forward = against === table.rejoinReversed[k] && (against ? rejoins < leaves : rejoins > leaves)
+    const skips = forward && table.missingBp[k] === 0 && (table.ownBp[k] === 0 || table.ownBp[k] < belowBp)
+    if (skips && Math.abs(from - start) < Math.max(belowBp, 1) && Math.abs(to - end) < Math.max(belowBp, 1)) {
+      takers.add(haplotypeName(table.names[k]))
+      stated ||= from === start && to === end
+    }
+  }
+  return stated ? takers : undefined
+}
+const amongHeld = (text, takers) => {
+  const more = /^and ([\d,]+) more haplotypes?$/.exec(text)
+  return more ? Number(more[1].replaceAll(',', '')) + 8 <= takers.size : text.split(', ').every(name => takers.has(name))
+}
+const exitHeld = (c, deletions, jumps) => {
   const [, link, start, end] = EXIT.exec(c.el) ?? []
   const deletion = deletions?.get(`${start}-${end}`)
-  const said = deletion && {
+  const takers = deletion || link !== undefined || start === undefined ? undefined : jumps?.(Number(start), Number(end))
+  const said = (deletion || takers) && {
     title: () => c.text.startsWith(`skips ${formatBpSpan(end - start, end - start)} of `) && c.text.endsWith(`:${groupDigits(Number(start) + 1)}-${groupDigits(Number(end))}, past the region's edge`),
-    depth: () => countOf(c.text) === deletion.haplotypes,
-    names: () => deletion.names.size === deletion.haplotypes && namesHeld(c.text, deletion.names),
+    depth: () => (deletion ? countOf(c.text) === deletion.haplotypes : countOf(c.text) >= 1 && countOf(c.text) <= takers.size),
+    names: () => (deletion ? deletion.names.size === deletion.haplotypes && namesHeld(c.text, deletion.names) : amongHeld(c.text, takers)),
     ends: () => {
+      if (!deletion) return false
       const [from, to] = c.text.split(' → ').map(side => side.replace(/^.*:/, ''))
       const [leaves, rejoins] = [groupDigits(Number(start)), groupDigits(Number(end) + 1)]
       return link === 'link:' ? from === `${leaves}, outside the region` && to === rejoins : from === leaves && to === `${rejoins}, outside the region`
@@ -483,7 +514,7 @@ const breaksHeld = (claims, runs, belowBp) => {
   return { c: { surface: 'plugin-key', part: 'breaks', text: text ?? 'no haplotype said to break off', scope: 'site', kind: 'window', el: 'drawing', span: null }, verdict: same ? 'same' : 'differs', matched: 'self', atEdge: false, there: broken.slice(0, 3).map(b => `${b.haplotype} at ${b.at} lacks ${b.missingBp}`) }
 }
 
-const compare = (narrow, other, walkers, deletions) => {
+const compare = (narrow, other, walkers, deletions, jumps) => {
   const els = byElement(other)
   const printed = new Map()
   for (const c of other) printed.set(`${c.surface}|${c.part}`, [...(printed.get(`${c.surface}|${c.part}`) ?? []), c.text])
@@ -512,7 +543,7 @@ const compare = (narrow, other, walkers, deletions) => {
           ? namesHeld(c.text, walkers(c.span)) ? 'same' : 'differs'
           : c.kind === 'ref' && !exact && c.part === 'span' && overlapping.some(t => holds(c.text, t))
             ? 'same'
-            : !target ? (exitHeld(c, deletions) ?? 'noElement') : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
+            : !target ? (exitHeld(c, deletions, jumps) ?? 'noElement') : texts?.some(t => holds(c.text, t)) ? 'same' : texts ? 'differs' : 'absentThere'
     return { c, verdict, matched: exact ? 'el' : near ? 'overlap' : 'none', atEdge, there: texts ?? [] }
   }
 }
@@ -777,7 +808,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           } else {
             listStrings(route, id, other.claims)
             const held = name === 'bare' ? ofHollow(claims) : notHollow(claims)
-            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined, deletionsOf(other.fold)))
+            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined, deletionsOf(other.fold), jumpsOf(other.runs?.departing ?? other.unfolded?.departures, belowBp)))
           }
         }
         if (route === 'runs' || route === 'cut') {
