@@ -4,7 +4,8 @@
 # its lockfile at <ref> has, or the reader at <version>, for JB2HUBS=<dir>. Ref - takes the src and pnpm-lock.yaml
 # already in <dir>. <fault> plants one of hubs-plant.sh's faults. READER_TGZ and CORE_TGZ put packed tarballs in place
 # of the reader and bandage-core, the reader in every package that depends on it too. React, react-dom, @gmod/trix
-# and the esbuild its build uses are there for hubsPage.mjs, which renders the page's components
+# and the esbuild its build uses are there for hubsPage.mjs, which renders the page's components. @jbrowse/graph-fold
+# is there since the page folds a graph from the haplotypes' paths itself (pangenomeWalkCut.ts)
 set -eu
 dir=$1
 ref=$2
@@ -28,6 +29,7 @@ reader=${READER_TGZ:+file:$READER_TGZ}
 reader=${reader:-${3:-$(locked @gmod/gfa-tabix)}}
 core=${CORE_TGZ:+file:$CORE_TGZ}
 core=${core:-$(locked @jbrowse/bandage-core)}
+fold=$(locked @jbrowse/graph-fold)
 filehandle=$(locked generic-filehandle2)
 tabix=$(locked @gmod/tabix)
 trix=$(locked @gmod/trix)
@@ -43,6 +45,7 @@ cat > "$dir/package.json" <<EOF
     "@gmod/tabix": "$tabix",
     "@gmod/trix": "$trix",
     "@jbrowse/bandage-core": "$core",
+    "@jbrowse/graph-fold": "$fold",
     "esbuild": "$esbuild",
     "generic-filehandle2": "$filehandle",
     "react": "$react",
