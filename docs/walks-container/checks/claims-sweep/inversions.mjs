@@ -5,7 +5,9 @@
 // along the reference sequence, since inside one window a contig stored against the reference and a larger inversion
 // look alike. A contig in none of the 12 is taken to run along it. The second number is not held. claims-sweep.mjs
 // holds each website figure to it; run alone, it draws the windows of inversion-windows.tsv and exits 1 on a wrong
-// count, a refused window, or one that lacks what its row needs.
+// count, a refused window, or one that lacks what its row needs. A count is looked for in each text of the figure by
+// itself: its key may have a row `inversion` too, as it has wherever bandage-core 43 draws an inversion's arrow. A row
+// that needs the `word` is held only to the figure naming the inversion somewhere, in that key row or over the arrow.
 //
 // usage: node inversions.mjs <stack dir> [windows.tsv] [part/parts], a window a row: walk file, region, fold bp, and what
 // its drawing must print, `word` or the count, or nothing
@@ -113,8 +115,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const r = await check(w, fold.graph, texts)
     checked += r.checked
     wrong += r.wrong.length
-    const said = texts.filter(t => t.startsWith('inversion')).join(' | ')
-    const lacks = needs === 'word' ? r.printed === 0 : needs !== undefined && !new RegExp(`^inversion(?:, [\\d,.]+ (?:bp|kb|Mb))?, ${needs} `).test(said)
+    const inversions = texts.filter(t => t.startsWith('inversion'))
+    const said = inversions.join(' | ')
+    const counts = new RegExp(`^inversion(?:, [\\d,.]+ (?:bp|kb|Mb))?, ${needs} `)
+    const lacks = needs === 'word' ? r.printed === 0 : needs !== undefined && !inversions.some(t => counts.test(t))
     if (lacks) blank++
     console.log(`${r.wrong.length > 0 ? 'WRONG' : lacks ? 'LACKS' : 'ok   '} ${id} "${said}"${r.wrong.map(x => ` ${x.text} is none of ${x.truths.map(t => `${t.start}-${t.end}: ${t.inverted}${t.whole ? '' : ', none from end to end'}`).join(', ')}`).join('')}`)
   }
