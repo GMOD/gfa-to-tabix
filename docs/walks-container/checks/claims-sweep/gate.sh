@@ -634,13 +634,14 @@ if [ -n "$hubs" ]; then
   page unjudged unjudged "$chr4" graph-unlit
   page rowswait rowswait "$chr4" rows-shown
   page cutwording cutwording "$chr4" removed
-  # <id> <plant args>: a plant on that dataset's page and walk file, where the page has the dataset
+  # <id> <plant args>: a plant on that dataset's page and walk file, where the page has the dataset. zooms=on: read at the
+  # zooms too
   on() {
     local id=$1 was=${WALKS-}
     [ -z "$only" ] || return 0
     shift
     export HUBS_DATASET=$id WALKS=${walks_of[$id]}
-    plant "$1" "$2" forms off "$3" "forms|page|page:$4"
+    plant "$1" "$2" forms "${zooms:-off}" "$3" "forms|page|page:$4"
     unset HUBS_DATASET
     if [ -n "$was" ]; then export WALKS=$was; else unset WALKS; fi
   }
@@ -655,6 +656,11 @@ if [ -n "$hubs" ]; then
   on fly flyalleletext alleletext "$flygarnet" allele-text
   on fly citationyear citationyear "$flygarnet" allele-text
   on fly allelemoved allelemoved "$flygarnet" row-place
+  # how many genes the key says are named, at whichever of the window's zooms leaves one unnamed, and the names in a label of
+  # several, which bandage-core writes in full from 43 and counted before ("CG13175 +2")
+  zooms=on on fly namedcount namedcount "$flycyp6g1wide" gene-named
+  ! grep -rqF fallbackLast "$hubs/node_modules/@jbrowse/bandage-core/dist/" ||
+    on fly labelgene labelgene "$flycyp6g1wide" gene-named
   on fly besidegap besidegap "$flybesidegap" row-members
   [ -n "${list_of[fly]:-}" ] || on fly movedpastedge movedpastedge "$flypastcopy" row-name
   # the Arabidopsis page, on gate-windows-arabidopsis.jsonl's RPM1 and RPS5: its allele cards and citations held to

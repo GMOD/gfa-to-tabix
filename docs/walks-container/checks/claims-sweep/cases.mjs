@@ -3,7 +3,8 @@
 // strings are rebuilt from its own modules (pangenomeWalkForms, pangenomePanels, pangenomeProse, pangenomeComplex, pangenomeMapLayout) as
 // PangenomeMap.tsx and PangenomeRegionBox.tsx lay them out, the page reading a case as a walk file whose window read
 // is `haplotypes` and whose every other read is `wide` (else the same), which the checker takes as its own wider
-// read; no case draws a graph. A case with `list` reads a hosted list of moved copies too, made here as bgzip writes it;
+// read. A case with `figure`, the texts of a graph drawn beside its rows, and the page's `genes` draws that; no other
+// draws a graph. A case with `list` reads a hosted list of moved copies too, made here as bgzip writes it;
 // those run where the page reads hosted lists. A case with `red` is a false page, red on that check alone. Exits 1 where any case has a red, and prints each red as "  red <check> ...".
 import { gzipSync } from 'node:zlib'
 import { OWN_LANES, pageTruth } from './hubsTruth.mjs'
@@ -29,7 +30,7 @@ const STATE_TITLES = { uncalled: 'Unknown here' }
 // a list of moved copies as bgzip writes it: rows of the stretch, the copies and the haplotypes that `many` made
 const listOf = (rows, graph = 'g') => Buffer.concat([gzipSync(`# graph:Z:${graph} reference:Z:GRCh38\n${rows.map(([stretch, copies, names]) => ['c', ...stretch.split('-'), stretch, copies, names.map(h => h.haplotype).join(' ')].join('\t')).join('\n')}\n`), LAST_BLOCK])
 
-async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, named = false, alleles = [], fold = [], links = [] }) {
+async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, named = false, alleles = [], fold = [], links = [], figure, genes = [] }) {
   const header = { graph: 'g', references: ['GRCh38'], haplotypes: raw.map(h => h.haplotype) }
   const walks = {
     getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes: raw }),
@@ -60,8 +61,8 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
     const { left, width } = placement(m, { chrom: 'c', ...window })
     return { left: 100 * left, width: 100 * width }
   }
-  // rows with no graph asked for, as where a window has no launch
-  const note = answerParts({ unplaced: complex, asked: !panel, pending: false }).note
+  // rows with no graph asked for, as where a window has no launch, but where the case has a figure
+  const note = answerParts({ unplaced: complex, asked: !panel || !!figure, pending: false }).note
   if (note) for (const sentence of note.split(/(?<=\.) (?=[A-Z0-9])/)) say('p.ui-note', sentence)
   if (panel) {
     for (const row of panel.rows) {
@@ -73,10 +74,11 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
     if (panel.rows.some(r => r.marks.some(m => look(m) === 'replacement.even'))) say('li', 'about the same length here, sequence not compared')
   }
   for (const [place, text] of fold) say(place, text)
+  for (const text of figure ?? []) say('svg text', text)
   // the card the page tells for each allele its window holds (allele-told),
   // by the sentence that names it, as the page prints the name
   for (const a of alleles) say('p.ui-allele', `${a.name}.`)
-  const shown = { links, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles }
+  const shown = { links, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles, genes: genes.map(symbol => ({ symbol, ...window })), ...(figure ? { fold: { refused: false, nodes: 4, branches: true } } : {}) }
   const placing = gt.structuralForms(haplotypes, { window, exclude: ['CHM13'] })
   const floorBp = autoFloor(window.end - window.start)
   const placedSet = new Set(placing.forms.flatMap(f => f.members))
@@ -229,6 +231,19 @@ const CASES = [
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a skip', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
   { name: "a locus' own lanes, where its walks would give rows", window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], named: true, fold: OWN_FOLD, links: [OWN_LINK], says: 'Changes here are not listed.' },
+  // genes whose places are one, each named in one label (bandage-core 43): fly's CG13175, CG33964 and SmF beside Cyp6g1, at
+  // chr2R:12.18 Mb, where the key counted nine and the checker took the label for no gene and counted six. A symbol holds
+  // a comma, a space or parentheses of its own. Then a label naming a gene that the page has not, and counts one off
+  ...[
+    { name: 'three genes in one label', figure: ['CG1, CG2, SmF', 'Cyp1', '4 of 5 genes named'] },
+    { name: 'symbols that hold a comma, a space and parentheses in one label', figure: ['CG1, l(2)a, b, Su(var)3-9, x y', 'SmF', 'Cyp1', '5 of 7 genes named'], genes: ['CG1', 'l(2)a, b', 'Su(var)3-9, x', 'Su(var)3-9, x y', 'SmF', 'Cyp1', 'CG2'], says: 'l(2)a, b' },
+    { name: 'two genes in one label and two piled under another', figure: ['CG1, CG2', 'Cyp1 (partly in view) +2', '5 of 6 genes named'], genes: ['CG1', 'CG2', 'SmF', 'Cyp1', 'Cyp2', 'Cyp3'] },
+    { name: 'a label that names a gene the page has not', figure: ['CG1, CG9, SmF', 'Cyp1'], red: 'gene-named' },
+    { name: 'a label that names a gene the page has not, last', figure: ['CG1, CG2, SmFx', 'Cyp1'], red: 'gene-named' },
+    { name: 'a count one under the names of its labels', figure: ['CG1, CG2, SmF', 'Cyp1', '3 of 5 genes named'], red: 'gene-named' },
+    { name: 'a count one over the names of its labels', figure: ['CG1, CG2', 'Cyp1', '4 of 5 genes named'], red: 'gene-named' },
+    { name: 'a count that takes a label of three for one', figure: ['CG1, CG2, SmF', 'Cyp1', '2 of 5 genes named'], red: 'gene-named' },
+  ].map(c => ({ window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], genes: ['CG1', 'CG2', 'SmF', 'Cyp1', 'Cyp2'], ...c })),
   // a window whose changes the page does not list, here 30 haplotypes with a change each alone has, and lanes of its
   // own, as at AMY1: those lanes and their link stand beside the message; a link to any other lanes, or a sentence of theirs no one has listed, fails
   ...[

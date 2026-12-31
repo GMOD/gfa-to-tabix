@@ -36,8 +36,8 @@
 #   allelehover   a cited allele's hover states twice the sizes its haplotypes make
 #   alleletext    the allele card says of the allele what its entry does not
 #   citationyear  each allele card's citations a year later than their entries
-#   (genedouble, a gene sent twice, went with the page's fake exon: with no exon
-#    the drawing piles no labels, so gene-named has nothing to judge on these pages)
+#   namedcount    the figure's key counts one gene fewer than its labels name: "8 of 10 genes named" for 9
+#   labelgene     the first label naming several genes names one that the page has not: "CG13175x, CG33964, SmF"
 #   looppseudo    the graph names a gene that codes for nothing on a loop
 #   loopdoubt     the graph names a gene that not each of the haplotypes read on its loop has
 #   marginfloor   a change in the 1 kb the graph is cut past the window sets its haplotype apart at the rows' floor,
@@ -275,6 +275,8 @@ case $fault in
           : sizes' ;;
   alleletext) plant "$p/PangenomeRegionBox.tsx" '<strong>{a.name}.</strong> {a.about}' '<strong>{a.name}.</strong> {a.about} It is common everywhere.' ;;
   citationyear) plant "$p/PangenomeRegionBox.tsx" '              {c.label}' '              {c.label.replace(/\d{4}/, y => String(Number(y) + 1))}' ;;
+  namedcount) plant "$p/pangenomeGraphLayout.worker.ts" 'const svg = figureSvg(split, placed, figure)' 'const svg = figureSvg(split, placed, figure).replace(/(\d+)(?= of \d+ genes named)/, n => String(Number(n) - 1))' ;;
+  labelgene) plant "$p/pangenomeGraphLayout.worker.ts" 'const svg = figureSvg(split, placed, figure)' 'const svg = figureSvg(split, placed, figure).replace(/(>[\w-]+)(?=, [\w-]+(?:, [\w-]+)*<)/, "$1x")' ;;
   looppseudo) plant "$p/pangenomeHaplotypeGenes.ts" '.filter(gene => gene.coding.length > 0)' '' ;;
   loopdoubt) plant "$p/pangenomeGraphLayout.worker.ts" 'on.filter(gene => !gene.partial)' 'on' ;;
   marginfloor) plant "$p/pangenomeWalkForms.ts" 'touches(run, window) ? floorBp : Math.max(floorBp, FOLD_BELOW_BP)' 'floorBp' ;;

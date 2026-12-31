@@ -1157,23 +1157,43 @@ export const removedClaims = strings => strings.flatMap(s => REMOVED.filter(([, 
 const STEP_KEY = 'direction each line runs'
 const STEP_SHARE = 0.03
 
+// The names that a gene label of the figure holds, or undefined where it isn't
+// names alone. From bandage-core 43 a label names each gene of one place in
+// full, "CG13175, CG33964, SmF". A symbol can hold a comma itself, so the label
+// is read as names that are `known`, the longest first, and not split at each
+const namesIn = (parts, known) => {
+  if (parts.length === 0) return []
+  for (let n = parts.length; n > 0; n--) {
+    const name = parts.slice(0, n).join(', ')
+    const rest = known(name) ? namesIn(parts.slice(n), known) : undefined
+    if (rest) return [name, ...rest]
+  }
+  return undefined
+}
+
 // bandage-core's gene labels and their count, judged wherever the page draws
 // the graph: beside rows, and beside the message where rows are refused
 function genesNamedTruth(strings, shown, check) {
   const symbols = new Set((shown.genes ?? []).map(g => g.symbol))
-  // bandage-core names a gene by its label and each gene piled under it
-  // ("{gene} +2"), and where it leaves some unnamed says "{named} of {of}
-  // genes named": named is its labels and their piles, of more than that and
-  // no more than the page's genes and those that its loops can have
+  // bandage-core names a gene by its label, and each gene piled under it by
+  // its own name after a comma or, where those fit nowhere and before 43, by
+  // how many they are ("{gene} +2"). Where it leaves some unnamed it says
+  // "{named} of {of} genes named": named is the names of its labels and their
+  // piles, of more than that and no more than the page's genes and those that
+  // its loops can have
   const { named: onLoop = () => false, most = 0 } = shown.onLoops ?? {}
+  const known = name => symbols.has(name) || onLoop(name)
   const pageGenes = (shown.genes ?? []).length + most
   const geneLabels = strings.flatMap(x => {
-    const m = x.place === 'svg text' ? /^(.+?)(?: \((?:partly in view|part shown)\))?(?: \+(\d+))?$/.exec(x.raw ?? '') : null
-    return m && (symbols.has(m[1]) || onLoop(m[1])) ? [{ s: x, name: m[1], piled: Number(m[2] ?? 0) }] : []
+    const [, said, piled = 0] = (x.place === 'svg text' && /^(.+?)(?: \((?:partly in view|part shown)\))?(?: \+(\d+))?$/.exec(x.raw ?? '')) || []
+    const parts = said?.split(', ') ?? []
+    const names = namesIn(parts, known)
+    return names?.length > 0 || parts.some(known) ? [{ s: x, said, names, piled: Number(piled) }] : []
   })
-  const labelled = geneLabels.reduce((n, l) => n + 1 + l.piled, 0)
-  for (const l of geneLabels.filter(l => l.piled > 0)) {
-    check('gene-named', l.s.text, l.name, l.piled < pageGenes, [`${l.piled} piled under ${l.name}, of the page's ${pageGenes} genes, its loops' among them`])
+  const labelled = geneLabels.reduce((n, l) => n + (l.names?.length ?? 0) + l.piled, 0)
+  for (const { s, said, names, piled } of geneLabels) {
+    if (!names) check('gene-named', s.text, said, false, [`"${said}" names a gene that is not of the page, nor of its loops`], undefined, [s])
+    else if (names.length + piled > 1) check('gene-named', s.text, said, names.length + piled <= pageGenes, [`${names.length + piled} named by ${said}, of the page's ${pageGenes} genes, its loops' among them`], undefined, [s])
   }
   for (const s of strings.filter(x => x.place === 'svg text' && /^[\d,]+ of [\d,]+ genes named$/.test(x.raw ?? ''))) {
     const [named, of] = s.raw.match(/[\d,]+/g).map(number)

@@ -70,6 +70,8 @@
 #                   some but under 98% of, or whole or none of (pinned where its walks run): the annotation's own
 #                   length, and the gene within the drawn window and the cut's context; "{gene} (part shown)",
 #                   28.4.0's for under 98%; "{gene} · {n} of {bp}", how much, from bandage-core before 28.4.0
+#                   "{gene}, {gene}", from bandage-core 43, names each gene of one place, "{gene} +{n}" where they
+#                   don't fit: each name is a gene of the page or of its loops, and "{n} of {n} genes named" counts them all
 #   pageAbridged    "{n} haplotypes are drawn in part by length alone" counts the haplotypes the fold lists,
 #                   which the page's own read of the walk file abridged; its hover splits them into those
 #                   read here, with a call, not read whole and unknown, each held to the walk file
@@ -339,11 +341,14 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	
+[svg text] other haplotypes, or no walk	bc-faded	no	none	
 [svg text] direction each line runs	bc-step-heads	no	consistency:pageGraph	
 [svg text] {gene} (part shown)	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} (partly in view)	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} · {n} of {bp}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene}	hubs-graph-genes	no	consistency:pageGenes	
+[svg text] {gene}, {gene}	hubs-graph-genes	no	consistency:pageGenes	
+[svg text] {gene}, {gene}, {gene}	hubs-graph-genes	no	consistency:pageGenes	
 [svg text] {gene} …	hubs-graph-genes	no	none	
 [svg text] {loop gene}	hubs-loop-genes	no	consistency:pageGenes	
 [svg text] {gene} +{n}	hubs-graph-genes	no	consistency:pageGenes	
