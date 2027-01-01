@@ -140,7 +140,7 @@ a narrower one usually fits
 - [JBrowse 2's graph plugin](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer)
   reads both, and [`build`](subcommands.md#build) writes its track config
 - [ggbandage](https://github.com/GMOD/ggbandage), an R package, reads both
-- [panbandage](https://github.com/GMOD/panbandage), in a web browser, reads walk
+- [BandageJS](https://github.com/GMOD/BandageJS), in a web browser, reads walk
   files
 
 ### Why does a query return nodes from outside my region?

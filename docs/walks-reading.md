@@ -17,7 +17,7 @@ For the ideas behind it, read [Complex regions](complex-regions.md) first.
 - A reader takes a link from two consecutive steps of a path, because a
   walk file has no link rows
 - The JBrowse graph genome viewer plugin,
-  [panbandage](https://gmod.org/panbandage/), ggbandage and
+  [BandageJS](https://gmod.org/BandageJS/), ggbandage and
   ggtubemap read through @gmod/gfa-tabix
 - [scripts/walks-brief.py](../scripts/walks-brief.py) is one short
   Python file that prints every W and P line back from a walk file

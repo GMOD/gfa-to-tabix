@@ -115,7 +115,7 @@ and [haplotypes side by side](https://github.com/GMOD/jbrowse-plugin-graphgenome
 
 - [jbrowse-plugin-graphgenomeviewer](https://github.com/GMOD/jbrowse-plugin-graphgenomeviewer):
   these graphs in JBrowse 2
-- [panbandage](https://github.com/GMOD/panbandage): these graphs in a web browser
+- [BandageJS](https://github.com/GMOD/BandageJS): these graphs in a web browser
 - [ggbandage](https://github.com/GMOD/ggbandage) (R): Bandage-style figures in
   ggplot2
 - [Hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/):

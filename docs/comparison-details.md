@@ -136,7 +136,7 @@ windows are spaced evenly along the chromosome.
   tables a viewer draws from includes placing the gaps between each
   haplotype's pieces
 - **Browser preset:** gfa-tabix's `CUT_PRESETS.browser`, the options
-  JBrowse's graph plugin and panbandage cut with, on the walk file without
+  JBrowse's graph plugin and BandageJS cut with, on the walk file without
   bases: every haplotype, 1 kb of context either side of the window, and
   budgets of 4 million steps, 8 MB of walk reads and 2 MB of departure
   reads. It refuses a window over a budget with a notice to zoom in, and the
@@ -286,7 +286,7 @@ Where gfaidx's bytes come from:
 ## Data each gfaidx-viz view needs, and whether a walk file has it
 
 [gfaidx-viz](https://github.com/fawaz-dabbaghieh/gfaidx-viz) draws the GFA a
-gfaidx server returns for a region, and began as a fork of panbandage's
+gfaidx server returns for a region, and began as a fork of BandageJS's
 earlier wasm engine. Below, each of its views is listed with what a
 walk-file reader would need for it and whether the file has it:
 
