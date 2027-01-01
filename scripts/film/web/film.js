@@ -84,7 +84,10 @@ function ruler(view, edges, y, { drawn = 1, name = true } = {}) {
   const span = view[1] - view[0]
   const step = [1, 2, 5].flatMap(n => [1e4, 1e5, 1e6, 1e7].map(p => n * p)).sort((a, b) => a - b).find(s => span / s < 9)
   const right = lerp(...edges, drawn)
-  faded(Number(name), () => text('chr1', edges[0] - 26, y + 53, { size: 28, weight: 650, align: 'right' }))
+  faded(Number(name), () => {
+    text('chr1', edges[0] - 26, y + 53, { size: 28, weight: 650, align: 'right' })
+    text('GRCh38', edges[0] - 26, y + 84, { size: 20, color: C.soft, align: 'right' })
+  })
   for (let bp = Math.ceil(view[0] / step) * step; bp <= view[1]; bp += step) {
     const px = x(bp)
     const k = clamp((right - px) / 60) * clamp((px - edges[0]) / 70) * clamp((edges[1] - px) / 70)
@@ -109,7 +112,7 @@ const FULL = [130, 1790]
 
 function header(t) {
   const early = 1 - prog(t, from('whole') - 0.3, 0.8)
-  const late = Math.min(during(t, says('key', 'has a position') - 1.6, from('parts') + 0.1, 0.7), 1 - during(t, from('detour') - 0.3, from('anchor') + 0.6, 0.7))
+  const late = Math.min(during(t, says('key', 'has a position') - 1.6, from('parts') + 0.1, 0.7), 1 - during(t, from('detour') - 0.3, from('anchor') + 0.6, 0.7), 1 - during(t, from('turn') - 0.3, from('limit') + 0.6, 0.7))
   if (t < from('reference') - 1.2 || (early <= 0 && late <= 0)) return
   const edges = early > 0 ? NARROW : FULL
   const view = early > 0 ? WINDOW : WIDE
@@ -218,7 +221,7 @@ function people(t) {
       })
     })
     faded(during(t, says('graph', 'share a piece') + 2.4, from('route') + 0.4, 0.5), () => {
-      ;[[x0, x1], [x1, x2], [x2, x3]].forEach(([p, q]) => text('piece', (p + q) / 2, MID + 104, { size: 30, weight: 650, color: C.soft, align: 'center' }))
+      ;[[x0, x1], [x1, x2], [x2, x3]].forEach(([p, q], i) => text(i === 1 ? 'piece, or node' : 'piece', (p + q) / 2, MID + 104, { size: 30, weight: 650, color: C.soft, align: 'center' }))
     })
     // a haplotype runs through it: first one that takes every piece, then one that skips
     const runs = [[six.findIndex(r => !r.lacks), from('route') + 0.5, 3.6, C.ink], [six.findIndex(r => r.lacks), from('skip') + 0.6, 4.4, C.red]]
@@ -229,9 +232,11 @@ function people(t) {
       dot([px, py], color, 21)
       dot([px, py], '#fff', 13)
     }
+    faded(during(t, from('route') + 0.6, from('skip') + 0.4, 0.5), () => text('each line is the route, or walk, of one haplotype', (x1 + x2) / 2, MID + 104, { size: 34, weight: 650, align: 'center' }))
     faded(prog(t, says('skip', 'call that a skip'), 0.6) * (1 - prog(t, from('rhd') - 0.2, 0.4)), () => text('a skip', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
     faded(prog(t, from('rhd') + 0.25, 0.5), () => text('3 of the 6 routes skip RHD', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
     faded(prog(t, says('rhd', 'a gene called'), 0.6), () => gene(x, MID + 112, { drawn: prog(t, says('rhd', 'a gene called'), 1.4), size: 34 }))
+    faded(prog(t, says('rhd', 'a gene called') + 1.4, 0.5), () => text('bars are exons', x(RHD.end) + 20, MID + 112, { size: 24, color: GENE }))
   })
   ctx.restore()
 }
@@ -344,10 +349,10 @@ const alongRef = ends0.filter((_, i) => i % 12 === 0)
 
 const alone = t => prog(t, says('note', 'only one of'), 0.8)
 function wholeGraph(t) {
-  const [begin, end] = [from('whole') - 0.3, from('file') + 0.5]
+  const [begin, end] = [from('whole') - 0.3, from('open') + 0.5]
   if (t < begin || t > end) return
   // away while a detour and the parts of a route are looked at alone
-  const shown = Math.min(prog(t, begin, 0.9), 1 - prog(t, end - 0.6, 0.6), 1 - during(t, from('detour') - 0.2, from('anchor') + 0.5, 0.7), 1 - during(t, from('parts') - 0.3, from('note') + 0.4, 0.7))
+  const shown = Math.min(prog(t, begin, 0.9), 1 - prog(t, end - 0.6, 0.6), 1 - during(t, from('detour') - 0.2, from('anchor') + 0.5, 0.7), 1 - during(t, from('turn') - 0.3, from('limit') + 0.5, 0.7), 1 - during(t, from('parts') - 0.3, from('note') + 0.4, 0.7))
   if (shown <= 0) return
   const split = prog(t, from('tiles') + 2.2, 1.2)
   const plain = scale(WIDE, FULL)
@@ -399,7 +404,8 @@ function wholeGraph(t) {
     faded(Math.min(prog(t, laid + 4.8, 0.6), 1 - split), () => {
       text('detours', plain(25_240_000), REF_Y - 92, { size: 30, weight: 650, color: C.soft, align: 'center' })
       text('extra DNA', plain(25_335_200), REF_Y - 158, { size: 28, weight: 650, color: C.soft })
-      text('in one haplotype', plain(25_335_200), REF_Y - 124, { size: 22, color: C.soft })
+      text('71 thousand letters,', plain(25_335_200), REF_Y - 124, { size: 22, color: C.soft })
+      text('in one haplotype', plain(25_335_200), REF_Y - 96, { size: 22, color: C.soft })
       text('reference', plain(25_240_000), REF_Y + 46, { size: 30, color: C.soft, align: 'center' })
     })
     // the skip over RHD is a link, with no piece of its own
@@ -418,7 +424,8 @@ function wholeGraph(t) {
         text('RHD', m[0], m[1] - 40, { size: 34, weight: 700, color: GENE, align: 'center' })
         text('the skip over RHD', lerp(a[0], b[0], 0.42), lerp(a[1], b[1], 0.42) + 44, { size: 28, weight: 650, color: C.red, align: 'center' })
         text('extra DNA', 1690, 760, { size: 28, weight: 650, color: C.soft })
-        text('in one haplotype', 1690, 796, { size: 22, color: C.soft })
+        text('71 thousand letters,', 1690, 796, { size: 22, color: C.soft })
+        text('in one haplotype', 1690, 824, { size: 22, color: C.soft })
       })
     }
     // a view of some part of it: which bytes would that be?
@@ -470,20 +477,24 @@ function wholeGraph(t) {
     const most = Math.floor(pieces.length / 1000) * 1000
     const shown = Math.round(prog(t, says('whole', 'more than'), 1.8) * most)
     text(`${count(shown)}${shown === most ? '+' : ''}`, 130, 130, { size: 92, weight: 700 })
-    text('pieces', 134, 196, { size: 32, color: C.soft })
+    text('pieces, along 150 thousand letters of the reference', 134, 196, { size: 32, color: C.soft })
   })
   // whose graph it is
   faded(during(t, says('whole', 'Human Pangenome'), says('whole', 'Human Pangenome') + 6), () =>
     text('HPRC v2.1, Lucas et al. 2026', 1790, 120, { size: 26, color: C.soft, align: 'right' }))
+  faded(during(t, from('tiles') + 2.4, from('parts') + 0.1, 0.5), () => {
+    text('walk file', tileRect(0)[0], 244, { size: 46, weight: 700 })
+    text('two of its many tiles', tileRect(0)[0] + 226, 248, { size: 30, color: C.soft })
+  })
   // each tile's note of the skip
-  asked(t, 'note', 'A skip that spans two tiles')
+  asked(t, 'note', 'Walk file: a skip that spans two tiles')
   for (const i of [0, 1]) {
     const k = prog(t, says('note', 'writes a note') + i * 0.5, 0.9, settle)
-    faded(k * (1 - prog(t, from('file') - 0.1, 0.5)) * (i ? 1 - 0.9 * alone(t) : 1), () => {
+    faded(k * (1 - prog(t, from('open') - 0.1, 0.5)) * (i ? 1 - 0.9 * alone(t) : 1), () => {
       const [l, , w] = tileRect(i)
       const [w1, y] = [560, lerp(590, 726, k)]
       box(l + w / 2 - w1 / 2, y, w1, 122, 14, { fill: '#fff', stroke: C.red, width: 4 })
-      text('note: a skip', l + w / 2, y + 40, { size: 34, weight: 650, color: C.red, align: 'center' })
+      text(`note: ${file.carriers.length} haplotypes skip`, l + w / 2, y + 40, { size: 34, weight: 650, color: C.red, align: 'center' })
       text(`chr1:${count(DEL[0] + 1)}-${count(DEL[1])}`, l + w / 2, y + 84, { size: 34, weight: 500, align: 'center' })
     })
   }
@@ -496,7 +507,7 @@ function asked(t, id, words, till) {
 // ---------------------------------------------------------------- a detour has a place too
 
 function detour(t) {
-  faded(during(t, from('detour') - 0.1, from('turn') + 0.3, 0.7), () => {
+  faded(during(t, from('detour') - 0.1, from('anchor') + 0.2, 0.7), () => {
     const [p, q] = [760, 1160]
     const y = 560
     text('for example', FULL[0], 128, { size: 34, color: C.soft })
@@ -525,7 +536,7 @@ function detour(t) {
 // ---------------------------------------------------------------- what the program does, in one picture
 
 function turned(t) {
-  faded(during(t, from('turn') - 0.1, from('anchor') - 0.1, 0.6), () => {
+  faded(during(t, from('turn') + 0.35, from('ids') - 0.2, 0.6), () => {
     const y = 500
     const label = (words, x) => text(words, x, 730, { size: 38, weight: 650, align: 'center' })
     // the graph of the first scenes: three pieces, and the skip over the middle one
@@ -567,15 +578,15 @@ function unplaced(t) {
       for (let i = 0; i < 60; i += 12) line(way.slice(i, i + 11), OFF, 20)
     })
     const label = (words, k) => faded(k, () => text(words, 960, 868, { size: 34, weight: 650, color: C.soft, align: 'center' }))
-    label('never touches the reference', 1 - gone)
-    label('left out: 0.0044% of the DNA', gone)
+    label('never touches the reference', 1 - prog(t, says('limit', 'leaves them') - 0.2, 0.4))
+    label('left out of the walk file: 0.0044% of the DNA in the whole graph', prog(t, says('limit', 'leaves them') + 0.3, 0.5))
   })
 }
 
 // ---------------------------------------------------------------- what a cut does to a route
 
 function routeParts(t) {
-  asked(t, 'parts', 'A region that spans two tiles')
+  asked(t, 'parts', 'Walk file: a region that spans two tiles')
   faded(during(t, from('parts') - 0.1, from('note') + 0.1, 0.7), () => {
     const together = prog(t, says('parts', 'can join'), 1.4)
     const plain = scale(WIDE, FULL)
@@ -613,8 +624,8 @@ function routeParts(t) {
 const parts = file.tiles
 const LIT = [parts[0].at, parts.at(-1).at + parts.at(-1).n]
 const STRIP = { l: 130, r: 1790, h: 120 }
-// both files are on screen with their indexes until a browser asks for a region
-const QUERY = says('open', 'Only the walk')
+// the tiles go into the file first, then a browser asks for a region
+const QUERY = from('open') + 1.9
 const stripY = t => lerp(520, 190, prog(t, QUERY - 0.3, 1.1))
 const partColor = u => hue((u.start + u.end) / 2)
 
@@ -636,7 +647,7 @@ function indexBox(y) {
   text('index', STRIP.l + 88, y + 40, { size: 28, weight: 650, align: 'center' })
 }
 function strip(t) {
-  const [begin, end] = [from('file') - 0.1, from('rebuild') + 1]
+  const [begin, end] = [from('open') - 0.1, from('rebuild') + 1]
   if (t < begin || t > end) return
   const k = prog(t, from('fetch') + 0.2, 2.1)
   const focus = (LIT[0] + LIT[1]) / 2
@@ -648,7 +659,7 @@ function strip(t) {
   const left = Math.max(0, focus - ((focusX - l) / (r - l)) * span) // the file has nothing before its start
   const x = b => l + ((b - left) / span) * (r - l)
   const grow = prog(t, begin + 0.9, 1.7)
-  faded((1 - prog(t, from('rebuild') - 0.1, 0.7)) * (1 - during(t, from('ids') - 0.5, from('open') + 0.1, 0.5)), () => {
+  faded((1 - prog(t, from('rebuild') - 0.1, 0.7)), () => {
     ctx.save()
     ctx.beginPath()
     ctx.roundRect(l, y, Math.max(1, (r - l) * grow), h, 16)
@@ -666,31 +677,13 @@ function strip(t) {
       })
     }
     ctx.restore()
-    faded(prog(t, says('file', 'The walk file'), 0.6), () => {
+    faded(prog(t, begin + 1.2, 0.6), () => {
       faded(1 - prog(t, from('fetch') + 0.1, 0.5), () =>
         text('the route of every haplotype, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' }))
       // the name stays while tiles are fetched, since it is this file that is queried
       text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
     })
-    // the tabix file, which the film leaves here: the tiles it follows are in the walk file
-    faded(prog(t, from('file') + 0.3, 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
-      faded(prog(t, from('open') - 0.3, 0.5), () => indexBox(106))
-      box(l, 230, r - l, 84, 16, { fill: '#d9e0e8' })
-      // a tabix file has no tiles. These blocks are not to scale: the real ones would be hairlines
-      faded(prog(t, says('open', 'compressed blocks'), 0.6), () => {
-        for (let i = 1; i < BLOCKS; i++) line([[l + ((r - l) * i) / BLOCKS, 230], [l + ((r - l) * i) / BLOCKS, 314]], '#fff', 3, { cap: 'butt' })
-        text('compressed blocks', l, 350, { size: 30, weight: 650 })
-      })
-      faded(prog(t, says('open', 'points to the chunk'), 0.6), () => {
-        const [a, b] = [5, 8].map(i => l + ((r - l) * i) / BLOCKS)
-        box(a, 222, b - a, 100, 8, { stroke: C.ink, width: 4 })
-        text('chunk', (a + b) / 2, 196, { size: 30, weight: 650, align: 'center' })
-      })
-      faded(prog(t, says('file', 'The tabix'), 0.6), () => {
-        text('a row for each piece and each link', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
-        text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
-      })
-    })
+    faded(during(t, from('fetch') + 1.9, from('rebuild'), 0.5), () => text('zoomed in', l, y + h + 50, { size: 30, color: C.soft }))
     // the two tiles arrive where they lie in it
     for (const i of [0, 1]) {
       const land = prog(t, begin + 0.1 + i * 0.12, 1.1)
@@ -702,10 +695,42 @@ function strip(t) {
   })
 }
 
+// the tabix file: blocks, and an index that points to a chunk of them. Not to scale, since the real blocks would be hairlines
+function tabixFile(t) {
+  faded(during(t, from('blocks') - 0.1, from('limit') - 0.2, 0.6), () => {
+    const { l, r } = STRIP
+    const [y, h] = [470, 110]
+    const edge = i => l + ((r - l) * i) / BLOCKS
+    const sorted = prog(t, says('blocks', 'sorted by'), 1.2)
+    text('tabix file', l, 200, { size: 54, weight: 700 })
+    text('a row for each piece and each link', l + 270, 204, { size: 32, color: C.soft })
+    box(l, y, r - l, h, 16, { fill: '#d9e0e8' })
+    faded(sorted, () => {
+      ribbon(l, lerp(l, r, sorted), y + h + 46, 20, ...WIDE)
+      text('sorted by position on the reference', l, y + h + 96, { size: 32, weight: 650 })
+      text('a piece on a detour is filed where its detour belongs', l, y + h + 142, { size: 28, color: C.soft })
+    })
+    faded(prog(t, says('blocks', 'compressed blocks'), 0.6), () => {
+      for (let i = 1; i < BLOCKS; i++) line([[edge(i), y], [edge(i), y + h]], BG, 4, { cap: 'butt' })
+      text('compressed blocks', r, y - 34, { size: 32, weight: 650, align: 'right' })
+    })
+    // where RHD is on the ramp below
+    const [a, b] = [Math.floor, Math.ceil].map((round, i) => edge(round(((([RHD.start, RHD.end][i] - WIDE[0]) / (WIDE[1] - WIDE[0]))) * BLOCKS)))
+    const pointed = prog(t, says('blocks', 'points to the chunk'), 0.9)
+    faded(prog(t, from('blocks') + 0.2, 0.5), () => indexBox(330))
+    if (pointed > 0.05) arrow([[l + 190, 369], [lerp(l + 210, (a + b) / 2 - 90, pointed), 369]], C.ink, 5)
+    faded(prog(t, says('blocks', 'points to the chunk') + 0.5, 0.5), () => {
+      box(a, y - 10, b - a, h + 20, 10, { stroke: C.ink, width: 6 })
+      text('the chunk of blocks for RHD', (a + b) / 2 - 70, 370, { size: 34, weight: 700 })
+      line([[(a + b) / 2, 396], [(a + b) / 2, y - 14]], C.ink, 5)
+    })
+  })
+}
+
 // how one file's data meets the other's: by the number of a piece. The rows are what gfa-to-tabix writes for a graph of three
 // pieces, in words: N and L rows in the tabix file, and ids along a walk in the walk file
 function linked(t) {
-  faded(during(t, from('ids') - 0.1, from('open') - 0.3, 0.6), () => {
+  faded(during(t, from('ids') - 0.1, from('blocks') - 0.3, 0.6), () => {
     const spans = [[WINDOW[0], DEL[0]], DEL, [DEL[1], WINDOW[1]]]
     const chip = (i, x, y, k = 1) => faded(k, () => {
       ribbon(x - 27, x + 27, y, 54, ...spans[i - 1], { r: 12 })
@@ -717,8 +742,10 @@ function linked(t) {
     card(990, top, 800, 372)
     text('tabix file', 170, top + 52, { size: 40, weight: 700 })
     text('walk file', 1030, top + 52, { size: 40, weight: 700 })
-    const listed = i => prog(t, says('ids', 'lists pieces') + i * 0.35, 0.5)
-    const tied = i => prog(t, says('ids', 'and the links') + i * 0.35, 0.5)
+    text('.graph.bed.gz', 890, top + 52, { size: 26, color: C.soft, align: 'right' })
+    text('.walks.gz', 1750, top + 52, { size: 26, color: C.soft, align: 'right' })
+    const listed = i => prog(t, says('ids', 'a row for each piece') + i * 0.35, 0.5)
+    const tied = i => prog(t, says('ids', 'a row for each link') + i * 0.35, 0.5)
     const links = [[1, 2], [2, 3], [1, 3]]
     for (const i of [1, 2, 3]) {
       const y = top + 132 + (i - 1) * 84
@@ -731,6 +758,7 @@ function linked(t) {
       })
       chip(a, 612, y, tied(i - 1))
       chip(b, 742, y, tied(i - 1))
+      if (i === 3) faded(tied(2), () => text('a skip', 790, y, { size: 28, weight: 650, color: C.red }))
     }
     const goes = [says('ids', 'Haplotype 1'), says('ids', 'Haplotype 2')]
     const row = prog(t, says('ids', 'The walk file lists'), 0.6)
@@ -739,7 +767,7 @@ function linked(t) {
       faded(row, () => text(`haplotype ${h + 1}`, 1030, y, { size: 32, color: C.soft }))
       ids.forEach((id, j) => chip(id, 1290 + j * 110, y, row))
       // the row that is being followed
-      faded(during(t, goes[h] - 0.1, h ? from('open') : goes[1], 0.4), () => box(1014, y - 46, 560, 92, 14, { stroke: h ? C.red : C.ink, width: 4 }))
+      faded(during(t, goes[h] - 0.1, h ? says('ids', 'By default') : goes[1], 0.4), () => box(1014, y - 46, 560, 92, 14, { stroke: h ? C.red : C.ink, width: 4 }))
     })
     // the graph that the tabix rows draw, and then the routes through it
     const [l, r, y] = [330, 1590, 800]
@@ -753,6 +781,7 @@ function linked(t) {
       ribbon(a, b, y, 72, ...spans[i], { r: 16 })
       text(String(i + 1), (a + b) / 2, y + 1, { size: 38, weight: 700, align: 'center' })
     }))
+    ;[10, 20, 10].forEach((n, i) => faded(prog(t, says('ids', 'only the length'), 0.5), () => text(`length ${n}`, (ends[i][0] + ends[i][1]) / 2, y + 74, { size: 30, weight: 650, color: C.soft, align: 'center' })))
     const ways = [[[ends[0][0], y + 22], [ends[2][1], y + 22]], [[ends[0][0], y - 22], [ends[0][1] - 20, y - 22], ...over, [ends[2][0] + 20, y - 22], [ends[2][1], y - 22]]]
     ways.forEach((way, h) => {
       const k = prog(t, goes[h] + 0.3, 2.6, v => v)
@@ -765,7 +794,7 @@ function linked(t) {
 // a browser reads the index file and then chromosome 1's table from the large one. Both say where things are, so the film
 // calls the two together the index
 const ASKS = [{ ask: QUERY + 1.4, name: 'index' }]
-const FETCHED = says('fetch', 'from the walk') + 0.4
+const FETCHED = says('fetch', 'from the walk')
 
 function reading(t) {
   const { l, h } = STRIP
@@ -777,7 +806,7 @@ function reading(t) {
   const out = 1 - prog(t, from('fetch') + 0.1, 0.6)
   faded(out, () => {
     // the index is a small file of its own, above the start of the large one
-    faded(prog(t, from('open') - 0.3, 0.5) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => indexBox(y - 124))
+    faded(prog(t, from('open') + 1.3, 0.5) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => indexBox(y - 124))
     ASKS.forEach(({ ask, name }) => {
       const source = [l + 88, 106]
       const slot = [win.x + win.w / 2, win.y + 262]
@@ -796,7 +825,7 @@ function reading(t) {
       }
     })
     // the index says where the tiles are
-    const found = prog(t, says('open', 'the tiles for'), 0.6)
+    const found = prog(t, says('open', 'where the tiles'), 0.6)
     faded(found * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
       box(homeX - 5, y - 8, 10, h + 16, 4, { fill: '#fff', stroke: C.ink, width: 4 })
       text('tiles 1 and 2', l, y + h + 40, { size: 30, weight: 650 })
@@ -909,11 +938,11 @@ function falling(t, x, win) {
 // ---------------------------------------------------------------- JBrowse at RHD
 
 // what the film writes on the two pictures of shoot-jbrowse.sh, and where, in the pictures' own pixels
-const SKIP_LABEL = { line: 'used', words: 'the skip', label: 'the skip over RHD', color: C.red, x: 1216, y: 136 }
+const SKIP_LABEL = { line: 'used', words: 'draws RHD', label: 'the skip over RHD', color: C.red, x: 1216, y: 136 }
 const THREAD_LABELS = [
-  { line: 'threads', words: 'The blue', label: 'goes through RHD', color: '#2f7fb8', x: 800, y: 312 },
-  { line: 'threads', words: 'the red', label: 'skips RHD', color: C.red, x: 1216, y: 136 },
-  { line: 'threads', words: 'the purple', label: 'a second RHD', color: '#8e4fa8', x: 1500, y: 620 },
+  { line: 'threads', words: 'The blue', label: 'HG00097 goes through RHD', color: '#2f7fb8', x: 1010, y: 312 },
+  { line: 'threads', words: 'the red', label: 'HG00099 skips RHD', color: C.red, x: 1216, y: 136 },
+  { line: 'threads', words: 'the purple', label: 'HG01106 has a second RHD', color: '#8e4fa8', x: 1300, y: 620 },
 ]
 
 function jbrowse(t) {
@@ -932,10 +961,11 @@ function jbrowse(t) {
     }
     const threads = prog(t, from('threads') - 0.5, 0.8)
     if (threads < 1) picture(jbrowseShot, [SKIP_LABEL])
-    // why so few of the thousands of pieces are in sight, for who wonders. Nobody says it
-    faded(prog(t, says('used', 'so here') + 1, 0.6) * (1 - threads), () => {
+    faded(prog(t, from('used') + 0.9, 0.6) * (1 - threads), () =>
+      text('dots: a skip    loops: extra DNA    arrows: inverted DNA    gold: exons', x + w - 40, y + 60, { size: 26, color: C.soft, align: 'right' }))
+    faded(prog(t, says('used', 'folds the'), 0.6) * (1 - threads), () => {
       text('graph-fold', x + 70, y + 680, { size: 32, weight: 700 })
-      text('This library folds small differences into the', x + 70, y + 726, { size: 26, color: C.soft })
+      text('The library that folds small differences into the', x + 70, y + 726, { size: 26, color: C.soft })
       text('reference, so that the large ones stand out.', x + 70, y + 762, { size: 26, color: C.soft })
     })
     faded(threads, () => {
@@ -956,4 +986,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, linked, browser, jbrowse, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, linked, tabixFile, browser, jbrowse, ending, title, captioner(timing)], BG)

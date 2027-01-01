@@ -80,7 +80,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
   and not "a route crosses a cut", which asks them to recall an earlier slide. An *edge* is a link in a graph, so the word isn't used.
   Everything has a *position on the reference*, never a place on a "ruler"
 - **One point a scene, taken in at a glance.** One size on screen at a time, one route where one is enough, and no mark that
-  the narrator or a label doesn't explain. The film opens on the idea, shows JBrowse only at the end, and stays under five minutes
+  the narrator or a label doesn't explain. The film opens on the idea, shows JBrowse only at the end, and stays at about five minutes
 - **Small numbers.** The tiles and the parts of a route on screen count from 1. The file counts parts along the whole
   chromosome, so its numbers there are 377 and 378
 - **Pictures follow words.** `says(line, words)` in `web/film.js` is when those words are said, and fails where the line no
