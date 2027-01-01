@@ -92,6 +92,7 @@
 # bandage-core writes up to 42 says nothing of what it counts, and is held to the other reads of its node alone.
 # template	inventory row	names the drawn window	holds	outside the sweep
 hap.: how many of the {n} haplotypes drawn have it	bc-haplotypes	yes
+hap.: of the {n} haplotypes drawn	bc-haplotypes	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
 Edge: {bp} → {node}+	bc-hover-edge	no
 Edge: {bp} → {n}+	bc-hover-edge	no
@@ -290,6 +291,7 @@ Thickness	bc-width-keys	no
 and {n} more lengths	bc26-more-lengths	no
 and {n} more length	bc26-more-lengths	no
 not every haplotype this long	bc26-site-pale	no
+pale: fewer haplotypes this long	bc26-site-pale	no
 position on {ref}	bc-ramp	no
 {n}-{n} ({bp})	bc-ramp	no
 {n}-{bp} ({bp})	bc-ramp	no
@@ -366,6 +368,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [svg text] walk runs backwards along the node	bc-lane-heads	no	none	
 [svg text] gene	hubs-graph-genes	no	none	
 [svg text] not every haplotype this long	bc26-site-pale	no	none	
+[svg text] pale: fewer haplotypes this long	bc26-site-pale	no	none	
 [svg text] other haplotypes	bc-faded	no	none	
 [svg text] other haplotypes, or no walk	bc-faded	no	none	
 [svg text] direction each line runs	bc-step-heads	no	consistency:pageGraph	
