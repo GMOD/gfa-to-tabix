@@ -37,7 +37,6 @@ Most were found by the technical and user-view Fable reviews of 26 November.
   while the same node stays hovered is not re-measured
 - `hoveredNodeScreenBox` is the polyline's bounding box, so a curved node can
   move the tooltip without being under it
-- Walk-row labels sit in the bottom-left corner
 - Only the shots prove the move; jsdom cannot measure it
 
 ## A selected node hides its arrowheads (bandage-core)

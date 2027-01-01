@@ -19,8 +19,6 @@ critic shown the before/after pairs and the owner's figure rules. Each predates
 - **Thick skip arcs over-read.** At GSTM1 a naive reader took the thick
   "skips part of GRCh38 chr1" arc as most people lacking GSTM1. Thickness
   counts walks on the link, so it is true as drawn, but reads as a frequency.
-- **PanSN row labels.** Walk rows still label "GRCh38#0", "HG00133#1".
-- **Grey note row.** The KIV-2 rows key keeps "no gene track for 3 rows".
 - **Exon outlines as gene outlines.** In C4, exon outlines run the length of
   C4A and CYP21A1P and read as whole-gene outlines.
 - **A loop longer than its window.** CYP2D6's 27 kb loops in an 18 kb window

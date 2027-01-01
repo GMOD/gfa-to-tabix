@@ -1,11 +1,11 @@
 ---
-name: unlisted-copy-number-pages-and-walk-row-removal
-description: Ten jb2hubs pangenome loci are unlisted (HLA, AMY1, LPA, SMN, KIR, MNS, NPHP1, FLNA, SRGAP2, DEFB); each comes back on a check that fails on a planted break, or is declined in writing. Walk rows go once the lanes fold has been shown as their replacement. What is left of the 3 December "train two" plan.
+name: unlisted-copy-number-pages
+description: Ten jb2hubs pangenome loci are unlisted (HLA, AMY1, LPA, SMN, KIR, MNS, NPHP1, FLNA, SRGAP2, DEFB); each comes back on a check that fails on a planted break, or is declined in writing. What is left of the 3 December "train two" plan.
 metadata:
-  repo: jb2hubs, jbrowse-plugin-graphgenomeviewer, bandage-core, jbrowse-components
+  repo: jb2hubs, jbrowse-components
 ---
 
-# Unlisted copy-number pages and walk-row removal
+# Unlisted copy-number pages
 
 ## What is true on 14 December
 
@@ -128,15 +128,6 @@ Each check fails when a break is planted.
 - `generatePangenomeLocusGenes.ts` names HLA-DRB copies by the best minimap2
   match of four candidates, replacing CAT's model: HLA is not relisted with
   that name unreviewed
-
-## Walk rows
-
-- Still in the plugin README, `docs/layouts.md`, `docs/haplotypes.md` and
-  `rows.show`, and in bandage-core's layout
-- Removed once the owner has seen the lanes fold as their replacement
-  (memory `no-walk-lanes`)
-- Until then they get fixes and nothing new. So the strip of rows in a hosted
-  view, bandage-core 9fb63a97 on the branch `host-rows`, is not landed
 
 ## Owned elsewhere
 
