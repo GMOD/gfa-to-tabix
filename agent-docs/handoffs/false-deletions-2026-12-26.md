@@ -175,7 +175,11 @@ Branch `gapped-lengths` didn't depend on this and is on main. What it leaves is 
 
 ## 3. Mouse and tomato
 
-Recommended to the owner, who has not answered: keep mouse's minigraph graph and
+**Dropped on 2026-12-31, mouse's graph and walk file stay as they are.** The plan below takes changes out by
+judgeChanges.py, which took true ones out of cattle's file (section 2). The owner left the call to the session.
+Tomato's pilot is deleted and nobody needs it.
+
+What was recommended on 26 December: keep mouse's minigraph graph and
 take out the deletions its assemblies refute, with judgeChanges.py, as for
 cattle. On chr1 the deletions that one graph alone has are true two times in
 three, whichever graph it is (`mouse-tomato/notes.txt`). Every right/wrong count
