@@ -5,9 +5,7 @@ They tell the start of the film in scripts/film in the same colors: position on 
 rainbow, a skip is red and a gene is gold. The places and sizes at RHD are the ones the film traced from
 the hosted human walk file (scripts/film/trace-file.mjs, trace-drawing.mjs). hero.svg is a schematic.
 
-docs/figures/rhd-jbrowse.png is a picture, with its arc drawn over in red and two labels added, of https://jbrowse.org/code/jb2/main/ with the config
-https://jbrowse.org/pangenome/hprc-grch38/config.json, its track hprc_minigraph_segments 480 px tall at
-chr1:25,255,001-25,345,000, 900 px wide at 2 pixels to one, with the key closed, cut to the track.
+docs/figures/rhd-jbrowse.png and rhd-threads.png are live JBrowse, which scripts/film/shoot-jbrowse.sh shoots.
 """
 import colorsys
 import math

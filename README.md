@@ -62,10 +62,11 @@ that is two tiles. The first view of a chromosome also loads a small index.
 
 ![A long bar, the file of 1.6 GB, with one thin sliver lit near its start. The sliver opens into a browser window that shows RHD and the arc over it, labelled tiles 1 and 2, 51 KB](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-fetch.svg)
 
-**The JBrowse graph plugin draws a region from its tiles.** Red is the skip over RHD, and gold boxes
-are exons.
+**The JBrowse graph plugin draws a region from its tiles.** The dotted arc is the skip over RHD, which
+86 haplotypes (hap.) take. The large loop is extra DNA in one haplotype, with a second RHD, and gold
+boxes are exons.
 
-![RHD in a JBrowse graph track: the reference as a bar coloured by position with its genes named, a 70.3 kb arc over RHD, and below the bar a 71.1 kb loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
+![RHD in a JBrowse graph track: the reference as a bar coloured by position, a dotted arc over RHD labelled skips 70.3 kb, 86 hap., and below the bar a loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
 
 **The plugin also draws the route of a single chromosome as a colored thread.** Here are three
 chromosomes, from HG00097 (blue), HG00099 (red) and HG01106 (purple).
