@@ -6,15 +6,12 @@
 // legend and the website's figure are core's graph key and figureSvg text, drawn
 // from a graph spec as panbandage states one.
 
-const SHARES = process.env.SHARES === 'on'
-
 export const websiteSpec = (region, walks) => ({
   width: 900,
   height: 400,
   data: { region: `${region.refName.split('#').at(-1)}:${region.start + 1}-${region.end}` },
   transform: [{ type: 'fold', threshold: 1000 }],
   layout: { engine: 'stress' },
-  labels: { shares: { show: SHARES } },
   ...(walks.length > 0 ? { walks } : {}),
 })
 
@@ -222,8 +219,8 @@ export async function printers(stack) {
       .map(t => t.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").trim())
       .filter(Boolean)
 
-  // the website: the figure's text as the page shows it, each length or
-  // share label it may place stated on its node or link, and the key, and the
+  // the website: the figure's text as the page shows it, each length and
+  // count of haplotypes it may place stated on its node or link, and the key, and the
   // lines of its hovers on the fold's `events`
   const website = async (graph, region, lit, abridged, events = []) => {
     const out = []
@@ -235,16 +232,19 @@ export async function printers(stack) {
       lit.flatMap(h => names.filter(n => n.startsWith(`${h}#`)).map(walk => ({ walk, color: { scheme: 'red' } }))),
     )
     const spec = websiteSpec(region, layers.map(l => ({ name: l.walk, encoding: { color: { value: '#ff0000' } } })))
-    const shares = labels.labelledNodeShares(graph, spec.labels)
-    const { lengths, shareOnly } = labels.sharedNodeLengths(labels.labelledNodeLengths(graph, spec.labels), shares.texts, graph.nodes)
+    const counted = labels.labelledHaplotypes(graph, spec.labels)
+    const hap = n => (n === undefined ? undefined : `${labels.groupDigits(n)} hap.`)
+    const lengths = labels.labelledNodeLengths(graph, spec.labels)
     for (const node of graph.nodes) {
       const at = els.get(node.id)
-      const bp = shareOnly.has(node.id) ? undefined : lengths.get(node.id)
+      const bp = lengths.get(node.id)
       claim(out, 'label-node', at, 'site', 'length', bp === undefined ? undefined : node.lengthSpan ? labels.formatBpSpan(node.lengthSpan.least, node.lengthSpan.most) : labels.formatBp(bp))
-      claim(out, 'label-node', at, 'site', 'share', shares.texts.get(node.id))
+      claim(out, 'label-node', at, 'site', 'haplotypes', hap(counted.nodes.get(node.id)?.size))
       claim(out, 'label-node', at, 'site', 'placeholder', node.placeholder ? hover.placeholderHoverText(node, abridged, 'print') : undefined)
     }
-    for (const [i, share] of shares.links) claim(out, 'label-link', links[i], 'site', 'share', share)
+    // one between neighbours on the reference skips nothing and has no label
+    const neighbours = el => /^link:(\d+)[+-]>\1[+-]$/.test(el?.el ?? '')
+    for (const [i, n] of counted.links) if (!neighbours(links[i])) claim(out, 'label-link', links[i], 'site', 'haplotypes', hap(n))
     const { result } = await pipeline.forceLayout(graph, pipeline.engineSettingsOf(spec), engines.layoutEngine)
     const printedText = new Set(svgTexts(figure.figureSvg(graph, result, { spec, abridged })))
     const sited = new Set(out.map(c => c.text))

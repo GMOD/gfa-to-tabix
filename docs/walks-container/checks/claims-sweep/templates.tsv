@@ -88,10 +88,10 @@
 # number of a skip's and of added sequence's is held to the walk file by labels.mjs. An inversion's, a repeat's, a
 # junction's and an out-of-order stretch's are held by nothing (inversions.mjs holds the inversions of a figure).
 # A size on a figure with the word for what it is, "skips {bp}", "adds {bp}" and "{bp} replaced by {bp}", and any of them with
-# its share after it, is held to the walk file by sizes.mjs, on the drawing of each window and of its zooms. The bare {bp} that
+# its count of haplotypes after it, is held to the walk file by sizes.mjs, on the drawing of each window and of its zooms. The bare {bp} that
 # bandage-core writes up to 42 says nothing of what it counts, and is held to the other reads of its node alone.
 # template	inventory row	names the drawn window	holds	outside the sweep
-%: the share of the {n} haplotypes drawn that walk a node, loop or skip	bc-shares	yes
+hap.: how many of the {n} haplotypes drawn have it	bc-haplotypes	yes
 Edge: {bp} → {bp}	bc-hover-edge	no
 Edge: {bp} → {node}+	bc-hover-edge	no
 Edge: {bp} → {n}+	bc-hover-edge	no
@@ -150,7 +150,6 @@ skips {bp} of {ref} sequence	bc-hover-skip,bc-skip-keys	no
 skips {ref} sequence	bc-hover-skip,bc-skip-keys	no
 the reference passes {n} nodes of the graph more than once, so a run off it may be a copy of reference sequence and not a variant	gf-refusals	no
 the window folds to {n} nodes, over {n}	host-own-text	yes
-the {n} haplotypes here are in {n} pieces, more than {n} a haplotype, so the window is cut rather than folded from runs	bc-fold-refusals	yes
 walk ends inside the window {bp}, {n} of {n}	gf-walk-end	yes
 walk runs backwards along the node	bc-lane-heads	no
 walk starts inside the window {bp}, {n} of {n}	gf-walk-end	yes
@@ -164,14 +163,16 @@ adds {bp}–{bp}	bc-length-labels	no
 {bp} replaced by {bp}–{bp}	bc-length-labels	no
 {bp}–{bp} replaced by {bp}	bc-length-labels	no
 {bp}–{bp} replaced by {bp}–{bp}	bc-length-labels	no
-{bp} · {p}%	bc-shares	no
-skips {bp} · {p}%	bc-shares	no
-adds {bp} · {p}%	bc-shares	no
-adds {bp}–{bp} · {p}%	bc-shares	no
-{bp} replaced by {bp} · {p}%	bc-shares	no
-{bp} replaced by {bp}–{bp} · {p}%	bc-shares	no
-{bp}–{bp} replaced by {bp} · {p}%	bc-shares	no
-{bp}–{bp} replaced by {bp}–{bp} · {p}%	bc-shares	no
+{bp}, {n} hap.	bc-haplotypes	no
+{n} hap.	bc-haplotypes	no
+{bp}–{bp}, {n} hap.	bc-haplotypes	no
+skips {bp}, {n} hap.	bc-haplotypes	no
+adds {bp}, {n} hap.	bc-haplotypes	no
+adds {bp}–{bp}, {n} hap.	bc-haplotypes	no
+{bp} replaced by {bp}, {n} hap.	bc-haplotypes	no
+{bp} replaced by {bp}–{bp}, {n} hap.	bc-haplotypes	no
+{bp}–{bp} replaced by {bp}, {n} hap.	bc-haplotypes	no
+{bp}–{bp} replaced by {bp}–{bp}, {n} hap.	bc-haplotypes	no
 {p}% of the {n} haplotypes drawn	bc-shares	yes
 all of the haplotypes drawn	bc-shares	yes
 {hap}	bc-thread-label	no

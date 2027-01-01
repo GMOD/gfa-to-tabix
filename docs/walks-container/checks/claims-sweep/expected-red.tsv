@@ -9,10 +9,9 @@
 # route	read	claim	where	why
 cut	wide,deep	hover-node:depth	edge	a node at the read's edge counts the haplotypes that walk it in the read, and a wider read's node there reaches more; the runs route holds it to the other read's walkers of the same stretch, the cut route has no runs to
 runs,cut	wide,deep	hover-link:ends	edge	a link meeting a node at the read's side says the node continues past the edge, where a wider read places it
-website	wide,deep	label-node:share	any	a share's denominator is every haplotype drawn (graphLabels.ts:262-311), which grows where a wider read reaches a haplotype the narrower one did not
-website	wide,deep	label-link:share	any	the same on a skip's share
 runs,cut	wide,deep	hover-node:span	any	a reference node's head states its own span and length; a wider or deeper read cuts the reference at breakpoints of walks the narrower read meets only past its edge, so its node there is another node, and each head is true of its own; a head at the read's edge is held to any node of the other read it overlaps
 cut	wide,deep	hover-node:names	edge	a node at the read's edge names the haplotypes that walk it in the read, as its depth counts them; the runs route holds both to the other read's walkers of the same stretch, the cut route has no runs to
+website	wide,deep	label-node:haplotypes	edge	a label counts the haplotypes that walk its node, and a deeper read cuts the reference at the read's edge elsewhere: at chr2:242,159,206 461 walk the first 2 bp of the narrow read's last node and 453 the rest, as its own node in the deeper read says. The count is held to the walks of its own read (countsWrong)
 # The rows below name the string's template (sixth column): only that string is expected. A hollow walk's bp is its
 # hollow bp over the whole read, the region and its context, so the same window read with no context (bare) says less.
 runs,cut	bare	plugin-key:hollow-total	any	"{bp} not read" names no stretch the bp lie in (graph-walks 13.2.4); true of the read, unscoped	{bp} not read: too large to read here

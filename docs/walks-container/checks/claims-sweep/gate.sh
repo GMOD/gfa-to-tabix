@@ -264,6 +264,7 @@ plain() {
   [ "$got" = 1 ] && [ "$unlisted" -gt 0 ] || planted=0
   hollowbp
   figuresizes
+  haplotypecounts
   inversions
   labels
 }
@@ -279,6 +280,14 @@ figuresizes() {
     echo "plant $fault: exit $got, $wrong of $checked sizes on the figure that no walk bears out"
     [ "$got" = 1 ] && [ "$wrong" -gt 0 ] || planted=0
   done
+}
+# how many haplotypes a label says have what it is on (countsWrong, and skipChecker of sizes.mjs), each said one fewer
+haplotypecounts() {
+  local got=0 checked wrong
+  ZOOM=off PLANT=count ROUTES=website WINDOWS=$work/plant-size.windows.jsonl node --max-old-space-size=6000 "$here/claims-sweep.mjs" "$work" 1 1 "$work/plant-count.jsonl" > "$work/plant-count.log" 2>&1 || got=$?
+  read -r checked wrong < <(node -e 'const t = require("fs").readFileSync(process.argv[1], "utf8").split("\n").filter(l => l.includes("\"kind\":\"tally\"")).map(l => JSON.parse(l).counts).at(-1) ?? {}; console.log(t.checked ?? 0, t.wrong ?? 0)' "$work/plant-count.jsonl")
+  echo "plant count: exit $got, $wrong of $checked counts of haplotypes not their walks'"
+  [ "$got" = 1 ] && [ "$wrong" -gt 0 ] || planted=0
 }
 # what the hovers say of a skip and of added sequence (labels.mjs), and cores that must go red in copies of the stack, each
 # on its own check: one that says "deletion", one whose sizes are a tenth too long, one that counts a haplotype too many, one
@@ -392,7 +401,7 @@ if [ -n "$hubs" ]; then
   chr2pieces=GRCh38#0#chr2:242033877-242133877
   # rows withheld: half chr16:14.93 Mb's haplotypes are aligned in no row, and a sixth of chr8:0.2 Mb's, in forms under
   # minCarriers or left out of the reference row, beside a graph of 16 nodes; KIR has rows and a graph of over 25 nodes
-  # beside them. AMY1's graph is refused. A third of its haplotypes are in no row; by the hosted list of moved copies
+  # beside them. A third of its haplotypes are in no row; by the hosted list of moved copies
   # fewer than a tenth are, and its rows stand with no graph
   chr16=GRCh38#0#chr16:14932805-14952805
   kir=GRCh38#0#chr19:54750000-54840000
@@ -400,6 +409,8 @@ if [ -n "$hubs" ]; then
   # bp before it, with those whose stretch starts further left
   kirhalf=GRCh38#0#chr19:54772500-54817500
   amy1=GRCh38#0#chr1:103610000-103760000
+  # a graph of 149 nodes, which the page refuses. AMY1's, of 141, it draws from bandage-core 45, which joins lengths near each other
+  tangled=GRCh38#0#chr2:242008877-242193529
   # GSTT1: eight rows, three of them a 2.2 kb inversion
   gstt1=GRCh38#0#chr22:23900000-24050000
   # rows refused with graphs withheld: SMN's draws 45 of 443 aligned, and the other is one path that holds every haplotype
@@ -596,7 +607,7 @@ if [ -n "$hubs" ]; then
   page rowsnodes rowsnodes "$kir" rows-shown
   page rowsgraphnodes rowsgraphnodes "$kir" graph-refused
   page complexgraph complexgraph "$chr1" complex-graph
-  plant complexrefused complexrefused forms off "$amy1" 'forms|page|page:complex-graph' 'forms|page|page:graph-refused'
+  plant complexrefused complexrefused forms off "$tangled" 'forms|page|page:complex-graph' 'forms|page|page:graph-refused'
   page complexnodes complexnodes "$chr1" complex-graph
   page complexlit complexlit "$chr8" complex-lit
   page complexthreads complexthreads "$chr8" complex-alone

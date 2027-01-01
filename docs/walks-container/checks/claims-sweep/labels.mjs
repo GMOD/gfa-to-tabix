@@ -57,7 +57,7 @@ export function placeOf(text) {
   return between ? [number(between[1]), number(between[2]) - 1] : over ? [number(over[1]) - 1, number(over[2])] : undefined
 }
 
-const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
+export const haplotypeOf = contig => contig.split('#').slice(0, 2).join('#')
 
 // Stretches in order, joined where they touch
 const merged = spans =>

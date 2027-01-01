@@ -10,8 +10,6 @@
 #           its hover with one
 #   sitelength  (bandage-core) each length a collapsed site's haplotypes have counted 1 bp long, so
 #           its hover's "L bp: n haplotypes" lines name lengths no walk row has
-#   sharecount  (bandage-core) a folded node's share counts one haplotype fewer than walk it, run with
-#           SHARES=on
 #   reader@<version>  @gmod/gfa-tabix at an older release, unpatched: reader@13.2.3 says a haplotype's hollow
 #           total lies "across the region" though it counts the read's context (fixed in 13.2.4)
 #   readcount  (bandage-core) a node's haplotype count taken over every haplotype of the read, not those
@@ -19,9 +17,8 @@
 #   hollowbp  (@gmod/gfa-tabix) a hollow node 1 bp longer than its walk's steps there, so its hover
 #           says bp the walk does not have
 # The stack is stack/package.json and its lockfile, the published packages stack/manifest.tsv names
-# The new-string plant is PLANT=new-string on claims-sweep.mjs, and the shares plant SHARES=on with
-# UNABRIDGED=none, a folded cut whose hollow walks lose their guard against shares (bandage-core
-# graphLabels.ts:281-285), with no stack of their own
+# The new-string plant is PLANT=new-string on claims-sweep.mjs, PLANT=count gives each count of haplotypes
+# on a label as one fewer, with no stack of their own
 set -eu
 dir=$1
 fault=$2
@@ -47,7 +44,6 @@ case $fault in
   length) from='branchNode(name, detour.inserted, detour)' to='branchNode(name, Math.min(detour.inserted, refPos(refNames.length) - refPos(detour.left)), detour)' files="$fold/esm/fold.js $fold/dist/fold.js" ;;
   range) from='haplotypes: haplotypesIn(tally.walks),' to='haplotypes: haplotypesIn(tally.walks), maxLength: sizes.reduce((a, b) => Math.min(a, b), Infinity),' files="$fold/esm/fold.js $fold/dist/fold.js" ;;
   sitelength) from='having.set(length, (having.get(length) ??' to='having.set(length + 1, (having.get(length + 1) ??' files=$(grep -lF "$from" "$core"/dist/chunks/*.js) ;;
-  sharecount) from='const text = share(folded ? walkedBy.get(id)?.length ?? 0 : walkers.size);' to='const text = share(folded ? (walkedBy.get(id)?.length ?? 0) - 1 : walkers.size);' files=$(grep -lF "$from" "$core"/dist/chunks/*.js) ;;
   readcount) from='    haplotypes(walkers.size),' to='    haplotypes(new Set((graph.paths ?? []).flatMap((p) => (p.members ?? [p.name]).map(haplotypeName))).size),' files="$core/dist/foldedHover.js" ;;
   hollowbp) from='lengths[i] = end - start;' to='lengths[i] = end - start + (node.placeholder ? 1 : 0);' files="$reader/esm/walkRows.js" ;;
   *) echo "no fault $fault" >&2; exit 2 ;;

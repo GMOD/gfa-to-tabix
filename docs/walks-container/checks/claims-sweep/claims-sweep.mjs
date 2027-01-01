@@ -21,15 +21,14 @@
 //   PLANT      new-string: print one string no host prints. size-word: each
 //              size on a website figure says that it is of another kind, a bare
 //              one that it is added. size-number: each with a word is a tenth
-//              larger
+//              larger. count: each count of haplotypes on a label is one
+//              fewer
 //   WINDOWS    jsonl whose window rows (id, wide, belowBp, lit) are read in
 //              their order in place of sampled ones
-//   SHARES     on: the website writes shares (labels.shares.show), which no
-//              host turns on
 //   NODE_LIMIT the most nodes a website fold prints, above which the
 //              window is refused (default 60, the stress layout's cost)
 //   UNABRIDGED none: the first read of each window reads no abridged walk in
-//              full, so every one is hollow (the shares plant)
+//              full, so every one is hollow
 //   ZOOM       off: no zoom reads (zoom.mjs)
 //   JB2HUBS    a jb2hubs website checkout with node_modules: adds the forms
 //              and graph routes (hubs.mjs)
@@ -50,7 +49,7 @@ import { Refused, hubs } from './hubs.mjs'
 import { inversionChecker } from './inversions.mjs'
 import { hostReads } from './reads.mjs'
 import { COMPLEX, complexOf, familyOfPart, limitTruth, pageTruth, syntenyHref } from './hubsTruth.mjs'
-import { jumpsIn, sizeChecker } from './sizes.mjs'
+import { jumpsIn, sizeChecker, skipChecker } from './sizes.mjs'
 import { compareZoom, foldScope, zoomWindows, zoomable } from './zoom.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -138,15 +137,14 @@ const siteLengthsWrong = (runs, graph) => {
     return printed.filter(p => p.said !== p.rows).map(p => ({ node: node.name, site: node.site, ...p }))
   })
 }
-// A share written on a folded reference node: held to the read's own walk
+// The count of haplotypes on a folded reference node: held to the read's own walk
 // rows before the fold, as the haplotypes with a step on a reference node
-// inside its stretch over those with a step anywhere in the cut; nodes off the
+// inside its stretch, where some of the cut's have none; nodes off the
 // reference a fold put in it are another haplotype's own sequence, which the
-// node's share does not count. A hollow walk keeps its steps on
+// node's count leaves out. A hollow walk keeps its steps on
 // the reference (the reader hollows only runs off it), so this holds on an
 // abridged cut too.
-const { formatShare } = await bc('graphLabels')
-const sharesWrong = (folded, unfolded, texts) => {
+const countsWrong = (folded, unfolded, texts) => {
   const byName = new Map(unfolded.nodes.map(n => [n.name, n]))
   const haplotypeOf = haplotypeName
   const stepping = new Map()
@@ -155,6 +153,10 @@ const sharesWrong = (folded, unfolded, texts) => {
     if (path.nodeIds.length > 0) all.add(haplotypeOf(path.name))
     for (const id of path.nodeIds) stepping.set(id, (stepping.get(id) ?? new Set()).add(haplotypeOf(path.name)))
   }
+  // and those that jump over all of the reference read, which the fold draws on a line of their own
+  const read = unfolded.nodes.filter(n => n.stable?.rank === 0).map(n => [n.stable.start, n.stable.start + n.length])
+  const [first, last] = [read.reduce((a, [b]) => Math.min(a, b), Infinity), read.reduce((a, [, b]) => Math.max(a, b), -Infinity)]
+  for (const { name, low, high, own } of jumpsIn(unfolded.departures)) if (low <= first && high >= last && own < WEBSITE_BELOW_BP) all.add(haplotypeOf(name))
   const byId = new Map(folded.nodes.map(n => [n.id, n]))
   let checked = 0
   const wrong = []
@@ -165,7 +167,7 @@ const sharesWrong = (folded, unfolded, texts) => {
     if (members.length > 0) {
       checked++
       const walkers = new Set(members.flatMap(m => [...(stepping.get(m) ?? [])]))
-      const want = walkers.size > 0 && walkers.size < all.size ? formatShare(walkers.size, all.size) : undefined
+      const want = walkers.size > 0 && walkers.size < all.size ? `${groupDigits(walkers.size)} hap.` : undefined
       if (want !== said) wrong.push({ node: node.name, said, rows: want ?? 'none', walkers: walkers.size, of: all.size })
     }
   }
@@ -225,6 +227,7 @@ const pick = xs => xs[Math.floor(rand() * xs.length)]
 const file = /^https?:/.test(url) ? new gt.WalkFile({ walksUrl: url }) : new gt.WalkFile({ walksPath: url })
 const checkInversions = routes.includes('website') ? await inversionChecker(stack, file, gt) : undefined
 const checkSizes = sizeChecker(file, gt)
+const checkSkips = skipChecker(file, gt, (await bc('graphLabels')).labelledHaplotypes)
 const reads = await hostReads(stack, file, gt)
 // what the plugin hands a fold beside the walks: the list made for this file, where there is one, and the reference's N
 const beside = routes.some(r => r === 'runs' || r === 'cut') ? await knownBeside(file, walkFiles().find(f => basename(f.url) === basename(url))?.list) : undefined
@@ -406,7 +409,7 @@ const walkersOf = runs => {
   }))
   return input && (span => new Set([haplotypeName(input.reference.track.haplotype), ...stretches.filter(s => s.spans.some(([a, b]) => Math.min(b, span[1]) > Math.max(a, span[0]))).map(s => s.haplotype)]))
 }
-const countOf = text => Number(/^([\d,]+) haplotypes?$/.exec(text)?.[1]?.replaceAll(',', '') ?? Number.NaN)
+const countOf = text => Number(/^([\d,]+) hap(?:lotypes?|\.)$/.exec(text)?.[1]?.replaceAll(',', '') ?? Number.NaN)
 // the names a reference node's hover lists, or how many more, held to the
 // haplotypes walking its stretch in the other read
 const namesHeld = (text, walkers) => {
@@ -441,7 +444,14 @@ const deletionsOf = fold => {
 // read, so such a node is held to the other read's departures: one that goes
 // forward between exactly its two breakpoints with nothing missing and less of
 // its own than the fold's threshold. Its haplotypes are among those that jump
-// so between ends within the threshold of them, which a fold draws as one
+// so between ends within the threshold of them, which a fold draws as one. Runs list
+// the departures of a haplotype that has a walk in the read at its walks' ends and no
+// other, so those of a fold of runs are read as the same read's cut states them
+const jumpTable = async (claims, other, w, context) =>
+  other.unfolded?.departures ??
+  (claims.some(c => EXIT.test(c.el))
+    ? (await file.getGraphForRange(w.refName, w.start, w.end, { ...gt.CUT_PRESETS.browser, context, contained: true, haplotypes: [...new Set(claims.filter(c => EXIT.test(c.el) && c.part === 'names').flatMap(c => c.text.split(', ')).filter(name => name.includes('#')))] })).tables.departures
+    : other.runs?.departing)
 const jumpsOf = (table, belowBp) => (start, end) => {
   const takers = new Set()
   let stated = false
@@ -464,6 +474,7 @@ const exitHeld = (c, deletions, jumps) => {
   const said = (deletion || takers) && {
     title: () => c.text.startsWith(`skips ${formatBpSpan(end - start, end - start)} of `) && c.text.endsWith(`:${groupDigits(Number(start) + 1)}-${groupDigits(Number(end))}, past the region's edge`),
     depth: () => (deletion ? countOf(c.text) === deletion.haplotypes : countOf(c.text) >= 1 && countOf(c.text) <= takers.size),
+    haplotypes: () => (deletion ? countOf(c.text) === deletion.haplotypes : countOf(c.text) >= 1 && countOf(c.text) <= takers.size),
     names: () => (deletion ? deletion.names.size === deletion.haplotypes && namesHeld(c.text, deletion.names) : amongHeld(c.text, takers)),
     ends: () => {
       if (!deletion) return false
@@ -472,7 +483,7 @@ const exitHeld = (c, deletions, jumps) => {
       return link === 'link:' ? from === `${leaves}, outside the region` && to === rejoins : from === leaves && to === `${rejoins}, outside the region`
     },
   }[c.part]
-  return said && (link === undefined) === (c.part !== 'ends') ? (said() ? 'same' : 'differs') : undefined
+  return said && (c.part === 'haplotypes' || (link === undefined) === (c.part !== 'ends')) ? (said() ? 'same' : 'differs') : undefined
 }
 
 // The key's "347 haplotypes break off near 2.65 Mb: 10.1–320 kb of each is left
@@ -550,7 +561,7 @@ const compare = (narrow, other, walkers, deletions, jumps) => {
   }
 }
 
-const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, shares: { checked: 0, wrong: 0 }, inversions: { checked: 0, wrong: 0 }, figureSizes: { checked: 0, wrong: 0 } }
+const tally = { windows: 0, byKind: {}, routes: {}, templates: { seen: 0, unlisted: 0 }, printedLengths: { checked: 0, wrong: 0 }, siteLengths: { checked: 0, wrong: 0 }, hollowBp: { checked: 0, wrong: 0 }, counts: { checked: 0, wrong: 0 }, inversions: { checked: 0, wrong: 0 }, figureSizes: { checked: 0, wrong: 0 } }
 // what a read says of the walks it left hollow, which a read of them in full
 // cannot say: held instead to the walk read in full (hollowWrong) and to the
 // same window read with no context (`bare`), since "across the region" says
@@ -663,6 +674,7 @@ const PLANTS = {
   'new-string': claims => [...claims, { ...claims[0], part: 'planted', text: 'this haplotype is planted here' }],
   'size-word': figured(otherWord),
   'size-number': figured(tenthMore),
+  count: claims => claims.map(c => (c.part === 'haplotypes' ? { ...c, text: c.text.replace(/^[\d,]+/, n => groupDigits(Number(n.replaceAll(',', '')) - 1)) } : c)),
 }
 const planted = claims => (PLANTS[plant] && claims.length > 0 ? PLANTS[plant](claims) : claims)
 
@@ -837,7 +849,7 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
           } else {
             listStrings(route, id, other.claims)
             const held = name === 'bare' ? ofHollow(claims) : notHollow(claims)
-            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined, deletionsOf(other.fold), jumpsOf(other.runs?.departing ?? other.unfolded?.departures, belowBp)))
+            record(route, id, name, name === 'wide' ? `${wide.refName}:${wide.start}-${wide.end}` : name === 'deep' ? `context ${deepContext}, ${hollow.size} read in full` : name === 'full' ? `${hollow.size} read in full` : 'context 0', compare(held, other.claims, route === 'runs' ? walkersOf(other.runs) : undefined, deletionsOf(other.fold), jumpsOf(await jumpTable(held, other, name === 'wide' ? wide : w, name === 'deep' ? deepContext : name === 'bare' ? 0 : gt.CUT_PRESETS.browser.context), belowBp)))
           }
         }
         if (route === 'runs' || route === 'cut') {
@@ -850,11 +862,13 @@ for (let i = 0; i < (listed ? Math.min(listed.length, Number(countArg)) : Number
         }
         if (route === 'website') {
           const idOfEl = new Map([...print.elementsOf(a.fold.graph).els].map(([nodeId, e]) => [e.el, nodeId]))
-          const texts = new Map(a.claims.filter(c => c.surface === 'label-node' && c.part === 'share').map(c => [idOfEl.get(c.el), c.text]))
-          const { checked, wrong } = sharesWrong(a.fold.graph, a.unfolded, texts)
-          tally.shares.checked += checked
-          tally.shares.wrong += wrong.length
-          if (wrong.length > 0) put({ kind: 'share', id, hollow: hollow.size, wrong: wrong.slice(0, 5) })
+          const texts = new Map(claims.filter(c => c.surface === 'label-node' && c.part === 'haplotypes').map(c => [idOfEl.get(c.el), c.text]))
+          const onNodes = countsWrong(a.fold.graph, a.unfolded, texts)
+          const onSkips = await checkSkips(w, a.fold.graph, WEBSITE_BELOW_BP, plant === 'count' ? 1 : 0)
+          const wrong = [...onNodes.wrong, ...onSkips.wrong]
+          tally.counts.checked += onNodes.checked + onSkips.checked
+          tally.counts.wrong += wrong.length
+          if (wrong.length > 0) put({ kind: 'count', id, hollow: hollow.size, wrong: wrong.slice(0, 5) })
           const inversions = await checkInversions(w, a.fold.graph, a.claims.filter(c => c.surface.startsWith('figure')).map(c => c.text))
           tally.inversions.checked += inversions.checked
           tally.inversions.wrong += inversions.wrong.length
@@ -935,12 +949,12 @@ const holding = { seen: byStatus([...seen.keys()].filter(t => known.has(t))), li
 // templates.tsv says why that is enough
 const heldByNothing = [...seen.keys()].filter(t => t.startsWith('[') && numbered(t) && known.has(t) && !['truth-checked', 'consistency-only'].includes(statusOf(known.get(t).holds)))
 put({ kind: 'holds', ...holding, heldByNothing })
-const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.shares.wrong + tally.inversions.wrong + tally.figureSizes.wrong > 0
+const failed = short.length + siteFailures.length + cutFailures.length + unlisted.size + heldByNothing.length + unjudged.size + tally.printedLengths.wrong + tally.siteLengths.wrong + tally.hollowBp.wrong + tally.counts.wrong + tally.inversions.wrong + tally.figureSizes.wrong > 0
 const holdsLine = counts => ['truth-checked', 'consistency-only', 'none', 'unassessed'].map(s => `${counts[s] ?? 0} ${s}`).join(', ')
 for (const l of loose) console.log(`looseness ${l.part}: ${l.claims} claims, ${l.exact} exact, (most - least) / stated median ${l.median}, max ${l.max}`)
 console.log(`number-bearing templates seen: ${holdsLine(holding.seen)}; listed: ${holdsLine(holding.listed)}`)
 for (const line of short) console.log(`short: ${line}`)
 for (const t of heldByNothing) console.log(`held by nothing: ${t}`)
 for (const u of unjudged.values()) console.log(`no verdict from ${u.check}: ${u.template} (${u.count}, e.g. ${u.example.id}: ${u.example.text})`)
-console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.shares.wrong} shares not their walk rows', ${tally.inversions.wrong} inversion counts no stretch bears out, ${tally.figureSizes.wrong} figure sizes no walk bears out` : checked ? 'PASS' : 'NOTHING CHECKED')
+console.log(failed ? `FAIL: ${short.length} routes short of their reads, ${siteFailures.reduce((s, f) => s + f.n, 0)} site claims no row of expected-red.tsv covers differ in a wider, deeper, full or bare read, ${cutFailures.reduce((s, f) => s + f.n, 0)} claims state the read's own cut, ${unlisted.size} templates unlisted, ${heldByNothing.length} page templates with a number held by nothing, ${unjudged.size} page templates seen with no verdict from a check that holds them, ${tally.printedLengths.wrong} printed lengths not their alleles' range, ${tally.siteLengths.wrong} site lengths not their walk rows', ${tally.hollowBp.wrong} hollow lengths not their walk's steps, ${tally.counts.wrong} counts of haplotypes not their walks', ${tally.inversions.wrong} inversion counts no stretch bears out, ${tally.figureSizes.wrong} figure sizes no walk bears out` : checked ? 'PASS' : 'NOTHING CHECKED')
 process.exit(failed ? 1 : checked ? 0 : 2)
