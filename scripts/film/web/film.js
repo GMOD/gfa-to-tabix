@@ -44,7 +44,6 @@ const says = (id, words) => {
 const BG = '#f4f6f8'
 const WINDOW = [25_255_000, 25_345_000]
 const WIDE = [25_222_000, 25_372_000]
-const CHR1 = [0, 248_956_422]
 const DEL = [25_265_418, 25_335_744]
 const RAMP = [25_161_000, 25_439_000]
 const CUTS = [25_231_360, 25_296_896, 25_362_432]
@@ -168,7 +167,6 @@ function people(t) {
   const [x0, x1, x2, x3] = [WINDOW[0], ...DEL, WINDOW[1]].map(x)
   const join = prog(t, says('graph', 'share a piece'), 2.4)
   const away = prog(t, from('whole') - 0.4, 1)
-  const named = prog(t, says('skip', 'one piece to'), 0.9)
   ctx.save()
   // the camera falls into the graph as the real one takes over
   ctx.translate(960, MID)
@@ -205,8 +203,7 @@ function people(t) {
           line([[x0, y], [x1 - 6 - nudge, y], [x1 - 6 - nudge, MID - 66]], '#fff', 7)
           line([[x2 + 6 + nudge, MID - 66], [x2 + 6 + nudge, y], [x3, y]], '#fff', 7)
           const over = arch(x1 - 6 - nudge, x2 + 6 + nudge, MID - 66, 206 - laneOf[i] * 26, 60)
-          line(over, '#b9c4cf', 7)
-          faded(named, () => line(over, C.red, 7))
+          line(over, C.red, 7) // red from the start, since grey is for DNA off the reference
         } else {
           line([[x0, y], [x3, y]], '#fff', 7)
         }
@@ -540,14 +537,14 @@ function turned(t) {
     const go = prog(t, says('turn', 'transforms') - 0.2, 0.9)
     if (go > 0.05) arrow([[770, y], [lerp(790, 1120, go), y]], C.ink, 6)
     faded(go, () => text('gfa-to-tabix', 945, y - 44, { size: 38, weight: 700, align: 'center' }))
-    // the two files: tiles side by side, and the pieces under them
+    // the two files, in the order of the later scene: the tabix file, then the walk file in tiles
     const made = k => prog(t, says('turn', 'statically') + k, 0.5)
     const [l, w] = [1210, 540]
     for (let i = 0; i < 6; i++) {
       const [a, b] = [0, 1].map(j => lerp(...WIDE, (i + j) / 6))
-      faded(made(i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y, 90, a, b, { r: 8 }))
+      faded(made(0.3 + i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y + 46, 84, a, b, { r: 8 }))
     }
-    faded(made(0.5), () => ribbon(l + 4, l + w - 4, y + 92, 50, ...WIDE, { r: 8 }))
+    faded(made(0), () => ribbon(l + 4, l + w - 4, y - 44, 56, ...WIDE, { r: 8 }))
     faded(made(0), () => label('indexed files', l + w / 2))
   })
 }
@@ -668,11 +665,13 @@ function strip(t) {
       text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
     })
     // the tabix file, which the film leaves here: the tiles it follows are in the walk file
-    faded(prog(t, says('file', 'The tabix'), 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
+    faded(prog(t, says('file', 'two files'), 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
       faded(prog(t, from('open') - 0.3, 0.5), () => indexBox(106))
       box(l, 230, r - l, 84, 16, { fill: '#d9e0e8' })
-      text('the pieces, and how they connect', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
-      text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
+      faded(prog(t, says('file', 'The tabix'), 0.6), () => {
+        text('the pieces, and how they connect', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
+        text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
+      })
     })
     // the two tiles arrive where they lie in it
     for (const i of [0, 1]) {
@@ -713,7 +712,7 @@ function reading(t) {
         const [px, py] = along([...path].reverse(), landed)
         const w = lerp(16, 300, landed)
         const hh = lerp(40, 92, landed)
-        box(px - w / 2, py - hh / 2, w, hh, 14, { fill: C.lit, stroke: C.litEdge, width: 3 })
+        box(px - w / 2, py - hh / 2, w, hh, 14, { fill: '#fff', stroke: C.ink, width: 4 })
         faded(clamp(landed * 3 - 2), () => {
           text(name, px, py + 2, { size: 28, weight: 650, align: 'center' })
         })
@@ -722,8 +721,8 @@ function reading(t) {
     // the index says where the tiles are
     const found = prog(t, says('open', 'such as'), 0.6)
     faded(found * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
-      box(homeX - 5, y - 8, 10, h + 16, 4, { fill: C.lit, stroke: C.litEdge, width: 3 })
-      text('tiles 1 and 2', l, y + h + 40, { size: 30, weight: 650, color: C.litEdge })
+      box(homeX - 5, y - 8, 10, h + 16, 4, { fill: '#fff', stroke: C.ink, width: 4 })
+      text('tiles 1 and 2', l, y + h + 40, { size: 30, weight: 650 })
     })
   })
 }
@@ -862,7 +861,10 @@ function jbrowse(t) {
       text('This library folds small differences into the', x + 70, y + 726, { size: 26, color: C.soft })
       text('reference, so that the large ones stand out.', x + 70, y + 762, { size: 26, color: C.soft })
     })
-    faded(threads, () => picture(threadShot, THREAD_LABELS))
+    faded(threads, () => {
+      picture(threadShot, THREAD_LABELS)
+      text('here, each color is one haplotype', x + w - 40, y + 60, { size: 30, weight: 600, color: C.soft, align: 'right' })
+    })
   })
 }
 
@@ -872,7 +874,7 @@ function ending(t) {
   const begin = END + 0.1
   faded(prog(t, begin, 0.8), () => {
     const k = prog(t, begin + 0.2, 1.6)
-    ribbon(960 - 560 * k, 960 + 560 * k, 420, 14, ...CHR1, { ramp: CHR1 })
+    ribbon(960 - 560 * k, 960 + 560 * k, 420, 14, ...WINDOW)
     text('github.com/GMOD/gfa-to-tabix', 960, 540, { size: 60, weight: 700, align: 'center' })
   })
 }

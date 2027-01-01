@@ -67,6 +67,9 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 After any change, read the whole script aloud once and ask after each line what a viewer would ask next: of how many, which
 file, what about the rest. A line can be true and still leave that open.
 
+Then do the same for the pictures, on a sheet of stills from the whole film: what does each color, shape and order mean here, and
+does it mean that in every other scene? Rainbow is the reference, grey is off it, red is a skip, gold is a gene.
+
 A listener can't look back, so each sentence names its nouns again. The `anti-ai-writing-tropes` skill has the
 full checklist, and `scan.sh` finds only part of what it lists.
 
