@@ -630,8 +630,10 @@ function strip(t) {
       })
     }
     ctx.restore()
-    faded(prog(t, says('file', 'the walk file'), 0.6) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
-      text('the route of every haplotype, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' })
+    faded(prog(t, says('file', 'the walk file'), 0.6), () => {
+      faded(1 - prog(t, from('fetch') + 0.1, 0.5), () =>
+        text('the route of every haplotype, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' }))
+      // the name stays while tiles are fetched, since it is this file that is queried
       text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
     })
     // the tabix file, which the film leaves here: the tiles it follows are in the walk file

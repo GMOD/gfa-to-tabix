@@ -25,8 +25,8 @@
     { "id": "note", "after": 1.6, "text": "A skip can also start in one tile and end in another. gfa-to-tabix then writes a note in both tiles, with the coordinates of the skip. A browser that loads only one of the tiles can then still draw the skip." },
     { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes two files. The tabix file holds the pieces of the graph, and the walk file holds the route of every haplotype, in tiles." },
     { "id": "open", "after": 1.4, "text": "Each file has an index, so a browser can query a region, such as RHD." },
-    { "id": "fetch", "after": 1.6, "text": "The browser fetches only the tiles that cover the region, which are tile 1 and tile 2." },
-    { "id": "rebuild", "after": 2.2, "text": "From the tiles, the browser gets back the route of every haplotype." },
+    { "id": "fetch", "after": 1.6, "text": "The browser queries the walk file, and fetches only the tiles that cover the region, which are tile 1 and tile 2." },
+    { "id": "rebuild", "after": 2.2, "text": "From these two tiles, the browser gets back the route of every haplotype in the region." },
     { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. Here, the plugin draws the skip over RHD, which 86 haplotypes take." },
     { "id": "threads", "after": 5.2, "text": "The plugin can also draw a single haplotype as a colored thread. The blue haplotype goes through RHD, the red haplotype skips RHD, and the purple haplotype has a second copy of RHD." }
   ]
