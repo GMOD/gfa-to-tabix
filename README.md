@@ -52,7 +52,8 @@ position on the reference genome.
 
 **gfa-to-tabix cuts the graph into tiles along the reference.** A skip
 can start in one tile and end in another. gfa-to-tabix then writes the coordinates of the skip
-in both tiles, so either tile is enough to draw it.
+in both tiles, so either tile is enough to draw it. The file holds no genes:
+RHD, in gold, comes from a gene track.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note with the coordinates of the skip](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 
