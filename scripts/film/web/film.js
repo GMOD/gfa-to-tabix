@@ -300,15 +300,34 @@ const jumpTo = pieces.find(p => p.ref === DEL[1])
 const inRhd = pieces.find(p => p.ref > 25_300_000)
 const CLOSE = 150
 const closeUp = pieces.find(p => p.ref > 25_303_000).a
-const lift = bp => 20 + 8.5 * Math.log2(bp + 1)
 
-function onRuler(p, x, y, folded = 0) {
+const REF_TOP = 13 // half the height of the reference's bar
+function onRuler(p, x, y) {
   if (p.ref >= 0) return [[x(p.ref), y], [x(p.ref + p.bp), y]]
   const px = x(p.mid)
-  if (p.bp <= TINY) return [[px, y - 16 * (1 - folded)], [px, y - 28 * (1 - folded)]]
-  const half = clamp((x(p.bp) - x(0)) / 2, 1.5, 26)
-  const up = lift(p.bp) * (1 - folded)
-  return [[px - half, y - up], [px + half, y - up]]
+  // a letter or two is a nub on the reference. A longer piece comes down to it, and its detour's arc takes over
+  if (p.bp <= TINY) return [[px, y - REF_TOP], [px, y - REF_TOP - 9]]
+  return [[px - 2, y - REF_TOP], [px + 2, y - REF_TOP]]
+}
+// the detours of more than two letters, each an arc that leaves the reference and comes back to it, as the film has just
+// shown one. Taller is longer. At this scale nearly all would be narrower than a pixel, so the widths follow the heights
+const detours = (() => {
+  const places = new Map()
+  for (const [, , , , bp, ref, s, e] of drawing.pieces) {
+    if (ref >= 0) continue
+    const at = places.get(`${s} ${e}`) ?? { mid: (s + e) / 2, bp: 0 }
+    at.bp += bp
+    places.set(`${s} ${e}`, at)
+  }
+  return [...places.values()].filter(d => d.bp > TINY).map(d => ({ ...d, h: 9 + 0.55 * Math.log2(d.bp) ** 2 })).sort((a, b) => b.h - a.h)
+})()
+function detourArcs(x, grown) {
+  for (const { mid, h } of detours) {
+    const k = grown(mid)
+    if (k <= 0) continue
+    const half = (5 + h * 0.3) * lerp(0.5, 1, k)
+    line(arch(x(mid) - half, x(mid) + half, REF_Y - REF_TOP, h * k, 24), hue(mid), h > 60 ? 6 : 3.5)
+  }
 }
 // where the ruler is once the tiles have come apart
 const GAP = 34
@@ -353,9 +372,10 @@ function wholeGraph(t) {
       const [u, v] = [middle[0] + (px - closeUp[0]) * zoom - 960, middle[1] + (py - closeUp[1]) * zoom - 540]
       return [960 + u * cos - v * sin, 540 + u * sin + v * cos]
     }
+    const down = bp => laid + 2.6 * clamp((bp - WIDE[0]) / (WIDE[1] - WIDE[0])) // when what stands there starts to come down
     const ends = p => {
-      const k = settled ? 1 : prog(t, laid + 2.6 * clamp((p.mid - WIDE[0]) / (WIDE[1] - WIDE[0])), 2.5)
-      if (k >= 1) return onRuler(p, x, REF_Y)
+      const k = settled ? 1 : prog(t, down(p.mid), 2.5)
+      if (k >= 1) return p.ref < 0 && p.bp > TINY ? undefined : onRuler(p, x, REF_Y)
       const [a, b] = [seen(p.a), seen(p.b)]
       if (k <= 0) return zoom > 1.5 && (a[0] < -900 || a[0] > 2800 || a[1] < -900 || a[1] > 2000) ? undefined : [a, b]
       const [c, d] = onRuler(p, x, REF_Y)
@@ -374,9 +394,12 @@ function wholeGraph(t) {
     }
     const off = 1 - 0.86 * key
     strokePieces(allPieces, ends, [lerp(lerp(30, 13, back), 26, flat), lerp(lerp(26, 6, back), 5, flat), lerp(lerp(26, 5, back), 1.6, flat)], [1, off, off * lerp(1, 0.75, flat)])
+    detourArcs(x, mid => (settled ? 1 : prog(t, down(mid) + 2.3, 0.8)))
     ctx.restore()
     faded(Math.min(prog(t, laid + 4.8, 0.6), 1 - split), () => {
-      text('detours', plain(25_240_000), REF_Y - 150, { size: 30, weight: 650, color: C.soft, align: 'center' })
+      text('detours', plain(25_240_000), REF_Y - 92, { size: 30, weight: 650, color: C.soft, align: 'center' })
+      text('extra DNA', plain(25_335_200), REF_Y - 158, { size: 28, weight: 650, color: C.soft })
+      text('in one haplotype', plain(25_335_200), REF_Y - 124, { size: 22, color: C.soft })
       text('reference', plain(25_240_000), REF_Y + 46, { size: 30, color: C.soft, align: 'center' })
     })
     // the skip over RHD is a link, with no piece of its own
