@@ -54,8 +54,15 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
   })
   const send = (method, params = {}) =>
     new Promise((resolve, reject) => {
-      waiting.set(++id, { resolve, reject })
-      socket.send(JSON.stringify({ id, method, params }))
+      const mine = ++id
+      // Without a limit, one lost answer stops a render for good
+      const timer = setTimeout(() => {
+        waiting.delete(mine)
+        reject(new Error(`no answer from Chrome in 60 s: ${method}`))
+      }, 60_000)
+      const settle = f => v => (clearTimeout(timer), f(v))
+      waiting.set(mine, { resolve: settle(resolve), reject: settle(reject) })
+      socket.send(JSON.stringify({ id: mine, method, params }))
     })
   await send('Runtime.enable')
   await send('Page.enable')
@@ -87,7 +94,7 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
     close: async () => {
       const gone = new Promise(resolve => chrome.once('exit', resolve))
       socket.close()
-      chrome.kill()
+      chrome.kill('SIGKILL')
       await gone
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
     },

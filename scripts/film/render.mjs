@@ -71,22 +71,42 @@ if (mode === 'stills') {
   const probe = await filmPage()
   const total = Math.ceil((await probe.evaluate('film.seconds')) * Number(fps))
   await probe.close()
-  const each = Math.ceil(total / Number(workers))
-  const parts = await Promise.all(
-    Array.from({ length: Number(workers) }, async (_, i) => {
-      const page = await filmPage()
-      const part = join(work, `${i}.mp4`)
-      const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+full_chroma_inp', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', part]
-      await run('ffmpeg', encode, async stdin => {
-        for (let f = i * each; f < Math.min(total, (i + 1) * each); f++) {
+  // Short stretches, so that a Chrome that stops answering costs one stretch and not the film
+  const LENGTH = 500
+  const parts = Array.from({ length: Math.ceil(total / LENGTH) }, (_, i) => join(work, `${i}.mp4`))
+  const drawPart = async (page, i) => {
+    const encode = ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=pc:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int+full_chroma_inp', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-threads', '2', parts[i]]
+    await run('ffmpeg', encode, async stdin => {
+      try {
+        for (let f = i * LENGTH; f < Math.min(total, (i + 1) * LENGTH); f++) {
           if (!stdin.write(await frame(page, f / Number(fps), 'image/jpeg', 0.96))) await once(stdin, 'drain')
         }
+      } finally {
         stdin.end()
-      })
-      const { logs } = page
+      }
+    })
+    if (page.logs.length) throw new Error(page.logs.join('\n'))
+  }
+  let next = 0
+  let done = 0
+  await Promise.all(
+    Array.from({ length: Number(workers) }, async () => {
+      let page = await filmPage()
+      for (let i = next++; i < parts.length; i = next++) {
+        for (let tries = 3; ; tries--) {
+          try {
+            await drawPart(page, i)
+            break
+          } catch (e) {
+            if (tries === 1) throw e
+            console.log(`stretch ${i} again: ${e.message}`)
+            await page.close()
+            page = await filmPage()
+          }
+        }
+        console.log(`${++done} of ${parts.length} stretches`)
+      }
       await page.close()
-      if (logs.length) throw new Error(logs.join('\n'))
-      return part
     }),
   )
   const list = join(work, 'list.txt')
