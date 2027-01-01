@@ -69,7 +69,8 @@ full checklist, and `scan.sh` finds only part of what it lists.
 
 - **Name the noun, not "it" or "one".** "The two tiles are 51 kilobytes", for "They are 51 kilobytes"
 - **Name who acts.** "gfa-to-tabix writes a note in both tiles", for "both tiles get a note"
-- **One word for one thing.** A tile ends at a *cut*. An *edge* is a link in a graph, so the word isn't used.
+- **One word for one thing.** Say what a viewer wants, "a region can span several tiles",
+  and not "a route crosses a cut", which asks them to recall an earlier slide. An *edge* is a link in a graph, so the word isn't used.
   Everything has a *position on the reference*, never a place on a "ruler"
 - **One point a scene, taken in at a glance.** One size on screen at a time, one route where one is enough, and no mark that
   the narrator or a label doesn't explain. The film opens on the idea, shows JBrowse only at the end, and stays under four minutes
@@ -90,8 +91,10 @@ full checklist, and `scan.sh` finds only part of what it lists.
 
 ## What the films leave out
 
+- Why a tile covers 65,536 letters. The number is not BGZF's block limit of 65,536 bytes: a tile at RHD is 170 to 215 KB of text, several blocks
 - How a tile stores routes as numbered detours, a piece that crosses a cut (it stays whole, in the tile where it starts), and
-  what the tiles leave out: the DNA letters, and 0.0044% of the graph's path bp (`docs/walks-container/writer/README.md`)
+  that the tiles leave out the DNA letters. The film does say that routes off the reference are left out, 0.0044% of the graph's
+  path bp (`docs/walks-container/writer/README.md`)
 - The pangenome page, which reads its rows from the file of paths without small changes and not from tiles
 - The place of a tile's note, which lies beside the tile in the file. The film draws the note in the tile, and counts both in the 51 KB
 - "The index" in the film is the `.idx` file and chromosome 1's table together, 199 KB

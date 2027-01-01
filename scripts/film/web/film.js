@@ -3,7 +3,7 @@
 //
 // Color is position on chromosome 1 in every scene, on the ramp JBrowse uses for the same view.
 import {
-  C, arch, box, captioner, clamp, count, ctx, curve, during, faded, lerp, line, play, prog, rainbow, settle, sizeText,
+  C, arch, arrow, box, captioner, clamp, count, ctx, curve, during, faded, lerp, line, play, prog, rainbow, settle, sizeText,
   smooth, text, upTo,
 } from './kit.js'
 
@@ -438,14 +438,14 @@ function wholeGraph(t) {
   faded(during(t, says('whole', 'Human Pangenome'), says('whole', 'Human Pangenome') + 6), () =>
     text('HPRC v2.1, Lucas et al. 2026', 1790, 120, { size: 26, color: C.soft, align: 'right' }))
   // each tile's note of the skip
-  asked(t, 'note', 'A skip that crosses a cut')
+  asked(t, 'note', 'A skip that spans two tiles')
   for (const i of [0, 1]) {
     const k = prog(t, says('note', 'writes a note') + i * 0.5, 0.9, settle)
     faded(k * (1 - prog(t, from('file') - 0.1, 0.5)), () => {
       const [l, , w] = tileRect(i)
       const [w1, y] = [560, lerp(590, 726, k)]
       box(l + w / 2 - w1 / 2, y, w1, 122, 14, { fill: '#fff', stroke: C.red, width: 4 })
-      text('note: skip over RHD', l + w / 2, y + 40, { size: 34, weight: 650, color: C.red, align: 'center' })
+      text('note: a skip', l + w / 2, y + 40, { size: 34, weight: 650, color: C.red, align: 'center' })
       text(`chr1:${count(DEL[0] + 1)}-${count(DEL[1])}`, l + w / 2, y + 84, { size: 34, weight: 500, align: 'center' })
     })
   }
@@ -458,7 +458,7 @@ function asked(t, id, words, till) {
 // ---------------------------------------------------------------- a detour has a place too
 
 function detour(t) {
-  faded(during(t, from('detour') - 0.1, from('anchor') + 0.6, 0.7), () => {
+  faded(during(t, from('detour') - 0.1, from('turn') + 0.3, 0.7), () => {
     const [p, q] = [760, 1160]
     const y = 560
     text('for example', FULL[0], 128, { size: 34, color: C.soft })
@@ -479,12 +479,58 @@ function detour(t) {
   })
 }
 
+// ---------------------------------------------------------------- what the program does, in one picture
+
+function turned(t) {
+  faded(during(t, from('turn') - 0.1, from('anchor') + 0.5, 0.7), () => {
+    const y = 500
+    const label = (words, x) => text(words, x, 730, { size: 38, weight: 650, align: 'center' })
+    // the graph of the first scenes: three pieces, and the skip over the middle one
+    const edges = [170, 690]
+    const x = scale(WINDOW, edges)
+    line(arch(x(DEL[0]) - 6, x(DEL[1]) + 6, y - 34, 110, 60), C.red, 6)
+    for (const [a, b] of [[WINDOW[0], DEL[0]], DEL, [DEL[1], WINDOW[1]]]) ribbon(x(a) + 4, x(b) - 4, y, 56, a, b, { r: 12 })
+    label('the graph', 430)
+    const go = prog(t, says('turn', 'transforms') - 0.2, 0.9)
+    if (go > 0.05) arrow([[770, y], [lerp(790, 1120, go), y]], C.ink, 6)
+    faded(go, () => text('gfa-to-tabix', 945, y - 44, { size: 38, weight: 700, align: 'center' }))
+    // the file: tiles side by side, and the index that says where each one is
+    const made = k => prog(t, says('turn', 'statically') + k, 0.5)
+    const [l, w] = [1210, 540]
+    for (let i = 0; i < 6; i++) {
+      const [a, b] = [0, 1].map(j => lerp(...WIDE, (i + j) / 6))
+      faded(made(i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y, 90, a, b, { r: 8 }))
+    }
+    faded(made(0.6), () => {
+      box(l + 4, y - 130, 130, 56, 10, { fill: '#fff', stroke: C.pieceEdge, width: 2.5 })
+      text('index', l + 69, y - 101, { size: 28, weight: 650, align: 'center' })
+    })
+    faded(made(0), () => label('an indexed file', l + w / 2))
+  })
+}
+
+// ---------------------------------------------------------------- a route that never touches the reference
+
+function unplaced(t) {
+  faded(during(t, from('limit') - 0.1, from('tiles') + 0.3, 0.6), () => {
+    const gone = prog(t, says('limit', 'leaves them'), 0.8)
+    const way = arch(700, 1220, 810, 44, 60)
+    faded(1 - 0.72 * gone, () => {
+      // in pieces, as every route is
+      for (let i = 0; i < 60; i += 12) line(way.slice(i, i + 11), '#8796a5', 20)
+    })
+    const label = (words, k) => faded(k, () => text(words, 960, 868, { size: 34, weight: 650, color: C.soft, align: 'center' }))
+    label('never touches the reference', 1 - gone)
+    label('left out: 0.0044% of the DNA', gone)
+  })
+}
+
 // ---------------------------------------------------------------- what a cut does to a route
 
 function routeParts(t) {
-  asked(t, 'parts', 'A route that crosses a cut')
+  asked(t, 'parts', 'A region that spans two tiles')
   faded(during(t, from('parts') - 0.1, from('note') + 0.1, 0.7), () => {
-    const together = prog(t, says('parts', 'a browser joins'), 1.4)
+    const together = prog(t, says('parts', 'can join'), 1.4)
     const plain = scale(WIDE, FULL)
     const x = bp => plain(bp) + apart(bp, 1 - together)
     for (const i of [0, 1]) {
@@ -501,10 +547,16 @@ function routeParts(t) {
       const gap = (GAP / 2) * (1 - together)
       ribbon(x(p.left[0]), seam - gap, y, 110, p.left[0], p.left[1], { ends: [10, 10 * (1 - together)] })
       ribbon(seam + gap, x(p.right[1] - 200), y, 110, p.right[0], p.right[1], { ends: [10 * (1 - together), 10] })
-      faded(prog(t, says('parts', 'splits the') + 0.6, 0.5), () => {
+      faded(prog(t, says('parts', 'numbers the'), 0.5), () => {
         text('part 1', seam - gap - 26, y + 1, { size: 46, weight: 700, align: 'right' })
         text('part 2', seam + gap + 26, y + 1, { size: 46, weight: 700 })
       })
+    })
+    // what the viewer looks at, which takes in some of both tiles
+    faded(prog(t, from('parts') + 0.5, 0.6), () => {
+      const [l, r] = WINDOW.map(x)
+      box(l, y - 105, r - l, 210, 18, { stroke: C.ink, width: 7 })
+      text('the region on the screen', (l + r) / 2, y + 150, { size: 34, weight: 650, align: 'center' })
     })
   })
 }
@@ -748,7 +800,7 @@ const THREAD_LABELS = [
 
 function jbrowse(t) {
   const k = prog(t, from('used') + 0.1, 1, settle)
-  faded(k * (1 - prog(t, from('end') - 0.5, 0.6)), () => {
+  faded(k * (1 - prog(t, END - 0.5, 0.6)), () => {
     const [w, h] = [1560, 850]
     const [x, y] = [180, 50 + 160 * (1 - k)]
     card(x, y, w, h)
@@ -766,8 +818,10 @@ function jbrowse(t) {
   })
 }
 
+// the address comes once the threads have been looked at, and nobody speaks over it
+const END = to('threads') + 2
 function ending(t) {
-  const begin = from('end') + 0.1
+  const begin = END + 0.1
   faded(prog(t, begin, 0.8), () => {
     const k = prog(t, begin + 0.2, 1.6)
     ribbon(960 - 560 * k, 960 + 560 * k, 420, 14, ...CHR1, { ramp: CHR1 })
@@ -775,4 +829,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, detour, people, header, routeParts, strip, browser, jbrowse, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, browser, jbrowse, ending, title, captioner(timing)], BG)

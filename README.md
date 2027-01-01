@@ -50,9 +50,9 @@ position on the reference genome.
 
 ![Left, six chromosomes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
 
-**gfa-to-tabix cuts the graph into tiles along the reference.** When a skip
-crosses a cut, gfa-to-tabix writes the coordinates of the skip in both tiles, so either
-tile is enough to draw it.
+**gfa-to-tabix cuts the graph into tiles along the reference.** A skip
+can start in one tile and end in another. gfa-to-tabix then writes the coordinates of the skip
+in both tiles, so either tile is enough to draw it.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note with the coordinates of the skip](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 
@@ -68,10 +68,10 @@ boxes are exons.
 
 ![RHD in a JBrowse graph track: the reference as a bar coloured by position, a dotted arc over RHD labelled skips 70.3 kb, 86 hap., and below the bar a loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
 
-**The plugin also draws the route of a single chromosome as a colored thread.** Here are three
-chromosomes, from HG00097 (blue), HG00099 (red) and HG01106 (purple).
+**The plugin also draws a single haplotype as a colored thread.** Here are three
+haplotypes, from HG00097 (blue), HG00099 (red) and HG01106 (purple).
 
-![The same place with three chromosomes' routes as colored threads. The blue one goes through RHD, the red one arcs over it, and the purple one goes through RHD and then round a loop with a second RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-threads.png)
+![The same place with three haplotypes as colored threads. The blue one goes through RHD, the red one arcs over it, and the purple one goes through RHD and then round a loop with a second RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-threads.png)
 
 ## Files for a JBrowse graph track
 

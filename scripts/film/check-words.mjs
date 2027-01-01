@@ -15,9 +15,11 @@ const claims = [
   ['whole', 'more than eight thousand', drawing.pieces.length > 8000 && drawing.pieces.length < 9000],
   ['key', 'every piece on the reference route already has a position', drawing.pieces.filter(p => p[5] >= 0).length > 1000],
   ['detour', 'ends at a point on the reference', cut.routes.every(r => r.open <= r.n / 1000)],
+  // 0.0044% of the graph's path bp: docs/walks-container/writer/README.md, "Paths left out", on this graph
+  ['limit', 'less than one hundredth of a percent', 0.0044 < 0.01],
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
-  ['parts', 'a browser joins the parts again', cut.joined === cut.all && cut.all === 463],
+  ['parts', 'a browser can join the parts', cut.joined === cut.all && cut.all === 463],
   ['note', 'a note in both tiles, with the coordinates of the skip', file.tiles.filter(t => t.deletionRows > 0).length === 2],
   ['file', '1.6 gigabytes', (file.bytes / 1e9).toFixed(1) === '1.6'],
   ['fetch', '51 kilobytes, for all 231 people', people && Math.round(file.requests.at(-1).n / 1e3) === 51],

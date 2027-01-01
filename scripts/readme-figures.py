@@ -165,7 +165,7 @@ def two_tiles(c, x, y, half, skip_height, ribbon=24):
 
 
 def rhd_tiles():
-    c = Picture("The graph at RHD, cut into two tiles, each with a note of the skip that crosses the cut", 310)
+    c = Picture("The graph at RHD, cut into two tiles, each with a note of the skip that spans them", 310)
     x = scale(VIEW, 60, 840)
     half = 10
     for i, (s, e, side) in enumerate([(VIEW[0], CUT, -1), (CUT, VIEW[1], 1)]):
@@ -174,7 +174,7 @@ def rhd_tiles():
         edge = x(VIEW[i]) + side * (half - 18)
         c.text(edge, 50, f"tile {i + 1}", 18, INK, 600, "end" if i else "start")
         c.box(mid - 130, 226, 260, 54, 6, "#fff", RED, 2)
-        c.text(mid, 248, "note: skip over RHD", 16, RED, 600)
+        c.text(mid, 248, "note: a skip", 16, RED, 600)
         c.text(mid, 269, f"chr1:{SKIP[0] + 1:,}-{SKIP[1]:,}", 15, INK)
     y = 172
     move = two_tiles(c, x, y, half, 104)
