@@ -62,7 +62,7 @@
 #                   25 nodes or fewer, offering a haplotype a choice and drawing nine tenths of those aligned), with
 #                   no row lit, only haplotypes read whole, opening on the first of them by name; no note points to
 #                   another view. Where the rows are sound the graph is drawn wherever its fold is not refused (the
-#                   worker's 100 nodes), and where it is refused the rows stand and "The graph is not drawn here."
+#                   worker's 100 nodes or 70 routes), and where it is refused the rows stand and "The graph is not drawn here."
 #                   takes the graph's place
 #   {loop gene}     a gene on a loop off the reference, which the page does not know from the reference: a name
 #                   loopGenes.mjs reads for itself in the gene files of the haplotypes on that loop, else unlisted
@@ -611,6 +611,7 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [span.ui-mark.deletion@title] skips {bp}, ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [span.ui-mark.deletion@title] skips {bp}, starting before and ending after this window	hubs-mark-hover	no	truth:pageRows	checkPangenomeGraphs
 [p.ui-error] Even with differences under {bp} left out, this window's graph has {n} nodes, too tangled to read; the page draws at most {n}.	hubs-answer	yes	none	
+[p.ui-error] Even with differences under {bp} left out, this window's graph has {n} routes, too tangled to read; the page draws at most {n}.	hubs-answer	yes	none	
 [p.ui-error] The map above lists its haplotypes' changes.	hubs-answer	no	none	
 [svg text] a thread per pass through a node	bc-thread-lane-key	no	none	
 [svg text] a thread per pass through a node, thinned to fit	bc-thread-lane-key	no	none	

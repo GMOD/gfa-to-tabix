@@ -252,10 +252,12 @@ function lanesOpened(fold, links) {
 // file and the fold takes them, else from its own cut of the walk file; every
 // haplotype, then those placed where every one is refused (`placedOnly`); the
 // lit haplotype read in full where the cut abridges it. Refused: a cut too
-// large, a fold that fails, or over REFUSED_NODES nodes. Its count of nodes,
+// large, a fold that fails, or one of over REFUSED_NODES nodes or
+// REFUSED_ROUTES threads (AMY1's 103, in 56 nodes). Its count of nodes,
 // whether it branches, the haplotypes it holds and its loops are this fold's,
 // never the page's
 const REFUSED_NODES = 100
+const REFUSED_ROUTES = 70
 // whether a fold offers a haplotype a choice: a node end with two links, or a
 // link back to its own node. A link leaves its from node's end (its start
 // read reversed) and enters its to node's start (its end read reversed)
@@ -284,7 +286,8 @@ async function folder(dir, walksUrl) {
       const full = plain.tables && cut.abridgedWalks(plain.tables).some(w => w.haplotype === haplotype) ? await cut.readWindow(file, region, [haplotype], haplotypes) : plain
       const fold = ofPaths || (full.tables ? foldThreads(loadGraph(full.tables, name), FOLD_BELOW_BP) : foldThreadRuns(full.runs, FOLD_BELOW_BP, { name, ...(eventsUrl ? { ownRuns: ownRuns(full.runs) } : {}) }))
       const nodes = fold.graph?.nodes.length
-      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : { refused: false, nodes, branches: branches(fold.graph.edges), held: heldBy(fold.graph.paths ?? []), loops: fold.graph.nodes.filter(n => n.carriers?.length).map(n => ({ length: n.length, carriers: n.carriers })) }
+      const routes = fold.graph?.paths?.length ?? 0
+      return fold.graph === undefined || (!full.tables && !fold.folded) ? { refused: true, reason: String(fold.reason) } : nodes > REFUSED_NODES ? { refused: true, reason: `${nodes} nodes`, nodes } : routes > REFUSED_ROUTES ? { refused: true, reason: `${routes} routes`, nodes } : { refused: false, nodes, branches: branches(fold.graph.edges), held: heldBy(fold.graph.paths ?? []), loops: fold.graph.nodes.filter(n => n.carriers?.length).map(n => ({ length: n.length, carriers: n.carriers })) }
     } catch (e) {
       return e?.regionTooLarge ? { refused: true, reason: String(e.message).slice(0, 120) } : { refused: false, error: String(e?.message ?? e).slice(0, 120) }
     }

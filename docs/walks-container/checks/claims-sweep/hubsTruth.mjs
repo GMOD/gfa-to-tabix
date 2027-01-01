@@ -995,8 +995,8 @@ export const familyOfPart = part => FAMILY.find(([re]) => re.test(part))?.[1]
 // overlap it, the second reference aside) in none of the rows the page would
 // show (inRows); there it says COMPLEX, and no map, row name, count of
 // haplotypes or Multiway synteny link stands beside it. Its graph: refused (a
-// cut too large, a fold that fails, or one of over 100 nodes for every
-// haplotype and then for those placed); there no graph is drawn. Beside rows
+// cut too large, a fold that fails, or one of over 100 nodes or 70 routes for
+// every haplotype and then for those placed); there no graph is drawn. Beside rows
 // every graph not refused is drawn, however many nodes it has. With rows
 // refused the graph is withheld too where it folds to over 25 nodes, where its
 // fold offers no haplotype a choice (no node end with two links, no link back
