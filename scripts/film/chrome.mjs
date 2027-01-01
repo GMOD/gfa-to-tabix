@@ -4,6 +4,24 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
+// A stopped script would leave its Chromes running, each with a profile of 170 MB
+const open = new Map()
+// its helpers too, which would write to the profile while it is removed
+const end = chrome => {
+  try {
+    process.kill(-chrome.pid, 'SIGKILL')
+  } catch {} // it has ended already
+}
+const clean = () => {
+  for (const [profile, chrome] of open) {
+    end(chrome)
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
+  open.clear()
+}
+process.on('exit', clean)
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(1))
+
 export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) {
   const profile = mkdtempSync(join(tmpdir(), 'film-chrome-'))
   const chrome = spawn(
@@ -19,8 +37,9 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
       `--window-size=${width},${height}`,
       'about:blank',
     ],
-    { stdio: ['ignore', 'ignore', 'pipe'] },
+    { stdio: ['ignore', 'ignore', 'pipe'], detached: true },
   )
+  open.set(profile, chrome)
   const browserUrl = await new Promise((resolve, reject) => {
     let text = ''
     chrome.stderr.on('data', d => {
@@ -94,9 +113,10 @@ export async function openPage({ width = 1920, height = 1080, scale = 1 } = {}) 
     close: async () => {
       const gone = new Promise(resolve => chrome.once('exit', resolve))
       socket.close()
-      chrome.kill('SIGKILL')
+      end(chrome)
       await gone
       rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+      open.delete(profile)
     },
   }
 }

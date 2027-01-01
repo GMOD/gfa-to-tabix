@@ -1,16 +1,17 @@
-# Two films about drawing genome graphs
+# Films about drawing genome graphs
 
 - **In:** the hosted human and mouse walk files, HPRC's assemblies, the
   known-variants table, the README's picture of RHD in JBrowse, and the words in
   `narration*.json`
-- **Out:** two narrated 1080p videos
+- **Out:** narrated 1080p videos
 
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
 | How gfa-to-tabix works | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, and the JBrowse graph plugin | `narration.json` | `web/film.js` |
+| The same in under two minutes | moments of the first film under fewer words, for a README or a talk | `narration-short.json` | `web/short.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
-**The second film is out of date.** The film explains when the viewer says "deletion", but since 27 December 2026
+**The film on deletions is out of date.** It explains when the viewer says "deletion", but since 27 December 2026
 the viewer says "skips" everywhere. The known-variants
 table that it quotes has changed too.
 
@@ -50,7 +51,10 @@ python narrate.py narration.json ../tts ../voice
 node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 ```
 
-- For the second film, run `trace-claims.mjs ../claims.json`, `count-copies.mjs ../copies-cache ../copies.json`,
+- For the short film, run `narrate.py narration-short.json ../tts ../voice-short` before `build.sh`, and render with `FILM=short` and
+  `../voice-short/voice.wav`. `SHOTS` in `web/short.js` says which moment of the long film each phrase has, so a change to a scene
+  reaches both films. The long film's voice and timing have to be there too
+- For the film on deletions, run `trace-claims.mjs ../claims.json`, `count-copies.mjs ../copies-cache ../copies.json`,
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`

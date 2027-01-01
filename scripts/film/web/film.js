@@ -3,7 +3,7 @@
 //
 // Color is position on chromosome 1 in every scene, on the ramp JBrowse uses for the same view.
 import {
-  C, arch, arrow, box, captioner, clamp, count, ctx, curve, during, faded, lerp, line, play, prog, rainbow, settle,
+  C, arch, arrow, box, clamp, count, ctx, curve, during, faded, lerp, line, prog, rainbow, settle,
   smooth, text, upTo,
 } from './kit.js'
 
@@ -986,4 +986,6 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, linked, tabixFile, browser, jbrowse, ending, title, captioner(timing)], BG)
+// film.html plays these with their own words, and short.js plays moments of them under fewer words
+export const scenes = [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, linked, tabixFile, browser, jbrowse, ending, title]
+export { BG, END, from, says, timing, to }

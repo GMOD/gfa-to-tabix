@@ -68,6 +68,7 @@ if (mode === 'stills') {
 } else {
   const [voice, out, fps = '60', workers = '6'] = rest
   const work = mkdtempSync(join(tmpdir(), 'film-'))
+  process.on('exit', () => rmSync(work, { recursive: true, force: true }))
   const probe = await filmPage()
   const total = Math.ceil((await probe.evaluate('film.seconds')) * Number(fps))
   await probe.close()
@@ -112,7 +113,6 @@ if (mode === 'stills') {
   const list = join(work, 'list.txt')
   writeFileSync(list, parts.map(p => `file '${p}'`).join('\n'))
   await run('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', voice, '-c:v', 'copy', '-af', LOUDER, '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', out])
-  rmSync(work, { recursive: true })
   console.log(out, total, 'frames')
 }
 server.close()
