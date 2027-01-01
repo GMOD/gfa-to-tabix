@@ -58,7 +58,7 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   after a release that changes how the plugin draws, and change nothing in them: the film's own labels go on top.
   HG00097 goes through RHD, HG00099 skips it and HG01106 has a second copy
 - The voice comes at -22 LUFS. `render.mjs` raises it to about -16
-- Color is position on chr1 in every scene but the last, on the ramp that JBrowse's picture has. Red is always a skip, but JBrowse draws a skip as grey dots
+- Color is position on chr1, so DNA off the reference is grey, as in JBrowse. That holds in every scene but the last, on the ramp that JBrowse's picture has. Red is always a skip, but JBrowse draws a skip as grey dots
 - **How a word is said:** `spoken` in `narration.json`. Write `GFA`, since the voice says the last letter of `G F A` as "uh"
 - To reword a line, edit `narration.json` and run the last three commands. Only changed lines are voiced again
 

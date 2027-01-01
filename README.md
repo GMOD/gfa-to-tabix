@@ -4,7 +4,7 @@ gfa-to-tabix turns a pangenome graph (GFA) into indexed files. A genome browser
 can then show any region from a static web host, without downloading the whole
 graph.
 
-![A pangenome graph drawn along a rainbow-coloured genome and cut into six parts, with small loops where some genomes differ and a red arc where some skip a stretch. The two parts under the arc are lit, and a browser window below shows only those two, labelled loads only the part on the screen](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
+![A pangenome graph drawn along a rainbow-coloured genome and cut into six parts, with small grey loops where some genomes differ and a red arc where some skip a stretch. The two parts under the arc are lit, and a browser window below shows only those two, labelled loads only the part on the screen](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
 
 ## Quick start: download the binary and index a graph
 

@@ -51,6 +51,8 @@ const CUTS = [25_231_360, 25_296_896, 25_362_432]
 const hue = (bp, alpha = 1, ramp = RAMP) => rainbow((bp - ramp[0]) / (ramp[1] - ramp[0]), alpha)
 const RHD = genes.find(g => g.name === 'RHD')
 const GENE = '#8a5d00'
+// DNA that is not on the reference has no position there, so it has no color of the ramp. JBrowse draws it dark grey too
+const OFF = '#56616d'
 
 const scale = ([a, b], [left, right]) => bp => left + ((bp - a) / (b - a)) * (right - left)
 const mix = (a, b, k) => a.map((v, i) => lerp(v, b[i], k))
@@ -279,7 +281,8 @@ const grouped = list => KINDS.map(has => {
 })
 const allPieces = grouped(pieces)
 function strokePieces(groups, ends, widths, alphas = [1, 1, 1]) {
-  groups.forEach((bins, kind) => bins.forEach((list, i) => {
+  // the reference goes on top, or the many short pieces beside it would be specks on its line
+  for (const kind of [2, 1, 0]) groups[kind].forEach((list, i) => {
     if (!list.length) return
     ctx.beginPath()
     for (const p of list) {
@@ -288,11 +291,11 @@ function strokePieces(groups, ends, widths, alphas = [1, 1, 1]) {
       ctx.moveTo(e[0][0], e[0][1])
       ctx.lineTo(e[1][0] + (kind ? 0.01 : 0.7), e[1][1])
     }
-    ctx.strokeStyle = hue(lerp(...WIDE, (i + 0.5) / BINS))
+    ctx.strokeStyle = kind ? OFF : hue(lerp(...WIDE, (i + 0.5) / BINS))
     ctx.lineWidth = widths[kind]
     ctx.lineCap = kind === 1 ? 'round' : 'butt'
     faded(alphas[kind], () => ctx.stroke())
-  }))
+  })
 }
 const REF_Y = 640
 const jumpFrom = pieces.find(p => p.ref >= 0 && p.ref + p.bp === DEL[0])
@@ -326,7 +329,7 @@ function detourArcs(x, grown) {
     const k = grown(mid)
     if (k <= 0) continue
     const half = (5 + h * 0.3) * lerp(0.5, 1, k)
-    line(arch(x(mid) - half, x(mid) + half, REF_Y - REF_TOP, h * k, 24), hue(mid), h > 60 ? 6 : 3.5)
+    line(arch(x(mid) - half, x(mid) + half, REF_Y - REF_TOP, h * k, 24), OFF, h > 60 ? 6 : 3.5)
   }
 }
 // where the ruler is once the tiles have come apart
@@ -504,8 +507,10 @@ function detour(t) {
     text('reference', FULL[0], y + 62, { size: 32, color: C.soft })
     const placed = prog(t, says('detour', 'we know where'), 0.9)
     const hump = arch(p, q, y - 26, 250, 60)
-    line(upTo(hump, prog(t, at('detour', 0.05), 1.4)), '#aab6c2', 28)
-    faded(placed, () => line(hump, hue(lerp(...WIDE, (960 - FULL[0]) / (FULL[1] - FULL[0]))), 28))
+    line(upTo(hump, prog(t, at('detour', 0.05), 1.4)), OFF, 28)
+    // the two points give it a place
+    line(upTo([[p, y + 170], [q, y + 170]], placed), C.ink, 5)
+    faded(placed, () => text('its place on the reference', 960, y + 212, { size: 32, weight: 650, align: 'center' }))
     for (const [px, when, words, align, off] of [[p, 'starts at', 'starts here', 'right', -24], [q, 'ends at', 'ends here', 'left', 24]]) {
       const k = prog(t, says('detour', when), 0.8)
       if (k <= 0) continue
@@ -513,7 +518,10 @@ function detour(t) {
       dot([px, y], C.ink, 16)
       faded(k, () => text(words, px + off, y + 160, { size: 40, weight: 650, align }))
     }
-    faded(prog(t, says('detour', 'A detour'), 0.6), () => text('a detour', 960, y - 150, { size: 40, weight: 650, color: C.soft, align: 'center' }))
+    faded(prog(t, says('detour', 'A detour'), 0.6), () => {
+      text('a detour', 960, y - 150, { size: 40, weight: 650, color: C.soft, align: 'center' })
+      text('off the reference', 960, y - 106, { size: 26, color: C.soft, align: 'center' })
+    })
   })
 }
 
@@ -552,7 +560,7 @@ function unplaced(t) {
     const way = arch(700, 1220, 810, 44, 60)
     faded(1 - 0.72 * gone, () => {
       // in pieces, as every route is
-      for (let i = 0; i < 60; i += 12) line(way.slice(i, i + 11), '#8796a5', 20)
+      for (let i = 0; i < 60; i += 12) line(way.slice(i, i + 11), OFF, 20)
     })
     const label = (words, k) => faded(k, () => text(words, 960, 868, { size: 34, weight: 650, color: C.soft, align: 'center' }))
     label('never touches the reference', 1 - gone)

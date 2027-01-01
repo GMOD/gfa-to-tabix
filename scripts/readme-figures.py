@@ -2,7 +2,7 @@
 """readme-figures.py: draws the README's pictures, docs/hero.svg and docs/figures/rhd-*.svg.
 
 They tell the start of the film in scripts/film in the same colors: position on the reference is the
-rainbow, a skip is red and a gene is gold. The places and sizes at RHD are the ones the film traced from
+rainbow, a skip is red, a gene is gold, and DNA off the reference is grey. The places and sizes at RHD are the ones the film traced from
 the hosted human walk file (scripts/film/trace-file.mjs, trace-drawing.mjs). hero.svg is a schematic.
 
 docs/figures/rhd-jbrowse.png and rhd-threads.png are live JBrowse, which scripts/film/shoot-jbrowse.sh shoots.
@@ -11,6 +11,7 @@ import colorsys
 import math
 from pathlib import Path
 
+OFF = "#56616d"  # DNA that is not on the reference, which has no position there and so no color of the rainbow
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 INK, SOFT, RED, GENE, HAIR, GROUND = "#1f2328", "#59636e", "#c8232c", "#8a5d00", "#d5dbe2", "#f4f6f8"
 
@@ -107,7 +108,7 @@ def hero():
     for i in range(n):
         c.ribbon(left + i * (w + gap) + 1, left + i * (w + gap) + w - 1, line, 18, i / n, (i + 1) / n, 0)
     for f in bumps:
-        c.arc(x(f) - 11, x(f) + 11, line - 9, 24, rainbow(f), 4)
+        c.arc(x(f) - 11, x(f) + 11, line - 9, 24, OFF, 4)
     c.arc(x(skip[0]), x(skip[1]), line - 9, 62)
     c.text(80, line + 6, "graph", 16, anchor="end")
     # the two parts, joined again in the browser
@@ -118,7 +119,7 @@ def hero():
     c.ribbon(win[0] + 2, win[0] + win[2] - 2, y, 20, f0, f1, 0)
     for f in bumps:
         if f0 < f < f1:
-            c.arc(inside(f) - 14, inside(f) + 14, y - 10, 28, rainbow(f), 5)
+            c.arc(inside(f) - 14, inside(f) + 14, y - 10, 28, OFF, 5)
     c.arc(inside(skip[0]), inside(skip[1]), y - 10, 54, RED, 5)
     c.text(win[0] - 14, win[1] + 72, "browser", 16, anchor="end")
     c.text(win[0] + win[2] + 16, win[1] + 62, "loads only the part", 16, "#9a6700", 600, "start")
