@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="330" viewBox="0 0 900 330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title>Six chromosomes at RHD, and the graph of them: three of the six skip RHD</title>
+<title>Six haplotypes at RHD, and the graph of them: three of the six skip RHD</title>
 <rect width="900" height="330" rx="12" fill="#ffffff"/>
-<text x="238.0" y="40.0" font-size="18" fill="#1f2328" font-weight="600" text-anchor="middle">6 chromosomes</text>
+<text x="238.0" y="40.0" font-size="18" fill="#1f2328" font-weight="600" text-anchor="middle">6 haplotypes</text>
 <text x="672.0" y="40.0" font-size="18" fill="#1f2328" font-weight="600" text-anchor="middle">1 graph</text>
 <circle cx="56" cy="82" r="7" fill="#6d8197"/><path d="M44,103 a12,12 0 0 1 24,0 Z" fill="#6d8197"/>
 <text x="56.0" y="121.0" font-size="13" fill="#59636e" font-weight="400" text-anchor="middle">HG00097</text>

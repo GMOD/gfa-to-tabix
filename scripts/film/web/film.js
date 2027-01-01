@@ -138,7 +138,7 @@ function title(t) {
   }
 }
 
-// ---------------------------------------------------------------- six chromosomes, then the graph of them
+// ---------------------------------------------------------------- six haplotypes, then the graph of them
 
 const six = file.decoded.walks.map(w => drawing.rows.find(r => r.name === w.name))
 const rowY = i => 286 + i * 78 + Math.floor(i / 2) * 58
@@ -209,6 +209,9 @@ function people(t) {
           line([[x0, y], [x3, y]], '#fff', 7)
         }
       })
+      // the word is put on the first person's two copies as it is said
+      if (i < 2) faded(during(t, says('people', 'each copy') + 0.2 + i * 0.3, from('graph') + 0.6, 0.5), () =>
+        text(`haplotype ${i + 1}`, (x0 + x3) / 2, rowY(i) + 1, { size: 28, weight: 700, align: 'center' }))
       if (i % 2) return
       faded(on * (1 - join), () => {
         person(196, rowY(i) + 25, C.route)
@@ -218,7 +221,7 @@ function people(t) {
     faded(during(t, says('graph', 'share a piece') + 2.4, from('route') + 0.4, 0.5), () => {
       ;[[x0, x1], [x1, x2], [x2, x3]].forEach(([p, q]) => text('piece', (p + q) / 2, MID + 104, { size: 30, weight: 650, color: C.soft, align: 'center' }))
     })
-    // a chromosome runs through it: first one that takes every piece, then one that skips
+    // a haplotype runs through it: first one that takes every piece, then one that skips
     const runs = [[six.findIndex(r => !r.lacks), from('route') + 0.5, 3.6, C.ink], [six.findIndex(r => r.lacks), from('skip') + 0.6, 4.4, C.red]]
     for (const [i, start, long, color] of runs) {
       const run = prog(t, start, long, k => k * k * (3 - 2 * k))
@@ -392,7 +395,7 @@ function wholeGraph(t) {
         text('RHD', m[0], m[1] - 40, { size: 34, weight: 700, color: GENE, align: 'center' })
         text('the skip over RHD', lerp(a[0], b[0], 0.42), lerp(a[1], b[1], 0.42) + 44, { size: 28, weight: 650, color: C.red, align: 'center' })
         text('extra DNA', 1690, 760, { size: 28, weight: 650, color: C.soft })
-        text('in one chromosome', 1690, 796, { size: 22, color: C.soft })
+        text('in one haplotype', 1690, 796, { size: 22, color: C.soft })
       })
     }
     // a view of some part of it: which bytes would that be?
@@ -628,7 +631,7 @@ function strip(t) {
     }
     ctx.restore()
     faded(prog(t, says('file', 'the walk file'), 0.6) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
-      text('the route of every chromosome, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' })
+      text('the route of every haplotype, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' })
       text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
     })
     // the tabix file, which the film leaves here: the tiles it follows are in the walk file
@@ -741,7 +744,7 @@ function browser(t) {
     faded(1 - prog(t, from('fetch') + 2.2, 0.5), () => gene(x, ribbonY + 34, { size: 24 }))
 
     const area = { y: ribbonY + 26, h: win.y + win.h - ribbonY - 44 }
-    // the tiles land, then open into a row for each chromosome
+    // the tiles land, then open into a row for each haplotype
     const open = prog(t, from('rebuild') + 0.5, 2.4, k => k)
     parts.filter(p => p.kind === 'tile').forEach((p, i) => {
       const land = prog(t, FETCHED + 1.35 + i * 0.25, 0.4)
@@ -762,10 +765,10 @@ function browser(t) {
     faded(prog(t, from('rebuild') + 2.6, 0.5), () => {
       const share = lacking / drawing.rows.length
       const mid = (x(DEL[0]) + x(DEL[1])) / 2
-      text(`${lacking} chromosomes skip RHD`, mid, area.y + area.h * (1 - share / 2), { size: 38, weight: 700, color: C.red, align: 'center' })
+      text(`${lacking} haplotypes skip RHD`, mid, area.y + area.h * (1 - share / 2), { size: 38, weight: 700, color: C.red, align: 'center' })
       const y = area.y + area.h * (1 - share) * 0.5
       box(mid - 262, y - 38, 524, 76, 38, { fill: '#fff' })
-      text('a row for each chromosome', mid, y, { size: 32, weight: 650, align: 'center' })
+      text('a row for each haplotype', mid, y, { size: 32, weight: 650, align: 'center' })
     })
     ctx.restore()
   })

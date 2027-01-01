@@ -29,7 +29,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
-| `shoot-jbrowse.sh` | takes the README's and the film's two pictures of live JBrowse at RHD, as the track opens and with three chromosomes' routes lit |
+| `shoot-jbrowse.sh` | takes the README's and the film's two pictures of live JBrowse at RHD, as the track opens and with three haplotypes' routes lit |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
 | `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
 | `render.mjs` | draws stills, or the video |
@@ -69,7 +69,8 @@ full checklist, and `scan.sh` finds only part of what it lists.
 
 - **Name the noun, not "it" or "one".** "The two tiles are 51 kilobytes", for "They are 51 kilobytes"
 - **Name who acts.** "gfa-to-tabix writes a note in both tiles", for "both tiles get a note"
-- **One word for one thing.** Say what a viewer wants, "a region can span several tiles",
+- **One word for one thing.** A route is a *haplotype*'s, one of a person's two copies, and never a "chromosome"'s.
+  Say what a viewer wants, "a region can span several tiles",
   and not "a route crosses a cut", which asks them to recall an earlier slide. An *edge* is a link in a graph, so the word isn't used.
   Everything has a *position on the reference*, never a place on a "ruler"
 - **One point a scene, taken in at a glance.** One size on screen at a time, one route where one is enough, and no mark that

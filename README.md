@@ -44,11 +44,12 @@ static binary and needs no bgzip or tabix.
 
 ## How a walk file works, at the RHD blood type gene
 
-**A graph stores shared DNA once.** Each chromosome is a path through it. Three of
-these six chromosomes have no RHD, so their paths, in red, skip it. The rainbow is
+**A graph stores shared DNA once.** A person has two copies of each chromosome, called
+haplotypes, and each haplotype is a path through the graph. Three of these six haplotypes have no RHD,
+so their paths, in red, skip it. The rainbow is
 position on the reference genome.
 
-![Left, six chromosomes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
+![Left, six haplotypes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
 
 **gfa-to-tabix cuts the graph into tiles along the reference.** A skip
 can start in one tile and end in another. gfa-to-tabix then writes the coordinates of the skip

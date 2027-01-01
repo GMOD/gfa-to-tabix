@@ -8,9 +8,9 @@
   },
   "lines": [
     { "id": "reference", "after": 1.2, "text": "A reference genome establishes a linear coordinate system that data files map to. In this video, color shows the position on the reference." },
-    { "id": "people", "after": 1.2, "text": "Here are three people, and each person has two copies of chromosome 1." },
-    { "id": "graph", "after": 1.4, "text": "A genome graph stores DNA as pieces. When several chromosomes share a piece, the graph stores that piece once." },
-    { "id": "route", "after": 1.6, "text": "Each chromosome is a route through the graph, from piece to piece." },
+    { "id": "people", "after": 1.2, "text": "Here are three people. Each person has two copies of chromosome 1, and each copy is called a haplotype." },
+    { "id": "graph", "after": 1.4, "text": "A genome graph stores DNA as pieces. When several haplotypes share a piece, the graph stores that piece once." },
+    { "id": "route", "after": 1.6, "text": "Each haplotype is a route through the graph, from piece to piece." },
     { "id": "skip", "after": 1.6, "text": "Some routes go straight from one piece to a later piece, and leave out the pieces in between. In this video, we call that a skip. The word skip describes the route, and is not a variant call. Other tools decide whether to call the skip a deletion." },
     { "id": "rhd", "after": 1.6, "text": "Three of the six routes skip a piece that contains a gene called RHD. The RHD gene determines the plus or minus in a blood type." },
     { "id": "whole", "after": 1.4, "text": "Here is the real graph around RHD, which the Human Pangenome Reference Consortium made from 231 people. This region of the graph has more than eight thousand pieces." },
@@ -23,11 +23,11 @@
     { "id": "tiles", "after": 1.6, "text": "Then gfa-to-tabix cuts the graph into tiles along the reference. Each tile covers about 65 thousand letters of DNA." },
     { "id": "parts", "after": 1.6, "text": "A region on the screen can span several tiles. gfa-to-tabix numbers the parts of each route, so a browser can join the parts and draw the region seamlessly." },
     { "id": "note", "after": 1.6, "text": "A skip can also start in one tile and end in another. gfa-to-tabix then writes a note in both tiles, with the coordinates of the skip. A browser that loads only one of the tiles can then still draw the skip." },
-    { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes two files. The tabix file holds the pieces of the graph, and the walk file holds the route of every chromosome, in tiles." },
+    { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes two files. The tabix file holds the pieces of the graph, and the walk file holds the route of every haplotype, in tiles." },
     { "id": "open", "after": 1.4, "text": "Each file has an index, so a browser can query a region, such as RHD." },
     { "id": "fetch", "after": 1.6, "text": "The browser fetches only the tiles that cover the region, which are tile 1 and tile 2." },
-    { "id": "rebuild", "after": 2.2, "text": "From the tiles, the browser gets back the route of every chromosome." },
-    { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. A haplotype is one of a person's two copies of a chromosome. Here, the plugin draws the skip over RHD, which 86 haplotypes take." },
+    { "id": "rebuild", "after": 2.2, "text": "From the tiles, the browser gets back the route of every haplotype." },
+    { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. Here, the plugin draws the skip over RHD, which 86 haplotypes take." },
     { "id": "threads", "after": 5.2, "text": "The plugin can also draw a single haplotype as a colored thread. The blue haplotype goes through RHD, the red haplotype skips RHD, and the purple haplotype has a second copy of RHD." }
   ]
 }

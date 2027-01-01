@@ -131,9 +131,9 @@ def person(c, x, y):
 
 
 def rhd_graph():
-    c = Picture("Six chromosomes at RHD, and the graph of them: three of the six skip RHD", 330)
+    c = Picture("Six haplotypes at RHD, and the graph of them: three of the six skip RHD", 330)
     view = (25_255_000, 25_345_000)
-    c.text(238, 40, "6 chromosomes", 18, INK, 600)
+    c.text(238, 40, "6 haplotypes", 18, INK, 600)
     c.text(672, 40, "1 graph", 18, INK, 600)
     x = scale(view, 100, 376)
     for i, (name, skips) in enumerate(PEOPLE):
