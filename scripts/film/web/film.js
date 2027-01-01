@@ -630,7 +630,7 @@ function strip(t) {
       })
     }
     ctx.restore()
-    faded(prog(t, says('file', 'the walk file'), 0.6), () => {
+    faded(prog(t, says('file', 'The walk file'), 0.6), () => {
       faded(1 - prog(t, from('fetch') + 0.1, 0.5), () =>
         text('the route of every haplotype, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' }))
       // the name stays while tiles are fetched, since it is this file that is queried
@@ -640,7 +640,7 @@ function strip(t) {
     faded(prog(t, says('file', 'The tabix'), 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
       faded(prog(t, from('open') - 0.3, 0.5), () => indexBox(106))
       box(l, 230, r - l, 84, 16, { fill: '#d9e0e8' })
-      text('the pieces of the graph', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
+      text('the pieces, and how they connect', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
       text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
     })
     // the two tiles arrive where they lie in it
@@ -767,7 +767,7 @@ function browser(t) {
     faded(prog(t, from('rebuild') + 2.6, 0.5), () => {
       const share = lacking / drawing.rows.length
       const mid = (x(DEL[0]) + x(DEL[1])) / 2
-      text(`${lacking} haplotypes skip RHD`, mid, area.y + area.h * (1 - share / 2), { size: 38, weight: 700, color: C.red, align: 'center' })
+      text(`${lacking} of 462 haplotypes skip RHD`, mid, area.y + area.h * (1 - share / 2), { size: 38, weight: 700, color: C.red, align: 'center' })
       const y = area.y + area.h * (1 - share) * 0.5
       box(mid - 262, y - 38, 524, 76, 38, { fill: '#fff' })
       text('a row for each haplotype', mid, y, { size: 32, weight: 650, align: 'center' })

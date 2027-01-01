@@ -64,6 +64,9 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 
 ## Writing the narration
 
+After any change, read the whole script aloud once and ask after each line what a viewer would ask next: of how many, which
+file, what about the rest. A line can be true and still leave that open.
+
 A listener can't look back, so each sentence names its nouns again. The `anti-ai-writing-tropes` skill has the
 full checklist, and `scan.sh` finds only part of what it lists.
 
