@@ -545,7 +545,14 @@ function turned(t) {
       faded(made(0.3 + i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y + 46, 84, a, b, { r: 8 }))
     }
     faded(made(0), () => ribbon(l + 4, l + w - 4, y - 44, 56, ...WIDE, { r: 8 }))
-    faded(made(0), () => label('indexed files', l + w / 2))
+    faded(prog(t, says('turn', 'a tabix file'), 0.5), () => {
+      text('tabix file', l + 4, y - 100, { size: 34, weight: 700 })
+      text('pieces', l + w - 4, y - 100, { size: 30, color: C.soft, align: 'right' })
+    })
+    faded(prog(t, says('turn', 'a walk file'), 0.5), () => {
+      text('walk file', l + 4, y + 122, { size: 34, weight: 700 })
+      text('routes, in tiles', l + w - 4, y + 122, { size: 30, color: C.soft, align: 'right' })
+    })
   })
 }
 
@@ -607,7 +614,7 @@ const parts = file.tiles
 const LIT = [parts[0].at, parts.at(-1).at + parts.at(-1).n]
 const STRIP = { l: 130, r: 1790, h: 120 }
 // both files are on screen with their indexes until a browser asks for a region
-const QUERY = says('open', 'so a browser')
+const QUERY = says('open', 'Only the walk')
 const stripY = t => lerp(520, 190, prog(t, QUERY - 0.3, 1.1))
 const partColor = u => hue((u.start + u.end) / 2)
 
@@ -623,6 +630,7 @@ function browserAt(t) {
   return { win, big, up, edges: [inPicture(win, [7, 0])[0], inPicture(win, [1433, 0])[0]] }
 }
 
+const BLOCKS = 36
 function indexBox(y) {
   box(STRIP.l, y, 176, 78, 14, { fill: '#fff', stroke: C.pieceEdge, width: 3 })
   text('index', STRIP.l + 88, y + 40, { size: 28, weight: 650, align: 'center' })
@@ -640,7 +648,7 @@ function strip(t) {
   const left = Math.max(0, focus - ((focusX - l) / (r - l)) * span) // the file has nothing before its start
   const x = b => l + ((b - left) / span) * (r - l)
   const grow = prog(t, begin + 0.9, 1.7)
-  faded(1 - prog(t, from('rebuild') - 0.1, 0.7), () => {
+  faded((1 - prog(t, from('rebuild') - 0.1, 0.7)) * (1 - during(t, from('ids') - 0.5, from('open') + 0.1, 0.5)), () => {
     ctx.save()
     ctx.beginPath()
     ctx.roundRect(l, y, Math.max(1, (r - l) * grow), h, 16)
@@ -665,11 +673,21 @@ function strip(t) {
       text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
     })
     // the tabix file, which the film leaves here: the tiles it follows are in the walk file
-    faded(prog(t, says('file', 'two files'), 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
+    faded(prog(t, from('file') + 0.3, 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
       faded(prog(t, from('open') - 0.3, 0.5), () => indexBox(106))
       box(l, 230, r - l, 84, 16, { fill: '#d9e0e8' })
+      // a tabix file has no tiles. These blocks are not to scale: the real ones would be hairlines
+      faded(prog(t, says('open', 'compressed blocks'), 0.6), () => {
+        for (let i = 1; i < BLOCKS; i++) line([[l + ((r - l) * i) / BLOCKS, 230], [l + ((r - l) * i) / BLOCKS, 314]], '#fff', 3, { cap: 'butt' })
+        text('compressed blocks', l, 350, { size: 30, weight: 650 })
+      })
+      faded(prog(t, says('open', 'points to the chunk'), 0.6), () => {
+        const [a, b] = [5, 8].map(i => l + ((r - l) * i) / BLOCKS)
+        box(a, 222, b - a, 100, 8, { stroke: C.ink, width: 4 })
+        text('chunk', (a + b) / 2, 196, { size: 30, weight: 650, align: 'center' })
+      })
       faded(prog(t, says('file', 'The tabix'), 0.6), () => {
-        text('the pieces, and how they connect', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
+        text('a row for each piece and each link', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
         text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
       })
     })
@@ -684,11 +702,70 @@ function strip(t) {
   })
 }
 
+// how one file's data meets the other's: by the number of a piece. The rows are what gfa-to-tabix writes for a graph of three
+// pieces, in words: N and L rows in the tabix file, and ids along a walk in the walk file
+function linked(t) {
+  faded(during(t, from('ids') - 0.1, from('open') - 0.3, 0.6), () => {
+    const spans = [[WINDOW[0], DEL[0]], DEL, [DEL[1], WINDOW[1]]]
+    const chip = (i, x, y, k = 1) => faded(k, () => {
+      ribbon(x - 27, x + 27, y, 54, ...spans[i - 1], { r: 12 })
+      text(String(i), x, y + 1, { size: 32, weight: 700, align: 'center' })
+    })
+    text('for example', FULL[0], 78, { size: 34, color: C.soft })
+    const top = 122
+    card(130, top, 800, 372)
+    card(990, top, 800, 372)
+    text('tabix file', 170, top + 52, { size: 40, weight: 700 })
+    text('walk file', 1030, top + 52, { size: 40, weight: 700 })
+    const listed = i => prog(t, says('ids', 'lists pieces') + i * 0.35, 0.5)
+    const tied = i => prog(t, says('ids', 'and the links') + i * 0.35, 0.5)
+    const links = [[1, 2], [2, 3], [1, 3]]
+    for (const i of [1, 2, 3]) {
+      const y = top + 132 + (i - 1) * 84
+      faded(listed(i - 1), () => text('piece', 170, y, { size: 32, color: C.soft }))
+      chip(i, 300, y, listed(i - 1))
+      const [a, b] = links[i - 1]
+      faded(tied(i - 1), () => {
+        text('link', 500, y, { size: 32, color: C.soft })
+        arrow([[650, y], [700, y]], C.ink, 4)
+      })
+      chip(a, 612, y, tied(i - 1))
+      chip(b, 742, y, tied(i - 1))
+    }
+    const goes = [says('ids', 'Haplotype 1'), says('ids', 'Haplotype 2')]
+    const row = prog(t, says('ids', 'The walk file lists'), 0.6)
+    ;[[1, 2, 3], [1, 3]].forEach((ids, h) => {
+      const y = top + 160 + h * 112
+      faded(row, () => text(`haplotype ${h + 1}`, 1030, y, { size: 32, color: C.soft }))
+      ids.forEach((id, j) => chip(id, 1290 + j * 110, y, row))
+      // the row that is being followed
+      faded(during(t, goes[h] - 0.1, h ? from('open') : goes[1], 0.4), () => box(1014, y - 46, 560, 92, 14, { stroke: h ? C.red : C.ink, width: 4 }))
+    })
+    // the graph that the tabix rows draw, and then the routes through it
+    const [l, r, y] = [330, 1590, 800]
+    const x = scale([0, 40], [l, r])
+    const ends = [[0, 10], [10, 30], [30, 40]].map(([a, b]) => [x(a) + 16, x(b) - 16])
+    faded(tied(0), () => line([[ends[0][1], y], [ends[1][0], y]], C.ink, 5))
+    faded(tied(1), () => line([[ends[1][1], y], [ends[2][0], y]], C.ink, 5))
+    const over = arch(ends[0][1] - 20, ends[2][0] + 20, y - 36, 130, 60)
+    faded(tied(2), () => line(over, C.red, 6))
+    ends.forEach(([a, b], i) => faded(listed(i), () => {
+      ribbon(a, b, y, 72, ...spans[i], { r: 16 })
+      text(String(i + 1), (a + b) / 2, y + 1, { size: 38, weight: 700, align: 'center' })
+    }))
+    const ways = [[[ends[0][0], y + 22], [ends[2][1], y + 22]], [[ends[0][0], y - 22], [ends[0][1] - 20, y - 22], ...over, [ends[2][0] + 20, y - 22], [ends[2][1], y - 22]]]
+    ways.forEach((way, h) => {
+      const k = prog(t, goes[h] + 0.3, 2.6, v => v)
+      if (k > 0 && k < 1) { const at = along(way, k); dot(at, h ? C.red : C.ink, 19); dot(at, '#fff', 11) }
+    })
+  })
+}
+
 // what has been fetched, in turn. A thing goes up to ask, and the bytes come down
 // a browser reads the index file and then chromosome 1's table from the large one. Both say where things are, so the film
 // calls the two together the index
 const ASKS = [{ ask: QUERY + 1.4, name: 'index' }]
-const FETCHED = says('fetch', 'which are')
+const FETCHED = says('fetch', 'from the walk') + 0.4
 
 function reading(t) {
   const { l, h } = STRIP
@@ -719,7 +796,7 @@ function reading(t) {
       }
     })
     // the index says where the tiles are
-    const found = prog(t, says('open', 'such as'), 0.6)
+    const found = prog(t, says('open', 'the tiles for'), 0.6)
     faded(found * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
       box(homeX - 5, y - 8, 10, h + 16, 4, { fill: '#fff', stroke: C.ink, width: 4 })
       text('tiles 1 and 2', l, y + h + 40, { size: 30, weight: 650 })
@@ -856,7 +933,7 @@ function jbrowse(t) {
     const threads = prog(t, from('threads') - 0.5, 0.8)
     if (threads < 1) picture(jbrowseShot, [SKIP_LABEL])
     // why so few of the thousands of pieces are in sight, for who wonders. Nobody says it
-    faded(prog(t, says('used', 'the plugin uses'), 0.6) * (1 - threads), () => {
+    faded(prog(t, says('used', 'so here') + 1, 0.6) * (1 - threads), () => {
       text('graph-fold', x + 70, y + 680, { size: 32, weight: 700 })
       text('This library folds small differences into the', x + 70, y + 726, { size: 26, color: C.soft })
       text('reference, so that the large ones stand out.', x + 70, y + 762, { size: 26, color: C.soft })
@@ -879,4 +956,4 @@ function ending(t) {
   })
 }
 
-play(timing, [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, browser, jbrowse, ending, title, captioner(timing)], BG)
+play(timing, [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, linked, browser, jbrowse, ending, title, captioner(timing)], BG)

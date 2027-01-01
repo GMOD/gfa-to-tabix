@@ -23,7 +23,7 @@ const claims = [
   ['note', 'a note in both tiles, with the coordinates of the skip', file.tiles.filter(t => t.deletionRows > 0).length === 2],
   ['used', '86 of the 462 haplotypes', people && file.carriers.length === 86 && !file.carriers.some(c => /^(CHM13|GRCh38)/.test(c))],
   ['whole', '462 haplotypes', people],
-  ['fetch', 'which are tile 1 and tile 2', file.tiles.filter(t => t.kind === 'tile').length === 2],
+  ['fetch', 'tile 1 and tile 2', file.tiles.filter(t => t.kind === 'tile').length === 2],
 ]
 // the words that web/film.js times its pictures by
 const film = readFileSync(new URL('web/film.js', import.meta.url), 'utf8')

@@ -51,14 +51,15 @@ position on the reference genome.
 
 ![Left, six haplotypes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
 
-**gfa-to-tabix cuts the graph into tiles along the reference.** A skip
+**gfa-to-tabix cuts the walk file into tiles along the reference.** The Tabix file has no tiles, only
+Tabix's own compressed blocks. A skip
 can start in one tile and end in another. gfa-to-tabix then writes the coordinates of the skip
 in both tiles, so either tile is enough to draw it. The file holds no genes:
 RHD, in gold, comes from a gene track.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note with the coordinates of the skip](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 
-**A browser loads only the tiles on the screen.** For RHD in HPRC's v2.1
+**A browser loads only the walk file's tiles for the region on the screen.** For RHD in HPRC's v2.1
 graph of 231 people ([Lucas et al. 2026](https://doi.org/10.64898/2026.07.21.739710)),
 that is two tiles. The first view of a chromosome also loads a small index.
 
