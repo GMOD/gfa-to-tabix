@@ -83,7 +83,7 @@ function ruler(view, edges, y, { drawn = 1, name = true } = {}) {
   const span = view[1] - view[0]
   const step = [1, 2, 5].flatMap(n => [1e4, 1e5, 1e6, 1e7].map(p => n * p)).sort((a, b) => a - b).find(s => span / s < 9)
   const right = lerp(...edges, drawn)
-  if (name) text('chr1', edges[0] - 26, y + 53, { size: 28, weight: 650, align: 'right' })
+  faded(Number(name), () => text('chr1', edges[0] - 26, y + 53, { size: 28, weight: 650, align: 'right' }))
   for (let bp = Math.ceil(view[0] / step) * step; bp <= view[1]; bp += step) {
     const px = x(bp)
     const k = clamp((right - px) / 60) * clamp((px - edges[0]) / 70) * clamp((edges[1] - px) / 70)
@@ -114,10 +114,11 @@ function header(t) {
   const view = early > 0 ? WINDOW : WIDE
   const x = scale(view, edges)
   const up = prog(t, from('people') - 0.5, 1.2)
-  const y = early > 0 ? lerp(500, 112, up) : 112
+  // it waits under the title until the title has gone
+  const y = early > 0 ? lerp(lerp(590, 500, prog(t, from('reference') - 0.7, 0.9)), 112, up) : 112
   const drawn = prog(t, from('reference') - 0.6, 2.4)
   faded(Math.max(early, late), () => {
-    ruler(view, edges, y - 52, { drawn: early > 0 ? drawn : 1, name: early > 0 })
+    ruler(view, edges, y - 52, { drawn: early > 0 ? drawn : 1, name: early > 0 ? prog(t, from('reference') - 0.1, 0.4) : 0 })
     // it grows out of the line under the title
     const open = early > 0 ? prog(t, from('reference') - 1, 1.4) : 1
     const [p, q] = [lerp(710, edges[0], open), lerp(1210, edges[1], open)]
@@ -127,7 +128,7 @@ function header(t) {
 }
 
 function title(t) {
-  faded(during(t, 0.1, from('reference') - 0.5, 0.6), () => {
+  faded(during(t, 0.1, from('reference') - 0.7, 0.5), () => {
     const k = prog(t, 0.1, 0.9, settle)
     text('How gfa-to-tabix works', 960, lerp(500, 472, k), { size: 104, weight: 700, align: 'center' })
   })
@@ -226,8 +227,8 @@ function people(t) {
       dot([px, py], color, 21)
       dot([px, py], '#fff', 13)
     }
-    faded(prog(t, says('skip', 'call that a skip'), 0.6) * (1 - prog(t, at('rhd', 0.02), 0.5)), () => text('a skip', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
-    faded(prog(t, says('rhd', 'Three of'), 0.6), () => text('3 of the 6 routes skip RHD', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
+    faded(prog(t, says('skip', 'call that a skip'), 0.6) * (1 - prog(t, from('rhd') - 0.2, 0.4)), () => text('a skip', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
+    faded(prog(t, from('rhd') + 0.25, 0.5), () => text('3 of the 6 routes skip RHD', (x1 + x2) / 2, MID - 304, { size: 44, weight: 700, color: C.red, align: 'center' }))
     faded(prog(t, says('rhd', 'a gene called'), 0.6), () => gene(x, MID + 112, { drawn: prog(t, says('rhd', 'a gene called'), 1.4), size: 34 }))
   })
   ctx.restore()
@@ -414,6 +415,8 @@ function wholeGraph(t) {
         faded(prog(t, says('key', 'also a route'), 0.6), () => text('the reference route', way[0][0] + 10, way[0][1] + 62, { size: 32, weight: 650, color: C.soft }))
         for (let i = 0; i < 11; i++) {
           const p = alongRef[Math.round(((i + 0.5) / 11) * (alongRef.length - 1))]
+          // none through the gene's name
+          if (plain(p.ref) > plain(RHD.start) - 110 && plain(p.ref) < plain(RHD.start)) continue
           line(upTo([seen(p.a), [plain(p.ref), 128]], prog(t, says('key', 'already has') + i * 0.12, 0.9)), hue(p.ref), 4)
         }
       })
@@ -491,7 +494,7 @@ function detour(t) {
 // ---------------------------------------------------------------- what the program does, in one picture
 
 function turned(t) {
-  faded(during(t, from('turn') - 0.1, from('anchor') + 0.5, 0.7), () => {
+  faded(during(t, from('turn') - 0.1, from('anchor') - 0.1, 0.6), () => {
     const y = 500
     const label = (words, x) => text(words, x, 730, { size: 38, weight: 650, align: 'center' })
     // the graph of the first scenes: three pieces, and the skip over the middle one
@@ -499,7 +502,7 @@ function turned(t) {
     const x = scale(WINDOW, edges)
     line(arch(x(DEL[0]) - 6, x(DEL[1]) + 6, y - 34, 110, 60), C.red, 6)
     for (const [a, b] of [[WINDOW[0], DEL[0]], DEL, [DEL[1], WINDOW[1]]]) ribbon(x(a) + 4, x(b) - 4, y, 56, a, b, { r: 12 })
-    label('the graph', 430)
+    label('the graph (GFA)', 430)
     const go = prog(t, says('turn', 'transforms') - 0.2, 0.9)
     if (go > 0.05) arrow([[770, y], [lerp(790, 1120, go), y]], C.ink, 6)
     faded(go, () => text('gfa-to-tabix', 945, y - 44, { size: 38, weight: 700, align: 'center' }))
@@ -582,10 +585,10 @@ const BIG = { x: 130, y: 36, w: 1660, h: 890 }
 // JBrowse's picture of RHD is 1440 wide, and its ruler runs from 7 to 1433
 const inPicture = (win, [x, y]) => [win.x + (x / 1440) * win.w, win.y + (y / 1440) * win.w]
 function browserAt(t) {
-  const up = prog(t, QUERY - 0.1, 1, settle)
+  const up = prog(t, QUERY + 0.5, 0.8, settle)
   const big = prog(t, from('rebuild') - 0.2, 1.3)
   const pick = k => lerp(SMALL[k], BIG[k], big)
-  const win = { x: pick('x'), y: pick('y') + (1 - up) * 420, w: pick('w'), h: pick('h') }
+  const win = { x: pick('x'), y: pick('y') + (1 - up) * 40, w: pick('w'), h: pick('h') }
   return { win, big, up, edges: [inPicture(win, [7, 0])[0], inPicture(win, [1433, 0])[0]] }
 }
 
@@ -603,7 +606,7 @@ function strip(t) {
   const y = stripY(t)
   const homeX = l + (focus / file.bytes) * (r - l)
   const focusX = lerp(homeX, 960, prog(t, from('fetch') + 0.2, 1.3))
-  const left = focus - ((focusX - l) / (r - l)) * span
+  const left = Math.max(0, focus - ((focusX - l) / (r - l)) * span) // the file has nothing before its start
   const x = b => l + ((b - left) / span) * (r - l)
   const grow = prog(t, begin + 0.9, 1.7)
   faded(1 - prog(t, from('rebuild') - 0.1, 0.7), () => {
@@ -614,8 +617,8 @@ function strip(t) {
     // all one grey: a band for each chromosome would be taken for a tile
     ctx.fillStyle = '#d9e0e8'
     ctx.fillRect(Math.max(x(0), l), y, Math.min(x(file.bytes), r) - Math.max(x(0), l), h)
-    if (span < 4e7) {
-      faded(clamp((4e7 - span) / 3e7), () => {
+    if (span < 2e6) {
+      faded(clamp((2e6 - span) / 1.5e6), () => {
         for (const [, , , a0, n] of file.units) {
           const [a, b] = [x(a0), x(a0 + n)]
           if (b < l || a > r || b - a < 5) continue
@@ -649,7 +652,7 @@ function strip(t) {
 // what has been fetched, in turn. A thing goes up to ask, and the bytes come down
 // a browser reads the index file and then chromosome 1's table from the large one. Both say where things are, so the film
 // calls the two together the index
-const ASKS = [{ ask: QUERY + 1, name: 'index' }]
+const ASKS = [{ ask: QUERY + 1.4, name: 'index' }]
 const FETCHED = says('fetch', 'which are')
 
 function reading(t) {
