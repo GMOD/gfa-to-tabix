@@ -57,7 +57,13 @@ pages still draw the old false deletions.
 
 ## ada
 
-Down since 2026-12-25 22:20 EST. The owner says it is out of memory. Of ours it
+**Back since 2026-12-28.** The unfinished tomato pilot was deleted on 2026-12-31; its inputs are kept in
+`/mnt/sdb/cdiesh/mc/tomato-microtom-chr8-inputs`. The mouse chr1 pilot is finished and still there.
+
+**lambda ignores `MemoryMax`** (cgroup v1, seen 2026-12-31), though systemd shows it as set. Run
+`false-deletions-scripts/guard.sh UNIT.service TOTAL_GB FREE_GB` beside a job there. On ada the cap works.
+
+What follows is from 26 December. Down since 2026-12-25 22:20 EST. The owner says it is out of memory. Of ours it
 ran tomato's chr8 cactus pilot, in `vg validate`, meant to be capped at 50 GB,
 though nobody checked that the cap took. Perhaps three minimap2 jobs of a mouse
 test ran too, with no cap.
@@ -127,7 +133,23 @@ Dog chr23:20.93 and chr35:0.88 Mb have no carrier: not those. The owner has seen
 the pictures (artifact "Zoomed-out graphs, before and after", marked on hold)
 and is told before the switch.
 
-## 2. Cattle's walk file. Needs lambda
+## 2. Cattle's walk file. Built, and not to be hosted
+
+**Built on 2026-12-31 by the steps below, and it loses true changes.** It is in
+`lambda:~/claude-scratch/one-recipe/a/cattle/v6/new/`. Of 5,835 changes of 10 kb or more it drops 1,650. `look.py`
+read a random 120 of those from the assemblies (`v6/s120.out`):
+
+- 45 differ from what the walk says, so dropping them is right
+- 47 could not be placed, which proves nothing either way
+- 28 fit the assembly in size. In 10 of them at least 30% of the 31-mers on both sides are found too, so about
+  8% (5 to 15%) of all that it drops is most likely true. Four of the 10 are stretches turned round, such as
+  BSW and YAK chr16:48,433,320-48,449,579: no loss, but a true change, and the cut takes it away
+
+Of 20 that it keeps, 18 fit, one doesn't (BSW chr3:21,294,442) and one could not be placed. Gaur's
+chr27:6,345,695-7,202,077 is gone, as wanted.
+
+So leave the live file. The pages say "skips", which doesn't claim a loss. The verdict "false" of judgeChanges.py
+means "not lost", and that is no reason to end a walk. The steps that led here:
 
 jb2hubs branch `bovine-gaps` (3aca711af7c9), pushed, **not to be merged**: its
 config and rows name a file that is wrong. What counts on it is
