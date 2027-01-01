@@ -29,7 +29,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { loopGenes } from './loopGenes.mjs'
-import { LANE } from './template.mjs'
+import { unnamedRow } from './animals.mjs'
+import { LANE, ROW_PLACES } from './template.mjs'
 
 const STUBS = {
   swr: `export const LIVE_QUERY = {}
@@ -364,7 +365,9 @@ export async function hubsPage(dir, walksPath) {
     const lanes = lanesOpened(state.fold, links(markup))
     const walkLanes = dataset.graphBrowser?.haplotypeLanesTrackId
     const spaced = text => text.replace(/\s+/g, ' ')
-    const headings = lanes.filter(l => l.where === state.fold?.title && l.track === walkLanes).flatMap(l => (l.reference ? [{ place: LANE, raw: l.reference, text: l.reference.replace(dataset.reference.label, '{reference}') }, ...l.headings.map(spaced).map(raw => ({ place: LANE, raw, text: named(raw, LANE) }))] : []))
+    const unnamed = unnamedRow(panel?.rows ?? [], dataset.memberNames)
+    const wordsOf = (text, place) => named(place === LANE || ROW_PLACES.has(place) ? unnamed(text) : text, place)
+    const headings = lanes.filter(l => l.where === state.fold?.title && l.track === walkLanes).flatMap(l => (l.reference ? [{ place: LANE, raw: l.reference, text: l.reference.replace(dataset.reference.label, '{reference}') }, ...l.headings.map(spaced).map(raw => ({ place: LANE, raw, text: wordsOf(raw, LANE) }))] : []))
     return {
       rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })),
       alleles: answer.alleles ?? [],
@@ -379,6 +382,8 @@ export async function hubsPage(dir, walksPath) {
       lanes,
       walkLanes,
       refName: w.refName,
+      // what its rows' animals are called, where they have names
+      memberNames: dataset.memberNames,
       // whether the page says of a locus here that lanes read off the walks would join the wrong copies
       lanesWrong: dataset.loci.some(l => l.walkLanesWrong && l.chrom === contig && l.start < answer.region.end && answer.region.start < l.end),
       genes: answer.genes ?? [],
@@ -386,7 +391,7 @@ export async function hubsPage(dir, walksPath) {
       onLoops,
       drawnRegion: drawing.data?.region,
       foldedBelowBp: drawing.data?.foldedBelowBp,
-      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : named(text, s.place) }))).concat(headings),
+      strings: [...textsOf(markup), ...textsOf(svg, 'svg ').filter(s => /^svg (text|title)\b/.test(s.place))].flatMap(s => s.text.split(/(?<=\.) (?=[A-Z0-9])/).map(text => ({ ...s, raw: text, text: s.place === 'svg text' && !pageGenes.has(text) && onLoop(text) ? '{loop gene}' : wordsOf(text, s.place) }))).concat(headings),
     }
   }
 }

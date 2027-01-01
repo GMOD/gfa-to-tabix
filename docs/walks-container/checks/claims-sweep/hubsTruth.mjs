@@ -40,6 +40,7 @@
 // sequences in jb2hubs' build, and their link may stand there (ownLanes).
 
 import { holdsSkip } from './moved.mjs'
+import { rowCalled } from './animals.mjs'
 import { GROUP, LANE } from './template.mjs'
 
 const EXCLUDED = ['CHM13#'] // the page leaves the second reference out: it counts 462 of the file's 463
@@ -580,7 +581,8 @@ export function writtenLists(read, alleles = []) {
 // key and ruler. A row shows its group alone, so its name, the changes in
 // words, is what its hover leads with: "adds 14 kb: adds 14 kb at 42.126 Mb,
 // HG00408#2 among them"
-const calledBy = (i, group) => [`Group ${i + 1}`, ...new Set((group?.items ?? []).filter(x => x.allele).map(x => x.words))].reduce((said, name, k) => `${said}${k === 1 ? ' · ' : ', '}${name}`)
+// `place` is the row's name without the alleles: "Group 2", or its animals
+const calledBy = (place, group) => [place, ...new Set((group?.items ?? []).filter(x => x.allele).map(x => x.words))].reduce((said, name, k) => `${said}${k === 1 ? ' · ' : ', '}${name}`)
 const nameIn = about => about.replace(/, \S+ among them$/, '').replace(/: .*$/, '')
 const CHANGE_LOOKS = new Set(['deletion', 'insertion', 'replacement', 'duplication', 'inversion', 'shift'])
 // what a screen reader says of a row, which is a button where a click lights it in the graph
@@ -592,9 +594,9 @@ export function pageModel(strings) {
   for (const s of strings) {
     const tag = s.place.replace(/@.*$/, '')
     const attr = /@(.*)$/.exec(s.place)?.[1]
-    if (SPOKEN.has(s.place)) spoken = s.text
+    if (SPOKEN.has(s.place)) spoken = s.raw ?? s.text
     else if (tag === 'span.ui-lane-name' && attr === 'title') {
-      open = { about: s.text, name: nameIn(s.text), nameRaw: nameIn(s.raw ?? s.text), spoken, marks: [], src: [s] }
+      open = { about: s.text, aboutRaw: s.raw ?? s.text, name: nameIn(s.text), nameRaw: nameIn(s.raw ?? s.text), spoken, marks: [], src: [s] }
       spoken = undefined
       rows.push(open)
     } else if (tag === 'span.ui-lane-name' && !attr) {
@@ -827,11 +829,12 @@ function rowsTruth(model, shown, read, check, L) {
     check('row-told', r.about, name, untold.length === 0 && (!group || marks === items), [`${marks} changes drawn of the ${items} in its list; ${untold.length} of its ${members.length} haplotypes' own in no word${untold.length ? `: ${untold.slice(0, 3).join('; ')}` : ''}`], undefined, r.src)
   }
   check('row-drawn', `${model.rows.length} rows`, 'rows', model.rows.length === rows.length, [`${rows.length} rows in the page's data`])
-  // each row is called by its place and by the cited alleles that its haplotypes make, by the walk file, and no other
+  // each row is called by its place, or by the animals in it, and by the cited alleles that its haplotypes make, by the walk file, and no other
   // word. A screen reader says its place and then its hover
   for (const [i, r] of model.rows.entries()) {
-    const called = calledBy(i, bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
-    check('row-group', r.group ?? 'no name', r.name, r.group === called && (r.spoken === undefined || r.spoken === `Group ${i + 1}: ${r.about}`), [`the walk file has it "${called}"${r.spoken === undefined ? '' : `; spoken as "${r.spoken}"`}`], undefined, r.src)
+    const place = rowCalled(i, rows[i]?.members ?? [], shown.memberNames)
+    const called = calledBy(place, bySet.get((rows[i]?.members ?? []).toSorted().join(',')))
+    check('row-group', r.group ?? 'no name', r.name, r.group === called && (r.spoken === undefined || r.spoken === `${place}: ${r.aboutRaw}`), [`the walk file has it "${called}"${r.spoken === undefined ? '' : `; spoken as "${r.spoken}"`}`], undefined, r.src)
   }
   const firsts = model.rows.filter(isReference)
   check('first-row', firsts[0]?.about ?? 'no row of those with no change', 'reference', firsts.length === Math.min(reference.length, 1) && firsts.every(r => r === model.rows[0]), [`${reference.length} with no change at the floor, a call throughout and not left out; ${firsts.length} rows of none drawn${firsts.length > 0 && firsts[0] !== model.rows[0] ? ', not first' : ''}`], undefined, firsts.flatMap(r => r.src))
@@ -1384,17 +1387,18 @@ export function pageTruth(strings, read, shown = {}) {
   for (const { where, lanes, called, headings, launched } of walkLanes) {
     // each lane is called by the group its haplotype is in on the map, and in JBrowse, which has no hover of the page's, by the haplotype too
     const placeOf = h => (shown.rows ?? []).findIndex(r => r.members.includes(h))
-    const groupOf = h => `Group ${placeOf(h) + 1}`
-    const calledOf = h => calledBy(placeOf(h), L.groups.find(g => g.haplotypes.includes(h)))
+    const groupOf = h => rowCalled(placeOf(h), (shown.rows ?? [])[placeOf(h)]?.members ?? [], shown.memberNames)
+    const calledOf = h => calledBy(groupOf(h), L.groups.find(g => g.haplotypes.includes(h)))
     for (const [i, h] of lanes.entries()) check('lane-group', called?.[i] ?? 'no name', h, called?.[i] === (launched ? `${calledOf(h)} · ${h}` : calledOf(h)), [`${where}: ${h} is in "${calledOf(h)}"`])
     // each lane's hover: its group, its row's name, how many haplotypes are in the row where there is more than one, and the one drawn
     for (const [i, heading] of (headings ?? []).entries()) {
       const h = lanes[i]
       const all = heading.replace(/\s+/g, ' ')
-      const said = all.replace(GROUP, '')
+      const placed = `${groupOf(h)}: `
+      const said = all.startsWith(placed) ? all.slice(placed.length) : all
       const { name, held } = rowWith(h, said)
       const count = /· ([\d,]+) haplotypes ·/.exec(said)?.[1]
-      check('row-lane', all, h, GROUP.exec(all)?.[0] === `${groupOf(h)}: ` && said === [name, ...(held > 1 ? [`${held} haplotypes`] : []), h].join(' · '), [`${where}: ${held} haplotypes in the row "${name}" of ${h}`], count && [number(count), held, held], strings.filter(s => s.place === LANE && s.raw === all))
+      check('row-lane', all, h, said !== all && said === [name, ...(held > 1 ? [`${held} haplotypes`] : []), h].join(' · '), [`${where}: ${held} haplotypes in the row "${name}" of ${h}`], count && [number(count), held, held], strings.filter(s => s.place === LANE && s.raw === all))
     }
     const short = lanes.filter(h => unknownToEdge(h).length > 0)
     check('lanes-edge', where, 'lanes', short.length === 0, [`${short.length} of its ${lanes.length} of a haplotype unknown up to an edge of ${window.start}-${window.end}${short.length ? `: ${short.slice(0, 3).map(h => `${h} over ${unknownToEdge(h).map(s => s.join('-')).join(', ')}`).join('; ')}` : ''}`])

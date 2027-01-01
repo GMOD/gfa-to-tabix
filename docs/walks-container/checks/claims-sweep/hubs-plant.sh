@@ -148,6 +148,9 @@
 #   groupoff      each gene row called by the group after its own
 #   spokenoff     a screen reader says each row by the group after its own
 #   groupname     the rows numbered from 0
+#   animalcount   a row named by its animals says one more than it leaves unnamed
+#   animalother   a gene row named by its row's animals less the first
+#   animalhover   a gene row's hover calls it "Group 2" where the map names its animals
 #   groupcite     a row's first cited allele left out of what it is called
 #   graphalone    no graph asked for on a page without rows
 #   linebranched  "Nothing to plot here." in place of a graph that branches
@@ -481,8 +484,12 @@ case $fault in
       (unplaced &&' '      false &&
       (unplaced &&'
     # SMN has no launch, and from jb2hubs 26623ec5 a window with none draws no graph at all: drawn here regardless
-    ! grep -qF 'walksUrl && open && !asksTooFew' "$p/PangenomeRegionBox.tsx" ||
-      plant "$p/PangenomeRegionBox.tsx" 'walksUrl && open && !asksTooFew' 'walksUrl && !asksTooFew' ;;
+    # (`walksUrl` is `source` where a page's graph has a walk file of its own)
+    for walks in walksUrl source; do
+      ! grep -qF "$walks && open && !asksTooFew" "$p/PangenomeRegionBox.tsx" ||
+        plant "$p/PangenomeRegionBox.tsx" "$walks && open && !asksTooFew" "$walks && !asksTooFew"
+    done
+    ;;
   laneswrong) plant "$p/pangenomeLinks.ts" 'l.walkLanesWrong &&' 'false &&' ;;
   pointer) plant "$p/pangenomeComplex.ts" "export const NOT_LISTED = 'Changes here are not listed.'" "export const NOT_LISTED = 'Changes here are not listed. Open Multiway synteny above.'" ;;
   syntenylink)
@@ -506,10 +513,19 @@ case $fault in
   complexthreads) plant "$p/pangenomeProse.ts" 'threadsShare && lit.length > 0 && THREADS_CAPTION' 'threadsShare && THREADS_CAPTION' ;;
   countrow) plant "$p/PangenomeMap.tsx" '        {rows.map((row, i) => {' '        <div className="ui-lane ui-lane-rest"><span className="ui-lane-name">in no row above</span></div>
         {rows.map((row, i) => {' ;;
-  groupoff) plant "$p/pangenomeAnswer.ts" 'group: groupName(
+  groupoff)
+    if grep -qF 'const place = mapped.findIndex(' "$p/pangenomeAnswer.ts"; then
+      plant "$p/pangenomeAnswer.ts" 'const place = mapped.findIndex(' 'const place = 1 + mapped.findIndex('
+    else
+      plant "$p/pangenomeAnswer.ts" 'group: groupName(
         mapped.findIndex(' 'group: groupName(
-        1 + mapped.findIndex(' ;;
-  spokenoff) plant "$p/PangenomeMap.tsx" 'const spoken = `${groupName(place)}' 'const spoken = `${groupName(place + 1)}' ;;
+        1 + mapped.findIndex('
+    fi
+    ;;
+  spokenoff) plant "$p/PangenomeMap.tsx" 'const spoken = `${groupName(place' 'const spoken = `${groupName(place + 1' ;;
+  animalcount) plant "$p/pangenomeMemberNames.ts" 'const more = names.length - NAMED' 'const more = names.length - NAMED + 1' ;;
+  animalother) plant "$p/pangenomeAnswer.ts" 'const members = rowMembers(dataset, r.members)' 'const members = rowMembers(dataset, r.members.slice(1))' ;;
+  animalhover) plant "$p/pangenomeAnswer.ts" 'place: groupName(place, [], members)' 'place: groupName(place)' ;;
   groupcite) plant "$p/pangenomeProse.ts" 'cited.join(' 'cited.slice(1).join(' ;;
   groupname) plant "$p/pangenomeProse.ts" 'Group ${place + 1}' 'Group ${place}' ;;
   linebranched) plant "$p/pangenomeComplex.ts" 'drawing?.branches === false' 'drawing !== undefined' ;;

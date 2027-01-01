@@ -683,6 +683,14 @@ if [ -n "$hubs" ]; then
   flybesidegap=dm6#0#chr2L:2220000-2236000
   # one that ends short of the 8.6 kb that it has haplotypes skip
   flypastcopy=dm6#0#chr3R:2643183-2673798
+  # a row named by its animals, where the page names them: how many more it says, those of its own haplotypes, and the same
+  # name on a gene row's hover
+  if [ -f "$hubs/src/pangenome/pangenomeMemberNames.ts" ]; then
+    dogkitlg=canFam4#0#chr15:30114000-30139500
+    on dog animalcount animalcount "$dogkitlg" row-group
+    on dog animalother animalother "$dogkitlg" lane-group
+    on dog animalhover animalhover "$dogkitlg" row-lane
+  fi
   on fly flyalleletext alleletext "$flygarnet" allele-text
   on fly citationyear citationyear "$flygarnet" allele-text
   on fly allelemoved allelemoved "$flygarnet" row-place

@@ -50,7 +50,7 @@ const number = s => Number(s.replaceAll(',', ''))
 // allele, an item's edge words after it, any of them placed with " at ";
 // ", and N more changes" after the first, and in its hover and label the
 // haplotype among its members
-const ROW_PLACES = new Set(['span.ui-lane-name', 'span.ui-lane-name@title', 'button.ui-lane@aria-label', 'div.ui-lane[role=group]@aria-label'])
+export const ROW_PLACES = new Set(['span.ui-lane-name', 'span.ui-lane-name@title', 'button.ui-lane@aria-label', 'div.ui-lane[role=group]@aria-label'])
 const SIZE = '~?\\{bp\\}(?:–~?\\{bp\\})?'
 const AT = '(?: at (?:\\{bp\\}|\\{n\\}(?:–\\{n\\})?))?'
 const ROW_ITEM = new RegExp(
@@ -77,8 +77,9 @@ function rowName(text, t) {
 // the one drawn
 export const LANE = 'frame lane'
 // what a row is called wherever it is drawn, by its place in the map, and by the cited alleles its haplotypes make after
-// that: "Group 2 · CYP2D6*5". Its hover on the gene rows and what a screen reader says of it lead with "Group 2: "
-export const GROUP = /^Group ([\d,]+)(?:: |$)/
+// that: "Group 2 · CYP2D6*5". Its hover on the gene rows and what a screen reader says of it lead with "Group 2: ". Where
+// the dataset names its animals they stand in place of "Group 2", as {animals} (animals.mjs)
+export const GROUP = /^(?:Group [\d,]+|\{animals\})(?:: |$)/
 const LANE_TAIL = /(?: · ([\d,]+) haplotypes)? · \S+$/
 function laneHeading(text, template) {
   const [tail = '', count] = LANE_TAIL.exec(text) ?? []
@@ -89,7 +90,7 @@ function laneHeading(text, template) {
 
 export const pageTemplate = (place, text, template) => {
   const group = (ROW_PLACES.has(place) || place === LANE) && GROUP.exec(text)?.[0]
-  if (group && group.length < text.length) return pageTemplate(place, text.slice(group.length), template).replace('] ', '] Group {n}: ')
+  if (group && group.length < text.length) return pageTemplate(place, text.slice(group.length), template).replace('] ', `] ${group.startsWith('{') ? '{animals}' : 'Group {n}'}: `)
   const t = template(text)
   return `[${place}] ${
     place.startsWith('span.ui-mark')
