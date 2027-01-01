@@ -309,8 +309,8 @@ export async function hubsPage(dir, walksPath) {
   // with the wrong gene copy, a fault no check against the walk file can see. The reader is still held to the walk
   // file there, and the plants that need those windows still run; its own tests hold that the page shows nothing
   // there. `misread` haplotypes, left out at CFHR, HP and others for the same fault, are read here too, and so is a
-  // locus whose page reads no walks, its own lanes in their place, with a figure (dog AMY2B) or alone (SMN). At GSTM1
-  // (`wrongGraph`) the page withholds its graph and launch alone, as here
+  // locus whose page reads no walks, its own lanes in their place, with a figure (dog AMY2B) or alone (SMN), but where a
+  // window row opens it by name (AMY1). At GSTM1 (`wrongGraph`) the page withholds its graph and launch alone, as here
   const dataset = { ...chosen, walksUrl, loci: chosen.loci.map(l => ({ ...l, wrongCopy: undefined, misread: undefined, lanes: l.lanes?.figure || l.lanes?.alone ? undefined : l.lanes })) }
   // the names a loop of the drawing may have, where the dataset has gene files for its haplotypes
   const { haplotypeGenesUrl } = dataset.graphBrowser ?? {}
@@ -318,15 +318,16 @@ export async function hubsPage(dir, walksPath) {
   // the page's name for its reference, and the walk file's, which the graph's words use
   const references = [dataset.reference.label, ...(await m.walkFile(walksUrl).getHeader()).references]
   const examples = m.pangenomeExamples(dataset)
-  const render = state => {
+  const render = (state, of) => {
     globalThis.claimsPage = Object.assign(state, { fold: undefined })
-    return m.renderToStaticMarkup(m.createElement(m.PangenomeRegionBox, { dataset }))
+    return m.renderToStaticMarkup(m.createElement(m.PangenomeRegionBox, { dataset: of }))
   }
   return async (w, forms) => {
     const contig = w.refName.split('#').at(-1)
     // a window row's `asked` opens the page by a locus' name, the one way to
     // lanes of its own (AMY1): only where the page has them at this window
-    const own = dataset.loci.some(l => l.gene === w.asked && l.lanes && l.chrom === contig && l.start === w.start && l.end === w.end)
+    const own = chosen.loci.find(l => l.gene === w.asked && l.lanes && !l.lanes.figure && l.chrom === contig && l.start === w.start && l.end === w.end)
+    const opened = own ? { ...dataset, loci: dataset.loci.map(l => (l.id === own.id ? { ...l, lanes: own.lanes } : l)) } : dataset
     const asked = own ? w.asked : m.formatRegion({ chrom: contig, start: w.start, end: w.end })
     let answer
     let request
@@ -346,8 +347,8 @@ export async function hubsPage(dir, walksPath) {
             : ((request = key[1]), { ...drawing, isValidating: false, isLoading: false, mutate: () => {} }),
     }
     globalThis.claimsPage = state
-    answer = await m.regionAnswer(dataset, examples, asked)
-    render(state)
+    answer = await m.regionAnswer(opened, examples, asked)
+    render(state, opened)
     if (request) drawing = await draw(request).then(data => ({ data, error: undefined }), error => ({ data: undefined, error }))
     // a drawing that failed but was not refused, a timeout or a lost fetch,
     // leaves the page its rows and an error, and the fold unjudged
@@ -356,7 +357,7 @@ export async function hubsPage(dir, walksPath) {
     const onLoops = loopNames && drawing.data ? await loopNames(loops) : { named: () => false, most: 0 }
     const onLoop = onLoops.named
     const pageGenes = new Set((answer.genes ?? []).map(g => g.symbol))
-    const markup = render(state)
+    const markup = render(state, opened)
     // the page's links as rendered
     const links = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]*)"[^>]*>([^<]*)/g)].map(([, href, text]) => ({ href: decode(href), text: decode(text).trim() }))
     const image = markup.includes('<img') ? drawing.data?.image : undefined
@@ -376,6 +377,8 @@ export async function hubsPage(dir, walksPath) {
       alleles: answer.alleles ?? [],
       // whether the page says of a locus here that its graph alone is wrong, so it draws none and opens no JBrowse
       graphWrong: answer.wrongGraph === true,
+      // whether it shows a locus' own lanes alone, and so does not say that changes are not listed
+      lanesAlone: own?.lanes.alone === true,
       drawn: !!drawing.data,
       fold: request && fold,
       request: request && { haplotype: request.haplotype, haplotypes: request.haplotypes ?? [], placed: request.placed ?? [], lit: request.lit ?? [] },

@@ -30,7 +30,7 @@ const STATE_TITLES = { uncalled: 'Unknown here' }
 // a list of moved copies as bgzip writes it: rows of the stretch, the copies and the haplotypes that `many` made
 const listOf = (rows, graph = 'g') => Buffer.concat([gzipSync(`# graph:Z:${graph} reference:Z:GRCh38\n${rows.map(([stretch, copies, names]) => ['c', ...stretch.split('-'), stretch, copies, names.map(h => h.haplotype).join(' ')].join('\t')).join('\n')}\n`), LAST_BLOCK])
 
-async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, named = false, alleles = [], fold = [], links = [], figure, genes = [] }) {
+async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, named = false, alone = false, alleles = [], fold = [], links = [], figure, genes = [] }) {
   const header = { graph: 'g', references: ['GRCh38'], haplotypes: raw.map(h => h.haplotype) }
   const walks = {
     getWholeFormsForRange: async () => ({ ...window, whole: false, haplotypes: raw }),
@@ -52,7 +52,8 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
   if (!forms) return { strings: [] }
   const structural = panels.structuralPanel(forms, { windowBp: window.end - window.start, alleles })
   // `named`: opened by the name of a locus with lanes of its own, where the page reads no walks and lists nothing
-  const complex = named || tooManyUnplaced(forms.aligned, structural?.rows ?? forms.forms)
+  // `alone`: and where those lanes are all it shows, with no message
+  const complex = named || alone || tooManyUnplaced(forms.aligned, structural?.rows ?? forms.forms)
   const panel = complex ? undefined : structural
   const out = []
   const say = (place, text, at) => text && out.push({ place, text: String(text), raw: String(text), ...(at ? { at } : {}) })
@@ -62,7 +63,7 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
     return { left: 100 * left, width: 100 * width }
   }
   // rows with no graph asked for, as where a window has no launch, but where the case has a figure
-  const note = answerParts({ unplaced: complex, asked: !panel || !!figure, pending: false }).note
+  const note = alone ? undefined : answerParts({ unplaced: complex, asked: !panel || !!figure, pending: false }).note
   if (note) for (const sentence of note.split(/(?<=\.) (?=[A-Z0-9])/)) say('p.ui-note', sentence)
   if (panel) {
     for (const [i, row] of panel.rows.entries()) {
@@ -78,7 +79,7 @@ async function strings({ haplotypes: raw, window, wide: rawWide = raw, list, nam
   // the card the page tells for each allele its window holds (allele-told),
   // by the sentence that names it, as the page prints the name
   for (const a of alleles) say('p.ui-allele', `${a.name}.`)
-  const shown = { links, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles, genes: genes.map(symbol => ({ symbol, ...window })), ...(figure ? { fold: { refused: false, nodes: 4, branches: true } } : {}) }
+  const shown = { links, lanesAlone: alone, rows: (panel?.rows ?? []).map(r => ({ label: r.label, members: r.members, marks: r.marks.map(k => ({ kind: k.kind, start: k.start, end: k.end, state: k.state })) })), alleles, genes: genes.map(symbol => ({ symbol, ...window })), ...(figure ? { fold: { refused: false, nodes: 4, branches: true } } : {}) }
   const placing = gt.structuralForms(haplotypes, { window, exclude: ['CHM13'] })
   const floorBp = autoFloor(window.end - window.start)
   const placedSet = new Set(placing.forms.flatMap(f => f.members))
@@ -231,6 +232,13 @@ const CASES = [
   // a form with an inversion has its row, named by the stretch it turns
   { name: 'an inversion beside a skip', window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)]), ...many(20, 'INV', [{ ...change(20_000, 23_000, 3000), invertedBp: 3000 }])], says: '3 kb inversion' },
   { name: "a locus' own lanes, where its walks would give rows", window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], named: true, fold: OWN_FOLD, links: [OWN_LINK], says: 'Changes here are not listed.' },
+  // as at AMY1 since 1 January 2027: the lanes are the page. A sentence of theirs that no one has listed fails there too,
+  // and so does the message
+  ...[
+    { name: "a locus' own lanes alone", says: 'Not every match is drawn.' },
+    { name: "an unlisted sentence of a locus' own lanes alone", fold: [...OWN_FOLD, ['p.ui-hint', 'Blue marks an inversion.']], red: 'complex-alone' },
+    { name: "a map's mark beside a locus' own lanes alone", fold: [...OWN_FOLD, ['span.ui-mark.deletion@title', 'skips 2 kb']], red: 'complex-rows' },
+  ].map(c => ({ window: { start: 0, end: 100_000 }, haplotypes: [...many(100, 'REF'), ...many(20, 'DEL', [change(50_000, 52_000, 0)])], alone: true, fold: OWN_FOLD, ...c })),
   // genes whose places are one, each named in one label (bandage-core 43): fly's CG13175, CG33964 and SmF beside Cyp6g1, at
   // chr2R:12.18 Mb, where the key counted nine and the checker took the label for no gene and counted six. A symbol holds
   // a comma, a space or parentheses of its own. Then a label naming a gene that the page has not, and counts one off

@@ -1272,7 +1272,8 @@ export function pageTruth(strings, read, shown = {}) {
   // rows withheld over a graph that is wrong: its own words in place of the message
   const wrongSaid = strings.filter(s => s.text === WRONG_COPY)
   check('complex', WRONG_COPY, 'region', wrongSaid.length === (shown.graphWrong && model.rows.length === 0 ? 1 : 0), [`the graph is ${shown.graphWrong ? '' : 'not '}said to be wrong here; ${model.rows.length} rows drawn`], undefined, wrongSaid)
-  const messageDue = rowsRefused && !shown.graphWrong
+  // lanes that stand for their locus alone are its page: no message, and nothing beside them but their own words
+  const messageDue = rowsRefused && !shown.graphWrong && !shown.lanesAlone
   const there = rowsRefused ? why : [`${present} of ${aligned} aligned here in no row the page would show; the fold ${foldSaid}`]
   check('complex', COMPLEX, 'region', told.length === (messageDue ? 1 : 0), there, undefined, told)
   // the rows stand with no graph beside them: it is refused, or the page asks for none, as where the window has no launch
@@ -1325,7 +1326,7 @@ export function pageTruth(strings, read, shown = {}) {
       check('region', s.text, 'region', !!m && number(m[1]) - 1 === read.window.start && number(m[2]) === read.window.end, [`read ${read.window.start}-${read.window.end}`], undefined, [s])
     }
   }
-  if (messageDue) {
+  if (messageDue || shown.lanesAlone) {
     genesNamedTruth(strings, shown, check)
     return [...out, ...limitTruth(strings, read.window)]
   }
