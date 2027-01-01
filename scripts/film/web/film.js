@@ -848,6 +848,12 @@ function jbrowse(t) {
     }
     const threads = prog(t, from('threads') - 0.5, 0.8)
     if (threads < 1) picture(jbrowseShot, [SKIP_LABEL])
+    // why so few of the thousands of pieces are in sight, for who wonders. Nobody says it
+    faded(prog(t, says('used', 'the plugin uses'), 0.6) * (1 - threads), () => {
+      text('graph-fold', x + 70, y + 680, { size: 32, weight: 700 })
+      text('This library folds small differences into the', x + 70, y + 726, { size: 26, color: C.soft })
+      text('reference, so that the large ones stand out.', x + 70, y + 762, { size: 26, color: C.soft })
+    })
     faded(threads, () => picture(threadShot, THREAD_LABELS))
   })
 }

@@ -104,6 +104,8 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - A detour with an open end: a route can start or stop off the reference, as 1 of 1,260 detours in tile 1 and 1 of 1,554 in tile 2 do
 - The widths of the detours' arcs. The 89 places with more than two letters of DNA off the reference have an arc, taller for more
   DNA, and nearly all would be narrower than a pixel. The other 2,631 are nubs on the reference
+- How the plugin folds small differences away before it draws, with [graph-fold](https://github.com/GMOD/graph-fold). A line on
+  screen in the JBrowse scene names the library
 - Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
 - What a browser reads from the Tabix file, which holds the pieces and their links. The film follows the walk file, where the tiles are
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
