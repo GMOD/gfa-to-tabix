@@ -96,7 +96,8 @@ full checklist, and `scan.sh` finds only part of what it lists.
   that the tiles leave out the DNA letters. The film does say that routes off the reference are left out, 0.0044% of the graph's
   path bp (`docs/walks-container/writer/README.md`)
 - The pangenome page, which reads its rows from the file of paths without small changes and not from tiles
-- The place of a tile's note, which lies beside the tile in the file. The film draws the note in the tile, and counts both in the 51 KB
-- "The index" in the film is the `.idx` file and chromosome 1's table together, 199 KB
+- The place of a tile's note, which lies beside the tile in the file. The film draws the note in the tile
+- Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
+- What a browser reads from the Tabix file, which holds the pieces and their links. The film follows the walk file, where the tiles are
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
 - Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)

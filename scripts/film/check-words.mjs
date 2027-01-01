@@ -21,8 +21,7 @@ const claims = [
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
   ['parts', 'a browser can join the parts', cut.joined === cut.all && cut.all === 463],
   ['note', 'a note in both tiles, with the coordinates of the skip', file.tiles.filter(t => t.deletionRows > 0).length === 2],
-  ['file', '1.6 gigabytes', (file.bytes / 1e9).toFixed(1) === '1.6'],
-  ['fetch', '51 kilobytes, for all 231 people', people && Math.round(file.requests.at(-1).n / 1e3) === 51],
+  ['fetch', 'which are tile 1 and tile 2', file.tiles.filter(t => t.kind === 'tile').length === 2],
 ]
 // the words that web/film.js times its pictures by
 const film = readFileSync(new URL('web/film.js', import.meta.url), 'utf8')

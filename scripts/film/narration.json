@@ -4,8 +4,7 @@
   "spoken": {
     "gfa-to-tabix": "GFA to tabix",
     "RHD": "R H D",
-    "JBrowse": "J browse",
-    "1.6 gigabytes": "one point six gigabytes"
+    "JBrowse": "J browse"
   },
   "lines": [
     { "id": "reference", "after": 1.2, "text": "A reference genome establishes a linear coordinate system that data files map to. In this video, color shows the position on the reference." },
@@ -18,15 +17,15 @@
     { "id": "problem", "after": 1.8, "text": "A genome browser has to show any region of the graph quickly. But the whole graph is gigabytes of data, and the pieces of a graph have no positions of their own. How can a browser load only one region?" },
     { "id": "key", "after": 1.6, "text": "The reference is also a route through the graph, so every piece on the reference route already has a position." },
     { "id": "detour", "after": 1.8, "text": "The other pieces are on detours. A detour starts at a point on the reference, and ends at a point on the reference. Both points have a position, so we know where the detour belongs." },
-    { "id": "turn", "after": 1.4, "text": "gfa-to-tabix takes the graph, and transforms it into a statically indexed file, similar to a tabix file." },
+    { "id": "turn", "after": 1.4, "text": "gfa-to-tabix takes the graph, and transforms it into statically indexed files that a browser can query by region." },
     { "id": "anchor", "after": 2.0, "text": "First, gfa-to-tabix uses the positions to lay the graph out along the reference." },
     { "id": "limit", "after": 1.6, "text": "A few routes never touch the reference, so gfa-to-tabix cannot place these routes, and leaves them out. In this graph, that is less than one hundredth of a percent of the DNA." },
     { "id": "tiles", "after": 1.6, "text": "Then gfa-to-tabix cuts the graph into tiles along the reference. Each tile covers about 65 thousand letters of DNA." },
     { "id": "parts", "after": 1.6, "text": "A region on the screen can span several tiles. gfa-to-tabix numbers the parts of each route, so a browser can join the parts and draw the region seamlessly." },
     { "id": "note", "after": 1.6, "text": "A skip can also start in one tile and end in another. gfa-to-tabix then writes a note in both tiles, with the coordinates of the skip. A browser that loads only one of the tiles can then still draw the skip." },
-    { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes all the tiles to one file of 1.6 gigabytes." },
-    { "id": "open", "after": 1.4, "text": "To draw RHD, a browser first loads an index, which lists where each tile is." },
-    { "id": "fetch", "after": 1.6, "text": "Then the browser loads tile 1 and tile 2. The two tiles are 51 kilobytes, for all 231 people." },
+    { "id": "file", "after": 1.4, "text": "gfa-to-tabix writes two files. The tabix file holds the pieces of the graph, and the walk file holds the route of every chromosome, in tiles." },
+    { "id": "open", "after": 1.4, "text": "Each file has an index, so a browser can query a region, such as RHD." },
+    { "id": "fetch", "after": 1.6, "text": "The browser fetches only the tiles that cover the region, which are tile 1 and tile 2." },
     { "id": "rebuild", "after": 2.2, "text": "From the tiles, the browser gets back the route of every chromosome." },
     { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. Here, the plugin draws the skip over RHD." },
     { "id": "threads", "after": 5.2, "text": "A haplotype is one of a person's two copies of a chromosome. The plugin can also draw a single haplotype as a colored thread. The blue haplotype goes through RHD, the red haplotype skips RHD, and the purple haplotype has a second copy of RHD." }

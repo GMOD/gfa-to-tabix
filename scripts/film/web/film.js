@@ -3,7 +3,7 @@
 //
 // Color is position on chromosome 1 in every scene, on the ramp JBrowse uses for the same view.
 import {
-  C, arch, arrow, box, captioner, clamp, count, ctx, curve, during, faded, lerp, line, play, prog, rainbow, settle, sizeText,
+  C, arch, arrow, box, captioner, clamp, count, ctx, curve, during, faded, lerp, line, play, prog, rainbow, settle,
   smooth, text, upTo,
 } from './kit.js'
 
@@ -501,11 +501,12 @@ function turned(t) {
       const [a, b] = [0, 1].map(j => lerp(...WIDE, (i + j) / 6))
       faded(made(i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y, 90, a, b, { r: 8 }))
     }
+    faded(made(0.5), () => ribbon(l + 4, l + w - 4, y + 92, 50, ...WIDE, { r: 8 }))
     faded(made(0.6), () => {
       box(l + 4, y - 130, 130, 56, 10, { fill: '#fff', stroke: C.pieceEdge, width: 2.5 })
       text('index', l + 69, y - 101, { size: 28, weight: 650, align: 'center' })
     })
-    faded(made(0), () => label('an indexed file', l + w / 2))
+    faded(made(0), () => label('indexed files', l + w / 2))
   })
 }
 
@@ -567,7 +568,7 @@ const starts = file.chroms.map((c, i) => (i ? file.chroms[i - 1].tableAt + file.
 const parts = file.tiles
 const LIT = [parts[0].at, parts.at(-1).at + parts.at(-1).n]
 const STRIP = { l: 130, r: 1790, h: 120 }
-const stripY = t => lerp(430, 190, prog(t, from('open') - 0.5, 1.1))
+const stripY = t => lerp(520, 190, prog(t, from('open') - 0.5, 1.1))
 const partColor = u => hue((u.start + u.end) / 2)
 
 const SMALL = { x: 440, y: 560, w: 1040, h: 340 }
@@ -616,9 +617,15 @@ function strip(t) {
       })
     }
     ctx.restore()
-    faded(prog(t, begin + 1.4, 0.7) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
-      text('one file on a web server', r - 316, y + h + 72, { size: 30, weight: 600, color: C.soft, align: 'right' })
-      text(sizeText(grow * file.bytes), r, y + h + 64, { size: 84, weight: 700, align: 'right' })
+    faded(prog(t, says('file', 'the walk file'), 0.6) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
+      text('the route of every chromosome, in tiles', r - 222, y + h + 52, { size: 32, weight: 500, color: C.soft, align: 'right' })
+      text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
+    })
+    // the tabix file, which the film leaves here: the tiles it follows are in the walk file
+    faded(prog(t, says('file', 'The tabix'), 0.6) * (1 - prog(t, from('open') - 0.6, 0.5)), () => {
+      box(l, 230, r - l, 84, 16, { fill: '#d9e0e8' })
+      text('the pieces of the graph', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
+      text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
     })
     // the two tiles arrive where they lie in it
     for (const i of [0, 1]) {
@@ -632,11 +639,10 @@ function strip(t) {
 }
 
 // what has been fetched, in turn. A thing goes up to ask, and the bytes come down
-const [idx, head, table, body] = file.requests
 // a browser reads the index file and then chromosome 1's table from the large one. Both say where things are, so the film
 // calls the two together the index
-const ASKS = [{ ask: says('open', 'loads an index'), name: 'index', n: idx.n + head.n + table.n }]
-const FETCHED = says('fetch', 'The two tiles')
+const ASKS = [{ ask: says('open', 'has an index'), name: 'index' }]
+const FETCHED = says('fetch', 'which are')
 
 function reading(t) {
   const { l, h } = STRIP
@@ -652,7 +658,7 @@ function reading(t) {
       box(l, 66, 176, 78, 14, { fill: '#fff', stroke: C.pieceEdge, width: 3 })
       text('index', l + 88, 106, { size: 28, weight: 650, align: 'center' })
     })
-    ASKS.forEach(({ ask, name, n }) => {
+    ASKS.forEach(({ ask, name }) => {
       const source = [l + 88, 106]
       const slot = [win.x + win.w / 2, win.y + 262]
       const asked = prog(t, ask - 0.5, 0.8)
@@ -665,12 +671,12 @@ function reading(t) {
         const hh = lerp(40, 92, landed)
         box(px - w / 2, py - hh / 2, w, hh, 14, { fill: C.lit, stroke: C.litEdge, width: 3 })
         faded(clamp(landed * 3 - 2), () => {
-          text(`${name}, ${Math.round(n / 1e3)} KB`, px, py + 2, { size: 28, weight: 650, align: 'center' })
+          text(name, px, py + 2, { size: 28, weight: 650, align: 'center' })
         })
       }
     })
     // the index says where the tiles are
-    const found = prog(t, says('open', 'where each'), 0.6)
+    const found = prog(t, says('open', 'a region'), 0.6)
     faded(found * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
       box(homeX - 5, y - 8, 10, h + 16, 4, { fill: C.lit, stroke: C.litEdge, width: 3 })
       text('tiles 1 and 2', l, y + h + 40, { size: 30, weight: 650, color: C.litEdge })
@@ -757,7 +763,6 @@ function browser(t) {
   })
   reading(t)
   falling(t, x, win)
-  tally(t)
 }
 function falling(t, x, win) {
   const lit = prog(t, from('fetch') + 1.9, 0.4)
@@ -779,13 +784,6 @@ function falling(t, x, win) {
       ribbon(bx, bx + bw, by + bh / 2, bh, lerp(p.start, Math.max(p.start, WINDOW[0]), k), lerp(p.end, Math.min(p.end, WINDOW[1]), k), { r: 10 })
       faded((1 - prog(t, FETCHED + 0.4, 0.4)), () => text(`tile ${i ? 2 : 1}`, home[0] + home[2] / 2, y + h + 44, { size: 30, weight: 650, align: 'center' }))
     })
-  })
-}
-// how much the two tiles are, beside the whole
-function tally(t) {
-  faded(during(t, says('fetch', '51 kilo'), from('rebuild') - 0.1, 0.5), () => {
-    text(`${Math.round(body.n / 1e3)} KB`, 134, 700, { size: 76, weight: 700 })
-    text('tiles 1 and 2', 138, 762, { size: 28, color: C.soft })
   })
 }
 // ---------------------------------------------------------------- JBrowse at RHD
