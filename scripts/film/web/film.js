@@ -319,6 +319,7 @@ const tileRect = i => {
 const ends0 = pieces.filter(p => p.ref >= 0).sort((a, b) => a.ref - b.ref)
 const alongRef = ends0.filter((_, i) => i % 12 === 0)
 
+const alone = t => prog(t, says('note', 'only one of'), 0.8)
 function wholeGraph(t) {
   const [begin, end] = [from('whole') - 0.3, from('file') + 0.5]
   if (t < begin || t > end) return
@@ -375,14 +376,16 @@ function wholeGraph(t) {
       text('reference', plain(25_240_000), REF_Y + 46, { size: 30, color: C.soft, align: 'center' })
     })
     // the skip over RHD is a link, with no piece of its own
+    let drawSkip
     const landed = prog(t, laid + 1, 3)
     const strong = prog(t, from('note'), 0.6)
     const a = ends(jumpFrom)?.[1]
     const b = ends(jumpTo)?.[0]
     if (a && b) {
-      faded(prog(t, begin + 4.6, 0.7) * (1 - 0.8 * key), () => {
+      drawSkip = () => faded(prog(t, begin + 4.6, 0.7) * (1 - 0.8 * key), () => {
         line(arch(0, 1, 0, 1, 60).map(([k, up]) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k) + up * 230 * landed - 13 * landed]), C.red, lerp(6, 10, strong))
       })
+      drawSkip()
       faded(during(t, begin + 4.8, from('problem') + 0.3), () => {
         const [m] = ends(inRhd)
         text('RHD', m[0], m[1] - 40, { size: 34, weight: 700, color: GENE, align: 'center' })
@@ -420,9 +423,15 @@ function wholeGraph(t) {
       ctx.fillStyle = BG
       const [l, r] = [tileRect(0)[0], tileRect(1)[0] + tileRect(1)[2]]
       faded(0.85 * split, () => { ctx.fillRect(0, CARD.y, l - 1, CARD.h); ctx.fillRect(r + 1, CARD.y, 1920 - r, CARD.h) })
+      // a browser that has only tile 1 still has the whole skip
+      if (alone(t) > 0) {
+        const [a, b, , h] = tileRect(1)
+        faded(0.9 * alone(t), () => ctx.fillRect(a - GAP / 2, b - 40, 1920, h + 90))
+        drawSkip?.()
+      }
       for (const i of [0, 1]) {
         const [l, , w] = tileRect(i)
-        faded(split, () => text(`tile ${i + 1}`, l + w / 2, CARD.y + 46, { size: 36, weight: 700, align: 'center' }))
+        faded(split * (i ? 1 - 0.85 * alone(t) : 1), () => text(`tile ${i + 1}`, l + w / 2, CARD.y + 46, { size: 36, weight: 700, align: 'center' }))
         faded(during(t, says('tiles', 'about 65'), from('parts')), () => text('65 thousand letters', l + w / 2, CARD.y + CARD.h - 60, { size: 32, weight: 650, color: C.soft, align: 'center' }))
       }
     }
@@ -441,7 +450,7 @@ function wholeGraph(t) {
   asked(t, 'note', 'A skip that spans two tiles')
   for (const i of [0, 1]) {
     const k = prog(t, says('note', 'writes a note') + i * 0.5, 0.9, settle)
-    faded(k * (1 - prog(t, from('file') - 0.1, 0.5)), () => {
+    faded(k * (1 - prog(t, from('file') - 0.1, 0.5)) * (i ? 1 - 0.9 * alone(t) : 1), () => {
       const [l, , w] = tileRect(i)
       const [w1, y] = [560, lerp(590, 726, k)]
       box(l + w / 2 - w1 / 2, y, w1, 122, 14, { fill: '#fff', stroke: C.red, width: 4 })
@@ -494,7 +503,7 @@ function turned(t) {
     const go = prog(t, says('turn', 'transforms') - 0.2, 0.9)
     if (go > 0.05) arrow([[770, y], [lerp(790, 1120, go), y]], C.ink, 6)
     faded(go, () => text('gfa-to-tabix', 945, y - 44, { size: 38, weight: 700, align: 'center' }))
-    // the file: tiles side by side, and the index that says where each one is
+    // the two files: tiles side by side, and the pieces under them
     const made = k => prog(t, says('turn', 'statically') + k, 0.5)
     const [l, w] = [1210, 540]
     for (let i = 0; i < 6; i++) {
@@ -502,10 +511,6 @@ function turned(t) {
       faded(made(i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y, 90, a, b, { r: 8 }))
     }
     faded(made(0.5), () => ribbon(l + 4, l + w - 4, y + 92, 50, ...WIDE, { r: 8 }))
-    faded(made(0.6), () => {
-      box(l + 4, y - 130, 130, 56, 10, { fill: '#fff', stroke: C.pieceEdge, width: 2.5 })
-      text('index', l + 69, y - 101, { size: 28, weight: 650, align: 'center' })
-    })
     faded(made(0), () => label('indexed files', l + w / 2))
   })
 }
@@ -564,11 +569,12 @@ function routeParts(t) {
 
 // ---------------------------------------------------------------- the file, and the bytes a browser reads from it
 
-const starts = file.chroms.map((c, i) => (i ? file.chroms[i - 1].tableAt + file.chroms[i - 1].tableN : 0))
 const parts = file.tiles
 const LIT = [parts[0].at, parts.at(-1).at + parts.at(-1).n]
 const STRIP = { l: 130, r: 1790, h: 120 }
-const stripY = t => lerp(520, 190, prog(t, from('open') - 0.5, 1.1))
+// both files are on screen with their indexes until a browser asks for a region
+const QUERY = says('open', 'so a browser')
+const stripY = t => lerp(520, 190, prog(t, QUERY - 0.3, 1.1))
 const partColor = u => hue((u.start + u.end) / 2)
 
 const SMALL = { x: 440, y: 560, w: 1040, h: 340 }
@@ -576,13 +582,17 @@ const BIG = { x: 130, y: 36, w: 1660, h: 890 }
 // JBrowse's picture of RHD is 1440 wide, and its ruler runs from 7 to 1433
 const inPicture = (win, [x, y]) => [win.x + (x / 1440) * win.w, win.y + (y / 1440) * win.w]
 function browserAt(t) {
-  const up = prog(t, from('open') - 0.2, 1, settle)
+  const up = prog(t, QUERY - 0.1, 1, settle)
   const big = prog(t, from('rebuild') - 0.2, 1.3)
   const pick = k => lerp(SMALL[k], BIG[k], big)
   const win = { x: pick('x'), y: pick('y') + (1 - up) * 420, w: pick('w'), h: pick('h') }
   return { win, big, up, edges: [inPicture(win, [7, 0])[0], inPicture(win, [1433, 0])[0]] }
 }
 
+function indexBox(y) {
+  box(STRIP.l, y, 176, 78, 14, { fill: '#fff', stroke: C.pieceEdge, width: 3 })
+  text('index', STRIP.l + 88, y + 40, { size: 28, weight: 650, align: 'center' })
+}
 function strip(t) {
   const [begin, end] = [from('file') - 0.1, from('rebuild') + 1]
   if (t < begin || t > end) return
@@ -601,12 +611,9 @@ function strip(t) {
     ctx.beginPath()
     ctx.roundRect(l, y, Math.max(1, (r - l) * grow), h, 16)
     ctx.clip()
-    file.chroms.forEach((c, i) => {
-      const [a, b] = [Math.max(x(starts[i]), l), Math.min(x(c.tableAt + c.tableN), r)]
-      if (b <= a) return
-      ctx.fillStyle = i % 2 ? '#c5cfda' : '#d9e0e8'
-      ctx.fillRect(a, y, b - a, h)
-    })
+    // all one grey: a band for each chromosome would be taken for a tile
+    ctx.fillStyle = '#d9e0e8'
+    ctx.fillRect(Math.max(x(0), l), y, Math.min(x(file.bytes), r) - Math.max(x(0), l), h)
     if (span < 4e7) {
       faded(clamp((4e7 - span) / 3e7), () => {
         for (const [, , , a0, n] of file.units) {
@@ -622,7 +629,8 @@ function strip(t) {
       text('walk file', r, y + h + 50, { size: 46, weight: 700, align: 'right' })
     })
     // the tabix file, which the film leaves here: the tiles it follows are in the walk file
-    faded(prog(t, says('file', 'The tabix'), 0.6) * (1 - prog(t, from('open') - 0.6, 0.5)), () => {
+    faded(prog(t, says('file', 'The tabix'), 0.6) * (1 - prog(t, QUERY - 0.4, 0.5)), () => {
+      faded(prog(t, from('open') - 0.3, 0.5), () => indexBox(106))
       box(l, 230, r - l, 84, 16, { fill: '#d9e0e8' })
       text('the pieces of the graph', r - 232, 362, { size: 32, weight: 500, color: C.soft, align: 'right' })
       text('tabix file', r, 360, { size: 46, weight: 700, align: 'right' })
@@ -641,23 +649,20 @@ function strip(t) {
 // what has been fetched, in turn. A thing goes up to ask, and the bytes come down
 // a browser reads the index file and then chromosome 1's table from the large one. Both say where things are, so the film
 // calls the two together the index
-const ASKS = [{ ask: says('open', 'has an index'), name: 'index' }]
+const ASKS = [{ ask: QUERY + 1, name: 'index' }]
 const FETCHED = says('fetch', 'which are')
 
 function reading(t) {
   const { l, h } = STRIP
   const y = stripY(t)
-  const { win, up } = browserAt(t)
-  if (t < from('open') - 0.2) return
+  const { win } = browserAt(t)
+  if (t < from('open')) return
   const x = b => l + (b / file.bytes) * (STRIP.r - l)
   const homeX = x((LIT[0] + LIT[1]) / 2)
   const out = 1 - prog(t, from('fetch') + 0.1, 0.6)
   faded(out, () => {
     // the index is a small file of its own, above the start of the large one
-    faded(up * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
-      box(l, 66, 176, 78, 14, { fill: '#fff', stroke: C.pieceEdge, width: 3 })
-      text('index', l + 88, 106, { size: 28, weight: 650, align: 'center' })
-    })
+    faded(prog(t, from('open') - 0.3, 0.5) * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => indexBox(y - 124))
     ASKS.forEach(({ ask, name }) => {
       const source = [l + 88, 106]
       const slot = [win.x + win.w / 2, win.y + 262]
@@ -676,7 +681,7 @@ function reading(t) {
       }
     })
     // the index says where the tiles are
-    const found = prog(t, says('open', 'a region'), 0.6)
+    const found = prog(t, says('open', 'such as'), 0.6)
     faded(found * (1 - prog(t, from('fetch') + 0.1, 0.5)), () => {
       box(homeX - 5, y - 8, 10, h + 16, 4, { fill: C.lit, stroke: C.litEdge, width: 3 })
       text('tiles 1 and 2', l, y + h + 40, { size: 30, weight: 650, color: C.litEdge })

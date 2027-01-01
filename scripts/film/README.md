@@ -97,6 +97,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
   path bp (`docs/walks-container/writer/README.md`)
 - The pangenome page, which reads its rows from the file of paths without small changes and not from tiles
 - The place of a tile's note, which lies beside the tile in the file. The film draws the note in the tile
+- A detour with an open end: a route can start or stop off the reference, as 1 of 1,260 detours in tile 1 and 1 of 1,554 in tile 2 do
 - Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
 - What a browser reads from the Tabix file, which holds the pieces and their links. The film follows the walk file, where the tiles are
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads

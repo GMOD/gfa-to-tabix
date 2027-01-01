@@ -21,6 +21,7 @@ const claims = [
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
   ['parts', 'a browser can join the parts', cut.joined === cut.all && cut.all === 463],
   ['note', 'a note in both tiles, with the coordinates of the skip', file.tiles.filter(t => t.deletionRows > 0).length === 2],
+  ['used', '86 haplotypes', file.carriers.length === 86],
   ['fetch', 'which are tile 1 and tile 2', file.tiles.filter(t => t.kind === 'tile').length === 2],
 ]
 // the words that web/film.js times its pictures by

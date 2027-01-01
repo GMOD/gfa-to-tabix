@@ -27,7 +27,7 @@
     { "id": "open", "after": 1.4, "text": "Each file has an index, so a browser can query a region, such as RHD." },
     { "id": "fetch", "after": 1.6, "text": "The browser fetches only the tiles that cover the region, which are tile 1 and tile 2." },
     { "id": "rebuild", "after": 2.2, "text": "From the tiles, the browser gets back the route of every chromosome." },
-    { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. Here, the plugin draws the skip over RHD." },
-    { "id": "threads", "after": 5.2, "text": "A haplotype is one of a person's two copies of a chromosome. The plugin can also draw a single haplotype as a colored thread. The blue haplotype goes through RHD, the red haplotype skips RHD, and the purple haplotype has a second copy of RHD." }
+    { "id": "used", "after": 2.2, "text": "The JBrowse graph plugin reads the files that gfa-to-tabix writes. A haplotype is one of a person's two copies of a chromosome. Here, the plugin draws the skip over RHD, which 86 haplotypes take." },
+    { "id": "threads", "after": 5.2, "text": "The plugin can also draw a single haplotype as a colored thread. The blue haplotype goes through RHD, the red haplotype skips RHD, and the purple haplotype has a second copy of RHD." }
   ]
 }
