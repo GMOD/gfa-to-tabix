@@ -4,7 +4,7 @@ gfa-to-tabix turns a pangenome graph (GFA) into indexed files. A genome browser
 can then show any region from a static web host, without downloading the whole
 graph.
 
-![A pangenome graph drawn as grey boxes with three genomes as coloured lines through them, one detouring through an extra piece and one skipping a piece. Under it, a file drawn as four blocks, one for each stretch of the graph. One stretch and its block are lit, labelled fetch only this part](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
+![A pangenome graph drawn as grey boxes with three genomes as coloured lines through them, one detouring through an extra piece and one skipping a piece. Under it, a file drawn as four blocks, one for each stretch of the graph. One stretch and its block are lit, labelled fetch only this part](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg?v=2)
 
 ## Quick start
 
@@ -44,15 +44,11 @@ Each has a small index file beside it.
 - **[@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js):** read both files in
   JavaScript
 
-![The gene RHD in a JBrowse graph track: the reference as a bar coloured by position, a dotted arc over RHD labelled skips 70.3 kb, 86 hap., and below the bar a loop labelled RHD, 1 hap.](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-jbrowse.png)
-
-The blood type gene RHD in JBrowse: 86 haplotypes skip it, and one has a second copy
-([how this picture is made](docs/walk-file-at-rhd.md)).
-
 ## Documentation
 
 - [FAQ](docs/faq.md)
 - [Hosting your own graph](https://jbrowse.org/jb2/docs/tutorials/pangenome_prepare_graph/)
+- [A walk file at one gene, in pictures](docs/walk-file-at-rhd.md)
 - [Comparison with gbz-base and gfaidx](docs/comparison.md)
 - [All documentation](docs/README.md), with the format specifications
 

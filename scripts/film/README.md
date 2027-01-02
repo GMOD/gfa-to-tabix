@@ -54,7 +54,7 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
-- The last scene has the two pictures of JBrowse in `docs/walk-file-at-rhd.md`, `rhd-jbrowse.png` (also in the README) and `rhd-threads.png`. Shoot them again
+- The last scene has the two pictures of JBrowse in `docs/walk-file-at-rhd.md`, `rhd-jbrowse.png` and `rhd-threads.png`. Shoot them again
   after a release that changes how the plugin draws, and change nothing in them: the film's own labels go on top.
   One haplotype of HG00097 goes through RHD, one of HG00099 skips it and one of HG01106 has a second copy.
   The labels say "a haplotype of", since HG00099's other haplotype has RHD, as the film's first scene shows
