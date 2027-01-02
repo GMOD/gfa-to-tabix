@@ -426,8 +426,10 @@ Only the length of this stretch was read, to make room for the haplotypes read i
 [button.ui-chip-btn@title] Load this haplotype in full	hubs-graph	no	none	
 [p.ui-actions[role=group]@aria-label] Graph layout	hubs-graph	no	none	
 [button.ui-chip-btn] Reference straight	hubs-graph	no	none	
+[button.ui-chip-btn] Stress layout	hubs-graph	no	none	
 [button.ui-chip-btn@title] Force-directed, the reference held straight	hubs-graph	no	none	
 [button.ui-chip-btn] Settled freely	hubs-graph	no	none	
+[button.ui-chip-btn] FMMM (Bandage-style)	hubs-graph	no	none	
 [button.ui-chip-btn@title] Force-directed, Bandage's own layout, settled freely	hubs-graph	no	none	
 [p.ui-error] The graph failed to draw.	hubs-answer	no	none	
 [p[aria-live]] {title}.	hubs-answer	no	none	
