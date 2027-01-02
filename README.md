@@ -4,7 +4,7 @@ gfa-to-tabix turns a pangenome graph (GFA) into indexed files. A genome browser
 can then show any region from a static web host, without downloading the whole
 graph.
 
-![A pangenome graph drawn as grey pieces of DNA with three genomes as coloured lines through them. Under it, lined up with it, are two files. The Tabix file has the nodes, which are the pieces, and the links between them. The walk file has the nodes and the haplotype paths, the three coloured lines. One stretch is lit in both files, labelled fetch only this part](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
+![A pangenome graph drawn as grey pieces of DNA with three genomes as coloured lines through them. Under it, lined up with it, are two files. The Tabix file has the nodes, which are the pieces, and the links between them. The walk file has the nodes and the haplotype paths, the three coloured lines. The Tabix file is cut into uneven blocks and the walk file into even tiles. A region of the graph is marked, and the block and the tile that cover it are lit, labelled fetch only the lit parts](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/hero.svg)
 
 ## Quick start
 
