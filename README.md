@@ -57,11 +57,11 @@ position on the reference genome.
 
 ![Left, six haplotypes of three people, three of them without the middle stretch. Right, one graph of three pieces, with a red arc over the middle piece, labelled 3 of 6 skip RHD](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-graph.svg)
 
-**gfa-to-tabix cuts the walk file into tiles along the reference.** The Tabix file has no tiles, only
-Tabix's own compressed blocks. A skip
-can start in one tile and end in another. gfa-to-tabix then writes the coordinates of the skip
-in both tiles, so either tile is enough to draw it. The gene RHD, in gold,
-comes from a separate gene track.
+**gfa-to-tabix cuts the walk file into tiles along the reference.** The Tabix
+file has Tabix's compressed blocks in place of tiles. A skip can start in one
+tile and end in another. gfa-to-tabix then writes the coordinates of the skip in
+both tiles, so either tile is enough to draw it. The gene RHD, in gold, comes
+from a separate gene track.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note with the coordinates of the skip](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 

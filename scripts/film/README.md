@@ -32,7 +32,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
 | `shoot-jbrowse.sh` | takes the README's and the film's two pictures of live JBrowse at RHD, as the track opens and with three haplotypes' routes lit |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
-| `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
+| `check-words.mjs`, `check-claims.mjs` | fail on a number in the narration that is not in the data |
 | `render.mjs` | draws stills, or the video |
 
 ## Making a film again
@@ -52,7 +52,7 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 ```
 
 - For the short film, run `narrate.py narration-short.json ../tts ../voice-short` before `build.sh`, and render with `FILM=short` and
-  `../voice-short/voice.wav`. `SHOTS` in `web/short.js` says which moment of the long film each phrase has, so a change to a scene
+  `../voice-short/voice.wav`. `SHOTS` in `web/short.js` lists the moment of the long film that goes with each phrase, so a change to a scene
   reaches both films. The long film's voice and timing have to be there too
 - For the film on deletions, run `trace-claims.mjs ../claims.json`, `count-copies.mjs ../copies-cache ../copies.json`,
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
@@ -91,7 +91,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - **Pictures follow words.** `says(line, words)` in `web/film.js` is when those words are said, and fails where the line no
   longer has them
 
-## What the count of copies takes from the graph
+## Graph data used to count copies
 
 - **Who jumps,** and which stretch of each contig to read: the jump's own length to each side, or 20 to 60 kb if that is
   more. A copy further off, or on another contig, is not seen
@@ -101,7 +101,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - **A diverged copy has fewer of the words.** Two chromosomes with an older form of UGT2B17 have half of them, and count
   as having it
 
-## What the films leave out
+## Left out of the films
 
 - Why a tile covers 65,536 letters. The number is not BGZF's block limit of 65,536 bytes: a tile at RHD is 170 to 215 KB of text, several blocks
 - How a tile stores routes as numbered detours, a piece that crosses a cut (it stays whole, in the tile where it starts), and
