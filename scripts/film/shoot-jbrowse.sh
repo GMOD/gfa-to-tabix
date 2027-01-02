@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shoots live JBrowse at RHD twice, at one place and size: as the graph track opens, and with three chromosomes' routes lit.
-#   shoot-jbrowse.sh <work dir>      writes docs/figures/rhd-jbrowse.png and rhd-threads.png, which the README and the film both show
+#   shoot-jbrowse.sh <work dir>      writes docs/figures/rhd-jbrowse.png and rhd-threads.png, which docs/walk-file-at-rhd.md and the film both show
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$1

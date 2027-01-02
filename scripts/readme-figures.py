@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""readme-figures.py: draws the README's pictures, docs/hero.svg and docs/figures/rhd-*.svg.
+"""readme-figures.py: draws docs/figures/rhd-*.svg, the pictures of docs/walk-file-at-rhd.md.
 
 They tell the start of the film in scripts/film in the same colors: position on the reference is the
 rainbow, a skip is red, a gene is gold, and DNA off the reference is grey. The places and sizes at RHD are the ones the film traced from
-the hosted human walk file (scripts/film/trace-file.mjs, trace-drawing.mjs). hero.svg is a schematic.
+the hosted human walk file (scripts/film/trace-file.mjs, trace-drawing.mjs).
+The README's opening picture, docs/hero.svg, is drawn by hand.
 
 docs/figures/rhd-jbrowse.png and rhd-threads.png are live JBrowse, which scripts/film/shoot-jbrowse.sh shoots.
 """
@@ -90,43 +91,6 @@ def gene(c, x, y):
     c.text(x(RHD[0][0]) - 8, y + 6, "RHD", 16, GENE, 700, "end")
 
 
-def hero():
-    c = Picture("gfa-to-tabix stores a pangenome graph in order along the genome", 430)
-    c.text(450, 50, "gfa-to-tabix stores a pangenome graph in order along the genome", 21, INK, 600)
-    n, left, w, gap, top, h = 6, 92, 118, 10, 88, 128
-    lit = (2, 3)
-    x = lambda f: left + f * n * (w + gap)  # noqa: E731  the whole genome is 0 to 1
-    line = top + h - 34
-    a, b = left + lit[0] * (w + gap), left + (lit[1] + 1) * (w + gap) - gap
-    win = (262, 288, 420, 124)
-    c.add(f'<path d="M{a},{top + h} L{win[0]},{win[1] + 12} H{win[0] + win[2]} L{b},{top + h} Z" fill="#fff1d6"/>')
-    for i in range(n):
-        p = left + i * (w + gap)
-        c.box(p, top, w, h, 8, "#fff1d6" if i in lit else GROUND, "#9a6700" if i in lit else HAIR, 2 if i in lit else 1.5)
-    bumps = [0.05, 0.105, 0.215, 0.29, 0.385, 0.605, 0.71, 0.775, 0.90, 0.955]
-    skip = (0.425, 0.575)
-    for i in range(n):
-        c.ribbon(left + i * (w + gap) + 1, left + i * (w + gap) + w - 1, line, 18, i / n, (i + 1) / n, 0)
-    for f in bumps:
-        c.arc(x(f) - 11, x(f) + 11, line - 9, 24, OFF, 4)
-    c.arc(x(skip[0]), x(skip[1]), line - 9, 62)
-    c.text(80, line + 6, "graph", 16, anchor="end")
-    # the two parts, joined again in the browser
-    c.window(*win)
-    y = win[1] + win[3] - 26
-    f0, f1 = lit[0] / n, (lit[1] + 1) / n
-    inside = scale((f0, f1), win[0] + 2, win[0] + win[2] - 2)
-    c.ribbon(win[0] + 2, win[0] + win[2] - 2, y, 20, f0, f1, 0)
-    for f in bumps:
-        if f0 < f < f1:
-            c.arc(inside(f) - 14, inside(f) + 14, y - 10, 28, OFF, 5)
-    c.arc(inside(skip[0]), inside(skip[1]), y - 10, 54, RED, 5)
-    c.text(win[0] - 14, win[1] + 72, "browser", 16, anchor="end")
-    c.text(win[0] + win[2] + 16, win[1] + 62, "loads only the part", 16, "#9a6700", 600, "start")
-    c.text(win[0] + win[2] + 16, win[1] + 83, "on the screen", 16, "#9a6700", 600, "start")
-    c.save("hero.svg")
-
-
 def person(c, x, y):
     c.add(f'<circle cx="{x}" cy="{y - 8}" r="7" fill="#6d8197"/><path d="M{x - 12},{y + 13} a12,12 0 0 1 24,0 Z" fill="#6d8197"/>')
 
@@ -204,7 +168,6 @@ def rhd_fetch():
 
 
 if __name__ == "__main__":
-    hero()
     rhd_graph()
     rhd_tiles()
     rhd_fetch()

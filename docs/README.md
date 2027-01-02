@@ -8,6 +8,7 @@ For what the tool is and how to run it, see the [README](../README.md).
 | understand the node and link index, the Tabix file | [The node and link index](index-format.md) |
 | know the index's layouts, input rules and limits | [The index in detail](index-details.md) |
 | understand walk files, the haplotype paths | [Walk files in brief](walks-format-in-brief.md) |
+| see a walk file at one gene, in pictures | [A walk file at RHD](walk-file-at-rhd.md) |
 | know why haplotype paths are not in a Tabix file | [Why not just Tabix?](why-not-tabix.md) |
 | understand departures, repeats, satellite arrays and how a region is read | [Complex regions](complex-regions.md) |
 | know what each column of a walk file means | [Walk files by example](walks-format-by-example.md) |

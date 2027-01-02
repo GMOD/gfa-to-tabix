@@ -29,7 +29,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
 | `board.py` | says which known variants each release draws right, from `check-deletions.sh`'s output |
 | `shoot-live.mjs` | takes a picture of a live page once it stops changing |
-| `shoot-jbrowse.sh` | takes the README's and the film's two pictures of live JBrowse at RHD, as the track opens and with three haplotypes' routes lit |
+| `shoot-jbrowse.sh` | takes the docs' and the film's two pictures of live JBrowse at RHD, as the track opens and with three haplotypes' routes lit |
 | `narrate.py` | voices `narration.json` with Kokoro, and writes when each line starts |
 | `check-words.mjs`, `check-claims.mjs` | fail on a number in the narration that is not in the data |
 | `render.mjs` | draws stills, or the video |
@@ -54,7 +54,7 @@ node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
 - `web/fonts/next.woff2` is Instrument Sans, from `@fontsource-variable/instrument-sans`
-- The last scene has the README's two pictures of JBrowse, `docs/figures/rhd-jbrowse.png` and `rhd-threads.png`. Shoot them again
+- The last scene has the two pictures of JBrowse in `docs/walk-file-at-rhd.md`, `rhd-jbrowse.png` (also in the README) and `rhd-threads.png`. Shoot them again
   after a release that changes how the plugin draws, and change nothing in them: the film's own labels go on top.
   One haplotype of HG00097 goes through RHD, one of HG00099 skips it and one of HG01106 has a second copy.
   The labels say "a haplotype of", since HG00099's other haplotype has RHD, as the film's first scene shows
