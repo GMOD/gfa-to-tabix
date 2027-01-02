@@ -34,9 +34,15 @@ index file beside it.
 | | Node and link index | Walk file |
 |---|---|---|
 | **Holds** | the graph's nodes and links | the path of every haplotype through the graph, called a walk |
+| **A query for a region returns** | the nodes there, and the links between them | the path of each haplotype there, node by node |
+| **Enough to draw** | the graph, with links that no haplotype takes too | the haplotypes, and the graph they make |
 | **Files** | `chr22.graph.bed.gz` + `.tbi` | `chr22.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
+
+Both files are made from the GFA, and neither is made from the other. A viewer
+needs only one of them: the walk file to draw haplotypes, or the Tabix file for
+a graph that has no haplotype paths.
 
 In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads
 both, as [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one

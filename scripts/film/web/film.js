@@ -545,24 +545,26 @@ function turned(t) {
     line(arch(x(DEL[0]) - 6, x(DEL[1]) + 6, y - 34, 110, 60), C.red, 6)
     for (const [a, b] of [[WINDOW[0], DEL[0]], DEL, [DEL[1], WINDOW[1]]]) ribbon(x(a) + 4, x(b) - 4, y, 56, a, b, { r: 12 })
     label('the graph (GFA)', 430)
+    // each file comes from the graph, by an arrow of its own
     const go = prog(t, says('turn', 'transforms') - 0.2, 0.9)
-    if (go > 0.05) arrow([[770, y], [lerp(790, 1120, go), y]], C.ink, 6)
-    faded(go, () => text('gfa-to-tabix', 945, y - 44, { size: 38, weight: 700, align: 'center' }))
+    const [l, w] = [1210, 540]
+    const [tabixY, walkY] = [y - 130, y + 150]
+    if (go > 0.05) for (const to of [tabixY, walkY]) arrow(upTo(curve([740, y], [940, y], [960, to], [1180, to]), go), C.ink, 6)
+    faded(go, () => text('gfa-to-tabix', 900, y - 150, { size: 38, weight: 700, align: 'center' }))
     // the two files, in the order of the later scene: the tabix file, then the walk file in tiles
     const made = k => prog(t, says('turn', 'statically') + k, 0.5)
-    const [l, w] = [1210, 540]
     for (let i = 0; i < 6; i++) {
       const [a, b] = [0, 1].map(j => lerp(...WIDE, (i + j) / 6))
-      faded(made(0.3 + i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, y + 46, 84, a, b, { r: 8 }))
+      faded(made(0.3 + i * 0.08), () => ribbon(l + (i * w) / 6 + 4, l + ((i + 1) * w) / 6 - 4, walkY, 84, a, b, { r: 8 }))
     }
-    faded(made(0), () => ribbon(l + 4, l + w - 4, y - 44, 56, ...WIDE, { r: 8 }))
+    faded(made(0), () => ribbon(l + 4, l + w - 4, tabixY, 84, ...WIDE, { r: 8 }))
     faded(prog(t, says('turn', 'a tabix file'), 0.5), () => {
-      text('tabix file', l + 4, y - 100, { size: 34, weight: 700 })
-      text('pieces', l + w - 4, y - 100, { size: 30, color: C.soft, align: 'right' })
+      text('tabix file', l + 4, tabixY - 76, { size: 38, weight: 700 })
+      text('pieces and links', l + w - 4, tabixY - 76, { size: 32, color: C.soft, align: 'right' })
     })
     faded(prog(t, says('turn', 'a walk file'), 0.5), () => {
-      text('walk file', l + 4, y + 122, { size: 34, weight: 700 })
-      text('routes, in tiles', l + w - 4, y + 122, { size: 30, color: C.soft, align: 'right' })
+      text('walk file', l + 4, walkY + 80, { size: 38, weight: 700 })
+      text('routes, in tiles', l + w - 4, walkY + 80, { size: 32, color: C.soft, align: 'right' })
     })
   })
 }
@@ -572,6 +574,7 @@ function turned(t) {
 function unplaced(t) {
   faded(during(t, from('limit') - 0.1, from('tiles') + 0.3, 0.6), () => {
     const gone = prog(t, says('limit', 'leaves them'), 0.8)
+    text('walk file', FULL[0], 244, { size: 46, weight: 700 })
     const way = arch(700, 1220, 810, 44, 60)
     faded(1 - 0.72 * gone, () => {
       // in pieces, as every route is
@@ -727,65 +730,84 @@ function tabixFile(t) {
   })
 }
 
-// how one file's data meets the other's: by the number of a piece. The rows are what gfa-to-tabix writes for a graph of three
-// pieces, in words: N and L rows in the tabix file, and ids along a walk in the walk file
+// one question to both files: what each returns, and what that is enough to draw. The rows are what gfa-to-tabix writes for a
+// graph of three pieces, in words: N and L rows in the tabix file, and the pieces along each walk in the walk file
 function linked(t) {
   faded(during(t, from('ids') - 0.1, from('blocks') - 0.3, 0.6), () => {
     const spans = [[WINDOW[0], DEL[0]], DEL, [DEL[1], WINDOW[1]]]
-    const chip = (i, x, y, k = 1) => faded(k, () => {
+    const chip = (i, x, y) => {
       ribbon(x - 27, x + 27, y, 54, ...spans[i - 1], { r: 12 })
       text(String(i), x, y + 1, { size: 32, weight: 700, align: 'center' })
-    })
-    text('for example', FULL[0], 78, { size: 34, color: C.soft })
-    const top = 122
-    card(130, top, 800, 372)
-    card(990, top, 800, 372)
-    text('tabix file', 170, top + 52, { size: 40, weight: 700 })
-    text('walk file', 1030, top + 52, { size: 40, weight: 700 })
-    text('.graph.bed.gz', 890, top + 52, { size: 26, color: C.soft, align: 'right' })
-    text('.walks.gz', 1750, top + 52, { size: 26, color: C.soft, align: 'right' })
-    const listed = i => prog(t, says('ids', 'a row for each piece') + i * 0.35, 0.5)
-    const tied = i => prog(t, says('ids', 'a row for each link') + i * 0.35, 0.5)
-    const links = [[1, 2], [2, 3], [1, 3]]
-    for (const i of [1, 2, 3]) {
-      const y = top + 132 + (i - 1) * 84
-      faded(listed(i - 1), () => text('piece', 170, y, { size: 32, color: C.soft }))
-      chip(i, 300, y, listed(i - 1))
-      const [a, b] = links[i - 1]
-      faded(tied(i - 1), () => {
-        text('link', 500, y, { size: 32, color: C.soft })
-        arrow([[650, y], [700, y]], C.ink, 4)
-      })
-      chip(a, 612, y, tied(i - 1))
-      chip(b, 742, y, tied(i - 1))
-      if (i === 3) faded(tied(2), () => text('a skip', 790, y, { size: 28, weight: 650, color: C.red }))
     }
-    const goes = [says('ids', 'Haplotype 1'), says('ids', 'Haplotype 2')]
-    const row = prog(t, says('ids', 'The walk file lists'), 0.6)
-    ;[[1, 2, 3], [1, 3]].forEach((ids, h) => {
-      const y = top + 160 + h * 112
-      faded(row, () => text(`haplotype ${h + 1}`, 1030, y, { size: 32, color: C.soft }))
-      ids.forEach((id, j) => chip(id, 1290 + j * 110, y, row))
-      // the row that is being followed
-      faded(during(t, goes[h] - 0.1, h ? says('ids', 'By default') : goes[1], 0.4), () => box(1014, y - 46, 560, 92, 14, { stroke: h ? C.red : C.ink, width: 4 }))
+    const when = (words, late = 0, seconds = 0.5) => prog(t, says('ids', words) + late, seconds)
+    text('for example', 130, 62, { size: 34, color: C.soft })
+    const [top, tall, y] = [132, 372, 744]
+    // the question, and its way to each file
+    const ask = when('asks both')
+    faded(ask, () => {
+      box(700, 26, 520, 72, 36, { fill: '#fff', stroke: C.ink, width: 4 })
+      text('the same region of chr1', 960, 63, { size: 34, weight: 650, align: 'center' })
     })
-    // the graph that the tabix rows draw, and then the routes through it
-    const [l, r, y] = [330, 1590, 800]
-    const x = scale([0, 40], [l, r])
-    const ends = [[0, 10], [10, 30], [30, 40]].map(([a, b]) => [x(a) + 16, x(b) - 16])
-    faded(tied(0), () => line([[ends[0][1], y], [ends[1][0], y]], C.ink, 5))
-    faded(tied(1), () => line([[ends[1][1], y], [ends[2][0], y]], C.ink, 5))
-    const over = arch(ends[0][1] - 20, ends[2][0] + 20, y - 36, 130, 60)
-    faded(tied(2), () => line(over, C.red, 6))
-    ends.forEach(([a, b], i) => faded(listed(i), () => {
-      ribbon(a, b, y, 72, ...spans[i], { r: 16 })
-      text(String(i + 1), (a + b) / 2, y + 1, { size: 38, weight: 700, align: 'center' })
-    }))
-    ;[10, 20, 10].forEach((n, i) => faded(prog(t, says('ids', 'only the length'), 0.5), () => text(`length ${n}`, (ends[i][0] + ends[i][1]) / 2, y + 74, { size: 30, weight: 650, color: C.soft, align: 'center' })))
-    const ways = [[[ends[0][0], y + 22], [ends[2][1], y + 22]], [[ends[0][0], y - 22], [ends[0][1] - 20, y - 22], ...over, [ends[2][0] + 20, y - 22], [ends[2][1], y - 22]]]
-    ways.forEach((way, h) => {
-      const k = prog(t, goes[h] + 0.3, 2.6, v => v)
-      if (k > 0 && k < 1) { const at = along(way, k); dot(at, h ? C.red : C.ink, 19); dot(at, '#fff', 11) }
+    for (const [a, b] of [[700, 530], [1220, 1390]]) if (ask > 0.05) arrow(upTo([[a, 62], [b, 62], [b, top - 8]], when('asks both', 0.4, 0.7)), C.ink, 5)
+    // which file a browser reads for what it wants to draw
+    const choice = [1 - during(t, says('ids', 'To draw haplotypes') - 0.1, says('ids', 'Some graphs') + 0.1, 0.4), 1 - during(t, says('ids', 'Some graphs') - 0.1, says('ids', 'By default') + 0.1, 0.4)]
+    const half = (i, name, returns, answered, drawn, enough, draw) => faded(lerp(0.18, 1, choice[i]), () => {
+      const l = 130 + i * 860
+      card(l, top, 800, tall)
+      text(name, l + 40, top + 52, { size: 44, weight: 700 })
+      faded(answered, () => text(returns, l + 760, top + 54, { size: 30, weight: 650, color: C.soft, align: 'right' }))
+      draw(l, scale([0, 40], [l + 40, l + 760]))
+      faded(drawn, () => text(enough, l + 400, y + 138, { size: 34, weight: 650, align: 'center' }))
+    })
+    const graph = (x, shown) => {
+      const ends = [[0, 10], [10, 30], [30, 40]].map(([a, b]) => [x(a) + 12, x(b) - 12])
+      ends.forEach(([a, b], i) => faded(shown(i), () => {
+        ribbon(a, b, y, 72, ...spans[i], { r: 14 })
+        text(String(i + 1), (a + b) / 2, y + 1, { size: 36, weight: 700, align: 'center' })
+      }))
+      ;[10, 20, 10].forEach((n, i) => faded(when('only the length'), () => text(`length ${n}`, (ends[i][0] + ends[i][1]) / 2, y + 68, { size: 28, weight: 650, color: C.soft, align: 'center' })))
+      return ends
+    }
+    const over = ends => arch(ends[0][1] - 16, ends[2][0] + 16, y - 36, 120, 60)
+
+    const listed = i => when('the pieces in the region', i * 0.3)
+    const tied = i => when('and the links', i * 0.3)
+    half(0, 'tabix file', 'returns pieces and links', when('The tabix file returns'), when('enough to draw the graph, but'), 'enough to draw the graph', (l, x) => {
+      const links = [[1, 2], [2, 3], [1, 3]]
+      for (const i of [1, 2, 3]) {
+        const at = top + 138 + (i - 1) * 82
+        faded(listed(i - 1), () => { text('piece', l + 40, at, { size: 32, color: C.soft }); chip(i, l + 170, at) })
+        faded(tied(i - 1), () => {
+          text('link', l + 370, at, { size: 32, color: C.soft })
+          chip(links[i - 1][0], l + 482, at)
+          arrow([[l + 520, at], [l + 570, at]], C.ink, 4)
+          chip(links[i - 1][1], l + 612, at)
+          if (i === 3) text('skips 2', l + 660, at, { size: 28, weight: 650, color: C.red })
+        })
+      }
+      const ends = graph(x, listed)
+      faded(tied(0), () => line([[ends[0][1], y], [ends[1][0], y]], C.ink, 6))
+      faded(tied(1), () => line([[ends[1][1], y], [ends[2][0], y]], C.ink, 6))
+      faded(tied(2), () => line(over(ends), C.red, 6))
+    })
+
+    const goes = [when('Haplotype 1', 0.2, 1.8), when('Haplotype 2', 0.2, 1.8)]
+    const routed = when('The walk file returns', 0.4)
+    half(1, 'walk file', 'returns routes', when('The walk file returns'), when('enough to draw the haplotypes'), 'enough to draw the haplotypes and their graph', (l, x) => {
+      ;[[1, 2, 3], [1, 3]].forEach((ids, h) => faded(routed, () => {
+        const at = top + 164 + h * 112
+        text(`haplotype ${h + 1}`, l + 40, at, { size: 32, weight: 650, color: h ? C.red : C.ink })
+        ids.forEach((id, j) => {
+          chip(id, l + 320 + j * 130, at)
+          if (j) arrow([[l + 228 + j * 130, at], [l + 278 + j * 130, at]], h ? C.red : C.ink, 4)
+        })
+      }))
+      const ends = graph(x, () => routed)
+      const [low, high] = [y + 24, y - 24]
+      if (goes[0] > 0) line(upTo([[ends[0][0] + 8, low], [ends[2][1] - 8, low]], goes[0]), C.ink, 7)
+      if (goes[1] > 0) line(upTo([[ends[0][0] + 8, high], [ends[0][1] - 20, high], ...over(ends).slice(1, -1), [ends[2][0] + 20, high], [ends[2][1] - 8, high]], goes[1]), C.red, 7)
+      faded(goes[0] * (1 - when('only the length', -0.5)), () => text('haplotype 1', (ends[1][0] + ends[1][1]) / 2, y + 62, { size: 28, weight: 650, align: 'center' }))
+      faded(goes[1], () => text('haplotype 2', (ends[1][0] + ends[1][1]) / 2, y - 100, { size: 28, weight: 650, color: C.red, align: 'center' }))
     })
   })
 }

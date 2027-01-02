@@ -115,7 +115,7 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - How the plugin folds small differences away before it draws, with [graph-fold](https://github.com/GMOD/graph-fold). A line on
   screen in the JBrowse scene names the library
 - That the hosted HPRC Tabix file is of another form of the graph, with other piece numbers than the walk file's. So the scene that
-  ties the two files by piece number has a made-up graph of three pieces. Its rows are those gfa-to-tabix 6.9.0 writes for it
+  asks both files for one region has a made-up graph of three pieces. Its rows are those gfa-to-tabix 6.9.0 writes for it
 - The size of the Tabix file's blocks. The lines on its bar are not to scale
 - Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
 - What a browser reads from the Tabix file, which holds the pieces and their links. The film follows the walk file, where the tiles are
