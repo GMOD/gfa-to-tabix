@@ -27,10 +27,11 @@ rows of its tile, so a reader needs whole tiles, and finds them in a table of
 each tile's bytes. CRAM files work the same way, with a `.crai` that lists the
 bytes of each container.
 
-A Tabix file could have the same rows, for about the same download, though
-JBrowse's Tabix reader would need a small change.
-[Why not just Tabix?](why-not-tabix.md) has the measurements, and what a walk
-file gives up.
+A Tabix file could have the same rows, for about the same download per region. But a
+first view would download about twice as much, because a Tabix reader loads the index
+of the whole genome, and a plain query could miss rows. `tabix` would also print route
+numbers, not paths. [Why not just Tabix?](why-not-tabix.md) has the measurements, and
+what a walk file gives up.
 
 ### Can I read a walk file without JavaScript?
 

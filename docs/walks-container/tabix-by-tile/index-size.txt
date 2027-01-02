@@ -1,0 +1,5 @@
+loaded before the first region	bytes
+tabix .csi, any chromosome, 47440 tiles	477757
+walk file, chr1: .idx 15977 + header 1378 + table 181484	198839
+walk file, chr22: .idx 15977 + header 1378 + table 46824	64179
+walk file, all 195 sequences	2151012

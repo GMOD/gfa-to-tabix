@@ -4,11 +4,17 @@ gfa-to-tabix writes a graph's nodes and links to a Tabix file, and its haplotype
 paths to a [walk file](walks-format-in-brief.md), which has a format and an index
 of its own. This page explains why the paths are not in a Tabix file too.
 
-**In short:** a haplotype's row can't be read without the list of detours in its
-tile, so a reader needs whole tiles, and the file is indexed by tile. A Tabix file
-could have the same rows. The `tabix` command would read 20% to 60% more bytes
-than a walk file takes, and JBrowse's Tabix reader could match the walk file, with
-a small change and with rows indexed by tile.
+**In short:** a Tabix file could hold the same rows, in about as many bytes per
+region. We use a walk file because:
+
+1. **It opens with less to download.** For RHD, a first view takes 250 KB, against
+   527 KB for the best Tabix file that we could make
+2. **A plain lookup finds every row.** In that Tabix file, a plain query can miss rows
+3. **It reads less where a graph has many repeats**
+4. **`tabix` couldn't show a haplotype's path anyway.** It would print lists of numbers,
+   which need a decoder
+
+In return, `tabix`, htslib and pysam can't query a walk file.
 
 ## Nodes and links suit Tabix, because each row can be read alone
 
@@ -62,9 +68,10 @@ the bytes read for the RHD gene, and the median for 100 random regions of 1 kb:
 | Walk file | @gmod/gfa-tabix | 49 KB | 26 KB |
 
 The [scripts and results](walks-container/tabix-by-tile/README.md) are in this
-repository. Index files are not counted, and neither are the walk file's notes on
-paths that leave the reference in one tile and rejoin it in another, 3 KB at RHD,
-which the Tabix files do not have.
+repository. Two things are not in the table: index files, which are
+[counted below](#1-it-opens-with-less-to-download), and the walk file's notes on paths
+that leave the reference in one tile and rejoin it in another. The notes are 3 KB at
+RHD, and the Tabix files do not have them.
 
 - **At the stretch each row covers,** any Tabix query is correct. A Tabix index
   puts each row into the smallest bin that the whole row fits in: 16 kb, 128 kb,
@@ -76,35 +83,64 @@ which the Tabix files do not have.
 - **The change to @gmod/tabix:** the released reader fetches one compressed block
   after each tile that it doesn't need. The change is not in a release
 
-**On this graph, download size is therefore no reason for a separate format.** On
-a graph of chromosome Y made by pggb, with many repeats, [ADR
-0010](adr/0010-walks-unit-table.md) measured a median of 121 KB for its Tabix design and 70 KB
-for the walk file. The other differences are:
+So the rows of a region take about the same download either way, if the Tabix file is
+arranged by tile. That file is the one compared below.
 
-| | Tabix, arranged by tile | Walk file |
+## Why we use a walk file
+
+### 1. It opens with less to download
+
+Before the first region, a Tabix reader loads the index of the whole genome. A walk
+file's reader loads a short list of chromosomes, and then the index of only the
+chromosome on the screen:
+
+| Loaded before the first region | Tabix, arranged by tile | Walk file |
 |---|---|---|
-| **Position that a row is indexed under** | a 64 kb square | its tile's true start and end |
-| **Finding every row of a region** | the query has to be widened, because tiles start at nodes, a few hundred bases off the squares. A plain query missed rows in 1 of the 100 regions, and one widened by 600 bases in none | a plain lookup of the tiles over the region |
-| **Loaded before the first region** | the index of the whole genome | for chromosome 1 of the hosted file, a directory of 16 KB and a table of 181 KB |
-| **Reader** | any Tabix reader, and a decoder for the rows | [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) |
+| chromosome 1 | 478 KB | 199 KB |
+| chromosome 22 | 478 KB | 64 KB |
+
+With the rows of RHD, on chromosome 1, the first view is 527 KB from the Tabix file,
+with the changed reader, and 250 KB from the walk file. Someone who opens a link to one
+gene downloads about half as much.
+
+Later regions on the same chromosome need no more index. A reader who visits every
+chromosome loads more index from the walk file, 2.2 MB in all.
+
+### 2. A plain lookup finds every row
+
+Tiles start at nodes, a few hundred bases off the 64 kb squares that Tabix would index
+them under. So a plain Tabix query missed rows in 1 of 101 regions, with no error. A
+query widened by 600 bases missed none, but every program would have to know to widen it.
+A walk file lists each tile's true start and end, so a reader takes the tiles that
+overlap the region.
+
+### 3. It reads less where a graph has many repeats
+
+On a graph of chromosome Y made by pggb, [ADR 0010](adr/0010-walks-unit-table.md)
+measured the median bytes for a region, without the index:
+
+| Region | Tabix design | Walk file |
+|---|---|---|
+| 1 kb | 121 KB | 70 KB |
+| 1 Mb | 772 KB | 738 KB |
+
+### 4. `tabix` couldn't show a haplotype's path anyway
+
+The `tabix` command would print `walk` rows with route numbers, as in the example above.
+A program would still need a decoder to get nodes from them. Rows that can each be read
+alone took 3 to 4.5 times the bytes in the ADR's tests.
 
 ## Limits of a walk file
 
 - **Standard tools can't query it.** `tabix`, htslib and pysam don't read a walk
-  file. It is gzipped text, so `zcat` prints it, and every row has its position
-- **It downloads about as much as a Tabix file could,** on the graph measured above
+  file, and only [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) does so in
+  JavaScript. It is gzipped text, so `zcat` prints it, and every row has its position
+- **After the first view, it downloads about as much as a Tabix file could,** on the
+  HPRC graph measured above
 - **Choosing a few haplotypes saves little download.** A tile is compressed with
   every haplotype in it. Choosing fewer makes decoding and drawing faster, and
   saves download only [in very complex regions](complex-regions.md#reading-some-of-the-haplotypes)
 
-## Why we keep the walk file
-
-With Tabix, the paths would be in a familiar container. But `tabix` would print
-lists of route numbers, so a program would still need a decoder. The download would
-be about the same, and the format, the hosted files and every viewer would have to
-change.
-
-[ADR 0010](adr/0010-walks-unit-table.md) compared these designs in November 2026,
-on two chromosomes and at four sizes of region. One of its two independent
-reviewers first chose a Tabix file arranged by tile, and accepted the walk file
-after measuring both.
+ADR 0010 compared these designs in November 2026, before the walk file had its present
+form. One of its two independent reviewers first chose a Tabix file arranged by tile, and
+accepted the walk file after measuring both.
