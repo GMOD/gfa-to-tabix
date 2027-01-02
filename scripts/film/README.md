@@ -15,7 +15,7 @@
 the viewer says "skips" everywhere. The known-variants
 table that it quotes has changed too.
 
-## How they are made
+## How the films are made
 
 The shapes, counts and byte ranges come from running the released tools on the hosted files. `web/*.js` has when and how
 they move. Every frame is a function of its time, so `render.mjs` splits a film among several Chromes.
@@ -35,7 +35,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `check-words.mjs`, `check-claims.mjs` | fail where a narrator says a number the data does not have |
 | `render.mjs` | draws stills, or the video |
 
-## Making it again
+## Making a film again
 
 In a work folder with `npm install @gmod/gfa-tabix @gmod/tabix @jbrowse/bandage-core generic-filehandle2` run beside a
 copy of these scripts, and Kokoro's two model files in `tts/`:

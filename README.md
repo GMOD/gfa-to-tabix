@@ -19,8 +19,8 @@ curl -fL https://github.com/GMOD/gfa-to-tabix/releases/latest/download/gfa-to-ta
 ./gfa-to-tabix chr22.gfa --walks --refs GRCh38 -o chr22
 ```
 
-These write `chr22.graph.bed.gz` and `chr22.GRCh38.walks.gz`, each with a small
-index file beside it.
+The two commands write `chr22.graph.bed.gz` and `chr22.GRCh38.walks.gz`, each
+with a small index file beside it.
 
 - **From a GBZ,** make the GFA first: `vg convert -f chr22.gbz > chr22.gfa`
 - **A minigraph graph** needs no `--reference`, and has no haplotype paths until
@@ -29,20 +29,20 @@ index file beside it.
   [releases](https://github.com/GMOD/gfa-to-tabix/releases) (Apple silicon) or run
   `cargo install gfa-to-tabix` (Rust 1.91 or later)
 
-## The two files: the graph, and the haplotypes' paths
+## The Tabix file and the walk file
 
 | | Node and link index | Walk file |
 |---|---|---|
-| **Holds** | the graph's nodes and links | the path of every haplotype through the graph, called a walk |
+| **Contents** | the graph's nodes and links | the path of every haplotype through the graph, called a walk |
 | **A query for a region returns** | the nodes there, and the links between them | the path of each haplotype there, node by node |
 | **Enough to draw** | the graph, with links that no haplotype takes too | the haplotypes, and the graph they make |
 | **Files** | `chr22.graph.bed.gz` + `.tbi` | `chr22.GRCh38.walks.gz` + `.idx` |
 | **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
 
-Both files are made from the GFA, and neither is made from the other. A viewer
-needs only one of them: the walk file to draw haplotypes, or the Tabix file for
-a graph that has no haplotype paths.
+gfa-to-tabix makes each file directly from the GFA. To draw haplotypes, a viewer
+needs only the walk file. For a graph that has no haplotype paths, it reads the
+Tabix file.
 
 In JavaScript, [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js) reads
 both, as [@gmod/bam](https://github.com/GMOD/bam-js) reads BAM. The tool is one
@@ -60,8 +60,8 @@ position on the reference genome.
 **gfa-to-tabix cuts the walk file into tiles along the reference.** The Tabix file has no tiles, only
 Tabix's own compressed blocks. A skip
 can start in one tile and end in another. gfa-to-tabix then writes the coordinates of the skip
-in both tiles, so either tile is enough to draw it. The file holds no genes:
-RHD, in gold, comes from a gene track.
+in both tiles, so either tile is enough to draw it. The gene RHD, in gold,
+comes from a separate gene track.
 
 ![The graph at RHD in two tiles, side by side. A red arc over RHD starts in tile 1 and ends in tile 2, and each tile has a note with the coordinates of the skip](https://raw.githubusercontent.com/GMOD/gfa-to-tabix/main/docs/figures/rhd-tiles.svg)
 

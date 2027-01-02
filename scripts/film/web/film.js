@@ -765,14 +765,14 @@ function linked(t) {
         ribbon(a, b, y, 72, ...spans[i], { r: 14 })
         text(String(i + 1), (a + b) / 2, y + 1, { size: 36, weight: 700, align: 'center' })
       }))
-      ;[10, 20, 10].forEach((n, i) => faded(when('only the length'), () => text(`length ${n}`, (ends[i][0] + ends[i][1]) / 2, y + 68, { size: 28, weight: 650, color: C.soft, align: 'center' })))
+      ;[10, 20, 10].forEach((n, i) => faded(when('the length of each'), () => text(`length ${n}`, (ends[i][0] + ends[i][1]) / 2, y + 68, { size: 28, weight: 650, color: C.soft, align: 'center' })))
       return ends
     }
     const over = ends => arch(ends[0][1] - 16, ends[2][0] + 16, y - 36, 120, 60)
 
     const listed = i => when('the pieces in the region', i * 0.3)
     const tied = i => when('and the links', i * 0.3)
-    half(0, 'tabix file', 'returns pieces and links', when('The tabix file returns'), when('enough to draw the graph, but'), 'enough to draw the graph', (l, x) => {
+    half(0, 'tabix file', 'the browser gets pieces and links', when('From the tabix'), when('enough to draw the graph, but'), 'enough to draw the graph', (l, x) => {
       const links = [[1, 2], [2, 3], [1, 3]]
       for (const i of [1, 2, 3]) {
         const at = top + 138 + (i - 1) * 82
@@ -792,8 +792,8 @@ function linked(t) {
     })
 
     const goes = [when('Haplotype 1', 0.2, 1.8), when('Haplotype 2', 0.2, 1.8)]
-    const routed = when('The walk file returns', 0.4)
-    half(1, 'walk file', 'returns routes', when('The walk file returns'), when('enough to draw the haplotypes'), 'enough to draw the haplotypes and their graph', (l, x) => {
+    const routed = when('From the walk', 0.4)
+    half(1, 'walk file', 'the browser gets routes', when('From the walk'), when('enough to draw the haplotypes'), 'enough to draw the haplotypes and their graph', (l, x) => {
       ;[[1, 2, 3], [1, 3]].forEach((ids, h) => faded(routed, () => {
         const at = top + 164 + h * 112
         text(`haplotype ${h + 1}`, l + 40, at, { size: 32, weight: 650, color: h ? C.red : C.ink })
@@ -806,7 +806,7 @@ function linked(t) {
       const [low, high] = [y + 24, y - 24]
       if (goes[0] > 0) line(upTo([[ends[0][0] + 8, low], [ends[2][1] - 8, low]], goes[0]), C.ink, 7)
       if (goes[1] > 0) line(upTo([[ends[0][0] + 8, high], [ends[0][1] - 20, high], ...over(ends).slice(1, -1), [ends[2][0] + 20, high], [ends[2][1] - 8, high]], goes[1]), C.red, 7)
-      faded(goes[0] * (1 - when('only the length', -0.5)), () => text('haplotype 1', (ends[1][0] + ends[1][1]) / 2, y + 62, { size: 28, weight: 650, align: 'center' }))
+      faded(goes[0] * (1 - when('the length of each', -0.5)), () => text('haplotype 1', (ends[1][0] + ends[1][1]) / 2, y + 62, { size: 28, weight: 650, align: 'center' }))
       faded(goes[1], () => text('haplotype 2', (ends[1][0] + ends[1][1]) / 2, y - 100, { size: 28, weight: 650, color: C.red, align: 'center' }))
     })
   })
