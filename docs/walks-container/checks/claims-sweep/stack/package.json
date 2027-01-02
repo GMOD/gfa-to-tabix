@@ -3,7 +3,7 @@
   "type": "module",
   "dependencies": {
     "@gmod/gfa-tabix": "14.10.0",
-    "@jbrowse/bandage-core": "46.0.0",
+    "@jbrowse/bandage-core": "46.1.0",
     "@jbrowse/graph-fold": "6.3.2"
   }
 }
