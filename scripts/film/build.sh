@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Gathers what web/film.html loads into <work>/web. Run the traces and narrate.py first.
 #
-#   build.sh <work dir>      holds file.json drawing.json cut.json rhd-genes.json voice/ fonts/ shots/
+#   build.sh <work dir>      holds file.json drawing.json cut.json tabix.json rhd-genes.json voice/ fonts/ shots/
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 work=$1
 mkdir -p "$work/web/data" "$work/web/fonts"
 cp "$here"/web/*.{html,js} "$work/web/"
-cp "$work"/{file,drawing,cut}.json "$work/voice/timing.json" "$work/web/data/"
+cp "$work"/{file,drawing,cut,tabix}.json "$work/voice/timing.json" "$work/web/data/"
 cp "$here"/../../docs/figures/rhd-{jbrowse,threads}.png "$work/web/data/"
 python3 -I - "$work" <<'PY'
 import json, sys

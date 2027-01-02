@@ -974,7 +974,7 @@ function tabixBins(t) {
       text('the locus', (x(LOCUS[0]) + x(LOCUS[1])) / 2, 872, { size: 34, weight: 700, align: 'center' })
     })
     faded(taken, () => text('a browser downloads every colored bin', 1790, 660, { size: 32, weight: 650, align: 'right' }))
-    faded(b('about three times'), () => text('about 3 times the data', 1790, 716, { size: 44, weight: 700, align: 'right' }))
+    faded(b('nearly eight times'), () => text('nearly 8 times the data', 1790, 716, { size: 44, weight: 700, align: 'right' }))
   })
 }
 

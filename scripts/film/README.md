@@ -24,6 +24,7 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `trace-file.mjs` | logs the reads @gmod/gfa-tabix makes for RHD, and decodes the tiles they return |
 | `trace-drawing.mjs` | takes the graph's layout, folds and changes from @jbrowse/bandage-core |
 | `trace-cut.mjs` | finds the piece that lies across the cut between RHD's two tiles, and each route's part number on both sides |
+| `trace-tabix.mjs` | stores the walk file's rows around RHD in a tabix file, and logs what @gmod/tabix reads from it for RHD beside the walk file's tiles |
 | `trace-claims.mjs` | reads a jump over a gap, one that no match spans, and which way chromosomes run through two inversions |
 | `count-copies.mjs` | counts copies of jumped DNA, and an inversion's strand, in each chromosome's own assembly |
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
@@ -43,6 +44,7 @@ copy of these scripts, and Kokoro's two model files in `tts/`:
 node trace-file.mjs ../file.json
 node trace-drawing.mjs ../drawing.json
 node trace-cut.mjs ../file.json ../cut.json
+node trace-tabix.mjs ../tabix.json   # needs bgzip and tabix on PATH
 curl "https://api.genome.ucsc.edu/getData/track?genome=hg38;track=ncbiRefSeqSelect;chrom=chr1;start=25230000;end=25470000" > ../rhd-genes.json
 ./shoot-jbrowse.sh ..
 python narrate.py narration.json ../tts ../voice
