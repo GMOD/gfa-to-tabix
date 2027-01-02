@@ -1,0 +1,6 @@
+file	reader	widened by	RHD bytes	1 kb median bytes	windows with rows missing
+own.bed.gz	released	0	394270	262908	0
+tile.bed.gz	released	0	80049	51169	1
+tile.bed.gz	changed	0	49513	26593	1
+tile.bed.gz	changed	600	49513	26662	0
+walk file tiles			48506	25660	

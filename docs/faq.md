@@ -22,21 +22,15 @@ need a walk file.
 
 ### Why is a walk file not a Tabix file?
 
-It could be one, and earlier versions were, but reading a region then took
-more bytes or more requests. A Tabix query picks out single rows, but a
-haplotype's row in a walk file means nothing without the reference and detour
-rows of its tile. A reader therefore needs whole tiles, and finds them in a
-table of each tile's bytes. CRAM files work the same way, with a `.crai` that
-lists the bytes of each container.
+A haplotype's row in a walk file means nothing without the reference and detour
+rows of its tile, so a reader needs whole tiles, and finds them in a table of
+each tile's bytes. CRAM files work the same way, with a `.crai` that lists the
+bytes of each container.
 
-[ADR 0010](adr/0010-walks-unit-table.md) measured three ways of filing the
-rows in a Tabix file:
-
-| Rows filed under | Result |
-|---|---|
-| each row's own position | `tabix` queries work, but a region takes several times the bytes |
-| the tile's stretch | close to the table's bytes, but with more requests, made-up coordinates for some rows, a patched reader, and an index that re-running `tabix` degrades |
-| the first base of the tile | a plain `tabix` query returns nothing for most regions |
+A Tabix file arranged by tile takes about the same download, but only with
+inexact positions for the rows and a changed reader.
+[Why not just Tabix?](why-not-tabix.md) has the measurements, and what a walk
+file gives up.
 
 ### Can I read a walk file without JavaScript?
 

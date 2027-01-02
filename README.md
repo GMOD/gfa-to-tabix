@@ -37,7 +37,7 @@ with a small index file beside it.
 | **A query for a region returns** | the nodes there, and the links between them | the path of each haplotype there, node by node |
 | **Enough to draw** | the graph, with links that no haplotype takes too | the haplotypes, and the graph they make |
 | **Files** | `chr22.graph.bed.gz` + `.tbi` | `chr22.GRCh38.walks.gz` + `.idx` |
-| **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/faq.md#why-is-a-walk-file-not-a-tabix-file)) |
+| **Format** | Tabix | gfa-to-tabix's own, not Tabix ([why](docs/why-not-tabix.md)) |
 | **How it works** | [The node and link index](docs/index-format.md) | [Walk files in brief](docs/walks-format-in-brief.md) |
 
 gfa-to-tabix makes each file directly from the GFA. To draw haplotypes, a viewer

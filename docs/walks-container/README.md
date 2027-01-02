@@ -22,6 +22,9 @@ The reviews, arbitrations and measurements behind
   `arbB/harness/` holds its HTTP range-logging server and measurer,
   `arbB/scripts/` its builders (`build_s7.py`, `build_t64b.py`,
   `csi_write.py`), `arbB/results/` its per-window results
+- `tabix-by-tile/`: the same rows in a Tabix file, at their own stretches and
+  arranged by tile, read by @gmod/tabix beside the walk file's tiles, for
+  [Why not just Tabix?](../why-not-tabix.md)
 - `prior-art-review.md`: an independent prior-art and failure-mode review
   of S7, whose changes S7 took
 - `writer/`: gfa-to-tabix 4.0's format 7 writer checked against arbiter A's

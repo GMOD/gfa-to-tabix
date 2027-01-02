@@ -1,0 +1,6 @@
+node_modules
+changed
+*.bed
+*.bed.gz*
+tiles.json
+package*.json

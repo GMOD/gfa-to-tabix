@@ -15,7 +15,7 @@ A dashed line skips the nodes above it.
 | **Files** | `<prefix>.GRCh38.walks.gz`, and a small `.idx`, which a viewer reads first to find its way in |
 | **Coordinates** | one reference genome per file, here GRCh38 |
 | **Encoding** | tab-separated text in gzip blocks, so `zcat` prints it |
-| **Is it Tabix?** | No. The `tabix` command doesn't read it ([why](faq.md#why-is-a-walk-file-not-a-tabix-file)) |
+| **Is it Tabix?** | No. The `tabix` command doesn't read it ([why](why-not-tabix.md)) |
 | **Written by** | `gfa-to-tabix graph.gfa --walks --refs GRCh38` |
 | **Read by** | [@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js), and the viewers built on it |
 
