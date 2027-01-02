@@ -940,9 +940,9 @@ function falling(t, x, win) {
 // what the film writes on the two pictures of shoot-jbrowse.sh, and where, in the pictures' own pixels
 const SKIP_LABEL = { line: 'used', words: 'draws RHD', label: 'the skip over RHD', color: C.red, x: 1216, y: 136 }
 const THREAD_LABELS = [
-  { line: 'threads', words: 'The blue', label: 'HG00097 goes through RHD', color: '#2f7fb8', x: 1010, y: 312 },
-  { line: 'threads', words: 'the red', label: 'HG00099 skips RHD', color: C.red, x: 1216, y: 136 },
-  { line: 'threads', words: 'the purple', label: 'HG01106 has a second RHD', color: '#8e4fa8', x: 1300, y: 620 },
+  { line: 'threads', words: 'The blue', label: 'a haplotype of HG00097 goes through RHD', color: '#2f7fb8', x: 1216, y: 312 },
+  { line: 'threads', words: 'the red', label: 'a haplotype of HG00099 skips RHD', color: C.red, x: 1216, y: 200 },
+  { line: 'threads', words: 'the purple', label: 'a haplotype of HG01106 has a second RHD', color: '#8e4fa8', x: 1045, y: 620 },
 ]
 
 function jbrowse(t) {
