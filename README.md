@@ -44,8 +44,6 @@ Each has a small index file beside it.
 - **[@gmod/gfa-tabix](https://github.com/GMOD/gfa-tabix-js):** read both files in
   JavaScript
 
-![A stretch of chromosome 6 zooms out into each genome's route through it, as colored lines through shared pieces of DNA, one detouring through extra DNA and one skipping a part](https://raw.githubusercontent.com/GMOD/gfa-tabix-js/main/docs/hero.svg)
-
 ## Documentation
 
 - [FAQ](docs/faq.md)
