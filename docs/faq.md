@@ -27,8 +27,8 @@ rows of its tile, so a reader needs whole tiles, and finds them in a table of
 each tile's bytes. CRAM files work the same way, with a `.crai` that lists the
 bytes of each container.
 
-A Tabix file arranged by tile takes about the same download, but only with
-inexact positions for the rows and a changed reader.
+A Tabix file could have the same rows, for about the same download, though
+JBrowse's Tabix reader would need a small change.
 [Why not just Tabix?](why-not-tabix.md) has the measurements, and what a walk
 file gives up.
 

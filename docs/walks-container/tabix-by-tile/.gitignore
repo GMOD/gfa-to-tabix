@@ -1,5 +1,6 @@
 node_modules
 changed
+strace.out
 *.bed
 *.bed.gz*
 tiles.json

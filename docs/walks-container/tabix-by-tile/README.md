@@ -12,6 +12,7 @@
 
 ```bash
 node rows.mjs && python3 -I by-tile.py && node measure.mjs > results.txt
+python3 -I tabix-command.py > tabix-command.txt   # needs strace
 ```
 
 | File | What it does |
@@ -19,3 +20,4 @@ node rows.mjs && python3 -I by-tile.py && node measure.mjs > results.txt
 | `rows.mjs` | downloads the tiles and writes their rows to `rows.bed`, and the tiles' sizes to `tiles.json` |
 | `by-tile.py` | writes `own.bed.gz`, each row at the stretch it covers with a `.tbi`, and `tile.bed.gz`, each row at its tile's 64 kb square with BGZF blocks cut at tile edges and a `.csi` of 64 kb leaf bins |
 | `measure.mjs` | queries both with @gmod/tabix as released, and with `clampChunkEnds` changed to end a fetch before a block that a chunk only touches |
+| `tabix-command.py` | the bytes that the `tabix` command reads from both, as local files |

@@ -1,0 +1,3 @@
+file	RHD bytes	1 kb median bytes
+own.bed.gz	62130	40209
+tile.bed.gz	53609	31770
