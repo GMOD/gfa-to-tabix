@@ -19,6 +19,8 @@ const claims = [
   ['limit', 'less than one hundredth of a percent', 0.0044 < 0.01],
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
   ['repeat', 'thousands of pieces', file.tiles.filter(t => t.kind === 'tile').every(t => t.steps / t.walks > 1900)],
+  // rows at the stretch they cover, 290 KB against 88 KB for 1 kb of chr22: docs/walks-container/reviews/history.md and adr/0010
+  ['bins', 'about three times as much data', Math.round(290 / 88) === 3],
   ['tiles', '916 thousand', Math.floor(tile.steps / 1000) === 916],
   ['tiles', '1,260 differences', tile.routes === 1260],
   ['tiles', '19 thousand numbers', Math.floor(tile.choices / 1000) === 19],

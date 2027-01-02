@@ -887,9 +887,10 @@ function inFull(t) {
 
 // what the walk file has in its place, and why a query for single rows would not do
 function asNumbers(t) {
-  faded(during(t, from('numbers') - 0.1, from('alone') - 0.2, 0.6), () => {
+  // it makes way for the bins, and comes back as a tile
+  faded(Math.max(during(t, from('numbers') - 0.1, from('bins') - 0.2, 0.6), during(t, from('apart') - 0.1, from('alone') - 0.2, 0.6)), () => {
     const n = (words, late = 0, seconds = 0.5) => prog(t, says('numbers', words) + late, seconds)
-    const w = (words, late = 0, seconds = 0.5) => prog(t, says('separate', words) + late, seconds)
+    const w = (words, late = 0, seconds = 0.5) => prog(t, says('apart', words) + late, seconds)
     const [top, tall] = [170, 380]
     // a query for a single row, which comes back without what it refers to
     const single = during(t, says('separate', 'only together') - 0.4, says('separate', 'A tabix file could') + 0.2, 0.5)
@@ -930,6 +931,50 @@ function asNumbers(t) {
       text('needs difference 2', 530, top + tall / 2, { size: 44, weight: 700, align: 'center' })
     })
     fiveGraph([330, 1590], 750, [n('Haplotype 1', 0.2, 1.6), n('Haplotype 2', 0.2, 1.6), n('Haplotypes 3', 0.2, 1.8)])
+  })
+}
+
+// how a tabix index groups rows, from the two halves of a 256 kb stretch whose middle is an edge of its 128 kb bins. The
+// three rows are made up, and each goes into the smallest bin that it fits in, as in the SAM specification's reg2bin
+const LEVELS = [[16, '16 thousand letters'], [128, '128 thousand letters'], [1024, '1 million letters']]
+const BINNED = [[150, 157, 'a piece', 0, 'is usually short'], [170, 234, 'a route', 1, 'A row for a route'], [96, 158, 'a route', 2, 'or of a million']]
+function tabixBins(t) {
+  faded(during(t, from('bins') - 0.1, from('apart') - 0.2, 0.6), () => {
+    const b = (words, late = 0, seconds = 0.5) => prog(t, says('bins', words) + late, seconds)
+    const x = scale([0, 256], [130, 1790])
+    const color = kb => lerp(...WIDE, kb / 256)
+    const level = i => 224 + i * 128
+    const LOCUS = [151, 156]
+    text('a tabix index', 130, 84, { size: 54, weight: 700 })
+    text('for example', 1790, 84, { size: 34, color: C.soft, align: 'right' })
+    const taken = b('then downloads', 0, 0.9)
+    LEVELS.forEach(([size, name], i) => faded(b('sorts rows into bins', i * 0.35), () => {
+      text(`bins of ${name}`, 130, level(i) - 50, { size: 30, weight: 650, color: C.soft })
+      for (let at = 0; at < 256; at += size) {
+        const [l, r] = [x(at) + 3, x(Math.min(at + size, 256)) - 3]
+        // the million runs on past the picture
+        const end = size > 256 ? 1920 + 20 : r
+        box(size > 256 ? -20 : l, level(i) - 28, size > 256 ? end + 20 : r - l, 56, 9, { fill: '#e1e7ed' })
+        if (at < LOCUS[1] && at + size > LOCUS[0]) faded(taken * 0.5, () => size > 256
+          ? ribbon(-20, 1940, level(i), 56, color(-12), color(268), { r: 9 })
+          : ribbon(l, r, level(i), 56, color(at), color(at + size), { r: 9 }))
+      }
+    }))
+    BINNED.forEach(([p, q, name, bin, words], i) => {
+      const home = 660 + i * 62
+      const k = b(words, i ? 1.1 : 0.9, 1)
+      faded(b(i === 2 ? 'A row for a route' : words, i === 2 ? 0.3 : -0.3), () => {
+        faded(1 - b('A browser that looks'), () => text(name, x(p) - 18, home, { size: 30, weight: 650, color: C.soft, align: 'right' }))
+        faded((1 - 0.75 * k) * (1 - b('A browser that looks')), () => ribbon(x(p), x(q), home, 26, color(p), color(q), { r: 7 }))
+        if (k > 0) ribbon(x(p), x(q), lerp(home, level(bin), k), 26, color(p), color(q), { r: 7 })
+      })
+    })
+    faded(b('A browser that looks'), () => {
+      box(x(LOCUS[0]) - 4, 150, x(LOCUS[1]) - x(LOCUS[0]) + 8, 690, 8, { stroke: C.ink, width: 5 })
+      text('the locus', (x(LOCUS[0]) + x(LOCUS[1])) / 2, 872, { size: 34, weight: 700, align: 'center' })
+    })
+    faded(taken, () => text('a browser downloads every colored bin', 1790, 660, { size: 32, weight: 650, align: 'right' }))
+    faded(b('about three times'), () => text('about 3 times the data', 1790, 716, { size: 44, weight: 700, align: 'right' }))
   })
 }
 
@@ -1149,5 +1194,5 @@ function ending(t) {
   })
 }
 
-export const scenes = [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, locus, tabixRows, tabixFile, inFull, asNumbers, oneFile, browser, jbrowse, ending, title]
+export const scenes = [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, locus, tabixRows, tabixFile, inFull, asNumbers, tabixBins, oneFile, browser, jbrowse, ending, title]
 export { BG, timing }
