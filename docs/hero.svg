@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
-<title>gfa-to-tabix turns a pangenome graph into two files: a Tabix file of its pieces and links, and a walk file of each genome's path</title>
+<title>gfa-to-tabix turns a pangenome graph into two files: a Tabix file of its nodes and links, and a walk file of its nodes and haplotype paths</title>
 <rect width="900" height="520" rx="12" fill="#ffffff"/>
 <text x="450" y="46" font-size="21" fill="#1f2328" font-weight="600" text-anchor="middle">gfa-to-tabix turns a pangenome graph into two files</text>
 <rect x="517" y="84" width="186" height="384" fill="#fff1d6" opacity=".55"/>
@@ -31,15 +31,22 @@
 <rect x="725" y="274" width="120" height="28" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
 <rect x="585" y="246" width="50" height="22" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
 <text x="180" y="280" font-size="17" fill="#1f2328" font-weight="600" text-anchor="end">Tabix file</text>
-<text x="180" y="302" font-size="15" fill="#59636e" font-weight="400" text-anchor="end">pieces and links</text>
+<text x="180" y="302" font-size="15" fill="#59636e" font-weight="400" text-anchor="end">nodes and links</text>
 <rect x="200" y="364" width="153" height="104" rx="6" fill="#f6f8fa" stroke="#c9d1d9" stroke-width="1.5"/>
 <rect x="357" y="364" width="156" height="104" rx="6" fill="#f6f8fa" stroke="#c9d1d9" stroke-width="1.5"/>
 <rect x="517" y="364" width="186" height="104" rx="6" fill="#fff1d6" stroke="#9a6700" stroke-width="2"/>
 <rect x="707" y="364" width="153" height="104" rx="6" fill="#f6f8fa" stroke="#c9d1d9" stroke-width="1.5"/>
+<rect x="215" y="395" width="120" height="38" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="375" y="395" width="120" height="38" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="535" y="395" width="50" height="38" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="635" y="395" width="50" height="38" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="725" y="395" width="120" height="38" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
+<rect x="585" y="369" width="50" height="19" rx="4" fill="#d0d7de" stroke="#8c959f" stroke-width="1.5"/>
 <path d="M205,414 H855" fill="none" stroke="#8c959f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M205,402 H572 C582,402 578,376 590,376 H630 C642,376 638,402 648,402 H855" fill="none" stroke="#0969da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M205,402 H572 C582,402 578,378 590,378 H630 C642,378 638,402 648,402 H855" fill="none" stroke="#0969da" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M205,426 H335 C375,464 495,464 535,426 H855" fill="none" stroke="#cf222e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="180" y="412" font-size="17" fill="#1f2328" font-weight="600" text-anchor="end">walk file</text>
-<text x="180" y="434" font-size="15" fill="#59636e" font-weight="400" text-anchor="end">each genome’s path</text>
+<text x="180" y="404" font-size="17" fill="#1f2328" font-weight="600" text-anchor="end">walk file</text>
+<text x="180" y="426" font-size="15" fill="#59636e" font-weight="400" text-anchor="end">nodes and</text>
+<text x="180" y="445" font-size="15" fill="#59636e" font-weight="400" text-anchor="end">haplotype paths</text>
 <text x="610" y="496" font-size="16" fill="#9a6700" font-weight="600" text-anchor="middle">fetch only this part</text>
 </svg>
