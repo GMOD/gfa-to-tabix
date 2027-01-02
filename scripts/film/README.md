@@ -24,7 +24,6 @@ they move. Every frame is a function of its time, so `render.mjs` splits a film 
 | `trace-file.mjs` | logs the reads @gmod/gfa-tabix makes for RHD, and decodes the tiles they return |
 | `trace-drawing.mjs` | takes the graph's layout, folds and changes from @jbrowse/bandage-core |
 | `trace-cut.mjs` | finds the piece that lies across the cut between RHD's two tiles, and each route's part number on both sides |
-| `trace-tabix.mjs` | stores the walk file's rows around RHD in a tabix file, and logs what @gmod/tabix reads from it for RHD beside the walk file's tiles |
 | `trace-claims.mjs` | reads a jump over a gap, one that no match spans, and which way chromosomes run through two inversions |
 | `count-copies.mjs` | counts copies of jumped DNA, and an inversion's strand, in each chromosome's own assembly |
 | `count-table.mjs` | does that for every human deletion of the known-variants table, and prints the table's number beside it |
@@ -44,7 +43,6 @@ copy of these scripts, and Kokoro's two model files in `tts/`:
 node trace-file.mjs ../file.json
 node trace-drawing.mjs ../drawing.json
 node trace-cut.mjs ../file.json ../cut.json
-node trace-tabix.mjs ../tabix.json   # needs bgzip and tabix on PATH
 curl "https://api.genome.ucsc.edu/getData/track?genome=hg38;track=ncbiRefSeqSelect;chrom=chr1;start=25230000;end=25470000" > ../rhd-genes.json
 ./shoot-jbrowse.sh ..
 python narrate.py narration.json ../tts ../voice
@@ -115,6 +113,9 @@ full checklist, and `scan.sh` finds only part of what it lists.
 - That the hosted HPRC Tabix file is of another form of the graph, with other piece numbers than the walk file's. So the scenes
   on why there are two files have made-up graphs of nine and five pieces. The rows, the rows a query returns and the numbered
   differences are those of gfa-to-tabix 6.9.0 and `tabix` for these graphs. The film counts differences from 1, and the file from 0
+- That a tabix file with each route's row at the stretch it covers would take a browser eight times the data at RHD. The cause is
+  the way of filing and @gmod/tabix, which requests a whole bin, so it is no reason for a separate file: a tabix file cut and
+  indexed by tile takes as little as the walk file (`docs/adr/0010-walks-unit-table.md`)
 - The size of the Tabix file's blocks. The lines on its bar are not to scale
 - Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
 - The byte ranges of a read from the Tabix file. The film shows those for the walk file, which JBrowse reads to draw RHD

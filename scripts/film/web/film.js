@@ -887,18 +887,17 @@ function inFull(t) {
 
 // what the walk file has in its place, and why a query for single rows would not do
 function asNumbers(t) {
-  // it makes way for the bins, and comes back as a tile
-  faded(Math.max(during(t, from('numbers') - 0.1, from('bins') - 0.2, 0.6), during(t, from('apart') - 0.1, from('alone') - 0.2, 0.6)), () => {
+  faded(during(t, from('numbers') - 0.1, from('gains') - 0.2, 0.6), () => {
     const n = (words, late = 0, seconds = 0.5) => prog(t, says('numbers', words) + late, seconds)
-    const w = (words, late = 0, seconds = 0.5) => prog(t, says('apart', words) + late, seconds)
+    const w = (words, late = 0, seconds = 0.5) => prog(t, says('separate', words) + late, seconds)
     const [top, tall] = [170, 380]
     // a query for a single row, which comes back without what it refers to
-    const single = during(t, says('separate', 'only together') - 0.4, says('separate', 'A tabix file could') + 0.2, 0.5)
-    const tiled = w('cuts into tiles', 0.2, 0.8)
+    const single = during(t, says('separate', 'only together') - 0.4, says('separate', 'So it reads') + 0.2, 0.5)
+    const tiled = w('a whole tile', 0.2, 0.8)
     faded(tiled, () => {
-      box(100, 96, 1720, tall + 104, 24, { fill: '#e4ebf3', stroke: C.ink, width: 3 + 4 * w('downloads only') })
+      box(100, 96, 1720, tall + 104, 24, { fill: '#e4ebf3', stroke: C.ink, width: 3 + 4 * w('lists the bytes') })
       text('a tile of the walk file', 140, 134, { size: 38, weight: 700 })
-      faded(w('downloads only'), () => text('downloaded whole', 1780, 134, { size: 34, weight: 650, align: 'right' }))
+      faded(w('lists the bytes'), () => text('listed in the index', 1780, 134, { size: 34, weight: 650, align: 'right' }))
     })
     faded(1 - tiled, () => text('for example, with simple numbers', 130, 84, { size: 34, color: C.soft }))
     faded(1 - 0.92 * single, () => {
@@ -934,47 +933,63 @@ function asNumbers(t) {
   })
 }
 
-// how a tabix index groups rows, from the two halves of a 256 kb stretch whose middle is an edge of its 128 kb bins. The
-// three rows are made up, and each goes into the smallest bin that it fits in, as in the SAM specification's reg2bin
-const LEVELS = [[16, '16 thousand letters'], [128, '128 thousand letters'], [1024, '1 million letters']]
-const BINNED = [[150, 157, 'a piece', 0, 'is usually short'], [170, 234, 'a route', 1, 'A row for a route'], [96, 158, 'a route', 2, 'or of a million']]
-function tabixBins(t) {
-  faded(during(t, from('bins') - 0.1, from('apart') - 0.2, 0.6), () => {
-    const b = (words, late = 0, seconds = 0.5) => prog(t, says('bins', words) + late, seconds)
-    const x = scale([0, 256], [130, 1790])
-    const color = kb => lerp(...WIDE, kb / 256)
-    const level = i => 224 + i * 128
-    const LOCUS = [151, 156]
-    text('a tabix index', 130, 84, { size: 54, weight: 700 })
-    text('for example', 1790, 84, { size: 34, color: C.soft, align: 'right' })
-    const taken = b('then downloads', 0, 0.9)
-    LEVELS.forEach(([size, name], i) => faded(b('sorts rows into bins', i * 0.35), () => {
-      text(`bins of ${name}`, 130, level(i) - 50, { size: 30, weight: 650, color: C.soft })
-      for (let at = 0; at < 256; at += size) {
-        const [l, r] = [x(at) + 3, x(Math.min(at + size, 256)) - 3]
-        // the million runs on past the picture
-        const end = size > 256 ? 1920 + 20 : r
-        box(size > 256 ? -20 : l, level(i) - 28, size > 256 ? end + 20 : r - l, 56, 9, { fill: '#e1e7ed' })
-        if (at < LOCUS[1] && at + size > LOCUS[0]) faded(taken * 0.5, () => size > 256
-          ? ribbon(-20, 1940, level(i), 56, color(-12), color(268), { r: 9 })
-          : ribbon(l, r, level(i), 56, color(at), color(at + size), { r: 9 }))
+// what the separate file gives and what it does not, with a picture of the point being made
+function tradeoffs(t) {
+  faded(during(t, from('gains') - 0.1, from('alone') - 0.2, 0.6), () => {
+    const g = (words, late = 0) => prog(t, says('gains', words) + late, 0.5)
+    const m = (words, late = 0) => prog(t, says('limits', words) + late, 0.5)
+    const list = (l, name, color, shown, points) => faded(shown, () => {
+      card(l, 90, 800, 360)
+      text(name, l + 40, 146, { size: 42, weight: 700, color })
+      points.forEach(([words, k], i) => faded(k, () => {
+        dot([l + 54, 224 + i * 80], color, 9)
+        text(words, l + 84, 225 + i * 80, { size: 34, weight: 600 })
+      }))
+    })
+    list(130, 'advantages of the walk file', '#12813f', 1, [['an index for each chromosome', g('A browser loads')], ['every row keeps its true position', g('And each row')]])
+    list(990, 'limits', C.red, prog(t, from('limits') - 0.2, 0.5), [['standard tools can’t read it', m('Standard tools')], ['no smaller than tabix could be', m('The download is not')], ['few haplotypes, same download', m('And a browser')]])
+    const shown = (a, b) => during(t, a - 0.1, b + 0.1, 0.5)
+    const y = 660
+    // the index, by chromosome
+    faded(shown(says('gains', 'A browser loads'), says('gains', 'And each row')), () => {
+      for (let i = 0; i < 8; i++) {
+        const l = 316 + i * 163
+        box(l, y - 45, 150, 90, 12, i ? { fill: '#d9e0e8' } : { fill: '#fff', stroke: C.ink, width: 5 })
+        text(i < 7 ? `chr${i + 1}` : '…', l + 75, y + 2, { size: 34, weight: i ? 450 : 700, color: i ? C.soft : C.ink, align: 'center' })
       }
-    }))
-    BINNED.forEach(([p, q, name, bin, words], i) => {
-      const home = 660 + i * 62
-      const k = b(words, i ? 1.1 : 0.9, 1)
-      faded(b(i === 2 ? 'A row for a route' : words, i === 2 ? 0.3 : -0.3), () => {
-        faded(1 - b('A browser that looks'), () => text(name, x(p) - 18, home, { size: 30, weight: 650, color: C.soft, align: 'right' }))
-        faded((1 - 0.75 * k) * (1 - b('A browser that looks')), () => ribbon(x(p), x(q), home, 26, color(p), color(q), { r: 7 }))
-        if (k > 0) ribbon(x(p), x(q), lerp(home, level(bin), k), 26, color(p), color(q), { r: 7 })
-      })
+      text('the index', 316, y - 88, { size: 34, weight: 650 })
+      text('loaded', 391, y + 86, { size: 34, weight: 700, align: 'center' })
     })
-    faded(b('A browser that looks'), () => {
-      box(x(LOCUS[0]) - 4, 150, x(LOCUS[1]) - x(LOCUS[0]) + 8, 690, 8, { stroke: C.ink, width: 5 })
-      text('the locus', (x(LOCUS[0]) + x(LOCUS[1])) / 2, 872, { size: 34, weight: 700, align: 'center' })
+    // a row at its own position, over the tile that it is in
+    faded(shown(says('gains', 'And each row'), from('limits')), () => {
+      const x = scale([0, 100], [560, 1360])
+      box(x(0), y - 84, 800, 40, 8, { fill: '#d9e0e8' })
+      text('tile', x(0) - 24, y - 63, { size: 34, color: C.soft, align: 'right' })
+      ribbon(x(12), x(71), y, 30, lerp(...WINDOW, 0.12), lerp(...WINDOW, 0.71), { r: 8 })
+      text('row', x(0) - 24, y + 1, { size: 34, weight: 650, align: 'right' })
+      for (const at of [12, 71]) line([[x(at), y + 24], [x(at), y + 62]], C.ink, 4)
+      text('its true start and end', x(41.5), y + 92, { size: 34, weight: 650, align: 'center' })
     })
-    faded(taken, () => text('a browser downloads every colored bin', 1790, 660, { size: 32, weight: 650, align: 'right' }))
-    faded(b('nearly eight times'), () => text('nearly 8 times the data', 1790, 716, { size: 44, weight: 700, align: 'right' }))
+    // the two downloads, which docs/adr/0010-walks-unit-table.md has as 30 and 29 KB for 1 kb of chr22
+    faded(shown(says('limits', 'The download is not'), says('limits', 'And a browser')), () => {
+      for (const [i, name, kb] of [[0, 'tabix file arranged by tile', 30], [1, 'walk file', 29]]) {
+        text(name, 850, y - 50 + i * 96, { size: 34, weight: 650, align: 'right' })
+        box(880, y - 80 + i * 96, kb * 22, 60, 8, { fill: i ? '#1caf5a' : '#8fa1b3' })
+      }
+      text('data downloaded for a small region', 960, y + 126, { size: 30, color: C.soft, align: 'center' })
+    })
+    // a tile of many haplotypes, four of which are wanted
+    faded(shown(says('limits', 'And a browser'), from('alone')), () => {
+      const four = [3, 9, 14, 20]
+      for (let i = 0; i < 24; i++) {
+        const at = 530 + i * 15
+        faded(four.includes(i) ? 1 : 0.28, () => ribbon(610, 1310, at, 10, ...WINDOW, { r: 4 }))
+      }
+      box(594, 514, 732, 377, 14, { stroke: C.ink, width: 5 })
+      text('4 haplotypes drawn', 570, 660, { size: 34, weight: 650, align: 'right' })
+      text('all 462 downloaded', 1350, 660, { size: 34, weight: 650 })
+      text('with their tile', 1350, 704, { size: 30, color: C.soft })
+    })
   })
 }
 
@@ -1194,5 +1209,5 @@ function ending(t) {
   })
 }
 
-export const scenes = [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, locus, tabixRows, tabixFile, inFull, asNumbers, tabixBins, oneFile, browser, jbrowse, ending, title]
+export const scenes = [wholeGraph, unplaced, detour, turned, people, header, routeParts, strip, locus, tabixRows, tabixFile, inFull, asNumbers, tradeoffs, oneFile, browser, jbrowse, ending, title]
 export { BG, timing }

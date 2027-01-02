@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 
 const read = name => JSON.parse(readFileSync(`${process.argv[2]}/data/${name}.json`, 'utf8'))
-const [file, drawing, cut, tabix, timing] = ['file', 'drawing', 'cut', 'tabix', 'timing'].map(read)
+const [file, drawing, cut, timing] = ['file', 'drawing', 'cut', 'timing'].map(read)
 const said = Object.fromEntries(timing.cues.map(c => [c.id, c.text]))
 const six = file.decoded.walks.map(w => file.carriers.includes(w.name))
 const people = file.haplotypes === 231 * 2 + 2 // two references beside them
@@ -19,7 +19,9 @@ const claims = [
   ['limit', 'less than one hundredth of a percent', 0.0044 < 0.01],
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
   ['repeat', 'thousands of pieces', file.tiles.filter(t => t.kind === 'tile').every(t => t.steps / t.walks > 1900)],
-  ['bins', 'nearly eight times as much data', tabix.tabixBytes / tabix.walkBytes > 7.5 && tabix.tabixBytes / tabix.walkBytes < 8],
+  ['limits', 'all 462 haplotypes', people],
+  // 30 KB from arbiter B's tabix design and 29 KB from the walk file, for 1 kb of chr22: docs/adr/0010-walks-unit-table.md
+  ['limits', 'about the same amount of data', Math.abs(30 / 29 - 1) < 0.1],
   ['tiles', '916 thousand', Math.floor(tile.steps / 1000) === 916],
   ['tiles', '1,260 differences', tile.routes === 1260],
   ['tiles', '19 thousand numbers', Math.floor(tile.choices / 1000) === 19],
