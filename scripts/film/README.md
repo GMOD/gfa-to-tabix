@@ -8,7 +8,6 @@
 | Film | What it shows | Words | Drawing |
 |---|---|---|---|
 | How gfa-to-tabix works | what a graph, a route and a skip are, why a graph can be cut along the reference and what a cut does to routes and skips, then the reads for RHD, and the JBrowse graph plugin | `narration.json` | `web/film.js` |
-| The same in under two minutes | moments of the first film under fewer words, for a README or a talk | `narration-short.json` | `web/short.js` |
 | When is it really a deletion? | what has to hold before a jump is called a deletion or a turn an inversion, and how that is checked | `narration-claims.json` | `web/claims.js` |
 
 **The film on deletions is out of date.** It explains when the viewer says "deletion", but since 27 December 2026
@@ -51,9 +50,6 @@ python narrate.py narration.json ../tts ../voice
 node render.mjs video ../web ../voice/voice.wav ../film.mp4 60 8
 ```
 
-- For the short film, run `narrate.py narration-short.json ../tts ../voice-short` before `build.sh`, and render with `FILM=short` and
-  `../voice-short/voice.wav`. `SHOTS` in `web/short.js` lists the moment of the long film that goes with each phrase, so a change to a scene
-  reaches both films. The long film's voice and timing have to be there too
 - For the film on deletions, run `trace-claims.mjs ../claims.json`, `count-copies.mjs ../copies-cache ../copies.json`,
   `check-deletions.sh --known` with `CORE` set to each release and its output in `out-<version>.txt`, `board.py`, and
   `narrate.py narration-claims.json ../tts ../voice-claims` before `build.sh`. Then render with `FILM=claims`
@@ -114,10 +110,11 @@ full checklist, and `scan.sh` finds only part of what it lists.
   DNA, and nearly all would be narrower than a pixel. The other 2,631 are nubs on the reference
 - How the plugin folds small differences away before it draws, with [graph-fold](https://github.com/GMOD/graph-fold). A line on
   screen in the JBrowse scene names the library
-- That the hosted HPRC Tabix file is of another form of the graph, with other piece numbers than the walk file's. So the scene that
-  asks both files for one region has a made-up graph of three pieces. Its rows are those gfa-to-tabix 6.9.0 writes for it
+- That the hosted HPRC Tabix file is of another form of the graph, with other piece numbers than the walk file's. So the scenes
+  on why there are two files have made-up graphs of nine and five pieces. The rows, the rows a query returns and the numbered
+  differences are those of gfa-to-tabix 6.9.0 and `tabix` for these graphs. The film counts differences from 1, and the file from 0
 - The size of the Tabix file's blocks. The lines on its bar are not to scale
 - Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
-- What a browser reads from the Tabix file, which holds the pieces and their links. The film follows the walk file, where the tiles are
+- The byte ranges of a read from the Tabix file. The film shows those for the walk file, which JBrowse reads to draw RHD
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
 - Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)
