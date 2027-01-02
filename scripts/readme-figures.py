@@ -4,7 +4,7 @@
 They tell the start of the film in scripts/film in the same colors: position on the reference is the
 rainbow, a skip is red, a gene is gold, and DNA off the reference is grey. The places and sizes at RHD are the ones the film traced from
 the hosted human walk file (scripts/film/trace-file.mjs, trace-drawing.mjs).
-The README's opening picture, docs/hero.svg, is drawn by hand.
+The README's opening picture, docs/hero.svg, is not drawn here: edit the SVG.
 
 docs/figures/rhd-jbrowse.png and rhd-threads.png are live JBrowse, which scripts/film/shoot-jbrowse.sh shoots.
 """
