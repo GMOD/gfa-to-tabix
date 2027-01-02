@@ -117,7 +117,8 @@ full checklist, and `scan.sh` finds only part of what it lists.
   the way of filing and @gmod/tabix, which requests a whole bin, so it is no reason for a separate file: a tabix file cut and
   indexed by tile takes as little as the walk file (`docs/adr/0010-walks-unit-table.md`)
 - The size of the Tabix file's blocks. The lines on its bar are not to scale
-- Sizes. RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
+- Sizes in numbers. The bars for a first view of RHD are to scale: 478 KB of index and 50 KB of rows from a tabix file arranged by
+  tile, and 199 KB and 51 KB from the walk file (`docs/walks-container/tabix-by-tile/`). RHD's two tiles are 51 KB of a 1.6 GB walk file, and "the index" is its `.idx` and chromosome 1's table together, 199 KB
 - The byte ranges of a read from the Tabix file. The film shows those for the walk file, which JBrowse reads to draw RHD
 - Satellite tiles, the node and link index, the coarse graph that a tube map is drawn from, `from-gaf`, and reads
 - Repeats, where the reference passes one piece twice. This graph has none on GRCh38 (`revisited:i:0`)

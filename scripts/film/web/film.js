@@ -947,11 +947,11 @@ function tradeoffs(t) {
       }))
     })
     list(130, 'advantages of the walk file', '#12813f', 1, [['an index for each chromosome', g('A browser loads')], ['every row keeps its true position', g('And each row')]])
-    list(990, 'limits', C.red, prog(t, from('limits') - 0.2, 0.5), [['standard tools can’t read it', m('Standard tools')], ['no smaller than tabix could be', m('The download is not')], ['few haplotypes, same download', m('And a browser')]])
+    list(990, 'limits', C.red, prog(t, from('limits') - 0.2, 0.5), [['standard tools can’t read it', m('Standard tools')], ['same download after the first view', m('After the first view')], ['few haplotypes, same download', m('And a browser')]])
     const shown = (a, b) => during(t, a - 0.1, b + 0.1, 0.5)
     const y = 660
     // the index, by chromosome
-    faded(shown(says('gains', 'A browser loads'), says('gains', 'And each row')), () => {
+    faded(shown(says('gains', 'A browser loads'), says('gains', 'So the first view')), () => {
       for (let i = 0; i < 8; i++) {
         const l = 316 + i * 163
         box(l, y - 45, 150, 90, 12, i ? { fill: '#d9e0e8' } : { fill: '#fff', stroke: C.ink, width: 5 })
@@ -959,6 +959,18 @@ function tradeoffs(t) {
       }
       text('the index', 316, y - 88, { size: 34, weight: 650 })
       text('loaded', 391, y + 86, { size: 34, weight: 700, align: 'center' })
+    })
+    // the index and the tiles for RHD, in KB: docs/walks-container/tabix-by-tile/index-size.txt and results.txt
+    faded(shown(says('gains', 'So the first view'), says('gains', 'And each row')), () => {
+      text('data downloaded for the first view of RHD', 960, y - 100, { size: 34, weight: 650, align: 'center' })
+      for (const [i, name, index, tiles] of [[0, 'tabix file arranged by tile', 478, 50], [1, 'walk file', 199, 51]]) {
+        const at = y - 54 + i * 92
+        text(name, 680, at + 30, { size: 34, weight: 650, align: 'right' })
+        box(710, at, index * 1.7, 60, 8, { fill: '#c3ccd6' })
+        text('index', 710 + index * 0.85, at + 31, { size: 30, align: 'center' })
+        box(714 + index * 1.7, at, tiles * 1.7, 60, 8, { fill: '#1caf5a' })
+        text('tiles', 730 + (index + tiles) * 1.7, at + 31, { size: 30, color: C.soft })
+      }
     })
     // a row at its own position, over the tile that it is in
     faded(shown(says('gains', 'And each row'), from('limits')), () => {
@@ -971,12 +983,12 @@ function tradeoffs(t) {
       text('its true start and end', x(41.5), y + 92, { size: 34, weight: 650, align: 'center' })
     })
     // the two downloads, which docs/adr/0010-walks-unit-table.md has as 30 and 29 KB for 1 kb of chr22
-    faded(shown(says('limits', 'The download is not'), says('limits', 'And a browser')), () => {
+    faded(shown(says('limits', 'After the first view'), says('limits', 'And a browser')), () => {
       for (const [i, name, kb] of [[0, 'tabix file arranged by tile', 30], [1, 'walk file', 29]]) {
         text(name, 850, y - 50 + i * 96, { size: 34, weight: 650, align: 'right' })
-        box(880, y - 80 + i * 96, kb * 22, 60, 8, { fill: i ? '#1caf5a' : '#8fa1b3' })
+        box(880, y - 80 + i * 96, kb * 22, 60, 8, { fill: '#1caf5a' })
       }
-      text('data downloaded for a small region', 960, y + 126, { size: 30, color: C.soft, align: 'center' })
+      text('tiles downloaded for a new region', 960, y + 126, { size: 30, color: C.soft, align: 'center' })
     })
     // a tile of many haplotypes, four of which are wanted
     faded(shown(says('limits', 'And a browser'), from('alone')), () => {
