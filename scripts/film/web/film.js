@@ -483,12 +483,12 @@ function wholeGraph(t) {
   faded(during(t, says('whole', 'Human Pangenome'), says('whole', 'Human Pangenome') + 6), () =>
     text('HPRC v2.1, Lucas et al. 2026', 1790, 120, { size: 26, color: C.soft, align: 'right' }))
   // what its rows would be, written out in full, and what they are
-  faded(during(t, says('tiles', 'the routes go'), from('parts')), () => {
+  faded(during(t, says('tiles', 'the routes take'), from('parts')), () => {
     const mid = tileRect(0)[0] + tileRect(0)[2] / 2
     const tile = file.tiles.find(p => p.kind === 'tile')
     const thousands = n => `${Math.floor(n / 1000)} thousand`
-    text(`routes through ${thousands(tile.steps)} pieces`, mid, CARD.y + CARD.h - 96, { size: 32, weight: 650, align: 'center' })
-    faded(prog(t, says('tiles', 'which gfa'), 0.5), () => text(`written as ${thousands(tile.choices)} numbers`, mid, CARD.y + CARD.h - 50, { size: 32, weight: 650, align: 'center' }))
+    text(`${thousands(tile.steps)} steps, written as`, mid, CARD.y + CARD.h - 96, { size: 32, weight: 650, align: 'center' })
+    faded(prog(t, says('tiles', 'gfa-to-tabix writes'), 0.5), () => text(`${thousands(tile.choices)} numbers and ${count(tile.routes)} differences`, mid, CARD.y + CARD.h - 50, { size: 32, weight: 650, align: 'center' }))
   })
   faded(during(t, from('tiles') + 2.4, from('parts') + 0.1, 0.5), () => {
     text('walk file', tileRect(0)[0], 244, { size: 46, weight: 700 })
@@ -718,21 +718,22 @@ function tabixFile(t) {
     box(l, y, r - l, h, 16, { fill: '#d9e0e8' })
     faded(sorted, () => {
       ribbon(l, lerp(l, r, sorted), y + h + 46, 20, ...WIDE)
-      text('sorted by position on the reference', l, y + h + 96, { size: 32, weight: 650 })
+      text('sorted by start position on the reference', l, y + h + 96, { size: 32, weight: 650 })
       text('a piece on a detour is filed where its detour belongs', l, y + h + 142, { size: 28, color: C.soft })
     })
     faded(prog(t, says('blocks', 'compressed blocks'), 0.6), () => {
       for (let i = 1; i < BLOCKS; i++) line([[edge(i), y], [edge(i), y + h]], BG, 4, { cap: 'butt' })
+      text('not to scale', r, y + h + 96, { size: 28, color: C.soft, align: 'right' })
       text('compressed blocks', r, y - 34, { size: 32, weight: 650, align: 'right' })
     })
     // where RHD is on the ramp below
     const [a, b] = [Math.floor, Math.ceil].map((round, i) => edge(round(((([RHD.start, RHD.end][i] - WIDE[0]) / (WIDE[1] - WIDE[0]))) * BLOCKS)))
-    const pointed = prog(t, says('blocks', 'points to the chunk'), 0.9)
+    const pointed = prog(t, says('blocks', 'lists the blocks'), 0.9)
     faded(prog(t, from('blocks') + 0.2, 0.5), () => indexBox(330))
     if (pointed > 0.05) arrow([[l + 190, 369], [lerp(l + 210, (a + b) / 2 - 90, pointed), 369]], C.ink, 5)
-    faded(prog(t, says('blocks', 'points to the chunk') + 0.5, 0.5), () => {
+    faded(prog(t, says('blocks', 'lists the blocks') + 0.5, 0.5), () => {
       box(a, y - 10, b - a, h + 20, 10, { stroke: C.ink, width: 6 })
-      text('the chunk of blocks for RHD', (a + b) / 2 - 70, 370, { size: 34, weight: 700 })
+      text('the blocks for RHD', (a + b) / 2 - 70, 370, { size: 34, weight: 700 })
       line([[(a + b) / 2, 396], [(a + b) / 2, y - 14]], C.ink, 5)
     })
   })
@@ -748,13 +749,13 @@ function locus(t) {
     const win = { x: 560, y: 600, w: 800, h: 290 }
     const got = prog(t, says('locus', 'downloads the data'), 0.9)
     // one file at first, which then parts into the two
-    const two = prog(t, says('locus', 'Pieces and routes'), 1)
+    const two = prog(t, says('locus', 'gfa-to-tabix stores'), 1)
     for (const [i, name, has] of [[1, 'walk file', 'routes'], [0, 'tabix file', 'pieces and links']]) {
       const y = lerp(240, 130 + i * 220, two)
       faded(i ? 1 : two, () => {
         box(l, y + 40, r - l, 84, 14, { fill: '#d9e0e8' })
-        faded(got, () => ribbon(spot - 16, spot + 16, y + 82, 100, ...WINDOW, { r: 6 }))
-        faded(prog(t, says('locus', 'leaves the rest'), 0.5), () => text('stays on the server', r - 30, y + 83, { size: 30, weight: 650, color: C.soft, align: 'right' }))
+        faded(got * (1 - two), () => ribbon(spot - 16, spot + 16, y + 82, 100, ...WINDOW, { r: 6 }))
+        faded(prog(t, says('locus', 'leaves the rest'), 0.5) * (1 - two), () => text('stays on the server', r - 30, y + 83, { size: 30, weight: 650, color: C.soft, align: 'right' }))
       })
       faded(two, () => {
         text(name, l, y, { size: 44, weight: 700 })
@@ -774,8 +775,8 @@ function locus(t) {
     const x = scale(WINDOW, [win.x + 24, win.x + win.w - 24])
     ribbon(win.x + 24, win.x + win.w - 24, win.y + 96, 16, ...WINDOW, { r: 4 })
     gene(x, win.y + 132, { size: 26 })
-    faded(1 - got, () => text('a browser at RHD', 960, win.y + 220, { size: 34, weight: 650, color: C.soft, align: 'center' }))
-    faded(got, () => text('the data for RHD', 960, win.y + 220, { size: 34, weight: 650, align: 'center' }))
+    faded(Math.max(1 - got, two), () => text('a browser at RHD', 960, win.y + 220, { size: 34, weight: 650, color: C.soft, align: 'center' }))
+    faded(got * (1 - two), () => text('the data for RHD', 960, win.y + 220, { size: 34, weight: 650, align: 'center' }))
     if (got > 0.05) faded(1 - two, () => arrow(upTo([[spot, 384], [spot, 480], [960, 480], [960, win.y - 10]], got), C.ink, 5))
   })
 }
@@ -797,6 +798,7 @@ function tabixRows(t) {
     ribbon(330, 1790, 150, 20, ...WIDE)
     text('reference', 130, 151, { size: 30, color: C.soft })
     const asked = prog(t, says('rows', 'A tabix query'), 0.7)
+    faded(prog(t, says('rows', 'Each row makes'), 0.5), () => text('a link’s row covers its two pieces and their neighbors', 130, y(ROWS.length) + 28, { size: 28, color: C.soft }))
     faded(asked, () => {
       box(x(42), 128, x(58) - x(42), y(ROWS.length) - 128, 12, { stroke: C.ink, width: 5 })
       text('the locus', x(50), y(ROWS.length) + 28, { size: 34, weight: 700, align: 'center' })
@@ -890,15 +892,15 @@ function asNumbers(t) {
     const w = (words, late = 0, seconds = 0.5) => prog(t, says('separate', words) + late, seconds)
     const [top, tall] = [170, 380]
     // a query for a single row, which comes back without what it refers to
-    const single = during(t, says('separate', 'But a tabix'), says('separate', 'So the routes'), 0.5)
+    const single = during(t, says('separate', 'only together') - 0.4, says('separate', 'A tabix file could') + 0.2, 0.5)
     const tiled = w('cuts into tiles', 0.2, 0.8)
     faded(tiled, () => {
-      box(100, 96, 1720, tall + 104, 24, { fill: '#e4ebf3', stroke: C.ink, width: 3 + 4 * w('downloads whole') })
+      box(100, 96, 1720, tall + 104, 24, { fill: '#e4ebf3', stroke: C.ink, width: 3 + 4 * w('downloads only') })
       text('a tile of the walk file', 140, 134, { size: 38, weight: 700 })
-      faded(w('downloads whole'), () => text('downloaded whole', 1780, 134, { size: 34, weight: 650, align: 'right' }))
+      faded(w('downloads only'), () => text('downloaded whole', 1780, 134, { size: 34, weight: 650, align: 'right' }))
     })
-    faded(1 - tiled, () => text('for example', 130, 84, { size: 34, color: C.soft }))
-    faded(1 - 0.85 * single, () => {
+    faded(1 - tiled, () => text('for example, with simple numbers', 130, 84, { size: 34, color: C.soft }))
+    faded(1 - 0.92 * single, () => {
       card(130, top, 800, tall)
       text('differences from the reference', 170, top + 50, { size: 36, weight: 700 })
       text('reference', 170, top + 128, { size: 30, color: C.soft })
@@ -925,7 +927,7 @@ function asNumbers(t) {
     faded(single, () => {
       box(1014, top + 224, 752, 76, 14, { stroke: C.ink, width: 5 })
       text('a single row', 1740, top + 262, { size: 32, weight: 650, align: 'right' })
-      text('what is difference 2?', 530, top + tall / 2, { size: 44, weight: 700, align: 'center' })
+      text('needs difference 2', 530, top + tall / 2, { size: 44, weight: 700, align: 'center' })
     })
     fiveGraph([330, 1590], 750, [n('Haplotype 1', 0.2, 1.6), n('Haplotype 2', 0.2, 1.6), n('Haplotypes 3', 0.2, 1.8)])
   })
@@ -937,12 +939,12 @@ function oneFile(t) {
     const a = (words, late = 0) => prog(t, says('alone', words) + late, 0.5)
     const lengths = a('the length of each')
     const [top, tall] = [150, 700]
-    ;[[a('Each tile') || 1, 'to draw haplotypes', 'walk file', 'whole tiles', [1, 1, 1]], [a('Some graphs'), 'to draw a graph without routes', 'tabix file', 'rows that overlap the locus', []]].forEach(([k, aim, name, unit, routes], i) => faded(k, () => {
+    ;[[a('Each tile') || 1, 'to draw haplotypes', 'walk file', 'tiles for the locus', [1, 1, 1]], [a('To draw only'), 'to draw pieces and links', 'tabix file', 'blocks for the locus', []]].forEach(([k, aim, name, unit, routes], i) => faded(k, () => {
       const l = 130 + i * 860
       card(l, top, 800, tall)
       text(aim, l + 400, top + 66, { size: 40, weight: 650, align: 'center' })
       fiveGraph([l + 40, l + 760], top + 250, routes, { lengths })
-      faded(i ? a('downloads rows') : a('downloads tiles'), () => {
+      faded(i ? a('downloads blocks') : a('downloads tiles'), () => {
         arrow([[l + 400, top + 510], [l + 400, top + 432]], C.ink, 5)
         text(name, l + 400, top + 560, { size: 54, weight: 700, align: 'center' })
         text(unit, l + 400, top + 622, { size: 34, weight: 650, color: C.soft, align: 'center' })

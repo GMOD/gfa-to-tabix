@@ -20,6 +20,7 @@ const claims = [
   ['tiles', '65 thousand', Math.floor((tile.end - tile.start) / 1000) === 65],
   ['repeat', 'thousands of pieces', file.tiles.filter(t => t.kind === 'tile').every(t => t.steps / t.walks > 1900)],
   ['tiles', '916 thousand', Math.floor(tile.steps / 1000) === 916],
+  ['tiles', '1,260 differences', tile.routes === 1260],
   ['tiles', '19 thousand numbers', Math.floor(tile.choices / 1000) === 19],
   // the file counts a route's parts along the whole chromosome, and the film calls these two 1 and 2
   ['parts', 'a browser can join the parts', cut.joined === cut.all && cut.all === 463],
